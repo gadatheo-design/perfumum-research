@@ -21,6 +21,7 @@ const templateRoot = path.resolve(import.meta.dirname);
  */
 export const DB_DEPENDENT_TESTS = [
   "server/analytical-methods-molecule.test.ts",
+  "server/api-corrections-lot-b.test.ts",
   "server/api-smoke.test.ts",
   "server/auto-linking.test.ts",
   "server/bibliography-axis.test.ts",

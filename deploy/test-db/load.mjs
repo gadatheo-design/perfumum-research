@@ -178,8 +178,8 @@ for (const [table, columns] of tables) {
 // ligne semée (`from`) en changeant quelques colonnes.
 const SPECIAL_CASES = [
   // Deux molécules de même nom (moleculeManager.getDuplicateGroups), dont une
-  // sans QID Wikidata ni SMILES.
-  { table: "molecules", from: 1, set: { id: ROWS + 1, wikidata_qid: null, smiles: null } },
+  // sans QID Wikidata, ni numéro CAS, ni SMILES.
+  { table: "molecules", from: 1, set: { id: ROWS + 1, wikidata_qid: null, smiles: null, cas_number: null } },
 ];
 for (const special of SPECIAL_CASES) {
   const columns = tables.get(special.table);

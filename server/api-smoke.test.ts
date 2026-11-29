@@ -19,7 +19,12 @@
  * service externe. Une procédure qui échoue pour cette seule raison est
  * rangée à part (« appel externe »), sans faire échouer le test.
  *
- * Lancement : DATABASE_URL=mysql://…/perfumum_test pnpm test:integration
+ * Le compteur d'erreurs MySQL est global au serveur : pour attribuer une
+ * erreur à la bonne procédure, ce test doit être seul à interroger la base
+ * pendant qu'il tourne (`pnpm test:smoke` lance les fichiers l'un après
+ * l'autre ; l'intégration continue lui donne son propre MySQL).
+ *
+ * Lancement : DATABASE_URL=mysql://…/perfumum_test pnpm test:smoke
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { TRPCError } from "@trpc/server";
@@ -40,6 +45,8 @@ const IGNORED_SQL_ERRORS = new Set<number>([
   1287, // syntaxe dépréciée (avertissement)
   3090, // sql_mode déprécié (avertissement)
   1681, // largeur d'entier dépréciée (avertissement)
+  // Connexions coupées ou refermées : bruit de réseau, pas une requête fautive.
+  1158, 1159, 1160, 1161, 1152, 1184,
 ]);
 
 type Outcome =

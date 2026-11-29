@@ -1,0 +1,116 @@
+/**
+ * Lot B, étape 2 — non-régression des procédures corrigées.
+ *
+ * Le test de fumée (api-smoke.test.ts) vérifie qu'elles ne plantent plus ;
+ * celui-ci vérifie ce qu'elles renvoient sur la base de test
+ * (deploy/test-db/load.mjs : 3 lignes par table, plus une 4e molécule qui
+ * double le nom de la première, sans QID Wikidata ni numéro CAS).
+ */
+import { beforeAll, describe, expect, it } from "vitest";
+import { TRPCError } from "@trpc/server";
+import type { TrpcContext } from "./_core/context";
+import { appRouter } from "./routers";
+
+const caller = appRouter.createCaller({
+  req: { headers: {} } as TrpcContext["req"],
+  res: {} as TrpcContext["res"],
+  user: null,
+});
+
+describe("lot B : procédures corrigées", () => {
+  beforeAll(() => {
+    const name = new URL(process.env.DATABASE_URL ?? "mysql://x/absente").pathname.slice(1);
+    if (!/_test$/.test(name)) throw new Error("Ce test demande la base de test (nom en « _test »).");
+  });
+
+  it("dataQuality.getMetrics compte les recettes dans `recettes`", async () => {
+    const metrics = await caller.dataQuality.getMetrics();
+    expect(Number((metrics?.recipes as { total: unknown }).total)).toBe(3);
+  });
+
+  it("moleculeManager : décomptes sans plant_molecules.id", async () => {
+    const molecules = await caller.moleculeManager.getMolecules();
+    expect(molecules.find(m => m.id === 1)?.plantLinks).toBe(1);
+    expect(molecules.find(m => m.id === 4)?.plantLinks).toBe(0);
+
+    const plants = await caller.moleculeManager.getPlants();
+    expect(plants.map(p => p.moleculeLinks)).toEqual([1, 1, 1]);
+
+    const { relations, total } = await caller.moleculeManager.getPlantMoleculeRelations({});
+    expect(total).toBe(3);
+    expect(relations[0]).toMatchObject({ plant_id: 1, molecule_id: 1, molecule_cas: "101-01-1" });
+  });
+
+  it("moleculeManager.getDuplicateGroups détaille les doublons (formule, plantes, recettes)", async () => {
+    const groups = await caller.moleculeManager.getDuplicateGroups();
+    expect(groups).toHaveLength(1);
+    expect(groups[0].ids).toEqual([1, 4]);
+    expect(groups[0].molecules[0]).toMatchObject({
+      id: 1,
+      chemical_formula: "chemicalFormula-1",
+      plant_links: 1,
+      recipe_links: 1,
+    });
+    expect(groups[0].molecules[1]).toMatchObject({ id: 4, plant_links: 0, recipe_links: 0 });
+  });
+
+  it("network.getRelationships relie civilisations et accords", async () => {
+    const network = (await caller.network.getRelationships()) as Record<string, unknown>;
+    expect(JSON.stringify(network)).toContain("accord");
+  });
+
+  it("wikidata.listEnrichedPlants renvoie le nom courant", async () => {
+    const page = await caller.wikidata.listEnrichedPlants({});
+    expect(page.total).toBe(3);
+    expect(page.items[0]).toMatchObject({ id: 1, common_name: "name-1" });
+  });
+
+  it("plantVarieties.getExclusiveMolecules ne garde que les molécules propres aux plantes menacées", async () => {
+    const all = await caller.plantVarieties.getExclusiveMolecules({});
+    expect(all.map(m => m.id)).toEqual([1, 2, 3]);
+    // La plante 3 est « CR » : sa molécule sort dès que CR n'est plus retenu.
+    const onlyExtinct = await caller.plantVarieties.getExclusiveMolecules({ statuses: ["EX", "EW"] });
+    expect(onlyExtinct.map(m => m.id)).toEqual([1, 2]);
+    expect(await caller.plantVarieties.getExclusiveMolecules({ statuses: [] })).toEqual([]);
+  });
+
+  it("molecules.listWithSmiles pagine et cherche", async () => {
+    const page = await caller.molecules.listWithSmiles({});
+    expect(page.total).toBe(4);
+    const found = await caller.molecules.listWithSmiles({ search: "name-2" });
+    expect(found.molecules.map(m => m.id)).toEqual([2]);
+    expect(found.total).toBe(1);
+    expect((await caller.molecules.listWithSmiles({ limit: 1, offset: 1 })).molecules).toHaveLength(1);
+  });
+
+  it("wikidataKg.getMoleculeKG : une molécule sans QID est un résultat, pas une erreur", async () => {
+    expect(await caller.wikidataKg.getMoleculeKG({})).toEqual({ status: "sans_qid", qid: null });
+    expect(await caller.wikidataKg.getMoleculeKG({ moleculeId: 4 })).toEqual({ status: "sans_qid", qid: null });
+    expect(await caller.wikidataKg.getMoleculeKG({ moleculeId: 999_999 })).toEqual({
+      status: "molecule_introuvable",
+      qid: null,
+    });
+  });
+
+  it("cinemaSmellscapes.list lit les colonnes JSON déjà décodées", async () => {
+    const { items } = await caller.cinemaSmellscapes.list({});
+    expect(items).toHaveLength(3);
+    expect(items[0].tags).toEqual([]);
+    expect(items[0].linkedMoleculeIds).toEqual([]);
+  });
+
+  it("les procédures « mes… » sont réservées", async () => {
+    for (const call of [
+      () => caller.formulas.getHistory(),
+      () => caller.moleculeNotes.listMine(),
+      () => caller.sharedCollections.listMine(),
+    ]) {
+      const error = await call().then(
+        () => null,
+        (e: unknown) => e
+      );
+      expect(error).toBeInstanceOf(TRPCError);
+      expect((error as TRPCError).code).toBe("UNAUTHORIZED");
+    }
+  });
+});

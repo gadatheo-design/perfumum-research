@@ -15,7 +15,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:all": "vitest run --config vitest.all.config.ts",
     "test:db:load": "node deploy/test-db/load.mjs",
-    "test:smoke": "vitest run --config vitest.integration.config.ts server/api-smoke.test.ts",
+    "test:smoke": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/api-smoke.test.ts server/api-corrections-lot-b.test.ts",
     "db:push": "drizzle-kit generate && drizzle-kit migrate",
     "physical-tests:zip": "zip -qr deliverables/perfumum-essais-physiques-autonomes.zip deliverables/essais-physiques-autonomes"
   },
