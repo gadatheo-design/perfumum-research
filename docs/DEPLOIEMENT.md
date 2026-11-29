@@ -5,7 +5,7 @@ Ce guide installe PERFUMUM sur deux services :
 - **TiDB Cloud Starter** pour la base de données (compatible MySQL), région Francfort ;
 - **Render** pour l'application, région Francfort, à partir d'une image Docker déjà construite.
 
-Il s'adresse à une personne qui n'est pas développeur. Chaque étape se fait dans un navigateur, sauf deux commandes à copier dans un terminal (le chargement de la base et, une seule fois, la création de l'empreinte du mot de passe administrateur).
+Il s'adresse à une personne qui n'est pas développeur. Chaque étape se fait dans un navigateur, sauf trois passages par un terminal : le chargement de la base, la création de l'empreinte du mot de passe administrateur et, une seule fois, la copie des fichiers hérités de Manus (étape 7).
 
 Comptez une à deux heures la première fois.
 
@@ -24,8 +24,8 @@ Ce qu'il vous faut :
 
 - un compte GitHub ayant accès au dépôt `gadatheo-design/perfumum-research` ;
 - un compte TiDB Cloud et un compte Render ;
-- un export de la base actuelle (fichier `.sql`) ;
-- un ordinateur avec un terminal, le client `mysql` et Node.js 22 (pour les deux commandes).
+- un export de la base actuelle (un lot Dumpling : un dossier de fichiers, pas un seul `.sql`) et le kit de récupération, qui contient le script de chargement ;
+- un ordinateur avec un terminal, le client `mysql`, `ssh`, `tar` et Node.js 22.
 
 ---
 
@@ -76,25 +76,25 @@ Deux points d'attention :
 
 ### Charger l'export
 
-Dans un terminal, depuis le dossier qui contient l'export :
+L'export de la base est un **lot Dumpling** : un dossier qui contient, pour chaque table, un fichier de schéma et un ou plusieurs fichiers de données. Il ne se charge pas avec une seule commande `mysql < fichier.sql`.
 
-```bash
-mysql --host gateway01.eu-central-1.prod.aws.tidbcloud.com --port 4000 --user '3xAmPlEpReFiX.root' --password --ssl-mode=VERIFY_IDENTITY --database perfumum < export-perfumum.sql
-```
+Utilisez le script `perfumum-charger-tidb.sh` du **kit de récupération** (il n'est pas dans ce dépôt). Il fait trois choses :
 
-Remplacez l'hôte, l'utilisateur et le nom du fichier par les vôtres. Le mot de passe est demandé au clavier et ne s'affiche pas. Le chargement peut durer plusieurs minutes sans rien afficher.
+1. il charge le lot dans la base TiDB Cloud créée ci-dessus ;
+2. il compare, table par table, le nombre de lignes chargées à celui du lot ;
+3. en mode `completer`, il reprend un chargement interrompu : il ne recharge que ce qui manque.
 
-Vérification, dans l'éditeur SQL de TiDB Cloud :
+Son mode d'emploi (arguments, variables attendues) est en tête du script et dans la notice du kit : suivez-le tel quel, avec l'hôte, l'utilisateur et la base de l'étape précédente. Le mot de passe ne doit apparaître ni dans une commande enregistrée ni dans un fichier du dépôt.
+
+Le chargement est terminé quand la comparaison des comptes ne signale **aucun écart**. S'il en reste, relancez en mode `completer` ; si l'écart persiste, notez la table et les deux nombres : c'est un cas à traiter avec un développeur, pas à contourner.
+
+Contrôle rapide, dans l'éditeur SQL de TiDB Cloud :
 
 ```sql
 USE perfumum;
 SELECT COUNT(*) FROM molecules;
 SELECT COUNT(*) FROM plants;
 ```
-
-Les deux nombres doivent correspondre à ceux de la base d'origine.
-
-> Si le chargement échoue sur une instruction que TiDB ne connaît pas, notez le message exact et la ligne : c'est un cas à traiter avec un développeur, pas à contourner.
 
 ---
 
@@ -166,7 +166,7 @@ Les étiquettes disponibles se lisent sur GitHub : page du dépôt → **Package
 4. Réglages :
    - nom : `perfumum` ;
    - région : **Frankfurt (EU Central)** ;
-   - type d'instance : une offre **payante** d'au moins **1 Go de mémoire**, 2 Go de préférence. *À vérifier : les disques persistants ne sont pas proposés sur l'offre gratuite.*
+   - type d'instance : **1c-2g** (1 processeur, 2 Go de mémoire). Il faut une offre payante : ni le disque persistant ni la session à distance (étape 7) ne sont proposés sur l'offre gratuite.
 5. **Health Check Path** (dans les réglages avancés) : `/healthz`
 6. Ajoutez les variables d'environnement de l'étape 6, puis le disque de l'étape 5, avant de valider.
 
@@ -241,18 +241,86 @@ Une opération, à faire une fois, avec l'aide d'un développeur si besoin.
 
 Les dix-neuf images de l'interface qui venaient du stockage Manus (icônes de l'application, quelques illustrations) ont été retirées du code : il n'y a rien à copier pour elles. Conséquence visible : sur un téléphone, l'application installée sur l'écran d'accueil n'a pas d'icône propre.
 
-**Images enregistrées en base.** Les fichiers envoyés du temps de Manus sont référencés par leur ancienne adresse. Le script suivant montre ce qu'il changerait, **sans rien écrire** :
+**Images enregistrées en base.** Les fichiers envoyés du temps de Manus sont référencés en base par leur ancienne adresse. Il faut les copier sur le disque de Render, puis réécrire ces adresses.
+
+> **Sur la nouvelle base seulement.** Dans toute cette étape, `DATABASE_URL` est celle de la base TiDB Cloud de l'étape 1. Ne lancez jamais `migrate-media-urls.mjs` sur la base d'origine (Manus) : `--appliquer` y casserait l'affichage des images.
+
+### Dresser la liste
+
+Le script suivant montre ce qu'il changerait, **sans rien écrire** :
 
 ```bash
 DATABASE_URL='…la valeur de l étape 1…' node deploy/migrate-media-urls.mjs --liste
 ```
 
-Il affiche les tables et colonnes concernées, le nombre de lignes, et la liste des fichiers. Il faut ensuite :
+Il affiche les tables et colonnes concernées, le nombre de lignes, puis une ligne par fichier : l'ancienne adresse, une tabulation, la **clé**. La clé est le chemin que le fichier doit avoir sous `/app/uploads` (par exemple `variety-images/rose.jpg`).
 
-1. copier chaque fichier listé sur le disque, sous `/app/uploads/<clé>` (la colonne « clé » de la liste) ;
-2. relancer la commande en remplaçant `--liste` par `--appliquer` pour écrire les nouvelles adresses.
+### Copier les fichiers hérités sur le disque
 
-Faites un export de la base avant `--appliquer`.
+La copie passe par une session à distance (SSH) sur le service Render. Elle demande une image qui la permette : étiquette `sha-…` du lot 1 bis ou plus récente (voir `docs/RAPPORT-LOT-1.md`). Avec une image plus ancienne, la connexion est refusée.
+
+**1. Préparer les fichiers.** Sur votre ordinateur, rangez les fichiers dans un dossier, ici `heritage/`, en respectant les clés : le fichier de clé `variety-images/rose.jpg` va dans `heritage/variety-images/rose.jpg`. Vérifiez le compte :
+
+```bash
+find heritage -type f | wc -l
+```
+
+Le nombre doit être celui de la liste.
+
+**2. Créer une clé SSH**, si vous n'en avez pas :
+
+```bash
+ssh-keygen -t ed25519 -C "perfumum-render"
+```
+
+Collez le contenu du fichier `.pub` (la clé **publique**, jamais l'autre) dans votre compte Render, rubrique des clés SSH. *À vérifier : « Account Settings » → « SSH Public Keys ».*
+
+**3. Relever la commande de connexion.** Sur la page du service, Render donne la commande à utiliser (*à vérifier : bouton « Connect », onglet « SSH »*). Elle a cette forme :
+
+```
+ssh srv-0123456789abcdefghij@ssh.frankfurt.render.com
+```
+
+Dans les commandes qui suivent, remplacez `srv-…@ssh.frankfurt.render.com` par la vôtre.
+
+**4. Tester l'écriture avant de copier.** Cette commande crée puis supprime un fichier vide sur le disque :
+
+```bash
+ssh srv-…@ssh.frankfurt.render.com 'touch /app/uploads/.essai-ecriture && rm /app/uploads/.essai-ecriture && echo "écriture possible"'
+```
+
+Elle doit répondre `écriture possible`. Sinon, arrêtez-vous :
+
+- connexion refusée : la clé publique n'est pas enregistrée, ou l'image est trop ancienne ;
+- `Permission denied` ou `No such file or directory` sur `/app/uploads` : le disque n'est pas monté à cet endroit ou n'est pas inscriptible (étape 5).
+
+**5. Copier.** Les fichiers sont emballés sur votre ordinateur et déballés sur le disque, en un seul passage :
+
+```bash
+COPYFILE_DISABLE=1 tar -C heritage -cf - . | ssh srv-…@ssh.frankfurt.render.com 'tar -xf - -C /app/uploads'
+```
+
+`COPYFILE_DISABLE=1` évite, sur un Mac, d'ajouter des fichiers `._…` parasites ; ailleurs, il est sans effet. La commande ne supprime rien sur le disque ; un fichier de même clé est remplacé.
+
+**6. Vérifier.**
+
+```bash
+ssh srv-…@ssh.frankfurt.render.com 'find /app/uploads -type f | wc -l'
+```
+
+Le nombre doit être au moins celui de l'étape 1 (le disque peut déjà contenir des fichiers envoyés depuis le nouveau site).
+
+### Réécrire les adresses en base
+
+Faites un export de la nouvelle base, puis :
+
+```bash
+DATABASE_URL='…la valeur de l étape 1…' node deploy/migrate-media-urls.mjs --appliquer
+```
+
+Relancez ensuite avec `--liste` : il ne doit plus rien trouver. Enfin, ouvrez sur le site une page qui affiche une de ces images, ou directement `https://perfumum.onrender.com/files/<clé>`.
+
+Copiez les fichiers **avant** `--appliquer` : dans l'ordre inverse, les images cesseraient de s'afficher le temps de la copie.
 
 ---
 
@@ -344,4 +412,5 @@ Avant une opération risquée (migration, `--appliquer`), faites vous-même un e
 | « Trop d'essais » sur `/acces` pour tout le monde | `TRUST_PROXY` absent | Ajoutez `TRUST_PROXY=1`, attendez un quart d'heure |
 | Connexion administrateur : « La connexion locale n'est pas configurée » | `ADMIN_PASSWORD_HASH` absent ou tronqué | Recollez l'empreinte entière |
 | Les images envoyées disparaissent après un redéploiement | Disque absent, ou `STORAGE_LOCAL_DIR` différent du chemin de montage | Reprenez l'étape 5 |
+| La connexion SSH au service est refusée | Clé publique non enregistrée dans le compte Render, ou image antérieure au lot 1 bis (pas de dossier `~/.ssh`) | Enregistrez la clé ; déployez une image récente (étape 9) |
 | Mot de passe d'accès accepté, puis redemandé aussitôt | Site consulté en `http://` | Utilisez l'adresse en `https://` |
