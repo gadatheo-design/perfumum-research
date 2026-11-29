@@ -68,6 +68,23 @@ function wikidataVal(binding: any, key: string): string {
 
 // ─── Router ───────────────────────────────────────────────────────────────────
 
+/**
+ * Lit une colonne JSON censée contenir une liste. mysql2 rend une colonne de
+ * type JSON déjà décodée (un tableau) : lui appliquer JSON.parse plantait
+ * (« Unexpected end of JSON input » sur []). Une colonne TEXT arrive en
+ * chaîne. Valeur absente ou illisible : liste vide.
+ */
+function parseJsonList(value: unknown): unknown[] {
+  if (Array.isArray(value)) return value;
+  if (typeof value !== "string" || value.trim() === "") return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export const cinemaSmellscapesRouter = router({
 
   // ── SPARQL: Recherche de films par thème olfactif ──────────────────────────
@@ -467,10 +484,10 @@ LIMIT 30`;
       return {
         items: rows.map((r: any) => ({
           ...r,
-          linkedMoleculeIds: r.linked_molecule_ids ? JSON.parse(r.linked_molecule_ids) : [],
-          linkedPlantIds: r.linked_plant_ids ? JSON.parse(r.linked_plant_ids) : [],
-          linkedRecipeIds: r.linked_recipe_ids ? JSON.parse(r.linked_recipe_ids) : [],
-          tags: r.tags ? JSON.parse(r.tags) : [],
+          linkedMoleculeIds: parseJsonList(r.linked_molecule_ids),
+          linkedPlantIds: parseJsonList(r.linked_plant_ids),
+          linkedRecipeIds: parseJsonList(r.linked_recipe_ids),
+          tags: parseJsonList(r.tags),
         })),
         total: countRows[0]?.total ?? 0,
       };
@@ -491,10 +508,10 @@ LIMIT 30`;
       const r = rows[0];
       return {
         ...r,
-        linkedMoleculeIds: r.linked_molecule_ids ? JSON.parse(r.linked_molecule_ids) : [],
-        linkedPlantIds: r.linked_plant_ids ? JSON.parse(r.linked_plant_ids) : [],
-        linkedRecipeIds: r.linked_recipe_ids ? JSON.parse(r.linked_recipe_ids) : [],
-        tags: r.tags ? JSON.parse(r.tags) : [],
+        linkedMoleculeIds: parseJsonList(r.linked_molecule_ids),
+        linkedPlantIds: parseJsonList(r.linked_plant_ids),
+        linkedRecipeIds: parseJsonList(r.linked_recipe_ids),
+        tags: parseJsonList(r.tags),
       };
       } finally { await conn.end(); }
     }),

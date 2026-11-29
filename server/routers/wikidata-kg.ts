@@ -196,9 +196,9 @@ export const wikidataKgRouter = router({
             "SELECT id, name, wikidata_qid, cas_number FROM molecules WHERE id = ? LIMIT 1",
             [input.moleculeId]
           );
-          if (!rows[0]) throw new Error("Molécule introuvable");
+          if (!rows[0]) return { status: "molecule_introuvable" as const, qid: null };
           const mol = rows[0] as Record<string, unknown>;
-          qidToUse = mol.wikidata_qid as string | undefined;
+          qidToUse = (mol.wikidata_qid as string | null) || undefined;
 
           // Fallback : résolution via CAS si QID absent
           if (!qidToUse && mol.cas_number) {
@@ -211,10 +211,12 @@ export const wikidataKgRouter = router({
         }
       }
 
-      if (!qidToUse) throw new Error("QID Wikidata introuvable pour cette molécule");
+      // Une molécule sans QID Wikidata est une situation normale : c'est un
+      // résultat (statut « sans_qid »), pas une erreur serveur.
+      if (!qidToUse) return { status: "sans_qid" as const, qid: null };
 
       const kg = await buildMoleculeKG(qidToUse);
-      return { qid: qidToUse, ...kg };
+      return { status: "ok" as const, qid: qidToUse, ...kg };
     }),
 
   /**
