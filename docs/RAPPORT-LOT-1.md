@@ -145,6 +145,36 @@ Rien n'a été poussé sur `main`. Aucune connexion à la base de production ni 
 - **Navigateur.** La page `/acces` et la page `/suggestions-synergies` modifiée n'ont pas été ouvertes dans un navigateur ; elles ont été essayées par requêtes HTTP. Le service worker modifié n'a pas été essayé.
 - **Le WebSocket derrière la porte** est couvert par un test unitaire, pas par un essai dans l'image.
 
+## Lot 1 bis — connexion à distance et documentation de déploiement (29 novembre)
+
+But : pouvoir ouvrir une session SSH sur le service Render, pour copier sur le disque (`/app/uploads`) les fichiers hérités de Manus.
+
+**Image à déployer : `ghcr.io/gadatheo-design/perfumum-research:sha-47b24391fd633f08f84960cb5372b3105fc10e20`**, publiée par le workflow « Image Docker » (exécution 17, sur poussée). Le commit qui ajoute cette section produit lui aussi une image ; elle ne diffère de celle-ci que par ce rapport.
+
+### Dockerfile
+
+- Étape d'exécution, avant `USER node` : `/home/node/.ssh` est créé, propriétaire `node`, droits 0700. Rien d'autre ne change dans l'image.
+- **Shell de `node`** : `/bin/bash`. **`tar`** : présent dans `node:22-slim`, rien à ajouter. Les deux points sont contrôlés pendant la construction, qui s'arrête si l'un d'eux devenait faux après un changement de l'image de base. La construction a réussi : ils sont donc vrais dans l'image publiée.
+- Le disque est monté sur `/app/uploads`, pas sur `/home/node` : la troisième exigence de Render est remplie par la configuration du service, sans rien changer.
+
+### `docs/DEPLOIEMENT.md`
+
+- « Charger l'export » renvoie au script `perfumum-charger-tidb.sh` du kit de récupération : chargement d'un lot Dumpling, comparaison des comptes, mode `completer`.
+- Étape 7 : nouvelle partie « Copier les fichiers hérités sur le disque » (clé SSH, test d'écriture préalable, copie par `tar` et `ssh`, contrôle du nombre de fichiers), puis `migrate-media-urls.mjs --liste` et `--appliquer`, sur la nouvelle base seulement.
+- Type d'instance : `1c-2g`. Le mot « Standard » ne figurait pas dans le guide ; c'est la phrase « une offre payante d'au moins 1 Go » qui a été remplacée.
+- Une ligne ajoutée au tableau « En cas de problème » pour la connexion SSH refusée.
+
+### Vérifications
+
+- `pnpm test` : 103 fichiers, 1 469 tests réussis, 1 ignoré. `pnpm build:standalone` : vert. Workflow « Image Docker » : vert sur le commit `47b24391`.
+
+### Non vérifié
+
+- **La connexion SSH elle-même** : elle demande un compte Render et le service en marche. À essayer avec le test d'écriture de l'étape 7 du guide, après déploiement de l'image ci-dessus.
+- **La documentation de Render** (`render.com/docs/ssh`) n'était pas joignable depuis la session. Les exigences appliquées sont celles du brief. Dans le guide, l'emplacement des clés SSH dans le compte Render et celui de la commande de connexion sont marqués « À vérifier » ; l'exécution d'une commande à distance sans session interactive (`ssh … 'commande'`, dont dépend la copie par `tar`) est supposée permise.
+- **Le script `perfumum-charger-tidb.sh`** n'est pas dans le dépôt : le guide décrit ce qu'il fait d'après le brief et renvoie à sa propre notice pour les arguments.
+- Le guide compte « le nombre de la liste » sans le fixer : le brief parle de 49 fichiers, l'inventaire de `recovery-preparation/` en mentionnait 32 dans `variety_images`. La liste produite par `--liste` sur la nouvelle base fait foi.
+
 ## Ce qui reste ouvert
 
 ### À faire pour terminer le lot
