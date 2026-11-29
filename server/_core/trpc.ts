@@ -3,7 +3,15 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { TrpcContext } from "./context";
 
-const t = initTRPC.context<TrpcContext>().create({
+/**
+ * Classe d'accès d'une procédure, lisible sans l'exécuter
+ * (`procedure._def.meta`). Absente : procédure publique. Le test de fumée
+ * (server/api-smoke.test.ts) s'en sert pour savoir ce qui est réellement
+ * ouvert sans connexion.
+ */
+export type ProcedureMeta = { access?: "protected" | "admin" };
+
+const t = initTRPC.context<TrpcContext>().meta<ProcedureMeta>().create({
   transformer: superjson,
 });
 
@@ -30,9 +38,9 @@ const requireUser = t.middleware(async opts => {
   });
 });
 
-export const protectedProcedure = t.procedure.use(requireUser);
+export const protectedProcedure = t.procedure.meta({ access: "protected" }).use(requireUser);
 
-export const adminProcedure = t.procedure.use(
+export const adminProcedure = t.procedure.meta({ access: "admin" }).use(
   t.middleware(async opts => {
     const { ctx, next } = opts;
 

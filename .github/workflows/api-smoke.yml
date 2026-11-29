@@ -1,0 +1,51 @@
+name: Test de fumée de l'API
+
+# Lot B — charge le schéma réel dans MySQL 8, sème quelques lignes
+# synthétiques par table, puis appelle chaque procédure publique de lecture
+# sans argument (server/api-smoke.test.ts). Échoue sur toute erreur serveur
+# et sur toute requête refusée par la base. Aucune donnée réelle, aucun secret.
+
+on:
+  push:
+    branches: [main, autonomie, "claude/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: api-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Procédures publiques de lecture (MySQL 8)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: perfumum-test
+          MYSQL_DATABASE: perfumum_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pperfumum-test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      # Base jetable du service ci-dessus : ce mot de passe n'est pas un secret.
+      DATABASE_URL: mysql://root:perfumum-test@127.0.0.1:3306/perfumum_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Charger le schéma et les lignes synthétiques
+        run: pnpm test:db:load
+      - name: Test de fumée
+        run: pnpm test:smoke
