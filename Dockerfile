@@ -83,6 +83,16 @@ COPY --from=builder /app/dist ./dist
 # monté par Docker.
 # L'image de base fournit déjà un utilisateur non privilégié `node` (uid 1000).
 RUN mkdir -p /app/uploads && chown -R node:node /app
+
+# Session à distance de l'hébergeur (Render, « SSH » d'un service Docker) :
+# il exige que l'utilisateur de l'image ait un dossier ~/.ssh en droits 0700
+# et un shell. Le disque est monté sur /app/uploads, pas sur /home/node.
+# Les deux contrôles arrêtent la construction si l'image de base changeait :
+# le shell de `node` doit être /bin/bash, et tar doit être présent (la copie
+# de fichiers vers le disque se fait par « tar … | ssh … tar -x »).
+RUN install -d -m 0700 -o node -g node /home/node/.ssh \
+    && test "$(getent passwd node | cut -d: -f7)" = /bin/bash \
+    && command -v tar >/dev/null
 USER node
 
 # Le serveur doit tourner dans le même mode que le client compilé plus haut.
