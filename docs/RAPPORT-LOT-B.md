@@ -41,7 +41,7 @@ Pour reconnaître les procédures réservées sans les exécuter, `protectedProc
 
 Les 14 échecs sont les 13 de la sonde du 24.11 et un quatorzième, `cinemaSmellscapes.list`, que les lignes synthétiques ont fait apparaître. Le passage de 967 à 964 vient des trois procédures « mes… » devenues réservées.
 
-**Vérifications.** `pnpm check` : vert. `pnpm test` : 103 fichiers, 1 469 tests réussis, 1 ignoré. `pnpm build:standalone` : vert. `pnpm test:smoke` : 2 fichiers, 11 tests réussis, deux passages de suite. Non vérifié ici : le déroulement du workflow GitHub lui-même (pas de Docker dans l'environnement de la session) ; son résultat se lit sur la poussée de cette branche.
+**Vérifications.** `pnpm check` : vert. `pnpm test` : 103 fichiers, 1 469 tests réussis, 1 ignoré. `pnpm build:standalone` : vert. `pnpm test:smoke` : 2 fichiers, 11 tests réussis, deux passages de suite. Workflow GitHub « Test de fumée de l'API » : vert sur le commit `34821d44` (MySQL 8.0 en service, 1 min 13 s). Le test rouge de l'étape 1 (commit `f4865647`) n'a été constaté qu'en local : les commits ont été poussés ensemble.
 
 **Limites du test.**
 
