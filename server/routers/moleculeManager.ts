@@ -101,10 +101,10 @@ export const moleculeManagerRouter = router({
     if (!db) throw new Error("Database not available");
     
     const [rows] = await db.execute(sql`
-      SELECT m.id, m.name, COUNT(pm.id) as plant_links
+      SELECT m.id, m.name, COUNT(pm.plant_id) as plant_links
       FROM molecules m
       LEFT JOIN plant_molecules pm ON m.id = pm.molecule_id
-      GROUP BY m.id
+      GROUP BY m.id, m.name
       ORDER BY plant_links DESC
     `) as unknown as [SqlRow[]];
     
@@ -121,10 +121,10 @@ export const moleculeManagerRouter = router({
     if (!db) throw new Error("Database not available");
     
     const [rows] = await db.execute(sql`
-      SELECT p.id, p.name, p.category, COUNT(pm.id) as molecule_links
+      SELECT p.id, p.name, p.category, COUNT(pm.molecule_id) as molecule_links
       FROM plants p
       LEFT JOIN plant_molecules pm ON p.id = pm.plant_id
-      GROUP BY p.id
+      GROUP BY p.id, p.name, p.category
       ORDER BY p.name
     `) as unknown as [SqlRow[]];
     
@@ -224,7 +224,10 @@ export const moleculeManagerRouter = router({
 
     if (!Array.isArray(rows) || rows.length === 0) return [];
 
-    // Étape 2 : pour chaque groupe, récupérer les détails complets de chaque molécule
+    // Étape 2 : pour chaque groupe, récupérer les détails complets de chaque molécule.
+    // Schéma réel : la formule est dans chemicalFormula (à défaut formula) ; il
+    // n'existe ni table recipe_molecules ni colonne chemical_formula. Les
+    // recettes d'une molécule sont dans molecules_recettes et recette_molecules.
     const result = [];
     for (const r of rows) {
       const ids = String(r.ids).split(',').map(Number);
@@ -234,14 +237,15 @@ export const moleculeManagerRouter = router({
           m.name,
           m.cas_number,
           m.chemical_class,
-          m.chemical_formula,
-          COUNT(DISTINCT pm.plant_id) as plant_links,
-          COUNT(DISTINCT rm.recipe_id) as recipe_links
+          COALESCE(NULLIF(m.chemicalFormula, ''), m.formula) as chemical_formula,
+          (SELECT COUNT(DISTINCT pm.plant_id) FROM plant_molecules pm WHERE pm.molecule_id = m.id) as plant_links,
+          (SELECT COUNT(DISTINCT r.recette_id) FROM (
+             SELECT molecule_id, recette_id FROM molecules_recettes
+             UNION
+             SELECT molecule_id, recette_id FROM recette_molecules
+           ) r WHERE r.molecule_id = m.id) as recipe_links
         FROM molecules m
-        LEFT JOIN plant_molecules pm ON pm.molecule_id = m.id
-        LEFT JOIN recipe_molecules rm ON rm.molecule_id = m.id
         WHERE m.id IN (${sql.raw(ids.join(','))})
-        GROUP BY m.id, m.name, m.cas_number, m.chemical_class, m.chemical_formula
         ORDER BY m.id ASC
       `) as unknown as [SqlRow[]];
       const molecules = Array.isArray(molRows) ? molRows.map((m: SqlRow) => ({
@@ -373,8 +377,8 @@ export const moleculeManagerRouter = router({
 
       // Get paginated results
       const [rows] = await db.execute(sql`
-        SELECT pm.id, pm.plant_id, pm.molecule_id, pm.percentage, pm.percentage_min, pm.percentage_max, pm.percentage_typical, pm.source,
-               m.name as molecule_name, m.cas_number as molecule_cas, m.chemical_family,
+        SELECT pm.plant_id, pm.molecule_id, pm.percentage, pm.percentage_min, pm.percentage_max, pm.percentage_typical, pm.source,
+               m.name as molecule_name, m.cas_number as molecule_cas, m.chemicalFamily as chemical_family,
                p.name as plant_name, p.latin_name as plant_scientific_name
         FROM plant_molecules pm
         JOIN molecules m ON pm.molecule_id = m.id

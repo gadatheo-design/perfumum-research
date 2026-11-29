@@ -63,8 +63,9 @@ export const dataQualityRouter = router({
       FROM plant_molecules
     `) as unknown as [Record<string,unknown>[], unknown];
 
+    // Les recettes sont dans la table `recettes` : il n'y a pas de table `recipes`.
     const [recipeRes] = await dbInstance.execute(sql`
-      SELECT COUNT(*) as total FROM recipes
+      SELECT COUNT(*) as total FROM recettes
     `) as unknown as [Record<string,unknown>[], unknown];
 
     return {

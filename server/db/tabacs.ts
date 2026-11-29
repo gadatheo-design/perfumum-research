@@ -258,6 +258,8 @@ import {
   InsertMolecularInteraction,
 } from "../../drizzle/schema";
 import { getDb } from './core';
+import { queryRows } from './rawQuery';
+import { sqlInt, SQL_LIMIT_MAX, SQL_OFFSET_MAX } from './sqlInt';
 import { getMoleculeById } from './molecules';
 import { enrichMoleculeWithTranslation } from '../pubchem';
 import { enrichMoleculeWithTranslationChEBI } from '../chebi';
@@ -1249,7 +1251,9 @@ export async function getMoleculesWithSmiles(params: {
   
   const { search, chemicalClass, limit = 20, offset = 0 } = params;
   
-  let whereClause = "WHERE (smiles IS NOT NULL AND smiles != '') OR pubchem_cid IS NOT NULL";
+  // Parenthèses : sans elles, « A OR B AND recherche » n'appliquait la
+  // recherche qu'aux molécules ayant un CID PubChem.
+  let whereClause = "WHERE ((smiles IS NOT NULL AND smiles != '') OR pubchem_cid IS NOT NULL)";
   const queryParams: (string | number)[] = [];
   
   if (search) {
@@ -1263,26 +1267,29 @@ export async function getMoleculesWithSmiles(params: {
     queryParams.push(chemicalClass);
   }
   
-  // Count total
-  const countQuery = `SELECT COUNT(*) as total FROM molecules ${whereClause}`;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const _countResult = await (db as any).query(countQuery, queryParams);
-  const countResult = _countResult[0];
-  const total = Number(((countResult as unknown[])[0] as Record<string,unknown>)?.total || 0);
+  // queryRows : l'instance Drizzle n'a pas de méthode query(texte, paramètres)
+  // (« db.query is not a function »), et son execute() ignore les paramètres.
+  const countRows = await queryRows<{ total: number | string }>(
+    db,
+    `SELECT COUNT(*) as total FROM molecules ${whereClause}`,
+    queryParams
+  );
+  const total = Number(countRows[0]?.total || 0);
   
-  // Get molecules
-  const selectQuery = `
-    SELECT id, name, smiles, pubchem_cid, chemicalFormula, molecularWeight, 
+  const safeLimit = sqlInt(limit, { min: 1, max: SQL_LIMIT_MAX });
+  const safeOffset = sqlInt(offset, { min: 0, max: SQL_OFFSET_MAX });
+  const molecules = await queryRows<MoleculeWithSmiles>(
+    db,
+    `SELECT id, name, smiles, pubchem_cid, chemicalFormula, molecularWeight, 
            cas_number, chemical_class, iupac_name, inchi, inchi_key
     FROM molecules 
     ${whereClause}
     ORDER BY name ASC
-    LIMIT ? OFFSET ?
-  `;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [molecules] = await (db as any).execute(selectQuery, [...queryParams, limit, offset]);
+    LIMIT ${safeLimit} OFFSET ${safeOffset}`,
+    queryParams
+  );
   
-  return { molecules: molecules as MoleculeWithSmiles[], total };
+  return { molecules, total };
 }
 
 export async function getChemicalClasses(): Promise<{ name: string; count: number }[]> {
