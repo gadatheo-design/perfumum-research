@@ -20,7 +20,6 @@ PERFUMUM est hébergé par Manus et doit pouvoir tourner ailleurs : un service w
 | `pnpm install --frozen-lockfile` | Dépendances. pnpm **10.4.1** (champ `packageManager`). |
 | `pnpm test` | Tests unitaires, sans base. |
 | `pnpm test:integration` | Tests qui demandent une base de test peuplée (`DATABASE_URL`). |
-| `pnpm test:db:load` puis `pnpm test:smoke` | Base de test (schéma réel, lignes synthétiques ; `DATABASE_URL` vers une base nommée `…_test`, qui est vidée) puis test de fumée de l'API. Détail : `docs/RAPPORT-LOT-B.md`. |
 | `pnpm check` | Types. Demande jusqu'à 8 Go de mémoire. |
 | `pnpm build:standalone` | Construction en mode autonome. `pnpm build` : mode Manus. |
 | `docker build --platform linux/amd64 -t perfumum .` | Image de production. |
