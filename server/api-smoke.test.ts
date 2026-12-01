@@ -8,6 +8,7 @@
  * deploy/test-db/load.mjs), et échoue sur :
  *   - toute erreur serveur (exception, INTERNAL_SERVER_ERROR, délai dépassé) ;
  *   - toute procédure déclarée publique qui exige une connexion ;
+ *   - toute liste coupée par GROUP_CONCAT (avertissement 1260) ;
  *   - toute requête refusée par la base (table ou colonne inconnue, syntaxe…),
  *     même quand le code avale l'erreur et renvoie une liste vide : le
  *     compteur d'erreurs du serveur MySQL est relevé après chaque appel.

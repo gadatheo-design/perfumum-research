@@ -168,6 +168,47 @@ export function enforceMaxLifetime<T extends PoolEvents>(
   return pool;
 }
 
+/**
+ * Longueur maximale d'un GROUP_CONCAT, en octets, pour chaque session.
+ *
+ * MySQL 8 comme TiDB coupent le résultat d'un GROUP_CONCAT à
+ * `group_concat_max_len`, 1 024 octets par défaut, sans erreur : seulement
+ * l'avertissement 1260 (« Row … was cut by GROUP_CONCAT() »), que personne ne
+ * lit. Les listes de plantes ou de molécules arrivaient donc tronquées.
+ * La variable est de session sur les deux moteurs : elle est relevée à
+ * l'ouverture de chaque connexion du pool. 1 Mio couvre les plus longues
+ * listes de la base ; `DB_GROUP_CONCAT_MAX_LEN` permet de changer la valeur.
+ */
+export const DEFAULT_GROUP_CONCAT_MAX_LEN = 1_048_576;
+
+export function resolveGroupConcatMaxLen(raw: string | undefined = process.env.DB_GROUP_CONCAT_MAX_LEN): number {
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 1024) return DEFAULT_GROUP_CONCAT_MAX_LEN;
+  return Math.min(value, 1_073_741_824);
+}
+
+/** Connexion « cœur » de mysql2, telle que l'événement `connection` la donne. */
+interface SessionConnection {
+  query(sql: string, callback: (error: unknown) => void): unknown;
+}
+
+/**
+ * Règle la session de chaque connexion dès son ouverture. mysql2 exécute les
+ * commandes d'une connexion dans l'ordre : ce réglage passe avant la première
+ * requête de l'application. Extrait pour être testable sans base.
+ */
+export function applySessionSettings<T extends { on(event: "connection", listener: (connection: SessionConnection) => void): unknown }>(
+  pool: T,
+  groupConcatMaxLen: number = resolveGroupConcatMaxLen()
+): T {
+  pool.on("connection", connection => {
+    connection.query(`SET SESSION group_concat_max_len = ${groupConcatMaxLen}`, error => {
+      if (error) logger.warn("réglage de group_concat_max_len refusé", { error });
+    });
+  });
+  return pool;
+}
+
 const appPools = new Set<mysql.Pool>();
 
 /** Crée un pool muni des protections décrites en tête de fichier. */
@@ -179,6 +220,7 @@ export function createAppPool(uri: string, connectionLimit?: number): mysql.Pool
   });
   const pool = mysql.createPool(options);
   enforceMaxLifetime(pool as unknown as PoolEvents);
+  applySessionSettings(pool as unknown as Parameters<typeof applySessionSettings>[0]);
 
   // `pool.pool` est le pool « cœur » de mysql2 ; `_freeConnections` y est
   // privé. mysqlPool.test.ts vérifie dans le paquet installé que ce champ

@@ -223,3 +223,33 @@ describe("acquireUsable", () => {
     expect(acquire).toHaveBeenCalledTimes(3);
   });
 });
+
+describe("applySessionSettings", () => {
+  it("relève group_concat_max_len à l'ouverture de chaque connexion", async () => {
+    const { applySessionSettings, DEFAULT_GROUP_CONCAT_MAX_LEN } = await import("./mysqlPool");
+    const listeners: Array<(c: { query: (sql: string, cb: (e: unknown) => void) => void }) => void> = [];
+    const pool = { on: (_event: "connection", listener: (typeof listeners)[number]) => listeners.push(listener) };
+    applySessionSettings(pool);
+
+    const sent: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      listeners[0]({ query: (sql, cb) => { sent.push(sql); cb(null); } });
+    }
+    expect(sent).toEqual(Array(2).fill(`SET SESSION group_concat_max_len = ${DEFAULT_GROUP_CONCAT_MAX_LEN}`));
+  });
+
+  it("un refus du serveur n'interrompt rien", async () => {
+    const { applySessionSettings } = await import("./mysqlPool");
+    let listener: ((c: { query: (sql: string, cb: (e: unknown) => void) => void }) => void) | undefined;
+    applySessionSettings({ on: (_event: "connection", l: NonNullable<typeof listener>) => { listener = l; } });
+    expect(() => listener!({ query: (_sql, cb) => cb(new Error("variable inconnue")) })).not.toThrow();
+  });
+
+  it("borne la valeur de DB_GROUP_CONCAT_MAX_LEN", async () => {
+    const { resolveGroupConcatMaxLen, DEFAULT_GROUP_CONCAT_MAX_LEN } = await import("./mysqlPool");
+    expect(resolveGroupConcatMaxLen(undefined)).toBe(DEFAULT_GROUP_CONCAT_MAX_LEN);
+    expect(resolveGroupConcatMaxLen("abc")).toBe(DEFAULT_GROUP_CONCAT_MAX_LEN);
+    expect(resolveGroupConcatMaxLen("100")).toBe(DEFAULT_GROUP_CONCAT_MAX_LEN);
+    expect(resolveGroupConcatMaxLen("4194304")).toBe(4_194_304);
+  });
+});

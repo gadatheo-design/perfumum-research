@@ -9,6 +9,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { TRPCError } from "@trpc/server";
 import type { TrpcContext } from "./_core/context";
+import { getDb } from "./db";
+import { getMysqlConnection } from "./db/mysqlPool";
+import { queryRows } from "./db/rawQuery";
 import { appRouter } from "./routers";
 
 const caller = appRouter.createCaller({
@@ -68,6 +71,7 @@ describe("lot B : procédures corrigées", () => {
   it("plantVarieties.getExclusiveMolecules ne garde que les molécules propres aux plantes menacées", async () => {
     const all = await caller.plantVarieties.getExclusiveMolecules({});
     expect(all.map(m => m.id)).toEqual([1, 2, 3]);
+    expect(all[0]).toMatchObject({ totalPlantCount: 1, linkSources: ["source-1"], linksWithoutSource: 0 });
     // La plante 3 est « CR » : sa molécule sort dès que CR n'est plus retenu.
     const onlyExtinct = await caller.plantVarieties.getExclusiveMolecules({ statuses: ["EX", "EW"] });
     expect(onlyExtinct.map(m => m.id)).toEqual([1, 2]);
@@ -97,6 +101,25 @@ describe("lot B : procédures corrigées", () => {
     expect(items).toHaveLength(3);
     expect(items[0].tags).toEqual([]);
     expect(items[0].linkedMoleculeIds).toEqual([]);
+  });
+
+  it("GROUP_CONCAT n'est plus coupé à 1 024 octets, sur aucun des deux accès à la base", async () => {
+    const sqlText = "SELECT GROUP_CONCAT(REPEAT('x', 3000)) AS liste FROM molecules";
+    const expected = 4 * 3000 + 3; // 4 molécules, 3 virgules
+
+    const db = await getDb();
+    const viaDrizzle = await queryRows<{ liste: string }>(db!, sqlText);
+    expect(viaDrizzle[0].liste).toHaveLength(expected);
+
+    const conn = await getMysqlConnection();
+    try {
+      const [rows] = await conn.query(sqlText);
+      expect((rows as { liste: string }[])[0].liste).toHaveLength(expected);
+      const [warnings] = await conn.query("SHOW WARNINGS");
+      expect(warnings).toEqual([]);
+    } finally {
+      await conn.end();
+    }
   });
 
   it("les procédures « mes… » sont réservées", async () => {
