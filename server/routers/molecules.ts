@@ -414,7 +414,7 @@ export const moleculesRouter = router({
     
     // Molécules non enrichies pour ChEBI
     getUnenrichedForChEBI: publicProcedure
-      .input(z.object({ limit: z.number().optional().default(50) }))
+      .input(z.object({ limit: z.number().int().min(1).max(1000).optional().default(50) }))
       .query(async ({ input }) => {
         return await db.getUnenrichedMoleculesForChEBI(input.limit);
       }),

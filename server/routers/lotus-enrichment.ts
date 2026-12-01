@@ -17,11 +17,12 @@
  */
 
 import { z } from "zod";
+import { withCache, CACHE_TTL } from "../cache";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { getDb } from "../db/core";
 import { plants, molecules, plantMolecules } from "../../drizzle/schema";
-import { and, eq, isNull, like, or, sql } from 'drizzle-orm';
+import { and, count, eq, inArray, isNull, like, or, sql } from 'drizzle-orm';
 import { sparqlQuery } from "../utils/sparql";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -133,23 +134,28 @@ export const lotusEnrichmentRouter = router({
    * Health check — verify Wikidata SPARQL is accessible for LOTUS queries
    */
   getStats: publicProcedure.query(async () => {
-    try {
-      const query = `SELECT ?item WHERE { ?item wdt:P703 wd:Q193178 . } LIMIT 1`;
-      const bindings = await sparqlQuery(query);
-      return {
-        status: "ok",
-        message: "LOTUS/Wikidata SPARQL endpoint is accessible",
-        source: "Wikidata SPARQL (P703 = found in taxon)",
-        testResult: bindings.length > 0 ? "Rosa damascena molecules found" : "No results",
-        timestamp: new Date().toISOString(),
-      };
-    } catch (error: any) {
-      return {
-        status: "error",
-        message: `LOTUS/Wikidata SPARQL not responding: ${error?.message ?? "unknown error"}`,
-        timestamp: new Date().toISOString(),
-      };
-    }
+    // Un seul essai, 8 s au plus, résultat gardé 5 minutes : ce contrôle
+    // interrogeait Wikidata à chaque affichage, avec 25 s de délai et jusqu'à
+    // cinq essais (plus de deux minutes dans le pire cas).
+    return withCache("lotus:sparql-health", async () => {
+      try {
+        const query = `SELECT ?item WHERE { ?item wdt:P703 wd:Q193178 . } LIMIT 1`;
+        const bindings = await sparqlQuery(query, { maxRetries: 0, timeoutMs: 8_000 });
+        return {
+          status: "ok",
+          message: "LOTUS/Wikidata SPARQL endpoint is accessible",
+          source: "Wikidata SPARQL (P703 = found in taxon)",
+          testResult: bindings.length > 0 ? "Rosa damascena molecules found" : "No results",
+          timestamp: new Date().toISOString(),
+        };
+      } catch (error: any) {
+        return {
+          status: "error",
+          message: `LOTUS/Wikidata SPARQL not responding: ${error?.message ?? "unknown error"}`,
+          timestamp: new Date().toISOString(),
+        };
+      }
+    }, CACHE_TTL.MEDIUM);
   }),
 
   /**
@@ -469,21 +475,23 @@ export const lotusEnrichmentRouter = router({
         .where(like(plants.latinName, `${genus} %`))
         .orderBy(plants.latinName);
 
-      // Count existing molecule links per plant
-      const speciesWithCounts = await Promise.all(
-        speciesInDb.map(async (sp) => {
-          const links = await db
-            .select({ moleculeId: plantMolecules.moleculeId })
+      // Liaisons comptées par la base, en une requête (avant : une requête par
+      // espèce, qui rapatriait toutes les lignes pour les compter).
+      const ids = speciesInDb.map(sp => sp.id);
+      const counts = ids.length
+        ? await db
+            .select({ plantId: plantMolecules.plantId, total: count() })
             .from(plantMolecules)
-            .where(eq(plantMolecules.plantId, sp.id));
-          return {
-            id: sp.id,
-            name: sp.name,
-            latinName: sp.latinName,
-            existingMoleculeLinks: links.length,
-          };
-        })
-      );
+            .where(inArray(plantMolecules.plantId, ids))
+            .groupBy(plantMolecules.plantId)
+        : [];
+      const countByPlant = new Map(counts.map(c => [c.plantId, Number(c.total)]));
+      const speciesWithCounts = speciesInDb.map(sp => ({
+        id: sp.id,
+        name: sp.name,
+        latinName: sp.latinName,
+        existingMoleculeLinks: countByPlant.get(sp.id) ?? 0,
+      }));
 
       return {
         genus,

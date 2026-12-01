@@ -170,6 +170,23 @@ describe("lot B : procédures corrigées", () => {
     }
   });
 
+  it("étape 5 : mêmes résultats avec moins de requêtes", async () => {
+    const stats = await caller.referenceCitations.getStats();
+    expect(stats).toMatchObject({ totalCitingReferences: 3, totalCitedReferences: 3 });
+
+    const genus = await caller.lotusEnrichment.getGenusSpecies({ genus: "Exemplum" });
+    expect(genus.speciesCount).toBe(3);
+    expect(genus.species.map(sp => sp.existingMoleculeLinks)).toEqual([1, 1, 1]);
+
+    // Références et entités partagent les mots « name » : des suggestions
+    // sortent, sauf pour les liens qui existent déjà (référence n ↔ entité n).
+    const suggestions = await caller.referenceEntityLinks.suggestLinks({ minScore: 1, limit: 500 });
+    expect(Array.isArray(suggestions)).toBe(true);
+    for (const s of suggestions) {
+      expect(["molecule", "plant"]).toContain(s.entityType);
+    }
+  });
+
   it("les procédures « mes… » sont réservées", async () => {
     for (const call of [
       () => caller.formulas.getHistory(),

@@ -12,8 +12,9 @@ export const referenceCitationsRouter = router({
       citedId: z.number().optional(),
       citationType: z.string().optional(),
       verified: z.boolean().optional(),
-      limit: z.number().optional(),
-      offset: z.number().optional(),
+      // Bornés : sans plafond, un appel pouvait demander toute la table.
+      limit: z.number().int().min(1).max(1000).optional(),
+      offset: z.number().int().min(0).optional(),
     }).optional())
     .query(async ({ input }) => {
       return db.getAllReferenceCitations(input || {});
