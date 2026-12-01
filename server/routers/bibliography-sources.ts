@@ -167,7 +167,9 @@ export const bibliographySourcesRouter = router({
       const conn = await getMysqlConnection();
       try {
         const [rows] = await conn.execute(
-          `SELECT em.id, em.name, em.type, em.description, em.temperature, em.pressure, em.solvent,
+          // extraction_methods n'a ni type, ni temperature, pressure, solvent :
+          // la catégorie tient lieu de type, les conditions sont dans `parameters`.
+          `SELECT em.id, em.name, em.category AS type, em.description, em.parameters,
                   pem.is_key_finding, pem.notes as link_notes
            FROM extraction_methods em
            JOIN publication_extraction_methods pem ON pem.extraction_method_id = em.id

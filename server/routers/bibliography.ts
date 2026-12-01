@@ -954,7 +954,6 @@ export const bibliographyRouter = router({
             WHERE (title LIKE ${pattern}
               OR authors LIKE ${pattern}
               OR doi LIKE ${pattern})
-            AND deprecated_at IS NULL
             ORDER BY year DESC
             LIMIT ${input.limit}`
         );

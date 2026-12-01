@@ -423,7 +423,8 @@ export const wikidataKgRouter = router({
       const conn = await getMysqlConnection();
       try {
         const [rows] = await conn.execute<mysql.RowDataPacket[]>(
-          "SELECT chemical_family, sub_family FROM molecules WHERE id = ? LIMIT 1",
+          // Colonnes réelles : chemicalFamily et chemical_class (ni chemical_family ni sub_family).
+          "SELECT chemicalFamily AS chemical_family, chemical_class AS sub_family FROM molecules WHERE id = ? LIMIT 1",
           [input.moleculeId]
         );
         if (rows[0]) {

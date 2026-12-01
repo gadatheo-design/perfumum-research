@@ -69,10 +69,10 @@ async function getDbTimelineEvents(filters: {
     if (filters.yearFrom) { sql += ` AND be.year >= ?`; params.push(filters.yearFrom); }
     if (filters.yearTo)   { sql += ` AND be.year <= ?`; params.push(filters.yearTo); }
     if (filters.entityType === "molecule" && filters.entityId) {
-      sql += ` AND EXISTS (SELECT 1 FROM bibliography_molecule_links bml WHERE bml.bibliography_entry_id = be.id AND bml.molecule_id = ?)`;
+      sql += ` AND EXISTS (SELECT 1 FROM bibliography_entity_links bel WHERE bel.bibliography_id = be.id AND bel.entity_type = 'molecule' AND bel.entity_id = ?)`;
       params.push(filters.entityId);
     } else if (filters.entityType === "plant" && filters.entityId) {
-      sql += ` AND EXISTS (SELECT 1 FROM bibliography_plant_links bpl WHERE bpl.bibliography_entry_id = be.id AND bpl.plant_id = ?)`;
+      sql += ` AND EXISTS (SELECT 1 FROM bibliography_entity_links bel WHERE bel.bibliography_id = be.id AND bel.entity_type = 'plant' AND bel.entity_id = ?)`;
       params.push(filters.entityId);
     }
     sql += ` ORDER BY be.year DESC LIMIT ${Math.max(1, Math.floor(filters.limit))}`;

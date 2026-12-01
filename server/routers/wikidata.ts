@@ -358,7 +358,7 @@ export const wikidataRouter = router({
       const conn = await getDb();
       try {
         const [rows] = await conn.execute<import('mysql2').RowDataPacket[]>(
-          `SELECT id, name, wikidata_qid, cas_number, smiles, inchi_key, olfactive_profile
+          `SELECT id, name, wikidata_qid, cas_number, smiles, inchi_key, olfactiveProfile AS olfactive_profile
            FROM molecules WHERE id = ?`,
           [input.moleculeId]
         );

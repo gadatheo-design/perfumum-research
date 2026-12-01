@@ -29,6 +29,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { TRPCError } from "@trpc/server";
+import fs from "node:fs";
+import path from "node:path";
 import mysql from "mysql2/promise";
 import type { TrpcContext } from "./_core/context";
 import type { ProcedureMeta } from "./_core/trpc";
@@ -52,6 +54,7 @@ const IGNORED_SQL_ERRORS = new Set<number>([
 
 type Outcome =
   | { kind: "ok" }
+  | { kind: "absent" }
   | { kind: "argument" }
   | { kind: "externe"; detail: string }
   | { kind: "echec"; detail: string };
@@ -68,6 +71,99 @@ function publicQueries(): string[] {
     .sort();
 }
 
+type ZodLike = {
+  def?: Record<string, unknown> & { type?: string };
+  safeParse(value: unknown): { success: boolean };
+};
+
+const STRING_CANDIDATES = ["a", "name-1", "Q1001", "2026-01-01", "https://exemple.test/a", "a@exemple.test", "aaaaaaaaaa"];
+
+/**
+ * Plus petit argument valide pour un schéma zod : champs obligatoires
+ * seulement, identifiant 1 (la base de test a une ligne 1 dans chaque table),
+ * première valeur d'un enum, chaîne courte.
+ */
+function minimalValue(schema: ZodLike | undefined, text: string): unknown {
+  const def = schema?.def;
+  switch (def?.type) {
+    case "number":
+    case "int":
+    case "bigint":
+      return 1;
+    case "string":
+      return text;
+    case "boolean":
+      return false;
+    case "date":
+      return new Date("2026-01-01T12:00:00Z");
+    case "enum":
+      return Object.values(def.entries as Record<string, unknown>)[0];
+    case "literal":
+      return (def.values as unknown[])[0];
+    case "array":
+      return [minimalValue(def.element as ZodLike, text)];
+    case "object":
+      return Object.fromEntries(
+        Object.entries(def.shape as Record<string, ZodLike>)
+          .map(([key, child]) => [key, minimalValue(child, text)] as const)
+          .filter(([, value]) => value !== undefined)
+      );
+    case "nullable":
+    case "readonly":
+    case "nonoptional":
+      return minimalValue(def.innerType as ZodLike, text);
+    case "pipe":
+      return minimalValue(def.in as ZodLike, text);
+    case "union":
+      return minimalValue((def.options as ZodLike[])[0], text);
+    case "record":
+      return {};
+    default:
+      // optional, default, any, unknown… : rien à fournir.
+      return undefined;
+  }
+}
+
+/** Argument minimal accepté par la validation de la procédure, s'il en existe un. */
+function synthesizeInput(name: string): { found: boolean; input?: unknown } {
+  const procedures = (appRouter as unknown as {
+    _def: { procedures: Record<string, { _def: { inputs?: ZodLike[] } }> };
+  })._def.procedures;
+  const schema = procedures[name]._def.inputs?.[0];
+  // Quelques procédures valident par une fonction, pas par un schéma zod.
+  if (!schema || typeof schema.safeParse !== "function") return { found: false };
+  for (const text of STRING_CANDIDATES) {
+    const input = minimalValue(schema, text);
+    if (schema.safeParse(input).success) return { found: true, input };
+  }
+  return { found: false };
+}
+
+/**
+ * Procédures que le client appelle en lecture, hors écrans d'administration :
+ * `trpc.a.b.useQuery(` dans client/src, sauf les chemins contenant « admin ».
+ */
+function calledFromPublicPages(): Set<string> {
+  const root = path.resolve(import.meta.dirname, "..", "client", "src");
+  const found = new Set<string>();
+  const visit = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) visit(full);
+      else if (/\.tsx?$/.test(entry.name) && !/admin/i.test(path.relative(root, full))) {
+        const text = fs.readFileSync(full, "utf8");
+        for (const m of text.matchAll(
+          /\b(?:trpc|utils|trpcUtils)\.([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+)\.(?:useQuery|useInfiniteQuery|useSuspenseQuery|fetch|prefetch|ensureData)\b/g
+        )) {
+          found.add(m[1]);
+        }
+      }
+    }
+  };
+  visit(root);
+  return found;
+}
+
 function errorChain(error: unknown): string {
   const parts: string[] = [];
   let current: unknown = error;
@@ -78,7 +174,7 @@ function errorChain(error: unknown): string {
   }
   // Drizzle répète la requête à chaque niveau : une ligne, bornée, suffit.
   const text = [...new Set(parts)].join(" ← ").replace(/\s+/g, " ");
-  return text.length > 400 ? `${text.slice(0, 200)} … ${text.slice(-200)}` : text;
+  return text.length > 500 ? `${text.slice(0, 200)} … ${text.slice(-300)}` : text;
 }
 
 function createPublicContext(): TrpcContext {
@@ -101,7 +197,7 @@ function createPublicContext(): TrpcContext {
   };
 }
 
-async function callProcedure(name: string): Promise<Outcome> {
+async function callProcedure(name: string): Promise<Outcome & { withArgument: boolean }> {
   const caller = appRouter.createCaller(createPublicContext());
   const fn = name
     .split(".")
@@ -126,6 +222,8 @@ async function callProcedure(name: string): Promise<Outcome> {
       const chain = errorChain(error);
       if (error instanceof TRPCError) {
         if (error.code === "BAD_REQUEST") return { kind: "argument" };
+        // Ligne demandée absente : une réponse normale à un argument inventé.
+        if (error.code === "NOT_FOUND") return { kind: "absent" };
         if (error.code === "UNAUTHORIZED" || error.code === "FORBIDDEN") {
           return {
             kind: "echec",
@@ -141,7 +239,18 @@ async function callProcedure(name: string): Promise<Outcome> {
   };
 
   const bare = await attempt(undefined);
-  return bare.kind === "argument" ? attempt({}) : bare;
+  if (bare.kind !== "argument") return { ...bare, withArgument: false };
+  const empty = await attempt({});
+  if (empty.kind !== "argument") return { ...empty, withArgument: false };
+  const synthesized = synthesizeInput(name);
+  if (synthesized.found) return { ...(await attempt(synthesized.input)), withArgument: true };
+  // Validation par une fonction : on ne peut pas lire ce qu'elle attend.
+  // Essai des formes les plus courantes (identifiant, chaîne, objet à id).
+  for (const guess of [1, "a", { id: 1 }]) {
+    const outcome = await attempt(guess);
+    if (outcome.kind !== "argument") return { ...outcome, withArgument: true };
+  }
+  return { kind: "argument", withArgument: false };
 }
 
 describe("API : procédures publiques de lecture, sans argument", () => {
@@ -186,9 +295,15 @@ describe("API : procédures publiques de lecture, sans argument", () => {
       const names = publicQueries();
       expect(names.length).toBeGreaterThan(500);
 
-      const tally = { ok: 0, argument: 0, externe: 0, echec: 0 };
+      const publicPages = calledFromPublicPages();
+      const tally = { ok: 0, absent: 0, argument: 0, externe: 0, echec: 0 };
+      let withArgument = 0;
+      /** Échecs qui font échouer le test. */
       const failures: string[] = [];
+      /** Échecs avec argument inventé, hors pages publiques : signalés seulement. */
+      const reported: string[] = [];
       const external: string[] = [];
+      const unsynthesized: string[] = [];
       let before = await sqlErrorCounts();
 
       for (const name of names) {
@@ -200,25 +315,38 @@ describe("API : procédures publiques de lecture, sans argument", () => {
           if (delta > 0 && !IGNORED_SQL_ERRORS.has(num)) sqlErrors.push(`${num} ${errName} ×${delta}`);
         }
         before = after;
+        if (outcome.withArgument) withArgument++;
 
-        if (outcome.kind === "echec") {
+        const detail =
+          outcome.kind === "echec"
+            ? outcome.detail
+            : sqlErrors.length
+              ? `erreur ou avertissement SQL avalé (${sqlErrors.join(", ")})`
+              : null;
+        if (detail) {
           tally.echec++;
-          failures.push(`${name} : ${outcome.detail}`);
-        } else if (sqlErrors.length) {
-          tally.echec++;
-          failures.push(`${name} : erreur SQL avalée (${sqlErrors.join(", ")})`);
+          // Sans argument, tout échec compte. Avec un argument inventé, seules
+          // les procédures qu'une page publique appelle font échouer le test.
+          const blocking = !outcome.withArgument || publicPages.has(name);
+          (blocking ? failures : reported).push(
+            `${name}${outcome.withArgument ? " (argument minimal)" : ""} : ${detail}`
+          );
         } else {
           tally[outcome.kind]++;
           if (outcome.kind === "externe") external.push(name);
+          if (outcome.kind === "argument") unsynthesized.push(name);
         }
       }
 
       console.log(
-        `[fumée] ${names.length} procédures publiques de lecture : ${tally.ok} sans erreur, ` +
-          `${tally.argument} avec argument requis, ${tally.externe} bloquées par la coupure réseau, ` +
-          `${tally.echec} en échec.`
+        `[fumée] ${names.length} procédures publiques de lecture : ${tally.ok} sans erreur ` +
+          `(${withArgument} appelées avec un argument minimal), ${tally.absent} « introuvable », ` +
+          `${tally.argument} sans argument valide trouvé, ${tally.externe} bloquées par la coupure réseau, ` +
+          `${tally.echec} en échec (${failures.length} bloquants, ${reported.length} hors pages publiques).`
       );
       if (external.length) console.log(`[fumée] appel externe : ${external.join(", ")}`);
+      if (unsynthesized.length) console.log(`[fumée] sans argument valide : ${unsynthesized.join(", ")}`);
+      if (reported.length) console.log(`[fumée] hors pages publiques, à corriger :\n${reported.join("\n")}`);
 
       expect(failures, `\n${failures.join("\n")}\n`).toEqual([]);
     },

@@ -272,7 +272,9 @@ export async function searchPlantsByMolecule(moleculeName: string) {
   const db = await getDb();
   if (!db) return [];
   return db.select().from(plants)
-    .where(sql`JSON_SEARCH(${plants.dominantMolecules}, 'one', ${`%${moleculeName}%`}) IS NOT NULL`);
+    // dominant_molecules est une colonne TEXT, souvent du texte libre : JSON_SEARCH
+    // y échouait (« Invalid JSON text ») dès la première ligne qui n'est pas du JSON.
+    .where(like(plants.dominantMolecules, `%${moleculeName}%`));
 }
 
 export async function searchMoleculesByPlantSource(plantName: string) {

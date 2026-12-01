@@ -3,6 +3,7 @@
  */
 
 import { adminProcedure, router, publicProcedure, protectedProcedure } from "../_core/trpc";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { importMolecules, importRecettes, importAccords, importFamilles, importPlantes, importTerroirs, importMatieresPremières, importRegions, exportMoleculesAsCSVReal, exportMoleculesAsJSONReal, exportPlantesAsCSVReal, exportPlantesAsJSONReal, linkMoleculesToPlantBatch, type ImportResult } from "../import-utils";
 
@@ -326,7 +327,7 @@ export const importExportRouter = router({
     .query(({ input }) => {
       const template = TEMPLATES.find((t) => t.entity === input.entity);
       if (!template) {
-        throw new Error(`Modèle non trouvé : ${input.entity}`);
+        throw new TRPCError({ code: "NOT_FOUND", message: `Modèle non trouvé : ${input.entity}` });
       }
 
       const csv = generateCSVTemplate(template);
@@ -343,7 +344,7 @@ export const importExportRouter = router({
     .query(({ input }) => {
       const template = TEMPLATES.find((t) => t.entity === input.entity);
       if (!template) {
-        throw new Error(`Modèle non trouvé : ${input.entity}`);
+        throw new TRPCError({ code: "NOT_FOUND", message: `Modèle non trouvé : ${input.entity}` });
       }
 
       const json = generateJSONTemplate(template);
@@ -366,7 +367,7 @@ export const importExportRouter = router({
     .mutation(({ input }) => {
       const template = TEMPLATES.find((t) => t.entity === input.entity);
       if (!template) {
-        throw new Error(`Modèle non trouvé : ${input.entity}`);
+        throw new TRPCError({ code: "NOT_FOUND", message: `Modèle non trouvé : ${input.entity}` });
       }
 
       try {
