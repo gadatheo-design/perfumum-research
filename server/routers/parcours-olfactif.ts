@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { pageInput, toPage, sliceToPage } from "../_core/pagination";
+import { getMoleculesPage } from "../db/molecules";
+import { getPlantMoleculeLinksPage } from "../db/molecules-plant-sources";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -65,29 +68,21 @@ export const parcoursOlfactifRouter = router({
   // Récupérer les molécules avec filtres
   getMoleculesWithFilters: publicProcedure
     .input(z.object({
+      ...pageInput,
       family: z.string().optional(),
       gamme: z.string().optional(),
       search: z.string().optional(),
     }))
     .query(async ({ input }) => {
-      const allMolecules = await db.getAllMolecules();
-      let filtered = allMolecules;
-      
-      if (input.family) {
-        filtered = filtered.filter(m => m.family === input.family);
-      }
-      if (input.gamme) {
-        filtered = filtered.filter(m => m.chemicalClass === input.gamme);
-      }
-      if (input.search) {
-        const search = input.search.toLowerCase();
-        filtered = filtered.filter(m => 
-          m.name.toLowerCase().includes(search) ||
-          (m.olfactiveProfile && m.olfactiveProfile.toLowerCase().includes(search)) ||
-          (m.olfactiveProfile && m.olfactiveProfile.toLowerCase().includes(search))
-        );
-      }
-      return filtered;
+      // Filtres appliqués par la base, et non plus sur la table entière en mémoire.
+      const { items, total } = await getMoleculesPage({
+        limit: input.limit,
+        offset: input.offset,
+        family: input.family,
+        chemicalClass: input.gamme,
+        search: input.search,
+      });
+      return toPage(items, total, input.limit, input.offset);
     }),
 
   // Récupérer les options de filtres disponibles
@@ -117,17 +112,19 @@ export const parcoursOlfactifRouter = router({
   // Récupérer les liaisons plante-molécule enrichies
   getEnrichedPlantMoleculeLinks: publicProcedure
     .input(z.object({
+      ...pageInput,
       plantId: z.number().optional(),
       moleculeId: z.number().optional(),
     }))
     .query(async ({ input }) => {
       if (input.plantId) {
-        return db.getPlantMoleculesWithPercentages(input.plantId);
+        return sliceToPage(await db.getPlantMoleculesWithPercentages(input.plantId), input.limit, input.offset);
       }
       if (input.moleculeId) {
-        return db.getMoleculePlantsWithPercentages(input.moleculeId);
+        return sliceToPage(await db.getMoleculePlantsWithPercentages(input.moleculeId), input.limit, input.offset);
       }
-      return db.getAllPlantMoleculeLinks();
+      const { items, total } = await getPlantMoleculeLinksPage(input);
+      return toPage(items, total, input.limit, input.offset);
     }),
 
   // Statistiques du parcours

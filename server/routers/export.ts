@@ -1,36 +1,37 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { adminProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 import { molecules, recettes } from "../../drizzle/schema";
 
+// Exports complets (table entière en CSV) : réservés aux administrateurs.
 export const exportRouter = router({
-  molecules: publicProcedure.query(async () => {
+  molecules: adminProcedure.query(async () => {
     const molecules = await db.getAllMolecules();
     const { objectsToCSV } = await import('../csv-utils');
     return objectsToCSV(molecules);
   }),
 
-  recettes: publicProcedure.query(async () => {
+  recettes: adminProcedure.query(async () => {
     const recettes = await db.getAllRecettes();
     const { objectsToCSV } = await import('../csv-utils');
     return objectsToCSV(recettes);
   }),
 
-  accords: publicProcedure.query(async () => {
+  accords: adminProcedure.query(async () => {
     const accords = await db.getAllAccords();
     const { objectsToCSV } = await import('../csv-utils');
     return objectsToCSV(accords);
   }),
 
-  familles: publicProcedure.query(async () => {
+  familles: adminProcedure.query(async () => {
     const familles = await db.getAllFamilies();
     const { objectsToCSV } = await import('../csv-utils');
     return objectsToCSV(familles);
   }),
 
-  matieres: publicProcedure.query(async () => {
+  matieres: adminProcedure.query(async () => {
     const matieres = await db.getAllMatieres();
     const { objectsToCSV } = await import('../csv-utils');
     return objectsToCSV(matieres);

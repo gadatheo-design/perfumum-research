@@ -522,7 +522,8 @@ export const importExportRouter = router({
     }),
 
   // Export réel des molécules
-  exportMoleculesCSV: publicProcedure.query(async () => {
+  // Export complet : réservé aux administrateurs.
+  exportMoleculesCSV: adminProcedure.query(async () => {
     try {
       const csv = await exportMoleculesAsCSVReal();
       return {
@@ -536,7 +537,8 @@ export const importExportRouter = router({
     }
   }),
 
-  exportMoleculesJSON: publicProcedure.query(async () => {
+  // Export complet : réservé aux administrateurs.
+  exportMoleculesJSON: adminProcedure.query(async () => {
     try {
       const json = await exportMoleculesAsJSONReal();
       return {
@@ -551,7 +553,8 @@ export const importExportRouter = router({
   }),
 
   // Export réel des plantes
-  exportPlantesCSV: publicProcedure.query(async () => {
+  // Export complet : réservé aux administrateurs.
+  exportPlantesCSV: adminProcedure.query(async () => {
     try {
       const csv = await exportPlantesAsCSVReal();
       return {
@@ -565,7 +568,8 @@ export const importExportRouter = router({
     }
   }),
 
-  exportPlantesJSON: publicProcedure.query(async () => {
+  // Export complet : réservé aux administrateurs.
+  exportPlantesJSON: adminProcedure.query(async () => {
     try {
       const json = await exportPlantesAsJSONReal();
       return {

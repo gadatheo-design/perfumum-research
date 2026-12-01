@@ -398,38 +398,89 @@ export async function deleteMoleculePlantSource(id: number) {
 /**
  * Récupère toutes les origines géographiques avec le nombre de molécules associées
  */
+const plantMoleculeLinkColumns = {
+  // Colonnes du lien (plant_molecules n'a pas de colonne id : clé plant_id + molecule_id)
+  plantId: plantMolecules.plantId,
+  moleculeId: plantMolecules.moleculeId,
+  percentageMin: plantMolecules.percentageMin,
+  percentageMax: plantMolecules.percentageMax,
+  percentageTypical: plantMolecules.percentageTypical,
+  isSignature: plantMolecules.isSignature,
+  role: plantMolecules.role,
+  variabilityFactor: plantMolecules.variabilityFactor,
+  source: plantMolecules.source,
+  linkNotes: plantMolecules.notes,
+  // Colonnes de la plante
+  plantName: plants.name,
+  plantLatinName: plants.latinName,
+  plantFamily: plants.family,
+  // Colonnes de la molécule
+  moleculeName: molecules.name,
+  moleculeFamily: molecules.family,
+  moleculeCasNumber: molecules.casNumber,
+  moleculeOlfactiveProfile: molecules.olfactiveProfile,
+};
+export type PlantMoleculeLinkField = keyof typeof plantMoleculeLinkColumns;
+export const PLANT_MOLECULE_LINK_FIELDS = Object.keys(plantMoleculeLinkColumns) as [
+  PlantMoleculeLinkField,
+  ...PlantMoleculeLinkField[],
+];
+
+/** Toutes les liaisons. Réservé aux traitements internes : jamais renvoyé tel quel par une procédure publique. */
 export async function getAllPlantMoleculeLinks() {
   const db = await getDb();
   if (!db) return [];
-  
-  // Sélection explicite des colonnes pour éviter les conflits
-  // Note: la table plant_molecules n'a pas de colonne id (clé composite plant_id + molecule_id)
-  return db.select({
-    // Colonnes du lien
-    plantId: plantMolecules.plantId,
-    moleculeId: plantMolecules.moleculeId,
-    percentageMin: plantMolecules.percentageMin,
-    percentageMax: plantMolecules.percentageMax,
-    percentageTypical: plantMolecules.percentageTypical,
-    isSignature: plantMolecules.isSignature,
-    role: plantMolecules.role,
-    variabilityFactor: plantMolecules.variabilityFactor,
-    source: plantMolecules.source,
-    linkNotes: plantMolecules.notes,
-    // Colonnes de la plante
-    plantName: plants.name,
-    plantLatinName: plants.latinName,
-    plantFamily: plants.family,
-    // Colonnes de la molécule
-    moleculeName: molecules.name,
-    moleculeFamily: molecules.family,
-    moleculeCasNumber: molecules.casNumber,
-    moleculeOlfactiveProfile: molecules.olfactiveProfile,
-  })
+  return db.select(plantMoleculeLinkColumns)
     .from(plantMolecules)
     .innerJoin(plants, eq(plantMolecules.plantId, plants.id))
     .innerJoin(molecules, eq(plantMolecules.moleculeId, molecules.id))
     .orderBy(plants.name, molecules.name);
+}
+
+type PlantMoleculeLinkRow = Awaited<ReturnType<typeof getAllPlantMoleculeLinks>>[number];
+
+/**
+ * Une page de liaisons plante–molécule, triée par identifiants (ordre stable).
+ * `plantId` et `moleculeId` sont toujours renvoyés.
+ */
+export async function getPlantMoleculeLinksPage(options: {
+  limit: number;
+  offset: number;
+  plantId?: number;
+  moleculeId?: number;
+  fields?: PlantMoleculeLinkField[];
+}): Promise<{ items: Partial<PlantMoleculeLinkRow>[]; total: number }> {
+  const db = await getDb();
+  if (!db) return { items: [], total: 0 };
+
+  const conditions: SQL[] = [];
+  if (options.plantId !== undefined) conditions.push(eq(plantMolecules.plantId, options.plantId));
+  if (options.moleculeId !== undefined) conditions.push(eq(plantMolecules.moleculeId, options.moleculeId));
+  const where = conditions.length ? and(...conditions) : undefined;
+
+  const wanted = new Set<PlantMoleculeLinkField>(options.fields?.length ? options.fields : PLANT_MOLECULE_LINK_FIELDS);
+  wanted.add("plantId");
+  wanted.add("moleculeId");
+  const selection = Object.fromEntries(
+    PLANT_MOLECULE_LINK_FIELDS.filter(f => wanted.has(f)).map(f => [f, plantMoleculeLinkColumns[f]])
+  ) as Record<string, (typeof plantMoleculeLinkColumns)[PlantMoleculeLinkField]>;
+
+  const [rows, totals] = await Promise.all([
+    db.select(selection)
+      .from(plantMolecules)
+      .innerJoin(plants, eq(plantMolecules.plantId, plants.id))
+      .innerJoin(molecules, eq(plantMolecules.moleculeId, molecules.id))
+      .where(where)
+      .orderBy(asc(plantMolecules.plantId), asc(plantMolecules.moleculeId))
+      .limit(options.limit)
+      .offset(options.offset),
+    db.select({ total: count() })
+      .from(plantMolecules)
+      .innerJoin(plants, eq(plantMolecules.plantId, plants.id))
+      .innerJoin(molecules, eq(plantMolecules.moleculeId, molecules.id))
+      .where(where),
+  ]);
+  return { items: rows as Partial<PlantMoleculeLinkRow>[], total: Number(totals[0]?.total ?? 0) };
 }
 
 /**

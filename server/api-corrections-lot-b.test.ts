@@ -122,6 +122,54 @@ describe("lot B : procédures corrigées", () => {
     }
   });
 
+  it("molecules.listPage pagine, cherche, choisit les champs et donne le total", async () => {
+    const first = await caller.molecules.listPage({ limit: 2 });
+    expect(first).toMatchObject({ total: 4, limit: 2, offset: 0, nextOffset: 2 });
+    expect(first.items.map(m => m.id)).toEqual([1, 4]); // tri par nom, puis identifiant
+    const second = await caller.molecules.listPage({ limit: 2, offset: 2 });
+    expect(second.items.map(m => m.id)).toEqual([2, 3]);
+    expect(second.nextOffset).toBeNull();
+
+    // Par défaut : pas de colonnes lourdes.
+    expect(Object.keys(first.items[0])).toContain("olfactiveProfile");
+    expect(Object.keys(first.items[0])).not.toContain("pubchemSynonyms");
+    expect(Object.keys(first.items[0])).not.toContain("wikidataKgData");
+
+    const light = await caller.molecules.listPage({ fields: ["name"] });
+    expect(Object.keys(light.items[0]).sort()).toEqual(["id", "name"]);
+    const heavy = await caller.molecules.listPage({ fields: ["references"] });
+    expect(Object.keys(heavy.items[0]).sort()).toEqual(["id", "references"]);
+
+    const found = await caller.molecules.listPage({ search: "102-02" });
+    expect(found.items.map(m => m.id)).toEqual([2]);
+    expect(found.total).toBe(1);
+
+    expect((await caller.molecules.listPage()).limit).toBe(100);
+    await expect(caller.molecules.listPage({ limit: 1001 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("les liaisons plante–molécule sont paginées", async () => {
+    const page = await caller.plantMoleculeLinks.listPage({ limit: 2 });
+    expect(page).toMatchObject({ total: 3, nextOffset: 2 });
+    expect(page.items[0]).toMatchObject({ plantId: 1, moleculeId: 1, plantName: "name-1" });
+    const light = await caller.plantMoleculeLinks.listPage({ fields: ["percentageTypical"], plantId: 2 });
+    expect(light.total).toBe(1);
+    expect(Object.keys(light.items[0]).sort()).toEqual(["moleculeId", "percentageTypical", "plantId"]);
+    expect((await caller.contributor.getAllPlantMoleculeLinks({ limit: 1, offset: 1 })).items).toHaveLength(1);
+    expect((await caller.parcoursOlfactif.getMoleculesWithFilters({ search: "name-3" })).total).toBe(1);
+    expect((await caller.moleculeScientificData.getWithCas()).total).toBe(3);
+  });
+
+  it("les exports complets sont réservés aux administrateurs", async () => {
+    for (const call of [
+      () => caller.export.molecules(),
+      () => caller.importExport.exportMoleculesJSON(),
+      () => caller.importExport.exportPlantesCSV(),
+    ]) {
+      await expect(call()).rejects.toMatchObject({ code: "FORBIDDEN" });
+    }
+  });
+
   it("les procédures « mes… » sont réservées", async () => {
     for (const call of [
       () => caller.formulas.getHistory(),
