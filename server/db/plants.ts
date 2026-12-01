@@ -627,6 +627,9 @@ export async function getExclusiveMolecules(statuses: string[] = ['EX', 'EW', 'C
   // Pas de filtre WHERE sur le statut : il réduisait le décompte aux seules
   // plantes menacées, et la condition HAVING (toutes les plantes de la
   // molécule sont menacées) devenait toujours vraie.
+  // Cette exclusivité décrit l'état de la base, pas la nature : la plupart
+  // de ces molécules n'y sont reliées qu'à une seule plante. D'où le nombre
+  // de plantes reliées et la source des liens, renvoyés pour être affichés.
   const rows = await queryRows(
     db,
     `SELECT
@@ -639,7 +642,9 @@ export async function getExclusiveMolecules(statuses: string[] = ['EX', 'EW', 'C
       GROUP_CONCAT(DISTINCT p.conservation_status ORDER BY p.conservation_status SEPARATOR ',') AS statuses,
       GROUP_CONCAT(DISTINCT p.name ORDER BY p.name SEPARATOR ' | ') AS plant_names,
       GROUP_CONCAT(DISTINCT p.latin_name ORDER BY p.latin_name SEPARATOR ' | ') AS latin_names,
-      GROUP_CONCAT(DISTINCT p.id ORDER BY p.id SEPARATOR ',') AS plant_ids
+      GROUP_CONCAT(DISTINCT p.id ORDER BY p.id SEPARATOR ',') AS plant_ids,
+      GROUP_CONCAT(DISTINCT NULLIF(TRIM(pm.source), '') ORDER BY pm.source SEPARATOR ' | ') AS link_sources,
+      SUM(CASE WHEN pm.source IS NULL OR TRIM(pm.source) = '' THEN 1 ELSE 0 END) AS links_without_source
     FROM molecules m
     JOIN plant_molecules pm ON pm.molecule_id = m.id
     JOIN plants p ON p.id = pm.plant_id
@@ -664,6 +669,10 @@ export async function getExclusiveMolecules(statuses: string[] = ['EX', 'EW', 'C
     plantNames: (r.plant_names as string || '').split(' | ').filter(Boolean),
     latinNames: (r.latin_names as string || '').split(' | ').filter(Boolean),
     plantIds: (r.plant_ids as string || '').split(',').filter(Boolean).map(Number),
+    // Provenance des liens plante–molécule (plant_molecules.source, donnée
+    // importée : LOTUS, KNApSAcK…). Vide : aucun lien ne cite de source.
+    linkSources: (r.link_sources as string || '').split(' | ').filter(Boolean),
+    linksWithoutSource: Number(r.links_without_source || 0),
   }));
 }
 

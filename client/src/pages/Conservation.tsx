@@ -160,8 +160,8 @@ function ExclusiveMoleculesSection() {
           <div className="flex-1 min-w-0">
             <h2 className="text-xl font-bold tracking-tight">Molécules en péril</h2>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-              Ces molécules odorantes sont documentées <strong>exclusivement</strong> dans des espèces EX, EW, CR ou EN.
-              Si ces plantes disparaissent, ces composés chimiques disparaissent avec elles — patrimoine olfactif irremplaçable.
+              Dans la base PERFUMUM, ces molécules ne sont reliées qu'à des espèces classées EX, EW, CR ou EN.
+              La plupart n'y sont reliées qu'à une seule plante : cette exclusivité décrit l'état de la base, pas leur répartition dans la nature.
             </p>
           </div>
         </div>
@@ -236,6 +236,14 @@ function ExclusiveMoleculesSection() {
                       <p className="text-[11px] text-muted-foreground mt-1 line-clamp-2 italic">
                         {mol.plantNames.slice(0, 2).join(", ")}
                         {mol.plantNames.length > 2 && ` +${mol.plantNames.length - 2}`}
+                      </p>
+                      {/* Ce que dit la base, et d'où vient le lien (donnée importée) */}
+                      <p className="text-[10px] text-muted-foreground mt-1.5 leading-snug">
+                        reliée à {mol.totalPlantCount} {mol.totalPlantCount > 1 ? "plantes" : "plante"} dans la base
+                        <br />
+                        {mol.linkSources.length > 0
+                          ? `Source du lien (importée) : ${mol.linkSources.join(", ")}`
+                          : "Source du lien : non renseignée"}
                       </p>
                     </div>
                   </Link>
