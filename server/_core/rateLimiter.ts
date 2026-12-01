@@ -30,9 +30,36 @@ const HEAVY_KEYWORDS = [
   "bulk",
   "migrate",
   "reclassify",
+  // Exports complets (réservés aux administrateurs depuis le lot B).
+  "export",
 ];
 
-function createLimiter(options: {
+/**
+ * Classe de débit d'un appel tRPC, d'après son chemin.
+ *
+ *  - « lourde »   : import, enrichissement, synchronisation, traitement par
+ *                   lot, export — 20 appels par quart d'heure et par adresse ;
+ *  - « generale » : tout le reste (lectures, écritures unitaires) — 300.
+ *
+ * Un appel groupé (`a.b,c.d`) prend la classe la plus stricte de ses
+ * procédures : le chemin les contient toutes. Les mots-clés portent sur le
+ * nom complet, routeur compris : une lecture d'un routeur d'enrichissement
+ * (qui interroge souvent un service externe) reste classée lourde.
+ * server/rate-limiter.test.ts vérifie la classe de chaque procédure.
+ */
+export type RateClass = "lourde" | "generale";
+
+export function classifyTrpcPath(path: string): RateClass {
+  const lower = path.toLowerCase();
+  return HEAVY_KEYWORDS.some(kw => lower.includes(kw)) ? "lourde" : "generale";
+}
+
+export const RATE_LIMITS: Record<RateClass, { windowMs: number; max: number }> = {
+  generale: { windowMs: 15 * 60 * 1000, max: 300 },
+  lourde: { windowMs: 15 * 60 * 1000, max: 20 },
+};
+
+export function createLimiter(options: {
   windowMs: number;
   max: number;
   message: string;
@@ -62,28 +89,35 @@ function createLimiter(options: {
     if (existing.count > options.max) {
       const retryAfterSec = Math.ceil((existing.resetAt - now) / 1000);
       res.setHeader("Retry-After", String(retryAfterSec));
-      return res.status(429).json({ error: options.message });
+      // Enveloppe d'erreur tRPC (le client de l'application la lit telle
+      // quelle, y compris pour un appel groupé), aux trois champs du format
+      // d'erreur unique : message, code, identifiant de requête.
+      return res.status(429).json({
+        error: {
+          json: {
+            message: options.message,
+            code: -32029,
+            data: { code: "TOO_MANY_REQUESTS", httpStatus: 429, requestId: req.requestId },
+          },
+        },
+      });
     }
 
     return next();
   };
 }
 
-const generalLimiter = createLimiter({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 300, // généreux pour un usage normal de lecture
-  message: "Trop de requêtes, réessayez dans quelques minutes.",
-});
-
-const heavyLimiter = createLimiter({
-  windowMs: 15 * 60 * 1000,
-  max: 20, // bien plus strict : imports / enrichissements / synchronisations
-  message:
-    "Limite atteinte pour les opérations d'import/enrichissement. Réessayez plus tard.",
-});
+const limiters: Record<RateClass, ReturnType<typeof createLimiter>> = {
+  generale: createLimiter({
+    ...RATE_LIMITS.generale, // généreux pour un usage normal de lecture
+    message: "Trop de requêtes, réessayez dans quelques minutes.",
+  }),
+  lourde: createLimiter({
+    ...RATE_LIMITS.lourde, // bien plus strict : imports / enrichissements / synchronisations / exports
+    message: "Limite atteinte pour les opérations d'import/enrichissement. Réessayez plus tard.",
+  }),
+};
 
 export function trpcRateLimiter(req: Request, res: Response, next: NextFunction) {
-  const path = req.path.toLowerCase();
-  const isHeavy = HEAVY_KEYWORDS.some(kw => path.includes(kw));
-  return (isHeavy ? heavyLimiter : generalLimiter)(req, res, next);
+  return limiters[classifyTrpcPath(req.path)](req, res, next);
 }
