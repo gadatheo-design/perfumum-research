@@ -4,11 +4,10 @@
  *
  *   DATABASE_URL=mysql://user:pass@127.0.0.1:3306/perfumum_test node deploy/test-db/load.mjs
  *
- * 1. VIDE la base désignée (toutes ses tables), puis charge le schéma :
- *    deploy/schema/schema-2026-11-14.sql (export de la base réelle) s'il est
- *    présent, sinon deploy/schema/schema-2026-10-23-inventaire.sql
- *    (reconstruit par tools/build-test-schema.mjs). TEST_DB_SCHEMA impose un
- *    autre fichier.
+ * 1. VIDE la base désignée (tables et vues), puis charge le schéma réel :
+ *    deploy/schema/schema-2026-11-14.sql (structure de la base au 14.11.2026 :
+ *    293 tables, 3 vues, clés étrangères et index ; fabriqué par
+ *    deploy/schema/fabriquer-schema.py). TEST_DB_SCHEMA impose un autre fichier.
  * 2. Sème TEST_DB_ROWS lignes (3 par défaut) dans chaque table, à partir des
  *    types lus dans information_schema : aucune donnée réelle.
  * 3. Ajoute quelques cas particuliers (doublon, identifiant absent).
@@ -35,7 +34,6 @@ if (!/_test$/.test(dbName)) {
 const candidates = [
   process.env.TEST_DB_SCHEMA,
   "deploy/schema/schema-2026-11-14.sql",
-  "deploy/schema/schema-2026-10-23-inventaire.sql",
 ].filter(Boolean);
 const schemaFile = candidates.map(f => path.resolve(root, f)).find(existsSync);
 if (!schemaFile) {
@@ -60,6 +58,10 @@ const [old] = await conn.query(
 );
 for (const t of old) await conn.query(`DROP TABLE IF EXISTS ${q(t.name)}`);
 await conn.query("SET FOREIGN_KEY_CHECKS=0;\n" + readFileSync(schemaFile, "utf8"));
+// Le fichier de schéma peut rétablir le contrôle des clés étrangères en fin
+// de chargement : on le coupe de nouveau, les lignes synthétiques étant
+// semées table par table, sans ordre de dépendance.
+await conn.query("SET FOREIGN_KEY_CHECKS=0");
 
 // ── 2. Lignes synthétiques ───────────────────────────────────────────────────
 const [cols] = await conn.query(
