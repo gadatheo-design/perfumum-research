@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAllPlantMoleculeLinks } from "@/hooks/useAllPages";
 import { Link } from "wouter";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -103,7 +104,7 @@ const liaisonConfigs = [
     id: "plant-molecule",
     label: "Plante ↔ Molécule",
     description: "Liaisons entre plantes et molécules",
-    endpoint: "plantMoleculeLinks?.getAll",
+    endpoint: "plantMoleculeLinks.listPage",
   },
   {
     id: "plant-terroir",
@@ -124,7 +125,7 @@ export default function AdminImportExport() {
   // Queries pour obtenir les données
   const { data: plantsData } = trpc.plants.list.useQuery();
   const { data: terroirsData } = trpc.terroirs.getAll.useQuery();
-  const { data: plantMoleculeLinks } = trpc.plantMoleculeLinks?.getAll.useQuery();
+  const { data: plantMoleculeLinks } = useAllPlantMoleculeLinks();
   const { data: plantTerroirs } = trpc.plantTerroirs?.getAll.useQuery();
 
   // Toggle sélection d'une entité

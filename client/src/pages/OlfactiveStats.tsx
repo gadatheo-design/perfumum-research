@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -21,7 +22,7 @@ import {
 } from "lucide-react";
 
 export default function OlfactiveStats() {
-  const { data: molecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules } = useAllMolecules();
   const { data: flavornetStats } = trpc.flavornet.getEnrichmentStats.useQuery();
   const { data: ifraStats } = trpc.ifra.getEnrichmentStats.useQuery();
   const { data: availablePercepts } = trpc.flavornet.getUniquePercepts.useQuery();

@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
+import { useAllMolecules, useAllPlantMoleculeLinks } from "@/hooks/useAllPages";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -156,9 +157,9 @@ export default function ParcoursOlfactif() {
   // Queries
   const { data: terroirs, isLoading: loadingTerroirs } = trpc.terroirs?.getAll.useQuery();
   const { data: allPlants, isLoading: loadingPlants } = trpc.plants.list.useQuery();
-  const { data: allMolecules, isLoading: loadingMolecules } = trpc.molecules.list.useQuery();
+  const { data: allMolecules, isLoading: loadingMolecules } = useAllMolecules();
   const { data: plantTerroirs } = trpc.plantTerroirs?.getAll.useQuery();
-  const { data: plantMolecules } = trpc.plantMoleculeLinks.getAll.useQuery();
+  const { data: plantMolecules } = useAllPlantMoleculeLinks();
   const { data: filterOptions } = trpc.parcoursOlfactif.getFilterOptions.useQuery();
   const { data: curatedJourneys, isLoading: loadingJourneys } = trpc.curatedJourneys?.listPublished.useQuery();
   const { data: featuredJourneys } = trpc.curatedJourneys?.getFeatured.useQuery();

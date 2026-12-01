@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Link } from "wouter";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -76,7 +77,7 @@ export default function CoverageGoalDashboard() {
   // Queries
   const { data: coverageStats, isLoading: loadingStats, refetch: refetchStats } = trpc.linkingCoverage.getStats.useQuery();
   const { data: auditStats, isLoading: loadingAudit, refetch: refetchAudit } = trpc.linkingCoverage.getPlantMoleculeAuditStats.useQuery();
-  const { data: allMolecules } = trpc.molecules.list.useQuery();
+  const { data: allMolecules } = useAllMolecules();
   const { data: allPlants } = trpc.plants.list.useQuery();
 
   // Mutation pour créer une liaison

@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { safeJsonParse } from "@/lib/utils";
+import { useAllMolecules, useInvalidateAllMolecules } from "@/hooks/useAllPages";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
@@ -46,11 +47,13 @@ export default function AdminReferences() {
     pages: ''
   });
 
-  const { data: molecules, isLoading } = trpc.molecules?.list.useQuery();
+  // `references` est une colonne lourde : elle n'est renvoyée que demandée.
+  const { data: molecules, isLoading } = useAllMolecules({ fields: ["id", "name", "references"] });
+  const invalidateMolecules = useInvalidateAllMolecules();
   const updateMolecule = trpc.molecules?.updateReferences.useMutation({
     onSuccess: () => {
       toast({ title: "✅ Références mises à jour", variant: "default" });
-      utils.molecules?.list.invalidate();
+      invalidateMolecules();
       setEditingRef(null);
       setShowAddForm(false);
       resetForm();

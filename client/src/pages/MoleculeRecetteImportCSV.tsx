@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Link } from "wouter";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -54,7 +55,7 @@ export default function MoleculeRecetteImportCSV() {
   const utils = trpc.useUtils();
 
   // Queries pour la validation
-  const { data: molecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules } = useAllMolecules();
   const { data: recettes } = trpc.recettes?.list.useQuery();
 
   // Mutation

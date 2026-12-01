@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { Header } from "@/components/layout/Header";
@@ -40,7 +41,7 @@ export default function GrapheMoleculesRecettes() {
   
   // Charger les données réelles via tRPC
   const { data: recettesData, isLoading: recettesLoading } = trpc.recettes.getAllWithMolecules.useQuery();
-  const { data: allMolecules } = trpc.molecules.list.useQuery();
+  const { data: allMolecules } = useAllMolecules();
   const terpenes = allMolecules?.filter((m: any) => [1, 2, 3, 4, 5, 6, 7].includes(m.id)) || [];
   
   useEffect(() => {

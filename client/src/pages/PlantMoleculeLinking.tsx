@@ -67,7 +67,13 @@ export default function PlantMoleculeLinking() {
   
   const orphanPlants = trpc.contributor.getOrphanPlants.useQuery({ limit: 20 });
   const orphanMolecules = trpc.contributor.getOrphanMolecules.useQuery({ limit: 20 });
-  const allLinks = trpc.contributor.getAllPlantMoleculeLinks.useQuery({ limit: 100, offset: 0 });
+  // Liaisons existantes : 100 par page (la table entière partait à chaque visite).
+  const LINKS_PER_PAGE = 100;
+  const [linksOffset, setLinksOffset] = useState(0);
+  const allLinks = trpc.contributor.getAllPlantMoleculeLinks.useQuery(
+    { limit: LINKS_PER_PAGE, offset: linksOffset },
+    { placeholderData: previous => previous }
+  );
   
   const linkExists = trpc.contributor.checkLinkExists.useQuery(
     { plantId: selectedPlant?.id || 0, moleculeId: selectedMolecule?.id || 0 },
@@ -607,7 +613,7 @@ export default function PlantMoleculeLinking() {
                   <CardContent>
                     <ScrollArea className="h-[500px]">
                       <div className="space-y-2">
-                        {allLinks.data?.map((link: any, index: number) => (
+                        {allLinks.data?.items.map((link: any, index: number) => (
                           <div
                             key={index}
                             className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition-colors"
@@ -647,7 +653,7 @@ export default function PlantMoleculeLinking() {
                             </div>
                           </div>
                         ))}
-                        {allLinks.data?.length === 0 && (
+                        {allLinks.data?.items.length === 0 && (
                           <div className="text-center py-8 text-muted-foreground">
                             <Info className="h-8 w-8 mx-auto mb-2" />
                             Aucune liaison trouvée.
@@ -655,6 +661,31 @@ export default function PlantMoleculeLinking() {
                         )}
                       </div>
                     </ScrollArea>
+                    {allLinks.data && allLinks.data.total > 0 && (
+                      <div className="flex items-center justify-between gap-3 pt-4 text-sm text-muted-foreground">
+                        <span>
+                          Liaisons {allLinks.data.offset + 1} à {allLinks.data.offset + allLinks.data.items.length} sur {allLinks.data.total}
+                        </span>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={linksOffset === 0}
+                            onClick={() => setLinksOffset(Math.max(0, linksOffset - LINKS_PER_PAGE))}
+                          >
+                            Précédentes
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={allLinks.data.nextOffset === null}
+                            onClick={() => setLinksOffset(allLinks.data!.nextOffset ?? linksOffset)}
+                          >
+                            Suivantes
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </TabsContent>

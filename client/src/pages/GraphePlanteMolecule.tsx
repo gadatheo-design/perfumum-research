@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAllPlantMoleculeLinks } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 // DashboardLayout removed — public page, no auth required
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,7 +40,7 @@ export default function GraphePlanteMolecule() {
   const [activeTab, setActiveTab] = useState("graph");
   
   // Récupérer toutes les liaisons plante-molécule
-  const { data: links, isLoading, refetch } = trpc.plantMoleculeLinks.getAll.useQuery();
+  const { data: links, isLoading, refetch } = useAllPlantMoleculeLinks();
   
   // Statistiques de couverture
   const { data: stats } = trpc.linkingCoverage.getPlantMoleculeAuditStats.useQuery();

@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useAllPlantMoleculeLinks } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/layout/Footer";
@@ -19,7 +20,7 @@ import {
 } from "lucide-react";
 
 export default function PlantMoleculeNetwork() {
-  const { data: links, isLoading } = trpc.plantMoleculeLinks.getAll.useQuery();
+  const { data: links, isLoading } = useAllPlantMoleculeLinks();
   
   // Statistiques
   const stats = {

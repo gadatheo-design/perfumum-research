@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,7 +34,7 @@ export default function ExportBibliographique() {
   const [generatedCitations, setGeneratedCitations] = useState<string>("");
 
   // Récupérer toutes les molécules
-  const { data: molecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules } = useAllMolecules();
   
   // Récupérer toutes les recettes
   const { data: recettes } = trpc.recettes?.list.useQuery();

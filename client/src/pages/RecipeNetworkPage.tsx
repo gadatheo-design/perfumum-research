@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { RecipeNetworkGraph } from "@/components/charts/RecipeNetworkGraph";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +9,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 export function RecipeNetworkPage() {
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
-  const { data: molecules, isLoading: loadingMolecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
 
   const isLoading = loadingRecettes || loadingMolecules;
 

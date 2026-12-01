@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -162,7 +163,7 @@ export default function SimplifiedContributorForm() {
   );
 
   // Queries pour la recherche de liaisons
-  const { data: allMolecules } = trpc.molecules.list.useQuery();
+  const { data: allMolecules } = useAllMolecules();
   const { data: allPlants } = trpc.plants.list.useQuery();
 
   // Filtrage pour la recherche

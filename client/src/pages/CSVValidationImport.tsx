@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -214,7 +215,7 @@ export default function CSVValidationImport() {
   const [editedData, setEditedData] = useState<Record<string, string>>({});
 
   // Queries pour la détection de doublons
-  const { data: existingMolecules } = trpc.molecules.list.useQuery(undefined, {
+  const { data: existingMolecules } = useAllMolecules({
     enabled: activeTab === "molecules" && step === "validation",
   });
   const { data: existingPlants } = trpc.plants.list.useQuery(undefined, {

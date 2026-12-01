@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { ViewToggle, useViewMode } from "@/components/ViewToggle";
 import { MoleculeListItem } from "@/components/MoleculeListItem";
 import { Link, useLocation } from "wouter";
@@ -35,7 +36,7 @@ import {
  * the consolidated MoleculesHub page.
  */
 export function MoleculesContent() {
-  const { data: molecules, isLoading } = trpc.molecules.list.useQuery();
+  const { data: molecules, isLoading } = useAllMolecules();
   const { data: chemicalFamiliesData } = trpc.chemicalFamilies.listWithCount.useQuery();
   const trackEvent = trpc.analytics.trackEvent.useMutation();
   const [, setLocation] = useLocation();
