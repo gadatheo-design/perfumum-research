@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readJsonColumn } from "../db/jsonColumn";
 import { getMysqlConnection } from "../db/mysqlPool";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
@@ -85,9 +86,7 @@ export const plantsRouter = router({
       let totalCertifications = 0;
 
       for (const row of (certRows as Record<string, unknown>[])) {
-        const certs = typeof row.certifications === 'string'
-          ? JSON.parse(row.certifications)
-          : row.certifications;
+        const certs = readJsonColumn(row.certifications);
         if (Array.isArray(certs)) {
           totalCertifications += certs.length;
           for (const cert of certs) {
@@ -294,7 +293,7 @@ export const plantsRouter = router({
           temperatureRange: r.temperature_range as string | null,
           humidityRange: r.humidity_range as string | null,
           notes: r.notes as string | null,
-          keyMolecules: typeof r.key_molecules === 'string' ? JSON.parse(r.key_molecules) : (r.key_molecules ?? []),
+          keyMolecules: readJsonColumn(r.key_molecules, []),
           yieldModifier: r.yield_modifier ? parseFloat(String(r.yield_modifier)) : null,
           qualityScore: r.quality_score as number | null,
           extractionNotes: r.extraction_notes as string | null,

@@ -19,6 +19,7 @@
  * Les données sont stockées dans la colonne JSON `wikidata_kg_data` de la table molecules.
  */
 import { adminProcedure, router, publicProcedure } from "../_core/trpc";
+import { readJsonColumn } from "../db/jsonColumn";
 import { z } from "zod";
 import * as mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
@@ -373,7 +374,7 @@ export const wikidataKgRouter = router({
         );
         if (!rows[0]) throw new Error("Molécule introuvable");
         const mol = rows[0] as Record<string, unknown>;
-        const kgData = mol.wikidata_kg_data ? JSON.parse(mol.wikidata_kg_data as string) : null;
+        const kgData = readJsonColumn(mol.wikidata_kg_data);
         return {
           moleculeId: input.moleculeId,
           name: mol.name as string,
