@@ -14,6 +14,7 @@
  */
 
 import type { Express, Request, Response } from "express";
+import { sendApiError } from "./apiError";
 import fs from "fs";
 import {
   FILES_ROUTE_PREFIX,
@@ -42,7 +43,7 @@ export function registerFilesRoute(app: Express) {
   app.get(`${FILES_ROUTE_PREFIX}/*`, async (req: Request, res: Response) => {
     const key = keyFromRequest(req);
     if (!key) {
-      res.status(400).json({ error: "Clé de fichier invalide." });
+      sendApiError(req, res, 400, "BAD_REQUEST", "Clé de fichier invalide.");
       return;
     }
 
@@ -50,7 +51,7 @@ export function registerFilesRoute(app: Express) {
       if (provider === "local") {
         const filePath = localPathFor(key);
         if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
-          res.status(404).json({ error: "Fichier introuvable." });
+          sendApiError(req, res, 404, "NOT_FOUND", "Fichier introuvable.");
           return;
         }
         // Les clés contiennent un horodatage et un suffixe aléatoire : le
@@ -71,7 +72,7 @@ export function registerFilesRoute(app: Express) {
       res.redirect(302, await manusDownloadUrl(key));
     } catch (error) {
       console.error(`[Files] Échec de résolution pour ${key}`, error);
-      res.status(404).json({ error: "Fichier introuvable." });
+      sendApiError(req, res, 404, "NOT_FOUND", "Fichier introuvable.");
     }
   });
 

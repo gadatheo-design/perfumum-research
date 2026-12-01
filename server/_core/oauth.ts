@@ -1,4 +1,5 @@
 import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
+import { sendApiError } from "./apiError";
 import type { Express, Request, Response } from "express";
 import * as db from "../db";
 import { getSessionCookieOptions } from "./cookies";
@@ -15,7 +16,7 @@ export function registerOAuthRoutes(app: Express) {
     const state = getQueryParam(req, "state");
 
     if (!code || !state) {
-      res.status(400).json({ error: "code and state are required" });
+      sendApiError(req, res, 400, "BAD_REQUEST", "code and state are required");
       return;
     }
 
@@ -24,7 +25,7 @@ export function registerOAuthRoutes(app: Express) {
       const userInfo = await sdk.getUserInfo(tokenResponse.accessToken);
 
       if (!userInfo.openId) {
-        res.status(400).json({ error: "openId missing from user info" });
+        sendApiError(req, res, 400, "BAD_REQUEST", "openId missing from user info");
         return;
       }
 
@@ -47,7 +48,7 @@ export function registerOAuthRoutes(app: Express) {
       res.redirect(302, "/");
     } catch (error) {
       console.error("[OAuth] Callback failed", error);
-      res.status(500).json({ error: "OAuth callback failed" });
+      sendApiError(req, res, 500, "INTERNAL_SERVER_ERROR", "OAuth callback failed");
     }
   });
 }

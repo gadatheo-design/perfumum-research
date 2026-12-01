@@ -11,7 +11,7 @@ import { createContext } from "./context";
 import { serveStatic } from "./static";
 import { initWebSocket } from "./websocket";
 import { trpcRateLimiter } from "./rateLimiter";
-import { logger } from "./logger";
+import { bridgeConsoleToLogger, logger, shouldBridgeConsole } from "./logger";
 import { registerHealthRoute } from "./health";
 import { registerAccessGate } from "./accessGate";
 import { registerCompression } from "./compression";
@@ -43,6 +43,10 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 }
 
 async function startServer() {
+  // Les `console.*` des routeurs passent par le journal structuré (niveau,
+  // horodatage, identifiant de requête). Mode autonome, ou LOG_CONSOLE=json.
+  if (shouldBridgeConsole()) bridgeConsoleToLogger();
+
   const app = express();
   const server = createServer(app);
 
@@ -113,6 +117,21 @@ async function startServer() {
     createExpressMiddleware({
       router: appRouter,
       createContext,
+      // Le client ne reçoit qu'un message et l'identifiant de la requête :
+      // le détail (procédure, cause, pile) est écrit ici.
+      onError({ error, path, type, req }) {
+        const context = {
+          requestId: (req as express.Request).requestId,
+          procedure: path,
+          type,
+          code: error.code,
+        };
+        if (error.code === "INTERNAL_SERVER_ERROR") {
+          logger.error("procédure en échec", { ...context, error: error.cause ?? error });
+        } else if (error.code !== "BAD_REQUEST" && error.code !== "NOT_FOUND" && error.code !== "UNAUTHORIZED") {
+          logger.warn("procédure refusée", { ...context, message: error.message });
+        }
+      },
     })
   );
   // development mode uses Vite, production mode uses static files.

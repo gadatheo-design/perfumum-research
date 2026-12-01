@@ -2,6 +2,7 @@ import { NOT_ADMIN_ERR_MSG, UNAUTHED_ERR_MSG } from '@shared/const';
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { TrpcContext } from "./context";
+import { publicErrorMessage } from "./apiError";
 
 /**
  * Classe d'accès d'une procédure, lisible sans l'exécuter
@@ -13,6 +14,18 @@ export type ProcedureMeta = { access?: "protected" | "admin" };
 
 const t = initTRPC.context<TrpcContext>().meta<ProcedureMeta>().create({
   transformer: superjson,
+  // Format d'erreur unique (voir apiError.ts) : code, message, identifiant de
+  // requête. Le texte d'une requête SQL refusée ne part plus chez le client.
+  errorFormatter({ shape, error, ctx }) {
+    return {
+      ...shape,
+      message: publicErrorMessage(error.code, shape.message, error.cause ?? error),
+      data: {
+        ...shape.data,
+        requestId: ctx?.req?.requestId,
+      },
+    };
+  },
 });
 
 export const router = t.router;

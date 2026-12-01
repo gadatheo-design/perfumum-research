@@ -27,6 +27,7 @@
  */
 
 import { ONE_YEAR_MS } from "@shared/const";
+import { sendApiError } from "./apiError";
 import { COOKIE_NAME } from "@shared/const";
 import crypto from "crypto";
 import type { Express, NextFunction, Request, Response } from "express";
@@ -209,19 +210,15 @@ export function registerLocalAuthRoutes(app: Express) {
   app.post("/api/auth/login", async (req: Request, res: Response, next: NextFunction) => {
     try {
       if (!isLocalAuthEnabled()) {
-        res.status(503).json({
-          error:
-            "La connexion locale n'est pas configurée. Renseigner ADMIN_PASSWORD_HASH.",
-        });
+        sendApiError(req, res, 503, "SERVICE_UNAVAILABLE",
+          "La connexion locale n'est pas configurée. Renseigner ADMIN_PASSWORD_HASH.");
         return;
       }
 
       const retryAfter = tooManyAttempts(req);
       if (retryAfter !== null) {
         res.setHeader("Retry-After", String(retryAfter));
-        res.status(429).json({
-          error: "Trop de tentatives. Réessayez dans quelques minutes.",
-        });
+        sendApiError(req, res, 429, "TOO_MANY_REQUESTS", "Trop de tentatives. Réessayez dans quelques minutes.");
         return;
       }
 
@@ -230,7 +227,7 @@ export function registerLocalAuthRoutes(app: Express) {
 
       if (!email || !password) {
         recordFailure(req);
-        res.status(400).json({ error: "Adresse et mot de passe requis." });
+        sendApiError(req, res, 400, "BAD_REQUEST", "Adresse et mot de passe requis.");
         return;
       }
 
@@ -249,7 +246,7 @@ export function registerLocalAuthRoutes(app: Express) {
         recordFailure(req);
         // Message volontairement générique : il ne révèle pas lequel des deux
         // champs est erroné.
-        res.status(401).json({ error: "Identifiants invalides." });
+        sendApiError(req, res, 401, "UNAUTHORIZED", "Identifiants invalides.");
         return;
       }
 

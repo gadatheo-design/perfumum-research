@@ -16,7 +16,9 @@
  * En développement, la sortie redevient lisible par un humain.
  */
 
+import { format } from "node:util";
 import { isStandalonePlatform } from "./platform";
+import { currentRequestId } from "./requestContext";
 
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
@@ -101,8 +103,15 @@ function redact(value: unknown, depth = 0): unknown {
 function emit(level: LogLevel, message: string, context?: Record<string, unknown>) {
   if (LEVELS[level] < MIN_LEVEL) return;
 
-  const safeContext = context
-    ? (redact(context) as Record<string, unknown>)
+  // Identifiant de la requête en cours, ajouté à chaque ligne écrite pendant
+  // son traitement (voir requestContext.ts). Un identifiant passé
+  // explicitement garde la priorité.
+  const requestId = currentRequestId();
+  const withRequest =
+    requestId && !(context && "requestId" in context) ? { requestId, ...context } : context;
+
+  const safeContext = withRequest
+    ? (redact(withRequest) as Record<string, unknown>)
     : undefined;
 
   if (USE_JSON) {
@@ -153,6 +162,45 @@ export const logger = {
     };
   },
 };
+
+/**
+ * Fait passer `console.*` par le journal structuré.
+ *
+ * Plus de deux cents appels `console.log/warn/error` restent dans les
+ * routeurs. Écrits tels quels, ils sortent sans niveau, sans horodatage et
+ * sans identifiant de requête : impossible de les relier à l'appel qui les a
+ * produits. Une fois le pont posé, chacun devient une ligne du journal comme
+ * les autres. Une erreur passée en argument est gardée entière (`error`).
+ *
+ * Actif en mode autonome, ou quand LOG_CONSOLE=json ; LOG_CONSOLE=brut le
+ * coupe. En mode Manus, rien ne change par défaut.
+ */
+export function shouldBridgeConsole(raw: string | undefined = process.env.LOG_CONSOLE): boolean {
+  const mode = (raw ?? "").trim().toLowerCase();
+  if (mode === "json") return true;
+  if (mode === "brut") return false;
+  return isStandalonePlatform;
+}
+
+let consoleBridged = false;
+
+export function bridgeConsoleToLogger(target: Pick<Console, "log" | "info" | "warn" | "error" | "debug"> = console) {
+  if (target === console) {
+    if (consoleBridged) return;
+    consoleBridged = true;
+  }
+  const route = (level: LogLevel) => (...args: unknown[]) => {
+    const error = args.find(a => a instanceof Error);
+    const rest = args.filter(a => a !== error);
+    const message = rest.length ? format(...rest) : error instanceof Error ? error.message : "";
+    emit(level, message, { source: "console", ...(error ? { error } : {}) });
+  };
+  target.log = route("info");
+  target.info = route("info");
+  target.warn = route("warn");
+  target.error = route("error");
+  target.debug = route("debug");
+}
 
 /** Exposé pour les tests. */
 export const __loggerInternals = { redact, REDACTED, USE_JSON, MIN_LEVEL, isStandalonePlatform };
