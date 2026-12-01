@@ -1,4 +1,5 @@
 import { ENV } from "./env";
+import { outboundSignal, OUTBOUND_LONG_TIMEOUT_MS } from "./outbound";
 
 export type Role = "system" | "user" | "assistant" | "tool" | "function";
 
@@ -378,7 +379,7 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     payload.response_format = normalizedResponseFormat;
   }
 
-  const response = await fetch(`${provider.baseUrl}/v1/chat/completions`, {
+  const response = await fetch(`${provider.baseUrl}/v1/chat/completions`, { signal: outboundSignal(OUTBOUND_LONG_TIMEOUT_MS),
     method: "POST",
     headers: {
       "content-type": "application/json",

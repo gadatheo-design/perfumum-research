@@ -8,6 +8,7 @@
  * - Liaison avec les molécules/plantes/recettes PERFUMUM
  */
 import { z } from "zod";
+import { outboundSignal } from "../_core/outbound";
 import { readJsonList } from "../db/jsonColumn";
 import mysql from "mysql2/promise";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
@@ -52,7 +53,7 @@ const CinemaSmellscapeInput = z.object({
 
 async function queryWikidata(sparql: string): Promise<any[]> {
   const url = `https://query.wikidata.org/sparql?query=${encodeURIComponent(sparql)}&format=json`;
-  const res = await fetch(url, {
+  const res = await fetch(url, { signal: outboundSignal(),
     headers: {
       "Accept": "application/sparql-results+json",
       "User-Agent": OUTBOUND_USER_AGENT,

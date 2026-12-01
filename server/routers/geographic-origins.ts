@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { outboundSignal } from "../_core/outbound";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -112,7 +113,7 @@ export const geographicOriginsRouter = router({
       
       const geocodeUrl = `${FORGE_BASE_URL}/v1/maps/proxy/maps/api/geocode/json?address=${encodeURIComponent(searchAddress)}&key=${FORGE_API_KEY}`;
       
-      const response = await fetch(geocodeUrl);
+      const response = await fetch(geocodeUrl, { signal: outboundSignal() });
       const data = (await response.json()) as { status?: string; results?: Array<{geometry: {location: {lat: number; lng: number}}; formatted_address?: string}>};
       
       if (data.status !== 'OK' || !data.results || data.results.length === 0) {
@@ -151,7 +152,7 @@ export const geographicOriginsRouter = router({
           const searchAddress = [origin.region, origin.country].filter(Boolean).join(', ') || origin.name;
           const geocodeUrl = `${FORGE_BASE_URL}/v1/maps/proxy/maps/api/geocode/json?address=${encodeURIComponent(searchAddress)}&key=${FORGE_API_KEY}`;
           
-          const response = await fetch(geocodeUrl);
+          const response = await fetch(geocodeUrl, { signal: outboundSignal() });
           const data = (await response.json()) as { status?: string; results?: Array<{geometry: {location: {lat: number; lng: number}; formatted_address?: string}}> };
           
           if (data.status === 'OK' && data.results && data.results.length > 0) {

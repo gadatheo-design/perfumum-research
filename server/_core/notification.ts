@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { outboundSignal } from "./outbound";
 import { ENV } from "./env";
 import { isStandalonePlatform } from "./platform";
 
@@ -111,7 +112,7 @@ export async function notifyOwner(
   const endpoint = buildEndpointUrl(ENV.forgeApiUrl);
 
   try {
-    const response = await fetch(endpoint, {
+    const response = await fetch(endpoint, { signal: outboundSignal(),
       method: "POST",
       headers: {
         accept: "application/json",

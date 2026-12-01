@@ -1,3 +1,4 @@
+import { outboundSignal } from "./_core/outbound";
 
 /**
  * PubChem PUG REST API Integration
@@ -77,7 +78,7 @@ export async function searchCompoundByName(name: string): Promise<number[]> {
     const encodedName = encodeURIComponent(name);
     const url = `${PUBCHEM_BASE_URL}/compound/name/${encodedName}/cids/JSON`;
     
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: outboundSignal() });
     
     if (!response.ok) {
       if (response.status === 404) {
@@ -121,7 +122,7 @@ export async function getCompoundProperties(cid: number): Promise<PubChemCompoun
     
     const url = `${PUBCHEM_BASE_URL}/compound/cid/${cid}/property/${properties}/JSON`;
     
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: outboundSignal() });
     
     if (!response.ok) {
       throw new Error(`PubChem API error: ${response.status}`);
@@ -148,7 +149,7 @@ export async function getCompoundSynonyms(cid: number): Promise<string[]> {
   try {
     const url = `${PUBCHEM_BASE_URL}/compound/cid/${cid}/synonyms/JSON`;
     
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: outboundSignal() });
     
     if (!response.ok) {
       return [];

@@ -3,6 +3,7 @@
  * Utilise getDb() + SQL brut (table api_enrichments existe en DB mais pas dans le schema Drizzle)
  */
 import { router, protectedProcedure } from "../_core/trpc";
+import { outboundSignal } from "../_core/outbound";
 import { z } from "zod";
 import { getDb } from "../db";
 import { sql } from "drizzle-orm";
@@ -97,7 +98,7 @@ export const apiEnrichmentsRouter = router({
           try {
             const wikidataResponse = await fetch(
               `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(searchName)}&language=en&format=json`
-            );
+            , { signal: outboundSignal() });
             const wikidataData = await wikidataResponse.json() as { search?: { id: string }[] };
             if (wikidataData.search && wikidataData.search.length > 0) {
               const qid = wikidataData.search[0].id;
@@ -120,7 +121,7 @@ export const apiEnrichmentsRouter = router({
           try {
             const gbifResponse = await fetch(
               `https://api.gbif.org/v1/species/search?q=${encodeURIComponent(searchName)}&limit=1`
-            );
+            , { signal: outboundSignal() });
             const gbifData = await gbifResponse.json() as { results?: { key: number }[] };
             if (gbifData.results && gbifData.results.length > 0) {
               const gbifId = gbifData.results[0].key.toString();

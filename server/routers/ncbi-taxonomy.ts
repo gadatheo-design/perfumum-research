@@ -15,6 +15,7 @@
  */
 
 import { z } from "zod";
+import { outboundSignal } from "../_core/outbound";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import { plants } from "../../drizzle/schema";
@@ -32,7 +33,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function ncbiEsearch(term: string, db = "taxonomy"): Promise<number[]> {
   const url = `${NCBI_BASE}/esearch.fcgi?db=${db}&term=${encodeURIComponent(term)}&retmode=json&tool=${NCBI_TOOL}&email=${NCBI_EMAIL}`;
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: outboundSignal() });
     if (!res.ok) return [];
     const data = await res.json();
     return (data?.esearchresult?.idlist ?? []).map(Number);
@@ -44,7 +45,7 @@ async function ncbiEsearch(term: string, db = "taxonomy"): Promise<number[]> {
 async function ncbiEfetch(id: number | string, db = "taxonomy"): Promise<string | null> {
   const url = `${NCBI_BASE}/efetch.fcgi?db=${db}&id=${id}&rettype=xml&retmode=xml&tool=${NCBI_TOOL}&email=${NCBI_EMAIL}`;
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: outboundSignal() });
     if (!res.ok) return null;
     return res.text();
   } catch {
@@ -55,7 +56,7 @@ async function ncbiEfetch(id: number | string, db = "taxonomy"): Promise<string 
 async function ncbiEsummary(id: number | string, db = "taxonomy"): Promise<Record<string, any> | null> {
   const url = `${NCBI_BASE}/esummary.fcgi?db=${db}&id=${id}&retmode=json&tool=${NCBI_TOOL}&email=${NCBI_EMAIL}`;
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: outboundSignal() });
     if (!res.ok) return null;
     const data = await res.json();
     const result = data?.result?.[String(id)];

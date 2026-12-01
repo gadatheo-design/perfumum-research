@@ -7,6 +7,7 @@
  */
 
 import { z } from "zod";
+import { outboundSignal, OUTBOUND_LONG_TIMEOUT_MS } from "../_core/outbound";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { getDb } from "../db/core";
@@ -364,7 +365,7 @@ export const wikidataSyncRouter = router({
 
       // Download image from Wikidata and upload to S3
       const { storagePut } = await import('../storage');
-      const imageResponse = await fetch(input.imageUrl, {
+      const imageResponse = await fetch(input.imageUrl, { signal: outboundSignal(OUTBOUND_LONG_TIMEOUT_MS),
         headers: { 'User-Agent': OUTBOUND_USER_AGENT },
       });
       if (!imageResponse.ok) {

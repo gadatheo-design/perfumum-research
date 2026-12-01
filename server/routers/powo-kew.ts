@@ -17,6 +17,7 @@
  */
 
 import { z } from "zod";
+import { outboundSignal } from "../_core/outbound";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import { plants } from "../../drizzle/schema";
@@ -33,7 +34,7 @@ async function powoGet<T = any>(path: string, params: Record<string, string> = {
   const qs = new URLSearchParams({ ...params, fields: params.fields ?? "all" }).toString();
   const url = `${POWO_BASE}${path}?${qs}`;
   try {
-    const res = await fetch(url, {
+    const res = await fetch(url, { signal: outboundSignal(),
       headers: {
         "Accept": "application/json",
         "User-Agent": "PERFUMUM-Research/1.0 (research@perfumum.org)",
