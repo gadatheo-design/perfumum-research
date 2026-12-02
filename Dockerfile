@@ -78,6 +78,13 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store,sharing=locked \
 
 COPY --from=builder /app/dist ./dist
 
+# Scripts d'exploitation (deploy/) : ils se lancent depuis le Shell de
+# l'hébergeur avec la DATABASE_URL du service, par exemple
+#   node deploy/verifier-tidb.mjs
+# Aucun secret dans ce dossier : les scripts lisent leurs réglages dans
+# l'environnement. Vient du contexte de construction, pas de l'étape builder.
+COPY deploy ./deploy
+
 # Répertoire du stockage local (STORAGE_PROVIDER=local). Créé ici pour que
 # l'utilisateur `node` puisse y écrire, y compris quand un volume neuf y est
 # monté par Docker.
