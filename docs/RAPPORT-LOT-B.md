@@ -1,6 +1,6 @@
 # Rapport du lot B — des API qui ne cassent pas
 
-État au 01.12.2026. Les six étapes sont faites. Branche `claude/admiring-darwin-r9vc1a`, recalée sur le sommet de `claude/charming-edison-6tnuvl` (`78bb58b6`, lot 1 bis compris). Aucune donnée modifiée, aucune migration appliquée, `CLAUDE.md` inchangé.
+État au 02.12.2026. Les six étapes sont faites, ainsi que les décisions et les deux ajouts du 02.12. Branche `claude/admiring-darwin-r9vc1a`, recalée sur le sommet de `claude/charming-edison-6tnuvl` (`78bb58b6`, lot 1 bis compris). Aucune donnée modifiée, aucune migration appliquée, `CLAUDE.md` inchangé.
 
 ## L'essentiel
 
@@ -9,13 +9,46 @@
 - **Plus aucune table entière servie d'un bloc** par les neuf procédures de plus de 10 Mo : 100 lignes par défaut, 1 000 au plus. 68 écrans adaptés.
 - **Rien n'est mesuré** en taille ni en durée : la base de test a trois lignes par table. Les requêtes à rejouer sur une copie complète sont en fin de rapport.
 
-## À décider
+## Décisions du 02.12, appliquées
 
-1. **Tri des listes de molécules.** Les écrans qui chargeaient `molecules.list` reçoivent maintenant les molécules triées par nom (il faut un ordre stable pour paginer). Ceux qui ne triaient pas eux-mêmes affichaient l'ordre de la base. Si un écran doit garder l'ordre des identifiants, me dire lequel.
-2. **Phrase d'introduction de la page Conservation**, non touchée : « Chaque plante perdue est une molécule odorante disparue à jamais. » Elle contredit le nouveau texte de la section « Molécules en péril ».
-3. **Phrase retirée sans demande**, même section : « Si ces plantes disparaissent, ces composés chimiques disparaissent avec elles — patrimoine olfactif irremplaçable. » La liste contient la géosmine ; la phrase ne pouvait pas rester à côté du texte demandé. À rétablir si tu préfères.
-4. **Les 66 écrans qui chargent tout** (sélecteurs, comparateurs, graphes) ne sont pas paginés à l'écran : ils demandent les pages de 1 000 une à une et les réunissent. Aucune réponse ne dépasse 1 000 lignes, mais le volume total transféré ne baisse que par les colonnes écartées. Les rendre réellement paginés demande de revoir chaque écran (la page Molécules a huit filtres côté client).
-5. **Les 6 tables et 71 colonnes déclarées mais absentes** : rien n'est créé. Tableau des usages plus bas.
+| Point | Décision | Fait |
+|---|---|---|
+| Tri des listes de molécules | Par nom partout, identifiant en second critère. | Déjà en place : `ORDER BY name, id` dans `getMoleculesPage`. L'ordre suit les codes des caractères (`utf8mb4_bin`) ; l'ordre alphabétique naturel est renvoyé au lot E, après essai sur TiDB. |
+| Introduction de la page Conservation | « Chaque plante perdue emporte une odeur : un mélange de molécules qui lui est propre, et les savoirs qui l'accompagnent. » | Remplacée. |
+| Phrase retirée de « Molécules en péril » | « Si ces plantes disparaissent, la base perd la seule source qu'elle connaisse pour ces composés. » | Mise à sa place. |
+| Les 66 écrans qui chargent l'ensemble | Laissés en l'état ; mesure d'abord, reprise des plus lourds au lot E avec des filtres côté serveur. | Rien de changé. |
+| `molecule_plant_sources.references` | Corriger la déclaration, tester le SQL de l'insertion sans écrire. | Voir ci-dessous : la colonne existe, sous le nom `refs`. |
+
+**`molecule_plant_sources` : la colonne s'appelle `refs`.** Le schéma du 14.11 porte une colonne `refs json`, que la déclaration nommait `references`. J'ai corrigé le nom dans la déclaration plutôt que de retirer la propriété : c'est le même défaut que `network.getRelationships`, et retirer la propriété aurait laissé une colonne réelle non déclarée. `server/molecule-plant-sources-insert.test.ts` vérifie, sur le SQL généré et sans connexion, que l'insertion de `moleculePlantSources.add` ne nomme plus `references`, que toutes les colonnes nommées existent dans le schéma réel, et que déclaration et base ont les mêmes colonnes. Si tu préfères la retirer, c'est une ligne.
+
+| Commit | Contenu |
+|---|---|
+| `cd98ed74` | Page Conservation : les deux phrases. |
+| `39012d5d` | `molecule_plant_sources` : `references` → `refs`, et son test. |
+| `42c9c8d2` | `COPY deploy ./deploy` dans l'image. |
+| `fb5bb34b` | `deploy/verifier-tidb.mjs`, `server/verifier-tidb.ts`, texte partagé des trois requêtes, tests. |
+
+### Ajout A — `deploy/` dans l'image
+
+`COPY deploy ./deploy` dans l'étape d'exécution. Aucun secret dans ce dossier : les scripts lisent leurs réglages dans l'environnement ; les seules occurrences de « password » sont des noms de variables et un exemple `mysql://user:pass@127.0.0.1`. Ni adresse de base réelle, ni hôte, ni clé.
+
+À savoir : `deploy/test-db/load.mjs` part aussi dans l'image. Il vide la base qu'on lui désigne, mais refuse toute base dont le nom ne finit pas par `_test`.
+
+### Ajout B — `deploy/verifier-tidb.mjs`
+
+```bash
+node deploy/verifier-tidb.mjs
+```
+
+- Les contrôles sont dans `server/verifier-tidb.ts`, compilé avec le serveur (`dist/verifier-tidb.js`, ajouté à `pnpm build` et `pnpm build:standalone`). Le fichier de `deploy/` n'est qu'un lanceur : c'est ce qui lui permet de passer par `createAppPool` dans l'image, où seul `dist/` existe.
+- **Lecture seule.** Toute instruction passe par `readOnly()`, qui n'accepte que `SELECT`, `SHOW` et `EXPLAIN SELECT` (jamais `EXPLAIN ANALYZE`, qui exécute). 23 tests, dont un qui lit le source et refuse tout envoi à la base hors de cette garde. Une seule instruction échappe au script : le `SET SESSION group_concat_max_len` que le pool de l'application envoie de lui-même à l'ouverture de la connexion, et que le premier contrôle vérifie.
+- **Rien n'identifie la base** dans la sortie : adresse, hôte, compte, mot de passe et nom de base sont retirés de tout texte, y compris des messages d'erreur du pilote (testé).
+- Les trois requêtes à `GROUP_CONCAT` sont celles de l'application, au caractère près : leur texte est partagé (`server/db/verifiableQueries.ts`) entre le script et `plantVarieties.getExclusiveMolecules`, `correlations.getCrossDomainMolecules` (47 avertissements le 24.11) et `plants.getEndangered` (19). Les requêtes des `EXPLAIN` et des durées sont des équivalents écrits à la main des requêtes Drizzle.
+- Sortie : une ligne par contrôle, « OK » ou « ÉCART », avec la valeur lue ; 22 lignes et un bilan. Une durée de plus de 5 s donne « ÉCART ». Code de sortie 0, 1 (écart) ou 2 (base injoignable). `VERIF_GENRE` change le genre des requêtes par genre (Lavandula par défaut).
+- Lancé sur la base de test : 20 OK, 2 écarts attendus (3 molécules exclusives, pas 135).
+- Au passage, `plants.getEndangered` avec une liste de statuts vide renvoie une liste vide ; elle envoyait `IN ()`, que la base refuse.
+
+Non vérifié : le script n'a tourné que sur MySQL 8.0.46. Le format d'`EXPLAIN` de TiDB diffère ; le script recopie les colonnes telles qu'elles viennent.
 
 ## Ce qui est fait, commit par commit
 
@@ -199,7 +232,7 @@ Les cinq premières sont appelées par des pages hors administration.
 
 ## Tables et colonnes déclarées dans Drizzle, absentes de la base
 
-Recompté sur le schéma du 14.11 : **6 tables et 71 colonnes dans 9 tables**, comme sur l'inventaire du 23.10. Rien n'est créé. Les usages ont été relevés par lecture du code, puis recoupés par sondage ; les routes client ne sont pas toutes revérifiées.
+Recompté sur le schéma du 14.11 : **6 tables et 71 colonnes dans 9 tables**, comme sur l'inventaire du 23.10. Depuis la correction du 02.12 (`references` → `refs`), il en reste 70 dans 8 tables. Rien n'est créé. Les usages ont été relevés par lecture du code, puis recoupés par sondage ; les routes client ne sont pas toutes revérifiées.
 
 ### Les 6 tables absentes
 
@@ -219,10 +252,10 @@ Recompté sur le schéma du 14.11 : **6 tables et 71 colonnes dans 9 tables**, c
 | `research_sources` (6) | SQL direct dans `research.getSources`, `getSourceById`, `getStatistics`. | Aucune page montée. | Aucun. |
 | `pyrolysis_transformations` (8) | SQL direct dans `molecules.getPyrolysisTransformations`, `getPyrolysisProducts`, `listAllPyrolysis`. | Fiche molécule ; `/pyrolysis`, `/pyrolyse`, `/transformations-pyrolytiques`. | Aucun. |
 | `molecular_transformations` (5) | SQL direct dans dix lectures de `research` (`getMolecularTransformations`, `getTransformationChains`, `getTransformationsByMolecule`…), une création (administrateur), et les fusions et reclassements (`duplicates`, `dataCleanup`). | `/molecular-transformations`, fiche molécule, `/recette/:id`, `/admin/duplicates`, `/admin/reclassify-molecules`. | Aucun. |
-| `molecule_plant_sources` (`references`) | Lectures Drizzle à colonnes explicites (`moleculePlantSources.getByMolecule`, `getByPlant`, `advancedSearch.moleculesByPlant`, `contentStats.getAll`) ; **insertion Drizzle** dans `moleculePlantSources.add` (réservée, sans appelant côté client). | `/relations-molecule-plante`. | **Risque** : l'insertion nomme toutes les colonnes déclarées, donc `references`. Elle échouerait. Non essayée (ce serait une écriture). |
+| `molecule_plant_sources` (`references`) | Lectures Drizzle à colonnes explicites (`moleculePlantSources.getByMolecule`, `getByPlant`, `advancedSearch.moleculesByPlant`, `contentStats.getAll`) ; **insertion Drizzle** dans `moleculePlantSources.add` (réservée, sans appelant côté client). | `/relations-molecule-plante`. | **Corrigé le 02.12** : la colonne s'appelle `refs` ; la déclaration est alignée, l'insertion testée sur son SQL. |
 | `tps_genes` (`updated_at`) | SQL direct dans sept procédures de `research`, aucune ne nomme `updated_at`. | `/tps-genes`, `/biosynthetic-pathways`. | Aucun. |
 
-Pourquoi le test de fumée passe malgré ces écarts : ces tables sont lues par du SQL direct, qui vise les vraies colonnes. Les déclarations fausses ne servent à aucune requête, sauf l'insertion signalée.
+Pourquoi le test de fumée passe malgré ces écarts : ces tables sont lues par du SQL direct, qui vise les vraies colonnes. Les déclarations fausses ne servent à aucune requête ; la seule qui en servait une (l'insertion dans `molecule_plant_sources`) est corrigée.
 
 ## Résultat de chaque vérification
 
@@ -230,10 +263,11 @@ Pourquoi le test de fumée passe malgré ces écarts : ces tables sont lues par 
 |---|---|
 | `pnpm check` | Vert. |
 | `pnpm check:full` (tout le client) | 6 erreurs dans 3 pages non touchées (`TerroirMapPage`, `admin/DataIntegrityTab`, `admin/ZenodoTermReview`) : les mêmes qu'au 23.11. `pnpm check` ne couvre pas `client/src/pages`. |
-| `pnpm test` | 110 fichiers, 1 504 tests réussis, 1 ignoré. |
+| `pnpm test` | 112 fichiers, 1 530 tests réussis, 1 ignoré. |
 | `pnpm test:db:load` | Schéma du 14.11 chargé, 877 lignes semées. |
-| `pnpm test:smoke` | 2 fichiers, 16 tests réussis ; 954 procédures, 0 échec. |
-| `pnpm build:standalone` | Vert. |
+| `pnpm test:smoke` | 2 fichiers, 18 tests réussis ; 954 procédures, 0 échec. |
+| `pnpm build:standalone` | Vert ; produit aussi `dist/verifier-tidb.js`. |
+| `node deploy/verifier-tidb.mjs`, base de test | 20 OK, 2 écarts attendus. |
 | Serveur construit, base de test | Format d'erreur, journal et pagination vérifiés par des appels HTTP ; six pages ouvertes dans Chromium. |
 | Workflows GitHub | À lire sur la pull request (dernière exécution verte connue : avant le recalage). |
 
@@ -248,9 +282,10 @@ Pourquoi le test de fumée passe malgré ces écarts : ces tables sont lues par 
 
 ## Ce qui reste ouvert
 
-- Les cinq points « À décider ».
 - Exports en fichiers datés : non faits.
-- Pagination des autres procédures qui renvoient une table entière (`plants.list` en tête : la page Conservation la charge en entier).
+- Pagination des autres procédures qui renvoient une table entière : à mesurer d'abord (`plants.list`, `recettes.list`, `accords.list`, `terroirs.getAll`). La page Conservation charge `plants.list` en entier.
+- Reprise des écrans publics les plus lourds avec des filtres côté serveur, page Molécules en tête : lot E.
+- Ordre alphabétique naturel des listes (la base trie par codes de caractères) : lot E, après essai sur TiDB.
 - `referenceCitations.getGraph` lit toujours toutes les citations.
 - `ORDER BY RAND()` dans `batchValidateQids` : parcours complet de `molecules` à chaque appel.
 - Relevé en passant, non corrigé :
@@ -263,6 +298,8 @@ Pourquoi le test de fumée passe malgré ces écarts : ces tables sont lues par 
 ## Requêtes à rejouer sur une copie de la vraie base
 
 Sans connexion sauf mention. Attendu partout : aucune erreur serveur, aucun avertissement 1260.
+
+**0. Sur la base déployée (TiDB), dans le Shell de Render :** `node deploy/verifier-tidb.mjs`. Il couvre le point 5 ci-dessous, les `EXPLAIN` et les durées SQL du point 4, en lecture seule. Relever sa sortie entière.
 
 **1. Le test de fumée entier**, sur une copie complète : `pnpm test:smoke` avec `DATABASE_URL` vers une base dont le nom finit par `_test`, **sans** `pnpm test:db:load` (qui la viderait). Relever les procédures en échec et le temps total.
 
@@ -278,6 +315,7 @@ Sans connexion sauf mention. Attendu partout : aucune erreur serveur, aucun aver
 | `plantMoleculeLinks.listPage({ limit: 1000 })`, toutes les pages | Nombre de pages, taille, durée ; à comparer aux 16,6 Mo. |
 | `contributor.getAllPlantMoleculeLinks({})`, `parcoursOlfactif.getMoleculesWithFilters({})`, `parcoursOlfactif.getEnrichedPlantMoleculeLinks({})`, `moleculeScientificData.getWithCas({})` | Taille, `total`. |
 | `export.molecules`, `importExport.exportMoleculesJSON` | `FORBIDDEN` sans connexion ; taille et durée en administrateur. |
+| `plants.list`, `recettes.list({})`, `accords.list`, `terroirs.getAll` | Taille et durée : tables entières, non paginées, non mesurées le 24.11 parmi les plus de 10 Mo. |
 
 **3. Écrans** : temps de chargement de `/molecules`, `/graphe-plante-molecule`, `/plant-molecule-network`, `/parcours-olfactif`, `/compare`, avant et après.
 
