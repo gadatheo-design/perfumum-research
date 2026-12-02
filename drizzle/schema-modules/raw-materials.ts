@@ -196,8 +196,10 @@ export const moleculePlantSources = mysqlTable("molecule_plant_sources", {
   // Extraction
   bestExtractionMethod: varchar("best_extraction_method", { length: 100 }),
   extractionYield: decimal("extraction_yield", { precision: 5, scale: 3 }),
-  // Références
-  references: json("references").$type<{
+  // Références. La colonne s'appelle `refs` dans la base, et non
+  // `references` comme le disait cette déclaration : une insertion Drizzle
+  // nomme toutes les colonnes déclarées, et aurait donc été refusée (1054).
+  references: json("refs").$type<{
     title: string;
     author?: string;
     year?: number;
