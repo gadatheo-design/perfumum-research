@@ -61,8 +61,10 @@ export const moleculeFamilies = mysqlTable("molecule_families", {
 
 // Accords <-> Traditions Olfactives
 export const accordCivilisations = mysqlTable("accord_civilisations", {
-  accordId: int("accordId").notNull().references(() => accords.id),
-  civilisationId: int("civilisationId").notNull().references(() => traditionsOlfactives.id),
+  // Colonnes réelles : accord_id et civilisation_id (et non accordId /
+  // civilisationId, que la base refusait : erreur 1054).
+  accordId: int("accord_id").notNull().references(() => accords.id),
+  civilisationId: int("civilisation_id").notNull().references(() => traditionsOlfactives.id),
 });
 
 // Petrichor <-> Molecules

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { pageInput, toPage, sliceToPage } from "../_core/pagination";
+import { getPlantMoleculeLinksPage } from "../db/molecules-plant-sources";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -108,12 +110,11 @@ export const contributorRouter = router({
   
   // Récupérer toutes les liaisons avec détails
   getAllPlantMoleculeLinks: publicProcedure
-    .input(z.object({
-      limit: z.number().default(100),
-      offset: z.number().default(0),
-    }))
+    // limit et offset étaient déclarés mais ignorés : toute la table partait.
+    .input(z.object(pageInput))
     .query(async ({ input }) => {
-      return db.getAllPlantMoleculeLinks();
+      const { items, total } = await getPlantMoleculeLinksPage(input);
+      return toPage(items, total, input.limit, input.offset);
     }),
   
   // Statistiques d'enrichissement PubChem

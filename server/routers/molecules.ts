@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { pageInput, toPage, sliceToPage } from "../_core/pagination";
+import { getMoleculesPage, MOLECULE_FIELDS } from "../db/molecules";
 import { getMysqlConnection } from "../db/mysqlPool";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
@@ -10,13 +12,22 @@ import { invalidateRadarCache } from "../db-recettes-radar";
 import mysql from "mysql2/promise";
 
 export const moleculesRouter = router({
-    list: publicProcedure.query(async () => {
-      return await withCache(
-        CACHE_KEYS.MOLECULES_LIST,
-        () => db.getAllMolecules(),
-        CACHE_TTL.MEDIUM
-      );
-    }),
+    // Remplace `list` et `getAll`, qui renvoyaient la table entière (19,6 Mo
+    // au 24.11) : 100 lignes par défaut, 1 000 au plus, recherche côté
+    // serveur, choix des champs, total. Sans `fields`, les colonnes
+    // d'enrichissement volumineuses ne sont pas renvoyées.
+    listPage: publicProcedure
+      .input(z.object({
+        ...pageInput,
+        search: z.string().trim().max(200).optional(),
+        family: z.string().max(200).optional(),
+        chemicalClass: z.string().max(100).optional(),
+        fields: z.array(z.enum(MOLECULE_FIELDS)).max(MOLECULE_FIELDS.length).optional(),
+      }).default({ limit: 100, offset: 0 }))
+      .query(async ({ input }) => {
+        const { items, total } = await getMoleculesPage(input);
+        return toPage(items, total, input.limit, input.offset);
+      }),
     
     getSimilar: publicProcedure
       .input(z.object({
@@ -266,10 +277,6 @@ export const moleculesRouter = router({
         return await db.getMoleculesByRecette(input.recetteId);
       }),
     
-    getAll: publicProcedure.query(async () => {
-      return await db.getAllMolecules();
-    }),
-    
     // Recherche de molécules par nom (pour la page /recherche-molecule)
     searchByName: publicProcedure
       .input(z.object({ name: z.string() }))
@@ -407,7 +414,7 @@ export const moleculesRouter = router({
     
     // Molécules non enrichies pour ChEBI
     getUnenrichedForChEBI: publicProcedure
-      .input(z.object({ limit: z.number().optional().default(50) }))
+      .input(z.object({ limit: z.number().int().min(1).max(1000).optional().default(50) }))
       .query(async ({ input }) => {
         return await db.getUnenrichedMoleculesForChEBI(input.limit);
       }),

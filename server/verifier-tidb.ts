@@ -1,0 +1,356 @@
+/**
+ * Contrôles en LECTURE SEULE de la base déployée (lot B).
+ *
+ * Lancement, dans le Shell de Render, après déploiement :
+ *     node deploy/verifier-tidb.mjs
+ * La base visée est celle de DATABASE_URL, par le pool de l'application
+ * (createAppPool) : mêmes réglages de session que le site.
+ *
+ * Ce module n'envoie que des SELECT, des SHOW et des EXPLAIN (jamais
+ * EXPLAIN ANALYZE, qui exécute la requête). Toute instruction passe par
+ * `readOnly()`, qui refuse le reste ; server/verifier-tidb.test.ts le vérifie.
+ * Seule exception, qui n'est pas de ce module : à l'ouverture de sa
+ * connexion, le pool de l'application envoie son réglage habituel
+ * `SET SESSION group_concat_max_len` — c'est justement lui qu'on contrôle.
+ *
+ * Il n'affiche ni DATABASE_URL, ni hôte, ni utilisateur, ni nom de base :
+ * tout texte passe par `scrub()` avant d'être écrit.
+ *
+ * Une ligne par contrôle : « OK » ou « ÉCART », avec la valeur lue.
+ */
+import {
+  crossDomainMoleculesSql,
+  endangeredPlantsSql,
+  ENDANGERED_STATUSES,
+  EXCLUSIVE_DEFAULT_STATUSES,
+  exclusiveMoleculesSql,
+} from "./db/verifiableQueries";
+
+// ── Garde de lecture seule ───────────────────────────────────────────────────
+
+/** Retire les commentaires SQL de tête. */
+function stripLeadingComments(sql: string): string {
+  let text = sql.trimStart();
+  for (;;) {
+    if (text.startsWith("--")) text = text.slice(text.indexOf("\n") + 1 || text.length).trimStart();
+    else if (text.startsWith("/*")) text = text.slice(text.indexOf("*/") + 2 || text.length).trimStart();
+    else return text;
+  }
+}
+
+/**
+ * Rend l'instruction telle quelle si elle ne fait que lire ; lève sinon.
+ * Refusés : tout ce qui n'est pas SELECT, SHOW ou EXPLAIN SELECT ; plusieurs
+ * instructions à la suite ; EXPLAIN ANALYZE ; SELECT … INTO et les verrous.
+ */
+export function readOnly(sql: string): string {
+  const text = stripLeadingComments(sql);
+  const body = text.replace(/;\s*$/, "");
+  if (body.includes(";")) throw new Error("lecture seule : une seule instruction à la fois");
+  const explain = /^EXPLAIN\s+/i.exec(body);
+  const statement = explain ? body.slice(explain[0].length) : body;
+  if (explain && !/^SELECT\b/i.test(statement)) {
+    throw new Error("lecture seule : EXPLAIN n'est accepté que devant un SELECT");
+  }
+  if (!explain && !/^(SELECT|SHOW)\b/i.test(statement)) {
+    throw new Error(`lecture seule : instruction refusée (${statement.slice(0, 20)}…)`);
+  }
+  if (/\bINTO\s+(OUTFILE|DUMPFILE|@)/i.test(statement) || /\bFOR\s+(UPDATE|SHARE)\b/i.test(statement)) {
+    throw new Error("lecture seule : SELECT … INTO et les verrous sont refusés");
+  }
+  return sql;
+}
+
+/** Retire d'un texte tout ce qui identifie la base (hôte, compte, mot de passe, nom). */
+export function scrub(text: string, databaseUrl: string | undefined): string {
+  let out = text;
+  if (databaseUrl) {
+    try {
+      const url = new URL(databaseUrl);
+      const parts = [
+        databaseUrl,
+        url.host,
+        url.hostname,
+        decodeURIComponent(url.password),
+        decodeURIComponent(url.username),
+        decodeURIComponent(url.pathname.replace(/^\//, "")),
+      ].filter(part => part && part.length >= 3);
+      for (const part of parts.sort((a, b) => b.length - a.length)) out = out.split(part).join("…");
+    } catch {
+      /* adresse illisible : rien à retirer de plus */
+    }
+  }
+  // Filet : toute adresse de base ou adresse IP restante.
+  return out.replace(/mysql:\/\/\S+/gi, "…").replace(/\b\d{1,3}(\.\d{1,3}){3}(:\d+)?\b/g, "…");
+}
+
+// ── Requêtes rejouées ────────────────────────────────────────────────────────
+
+export interface Statement {
+  sql: string;
+  params?: unknown[];
+}
+
+/** Genre botanique des requêtes par genre (VERIF_GENRE pour en changer). */
+const genus = () => (process.env.VERIF_GENRE ?? "Lavandula").replace(/[^\p{L} -]/gu, "").slice(0, 60) || "Lavandula";
+
+const CITATIONS_LIST: Statement = { sql: "SELECT * FROM reference_citations ORDER BY created_at DESC LIMIT 100" };
+const ENTITY_LINKS_ALL: Statement = {
+  sql: `SELECT l.id, l.reference_id, l.entity_type, l.entity_id, l.link_type, l.relevance_score, l.notes,
+               r.title, r.authors, r.year
+          FROM reference_entity_links l
+          LEFT JOIN v3_references r ON r.id = l.reference_id
+         ORDER BY l.relevance_score DESC
+         LIMIT 500`,
+};
+const plantsOfGenus = (): Statement => ({
+  sql: "SELECT id, name, latin_name FROM plants WHERE latin_name LIKE ? OR latin_name = ? LIMIT 200",
+  params: [`${genus()} %`, genus()],
+});
+const QIDS_TO_VALIDATE: Statement = {
+  sql: `SELECT id, name, cas_number, iupac_name, wikidata_qid, family FROM molecules
+         WHERE cas_number IS NOT NULL AND cas_number != '' AND wikidata_qid IS NOT NULL AND wikidata_qid != ''
+         ORDER BY RAND() LIMIT 50`,
+};
+const UNENRICHED_CHEBI: Statement = {
+  sql: `SELECT id, name FROM molecules
+         WHERE pubchem_cid IS NULL AND (chebi_id IS NULL OR chebi_id = '')
+         ORDER BY name ASC LIMIT 50`,
+};
+
+/**
+ * Requêtes citées dans deploy/schema/propositions-index-lot-b.sql, avec
+ * l'index proposé pour chacune. Écrites à la main d'après le code : ce sont
+ * des équivalents des requêtes construites par Drizzle.
+ */
+export function indexQueries(): { label: string; index: string; statement: Statement }[] {
+  return [
+    { label: "referenceCitations.list", index: "reference_citations (created_at)", statement: CITATIONS_LIST },
+    { label: "referenceEntityLinks.getAll", index: "reference_entity_links (relevance_score)", statement: ENTITY_LINKS_ALL },
+    { label: "phyloBatch.getCoverageReport", index: "plants (latin_name)", statement: plantsOfGenus() },
+    { label: "moleculesQid.batchValidateQids", index: "molecules (cas_number), (wikidata_qid)", statement: QIDS_TO_VALIDATE },
+    { label: "molecules.getUnenrichedForChEBI", index: "molecules (pubchem_cid, chebi_id)", statement: UNENRICHED_CHEBI },
+  ];
+}
+
+/**
+ * Requêtes SQL des procédures de l'étape 5, sans leurs appels externes.
+ * Équivalents écrits à la main, dans l'ordre où la procédure les envoie.
+ */
+export function timedQueries(): { procedure: string; statements: Statement[] }[] {
+  return [
+    {
+      procedure: "referenceEntityLinks.suggestLinks",
+      statements: [
+        { sql: "SELECT * FROM v3_references LIMIT 100" },
+        { sql: "SELECT id, name, iupac_name, olfactiveProfile, chemical_class FROM molecules ORDER BY id LIMIT 500" },
+        { sql: "SELECT * FROM plants ORDER BY id LIMIT 500" },
+        {
+          sql: `SELECT reference_id, entity_type, entity_id FROM reference_entity_links
+                 WHERE entity_type IN ('molecule', 'plant')
+                   AND reference_id IN (SELECT id FROM (SELECT id FROM v3_references LIMIT 100) refs)`,
+        },
+      ],
+    },
+    {
+      procedure: "referenceCitations.getStats",
+      statements: [
+        { sql: "SELECT COUNT(*) AS total FROM reference_citations" },
+        { sql: "SELECT citation_type, COUNT(*) AS total FROM reference_citations GROUP BY citation_type" },
+        { sql: "SELECT COUNT(DISTINCT citing_id) AS citing, COUNT(DISTINCT cited_id) AS cited FROM reference_citations" },
+        { sql: "SELECT cited_id, COUNT(*) AS total FROM reference_citations GROUP BY cited_id ORDER BY total DESC LIMIT 10" },
+        { sql: "SELECT citing_id, COUNT(*) AS total FROM reference_citations GROUP BY citing_id ORDER BY total DESC LIMIT 10" },
+        { sql: "SELECT COUNT(*) AS total FROM reference_citations WHERE verified = 1" },
+      ],
+    },
+    { procedure: "referenceCitations.getGraph", statements: [{ sql: "SELECT * FROM reference_citations" }] },
+    {
+      procedure: "referenceCitations.list",
+      statements: [{ sql: "SELECT COUNT(*) AS total FROM reference_citations" }, CITATIONS_LIST],
+    },
+    { procedure: "referenceEntityLinks.getAll", statements: [ENTITY_LINKS_ALL] },
+    { procedure: "moleculesQid.batchValidateQids", statements: [QIDS_TO_VALIDATE] },
+    { procedure: "molecules.getUnenrichedForChEBI", statements: [UNENRICHED_CHEBI] },
+    { procedure: "phyloBatch.getCoverageReport", statements: [plantsOfGenus()] },
+    {
+      procedure: "lotusEnrichment.getGenusSpecies",
+      statements: [
+        { sql: "SELECT id, name, latin_name FROM plants WHERE latin_name LIKE ? ORDER BY latin_name", params: [`${genus()} %`] },
+        {
+          sql: `SELECT pm.plant_id, COUNT(*) AS total FROM plant_molecules pm
+                 WHERE pm.plant_id IN (SELECT id FROM plants WHERE latin_name LIKE ?)
+                 GROUP BY pm.plant_id`,
+          params: [`${genus()} %`],
+        },
+      ],
+    },
+  ];
+}
+
+/** Toutes les instructions que ce module peut envoyer (pour le test de lecture seule). */
+export function allStatements(): string[] {
+  return [
+    "SELECT VERSION() AS version",
+    "SELECT @@session.group_concat_max_len AS valeur",
+    "SHOW WARNINGS",
+    exclusiveMoleculesSql(EXCLUSIVE_DEFAULT_STATUSES.length),
+    crossDomainMoleculesSql(200),
+    endangeredPlantsSql(ENDANGERED_STATUSES.length),
+    ...indexQueries().map(q => `EXPLAIN ${q.statement.sql}`),
+    ...timedQueries().flatMap(t => t.statements.map(s => s.sql)),
+  ];
+}
+
+// ── Contrôles ────────────────────────────────────────────────────────────────
+
+/** Ce dont les contrôles ont besoin : une connexion qui sait exécuter une requête. */
+export interface QueryConnection {
+  query(sql: string, params?: unknown[]): Promise<[unknown, unknown]>;
+}
+
+/** Chiffres de la copie du 14.11.2026. */
+export const EXPECTED = {
+  groupConcatMaxLen: 1_048_576,
+  exclusiveMolecules: 135,
+  exclusiveWithOnePlant: 134,
+};
+/** Au-delà, une requête est signalée (seuil du lot B). */
+export const SLOW_MS = 5_000;
+
+type Row = Record<string, unknown>;
+
+function explainSummary(rows: Row[]): string {
+  return rows
+    .map(row =>
+      Object.entries(row)
+        .filter(([, value]) => value !== null && value !== undefined && value !== "")
+        .map(([key, value]) => `${key}=${String(value).replace(/\s+/g, " ").slice(0, 80)}`)
+        .join(" ")
+    )
+    .join(" | ");
+}
+
+export async function runChecks(
+  conn: QueryConnection,
+  print: (line: string) => void,
+  databaseUrl?: string
+): Promise<{ ok: number; ecarts: number }> {
+  const tally = { ok: 0, ecarts: 0 };
+  const line = (ok: boolean, label: string, value: string) => {
+    tally[ok ? "ok" : "ecarts"]++;
+    print(scrub(`${ok ? "OK   " : "ÉCART"}  ${label} : ${value}`, databaseUrl));
+  };
+  const rowsOf = async ({ sql, params }: Statement): Promise<Row[]> => {
+    const [rows] = await conn.query(readOnly(sql), params);
+    return rows as Row[];
+  };
+  const reason = (error: unknown) => {
+    const e = error as { code?: string; sqlMessage?: string; message?: string };
+    return `erreur ${e.code ?? ""} ${e.sqlMessage ?? e.message ?? ""}`.replace(/\s+/g, " ").trim();
+  };
+  /** Avertissements 1260 (liste coupée par GROUP_CONCAT) laissés par la requête précédente. */
+  const truncations = async () => (await rowsOf({ sql: "SHOW WARNINGS" })).filter(w => Number(w.Code) === 1260).length;
+
+  // 1. Réglage de session.
+  try {
+    const [row] = await rowsOf({ sql: "SELECT @@session.group_concat_max_len AS valeur" });
+    const value = Number(row?.valeur);
+    line(value === EXPECTED.groupConcatMaxLen, "@@session.group_concat_max_len", `${value} (attendu ${EXPECTED.groupConcatMaxLen})`);
+  } catch (error) {
+    line(false, "@@session.group_concat_max_len", reason(error));
+  }
+
+  // 2. Molécules exclusives.
+  try {
+    const rows = await rowsOf({ sql: exclusiveMoleculesSql(EXCLUSIVE_DEFAULT_STATUSES.length), params: [...EXCLUSIVE_DEFAULT_STATUSES] });
+    const cut = await truncations();
+    const single = rows.filter(r => Number(r.total_plant_count) === 1).length;
+    line(rows.length === EXPECTED.exclusiveMolecules, "getExclusiveMolecules, molécules", `${rows.length} (attendu ${EXPECTED.exclusiveMolecules})`);
+    line(single === EXPECTED.exclusiveWithOnePlant, "getExclusiveMolecules, reliées à une seule plante", `${single} (attendu ${EXPECTED.exclusiveWithOnePlant})`);
+    line(cut === 0, "getExclusiveMolecules, avertissements 1260", `${cut} (attendu 0)`);
+  } catch (error) {
+    line(false, "getExclusiveMolecules", reason(error));
+  }
+
+  // 3. Les deux requêtes qui tronquaient des listes le 24.11.
+  const formerlyTruncated: { label: string; statement: Statement; before: number }[] = [
+    {
+      label: "correlations.getCrossDomainMolecules",
+      statement: { sql: crossDomainMoleculesSql(200), params: [2] },
+      before: 47,
+    },
+    {
+      label: "plants.getEndangered",
+      statement: { sql: endangeredPlantsSql(ENDANGERED_STATUSES.length), params: [...ENDANGERED_STATUSES] },
+      before: 19,
+    },
+  ];
+  for (const { label, statement, before } of formerlyTruncated) {
+    try {
+      const rows = await rowsOf(statement);
+      const cut = await truncations();
+      line(cut === 0, `${label}, avertissements 1260`, `${cut} sur ${rows.length} lignes (attendu 0 ; ${before} le 24.11)`);
+    } catch (error) {
+      line(false, label, reason(error));
+    }
+  }
+
+  // 4. Plan des requêtes pour lesquelles un index est proposé.
+  for (const { label, index, statement } of indexQueries()) {
+    try {
+      const plan = await rowsOf({ sql: `EXPLAIN ${statement.sql}`, params: statement.params });
+      line(true, `EXPLAIN ${label} [index proposé : ${index}]`, explainSummary(plan));
+    } catch (error) {
+      line(false, `EXPLAIN ${label}`, reason(error));
+    }
+  }
+
+  // 5. Durée des requêtes SQL des procédures de l'étape 5, une fois chacune.
+  for (const { procedure, statements } of timedQueries()) {
+    try {
+      const startedAt = process.hrtime.bigint();
+      let rowCount = 0;
+      for (const statement of statements) rowCount += (await rowsOf(statement)).length;
+      const ms = Math.round(Number(process.hrtime.bigint() - startedAt) / 1e6);
+      line(ms <= SLOW_MS, `durée ${procedure}`, `${ms} ms, ${statements.length} requête(s), ${rowCount} lignes (seuil ${SLOW_MS} ms)`);
+    } catch (error) {
+      line(false, `durée ${procedure}`, reason(error));
+    }
+  }
+  line(true, "durée lotusEnrichment.getStats", "aucune requête SQL (un appel externe, non rejoué ici)");
+  line(true, "durée iucnEnrichment.*", "aucune requête SQL (constantes)");
+
+  return tally;
+}
+
+/** Point d'entrée de deploy/verifier-tidb.mjs. Rend le code de sortie. */
+export async function main(print: (line: string) => void = line => process.stdout.write(line + "\n")): Promise<number> {
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) {
+    print("ÉCART  DATABASE_URL : absente de l'environnement");
+    return 2;
+  }
+  // Import tardif : le pool lit sa configuration au chargement.
+  const { createAppPool } = await import("./db/mysqlPool");
+  let pool: ReturnType<typeof createAppPool> | undefined;
+  try {
+    pool = createAppPool(databaseUrl, 1);
+    const conn = await pool.getConnection();
+    try {
+      const [version] = (await conn.query(readOnly("SELECT VERSION() AS version")))[0] as Row[];
+      print(scrub(`Base : ${String(version?.version ?? "?")} — contrôles en lecture seule`, databaseUrl));
+      const tally = await runChecks(conn as unknown as QueryConnection, print, databaseUrl);
+      print(`Bilan : ${tally.ok} OK, ${tally.ecarts} écart(s).`);
+      return tally.ecarts === 0 ? 0 : 1;
+    } finally {
+      conn.release();
+    }
+  } catch (error) {
+    const e = error as { code?: string; message?: string };
+    print(scrub(`ÉCART  connexion : ${e.code ?? ""} ${e.message ?? ""}`.replace(/\s+/g, " "), databaseUrl));
+    return 2;
+  } finally {
+    // Ferme le pool de ce script, et lui seul.
+    await pool?.end().catch(() => undefined);
+  }
+}

@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,7 @@ export default function Ifra() {
   const { data: restrictions, isLoading: loadingRestrictions } = trpc.ifraRestrictions.list.useQuery();
   const { data: categories } = trpc.ifraCategories.list.useQuery();
   const { data: stats } = trpc.ifraCategories.getStats.useQuery();
-  const { data: allMolecules } = trpc.molecules.list.useQuery();
+  const { data: allMolecules } = useAllMolecules();
 
   // Calcul de conformité simple (une molécule)
   const { data: complianceResult } = trpc.ifraCategories.checkCompliance.useQuery(

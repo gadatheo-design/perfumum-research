@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Link } from "wouter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Header } from "@/components/layout/Header";
@@ -111,7 +112,7 @@ export default function AdminMoleculesIndex() {
   // Edit fields
   const [editFields, setEditFields] = useState<Partial<FullMolecule>>({});
 
-  const { data: molecules, isLoading, refetch } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading, refetch } = useAllMolecules();
 
   // Full molecule data for editing
   const { data: fullMolecule, isLoading: isLoadingFull } = trpc.moleculesAdmin?.getFullById.useQuery(

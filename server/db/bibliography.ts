@@ -1062,6 +1062,15 @@ export async function getCitationGraph(filters?: {
   // Créer un map des références pour accès rapide
   const refMap = new Map(refs.map(r => [r.id, r]));
   
+  // Degrés comptés en un seul passage (avant : deux parcours de toutes les
+  // citations pour chaque nœud).
+  const inDegree = new Map<number, number>();
+  const outDegree = new Map<number, number>();
+  for (const c of allCitations) {
+    inDegree.set(c.citedId, (inDegree.get(c.citedId) ?? 0) + 1);
+    outDegree.set(c.citingId, (outDegree.get(c.citingId) ?? 0) + 1);
+  }
+
   // Construire les nœuds
   const nodes = refs.map(ref => ({
     id: ref.id,
@@ -1071,9 +1080,9 @@ export async function getCitationGraph(filters?: {
     year: ref.year,
     entryType: ref.entryType,
     researchDomain: ref.researchDomain,
-    // Calculer le nombre de citations entrantes et sortantes
-    inDegree: allCitations.filter(c => c.citedId === ref.id).length,
-    outDegree: allCitations.filter(c => c.citingId === ref.id).length,
+    // Nombre de citations entrantes et sortantes
+    inDegree: inDegree.get(ref.id) ?? 0,
+    outDegree: outDegree.get(ref.id) ?? 0,
   }));
   
   // Construire les liens
@@ -1249,13 +1258,16 @@ export async function getCitationGraphStats() {
     .groupBy(referenceCitations.citationType);
   
   // Nombre de références avec au moins une citation
-  const citingRefs = await db
-    .selectDistinct({ id: referenceCitations.citingId })
+  // Compté par la base : avant, tous les identifiants distincts étaient
+  // rapatriés pour n'en lire que le nombre.
+  const [distinctRefs] = await db
+    .select({
+      citing: sql<number>`COUNT(DISTINCT ${referenceCitations.citingId})`,
+      cited: sql<number>`COUNT(DISTINCT ${referenceCitations.citedId})`,
+    })
     .from(referenceCitations);
-  
-  const citedRefs = await db
-    .selectDistinct({ id: referenceCitations.citedId })
-    .from(referenceCitations);
+  const citingRefs = { length: Number(distinctRefs?.citing ?? 0) };
+  const citedRefs = { length: Number(distinctRefs?.cited ?? 0) };
   
   // Références les plus citées (top 10)
   const mostCited = await db
@@ -2392,6 +2404,55 @@ export async function suggestReferenceEntityLinks(options: {
         .limit(100);
     }
     
+    // Tout ce dont la boucle a besoin est chargé une fois, avant elle.
+    // Avant : pour chaque référence, les 500 molécules et les 500 plantes
+    // étaient relues, puis une requête par molécule et par plante vérifiait
+    // si le lien existait — jusqu'à 100 × 1 000 allers-retours avec la base.
+    const wantMolecules = !options.entityType || options.entityType === 'molecule';
+    const wantPlants = !options.entityType || options.entityType === 'plant';
+
+    const moleculesList = wantMolecules
+      ? (await db.select({
+          id: molecules.id,
+          name: molecules.name,
+          iupacName: molecules.iupacName,
+          olfactiveProfile: molecules.olfactiveProfile,
+          chemicalClass: molecules.chemicalClass,
+        }).from(molecules).orderBy(asc(molecules.id)).limit(500)).map(mol => ({
+          id: mol.id,
+          name: mol.name,
+          keywords: extractKeywords(
+            [mol.name, mol.iupacName, mol.olfactiveProfile, mol.chemicalClass].filter(Boolean).join(' ')
+          ),
+        }))
+      : [];
+
+    const plantsList = wantPlants
+      ? (await db.select().from(plants).orderBy(asc(plants.id)).limit(500)).map(plant => ({
+          id: plant.id,
+          name: plant.name,
+          keywords: extractKeywords(
+            [plant.name, plant.latinName, plant.family, (plant as Record<string, unknown>).description].filter(Boolean).join(' ')
+          ),
+        }))
+      : [];
+
+    const referenceIds = references.map(ref => ref.id);
+    const existingLinks = new Set<string>();
+    if (referenceIds.length > 0) {
+      const rows = await db.select({
+        referenceId: referenceEntityLinks.referenceId,
+        entityType: referenceEntityLinks.entityType,
+        entityId: referenceEntityLinks.entityId,
+      })
+        .from(referenceEntityLinks)
+        .where(and(
+          inArray(referenceEntityLinks.referenceId, referenceIds),
+          inArray(referenceEntityLinks.entityType, ['molecule', 'plant'])
+        ));
+      for (const row of rows) existingLinks.add(`${row.referenceId}:${row.entityType}:${row.entityId}`);
+    }
+
     for (const ref of references) {
       // Extract keywords from reference (title, tags, notes)
       const tagsStr = Array.isArray(ref.tags) ? ref.tags.join(' ') : '';
@@ -2400,76 +2461,19 @@ export async function suggestReferenceEntityLinks(options: {
       );
       
       if (refKeywords.length === 0) continue;
-      
-      // Check molecules
-      if (!options.entityType || options.entityType === 'molecule') {
-        const moleculesList = await db.select()
-          .from(molecules)
-          .limit(500);
-        
-        for (const mol of moleculesList) {
-          // Check if link already exists
-          const existingLink = await db.select({ id: referenceEntityLinks.id })
-            .from(referenceEntityLinks)
-            .where(and(
-              eq(referenceEntityLinks.referenceId, ref.id),
-              eq(referenceEntityLinks.entityType, 'molecule'),
-              eq(referenceEntityLinks.entityId, mol.id)
-            ))
-            .limit(1);
-          
-          if (existingLink.length) continue;
-          
-          const molKeywords = extractKeywords(
-            [mol.name, mol.iupacName, mol.olfactiveProfile, mol.chemicalClass].filter(Boolean).join(' ')
-          );
-          
-          const score = calculateKeywordSimilarity(refKeywords, molKeywords);
+
+      for (const [entityType, entities] of [['molecule', moleculesList], ['plant', plantsList]] as const) {
+        for (const entity of entities) {
+          if (existingLinks.has(`${ref.id}:${entityType}:${entity.id}`)) continue;
+          const score = calculateKeywordSimilarity(refKeywords, entity.keywords);
           if (score >= minScore) {
             suggestions.push({
               referenceId: ref.id,
-              entityType: 'molecule',
-              entityId: mol.id,
-              entityName: mol.name,
+              entityType,
+              entityId: entity.id,
+              entityName: entity.name,
               score,
-              matchedKeywords: findCommonKeywords(refKeywords, molKeywords),
-            });
-          }
-        }
-      }
-      
-      // Check plants
-      if (!options.entityType || options.entityType === 'plant') {
-        const plantsList = await db.select()
-          .from(plants)
-          .limit(500);
-        
-        for (const plant of plantsList) {
-          // Check if link already exists
-          const existingLink = await db.select({ id: referenceEntityLinks.id })
-            .from(referenceEntityLinks)
-            .where(and(
-              eq(referenceEntityLinks.referenceId, ref.id),
-              eq(referenceEntityLinks.entityType, 'plant'),
-              eq(referenceEntityLinks.entityId, plant.id)
-            ))
-            .limit(1);
-          
-          if (existingLink.length) continue;
-          
-          const plantKeywords = extractKeywords(
-            [plant.name, plant.latinName, plant.family, (plant as Record<string, unknown>).description].filter(Boolean).join(' ')
-          );
-          
-          const score = calculateKeywordSimilarity(refKeywords, plantKeywords);
-          if (score >= minScore) {
-            suggestions.push({
-              referenceId: ref.id,
-              entityType: 'plant',
-              entityId: plant.id,
-              entityName: plant.name,
-              score,
-              matchedKeywords: findCommonKeywords(refKeywords, plantKeywords),
+              matchedKeywords: findCommonKeywords(refKeywords, entity.keywords),
             });
           }
         }

@@ -1,4 +1,5 @@
 import { sqlInt, SQL_LIMIT_MAX } from "./db/sqlInt";
+import { outboundSignal } from "./_core/outbound";
 /**
  * NOSE Phase 4 — Service d'enrichissement Wikidata
  * Récupère les QIDs Wikidata pour les molécules et plantes aromatiques
@@ -108,7 +109,7 @@ async function searchWikidata(query: string, type: 'molecule' | 'plant'): Promis
   });
 
   const url = `${WIKIDATA_API}?${params}`;
-  const res = await fetch(url, {
+  const res = await fetch(url, { signal: outboundSignal(),
     headers: { 'User-Agent': 'PERFUMUM-Research/1.0 (olfactory database; contact@perfumum.org)' },
   });
 
@@ -166,7 +167,7 @@ export async function getWikidataProperties(qid: string): Promise<Partial<Wikida
     `;
 
     const url = `${WIKIDATA_SPARQL_ENDPOINT}?query=${encodeURIComponent(sparql)}&format=json`;
-    const res = await fetch(url, {
+    const res = await fetch(url, { signal: outboundSignal(),
       headers: { 
         'User-Agent': 'PERFUMUM-Research/1.0',
         'Accept': 'application/sparql-results+json',

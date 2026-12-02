@@ -4,7 +4,9 @@
 
 import type { Express, NextFunction, Request, Response } from "express";
 import crypto from "crypto";
+import { INTERNAL_ERROR_MESSAGE, sendApiError } from "./apiError";
 import { logger } from "./logger";
+import { runWithRequestContext } from "./requestContext";
 
 /** En-tête portant l'identifiant de corrélation, réutilisable côté client. */
 export const REQUEST_ID_HEADER = "x-request-id";
@@ -62,7 +64,9 @@ export function registerHttpLogging(app: Express) {
       } else logger.info("requête", context);
     });
 
-    next();
+    // Tout ce qui s'exécute pour cette requête, y compris après un `await`,
+    // voit son identifiant : le journal l'ajoute à chaque ligne.
+    runWithRequestContext({ requestId: req.requestId }, next);
   });
 }
 
@@ -85,11 +89,8 @@ export function registerErrorHandler(app: Express) {
 
     if (res.headersSent) return;
 
-    res.status(500).json({
-      error: "Erreur interne du serveur.",
-      // Permet de relier le message affiché à la ligne de journal exacte.
-      requestId: req.requestId,
-    });
+    // requestId relie le message affiché à la ligne de journal exacte.
+    sendApiError(req, res, 500, "INTERNAL_SERVER_ERROR", INTERNAL_ERROR_MESSAGE);
   });
 }
 

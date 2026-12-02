@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -324,7 +325,7 @@ export default function BiosyntheticPathways() {
   const { data: linksData, isLoading: linksLoading } = trpc.research.getTpsGeneMoleculeLinks.useQuery();
   // `molecules.list` ne prend aucun argument : le `{ limit: 100 }` passé ici
   // était ignoré côté serveur.
-  const { data: moleculesData } = trpc.molecules.list.useQuery();
+  const { data: moleculesData } = useAllMolecules();
 
   // Ces trois procédures renvoient directement un tableau, jamais une
   // enveloppe { success, data }. Toute la page était conditionnée à

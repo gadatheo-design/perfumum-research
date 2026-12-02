@@ -1551,13 +1551,13 @@ LIMIT 15`,
         let qid: string | null = null;
         if (input.entityType === "molecule") {
           const [rows] = await conn.execute<mysql.RowDataPacket[]>(
-            "SELECT id, name, cas_number, iupac_name, wikidata_qid, chemical_class, molecular_formula FROM molecules WHERE id = ? LIMIT 1",
+            "SELECT id, name, cas_number, iupac_name, wikidata_qid, chemical_class, chemicalFormula AS molecular_formula FROM molecules WHERE id = ? LIMIT 1",
             [input.entityId]
           );
           if (rows.length > 0) { perfumumData = rows[0] as Record<string, unknown>; qid = rows[0].wikidata_qid as string | null; }
         } else {
           const [rows] = await conn.execute<mysql.RowDataPacket[]>(
-            "SELECT id, name, latin_name, family, wikidata_qid, origin_country FROM plants WHERE id = ? LIMIT 1",
+            "SELECT id, name, latin_name, family, wikidata_qid, origin AS origin_country FROM plants WHERE id = ? LIMIT 1",
             [input.entityId]
           );
           if (rows.length > 0) { perfumumData = rows[0] as Record<string, unknown>; qid = rows[0].wikidata_qid as string | null; }

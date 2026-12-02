@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Link } from "wouter";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -46,7 +47,7 @@ export default function MoleculeRecetteDragDrop() {
   const utils = trpc.useUtils();
 
   // Queries
-  const { data: molecules, isLoading: loadingMolecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
   const { data: existingRelations } = trpc.molecules?.getAllRecetteRelationsWithNames.useQuery();
 

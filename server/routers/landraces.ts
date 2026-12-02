@@ -65,7 +65,7 @@ export const landracesRouter = router({
       const db = await getDb();
       if (!db) return [];
       const [result] = await db.execute(sql`
-        SELECT id, landrace_id, terpene_name, percentage, notes
+        SELECT id, landrace_id, terpene_name, percentage, aromatic_notes AS notes
         FROM landrace_terpenes WHERE landrace_id = ${input.landraceId}
         ORDER BY percentage DESC
       `) as unknown as [any[]];

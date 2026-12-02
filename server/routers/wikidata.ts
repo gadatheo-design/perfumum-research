@@ -320,7 +320,8 @@ export const wikidataRouter = router({
         if (input.filter === 'pending') whereClause = 'WHERE wikidata_qid IS NULL';
 
         const [rows] = await conn.execute<import('mysql2').RowDataPacket[]>(
-          `SELECT id, latin_name, common_name, wikidata_qid, wikidata_enriched_at, gbif_id
+          // plants n'a pas de colonne common_name : le nom courant est dans `name`.
+          `SELECT id, latin_name, name AS common_name, wikidata_qid, wikidata_enriched_at, gbif_id
            FROM plants ${whereClause}
            ORDER BY latin_name
            LIMIT ${safePageLimit} OFFSET ${offset}`
@@ -357,7 +358,7 @@ export const wikidataRouter = router({
       const conn = await getDb();
       try {
         const [rows] = await conn.execute<import('mysql2').RowDataPacket[]>(
-          `SELECT id, name, wikidata_qid, cas_number, smiles, inchi_key, olfactive_profile
+          `SELECT id, name, wikidata_qid, cas_number, smiles, inchi_key, olfactiveProfile AS olfactive_profile
            FROM molecules WHERE id = ?`,
           [input.moleculeId]
         );

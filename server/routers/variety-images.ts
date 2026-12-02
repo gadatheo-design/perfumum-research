@@ -7,6 +7,7 @@
  */
 
 import { z } from "zod";
+import { outboundSignal, OUTBOUND_LONG_TIMEOUT_MS } from "../_core/outbound";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { getDb } from "../db";
@@ -516,7 +517,7 @@ export const varietyImagesRouter = router({
       
       try {
         // Download image from iNaturalist
-        const response = await fetch(input.inatPhotoUrl);
+        const response = await fetch(input.inatPhotoUrl, { signal: outboundSignal(OUTBOUND_LONG_TIMEOUT_MS) });
         if (!response.ok) throw new Error('Failed to download image from iNaturalist');
         const buffer = await response.arrayBuffer();
         

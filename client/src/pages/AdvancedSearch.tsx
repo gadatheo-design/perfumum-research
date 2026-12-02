@@ -1,4 +1,5 @@
 import { safeJsonParse } from "@/lib/utils";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Filter, History, X, TrendingUp, Sparkles } from 'lucide-react';
@@ -70,7 +71,7 @@ export default function AdvancedSearch() {
 
   // Récupérer les données
   const { data: recettesWithRadar = [] } = trpc.recettes.listWithRadar.useQuery();
-  const { data: molecules = [] } = trpc.molecules?.list.useQuery();
+  const { data: molecules = [] } = useAllMolecules();
   const { data: accords = [] } = trpc.accords?.list.useQuery();
 
   // Fonction de recherche full-text

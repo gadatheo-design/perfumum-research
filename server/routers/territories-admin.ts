@@ -319,12 +319,15 @@ export const territoriesAdminRouter = router({
     .query(async ({ input }) => {
       const db = await getDb();
       if (!db) return [];
+      // Identifiant non numérique : aucun terroir, donc aucune plante.
+      const terroirId = Number(input.territoryId);
+      if (!Number.isSafeInteger(terroirId)) return [];
       const rows = await db.execute(sql`
-        SELECT p.id, p.latin_name as latinName, p.common_name as commonName,
+        SELECT p.id, p.latin_name as latinName, p.name as commonName,
                pt.source, pt.created_at as addedAt
         FROM plant_terroirs pt
         JOIN plants p ON p.id = pt.plant_id
-        WHERE pt.terroir_id = ${Number(input.territoryId)}
+        WHERE pt.terroir_id = ${terroirId}
         ORDER BY p.latin_name ASC
       `);
       return (rows as any)[0] as any[];

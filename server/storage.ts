@@ -31,6 +31,7 @@
  */
 
 import fs from "fs";
+import { outboundSignal, OUTBOUND_LONG_TIMEOUT_MS } from "./_core/outbound";
 import path from "path";
 import { ENV } from "./_core/env";
 
@@ -124,7 +125,7 @@ async function manusPut(
   const form = new FormData();
   form.append("file", blob, key.split("/").pop() ?? key);
 
-  const response = await fetch(uploadUrl, {
+  const response = await fetch(uploadUrl, { signal: outboundSignal(OUTBOUND_LONG_TIMEOUT_MS),
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}` },
     body: form,
@@ -145,7 +146,7 @@ export async function manusDownloadUrl(key: string): Promise<string> {
   const { baseUrl, apiKey } = manusConfig();
   const api = new URL("v1/storage/downloadUrl", ensureTrailingSlash(baseUrl));
   api.searchParams.set("path", key);
-  const response = await fetch(api, {
+  const response = await fetch(api, { signal: outboundSignal(OUTBOUND_LONG_TIMEOUT_MS),
     method: "GET",
     headers: { Authorization: `Bearer ${apiKey}` },
   });

@@ -310,7 +310,10 @@ export function MoleculeKGTab({ moleculeId, moleculeName, wikidataQid }: Molecul
   });
 
   // Priorité : données stockées en base, sinon données live Wikidata
-  const kg = (hasStoredKG ? storedKG.kg : liveKG) as KGData | null;
+  // Sans QID Wikidata, le serveur répond par un statut (et non une erreur) :
+  // l'onglet affiche alors son état « pas de données ».
+  const liveData = liveKG?.status === "ok" ? liveKG : null;
+  const kg = (hasStoredKG ? storedKG.kg : liveData) as KGData | null;
 
   return (
     <TabsContent value="knowledge-graph" className="space-y-6 mt-6">

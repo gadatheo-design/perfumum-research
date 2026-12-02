@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -134,7 +135,7 @@ export default function NichePlantMoleculeLinking() {
     { enabled: debouncedMoleculeSearch.length >= 2 }
   );
   
-  const allMolecules = trpc.molecules.list.useQuery();
+  const allMolecules = useAllMolecules();
   
   const linkExists = trpc.contributor.checkLinkExists.useQuery(
     { plantId: selectedPlant?.id || 0, moleculeId: Array.from(selectedMolecules)[0] || 0 },

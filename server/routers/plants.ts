@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { queryRows } from "../db/rawQuery";
+import { endangeredPlantsSql } from "../db/verifiableQueries";
+import { readJsonColumn } from "../db/jsonColumn";
 import { getMysqlConnection } from "../db/mysqlPool";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
@@ -40,23 +43,9 @@ export const plantsRouter = router({
         if (!dbConn) return [];
         const { sql } = await import('drizzle-orm');
         const statuses = input?.status || ['EX', 'CR', 'EN', 'VU', 'NT'];
-        const statusList = statuses.map(s => `'${s}'`).join(', ');
-        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `SELECT p.id, p.name, p.latin_name, p.family, p.category, p.origin,
-                  p.conservation_status, p.iucn_id, p.gbif_id, p.gbif_occurrence_count,
-                  p.olfactive_signature,
-                  COUNT(DISTINCT pm.molecule_id) as molecule_count,
-                  GROUP_CONCAT(DISTINCT m.name ORDER BY pm.percentage DESC SEPARATOR ', ') as top_molecules
-           FROM plants p
-           LEFT JOIN plant_molecules pm ON pm.plant_id = p.id
-           LEFT JOIN molecules m ON m.id = pm.molecule_id
-           WHERE p.conservation_status IN (${statusList})
-           GROUP BY p.id, p.name, p.latin_name, p.family, p.category, p.origin,
-                    p.conservation_status, p.iucn_id, p.gbif_id, p.gbif_occurrence_count,
-                    p.olfactive_signature
-           ORDER BY FIELD(p.conservation_status, 'EX', 'CR', 'EN', 'VU', 'NT'), p.name`
-        ));
-        return Array.isArray(result) ? result[0] as Record<string, unknown>[] : [];
+        if (statuses.length === 0) return [];
+        // Texte partagé avec deploy/verifier-tidb.mjs (voir verifiableQueries.ts).
+        return await queryRows(dbConn, endangeredPlantsSql(statuses.length), [...statuses]);
       }),
 
     getCertificationStats: publicProcedure.query(async () => {
@@ -85,9 +74,7 @@ export const plantsRouter = router({
       let totalCertifications = 0;
 
       for (const row of (certRows as Record<string, unknown>[])) {
-        const certs = typeof row.certifications === 'string'
-          ? JSON.parse(row.certifications)
-          : row.certifications;
+        const certs = readJsonColumn(row.certifications);
         if (Array.isArray(certs)) {
           totalCertifications += certs.length;
           for (const cert of certs) {
@@ -294,7 +281,7 @@ export const plantsRouter = router({
           temperatureRange: r.temperature_range as string | null,
           humidityRange: r.humidity_range as string | null,
           notes: r.notes as string | null,
-          keyMolecules: typeof r.key_molecules === 'string' ? JSON.parse(r.key_molecules) : (r.key_molecules ?? []),
+          keyMolecules: readJsonColumn(r.key_molecules, []),
           yieldModifier: r.yield_modifier ? parseFloat(String(r.yield_modifier)) : null,
           qualityScore: r.quality_score as number | null,
           extractionNotes: r.extraction_notes as string | null,

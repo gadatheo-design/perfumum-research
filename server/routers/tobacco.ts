@@ -4,6 +4,7 @@
  */
 
 import { router, publicProcedure } from "../_core/trpc";
+import { readJsonColumn } from "../db/jsonColumn";
 import { z } from "zod";
 import { getDb } from "../db";
 import { tabacs } from "../../drizzle/schema";
@@ -737,9 +738,7 @@ export const tobaccoRouter = router({
       // Parse JSON spectrum_data
       return (result as SqlRow[]).map(row => ({
         ...row,
-        spectrum_data: typeof row.spectrum_data === 'string' 
-          ? JSON.parse(row.spectrum_data) 
-          : row.spectrum_data
+        spectrum_data: readJsonColumn(row.spectrum_data)
       }));
     } catch (error) {
       console.error("Error fetching MS spectra:", error);
@@ -768,9 +767,7 @@ export const tobaccoRouter = router({
         const row = rows[0];
         return {
           ...row,
-          spectrum_data: typeof row.spectrum_data === 'string' 
-            ? JSON.parse(row.spectrum_data) 
-            : row.spectrum_data
+          spectrum_data: readJsonColumn(row.spectrum_data)
         };
       } catch (error) {
         console.error("Error fetching MS spectrum:", error);
@@ -799,9 +796,7 @@ export const tobaccoRouter = router({
         const row = rows[0];
         return {
           ...row,
-          spectrum_data: typeof row.spectrum_data === 'string' 
-            ? JSON.parse(row.spectrum_data) 
-            : row.spectrum_data
+          spectrum_data: readJsonColumn(row.spectrum_data)
         };
       } catch (error) {
         console.error("Error fetching MS spectrum by CAS:", error);

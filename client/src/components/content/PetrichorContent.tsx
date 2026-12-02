@@ -1,4 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Badge } from "@/components/ui/badge";
 import { Droplets, Mountain, Building2, Ghost } from "lucide-react";
 import { GammesConnexes } from "@/components/GammesConnexes";
@@ -7,7 +8,8 @@ import { trpc } from "@/lib/trpc";
 import { linkifyMoleculeNames } from "@/lib/linkifyMolecules";
 
 export default function PetrichorContent() {
-  const { data: molecules } = trpc.molecules.list.useQuery();
+  // Seuls le nom et l'identifiant servent ici (liens vers les fiches).
+  const { data: molecules } = useAllMolecules({ fields: ["id", "name"] });
 
   const axes = [
     {

@@ -212,7 +212,7 @@ describe("CSV Import", () => {
   describe("CSV Import Integration", () => {
     it("should verify molecules were imported from CSV", async () => {
       // Query molecules to verify CSV import worked
-      const molecules = await caller.molecules.list();
+      const molecules = (await caller.molecules.listPage({ limit: 1000 })).items;
 
       expect(molecules.length).toBeGreaterThan(0);
       

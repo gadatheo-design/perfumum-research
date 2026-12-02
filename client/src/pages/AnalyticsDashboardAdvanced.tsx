@@ -1,4 +1,5 @@
 import { safeJsonParse } from "@/lib/utils";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -423,7 +424,7 @@ export default function AnalyticsDashboardAdvanced() {
   const [timeRange, setTimeRange] = useState("30");
   
   // Récupérer les données
-  const { data: molecules, isLoading: loadingMolecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
   const { data: statistics } = trpc.analytics.getStatistics.useQuery();
   const { data: dashboardStats } = trpc.analytics.getDashboardStats.useQuery({ days: parseInt(timeRange) });

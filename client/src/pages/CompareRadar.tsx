@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Link } from "wouter";
 import { Header } from "@/components/layout/Header";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -14,7 +15,7 @@ export default function CompareRadar() {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   
   // Charger tous les terpènes avec profils radar
-  const { data: allMolecules, isLoading } = trpc.molecules.list.useQuery();
+  const { data: allMolecules, isLoading } = useAllMolecules();
   
   const terpenes = allMolecules?.filter(m => 
     m.family?.toLowerCase().includes('terpène') && 

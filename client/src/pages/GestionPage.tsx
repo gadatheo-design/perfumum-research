@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/Header";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CacheStatsWidget } from "@/components/CacheStatsWidget";
@@ -23,7 +24,7 @@ export default function GestionPage() {
   const isAdmin = user?.role === "admin";
 
   // Statistiques globales
-  const { data: molecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules } = useAllMolecules();
   const { data: plants } = trpc.plants?.list.useQuery();
   const { data: recettes } = trpc.recettes?.list.useQuery();
 

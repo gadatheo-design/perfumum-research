@@ -112,9 +112,11 @@ export function GlobalSearch() {
   }, [isOpen]);
 
   // Recherche dans les molécules
-  const { data: molecules, isLoading: loadingMolecules } = trpc.molecules.list.useQuery(
-    undefined,
-    { enabled: debouncedQuery.length > 0 }
+  // Recherche faite par le serveur (nom, nom IUPAC, CAS, famille, profil
+  // olfactif) : cinq lignes reviennent, au lieu de la table entière.
+  const { data: moleculePage, isLoading: loadingMolecules } = trpc.molecules.listPage.useQuery(
+    { search: debouncedQuery, limit: 5, fields: ["id", "name", "family"] },
+    { enabled: debouncedQuery.length > 0, placeholderData: previous => previous }
   );
 
   // Recherche dans les recettes (toutes les catégories)
@@ -134,16 +136,14 @@ export function GlobalSearch() {
 
   if (query.length > 0) {
     // Molécules
-    const filteredMolecules = molecules?.filter((m) =>
-      m.name.toLowerCase().includes(query.toLowerCase()) ||
-      m.family?.toLowerCase().includes(query.toLowerCase())
-    ) || [];
+    const filteredMolecules = moleculePage?.items ?? [];
 
-    filteredMolecules.slice(0, 5).forEach((m) => {
+    filteredMolecules.forEach((m) => {
+      if (m.id === undefined) return;
       results.push({
         id: m.id,
         type: "molecule",
-        title: m.name,
+        title: m.name ?? "",
         subtitle: m.family || undefined,
         path: `/molecule/${m.id}`,
         icon: <Beaker className="h-4 w-4" />,

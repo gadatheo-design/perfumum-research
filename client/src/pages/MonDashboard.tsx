@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { safeJsonParse } from "@/lib/utils";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -187,7 +188,7 @@ export default function MonDashboard() {
   );
 
   // Récupérer les détails des molécules favorites pour calculer le profil radar moyen
-  const { data: allMolecules } = trpc.molecules.list.useQuery();
+  const { data: allMolecules } = useAllMolecules();
   const moleculesDetails = useMemo(() => {
     if (!allMolecules || favoriteMolecules.length === 0) return [];
     return allMolecules?.filter((m: any) => favoriteMolecules.includes(m.id));

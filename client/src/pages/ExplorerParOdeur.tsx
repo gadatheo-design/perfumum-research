@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Badge } from "@/components/ui/badge";
@@ -158,19 +159,23 @@ export default function ExplorerParOdeur() {
   }, [allPlants, descriptor]);
 
   // Recherche transversale (charge les molécules uniquement quand nécessaire)
-  const { data: searchMolecules } = trpc.molecules.list.useQuery(undefined, {
-    enabled: searchQuery.length >= 2,
-  });
+  // Recherche faite par le serveur : dix lignes reviennent, pas la table entière.
+  const { data: searchPage } = trpc.molecules.listPage.useQuery(
+    { search: searchQuery, limit: 10, fields: ["id", "name", "family"] },
+    { enabled: searchQuery.length >= 2, placeholderData: previous => previous }
+  );
 
   const searchResults = useMemo(() => {
-    if (!searchQuery || searchQuery.length < 2 || !searchMolecules) return [];
-    const q = searchQuery.toLowerCase();
-    return (searchMolecules as any[]).filter((m: any) =>
-      m.name?.toLowerCase().includes(q) ||
-      (m.family || "").toLowerCase().includes(q) ||
-      (m.olfactiveProfile || "").toLowerCase().includes(q)
-    ).slice(0, 10);
-  }, [searchQuery, searchMolecules]);
+    if (!searchQuery || searchQuery.length < 2) return [];
+    return searchPage?.items ?? [];
+  }, [searchQuery, searchPage]);
+
+  // Décomptes par famille : seules deux colonnes sont chargées, et, comme
+  // avant, seulement une fois la recherche commencée.
+  const { data: searchMolecules } = useAllMolecules({
+    fields: ["id", "family"],
+    enabled: searchQuery.length >= 2,
+  });
 
   return (
     <div className="min-h-screen bg-background">

@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/Header";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,7 +16,7 @@ import { getGammeFromCategory } from "@/lib/gammeMapping";
 
 export default function DashboardRecherche() {
   const { data: recettes } = trpc.recettes?.list.useQuery();
-  const { data: molecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules } = useAllMolecules();
   const { data: synergies } = trpc.synergies?.list.useQuery();
   const { data: prototypes } = trpc.prototypes?.list.useQuery();
 

@@ -1,3 +1,4 @@
+import { outboundSignal } from "./_core/outbound";
 /**
  * Trefle.io API Integration
  * 
@@ -142,7 +143,7 @@ export async function searchPlants(query: string, page: number = 1): Promise<Tre
     const encodedQuery = encodeURIComponent(query);
     const url = `${TREFLE_BASE_URL}/plants/search?token=${apiKey}&q=${encodedQuery}&page=${page}`;
     
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: outboundSignal() });
     
     if (!response.ok) {
       if (response.status === 404) {
@@ -173,7 +174,7 @@ export async function getPlantDetails(trefleId: number): Promise<TreflePlantDeta
   try {
     const url = `${TREFLE_BASE_URL}/plants/${trefleId}?token=${apiKey}`;
     
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: outboundSignal() });
     
     if (!response.ok) {
       throw new Error(`Trefle API error: ${response.status}`);

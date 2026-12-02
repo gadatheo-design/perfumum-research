@@ -21,6 +21,7 @@
  */
 
 import crypto from "crypto";
+import { sendApiError } from "./apiError";
 import { parse as parseCookie } from "cookie";
 import express from "express";
 import type { Express, NextFunction, Request, RequestHandler, Response } from "express";
@@ -287,7 +288,7 @@ export function createAccessGate(options: AccessGateOptions): AccessGate {
       res.redirect(302, `${ACCESS_PATH}${query}`);
       return;
     }
-    res.status(401).json({ error: "Accès privé : mot de passe requis.", acces: ACCESS_PATH });
+    sendApiError(req, res, 401, "UNAUTHORIZED", "Accès privé : mot de passe requis.", { acces: ACCESS_PATH });
   };
 
   return { middleware, isAuthorizedCookieHeader, issueToken };

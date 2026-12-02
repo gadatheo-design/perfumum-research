@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,7 @@ export default function MoleculeOriginsAdmin() {
 
   // Queries
   const { data: origins, isLoading: originsLoading } = trpc.geographicOrigins.listWithMoleculeCount.useQuery();
-  const { data: molecules, isLoading: moleculesLoading } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading: moleculesLoading } = useAllMolecules();
   const { data: allOriginsWithMolecules } = trpc.geographicOrigins.list.useQuery();
   
   // Get molecules for a specific origin

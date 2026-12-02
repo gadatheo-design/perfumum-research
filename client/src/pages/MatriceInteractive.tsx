@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -23,7 +24,7 @@ export default function MatriceInteractive() {
 
   // Fetch data
   const { data: tabacs, isLoading: loadingTabacs } = trpc.tabacs?.list.useQuery();
-  const { data: molecules, isLoading: loadingMolecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
   const { data: synergies, isLoading: loadingSynergies } = trpc.synergies?.list.useQuery();
 
   // Extract unique families from molecules

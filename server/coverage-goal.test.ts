@@ -129,7 +129,7 @@ describe("Coverage Goal Features", () => {
 
   describe("molecules router", () => {
     it("should list all molecules", async () => {
-      const molecules = await client.molecules.list.query();
+      const molecules = (await client.molecules.listPage.query({ limit: 1000 })).items;
       
       expect(molecules).toBeDefined();
       expect(Array.isArray(molecules)).toBe(true);

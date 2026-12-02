@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,7 +38,7 @@ export default function EditeurFormulation() {
   const [nomFormule, setNomFormule] = useState("");
   const [draggedItem, setDraggedItem] = useState<number | null>(null);
 
-  const { data: molecules, isLoading } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading } = useAllMolecules();
 
   const totalProportions = useMemo(() => {
     return formule.reduce((sum, m) => sum + m.proportion, 0);

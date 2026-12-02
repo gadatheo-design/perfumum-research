@@ -101,8 +101,11 @@ export async function sparqlQuery(
       if (response.status === 429 || response.status === 503) {
         // Respect Retry-After header if present
         const retryAfter = response.headers.get("Retry-After");
-        const serverDelay = retryAfter
-          ? parseInt(retryAfter, 10) * 1000
+        // Plafonné : un Retry-After de plusieurs minutes bloquait la requête
+        // web d'autant. Valeur illisible : repli sur le délai progressif.
+        const retryAfterMs = retryAfter ? parseInt(retryAfter, 10) * 1000 : NaN;
+        const serverDelay = Number.isFinite(retryAfterMs) && retryAfterMs >= 0
+          ? Math.min(retryAfterMs, cfg.maxDelayMs)
           : null;
 
         if (attempt >= cfg.maxRetries) {
