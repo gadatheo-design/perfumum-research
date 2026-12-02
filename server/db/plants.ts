@@ -260,6 +260,7 @@ import {
 } from "../../drizzle/schema";
 import { getDb } from './core';
 import { queryRows } from './rawQuery';
+import { exclusiveMoleculesSql } from './verifiableQueries';
 import { getRawMaterialsByPlant, getRawMaterialsByTerroir } from './materials';
 import { getTerroirSpecialties, getPlantTerroirSpecialties } from './terroirs';
 import { getMoleculeById, getMoleculeRawMaterials, getMoleculeOrigins, getMoleculePlantSources, getPlantMoleculeSources } from './molecules';
@@ -621,7 +622,6 @@ export async function getExclusiveMolecules(statuses: string[] = ['EX', 'EW', 'C
   if (!db) return [];
 
   if (statuses.length === 0) return [];
-  const placeholders = statuses.map(() => '?').join(', ');
   // queryRows, et non db.execute(texte, paramètres) : Drizzle ignore le second
   // argument, les « ? » partaient tels quels et la base répondait 1064.
   // Pas de filtre WHERE sur le statut : il réduisait le décompte aux seules
@@ -630,34 +630,7 @@ export async function getExclusiveMolecules(statuses: string[] = ['EX', 'EW', 'C
   // Cette exclusivité décrit l'état de la base, pas la nature : la plupart
   // de ces molécules n'y sont reliées qu'à une seule plante. D'où le nombre
   // de plantes reliées et la source des liens, renvoyés pour être affichés.
-  const rows = await queryRows(
-    db,
-    `SELECT
-      m.id,
-      m.name,
-      m.family,
-      m.chemical_class,
-      m.cas_number,
-      COUNT(DISTINCT pm.plant_id) AS total_plant_count,
-      GROUP_CONCAT(DISTINCT p.conservation_status ORDER BY p.conservation_status SEPARATOR ',') AS statuses,
-      GROUP_CONCAT(DISTINCT p.name ORDER BY p.name SEPARATOR ' | ') AS plant_names,
-      GROUP_CONCAT(DISTINCT p.latin_name ORDER BY p.latin_name SEPARATOR ' | ') AS latin_names,
-      GROUP_CONCAT(DISTINCT p.id ORDER BY p.id SEPARATOR ',') AS plant_ids,
-      GROUP_CONCAT(DISTINCT NULLIF(TRIM(pm.source), '') ORDER BY pm.source SEPARATOR ' | ') AS link_sources,
-      SUM(CASE WHEN pm.source IS NULL OR TRIM(pm.source) = '' THEN 1 ELSE 0 END) AS links_without_source
-    FROM molecules m
-    JOIN plant_molecules pm ON pm.molecule_id = m.id
-    JOIN plants p ON p.id = pm.plant_id
-    GROUP BY m.id, m.name, m.family, m.chemical_class, m.cas_number
-    HAVING COUNT(DISTINCT pm.plant_id) = COUNT(DISTINCT CASE WHEN p.conservation_status IN (${placeholders}) THEN pm.plant_id END)
-    ORDER BY
-      MIN(CASE p.conservation_status
-        WHEN 'EX' THEN 1 WHEN 'EW' THEN 2 WHEN 'CR' THEN 3 WHEN 'EN' THEN 4 ELSE 5
-      END),
-      m.name
-    LIMIT 200`,
-    statuses
-  );
+  const rows = await queryRows(db, exclusiveMoleculesSql(statuses.length), statuses);
   return (rows as Record<string,unknown>[]).map((r: Record<string,unknown>) => ({
     id: Number(r.id),
     name: r.name as string,

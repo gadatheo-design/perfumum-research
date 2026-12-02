@@ -1,0 +1,111 @@
+/**
+ * Texte SQL de trois requêtes à GROUP_CONCAT, partagé entre les procédures
+ * qui les exécutent et deploy/verifier-tidb.mjs, qui les rejoue en lecture
+ * seule sur la base déployée : le contrôle porte ainsi sur la requête même
+ * de l'application, pas sur une copie qui pourrait s'en écarter.
+ *
+ * Les valeurs variables sont des « ? » (paramètres) ; LIMIT est écrit dans
+ * le texte après validation par sqlInt().
+ */
+import { sqlInt } from "./sqlInt";
+
+/** Statuts UICN retenus par défaut pour les molécules « exclusives ». */
+export const EXCLUSIVE_DEFAULT_STATUSES = ["EX", "EW", "CR", "EN"] as const;
+
+/**
+ * plantVarieties.getExclusiveMolecules — molécules dont toutes les plantes
+ * reliées ont un des statuts donnés. Paramètres : les statuts, une fois.
+ */
+export function exclusiveMoleculesSql(statusCount: number): string {
+  const placeholders = Array.from({ length: sqlInt(statusCount, { min: 1, max: 20 }) }, () => "?").join(", ");
+  return `SELECT
+      m.id,
+      m.name,
+      m.family,
+      m.chemical_class,
+      m.cas_number,
+      COUNT(DISTINCT pm.plant_id) AS total_plant_count,
+      GROUP_CONCAT(DISTINCT p.conservation_status ORDER BY p.conservation_status SEPARATOR ',') AS statuses,
+      GROUP_CONCAT(DISTINCT p.name ORDER BY p.name SEPARATOR ' | ') AS plant_names,
+      GROUP_CONCAT(DISTINCT p.latin_name ORDER BY p.latin_name SEPARATOR ' | ') AS latin_names,
+      GROUP_CONCAT(DISTINCT p.id ORDER BY p.id SEPARATOR ',') AS plant_ids,
+      GROUP_CONCAT(DISTINCT NULLIF(TRIM(pm.source), '') ORDER BY pm.source SEPARATOR ' | ') AS link_sources,
+      SUM(CASE WHEN pm.source IS NULL OR TRIM(pm.source) = '' THEN 1 ELSE 0 END) AS links_without_source
+    FROM molecules m
+    JOIN plant_molecules pm ON pm.molecule_id = m.id
+    JOIN plants p ON p.id = pm.plant_id
+    GROUP BY m.id, m.name, m.family, m.chemical_class, m.cas_number
+    HAVING COUNT(DISTINCT pm.plant_id) = COUNT(DISTINCT CASE WHEN p.conservation_status IN (${placeholders}) THEN pm.plant_id END)
+    ORDER BY
+      MIN(CASE p.conservation_status
+        WHEN 'EX' THEN 1 WHEN 'EW' THEN 2 WHEN 'CR' THEN 3 WHEN 'EN' THEN 4 ELSE 5
+      END),
+      m.name
+    LIMIT 200`;
+}
+
+/**
+ * correlations.getCrossDomainMolecules — molécules présentes dans plusieurs
+ * domaines. Paramètre : le nombre minimal de domaines.
+ * (47 listes coupées par GROUP_CONCAT à la sonde du 24.11.)
+ */
+export function crossDomainMoleculesSql(limit: number): string {
+  return `
+        SELECT 
+          m.id,
+          m.name,
+          m.family,
+          m.cas_number as casNumber,
+          m.formula,
+          m.therapeuticProperties,
+          m.olfactiveProfile,
+          GROUP_CONCAT(DISTINCT p.category ORDER BY p.category SEPARATOR ',') AS domains,
+          COUNT(DISTINCT 
+            CASE 
+              WHEN p.category = 'cannabis' THEN 'cannabis'
+              WHEN p.category = 'tabac' THEN 'tabac'
+              WHEN p.category IN ('aromatique','fleur','bois','resine','racine','autre') THEN 'parfum'
+              ELSE NULL
+            END
+          ) AS domain_count,
+          COUNT(DISTINCT p.id) AS plant_count,
+          GROUP_CONCAT(DISTINCT p.name ORDER BY p.name SEPARATOR '|') AS plant_names
+        FROM molecules m
+        JOIN plant_molecules pm ON pm.molecule_id = m.id
+        JOIN plants p ON p.id = pm.plant_id
+        WHERE p.category IN ('cannabis','tabac','aromatique','fleur','bois','resine','racine','autre')
+        GROUP BY m.id, m.name, m.family, m.cas_number, m.formula, m.therapeuticProperties, m.olfactiveProfile
+        HAVING COUNT(DISTINCT 
+          CASE 
+            WHEN p.category = 'cannabis' THEN 'cannabis'
+            WHEN p.category = 'tabac' THEN 'tabac'
+            WHEN p.category IN ('aromatique','fleur','bois','resine','racine','autre') THEN 'parfum'
+            ELSE NULL
+          END
+        ) >= ?
+        ORDER BY plant_count DESC
+        LIMIT ${sqlInt(limit, { min: 1, max: 200 })}`;
+}
+
+export const ENDANGERED_STATUSES = ["EX", "CR", "EN", "VU", "NT"] as const;
+
+/**
+ * plants.getEndangered — plantes menacées et leurs molécules. Paramètres :
+ * les statuts. (19 listes coupées par GROUP_CONCAT à la sonde du 24.11.)
+ */
+export function endangeredPlantsSql(statusCount: number): string {
+  const placeholders = Array.from({ length: sqlInt(statusCount, { min: 1, max: 20 }) }, () => "?").join(", ");
+  return `SELECT p.id, p.name, p.latin_name, p.family, p.category, p.origin,
+                  p.conservation_status, p.iucn_id, p.gbif_id, p.gbif_occurrence_count,
+                  p.olfactive_signature,
+                  COUNT(DISTINCT pm.molecule_id) as molecule_count,
+                  GROUP_CONCAT(DISTINCT m.name ORDER BY pm.percentage DESC SEPARATOR ', ') as top_molecules
+           FROM plants p
+           LEFT JOIN plant_molecules pm ON pm.plant_id = p.id
+           LEFT JOIN molecules m ON m.id = pm.molecule_id
+           WHERE p.conservation_status IN (${placeholders})
+           GROUP BY p.id, p.name, p.latin_name, p.family, p.category, p.origin,
+                    p.conservation_status, p.iucn_id, p.gbif_id, p.gbif_occurrence_count,
+                    p.olfactive_signature
+           ORDER BY FIELD(p.conservation_status, 'EX', 'CR', 'EN', 'VU', 'NT'), p.name`;
+}

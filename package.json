@@ -5,8 +5,9 @@
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV=development NODE_OPTIONS=--max-old-space-size=4096 tsx watch server/_core/index.ts",
-    "build": "NODE_OPTIONS=--max-old-space-size=4096 vite build && NODE_OPTIONS=--max-old-space-size=4096 esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist --splitting",
-    "build:standalone": "PERFUMUM_PLATFORM=standalone NODE_OPTIONS=--max-old-space-size=4096 vite build && NODE_OPTIONS=--max-old-space-size=4096 esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist --splitting",
+    "build": "NODE_OPTIONS=--max-old-space-size=4096 vite build && NODE_OPTIONS=--max-old-space-size=4096 esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist --splitting && pnpm build:verifier",
+    "build:standalone": "PERFUMUM_PLATFORM=standalone NODE_OPTIONS=--max-old-space-size=4096 vite build && NODE_OPTIONS=--max-old-space-size=4096 esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist --splitting && pnpm build:verifier",
+    "build:verifier": "esbuild server/verifier-tidb.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/verifier-tidb.js",
     "start": "NODE_ENV=production node dist/index.js",
     "check": "NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit --project tsconfig.check.json",
     "check:full": "NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit",

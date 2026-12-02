@@ -13,6 +13,7 @@ import { getDb } from "./db";
 import { getMysqlConnection } from "./db/mysqlPool";
 import { queryRows } from "./db/rawQuery";
 import { appRouter } from "./routers";
+import { main as verifierMain } from "./verifier-tidb";
 
 const caller = appRouter.createCaller({
   req: { headers: {} } as TrpcContext["req"],
@@ -185,6 +186,31 @@ describe("lot B : procédures corrigées", () => {
     for (const s of suggestions) {
       expect(["molecule", "plant"]).toContain(s.entityType);
     }
+  });
+
+  it("deploy/verifier-tidb : tourne sur la base, en lecture seule, sans la nommer", async () => {
+    const before = await queryRows<{ n: number }>((await getDb())!, "SELECT COUNT(*) AS n FROM molecules");
+    const lines: string[] = [];
+    const code = await verifierMain(line => lines.push(line));
+    // La base de test n'a pas les 135 molécules de la vraie : deux écarts attendus.
+    expect(code).toBe(1);
+    expect(lines.find(l => l.includes("group_concat_max_len"))).toMatch(/^OK {5}@@session\.group_concat_max_len : 1048576/);
+    expect(lines.filter(l => l.startsWith("ÉCART"))).toHaveLength(2);
+    expect(lines.filter(l => l.includes("EXPLAIN")).every(l => l.startsWith("OK"))).toBe(true);
+    expect(lines.filter(l => l.includes("durée ")).length).toBe(11);
+    expect(lines.at(-1)).toMatch(/^Bilan : \d+ OK, 2 écart\(s\)\.$/);
+    const output = lines.join("\n");
+    expect(output).not.toMatch(/perfumum_test|127\.0\.0\.1|perfumum-test|mysql:\/\//);
+    const after = await queryRows<{ n: number }>((await getDb())!, "SELECT COUNT(*) AS n FROM molecules");
+    expect(after[0].n).toBe(before[0].n);
+  });
+
+  it("correlations.getCrossDomainMolecules et plants.getEndangered gardent leur forme", async () => {
+    expect(await caller.correlations.getCrossDomainMolecules({})).toMatchObject({ molecules: [] });
+    const endangered = await caller.plants.getEndangered();
+    expect(endangered.map(p => p.id)).toEqual([1, 3]); // EX et CR ; EW n'est pas dans la liste par défaut
+    expect(endangered[0]).toMatchObject({ top_molecules: "name-1" });
+    expect(await caller.plants.getEndangered({ status: [] })).toEqual([]);
   });
 
   it("les procédures « mes… » sont réservées", async () => {
