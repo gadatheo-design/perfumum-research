@@ -162,6 +162,7 @@ function ExclusiveMoleculesSection() {
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
               Dans la base PERFUMUM, ces molécules ne sont reliées qu'à des espèces classées EX, EW, CR ou EN.
               La plupart n'y sont reliées qu'à une seule plante : cette exclusivité décrit l'état de la base, pas leur répartition dans la nature.
+              Si ces plantes disparaissent, la base perd la seule source qu'elle connaisse pour ces composés.
             </p>
           </div>
         </div>
@@ -334,7 +335,7 @@ export default function Conservation() {
             <div>
               <h1 className="text-3xl font-bold tracking-tight">Conservation</h1>
               <p className="text-muted-foreground mt-1 max-w-2xl">
-                Patrimoine olfactif menacé — espèces documentées dans PERFUMUM selon les critères UICN et les annexes CITES. Chaque plante perdue est une molécule odorante disparue à jamais.
+                Patrimoine olfactif menacé — espèces documentées dans PERFUMUM selon les critères UICN et les annexes CITES. Chaque plante perdue emporte une odeur : un mélange de molécules qui lui est propre, et les savoirs qui l'accompagnent.
               </p>
             </div>
           </div>
