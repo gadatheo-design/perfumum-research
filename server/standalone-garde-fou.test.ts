@@ -69,6 +69,8 @@ type MapPage = {
   reveal?: { role: "tab" | "button"; name: RegExp };
   /** Faux si un clic sur un marqueur ouvre un panneau de la page, pas une fenêtre de la carte. */
   popup?: false;
+  /** Nombre minimal de formes dessinées (marqueurs ronds et polygones). */
+  minShapes?: number;
 };
 
 /**
@@ -85,7 +87,7 @@ const MAP_PAGES: MapPage[] = [
   { file: "pages/CarteOrigines.tsx", url: "/outils/carte-origines" },
   { file: "pages/SourcingHub.tsx", url: "/sourcing-hub", reveal: { role: "button", name: /carte/i } },
   { file: "pages/CarteTerroirsPlantes.tsx", url: "/carte-terroirs-plantes" },
-  { file: "pages/PatrimoineMenace.tsx", url: "/patrimoine-menace", reveal: { role: "button", name: /afficher la carte/i } },
+  { file: "pages/PatrimoineMenace.tsx", url: "/patrimoine-menace", reveal: { role: "button", name: /afficher la carte/i }, minShapes: 4 },
   { file: "pages/GhostVarietiesExplorer.tsx", url: "/ghost-varieties-explorer", reveal: { role: "button", name: /vue carte/i }, popup: false },
   { file: "components/TerroirsMap.tsx", url: "/terroirs", reveal: { role: "tab", name: /carte/i } },
   { file: "components/content/CarteContent.tsx", url: "/plantes?tab=carte", reveal: { role: "tab", name: /carte/i } },
@@ -125,12 +127,19 @@ const procedureFailures: string[] = [];
  * Trois cartes ne placent un marqueur que si le lieu enregistré figure dans
  * une table de lieux connus, écrite dans la page. Les valeurs synthétiques
  * de la base de test (« country-1 ») n'y figurent pas : le temps du test,
- * trois lignes reçoivent un lieu connu, puis retrouvent leur valeur.
+ * trois lignes reçoivent un lieu connu, puis retrouvent leur valeur. De
+ * même, une zone géographique reçoit un contour (la base de test n'en sème
+ * aucun), pour que PatrimoineMenace dessine un polygone.
  */
 const KNOWN_PLACES = [
   { table: "plant_varieties", column: "country_of_origin", value: "Inde" }, // CarteVarietes
   { table: "extended_suppliers", column: "country", value: "France" }, // SourcingHub
   { table: "ghost_varieties", column: "last_documented_location", value: "Grasse, France" }, // GhostVarietiesExplorer
+  {
+    table: "geographic_zones", // PatrimoineMenace : liste de { lat, lng }
+    column: "coordinates",
+    value: JSON.stringify([{ lat: 0, lng: 0 }, { lat: 4, lng: 0 }, { lat: 4, lng: 4 }, { lat: 0, lng: 4 }]),
+  },
 ] as const;
 const restoreStatements: Array<{ sql: string; params: unknown[] }> = [];
 
@@ -138,9 +147,11 @@ async function useKnownPlaces(): Promise<void> {
   await withMysqlConnection(async connection => {
     for (const { table, column, value } of KNOWN_PLACES) {
       const [rows] = await connection.query(`SELECT id, \`${column}\` AS previous FROM \`${table}\` ORDER BY id LIMIT 1`);
-      const row = (rows as Array<{ id: number; previous: string | null }>)[0];
+      const row = (rows as Array<{ id: number; previous: unknown }>)[0];
       if (!row) continue;
-      restoreStatements.push({ sql: `UPDATE \`${table}\` SET \`${column}\` = ? WHERE id = ?`, params: [row.previous, row.id] });
+      // Une colonne JSON revient déjà lue : elle repart en texte.
+      const previous = row.previous !== null && typeof row.previous === "object" ? JSON.stringify(row.previous) : row.previous;
+      restoreStatements.push({ sql: `UPDATE \`${table}\` SET \`${column}\` = ? WHERE id = ?`, params: [previous, row.id] });
       await connection.query(`UPDATE \`${table}\` SET \`${column}\` = ? WHERE id = ?`, [value, row.id]);
     }
   });
@@ -527,6 +538,7 @@ describe("chaque page de carte se rend, sans rien demander à Manus ni à Google
         // Les données de la base de test se voient sur la carte, et un clic
         // sur un marqueur ouvre sa fenêtre.
         expect(markers + shapes).toBeGreaterThan(0);
+        if (entry.minShapes) expect(shapes).toBeGreaterThanOrEqual(entry.minShapes);
         if (entry.popup !== false) expect(popup).toBe(true);
 
         expect(await page.getByText("An unexpected error occurred.").count()).toBe(0);
