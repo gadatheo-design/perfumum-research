@@ -1,7 +1,9 @@
 import { safeJsonParse } from "@/lib/utils";
-import { useState, useMemo, useRef, useCallback } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Link } from "wouter";
-import { MapView } from "@/components/Map";
+import type L from "leaflet";
+import { LeafletMap } from "@/components/LeafletMap";
+import { escapeHtml, htmlMarker, POPUP_OPTIONS } from "@/lib/leafletHelpers";
 import { trpc } from "@/lib/trpc";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -372,8 +374,10 @@ export default function SourcingHub() {
   }, [suppliers, filterCategory, filterType, filterCountry, search, sortBy]);
 
   const [viewMode, setViewMode] = useState<"list" | "map">("list");
-  const mapRef = useRef<any>(null);
-  const markersRef = useRef<any[]>([]);
+  // La carte est démontée en vue « liste » : elle est gardée dans un état pour
+  // que les épingles soient posées dès que la carte ET les fournisseurs sont là.
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
+  const markersRef = useRef<L.Marker[]>([]);
 
   // Coordonnées par pays pour la carte
   const COUNTRY_COORDS: Record<string, { lat: number; lng: number }> = {
@@ -403,8 +407,22 @@ export default function SourcingHub() {
     "Afrique du Sud": { lat: -30.5595, lng: 22.9375 },
   };
 
-  const handleMapReady = useCallback((map: any) => {
-    mapRef.current = map;
+  // La carte disparaît avec la vue « carte » : ne pas garder l'ancienne.
+  useEffect(() => {
+    if (viewMode !== "map") {
+      markersRef.current = [];
+      setMapInstance(null);
+    }
+  }, [viewMode]);
+
+  useEffect(() => {
+    const map = mapInstance;
+    if (!map || viewMode !== "map") return;
+
+    // Retirer les épingles déjà posées
+    markersRef.current.forEach(marker => marker.remove());
+    markersRef.current = [];
+
     // Placer les épingles pour chaque fournisseur
     const suppliersByCountry: Record<string, any[]> = {};
     suppliers?.forEach((s: any) => {
@@ -426,30 +444,23 @@ export default function SourcingHub() {
 
       const pinEl = document.createElement('div');
       pinEl.style.cssText = 'background:#1e293b;color:white;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);';
-      pinEl.innerHTML = `<div style="font-size:12px;margin-bottom:2px;">${country}</div><div style="font-size:10px;opacity:0.8;">${countrySuppliers.length} fournisseur${countrySuppliers.length > 1 ? 's' : ''}</div>`;
+      pinEl.innerHTML = `<div style="font-size:12px;margin-bottom:2px;">${escapeHtml(country)}</div><div style="font-size:10px;opacity:0.8;">${countrySuppliers.length} fournisseur${countrySuppliers.length > 1 ? 's' : ''}</div>`;
 
-      const marker = new window.google.maps.marker.AdvancedMarkerElement({
-        map,
-        position: coords,
-        title: country,
-        content: pinEl,
-      });
+      const marker = htmlMarker(coords, pinEl, { title: country }).addTo(map);
 
-      // InfoWindow au clic
-      const infoWindow = new window.google.maps.InfoWindow({
-        content: `<div style="font-family:sans-serif;min-width:180px;">
-          <h3 style="margin:0 0 8px;font-size:14px;font-weight:700;">${country}</h3>
-          ${countrySuppliers.map(s => `<div style="margin:4px 0;font-size:12px;"><strong>${s.name}</strong><br/><span style="color:#64748b;">${SUPPLIER_TYPE_LABELS[s.supplierType] || s.supplierType}</span></div>`).join('')}
+      // Fenêtre au clic
+      marker.bindPopup(
+        `<div style="font-family:sans-serif;min-width:180px;">
+          <h3 style="margin:0 0 8px;font-size:14px;font-weight:700;">${escapeHtml(country)}</h3>
+          ${countrySuppliers.map(s => `<div style="margin:4px 0;font-size:12px;"><strong>${escapeHtml(s.name)}</strong><br/><span style="color:#64748b;">${escapeHtml(SUPPLIER_TYPE_LABELS[s.supplierType] || s.supplierType)}</span></div>`).join('')}
         </div>`,
-      });
-
-      marker.addListener('click', () => {
-        infoWindow.open(map, marker);
-      });
+        POPUP_OPTIONS
+      );
 
       markersRef.current.push(marker);
     });
-  }, [suppliers]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapInstance, suppliers, viewMode]);
 
   const stats = useMemo(() => ({
     total: suppliers?.length,
@@ -616,11 +627,12 @@ export default function SourcingHub() {
       {viewMode === "map" && (
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="rounded-xl overflow-hidden border border-border/50 shadow-sm">
-            <MapView
+            <LeafletMap
               initialCenter={{ lat: 30, lng: 10 }}
               initialZoom={2}
-              onMapReady={handleMapReady}
+              onMapReady={setMapInstance}
               className="h-[500px]"
+              ariaLabel="Carte des fournisseurs par pays"
             />
           </div>
           <p className="text-xs text-muted-foreground mt-2 text-center">
