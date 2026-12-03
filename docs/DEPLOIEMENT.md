@@ -5,11 +5,11 @@ Ce guide installe PERFUMUM sur deux services :
 - **TiDB Cloud Starter** pour la base de données (compatible MySQL), région Francfort ;
 - **Render** pour l'application, région Francfort, à partir d'une image Docker déjà construite.
 
-Il s'adresse à une personne qui n'est pas développeur. Chaque étape se fait dans un navigateur, sauf trois passages par un terminal : le chargement de la base, la création de l'empreinte du mot de passe administrateur et, une seule fois, la copie des fichiers hérités de Manus (étape 7).
+Il s'adresse à une personne qui n'est pas développeur. Chaque étape se fait dans un navigateur, sauf trois passages par un terminal : le chargement de la base, la création de l'empreinte du mot de passe administrateur et, une seule fois, la copie des fichiers hérités de Manus (étape 7). Les scripts qui lisent ou modifient la base déployée se lancent, eux, dans la page « Shell » du service Render, sans rien installer.
 
 Comptez une à deux heures la première fois.
 
-> **Avant de commencer.** Les écrans de TiDB Cloud et de Render changent régulièrement. Ce guide a été écrit sans pouvoir consulter leur documentation en ligne : les noms de boutons peuvent différer légèrement de ce que vous verrez. Les valeurs à saisir, elles, ne changent pas. Les points à vérifier sur place sont signalés par « À vérifier ».
+> **Avant de commencer.** Les écrans de TiDB Cloud et de Render changent régulièrement. Les étapes 1 à 6 et 9 ont été écrites sans pouvoir consulter leur documentation en ligne : les noms de boutons peuvent différer légèrement de ce que vous verrez. Les valeurs à saisir, elles, ne changent pas. Les points à vérifier sur place sont signalés par « À vérifier ». Les étapes 7 et 10 suivent la documentation de Render et de TiDB Cloud lue le 29.11.2026 (`render.com/docs/ssh`, `render.com/docs/disks`, `docs.pingcap.com/tidbcloud/backup-and-restore-serverless`).
 
 ## Vue d'ensemble
 
@@ -25,7 +25,7 @@ Ce qu'il vous faut :
 - un compte GitHub ayant accès au dépôt `gadatheo-design/perfumum-research` ;
 - un compte TiDB Cloud et un compte Render ;
 - un export de la base actuelle (un lot Dumpling : un dossier de fichiers, pas un seul `.sql`) et le kit de récupération, qui contient le script de chargement ;
-- un ordinateur avec un terminal, le client `mysql`, `ssh`, `tar` et Node.js 22.
+- un ordinateur avec un terminal, le client `mysql`, `ssh`, `scp`, `tar`, `shasum` (ou `sha256sum`) et Node.js 22.
 
 ---
 
@@ -243,58 +243,81 @@ Les dix-neuf images de l'interface qui venaient du stockage Manus (icônes de l'
 
 **Images enregistrées en base.** Les fichiers envoyés du temps de Manus sont référencés en base par leur ancienne adresse. Il faut les copier sur le disque de Render, puis réécrire ces adresses.
 
-> **Sur la nouvelle base seulement.** Dans toute cette étape, `DATABASE_URL` est celle de la base TiDB Cloud de l'étape 1. Ne lancez jamais `migrate-media-urls.mjs` sur la base d'origine (Manus) : `--appliquer` y casserait l'affichage des images.
+> **Sur la nouvelle base seulement.** `migrate-media-urls.mjs` se lance depuis la page « Shell » du service Render : il y trouve la `DATABASE_URL` du service, c'est-à-dire la base TiDB Cloud de l'étape 1. Ne le lancez jamais sur la base d'origine (Manus) : `--appliquer` y casserait l'affichage des images.
+
+> **Le kit le fait pour vous.** Le kit de récupération contient `perfumum-medias-render.sh`, qui enchaîne les étapes de copie et de contrôle décrites ci-dessous. Son mode d'emploi est en tête du script. Ce qui suit décrit ce qu'il fait, pour pouvoir le suivre ou le refaire à la main.
 
 ### Dresser la liste
 
-Le script suivant montre ce qu'il changerait, **sans rien écrire** :
+Sur la page du service, dans Render, ouvrez **Shell**. Le dossier `deploy/` est dans l'image (depuis le lot B) : rien à installer, et aucune adresse de base à saisir. Le script suivant montre ce qu'il changerait, **sans rien écrire** :
 
 ```bash
-DATABASE_URL='…la valeur de l étape 1…' node deploy/migrate-media-urls.mjs --liste
+cd /app && node deploy/migrate-media-urls.mjs --liste
 ```
 
 Il affiche les tables et colonnes concernées, le nombre de lignes, puis une ligne par fichier : l'ancienne adresse, une tabulation, la **clé**. La clé est le chemin que le fichier doit avoir sous `/app/uploads` (par exemple `variety-images/rose.jpg`).
+
+Résultat attendu sur la nouvelle base : **49 lignes dans 2 colonnes**, `sample_images.url` (17) et `variety_images.file_url` (32). C'est le résultat de l'essai à blanc du 16.11.2026 sur une copie de la même base. Un autre résultat n'empêche pas de continuer, mais se note et se signale avant `--appliquer`.
 
 ### Copier les fichiers hérités sur le disque
 
 La copie passe par une session à distance (SSH) sur le service Render. Elle demande une image qui la permette : étiquette `sha-…` du lot 1 bis ou plus récente (voir `docs/RAPPORT-LOT-1.md`). Avec une image plus ancienne, la connexion est refusée.
 
-**1. Préparer les fichiers.** Sur votre ordinateur, rangez les fichiers dans un dossier, ici `heritage/`, en respectant les clés : le fichier de clé `variety-images/rose.jpg` va dans `heritage/variety-images/rose.jpg`. Vérifiez le compte :
+**1. Préparer les fichiers et leurs empreintes.** Sur votre ordinateur, rangez les fichiers dans un dossier, ici `heritage/`, en respectant les clés : le fichier de clé `variety-images/rose.jpg` va dans `heritage/variety-images/rose.jpg`. Vérifiez le compte :
 
 ```bash
 find heritage -type f | wc -l
 ```
 
-Le nombre doit être celui de la liste.
+Le nombre doit être celui de la liste. Créez ensuite, dans ce dossier, le fichier `SHA256SUMS` : une empreinte par fichier, qui servira à contrôler la copie sur le serveur.
 
-**2. Créer une clé SSH**, si vous n'en avez pas :
+```bash
+(cd heritage && find . -type f ! -name SHA256SUMS -print0 | xargs -0 shasum -a 256 > SHA256SUMS)
+```
+
+(`shasum -a 256` existe sur Mac et sur la plupart des Linux ; `sha256sum` donne le même fichier.)
+
+**2. Enregistrer une clé SSH.** Si vous n'en avez pas :
 
 ```bash
 ssh-keygen -t ed25519 -C "perfumum-render"
 ```
 
-Collez le contenu du fichier `.pub` (la clé **publique**, jamais l'autre) dans votre compte Render, rubrique des clés SSH. *À vérifier : « Account Settings » → « SSH Public Keys ».*
+Dans Render : **Account Settings** → section **SSH Public Keys** → **+ Add SSH Public Key**. Collez-y le contenu du fichier `.pub` (la clé **publique**, jamais l'autre).
 
-**3. Relever la commande de connexion.** Sur la page du service, Render donne la commande à utiliser (*à vérifier : bouton « Connect », onglet « SSH »*). Elle a cette forme :
+**3. Composer la commande de connexion.** Elle a cette forme : l'identifiant du service, puis le serveur SSH de sa région.
 
 ```
 ssh srv-0123456789abcdefghij@ssh.frankfurt.render.com
 ```
 
-Dans les commandes qui suivent, remplacez `srv-…@ssh.frankfurt.render.com` par la vôtre.
+L'identifiant `srv-…` est celui du service web (*à vérifier : il se lit dans l'adresse de la page du service, `dashboard.render.com/web/srv-…`*). Dans les commandes qui suivent, remplacez `srv-…@ssh.frankfurt.render.com` par la vôtre.
 
-**4. Tester l'écriture avant de copier.** Cette commande crée puis supprime un fichier vide sur le disque :
+**4. Reconnaître le serveur.** Render publie la clé d'hôte de chaque région dans sa documentation (<https://render.com/docs/ssh>). Celle de Francfort a pour empreinte :
+
+```
+SHA256:dBRrCEA0tBkvaYLzzDw/mzaANw6nUJO961Zx806spZs
+```
+
+À la première connexion, `ssh` affiche l'empreinte du serveur et demande confirmation : ne répondez `yes` que si elle est identique à celle-ci. Vous pouvez aussi inscrire la clé avant de vous connecter : copiez dans `~/.ssh/known_hosts` la ligne `ssh.frankfurt.render.com …` de la documentation, puis contrôlez-la :
+
+```bash
+ssh-keygen -lf ~/.ssh/known_hosts | grep dBRrCEA0tBkvaYLzzDw
+```
+
+**5. Tester l'écriture avant de copier.** Cette commande crée puis supprime un fichier vide sur le disque :
 
 ```bash
 ssh srv-…@ssh.frankfurt.render.com 'touch /app/uploads/.essai-ecriture && rm /app/uploads/.essai-ecriture && echo "écriture possible"'
 ```
 
-Elle doit répondre `écriture possible`. Sinon, arrêtez-vous :
+Elle doit répondre `écriture possible`. Trois autres issues :
 
-- connexion refusée : la clé publique n'est pas enregistrée, ou l'image est trop ancienne ;
-- `Permission denied` ou `No such file or directory` sur `/app/uploads` : le disque n'est pas monté à cet endroit ou n'est pas inscriptible (étape 5).
+- connexion refusée : la clé publique n'est pas enregistrée, ou l'image est trop ancienne. Arrêtez-vous ;
+- `Permission denied` ou `No such file or directory` sur `/app/uploads` : le disque n'est pas monté à cet endroit ou n'est pas inscriptible (étape 5). Arrêtez-vous ;
+- la connexion s'ouvre, mais la commande n'est pas exécutée (une session interactive s'ouvre, ou un message de refus s'affiche) : la documentation de Render ne dit pas si une commande passée ainsi est acceptée. Fermez la session et passez par la **voie de repli** (6 b).
 
-**5. Copier.** Les fichiers sont emballés sur votre ordinateur et déballés sur le disque, en un seul passage :
+**6 a. Copier, en un seul passage** (si le test a répondu `écriture possible`). Les fichiers sont emballés sur votre ordinateur et déballés sur le disque :
 
 ```bash
 COPYFILE_DISABLE=1 tar -C heritage -cf - . | ssh srv-…@ssh.frankfurt.render.com 'tar -xf - -C /app/uploads'
@@ -302,20 +325,33 @@ COPYFILE_DISABLE=1 tar -C heritage -cf - . | ssh srv-…@ssh.frankfurt.render.co
 
 `COPYFILE_DISABLE=1` évite, sur un Mac, d'ajouter des fichiers `._…` parasites ; ailleurs, il est sans effet. La commande ne supprime rien sur le disque ; un fichier de même clé est remplacé.
 
-**6. Vérifier.**
+**6 b. Voie de repli : une archive envoyée par `scp`.** C'est la voie décrite par la documentation de Render. Fabriquez l'archive, puis envoyez-la sur le disque :
 
 ```bash
-ssh srv-…@ssh.frankfurt.render.com 'find /app/uploads -type f | wc -l'
+COPYFILE_DISABLE=1 tar -C heritage -cf heritage.tar .
+scp -s heritage.tar srv-…@ssh.frankfurt.render.com:/app/uploads/
 ```
 
-Le nombre doit être au moins celui de l'étape 1 (le disque peut déjà contenir des fichiers envoyés depuis le nouveau site).
+Puis, dans la page **Shell** du service, déballez-la et supprimez l'archive :
+
+```bash
+cd /app/uploads && tar -xf heritage.tar && rm heritage.tar
+```
+
+**7. Vérifier les fichiers, un par un.** Dans la page **Shell** du service (ou par `ssh … 'commande'` si le test de l'étape 5 a réussi) :
+
+```bash
+cd /app/uploads && sha256sum -c --quiet SHA256SUMS
+```
+
+La commande ne répond **rien** quand chaque fichier est présent et identique à l'original. Elle nomme tout fichier absent ou différent : recommencez alors la copie, sans passer à la suite. Ce contrôle remplace le simple comptage : il détecte aussi un fichier tronqué. Le fichier `SHA256SUMS` peut rester sur le disque.
 
 ### Réécrire les adresses en base
 
-Faites un export de la nouvelle base, puis :
+Faites un export de la nouvelle base. Puis, dans la page **Shell** du service :
 
 ```bash
-DATABASE_URL='…la valeur de l étape 1…' node deploy/migrate-media-urls.mjs --appliquer
+cd /app && node deploy/migrate-media-urls.mjs --appliquer
 ```
 
 Relancez ensuite avec `--liste` : il ne doit plus rien trouver. Enfin, ouvrez sur le site une page qui affiche une de ces images, ou directement `https://perfumum.onrender.com/files/<clé>`.
@@ -348,6 +384,14 @@ Contrôles à faire après chaque déploiement :
 3. une fiche de molécule et une fiche de plante s'ouvrent avec leurs données (la base répond) ;
 4. la connexion administrateur fonctionne ;
 5. dans Render, l'onglet **Logs** ne montre pas de ligne `"level":"error"` répétée.
+
+**Après chaque déploiement qui touche la base** (chargement, migration, `--appliquer`, nouvelle version qui change des requêtes), lancez en plus, dans la page **Shell** du service :
+
+```bash
+cd /app && node deploy/verifier-tidb.mjs
+```
+
+Ce script (ajouté au lot B) ne fait que lire : il n'envoie que des `SELECT`, `SHOW` et `EXPLAIN`. Il affiche une ligne par contrôle, « OK » ou « ÉCART », puis un bilan ; rien dans sa sortie n'identifie la base. Un « ÉCART » se note avec la valeur lue et se signale à un développeur.
 
 Render appelle lui-même `/healthz` en permanence : si l'application ne répond plus, il la redémarre, et un déploiement dont la nouvelle version ne répond pas n'est pas mis en service.
 
@@ -396,7 +440,8 @@ Autre méthode, toujours disponible : remettez l'ancienne étiquette `sha-…` d
 Ce que le retour en arrière ne fait **pas** :
 
 - il ne touche ni à la base ni au disque. Si la nouvelle version avait modifié des données, elles restent modifiées ;
-- pour la base, TiDB Cloud conserve des sauvegardes automatiques (« Backup » dans la page du cluster). *À vérifier : la durée de conservation dépend de l'offre.*
+- pour la base, TiDB Cloud Starter fait une sauvegarde automatique **quotidienne** (« Backup » dans la page du cluster). Elle est gardée **1 jour** tant que le plafond de dépense du cluster est à 0, et jusqu'à **30 jours** (14 par défaut) avec un plafond supérieur à 0 ;
+- une sauvegarde ne se restaure que vers une **nouvelle instance**, jamais par-dessus la base en service : après une restauration, il faut recomposer `DATABASE_URL` avec les informations de connexion de la nouvelle instance (étape 1) et la remplacer dans Render.
 
 Avant une opération risquée (migration, `--appliquer`), faites vous-même un export.
 
@@ -413,4 +458,6 @@ Avant une opération risquée (migration, `--appliquer`), faites vous-même un e
 | Connexion administrateur : « La connexion locale n'est pas configurée » | `ADMIN_PASSWORD_HASH` absent ou tronqué | Recollez l'empreinte entière |
 | Les images envoyées disparaissent après un redéploiement | Disque absent, ou `STORAGE_LOCAL_DIR` différent du chemin de montage | Reprenez l'étape 5 |
 | La connexion SSH au service est refusée | Clé publique non enregistrée dans le compte Render, ou image antérieure au lot 1 bis (pas de dossier `~/.ssh`) | Enregistrez la clé ; déployez une image récente (étape 9) |
+| `ssh … 'commande'` ouvre une session au lieu d'exécuter la commande | Commande à distance non acceptée par Render | Voie de repli de l'étape 7 : `scp -s`, puis la page « Shell » |
+| `sha256sum -c` nomme des fichiers | Copie incomplète ou fichier abîmé | Recommencez la copie (étape 7) avant `--appliquer` |
 | Mot de passe d'accès accepté, puis redemandé aussitôt | Site consulté en `http://` | Utilisez l'adresse en `https://` |
