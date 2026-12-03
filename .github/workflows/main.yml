@@ -64,7 +64,5 @@ jobs:
           # Dummy env vars required by Vite at build time
           VITE_APP_ID: ci-build
           VITE_OAUTH_PORTAL_URL: https://placeholder.test
-          VITE_FRONTEND_FORGE_API_KEY: ci-key
-          VITE_FRONTEND_FORGE_API_URL: https://placeholder.test
           VITE_APP_TITLE: PERFUMUM
           VITE_APP_LOGO: /logo.svg

@@ -132,7 +132,6 @@ Les variables suivantes sont automatiquement injectées par la plateforme Manus 
 - `VITE_APP_ID` : ID application OAuth
 - `OAUTH_SERVER_URL` : URL serveur OAuth
 - `BUILT_IN_FORGE_API_KEY` : Clé API Manus (backend)
-- `VITE_FRONTEND_FORGE_API_KEY` : Clé API Manus (frontend)
 
 ---
 
