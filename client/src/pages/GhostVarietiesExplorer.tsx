@@ -281,6 +281,8 @@ export default function GhostVarietiesExplorer() {
                   variant={viewMode === "list" ? "default" : "outline"}
                   size="icon"
                   onClick={() => setViewMode("list")}
+                  aria-label="Vue liste"
+                  title="Vue liste"
                 >
                   <List className="h-4 w-4" />
                 </Button>
@@ -288,6 +290,8 @@ export default function GhostVarietiesExplorer() {
                   variant={viewMode === "map" ? "default" : "outline"}
                   size="icon"
                   onClick={() => setViewMode("map")}
+                  aria-label="Vue carte"
+                  title="Vue carte"
                 >
                   <MapIcon className="h-4 w-4" />
                 </Button>
