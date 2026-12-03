@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { addBaseTiles } from "@/components/LeafletMap";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -243,12 +244,8 @@ export function TerroirMapLeaflet({ className }: { className?: string }) {
       attributionControl: true,
     });
 
-    // Tuiles CartoDB (style plus élégant)
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      maxZoom: 19,
-      subdomains: "abcd",
-    }).addTo(map);
+    // Fond de carte commun (OpenStreetMap par défaut, réglable à la construction)
+    addBaseTiles(map);
 
     mapRef.current = map;
     setIsMapReady(true);

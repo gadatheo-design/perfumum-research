@@ -51,6 +51,15 @@ COPY . .
 ARG PERFUMUM_PLATFORM=standalone
 ENV PERFUMUM_PLATFORM=$PERFUMUM_PLATFORM
 
+# Fond de carte (Leaflet). Vides : tuiles standard d'OpenStreetMap et leur
+# attribution (client/src/lib/mapTiles.ts). Pour changer de fournisseur :
+#   --build-arg VITE_MAP_TILES_URL='https://…/{z}/{x}/{y}.png'
+#   --build-arg VITE_MAP_ATTRIBUTION='&copy; …'
+ARG VITE_MAP_TILES_URL=""
+ARG VITE_MAP_ATTRIBUTION=""
+ENV VITE_MAP_TILES_URL=$VITE_MAP_TILES_URL
+ENV VITE_MAP_ATTRIBUTION=$VITE_MAP_ATTRIBUTION
+
 # Le build du client demande ~3,2 Go au pic. Voir le guide de déploiement si
 # la machine de build est limitée à 4 Go.
 ENV NODE_ENV=production

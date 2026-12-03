@@ -79,8 +79,13 @@ jobs:
           # Render et la plupart des hébergeurs exécutent du linux/amd64.
           platforms: linux/amd64
           # Renvoyé par GET /healthz : permet de savoir quel commit tourne.
+          # Fond de carte : variables du dépôt (Settings → Secrets and
+          # variables → Actions → Variables). Absentes : tuiles standard
+          # d'OpenStreetMap.
           build-args: |
             GIT_COMMIT=${{ github.sha }}
+            VITE_MAP_TILES_URL=${{ vars.VITE_MAP_TILES_URL }}
+            VITE_MAP_ATTRIBUTION=${{ vars.VITE_MAP_ATTRIBUTION }}
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

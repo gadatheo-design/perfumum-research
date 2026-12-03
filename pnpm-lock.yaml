@@ -221,6 +221,9 @@ importers:
       leaflet:
         specifier: ^1.9.4
         version: 1.9.4
+      leaflet.markercluster:
+        specifier: ^1.5.3
+        version: 1.5.3(leaflet@1.9.4)
       lucide-react:
         specifier: ^0.453.0
         version: 0.453.0(react@18.3.1)
@@ -253,7 +256,7 @@ importers:
         version: 18.3.1(react@18.3.1)
       react-force-graph:
         specifier: ^1.48.1
-        version: 1.48.1(aframe@1.7.1)(react@18.3.1)(three@0.164.1)
+        version: 1.48.1(aframe@1.7.1)(react@18.3.1)(three@0.182.0)
       react-ga4:
         specifier: ^2.1.0
         version: 2.1.0
@@ -336,6 +339,9 @@ importers:
       '@types/jsonwebtoken':
         specifier: ^9.0.10
         version: 9.0.10
+      '@types/leaflet.markercluster':
+        specifier: ^1.5.6
+        version: 1.5.6
       '@types/node':
         specifier: ^24.7.0
         version: 24.10.4
@@ -2973,6 +2979,9 @@ packages:
   '@types/keyv@3.1.4':
     resolution: {integrity: sha512-BQ5aZNSCpj7D6K2ksrRCTmKRLEpnPvWDiLPfoGyhZ++8YtiK9d/3DBKPJgry359X/P1PfruyYwvnvwFjuEiEIg==}
 
+  '@types/leaflet.markercluster@1.5.6':
+    resolution: {integrity: sha512-I7hZjO2+isVXGYWzKxBp8PsCzAYCJBc29qBdFpquOCkS7zFDqUsUvkEOyQHedsk/Cy5tocQzf+Ndorm5W9YKTQ==}
+
   '@types/leaflet@1.9.21':
     resolution: {integrity: sha512-TbAd9DaPGSnzp6QvtYngntMZgcRk+igFELwR2N99XZn7RXUdKgsXMR+28bUO0rPsWp8MIu/f47luLIQuSLYv/w==}
 
@@ -4572,6 +4581,11 @@ packages:
 
   layout-bmfont-text@1.3.4:
     resolution: {integrity: sha512-mceomHZ8W7pSKQhTdLvOe1Im4n37u8xa5Gr0J3KPCHRMO/9o7+goWIOzZcUUd+Xgzy3+22bvoIQ0OaN3LRtgaw==}
+
+  leaflet.markercluster@1.5.3:
+    resolution: {integrity: sha512-vPTw/Bndq7eQHjLBVlWpnGeLa3t+3zGiuM7fJwCkiMFq+nmRuG3RI3f7f4N4TDX7T4NpbAXpR2+NTRSEGfCSeA==}
+    peerDependencies:
+      leaflet: ^1.3.1
 
   leaflet@1.9.4:
     resolution: {integrity: sha512-nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA==}
@@ -6362,20 +6376,20 @@ packages:
 
 snapshots:
 
-  3d-force-graph-ar@1.10.0(aframe@1.7.1)(three@0.164.1):
+  3d-force-graph-ar@1.10.0(aframe@1.7.1)(three@0.182.0):
     dependencies:
-      aframe-forcegraph-component: 3.3.0(aframe@1.7.1)(three@0.164.1)
+      aframe-forcegraph-component: 3.3.0(aframe@1.7.1)(three@0.182.0)
       kapsule: 1.16.3
     transitivePeerDependencies:
       - aframe
       - three
 
-  3d-force-graph-vr@3.1.1(aframe@1.7.1)(three@0.164.1):
+  3d-force-graph-vr@3.1.1(aframe@1.7.1)(three@0.182.0):
     dependencies:
       accessor-fn: 1.5.3
       aframe: 1.7.1
       aframe-extras: 7.6.1
-      aframe-forcegraph-component: 3.3.0(aframe@1.7.1)(three@0.164.1)
+      aframe-forcegraph-component: 3.3.0(aframe@1.7.1)(three@0.182.0)
       kapsule: 1.16.3
       polished: 4.3.1
     transitivePeerDependencies:
@@ -9310,6 +9324,10 @@ snapshots:
     dependencies:
       '@types/node': 24.13.3
 
+  '@types/leaflet.markercluster@1.5.6':
+    dependencies:
+      '@types/leaflet': 1.9.21
+
   '@types/leaflet@1.9.21':
     dependencies:
       '@types/geojson': 7946.0.16
@@ -9514,10 +9532,10 @@ snapshots:
       three: 0.164.1
       three-pathfinding: 1.3.0(three@0.164.1)
 
-  aframe-forcegraph-component@3.3.0(aframe@1.7.1)(three@0.164.1):
+  aframe-forcegraph-component@3.3.0(aframe@1.7.1)(three@0.182.0):
     dependencies:
       aframe: 1.7.1
-      three-forcegraph: 1.43.0(three@0.164.1)
+      three-forcegraph: 1.43.0(three@0.182.0)
     transitivePeerDependencies:
       - three
 
@@ -11079,6 +11097,10 @@ snapshots:
       word-wrapper: 1.0.7
       xtend: 4.0.2
 
+  leaflet.markercluster@1.5.3(leaflet@1.9.4):
+    dependencies:
+      leaflet: 1.9.4
+
   leaflet@1.9.4: {}
 
   legacy-javascript@0.0.4: {}
@@ -12126,11 +12148,11 @@ snapshots:
       react: 18.3.1
       scheduler: 0.23.2
 
-  react-force-graph@1.48.1(aframe@1.7.1)(react@18.3.1)(three@0.164.1):
+  react-force-graph@1.48.1(aframe@1.7.1)(react@18.3.1)(three@0.182.0):
     dependencies:
       3d-force-graph: 1.79.0
-      3d-force-graph-ar: 1.10.0(aframe@1.7.1)(three@0.164.1)
-      3d-force-graph-vr: 3.1.1(aframe@1.7.1)(three@0.164.1)
+      3d-force-graph-ar: 1.10.0(aframe@1.7.1)(three@0.182.0)
+      3d-force-graph-vr: 3.1.1(aframe@1.7.1)(three@0.182.0)
       force-graph: 1.51.0
       prop-types: 15.8.1
       react: 18.3.1
@@ -12796,20 +12818,6 @@ snapshots:
       nice-color-palettes: 3.0.0
       object-assign: 4.1.1
       quad-indices: 2.0.1
-
-  three-forcegraph@1.43.0(three@0.164.1):
-    dependencies:
-      accessor-fn: 1.5.3
-      d3-array: 3.2.4
-      d3-force-3d: 3.0.6
-      d3-scale: 4.0.2
-      d3-scale-chromatic: 3.1.0
-      data-bind-mapper: 1.0.3
-      kapsule: 1.16.3
-      ngraph.forcelayout: 3.3.1
-      ngraph.graph: 20.1.1
-      three: 0.164.1
-      tinycolor2: 1.6.0
 
   three-forcegraph@1.43.0(three@0.182.0):
     dependencies:
