@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MapView } from "@/components/Map";
+import L from "leaflet";
+import { LeafletMap } from "@/components/LeafletMap";
+import { POPUP_OPTIONS, escapeHtml, fitToPoints, htmlMarker } from "@/lib/leafletHelpers";
 import { Link } from "wouter";
 import { 
   MapPin, 
@@ -118,8 +120,10 @@ const CLIMATIC_AXIS_COLORS: Record<string, string> = {
 };
 
 export default function CarteTerroirsRecherche() {
-  const mapRef = useRef<google.maps.Map | null>(null);
-  const markersRef = useRef<google.maps.marker.AdvancedMarkerElement[]>([]);
+  const mapRef = useRef<L.Map | null>(null);
+  const markersRef = useRef<L.Marker[]>([]);
+  // Terroir à cadrer dès que la carte existe (demande faite depuis un autre onglet).
+  const pendingFocusRef = useRef<string | null>(null);
   const [selectedTerroir, setSelectedTerroir] = useState<string | null>(null);
   const [selectedPlant, setSelectedPlant] = useState<any | null>(null);
   const [activeTab, setActiveTab] = useState<string>("carte");
@@ -142,12 +146,19 @@ export default function CarteTerroirsRecherche() {
   );
 
   // Callback quand la carte est prête
-  const handleMapReady = useCallback((map: google.maps.Map) => {
+  // La carte est recréée chaque fois que l'onglet « Carte » est rouvert :
+  // cette fonction est appelée une fois par carte.
+  const handleMapReady = useCallback((map: L.Map) => {
     mapRef.current = map;
+    markersRef.current = [];
+    // Carte détruite (changement d'onglet) : ne plus s'en servir.
+    map.on("unload", () => {
+      if (mapRef.current === map) mapRef.current = null;
+      markersRef.current = [];
+    });
     
     // Centrer sur une vue globale incluant tous les terroirs
-    map.setCenter({ lat: 10, lng: -40 });
-    map.setZoom(3);
+    map.setView([10, -40], 3);
 
     // Créer les marqueurs pour chaque région
     RESEARCH_TERROIRS.forEach(terroir => {
@@ -175,23 +186,22 @@ export default function CarteTerroirsRecherche() {
           </div>
         `;
 
-        const marker = new google.maps.marker.AdvancedMarkerElement({
-          map,
-          position: { lat: region.lat, lng: region.lng },
-          title: region.name,
-          content: markerContent,
-        });
+        const marker = htmlMarker(
+          { lat: region.lat, lng: region.lng },
+          markerContent,
+          { title: region.name }
+        ).addTo(map);
 
-        // Info window au clic
-        const infoWindow = new google.maps.InfoWindow({
-          content: `
+        // Fenêtre d'information au clic
+        marker.bindPopup(
+          `
             <div style="padding: 12px; max-width: 300px; font-family: system-ui, sans-serif;">
               <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
                 <div style="width: 12px; height: 12px; border-radius: 50%; background-color: ${terroir.color};"></div>
-                <h3 style="font-weight: bold; font-size: 16px; margin: 0;">${region.name}</h3>
+                <h3 style="font-weight: bold; font-size: 16px; margin: 0;">${escapeHtml(region.name)}</h3>
               </div>
-              <p style="color: #666; font-size: 13px; margin-bottom: 8px;">${terroir.name}</p>
-              <p style="font-size: 12px; color: #888; margin-bottom: 12px;">${region.description}</p>
+              <p style="color: #666; font-size: 13px; margin-bottom: 8px;">${escapeHtml(terroir.name)}</p>
+              <p style="font-size: 12px; color: #888; margin-bottom: 12px;">${escapeHtml(region.description)}</p>
               <div style="border-top: 1px solid #eee; padding-top: 8px;">
                 <p style="font-size: 12px; font-weight: 500; color: #333; margin-bottom: 4px;">Plantes étudiées:</p>
                 <div style="display: flex; flex-wrap: wrap; gap: 4px;">
@@ -203,40 +213,48 @@ export default function CarteTerroirsRecherche() {
                       border-radius: 12px;
                       font-size: 11px;
                       font-weight: 500;
-                    ">${p}</span>
+                    ">${escapeHtml(p)}</span>
                   `).join("")}
                 </div>
               </div>
             </div>
           `,
-        });
+          POPUP_OPTIONS
+        );
 
-        marker.addListener("click", () => {
+        marker.on("click", () => {
           setSelectedTerroir(terroir.id);
-          infoWindow.open(map, marker);
         });
 
         markersRef.current.push(marker);
       });
     });
+
+    // Cadrage demandé avant que la carte existe.
+    if (pendingFocusRef.current) {
+      const pending = RESEARCH_TERROIRS.find(t => t.id === pendingFocusRef.current);
+      pendingFocusRef.current = null;
+      if (pending) {
+        fitToPoints(map, pending.regions.map(r => ({ lat: r.lat, lng: r.lng })), { maxZoom: 8 });
+      }
+    }
   }, []);
 
   // Centrer sur un terroir
   const focusOnTerroir = (terroirId: string) => {
     setSelectedTerroir(terroirId);
     const terroir = RESEARCH_TERROIRS.find(t => t.id === terroirId);
-    if (terroir && mapRef.current) {
-      const bounds = new google.maps.LatLngBounds();
-      terroir.regions.forEach(r => {
-        bounds.extend({ lat: r.lat, lng: r.lng });
-      });
-      mapRef.current.fitBounds(bounds);
-      
-      // Ajuster le zoom si trop proche
-      google.maps.event.addListenerOnce(mapRef.current, "idle", () => {
-        const zoom = mapRef.current?.getZoom();
-        if (zoom && zoom > 8) mapRef.current?.setZoom(8);
-      });
+    if (!terroir) return;
+    if (mapRef.current) {
+      // Cadrer sur les régions du terroir, sans dépasser le zoom 8
+      fitToPoints(
+        mapRef.current,
+        terroir.regions.map(r => ({ lat: r.lat, lng: r.lng })),
+        { maxZoom: 8 }
+      );
+    } else {
+      // L'onglet « Carte » n'est pas affiché : cadrer à sa création.
+      pendingFocusRef.current = terroirId;
     }
   };
 
@@ -323,11 +341,12 @@ export default function CarteTerroirsRecherche() {
                   <div className="lg:col-span-3">
                     <Card>
                       <CardContent className="p-0 overflow-hidden rounded-lg">
-                        <MapView 
+                        <LeafletMap
                           className="h-[400px] md:h-[600px] w-full"
                           initialCenter={{ lat: 10, lng: -40 }}
                           initialZoom={3}
                           onMapReady={handleMapReady}
+                          ariaLabel="Carte des terroirs de recherche"
                         />
                       </CardContent>
                     </Card>

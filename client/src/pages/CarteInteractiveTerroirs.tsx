@@ -1,4 +1,5 @@
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
+import L from "leaflet";
 import { trpc } from "@/lib/trpc";
 // DashboardLayout removed — public page, no auth required
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +13,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { MapView } from "@/components/Map";
+import { LeafletMap } from "@/components/LeafletMap";
+import {
+  POPUP_OPTIONS,
+  circleMarker,
+  escapeHtml,
+  fitToPoints,
+  focusOn,
+  parseCoordinates,
+  restyleCircleMarker,
+  type LatLngLike,
+} from "@/lib/leafletHelpers";
 import { Link } from "wouter";
 import { 
   MapPin, 
@@ -127,9 +138,13 @@ export default function CarteInteractiveTerroirs() {
   const [selectedClimate, setSelectedClimate] = useState<string>("all");
   const [selectedSoil, setSelectedSoil] = useState<string>("all");
   const [selectedTerroir, setSelectedTerroir] = useState<Terroir | null>(null);
-  const [mapInstance, setMapInstance] = useState<google.maps.Map | null>(null);
-  const [markers, setMarkers] = useState<google.maps.Marker[]>([]);
-  const [infoWindow, setInfoWindow] = useState<google.maps.InfoWindow | null>(null);
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
+  // Marqueurs posés, par identifiant de terroir : sert à l'ouverture de la
+  // fenêtre depuis les listes. (Un objet et non un `Map` : dans ce fichier,
+  // `Map` désigne l'icône importée de lucide-react.)
+  const markersRef = useRef<Record<number, L.CircleMarker>>({});
+  // Terroir à montrer dès que la carte existe (demande venue d'un autre onglet).
+  const pendingFocusRef = useRef<number | null>(null);
   const [activeTab, setActiveTab] = useState<string>("carte");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showPlantCount, setShowPlantCount] = useState(true);
@@ -224,74 +239,71 @@ export default function CarteInteractiveTerroirs() {
   }, [filteredTerroirs, terroirsWithCoords, plantCountByTerroir]);
 
   // Callback quand la carte est prête
-  const handleMapReady = useCallback((map: google.maps.Map) => {
+  const handleMapReady = useCallback((map: L.Map) => {
     setMapInstance(map);
-    map.setCenter({ lat: 25, lng: 10 });
-    map.setZoom(2);
-    
-    // Créer une seule InfoWindow réutilisable
-    const iw = new google.maps.InfoWindow();
-    setInfoWindow(iw);
+    map.setView([25, 10], 2);
+    // L'onglet « Carte » démonte la carte quand on le quitte : on oublie
+    // alors l'instance, pour ne rien poser sur une carte détruite.
+    map.on("unload", () => {
+      setMapInstance(current => (current === map ? null : current));
+    });
   }, []);
 
   // Mettre à jour les marqueurs quand les terroirs changent
   useEffect(() => {
-    if (!mapInstance || !infoWindow) return;
+    if (!mapInstance) return;
 
-    // Supprimer les anciens marqueurs
-    markers.forEach(marker => marker.setMap(null));
+    const created: Record<number, L.CircleMarker> = {};
+    const points: LatLngLike[] = [];
 
     // Créer les nouveaux marqueurs
-    const newMarkers = terroirsWithCoords.map((terroir: Terroir) => {
-      const lat = parseFloat(terroir.latitude!);
-      const lng = parseFloat(terroir.longitude!);
-      
-      if (isNaN(lat) || isNaN(lng)) return null;
+    terroirsWithCoords.forEach((terroir: Terroir) => {
+      const position = parseCoordinates(terroir.latitude, terroir.longitude);
+      if (!position) return;
 
       // Taille du marqueur basée sur le nombre de plantes
       const plantCount = plantCountByTerroir[terroir.id] || 0;
       const baseScale = showPlantCount ? Math.min(8 + plantCount * 2, 20) : 10;
+      const climateColor = getClimateColor(terroir.climateType);
 
-      const marker = new google.maps.Marker({
-        position: { lat, lng },
-        map: mapInstance,
+      const baseStyle = {
+        radius: baseScale,
+        fillColor: climateColor,
+        fillOpacity: 0.85,
+        strokeColor: "#ffffff",
+        strokeWeight: 2.5,
+      };
+
+      const marker = circleMarker(position, {
+        ...baseStyle,
         title: `${terroir.name} (${plantCount} plantes)`,
-        icon: {
-          path: google.maps.SymbolPath.CIRCLE,
-          scale: baseScale,
-          fillColor: getClimateColor(terroir.climateType),
-          fillOpacity: 0.85,
-          strokeColor: "#ffffff",
-          strokeWeight: 2.5,
-        },
-        animation: google.maps.Animation.DROP,
       });
 
-      // Contenu de l'InfoWindow
+      // Contenu de la fenêtre d'information
       const content = `
         <div style="padding: 16px; max-width: 320px; font-family: system-ui, -apple-system, sans-serif;">
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-            <div style="width: 12px; height: 12px; border-radius: 50%; background: ${getClimateColor(terroir.climateType)};"></div>
-            <h3 style="font-weight: 700; font-size: 16px; margin: 0; color: #1f2937;">${terroir.name}</h3>
+            <div style="width: 12px; height: 12px; border-radius: 50%; background: ${climateColor};"></div>
+            <h3 style="font-weight: 700; font-size: 16px; margin: 0; color: #1f2937;">${escapeHtml(terroir.name)}</h3>
           </div>
           <p style="color: #6b7280; margin: 0 0 12px 0; font-size: 14px;">
-            ${terroir.country}${terroir.region ? `, ${terroir.region}` : ''}
+            ${escapeHtml(terroir.country)}${terroir.region ? `, ${escapeHtml(terroir.region)}` : ''}
           </p>
           
           <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
             ${terroir.climateType ? `
-              <span style="background: ${getClimateColor(terroir.climateType)}20; color: ${getClimateColor(terroir.climateType)}; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 500;">
-                🌡️ ${getClimateLabel(terroir.climateType)}
+              <span style="background: ${climateColor}20; color: ${climateColor}; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 500;">
+                🌡️ ${escapeHtml(getClimateLabel(terroir.climateType))}
               </span>
             ` : ''}
             ${terroir.altitude ? `
               <span style="background: #f3f4f6; color: #4b5563; padding: 3px 10px; border-radius: 12px; font-size: 12px;">
-                ⛰️ ${terroir.altitude}
+                ⛰️ ${escapeHtml(terroir.altitude)}
               </span>
             ` : ''}
             ${terroir.soilType ? `
               <span style="background: #fef3c7; color: #92400e; padding: 3px 10px; border-radius: 12px; font-size: 12px;">
-                🪨 ${terroir.soilType}
+                🪨 ${escapeHtml(terroir.soilType)}
               </span>
             ` : ''}
           </div>
@@ -301,13 +313,13 @@ export default function CarteInteractiveTerroirs() {
               ${terroir.avgTemperature ? `
                 <div style="font-size: 12px;">
                   <span style="color: #9ca3af;">Température</span>
-                  <div style="font-weight: 600; color: #1f2937;">${terroir.avgTemperature}</div>
+                  <div style="font-weight: 600; color: #1f2937;">${escapeHtml(terroir.avgTemperature)}</div>
                 </div>
               ` : ''}
               ${terroir.annualRainfall ? `
                 <div style="font-size: 12px;">
                   <span style="color: #9ca3af;">Précipitations</span>
-                  <div style="font-weight: 600; color: #1f2937;">${terroir.annualRainfall}</div>
+                  <div style="font-weight: 600; color: #1f2937;">${escapeHtml(terroir.annualRainfall)}</div>
                 </div>
               ` : ''}
             </div>
@@ -321,81 +333,76 @@ export default function CarteInteractiveTerroirs() {
           
           ${terroir.reputation ? `
             <p style="font-size: 12px; color: #6b7280; margin: 10px 0 0 0; line-height: 1.5;">
-              ${terroir.reputation.substring(0, 150)}${terroir.reputation.length > 150 ? '...' : ''}
+              ${escapeHtml(terroir.reputation.substring(0, 150))}${terroir.reputation.length > 150 ? '...' : ''}
             </p>
           ` : ''}
         </div>
       `;
 
-      marker.addListener("click", () => {
+      // Une seule fenêtre ouverte à la fois : Leaflet ferme la précédente.
+      marker.bindPopup(content, POPUP_OPTIONS);
+
+      marker.on("click", () => {
         setSelectedTerroir(terroir);
-        infoWindow.setContent(content);
-        infoWindow.open(mapInstance, marker);
       });
 
       // Hover effect
-      marker.addListener("mouseover", () => {
-        marker.setIcon({
-          path: google.maps.SymbolPath.CIRCLE,
-          scale: baseScale * 1.3,
-          fillColor: getClimateColor(terroir.climateType),
+      marker.on("mouseover", () => {
+        restyleCircleMarker(marker, {
+          radius: baseScale * 1.3,
+          fillColor: climateColor,
           fillOpacity: 1,
           strokeColor: "#ffffff",
           strokeWeight: 3,
         });
       });
 
-      marker.addListener("mouseout", () => {
-        marker.setIcon({
-          path: google.maps.SymbolPath.CIRCLE,
-          scale: baseScale,
-          fillColor: getClimateColor(terroir.climateType),
-          fillOpacity: 0.85,
-          strokeColor: "#ffffff",
-          strokeWeight: 2.5,
-        });
+      marker.on("mouseout", () => {
+        restyleCircleMarker(marker, baseStyle);
       });
 
-      return marker;
-    }).filter(Boolean) as google.maps.Marker[];
+      marker.addTo(mapInstance);
+      created[terroir.id] = marker;
+      points.push(position);
+    });
 
-    setMarkers(newMarkers);
+    markersRef.current = created;
 
-    // Ajuster le zoom pour voir tous les marqueurs
-    if (newMarkers.length > 0) {
-      const bounds = new google.maps.LatLngBounds();
-      newMarkers.forEach(marker => {
-        const pos = marker.getPosition();
-        if (pos) bounds.extend(pos);
-      });
-      mapInstance.fitBounds(bounds);
-      
-      const listener = google.maps.event.addListener(mapInstance, "idle", () => {
-        const zoom = mapInstance.getZoom();
-        if (zoom && zoom > 10) mapInstance.setZoom(10);
-        google.maps.event.removeListener(listener);
-      });
+    // Terroir demandé depuis une liste alors que la carte n'existait pas
+    // encore : on le montre, au lieu de cadrer sur l'ensemble.
+    const pendingId = pendingFocusRef.current;
+    const pendingMarker = pendingId !== null ? created[pendingId] : undefined;
+    pendingFocusRef.current = null;
+
+    if (pendingMarker) {
+      focusOn(mapInstance, pendingMarker.getLatLng(), 8);
+      pendingMarker.openPopup();
+    } else {
+      // Ajuster le zoom pour voir tous les marqueurs, sans dépasser le zoom 10
+      fitToPoints(mapInstance, points, { maxZoom: 10 });
     }
-  }, [mapInstance, infoWindow, terroirsWithCoords, plantCountByTerroir, showPlantCount]);
+
+    // Supprimer les marqueurs au prochain passage ou au démontage
+    return () => {
+      Object.values(created).forEach(marker => marker.remove());
+      if (markersRef.current === created) markersRef.current = {};
+    };
+  }, [mapInstance, terroirsWithCoords, plantCountByTerroir, showPlantCount]);
 
   // Centrer la carte sur un terroir
   const focusOnTerroir = (terroir: Terroir) => {
     setSelectedTerroir(terroir);
-    if (mapInstance && terroir.latitude && terroir.longitude) {
-      const lat = parseFloat(terroir.latitude);
-      const lng = parseFloat(terroir.longitude);
-      if (!isNaN(lat) && !isNaN(lng)) {
-        mapInstance.panTo({ lat, lng });
-        mapInstance.setZoom(8);
-        
-        // Trouver et cliquer sur le marqueur correspondant
-        const marker = markers.find(m => {
-          const pos = m.getPosition();
-          return pos && Math.abs(pos.lat() - lat) < 0.01 && Math.abs(pos.lng() - lng) < 0.01;
-        });
-        if (marker) {
-          google.maps.event.trigger(marker, 'click');
-        }
+    const position = parseCoordinates(terroir.latitude, terroir.longitude);
+    if (position) {
+      if (mapInstance) {
+        focusOn(mapInstance, position, 8);
+
+        // Ouvrir la fenêtre du marqueur correspondant
+        markersRef.current[terroir.id]?.openPopup();
+      } else {
+        // La carte n'est pas affichée (autre onglet) : elle se centrera sur
+        // ce terroir à sa création.
+        pendingFocusRef.current = terroir.id;
       }
     }
     setActiveTab("carte");
@@ -613,8 +620,11 @@ export default function CarteInteractiveTerroirs() {
               {/* Carte */}
               <Card className="lg:col-span-3">
                 <CardContent className="p-0 overflow-hidden rounded-lg">
-                  <MapView 
+                  <LeafletMap
                     onMapReady={handleMapReady}
+                    initialCenter={{ lat: 25, lng: 10 }}
+                    initialZoom={2}
+                    ariaLabel="Carte interactive des terroirs"
                     className="h-[600px] w-full"
                   />
                 </CardContent>

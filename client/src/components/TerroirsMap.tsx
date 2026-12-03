@@ -1,5 +1,7 @@
-import { useRef, useCallback, useState } from "react";
-import { MapView } from "@/components/Map";
+import { useRef, useCallback, useEffect, useMemo, useState } from "react";
+import type L from "leaflet";
+import { LeafletMap } from "@/components/LeafletMap";
+import { fitToPoints, htmlMarker, parseCoordinates } from "@/lib/leafletHelpers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,17 +63,32 @@ const qualityColors: Record<string, string> = {
 };
 
 export function TerroirsMap({ terroirs, className, onTerroirSelect }: TerroirsMapProps) {
-  const mapRef = useRef<google.maps.Map | null>(null);
-  const markersRef = useRef<google.maps.marker.AdvancedMarkerElement[]>([]);
+  const mapRef = useRef<L.Map | null>(null);
+  // La carte en état, pour poser les marqueurs dès qu'elle est prête
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
+  // Un élément par marqueur affiché, pour le redessiner à la sélection
+  const markersRef = useRef<{ terroir: Terroir; marker: L.Marker; content: HTMLElement }[]>([]);
+  // Lus dans l'effet des marqueurs sans le relancer
+  const selectedTerroirRef = useRef<Terroir | null>(null);
+  const onTerroirSelectRef = useRef(onTerroirSelect);
+  onTerroirSelectRef.current = onTerroirSelect;
   const [selectedTerroir, setSelectedTerroir] = useState<Terroir | null>(null);
+  selectedTerroirRef.current = selectedTerroir;
   const [infoWindowPosition, setInfoWindowPosition] = useState<{ x: number; y: number } | null>(null);
 
   // Filtrer les terroirs avec des coordonnées valides
-  const terroirsWithCoords = terroirs.filter(
-    (t) => t.latitude && t.longitude && 
-           !isNaN(parseFloat(t.latitude)) && 
-           !isNaN(parseFloat(t.longitude))
+  const terroirsWithCoords = useMemo(
+    () => terroirs.filter((t) => parseCoordinates(t.latitude, t.longitude) !== null),
+    [terroirs]
   );
+
+  // Ce qui se voit sur la carte : tant que cela ne change pas, les marqueurs
+  // restent en place, même si le parent repasse un nouveau tableau.
+  const markersKey = terroirsWithCoords
+    .map((t) => `${t.id}:${t.latitude}:${t.longitude}:${t.climateType ?? ""}:${t.name}`)
+    .join("|");
+  const terroirsWithCoordsRef = useRef(terroirsWithCoords);
+  terroirsWithCoordsRef.current = terroirsWithCoords;
 
   // Calculer le centre de la carte basé sur les terroirs
   const getMapCenter = useCallback(() => {
@@ -134,77 +151,76 @@ export function TerroirsMap({ terroirs, className, onTerroirSelect }: TerroirsMa
     return container;
   };
 
-  // Initialiser les marqueurs quand la carte est prête
-  const handleMapReady = useCallback((map: google.maps.Map) => {
+  const handleMapReady = useCallback((map: L.Map) => {
     mapRef.current = map;
-    
-    // Nettoyer les anciens marqueurs
-    markersRef.current.forEach((marker) => {
-      marker.map = null;
-    });
-    markersRef.current = [];
+    // Le coin haut gauche porte le compteur de terroirs : les boutons de
+    // zoom vont en bas à droite, où Google Maps les plaçait.
+    map.zoomControl?.setPosition("bottomright");
+    setMapInstance(map);
+  }, []);
 
-    // Créer les nouveaux marqueurs
-    terroirsWithCoords.forEach((terroir) => {
-      const position = {
-        lat: parseFloat(terroir.latitude!),
-        lng: parseFloat(terroir.longitude!),
-      };
+  // Poser les marqueurs quand la carte est prête, et quand les terroirs changent
+  useEffect(() => {
+    const map = mapInstance;
+    if (!map) return;
 
-      const marker = new google.maps.marker.AdvancedMarkerElement({
-        map,
-        position,
-        title: terroir.name,
-        content: createMarkerContent(terroir, false),
-      });
+    const entries: { terroir: Terroir; marker: L.Marker; content: HTMLElement }[] = [];
+    const points: { lat: number; lng: number }[] = [];
+
+    terroirsWithCoordsRef.current.forEach((terroir) => {
+      const position = parseCoordinates(terroir.latitude, terroir.longitude);
+      if (!position) return;
+
+      const content = createMarkerContent(terroir, selectedTerroirRef.current?.id === terroir.id);
+      const marker = htmlMarker(position, content, { title: terroir.name });
 
       // Ajouter l'événement de clic
-      marker.addListener("click", () => {
+      marker.on("click", () => {
         // Mettre à jour le marqueur sélectionné
-        markersRef.current.forEach((m, idx) => {
-          const t = terroirsWithCoords[idx];
-          if (m.content instanceof HTMLElement) {
-            m.content.innerHTML = createMarkerContent(t, t.id === terroir.id).innerHTML;
-          }
+        markersRef.current.forEach((entry) => {
+          entry.content.innerHTML = createMarkerContent(entry.terroir, entry.terroir.id === terroir.id).innerHTML;
         });
 
         setSelectedTerroir(terroir);
-        onTerroirSelect?.(terroir);
+        onTerroirSelectRef.current?.(terroir);
 
         // Centrer la carte sur le terroir
-        map.panTo(position);
+        map.panTo([position.lat, position.lng]);
       });
 
-      markersRef.current.push(marker);
+      marker.addTo(map);
+      entries.push({ terroir, marker, content });
+      points.push(position);
     });
+    markersRef.current = entries;
 
     // Ajuster le zoom pour voir tous les marqueurs
-    if (terroirsWithCoords.length > 1) {
-      const bounds = new google.maps.LatLngBounds();
-      terroirsWithCoords.forEach((t) => {
-        bounds.extend({
-          lat: parseFloat(t.latitude!),
-          lng: parseFloat(t.longitude!),
-        });
-      });
-      map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
+    if (points.length > 1) {
+      fitToPoints(map, points, { padding: 50, maxZoom: 14 });
+    } else if (points.length === 1) {
+      map.setView([points[0].lat, points[0].lng], 4);
     }
-  }, [terroirsWithCoords, onTerroirSelect]);
+
+    // Nettoyer les marqueurs avant le passage suivant
+    return () => {
+      entries.forEach((entry) => entry.marker.remove());
+      markersRef.current = [];
+    };
+    // markersKey résume terroirsWithCoords : pas besoin du tableau lui-même.
+  }, [mapInstance, markersKey]);
 
   const closeInfoCard = () => {
     setSelectedTerroir(null);
     // Réinitialiser tous les marqueurs
-    markersRef.current.forEach((marker, idx) => {
-      const t = terroirsWithCoords[idx];
-      if (marker.content instanceof HTMLElement) {
-        marker.content.innerHTML = createMarkerContent(t, false).innerHTML;
-      }
+    markersRef.current.forEach((entry) => {
+      entry.content.innerHTML = createMarkerContent(entry.terroir, false).innerHTML;
     });
   };
 
   return (
     <div className={`relative ${className}`}>
-      <MapView
+      <LeafletMap
+        ariaLabel="Carte des terroirs"
         className="w-full h-[500px] rounded-lg overflow-hidden"
         initialCenter={getMapCenter()}
         initialZoom={terroirsWithCoords.length > 0 ? 4 : 5}
