@@ -82,6 +82,7 @@ const AdminReferences = React.lazy(() => import('./pages/AdminReferences'));
 const LiaisonRecettesMolecules = React.lazy(() => import('./pages/admin/LiaisonRecettesMolecules'));
 const MoleculeOriginsAdmin = React.lazy(() => import('./pages/admin/MoleculeOriginsAdmin'));
 const TerroirsGeocode = React.lazy(() => import('./pages/admin/TerroirsGeocode'));
+const ServicesStatus = React.lazy(() => import('./pages/admin/ServicesStatus'));
 const AdminMoleculesIndex = React.lazy(() => import('./pages/admin/AdminMoleculesIndex'));
 const AdminPlantsIndex = React.lazy(() => import('./pages/admin/AdminPlantsIndex'));
 const AdminAccords = React.lazy(() => import('./pages/admin/AdminAccords'));
@@ -563,6 +564,7 @@ function Router() {
       <Route path="/admin/progress-report" component={AdminProgressReport} />
       <Route path="/admin/molecule-origins" component={MoleculeOriginsAdmin} />
       <Route path="/admin/terroirs-geocode" component={TerroirsGeocode} />
+      <Route path="/admin/services" component={ServicesStatus} />
       <LazyRoute path="/outils/editeur-formulation" component={EditeurFormulation} />
 
       <Route path="/admin/molecules" component={AdminMoleculesIndex} />
