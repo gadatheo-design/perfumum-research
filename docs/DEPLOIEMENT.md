@@ -201,7 +201,7 @@ Dans les réglages avancés du service (« Disks » → « Add Disk ») :
 | `JWT_SECRET` | `q7Jf2c…48 caractères aléatoires…Zx0=` | Signe les sessions et le cookie d'accès privé. Le changer déconnecte tout le monde. |
 | `ADMIN_EMAIL` | `vous@example.org` | Adresse de connexion de l'administrateur. |
 | `ADMIN_PASSWORD_HASH` | `scrypt$65536$8$1$c2VsZmljdGlm$ZW1wcmVpbnRlZmljdGl2ZQ==` | Empreinte du mot de passe administrateur (étape 2). Collez la ligne telle quelle, sans guillemets. |
-| `STORAGE_PROVIDER` | `local` | Les fichiers envoyés vont sur le disque. |
+| `STORAGE_PROVIDER` | `local` | Les fichiers envoyés vont sur le disque. Indispensable : sans cette variable, le stockage est désactivé en mode autonome et les fichiers déjà enregistrés ne sont plus servis sous `/files/`. |
 | `STORAGE_LOCAL_DIR` | `/app/uploads` | Dossier du disque (étape 5). Doit être identique au chemin de montage. |
 | `LLM_PROVIDER` | `disabled` | Désactive les fonctions qui appelaient le modèle de langage de Manus. |
 | `NOTIFICATION_PROVIDER` | `disabled` | Désactive les notifications Manus ; elles sont seulement écrites dans le journal. |

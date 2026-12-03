@@ -2,13 +2,17 @@
  * Stockage de fichiers — abstraction du fournisseur.
  *
  * Contrôlé par `STORAGE_PROVIDER` :
- *   - "manus"    (défaut) — comportement historique inchangé : proxy Forge.
+ *   - "manus"    — comportement historique inchangé : proxy Forge. C'est la
+ *     valeur par défaut en mode Manus.
  *   - "local"    — disque du serveur (`STORAGE_LOCAL_DIR`). Attention : sur un
  *     hébergement à système de fichiers éphémère, les fichiers disparaissent
  *     au redéploiement. Prévoir un volume persistant.
  *   - "s3"       — S3 ou compatible (R2, Backblaze, MinIO, Infomaniak Swiss
  *     Object Storage). Le SDK AWS était déjà présent dans package.json.
- *   - "disabled" — toute écriture lève une erreur explicite.
+ *   - "disabled" — toute écriture lève une erreur explicite, et /files/
+ *     n'est pas servi. C'est la valeur par défaut en mode autonome
+ *     (PERFUMUM_PLATFORM=standalone) : il n'y a pas de stockage Manus à
+ *     joindre, même règle que pour le modèle de langage et les notifications.
  *
  * ── Décision importante : la forme des URLs ──────────────────────────────
  *
@@ -34,17 +38,25 @@ import fs from "fs";
 import { outboundSignal, OUTBOUND_LONG_TIMEOUT_MS } from "./_core/outbound";
 import path from "path";
 import { ENV } from "./_core/env";
+import { isStandalonePlatform } from "./_core/platform";
 
 export type StorageProviderName = "manus" | "local" | "s3" | "disabled";
 
 export type StoredObject = { key: string; url: string };
 
+const STORAGE_DISABLED_ERROR =
+  "Le stockage de fichiers est désactivé (STORAGE_PROVIDER vaut « disabled », ou est absent en mode autonome).";
+
 /** Préfixe de résolution servi par server/_core/filesRoute.ts. */
 export const FILES_ROUTE_PREFIX = "/files";
 
 export function getStorageProvider(): StorageProviderName {
-  const raw = (process.env.STORAGE_PROVIDER ?? "manus").trim().toLowerCase();
+  const raw = (process.env.STORAGE_PROVIDER ?? "").trim().toLowerCase();
   if (raw === "local" || raw === "s3" || raw === "disabled") return raw;
+  // Variable absente : en mode autonome il n'y a pas de stockage Manus à
+  // appeler, le stockage est donc désactivé (même règle que le modèle de
+  // langage). `STORAGE_PROVIDER=manus` reste respecté s'il est écrit.
+  if (raw === "" && isStandalonePlatform) return "disabled";
   return "manus";
 }
 
@@ -290,7 +302,7 @@ export async function storagePut(
       return s3Put(key, data, contentType);
     case "disabled":
       throw new Error(
-        "Le stockage de fichiers est désactivé (STORAGE_PROVIDER=disabled)."
+        STORAGE_DISABLED_ERROR
       );
   }
 }
@@ -304,7 +316,7 @@ export async function storageGet(relKey: string): Promise<StoredObject> {
   }
   if (provider === "disabled") {
     throw new Error(
-      "Le stockage de fichiers est désactivé (STORAGE_PROVIDER=disabled)."
+      STORAGE_DISABLED_ERROR
     );
   }
   // local et s3 : URL stable, résolue par /files/<clé>.

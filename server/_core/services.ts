@@ -99,7 +99,12 @@ function storageStatus(): ServiceStatus {
   const base = { key: "storage" as const, label: "Stockage des fichiers", provider, variable: "STORAGE_PROVIDER" };
   switch (provider) {
     case "disabled":
-      return { ...base, state: "disabled", detail: "Aucun fichier ne peut être envoyé." };
+      return {
+        ...base,
+        state: "disabled",
+        detail:
+          "Aucun fichier ne peut être envoyé, et les fichiers enregistrés ne sont pas servis sous /files/. Pour l'activer : STORAGE_PROVIDER=local ou s3.",
+      };
     case "local":
       return { ...base, state: "active", detail: "Fichiers écrits sur le disque du serveur (STORAGE_LOCAL_DIR) et servis sous /files/." };
     case "s3":
