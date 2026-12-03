@@ -233,7 +233,9 @@ export function TerroirMapLeaflet({ className }: { className?: string }) {
     return t.climateType === climateFilter;
   }) || []) as Terroir[];
 
-  // Initialiser la carte Leaflet
+  // Initialiser la carte Leaflet. Le cadre de la carte n'existe qu'une fois
+  // les terroirs chargés (avant, la page affiche un bloc d'attente) : l'effet
+  // doit donc repasser à ce moment-là, sinon la carte n'est jamais créée.
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -246,6 +248,9 @@ export function TerroirMapLeaflet({ className }: { className?: string }) {
 
     // Fond de carte commun (OpenStreetMap par défaut, réglable à la construction)
     addBaseTiles(map);
+    // Le coin haut gauche porte le compteur de terroirs : les boutons de
+    // zoom vont en bas à droite, comme sur les autres cartes de terroirs.
+    map.zoomControl?.setPosition("bottomright");
 
     mapRef.current = map;
     setIsMapReady(true);
@@ -255,7 +260,7 @@ export function TerroirMapLeaflet({ className }: { className?: string }) {
       mapRef.current = null;
       setIsMapReady(false);
     };
-  }, []);
+  }, [terroirsLoading]);
 
   // Mettre à jour les marqueurs quand les terroirs changent
   useEffect(() => {
