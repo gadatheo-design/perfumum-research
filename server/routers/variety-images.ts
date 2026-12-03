@@ -14,6 +14,7 @@ import { getDb } from "../db";
 import { varietyImages, plants, terroirs } from "../../drizzle/schema";
 import { eq, and, like, or, isNotNull } from "drizzle-orm";
 import { storagePut } from "../storage";
+import { assertStorageAvailable } from "../_core/services";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // HELPERS
@@ -147,6 +148,7 @@ export const varietyImagesRouter = router({
       if (ctx.user?.role !== "admin") {
         throw new TRPCError({ code: "FORBIDDEN", message: "Only admins can upload images" });
       }
+      assertStorageAvailable();
       const db = await requireDb();
       const fileKey = generateImageKey(input.genus, input.species, input.imageType, input.fileName);
       const fileBuffer = base64ToBuffer(input.fileData);
@@ -335,6 +337,7 @@ export const varietyImagesRouter = router({
       if (ctx.user?.role !== "admin") {
         throw new TRPCError({ code: "FORBIDDEN", message: "Only admins can upload images" });
       }
+      assertStorageAvailable();
       const db = await requireDb();
       const results: { index: number; id: number; fileUrl: string; fileName: string; success: boolean; error?: string }[] = [];
       for (let i = 0; i < input.files.length; i++) {
@@ -506,6 +509,7 @@ export const varietyImagesRouter = router({
       if (ctx.user?.role !== 'admin') {
         throw new TRPCError({ code: 'FORBIDDEN', message: 'Only admins can import iNaturalist images' });
       }
+      assertStorageAvailable();
       
       const db = await requireDb();
       

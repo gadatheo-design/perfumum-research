@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { trpc } from '@/lib/trpc';
+import { ServiceDisabledBanner } from '@/components/ServiceDisabledBanner';
 import { Loader2, AlertCircle, CheckCircle2, Globe } from 'lucide-react';
 
 export interface iNaturalistPhoto {
@@ -130,6 +131,9 @@ export function iNaturalistImportModal({
         <DialogHeader>
           <DialogTitle>Importer une image iNaturalist</DialogTitle>
         </DialogHeader>
+        <ServiceDisabledBanner service="storage">
+          Les images ne peuvent pas être enregistrées tant que le stockage des fichiers n'est pas disponible.
+        </ServiceDisabledBanner>
 
         <div className="space-y-4">
           {/* Image preview */}

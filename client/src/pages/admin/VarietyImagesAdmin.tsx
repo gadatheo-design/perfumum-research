@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { trpc } from '@/lib/trpc';
+import { ServiceDisabledBanner } from '@/components/ServiceDisabledBanner';
 import { useToast } from '@/hooks/use-toast';
 import { iNaturalistImportModal as INaturalistImportModal } from '@/components/iNaturalistImportModal';
 import {
@@ -2023,6 +2024,11 @@ export default function VarietyImagesAdmin() {
 
   return (
     <div className="min-h-screen bg-background">
+      <div className="max-w-screen-xl mx-auto px-4 sm:px-6 pt-4 empty:hidden">
+        <ServiceDisabledBanner service="storage">
+          Les images ne peuvent pas être enregistrées tant que le stockage des fichiers n'est pas disponible.
+        </ServiceDisabledBanner>
+      </div>
       {/* ── Page header ── */}
       <div className="bg-card border-b border-border px-4 sm:px-6 py-4 sm:py-5">
         <div className="max-w-screen-xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
