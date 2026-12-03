@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc";
 import type L from "leaflet";
 import { LeafletMap } from "@/components/LeafletMap";
 import { createClusterGroup, escapeHtml, focusOn, htmlMarker, POPUP_OPTIONS } from "@/lib/leafletHelpers";
+import { varietyCountryPosition } from "@/lib/placeCoordinates";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -29,84 +30,6 @@ import {
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Skeleton } from "@/components/ui/skeleton";
-
-// Coordonnées des pays/régions pour les variétés
-const countryCoordinates: Record<string, { lat: number; lng: number; zoom: number }> = {
-  // Asie du Sud
-  "Inde": { lat: 20.5937, lng: 78.9629, zoom: 5 },
-  "Kerala, Inde": { lat: 10.8505, lng: 76.2711, zoom: 7 },
-  "Himachal Pradesh, Inde": { lat: 31.1048, lng: 77.1734, zoom: 7 },
-  "Manipur, Inde": { lat: 24.6637, lng: 93.9063, zoom: 8 },
-  "Nagaland, Inde": { lat: 26.1584, lng: 94.5624, zoom: 8 },
-  "Meghalaya, Inde": { lat: 25.4670, lng: 91.3662, zoom: 8 },
-  
-  // Asie du Sud-Est
-  "Thaïlande": { lat: 15.8700, lng: 100.9925, zoom: 6 },
-  "Nord Thaïlande": { lat: 18.7883, lng: 98.9853, zoom: 7 },
-  "Cambodge": { lat: 12.5657, lng: 104.9910, zoom: 6 },
-  "Laos": { lat: 19.8563, lng: 102.4955, zoom: 6 },
-  "Vietnam": { lat: 14.0583, lng: 108.2772, zoom: 6 },
-  
-  // Asie Centrale / Moyen-Orient
-  "Afghanistan": { lat: 33.9391, lng: 67.7100, zoom: 6 },
-  "Hindu Kush, Afghanistan": { lat: 35.0, lng: 71.0, zoom: 7 },
-  "Nord Afghanistan": { lat: 36.5, lng: 68.0, zoom: 7 },
-  "Sud Afghanistan": { lat: 31.5, lng: 65.5, zoom: 7 },
-  "Pakistan": { lat: 30.3753, lng: 69.3451, zoom: 6 },
-  "Pakistan (KPK)": { lat: 34.9526, lng: 72.3311, zoom: 7 },
-  "Vallée de Swat, Pakistan": { lat: 35.2227, lng: 72.3528, zoom: 8 },
-  "Ouzbékistan": { lat: 41.3775, lng: 64.5853, zoom: 6 },
-  "Tadjikistan": { lat: 38.8610, lng: 71.2761, zoom: 6 },
-  "Turkménistan": { lat: 38.9697, lng: 59.5563, zoom: 6 },
-  
-  // Afrique
-  "Afrique du Sud": { lat: -30.5595, lng: 22.9375, zoom: 5 },
-  "Eswatini": { lat: -26.5225, lng: 31.4659, zoom: 8 },
-  "Malawi": { lat: -13.2543, lng: 34.3015, zoom: 6 },
-  "Tanzanie": { lat: -6.3690, lng: 34.8888, zoom: 6 },
-  "Éthiopie": { lat: 9.1450, lng: 40.4897, zoom: 5 },
-  "RD Congo": { lat: -4.0383, lng: 21.7587, zoom: 5 },
-  "Nigeria": { lat: 9.0820, lng: 8.6753, zoom: 5 },
-  "Sénégal": { lat: 14.4974, lng: -14.4524, zoom: 6 },
-  
-  // Amérique Centrale et du Sud
-  "Mexique": { lat: 23.6345, lng: -102.5528, zoom: 5 },
-  "Guerrero, Mexique": { lat: 17.4392, lng: -99.5451, zoom: 7 },
-  "Oaxaca, Mexique": { lat: 17.0732, lng: -96.7266, zoom: 7 },
-  "Michoacán, Mexique": { lat: 19.5665, lng: -101.7068, zoom: 7 },
-  "Colombie": { lat: 4.5709, lng: -74.2973, zoom: 5 },
-  "Panama": { lat: 8.5380, lng: -80.7821, zoom: 7 },
-  "Jamaïque": { lat: 18.1096, lng: -77.2975, zoom: 8 },
-  "Brésil": { lat: -14.2350, lng: -51.9253, zoom: 4 },
-  "Pérou": { lat: -9.1900, lng: -75.0152, zoom: 5 },
-  "Venezuela": { lat: 6.4238, lng: -66.5897, zoom: 5 },
-  
-  // Amérique du Nord
-  "USA": { lat: 37.0902, lng: -95.7129, zoom: 4 },
-  "Hawaï, USA": { lat: 19.8968, lng: -155.5828, zoom: 7 },
-  "Maui, Hawaï, USA": { lat: 20.7984, lng: -156.3319, zoom: 9 },
-  "Big Island, Hawaï, USA": { lat: 19.5429, lng: -155.6659, zoom: 8 },
-  "Virginie, USA": { lat: 37.4316, lng: -78.6569, zoom: 6 },
-  "Kentucky, USA": { lat: 37.8393, lng: -84.2700, zoom: 6 },
-  "Louisiane, USA": { lat: 30.9843, lng: -91.9623, zoom: 6 },
-  "Maryland, USA": { lat: 39.0458, lng: -76.6413, zoom: 7 },
-  "Connecticut, USA": { lat: 41.6032, lng: -73.0877, zoom: 7 },
-  
-  // Méditerranée / Europe
-  "Grèce": { lat: 39.0742, lng: 21.8243, zoom: 6 },
-  "Grèce (Thrace)": { lat: 41.1172, lng: 25.4082, zoom: 8 },
-  "Turquie": { lat: 38.9637, lng: 35.2433, zoom: 5 },
-  "Syrie": { lat: 34.8021, lng: 38.9968, zoom: 6 },
-  "Chypre": { lat: 35.1264, lng: 33.4299, zoom: 8 },
-  "Macédoine": { lat: 41.5124, lng: 21.7453, zoom: 7 },
-  
-  // Caraïbes
-  "Cuba": { lat: 21.5218, lng: -77.7812, zoom: 6 },
-  "Syrie/Chypre": { lat: 35.5, lng: 35.0, zoom: 6 },
-  "Grèce/Turquie": { lat: 39.5, lng: 27.0, zoom: 6 },
-  "Venezuela/Virginie": { lat: 20.0, lng: -70.0, zoom: 4 },
-  "Cuba/Connecticut": { lat: 25.0, lng: -75.0, zoom: 5 },
-};
 
 // Configuration des couleurs par type de plante
 const plantTypeColors: Record<string, { bg: string; border: string; text: string }> = {
@@ -207,15 +130,13 @@ export default function CarteVarietes() {
     return varietiesData
       .filter((v: any) => v.countryOfOrigin)
       .map((v: any) => {
-        const coords = countryCoordinates[v.countryOfOrigin] || 
-                       countryCoordinates[v.countryOfOrigin?.split(",")[0]?.trim()] ||
-                       null;
-        
+        // Le pays d'origine donne la position : le centre du pays, le même
+        // à chaque affichage. Les variétés d'un même pays sont au même
+        // point ; le regroupement les sépare (un clic sur un groupe les
+        // écarte en étoile).
+        const coords = varietyCountryPosition(v.countryOfOrigin);
         if (!coords) return null;
-        
-        // Add small random offset to prevent markers from overlapping
-        const offset = () => (Math.random() - 0.5) * 2;
-        
+
         return {
           id: v.id,
           name: v.name,
@@ -224,10 +145,7 @@ export default function CarteVarietes() {
           countryOfOrigin: v.countryOfOrigin,
           conservationStatus: v.conservationStatus,
           varietyType: v.varietyType,
-          coordinates: {
-            lat: coords.lat + offset(),
-            lng: coords.lng + offset(),
-          },
+          coordinates: { lat: coords.lat, lng: coords.lng },
         };
       })
       .filter(Boolean) as VarietyMarker[];
@@ -302,8 +220,11 @@ export default function CarteVarietes() {
           <p style="margin: 0 0 4px 0; color: #666; font-size: 13px;">
             ${escapeHtml(variety.plantName)} • ${escapeHtml(variety.varietyType)}
           </p>
-          <p style="margin: 0 0 8px 0; color: #888; font-size: 12px;">
+          <p style="margin: 0 0 4px 0; color: #888; font-size: 12px;">
             📍 ${escapeHtml(variety.countryOfOrigin)}
+          </p>
+          <p style="margin: 0 0 8px 0; color: #888; font-size: 11px; font-style: italic;">
+            Position : centre du pays d'origine (approximative)
           </p>
           <div style="
             display: inline-block;
@@ -342,7 +263,9 @@ export default function CarteVarietes() {
     // Create clusterer if enabled (a click on a cluster zooms in on it)
     let clusterGroup: L.MarkerClusterGroup | null = null;
     if (clusteringEnabled && newMarkers.length > 0) {
-      clusterGroup = createClusterGroup({ radius: 80, maxZoom: 12, render: renderCluster });
+      // Pas de zoom où le regroupement s'arrête : les variétés d'un même
+      // pays sont exactement au même point, et ne se séparent qu'en étoile.
+      clusterGroup = createClusterGroup({ radius: 80, render: renderCluster });
       clusterGroup.addLayers(newMarkers);
       map.addLayer(clusterGroup);
     } else {
