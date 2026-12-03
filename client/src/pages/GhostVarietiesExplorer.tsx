@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type L from "leaflet";
 import { LeafletMap } from "@/components/LeafletMap";
 import { escapeHtml, fitToPoints, htmlMarker } from "@/lib/leafletHelpers";
+import { ghostLocationPosition } from "@/lib/placeCoordinates";
 import { 
   ChevronRight,
   Ghost,
@@ -28,18 +29,6 @@ import {
   Plus
 } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
-
-// Coordonnées géographiques pour les localisations connues
-const LOCATION_COORDS: Record<string, { lat: number; lng: number }> = {
-  "Grasse, France": { lat: 43.6590, lng: 6.9230 },
-  "Taif, Arabie Saoudite": { lat: 21.2703, lng: 40.4158 },
-  "San Andrés Tuxtla, Mexique": { lat: 18.4491, lng: -95.2128 },
-  "Hindu Kush, Afghanistan": { lat: 35.0000, lng: 71.0000 },
-  "Plateau de Valensole, France": { lat: 43.8333, lng: 5.9833 },
-  "Reggio de Calabre, Italie": { lat: 38.1157, lng: 15.6492 },
-  "Garrigues provençales, France": { lat: 43.8000, lng: 4.3500 },
-  "Dhofar, Oman": { lat: 17.0000, lng: 54.0000 },
-};
 
 // Couleurs par type de variété
 const VARIETY_TYPE_COLORS: Record<string, string> = {
@@ -141,7 +130,7 @@ export default function GhostVarietiesExplorer() {
       const location = variety.lastDocumentedLocation;
       if (!location) return;
 
-      const coords = LOCATION_COORDS[location];
+      const coords = ghostLocationPosition(location);
       if (!coords) return;
 
       // Create custom marker content

@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import type L from "leaflet";
 import { LeafletMap } from "@/components/LeafletMap";
 import { escapeHtml, htmlMarker, POPUP_OPTIONS } from "@/lib/leafletHelpers";
+import { supplierCountryPosition, type PlacePosition } from "@/lib/placeCoordinates";
 import { trpc } from "@/lib/trpc";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -379,34 +380,6 @@ export default function SourcingHub() {
   const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
   const markersRef = useRef<L.Marker[]>([]);
 
-  // Coordonnées par pays pour la carte
-  const COUNTRY_COORDS: Record<string, { lat: number; lng: number }> = {
-    "Suisse": { lat: 46.8182, lng: 8.2275 },
-    "France": { lat: 46.2276, lng: 2.2137 },
-    "Allemagne": { lat: 51.1657, lng: 10.4515 },
-    "USA": { lat: 37.0902, lng: -95.7129 },
-    "Belgique": { lat: 50.5039, lng: 4.4699 },
-    "Royaume-Uni": { lat: 55.3781, lng: -3.4360 },
-    "Pays-Bas": { lat: 52.1326, lng: 5.2913 },
-    "Espagne": { lat: 40.4637, lng: -3.7492 },
-    "Italie": { lat: 41.8719, lng: 12.5674 },
-    "Inde": { lat: 20.5937, lng: 78.9629 },
-    "Brésil": { lat: -14.2350, lng: -51.9253 },
-    "Maroc": { lat: 31.7917, lng: -7.0926 },
-    "Turquie": { lat: 38.9637, lng: 35.2433 },
-    "Bulgarie": { lat: 42.7339, lng: 25.4858 },
-    "Grèce": { lat: 39.0742, lng: 21.8243 },
-    "Égypte": { lat: 26.8206, lng: 30.8025 },
-    "Madagascar": { lat: -18.7669, lng: 46.8691 },
-    "Indonésie": { lat: -0.7893, lng: 113.9213 },
-    "Sri Lanka": { lat: 7.8731, lng: 80.7718 },
-    "Chine": { lat: 35.8617, lng: 104.1954 },
-    "Japon": { lat: 36.2048, lng: 138.2529 },
-    "Canada": { lat: 56.1304, lng: -106.3468 },
-    "Australie": { lat: -25.2744, lng: 133.7751 },
-    "Afrique du Sud": { lat: -30.5595, lng: 22.9375 },
-  };
-
   // La carte disparaît avec la vue « carte » : ne pas garder l'ancienne.
   useEffect(() => {
     if (viewMode !== "map") {
@@ -424,17 +397,19 @@ export default function SourcingHub() {
     markersRef.current = [];
 
     // Placer les épingles pour chaque fournisseur
-    const suppliersByCountry: Record<string, any[]> = {};
+    // Une épingle par pays : deux écritures d'un même pays (« USA »,
+    // « États-Unis ») trouvent la même position et partagent la même épingle.
+    type CountryGroup = { country: string; suppliers: any[] };
+    const suppliersByCountry = new Map<PlacePosition, CountryGroup>();
     suppliers?.forEach((s: any) => {
-      if (s.country) {
-        if (!suppliersByCountry[s.country]) suppliersByCountry[s.country] = [];
-        suppliersByCountry[s.country].push(s);
-      }
+      const coords = supplierCountryPosition(s.country);
+      if (!coords) return;
+      const group: CountryGroup = suppliersByCountry.get(coords) ?? { country: s.country, suppliers: [] };
+      group.suppliers.push(s);
+      suppliersByCountry.set(coords, group);
     });
 
-    Object.entries(suppliersByCountry).forEach(([country, countrySuppliers]) => {
-      const coords = COUNTRY_COORDS[country];
-      if (!coords) return;
+    suppliersByCountry.forEach(({ country, suppliers: countrySuppliers }, coords) => {
 
       const catCounts = { tabac: 0, cannabis: 0, parfum: 0, botanique: 0 };
       countrySuppliers.forEach((s: any) => {
