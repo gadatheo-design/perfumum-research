@@ -1,0 +1,564 @@
+/**
+ * Garde-fou du mode autonome (lot A, étape 5).
+ *
+ * Démarre le VRAI serveur compilé (`node dist/index.js`) en mode autonome,
+ * sans aucune variable Manus, puis :
+ *
+ *   1. appelle chaque procédure de lecture sans argument, connecté en
+ *      administrateur (les procédures réservées sont donc exécutées aussi) ;
+ *   2. appelle les procédures qui passaient par Manus : géocodage,
+ *      notification, modèle de langage ;
+ *   3. rend chaque page de carte dans un vrai navigateur (Chromium).
+ *
+ * Toute requête sortante est interceptée — côté serveur par
+ * server/test-support/outbound-recorder.mjs (au niveau des connexions),
+ * côté navigateur par Playwright — et le test échoue s'il y en a une vers
+ * un domaine contenant « manus », « forge » ou « butterfly-effect ».
+ * Aucune requête ne quitte réellement la machine : les tuiles de carte
+ * reçoivent une image vide, tout le reste est refusé.
+ *
+ * Ce test ne juge pas les réponses des procédures (c'est le rôle du test de
+ * fumée, server/api-smoke.test.ts) : il regarde où le site essaie d'aller.
+ *
+ * Préalables :
+ *   - une base de test chargée (`pnpm test:db:load`), dont le nom finit par
+ *     « _test » : la connexion administrateur y écrit une ligne ;
+ *   - le site compilé en mode autonome (`pnpm build:standalone`) ;
+ *   - Chromium pour playwright-core (`pnpm exec playwright-core install
+ *     chromium`, ou PLAYWRIGHT_BROWSERS_PATH déjà fourni par la machine).
+ *
+ * Lancement : DATABASE_URL=mysql://…/perfumum_test pnpm test:standalone
+ * GARDE_FOU_ARTEFACTS=<dossier> y dépose une capture par carte et un résumé.
+ */
+import { spawn, type ChildProcess } from "node:child_process";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
+import { hashPassword } from "./_core/localAuth";
+import { classifyTrpcPath } from "./_core/rateLimiter";
+import { closeAllPools, withMysqlConnection } from "./db/mysqlPool";
+import { appRouter } from "./routers";
+import { AI_PROCEDURES } from "./test-support/ai-procedures";
+
+const root = path.resolve(import.meta.dirname, "..");
+const dist = path.join(root, "dist");
+
+/** Domaines interdits : le relais et les services de Manus. */
+const FORBIDDEN_HOST = /manus|forge|butterfly-effect/i;
+
+/** Variables que le site autonome ne doit pas recevoir. */
+const MANUS_VARIABLES =
+  /^(BUILT_IN_FORGE_|VITE_FRONTEND_FORGE_|VITE_APP_ID$|VITE_OAUTH_|OAUTH_SERVER_URL$|OWNER_OPEN_ID$|OWNER_NAME$|VITE_ANALYTICS_|MANUS_)/;
+
+const TILE_HOST = "tile.openstreetmap.org";
+// Image PNG transparente d'un pixel, servie à la place des tuiles.
+const EMPTY_TILE = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+  "base64"
+);
+
+type MapPage = {
+  /** Fichier porté de Google Maps vers Leaflet, ou déjà en Leaflet. */
+  file: string;
+  url: string;
+  /** Onglet ou bouton à actionner pour faire apparaître la carte. */
+  reveal?: { role: "tab" | "button"; name: RegExp };
+  /** Faux si un clic sur un marqueur ouvre un panneau de la page, pas une fenêtre de la carte. */
+  popup?: false;
+};
+
+/**
+ * Une entrée par fichier de carte. `TerroirMap.tsx` n'y est pas : aucune
+ * page ne le monte (vérifié plus bas) ; le jour où une page l'importe, sa
+ * route s'ajoute ici.
+ */
+const MAP_PAGES: MapPage[] = [
+  { file: "pages/CarteTerroirsRecherche.tsx", url: "/carte-terroirs-recherche" },
+  { file: "pages/CarteVarietes.tsx", url: "/carte-varietes" },
+  { file: "pages/CarteInteractiveTerroirs.tsx", url: "/carte-interactive-terroirs" },
+  { file: "pages/CartePlantesGPS.tsx", url: "/carte-plantes-gps" },
+  { file: "pages/admin/EuropeanaMap.tsx", url: "/admin/europeana-map" },
+  { file: "pages/CarteOrigines.tsx", url: "/outils/carte-origines" },
+  { file: "pages/SourcingHub.tsx", url: "/sourcing-hub", reveal: { role: "button", name: /carte/i } },
+  { file: "pages/CarteTerroirsPlantes.tsx", url: "/carte-terroirs-plantes" },
+  { file: "pages/PatrimoineMenace.tsx", url: "/patrimoine-menace", reveal: { role: "button", name: /afficher la carte/i } },
+  { file: "pages/GhostVarietiesExplorer.tsx", url: "/ghost-varieties-explorer", reveal: { role: "button", name: /vue carte/i }, popup: false },
+  { file: "components/TerroirsMap.tsx", url: "/terroirs", reveal: { role: "tab", name: /carte/i } },
+  { file: "components/content/CarteContent.tsx", url: "/plantes?tab=carte", reveal: { role: "tab", name: /carte/i } },
+  { file: "components/TerroirMapLeaflet.tsx", url: "/carte-terroirs", popup: false },
+];
+
+type Outbound = { via: string; host: string; port?: number; url?: string; userAgent?: string | null };
+type PageReport = {
+  file: string;
+  url: string;
+  tiles: number;
+  markers: number;
+  shapes: number;
+  popup: boolean | null;
+  errors: string[];
+};
+
+const databaseUrl = process.env.DATABASE_URL ?? "";
+const artefacts = process.env.GARDE_FOU_ARTEFACTS ? path.resolve(process.env.GARDE_FOU_ARTEFACTS) : null;
+const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "perfumum-garde-fou-"));
+const outboundLog = path.join(workDir, "sorties-serveur.jsonl");
+const ADMIN_EMAIL = "garde-fou@exemple.test";
+const ADMIN_PASSWORD = crypto.randomBytes(18).toString("base64url");
+
+let server: ChildProcess | null = null;
+let serverOutput = "";
+let baseUrl = "";
+let cookie = "";
+let browser: Browser | null = null;
+let context: BrowserContext | null = null;
+const browserOutbound: Outbound[] = [];
+const pageReports: PageReport[] = [];
+const procedureCodes: Record<string, number> = {};
+const procedureFailures: string[] = [];
+
+/**
+ * Trois cartes ne placent un marqueur que si le lieu enregistré figure dans
+ * une table de lieux connus, écrite dans la page. Les valeurs synthétiques
+ * de la base de test (« country-1 ») n'y figurent pas : le temps du test,
+ * trois lignes reçoivent un lieu connu, puis retrouvent leur valeur.
+ */
+const KNOWN_PLACES = [
+  { table: "plant_varieties", column: "country_of_origin", value: "Inde" }, // CarteVarietes
+  { table: "extended_suppliers", column: "country", value: "France" }, // SourcingHub
+  { table: "ghost_varieties", column: "last_documented_location", value: "Grasse, France" }, // GhostVarietiesExplorer
+] as const;
+const restoreStatements: Array<{ sql: string; params: unknown[] }> = [];
+
+async function useKnownPlaces(): Promise<void> {
+  await withMysqlConnection(async connection => {
+    for (const { table, column, value } of KNOWN_PLACES) {
+      const [rows] = await connection.query(`SELECT id, \`${column}\` AS previous FROM \`${table}\` ORDER BY id LIMIT 1`);
+      const row = (rows as Array<{ id: number; previous: string | null }>)[0];
+      if (!row) continue;
+      restoreStatements.push({ sql: `UPDATE \`${table}\` SET \`${column}\` = ? WHERE id = ?`, params: [row.previous, row.id] });
+      await connection.query(`UPDATE \`${table}\` SET \`${column}\` = ? WHERE id = ?`, [value, row.id]);
+    }
+  });
+}
+
+async function restorePlaces(): Promise<void> {
+  if (restoreStatements.length === 0) return;
+  await withMysqlConnection(async connection => {
+    for (const { sql, params } of restoreStatements.splice(0)) await connection.query(sql, params);
+  });
+}
+
+function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer();
+    probe.once("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const { port } = probe.address() as net.AddressInfo;
+      probe.close(() => resolve(port));
+    });
+  });
+}
+
+function serverOutbound(): Outbound[] {
+  if (!fs.existsSync(outboundLog)) return [];
+  return fs
+    .readFileSync(outboundLog, "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map(line => JSON.parse(line) as Outbound);
+}
+
+async function waitForHealth(deadlineMs: number): Promise<void> {
+  const deadline = Date.now() + deadlineMs;
+  for (;;) {
+    if (server?.exitCode !== null && server?.exitCode !== undefined) {
+      throw new Error(`Le serveur s'est arrêté au démarrage (code ${server.exitCode}).\n${serverOutput.slice(-2000)}`);
+    }
+    try {
+      const response = await fetch(`${baseUrl}/healthz`, { signal: AbortSignal.timeout(2000) });
+      if (response.ok) return;
+    } catch {
+      // pas encore prêt
+    }
+    if (Date.now() > deadline) throw new Error(`Le serveur ne répond pas sur /healthz.\n${serverOutput.slice(-2000)}`);
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
+}
+
+type TrpcEnvelope = { result?: { data?: { json?: unknown } }; error?: { json?: { message?: string; data?: { code?: string; httpStatus?: number } } } };
+
+function codeOf(envelope: TrpcEnvelope): string {
+  if (envelope.error) return envelope.error.json?.data?.code ?? "ERREUR";
+  return "OK";
+}
+
+async function trpcBatchQuery(names: string[]): Promise<TrpcEnvelope[]> {
+  const response = await fetch(`${baseUrl}/api/trpc/${names.join(",")}?batch=1&input=${encodeURIComponent("{}")}`, {
+    headers: { cookie },
+    signal: AbortSignal.timeout(180_000),
+  });
+  const body = (await response.json()) as TrpcEnvelope[] | TrpcEnvelope;
+  // Un refus global (quota, par exemple) revient sans tableau.
+  return Array.isArray(body) ? body : names.map(() => body);
+}
+
+async function trpcCall(procedurePath: string, type: "query" | "mutation", input: unknown): Promise<{ status: number; body: TrpcEnvelope }> {
+  const encoded = JSON.stringify({ json: input });
+  const response =
+    type === "query"
+      ? await fetch(`${baseUrl}/api/trpc/${procedurePath}?input=${encodeURIComponent(encoded)}`, {
+          headers: { cookie },
+          signal: AbortSignal.timeout(120_000),
+        })
+      : await fetch(`${baseUrl}/api/trpc/${procedurePath}`, {
+          method: "POST",
+          headers: { cookie, "content-type": "application/json" },
+          body: encoded,
+          signal: AbortSignal.timeout(120_000),
+        });
+  return { status: response.status, body: (await response.json()) as TrpcEnvelope };
+}
+
+function allQueries(): string[] {
+  const procedures = (appRouter as unknown as { _def: { procedures: Record<string, { _def: { type: string } }> } })._def.procedures;
+  return Object.entries(procedures)
+    .filter(([, procedure]) => procedure._def.type === "query")
+    .map(([name]) => name)
+    .sort();
+}
+
+function chunks<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
+function filesUnder(dir: string, pattern: RegExp, out: string[] = []): string[] {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) filesUnder(full, pattern, out);
+    else if (pattern.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+
+beforeAll(async () => {
+  if (!databaseUrl) throw new Error("DATABASE_URL manquant : ce test demande la base de test (pnpm test:db:load).");
+  const dbName = decodeURIComponent(new URL(databaseUrl).pathname.replace(/^\//, ""));
+  if (!/_test$/.test(dbName)) throw new Error(`Refus : la base « ${dbName} » ne se termine pas par « _test ».`);
+  for (const needed of [path.join(dist, "index.js"), path.join(dist, "public", "index.html")]) {
+    if (!fs.existsSync(needed)) {
+      throw new Error(`${path.relative(root, needed)} est absent : lancer « pnpm build:standalone » avant ce test.`);
+    }
+  }
+
+  await useKnownPlaces();
+
+  const port = await freePort();
+  baseUrl = `http://127.0.0.1:${port}`;
+
+  // Environnement du serveur : construit à la main, pour qu'aucune variable
+  // de la machine (et surtout aucune variable Manus) ne s'y glisse. Ni
+  // LLM_PROVIDER, ni NOTIFICATION_PROVIDER, ni STORAGE_PROVIDER : le test
+  // porte sur les valeurs par défaut du mode autonome, le cas le moins
+  // favorable.
+  const env: Record<string, string> = {
+    PATH: process.env.PATH ?? "",
+    HOME: process.env.HOME ?? workDir,
+    LANG: process.env.LANG ?? "C.UTF-8",
+    NODE_ENV: "production",
+    PERFUMUM_PLATFORM: "standalone",
+    PORT: String(port),
+    DATABASE_URL: databaseUrl,
+    JWT_SECRET: crypto.randomBytes(36).toString("base64"),
+    ADMIN_EMAIL,
+    ADMIN_PASSWORD_HASH: hashPassword(ADMIN_PASSWORD),
+    LOG_LEVEL: "warn",
+    NODE_OPTIONS: `--import=${path.join(root, "server", "test-support", "outbound-recorder.mjs")}`,
+    GARDE_FOU_OUTBOUND_LOG: outboundLog,
+  };
+  expect(Object.keys(env).filter(name => MANUS_VARIABLES.test(name))).toEqual([]);
+
+  server = spawn(process.execPath, [path.join(dist, "index.js")], { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
+  const keep = (chunk: Buffer) => {
+    serverOutput = (serverOutput + chunk.toString("utf8")).slice(-20_000);
+  };
+  server.stdout?.on("data", keep);
+  server.stderr?.on("data", keep);
+  await waitForHealth(60_000);
+
+  const login = await fetch(`${baseUrl}/api/auth/login`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD }),
+  });
+  if (!login.ok) throw new Error(`Connexion administrateur refusée (${login.status}) : ${await login.text()}`);
+  cookie = (login.headers.getSetCookie?.() ?? []).map(value => value.split(";")[0]).join("; ");
+  if (!cookie) throw new Error("La connexion n'a pas rendu de cookie de session.");
+
+  browser = await chromium.launch();
+  context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
+  await context.addCookies(
+    cookie.split("; ").map(pair => {
+      const index = pair.indexOf("=");
+      return { name: pair.slice(0, index), value: pair.slice(index + 1), url: baseUrl };
+    })
+  );
+  // Aucune requête du navigateur ne sort : le site reçoit ses propres
+  // fichiers, les tuiles reçoivent une image vide, le reste est refusé.
+  await context.route("**/*", async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === baseUrl || url.protocol === "data:" || url.protocol === "blob:") return route.continue();
+    browserOutbound.push({ via: "navigateur", host: url.hostname, url: `${url.origin}${url.pathname}` });
+    if (url.hostname === TILE_HOST && !FORBIDDEN_HOST.test(url.hostname)) {
+      return route.fulfill({ status: 200, contentType: "image/png", body: EMPTY_TILE });
+    }
+    return route.abort("blockedbyclient");
+  });
+}, 120_000);
+
+afterAll(async () => {
+  await context?.close().catch(() => undefined);
+  await browser?.close().catch(() => undefined);
+  if (server && server.exitCode === null) {
+    server.kill("SIGTERM");
+    await new Promise(resolve => {
+      const timer = setTimeout(() => {
+        server?.kill("SIGKILL");
+        resolve(null);
+      }, 12_000);
+      server?.once("exit", () => {
+        clearTimeout(timer);
+        resolve(null);
+      });
+    });
+  }
+  await restorePlaces().catch(error => console.error("Base de test : lieux non rétablis, relancer pnpm test:db:load.", error));
+  await closeAllPools().catch(() => undefined);
+  if (artefacts) {
+    fs.mkdirSync(artefacts, { recursive: true });
+    const hosts = (list: Outbound[]) => {
+      const count: Record<string, number> = {};
+      for (const entry of list) count[entry.host] = (count[entry.host] ?? 0) + 1;
+      return count;
+    };
+    fs.writeFileSync(
+      path.join(artefacts, "resume.json"),
+      JSON.stringify(
+        {
+          procedures: procedureCodes,
+          proceduresEnErreur500: procedureFailures,
+          sortiesServeur: hosts(serverOutbound()),
+          sortiesNavigateur: hosts(browserOutbound),
+          cartes: pageReports,
+        },
+        null,
+        2
+      )
+    );
+  }
+  fs.rmSync(workDir, { recursive: true, force: true });
+}, 30_000);
+
+describe("mode autonome, sans aucune variable Manus", () => {
+  it("le client compilé ne contient aucune adresse du relais Manus ni de Google Maps", () => {
+    const offenders: string[] = [];
+    for (const file of filesUnder(path.join(dist, "public"), /\.(js|html|css)$/)) {
+      const source = fs.readFileSync(file, "utf8");
+      const found = new Set<string>();
+      for (const match of source.matchAll(/https?:\/\/[a-z0-9.-]*(?:forge|butterfly-effect)[a-z0-9.-]*/gi)) found.add(match[0]);
+      for (const match of source.matchAll(/VITE_FRONTEND_FORGE[A-Z_]*|maps\/api\/js|maps\.googleapis\.com/g)) found.add(match[0]);
+      if (found.size > 0) offenders.push(`${path.relative(dist, file)} : ${[...found].join(", ")}`);
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it("par défaut : modèle de langage et notifications désactivés, cartes et géocodage actifs", async () => {
+    const { body } = await trpcCall("system.services", "query", undefined);
+    const data = body.result?.data?.json as { platform: string; services: Array<{ key: string; state: string; provider: string }> };
+    expect(data.platform).toBe("standalone");
+    const state = Object.fromEntries(data.services.map(service => [service.key, `${service.provider}:${service.state}`]));
+    expect(state.llm).toBe("disabled:disabled");
+    expect(state.notifications).toBe("disabled:disabled");
+    expect(state.maps).toBe("leaflet:active");
+    expect(state.geocoding).toBe("nominatim:active");
+    expect(state.imageGeneration).toBe("aucun:disabled");
+  });
+
+  it(
+    "chaque procédure de lecture, appelée sans argument",
+    async () => {
+      const names = allQueries();
+      expect(names.length).toBeGreaterThan(900);
+
+      const missing: string[] = [];
+      // Par classe de débit, en appels groupés : le limiteur compte les
+      // requêtes HTTP, et un appel groupé prend la classe la plus stricte.
+      for (const rateClass of ["generale", "lourde"] as const) {
+        const group = names.filter(name => classifyTrpcPath(`/${name}`) === rateClass);
+        for (const batch of chunks(group, 25)) {
+          const results = await trpcBatchQuery(batch);
+          batch.forEach((name, index) => {
+            const envelope = results[index];
+            if (!envelope) return missing.push(name);
+            const code = codeOf(envelope);
+            procedureCodes[code] = (procedureCodes[code] ?? 0) + 1;
+            if (code === "INTERNAL_SERVER_ERROR") procedureFailures.push(`${name} : ${envelope.error?.json?.message ?? ""}`.slice(0, 300));
+          });
+        }
+      }
+
+      // Chaque procédure a répondu, et le serveur est toujours debout.
+      expect(missing).toEqual([]);
+      expect(procedureCodes.TOO_MANY_REQUESTS ?? 0).toBe(0);
+      expect(server?.exitCode).toBeNull();
+      expect((await fetch(`${baseUrl}/healthz`)).ok).toBe(true);
+    },
+    900_000
+  );
+
+  it("géocodage : Nominatim, avec le User-Agent de l'application, et rien vers Manus", async () => {
+    const before = serverOutbound().length;
+    const single = await trpcCall("geographicOrigins.geocode", "mutation", { id: 1, address: "Grasse, France" });
+    // Le réseau est coupé : erreur typée, pas une erreur 500.
+    expect(single.status).toBe(503);
+    expect(codeOf(single.body)).toBe("SERVICE_UNAVAILABLE");
+
+    const batch = await trpcCall("geographicOrigins.geocodeBatch", "mutation", {});
+    expect(batch.status).toBe(200);
+
+    const attempts = serverOutbound().slice(before);
+    const viaFetch = attempts.filter(entry => entry.via === "fetch");
+    expect(viaFetch.length).toBeGreaterThan(0);
+    for (const attempt of attempts) expect(attempt.host).toBe("nominatim.openstreetmap.org");
+    for (const attempt of viaFetch) {
+      expect(attempt.url).toBe("https://nominatim.openstreetmap.org/search");
+      expect(attempt.userAgent ?? "").toMatch(/^PERFUMUM-Research\//);
+    }
+  }, 120_000);
+
+  it("notification : écrite dans le journal, rien n'est envoyé", async () => {
+    const before = serverOutbound().length;
+    const { status } = await trpcCall("system.notifyOwner", "mutation", { title: "Garde-fou", content: "Essai" });
+    expect(status).toBe(200);
+    expect(serverOutbound().slice(before)).toEqual([]);
+  });
+
+  it.each(AI_PROCEDURES)("IA désactivée : $path répond 412 PRECONDITION_FAILED", async ({ path: procedurePath, type, input }) => {
+    const before = serverOutbound().length;
+    const { status, body } = await trpcCall(procedurePath, type, input);
+    expect(status).toBe(412);
+    expect(codeOf(body)).toBe("PRECONDITION_FAILED");
+    expect(body.error?.json?.message).toBe("Fonction d'IA désactivée sur cette installation");
+    expect(serverOutbound().slice(before)).toEqual([]);
+  });
+});
+
+async function openMap(page: Page, entry: MapPage): Promise<void> {
+  await page.goto(`${baseUrl}${entry.url}`, { waitUntil: "domcontentloaded" });
+  const map = page.locator(".leaflet-container").first();
+  if (entry.reveal) {
+    const control = page.getByRole(entry.reveal.role, { name: entry.reveal.name }).first();
+    await control.waitFor({ state: "visible", timeout: 30_000 });
+    // La carte peut déjà être affichée (onglet ouvert par l'adresse).
+    if (!(await map.isVisible().catch(() => false))) await control.click();
+  }
+  await map.waitFor({ state: "visible", timeout: 30_000 });
+}
+
+describe("chaque page de carte se rend, sans rien demander à Manus ni à Google", () => {
+  it.each(MAP_PAGES)(
+    "$url ($file)",
+    async entry => {
+      const page = await context!.newPage();
+      const errors: string[] = [];
+      page.on("pageerror", error => errors.push(error.message));
+      const outboundBefore = browserOutbound.length;
+      try {
+        await openMap(page, entry);
+
+        const map = page.locator(".leaflet-container").first();
+        // Un onglet qui s'ouvre donne sa taille à la carte en plusieurs temps.
+        await expect
+          .poll(async () => Math.min((await map.boundingBox())?.width ?? 0, (await map.boundingBox())?.height ?? 0), { timeout: 15_000 })
+          .toBeGreaterThan(200);
+
+        // Fond de carte : des tuiles demandées à OpenStreetMap et affichées.
+        await page.locator(".leaflet-tile-loaded").first().waitFor({ state: "attached", timeout: 30_000 });
+        const tileRequests = browserOutbound.slice(outboundBefore).filter(entry => entry.host === TILE_HOST);
+        expect(tileRequests.length).toBeGreaterThan(0);
+        for (const request of tileRequests) expect(request.url).toMatch(/^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/);
+
+        // Attribution exigée par la politique d'usage des tuiles.
+        const attribution = page.locator(".leaflet-control-attribution").first();
+        await expect.poll(() => attribution.innerText()).toContain("OpenStreetMap");
+        expect(await attribution.locator('a[href="https://www.openstreetmap.org/copyright"]').count()).toBe(1);
+
+        // Laisse arriver les données, puis compte ce qui est posé.
+        await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => undefined);
+        await page.waitForTimeout(500);
+        const markers = await page.locator(".leaflet-marker-pane .leaflet-marker-icon").count();
+        const shapes = await page.locator(".leaflet-overlay-pane path.leaflet-interactive").count();
+
+        // Un clic sur le premier marqueur ne doit rien casser ; on note si
+        // une fenêtre s'ouvre.
+        let popup: boolean | null = null;
+        const firstMarker = page
+          .locator(".leaflet-marker-pane .leaflet-marker-icon:not(.marker-cluster), .leaflet-overlay-pane path.leaflet-interactive")
+          .first();
+        if ((await firstMarker.count()) > 0) {
+          await firstMarker.click({ force: true, timeout: 5000 }).catch(() => undefined);
+          await page.waitForTimeout(400);
+          popup = (await page.locator(".leaflet-popup").count()) > 0;
+        }
+
+        if (artefacts) {
+          fs.mkdirSync(artefacts, { recursive: true });
+          const name = entry.url.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+          await page.screenshot({ path: path.join(artefacts, `${name}.png`) });
+        }
+        pageReports.push({ file: entry.file, url: entry.url, tiles: tileRequests.length, markers, shapes, popup, errors });
+
+        // Les données de la base de test se voient sur la carte, et un clic
+        // sur un marqueur ouvre sa fenêtre.
+        expect(markers + shapes).toBeGreaterThan(0);
+        if (entry.popup !== false) expect(popup).toBe(true);
+
+        expect(await page.getByText("An unexpected error occurred.").count()).toBe(0);
+        expect(errors).toEqual([]);
+        // Rien, sur cette page, n'est allé chercher Manus ou Google Maps.
+        const forbidden = browserOutbound
+          .slice(outboundBefore)
+          .filter(request => FORBIDDEN_HOST.test(request.host) || /maps\.googleapis\.com|maps\.gstatic\.com/.test(request.host));
+        expect(forbidden).toEqual([]);
+      } finally {
+        await page.close();
+      }
+    },
+    120_000
+  );
+
+  it("TerroirMap.tsx n'est monté par aucune page (sinon, ajouter sa route à MAP_PAGES)", () => {
+    const importers = filesUnder(path.join(root, "client", "src"), /\.(ts|tsx)$/).filter(file => {
+      if (file.endsWith(path.join("components", "TerroirMap.tsx"))) return false;
+      return /from\s+["'](@\/components\/TerroirMap|\.\/TerroirMap|\.\.\/components\/TerroirMap)["']/.test(fs.readFileSync(file, "utf8"));
+    });
+    expect(importers.map(file => path.relative(root, file))).toEqual([]);
+  });
+});
+
+describe("bilan des requêtes sortantes", () => {
+  it("aucune vers un domaine contenant manus, forge ou butterfly-effect", () => {
+    const all = [...serverOutbound(), ...browserOutbound];
+    const forbidden = all.filter(entry => FORBIDDEN_HOST.test(entry.host));
+    expect(forbidden).toEqual([]);
+    // Le test a bien vu passer des requêtes : l'interception fonctionne.
+    expect(serverOutbound().length).toBeGreaterThan(0);
+    expect(browserOutbound.filter(entry => entry.host === TILE_HOST).length).toBeGreaterThan(0);
+  });
+});

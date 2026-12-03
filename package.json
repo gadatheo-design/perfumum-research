@@ -17,6 +17,7 @@
     "test:all": "vitest run --config vitest.all.config.ts",
     "test:db:load": "node deploy/test-db/load.mjs",
     "test:smoke": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/api-smoke.test.ts server/api-corrections-lot-b.test.ts",
+    "test:standalone": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/standalone-garde-fou.test.ts",
     "db:push": "drizzle-kit generate && drizzle-kit migrate",
     "physical-tests:zip": "zip -qr deliverables/perfumum-essais-physiques-autonomes.zip deliverables/essais-physiques-autonomes"
   },
@@ -141,6 +142,7 @@
     "drizzle-kit": "^0.31.4",
     "esbuild": "^0.25.0",
     "lighthouse": "^13.0.1",
+    "playwright-core": "1.63.0",
     "pnpm": "^10.15.1",
     "postcss": "^8.4.47",
     "prettier": "^3.6.2",

@@ -1,0 +1,58 @@
+name: Garde-fou du mode autonome
+
+# Lot A — construit le site en mode autonome, le démarre sans aucune variable
+# Manus sur une base MySQL 8 jetable, appelle chaque procédure de lecture et
+# rend chaque page de carte dans Chromium (server/standalone-garde-fou.test.ts).
+# Échoue si une requête part vers un domaine contenant « manus », « forge » ou
+# « butterfly-effect ». Aucune requête ne quitte la machine pendant le test :
+# les tuiles de carte reçoivent une image vide, le reste est refusé.
+# Aucune donnée réelle, aucun secret.
+
+on:
+  push:
+    branches: [main, autonomie, "claude/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: garde-fou-autonome-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  garde-fou:
+    name: Serveur autonome, procédures de lecture et cartes (MySQL 8, Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: perfumum-test
+          MYSQL_DATABASE: perfumum_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pperfumum-test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      # Base jetable du service ci-dessus : ce mot de passe n'est pas un secret.
+      DATABASE_URL: mysql://root:perfumum-test@127.0.0.1:3306/perfumum_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Charger le schéma et les lignes synthétiques
+        run: pnpm test:db:load
+      - name: Construire le site en mode autonome
+        run: pnpm build:standalone
+      - name: Installer Chromium
+        run: pnpm exec playwright-core install --with-deps chromium
+      - name: Garde-fou
+        run: pnpm test:standalone

@@ -68,6 +68,7 @@ export const DB_DEPENDENT_TESTS = [
   "server/routers/api-enrichments.test.ts",
   "server/session-06jan.test.ts",
   "server/situatedSmells.test.ts",
+  "server/standalone-garde-fou.test.ts",
   "server/synergies.test.ts",
   "server/tagetes-recipes.test.ts",
   "server/terroir-graph.test.ts",
