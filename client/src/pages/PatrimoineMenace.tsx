@@ -10,6 +10,7 @@ import { AlertTriangle, Leaf, Shield, MapPin, Map as MapIcon, BarChart3, Clock, 
 import { Link } from 'wouter';
 import { LeafletMap } from '@/components/LeafletMap';
 import { POPUP_OPTIONS, circleMarker, escapeHtml, fitToPoints } from '@/lib/leafletHelpers';
+import { zoneRings } from '@/lib/zoneCoordinates';
 import { ZoneSpeciesPanel } from '@/components/ZoneSpeciesPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -63,10 +64,11 @@ export default function PatrimoineMenace() {
     geographicZones
       .filter(zone => !overlayFilter || zone.zoneType === overlayFilter)
       .forEach((zone) => {
-        const path = zoneLatLngs(zone.coordinates);
-        if (path.length === 0) return;
+        // Deux formes de contour dans la base : voir zoneCoordinates.ts.
+        const rings = zoneRings(zone.coordinates);
+        if (rings.length === 0) return;
 
-        const polygon = L.polygon(path, {
+        const polygon = L.polygon(rings, {
           color: zone.overlayColor,
           opacity: 0.8,
           weight: 2,
@@ -954,15 +956,6 @@ function getCoordinatesForOrigin(origin: string): { lat: number; lng: number } |
   }
   
   return null;
-}
-
-// Contour d'une zone : la liste de points { lat, lng } enregistrée en base.
-// Une zone sans contour lisible n'est pas dessinée.
-function zoneLatLngs(coordinates: unknown): [number, number][] {
-  if (!Array.isArray(coordinates)) return [];
-  return coordinates
-    .map((coord: { lat?: unknown; lng?: unknown }) => [Number(coord?.lat), Number(coord?.lng)] as [number, number])
-    .filter(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng));
 }
 
 // Fonction helper pour obtenir la couleur selon le statut IUCN
