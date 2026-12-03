@@ -1,5 +1,7 @@
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
+import { useService } from "@/hooks/useServices";
+import { ServiceDisabledBanner } from "@/components/ServiceDisabledBanner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -292,6 +294,7 @@ export default function BibliographicEnrichment() {
   const createBib = trpc.bibliography.create.useMutation();
   const applyEnrichment = trpc.bibliography.applyEnrichment.useMutation();
   const autoLinkLLM = trpc.bibliography.autoLinkByLLM.useMutation();
+  const ai = useService("llm");
 
   const { data: crossrefData, isFetching: crossrefFetching } = trpc.bibliography.enrichFromDOI.useQuery(
     { doi: doiInput }, { enabled: doiEnabled && !!doiInput, retry: false }
@@ -643,6 +646,9 @@ export default function BibliographicEnrichment() {
 
           {/* ── Auto-liaison LLM ── */}
           <TabsContent value="autolink" className="space-y-4">
+            <ServiceDisabledBanner service="llm">
+              L'auto-liaison par modèle de langage n'est pas disponible : le bouton de lancement est désactivé. Les autres onglets fonctionnent.
+            </ServiceDisabledBanner>
             <Card className="border-border/40">
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
@@ -669,7 +675,7 @@ export default function BibliographicEnrichment() {
                     Chaque appel LLM consomme des crédits. Commencez avec un batch de 5 pour valider la qualité des liaisons.
                   </p>
                 </div>
-                <Button onClick={handleAutoLink} disabled={autoLinkLLM.isPending} className="w-full">
+                <Button onClick={handleAutoLink} disabled={autoLinkLLM.isPending || !ai.available} className="w-full">
                   {autoLinkLLM.isPending ? <><RefreshCw className="w-4 h-4 mr-2 animate-spin" />Analyse en cours...</> : <><Zap className="w-4 h-4 mr-2" />Lancer l'auto-liaison LLM</>}
                 </Button>
                 {autoLinkLLM.data && (

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { useService } from "@/hooks/useServices";
+import { ServiceDisabledBanner } from "@/components/ServiceDisabledBanner";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -60,6 +62,7 @@ interface ClassificationResult {
 }
 
 export default function AdminAIClassification() {
+  const ai = useService("llm");
   const { toast } = useToast();
   const [confidenceThreshold, setConfidenceThreshold] = useState(75);
   const [autoApply, setAutoApply] = useState(false);
@@ -134,6 +137,9 @@ export default function AdminAIClassification() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <ServiceDisabledBanner service="llm">
+          La classification en masse n'est pas disponible : le bouton de démarrage est désactivé. Les statistiques restent consultables.
+        </ServiceDisabledBanner>
         {/* Header */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
@@ -286,7 +292,7 @@ export default function AdminAIClassification() {
                   <Button 
                     onClick={handleStartClassification}
                     className="flex-1"
-                    disabled={!stats || stats?.noChemicalClass === 0}
+                    disabled={!stats || stats?.noChemicalClass === 0 || !ai.available}
                   >
                     <Play className="h-4 w-4 mr-2" />
                     Démarrer la Classification
