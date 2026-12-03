@@ -1,6 +1,6 @@
 # Rapport du lot A — couper les dernières dépendances à Manus
 
-État au 03.12.2026. Les étapes 0 à 5 sont faites et poussées sur `claude/charming-edison-6tnuvl` (pull request #2). **L'étape 6 (retirer `.manus/` de l'arbre) n'est pas faite : elle attend ton accord.** Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
+État au 03.12.2026, suite comprise. Les étapes 0 à 6 sont faites et poussées sur `claude/charming-edison-6tnuvl` (pull request #2), ainsi que la suite demandée le 03.12 après lecture de ce rapport : voir « Suite du 03.12 ». Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
 
 ## L'essentiel
 
@@ -76,6 +76,105 @@ Vérifié à cet état : 30 vérifications sur 32 passent, 2 échouent. `/carte-
 | `353cf0d6` | Le garde-fou donne un contour à une zone géographique le temps du rendu et attend un polygone sur `/patrimoine-menace` : la base de test n'en sème aucun, le portage des polygones n'était donc pas exercé. Passe sans correctif. |
 | `a75408ba` et suivant | Ce rapport. |
 
+## Suite du 03.12
+
+Après lecture du rapport : accord pour l'étape 6, décisions sur les points ouverts, et trois défauts antérieurs au lot que tes vérifications sur la copie du 14.11 ont fait apparaître.
+
+### Décisions
+
+| Point | Décision | Fait |
+|---|---|---|
+| Étape 6 | Accord : retirer `.manus/` de l'arbre. Tu as vérifié les 2 006 fichiers : hôte, utilisateur et nom de la base de Manus, mais aucun mot de passe, aucune adresse électronique, aucune requête sur `users`. L'historique les garde. | `17a22c7b`. `.gitignore` et `.dockerignore` gardent leur ligne `.manus/` : le dossier ne reviendra pas par accident. |
+| 2. Tuiles OpenStreetMap | Fond par défaut tant que le site est privé ; fournisseur à choisir à l'ouverture publique. | Rien à changer. |
+| 3. `LLM_PROVIDER` absent | D'accord : `disabled` en mode autonome. | Déjà en place. |
+| 4. `STORAGE_PROVIDER` absent | Même règle : `disabled` en mode autonome, affiché par `/admin/services` ; le mode Manus garde son défaut. Avec un test. | `142d20db` (test), `7de5550a`. |
+| 5 et 6. Géocodage sans archive ni provenance, `geocodeBatch` ouvert à tout compte | Au lot D. Rien ne presse : sur la vraie base, les 20 lignes de `geographic_origins` ont leurs coordonnées. | Rien de changé. |
+| 7 à 14 | Gardés dans le rapport. | Voir « Ce qui reste ouvert ». |
+
+### Ce que tu as vérifié sur les données réelles
+
+Copie du 14.11, mêmes données que TiDB. Ce sont tes chiffres ; je n'ai pas eu accès à la base.
+
+- Coordonnées hors du globe : 0. Textes contenant `<` ou `>` dans `terroirs` et `geographic_origins` : 0. Les deux changements de comportement du portage (marqueur non posé, texte échappé) ne touchent donc aucune ligne.
+- `plant_extractions` est vide : le défaut de `extractionMethodsAdmin.getStats` (point 7) répond 500 quel que soit le contenu, la requête étant refusée par la base.
+- Points posables : 58 terroirs, 20 origines, 123 plantes. Le regroupement n'a rien de critique à ces volumes.
+
+### Commits
+
+Poussée 6 — l'étape 6 et trois tests, rouges par construction (règle 9).
+
+| Commit | Contenu |
+|---|---|
+| `17a22c7b` | `.manus/` retiré de l'arbre : 2 006 fichiers de `.manus/db`. |
+| `142d20db` | `server/stockage-defaut-autonome.test.ts` (12 tests) : défaut du stockage selon le mode. 4 échouent avant le correctif. |
+| `7de035c7` | `server/lieux-des-cartes.test.ts` (48 tests) et `server/test-support/lieux-de-la-base.ts` : les valeurs que tu as relevées, et les deux formes de contour. Échoue avant le correctif (fichiers absents). |
+| `0456ed40` | Garde-fou : « Colombia », « Chypre », « Vallée de la Bekaa, Liban », une zone dans chaque forme, la mention de position dans la fenêtre, le stockage désactivé par défaut. 5 vérifications sur 32 échouent avant les correctifs. |
+
+Poussée 7 — les correctifs et ce rapport, verte.
+
+| Commit | Contenu |
+|---|---|
+| `7de5550a` | `getStorageProvider()` : absent ou vide en mode autonome, `disabled`. `/admin/services` dit ce qu'il faut régler. Exemples de configuration et guide mis à jour. |
+| `6a86a97d` | `client/src/lib/zoneCoordinates.ts` : `zoneRings()` lit les deux formes de contour. `PatrimoineMenace` s'en sert. |
+| `dae2c388` | `client/src/lib/placeCoordinates.ts` : tables de lieux, synonymes, recherche. `CarteVarietes` s'en sert, sans décalage aléatoire, avec la mention de position. |
+| `480e56b3` | `SourcingHub` et `GhostVarietiesExplorer` lisent la table commune ; lieux ajoutés. |
+| ce commit | `CLAUDE.md` (un point à savoir : lieux des cartes) et ce rapport. |
+
+### 1. PatrimoineMenace : les 7 zones manquantes
+
+La page ne lisait que la liste de `{lat, lng}`. `zoneRings()` lit aussi l'objet `{"type":"Polygon","coordinates":[[[a,b],…]]}`, en prenant chaque paire pour `[latitude, longitude]`, comme elle est écrite dans la base. L'ordre n'est pas ramené à la norme GeoJSON ; l'en-tête du fichier et `CLAUDE.md` le disent, pour que personne ne le « corrige ». Les tests portent sur les deux formes, avec les débuts de contour que tu as cités (« Méditerranée occidentale » `[36, -6]`, « Sumatra » `[1, 98]`).
+
+En plus de ce que tu demandais : les deux formes sont lues aussi quand elles arrivent en texte JSON, un polygone troué garde ses trous, un point illisible ou hors du globe est écarté, et un contour de moins de trois points n'est pas dessiné.
+
+### 2. CarteVarietes : les 35 variétés sans marqueur
+
+- **Synonymes.** La recherche ignore la casse, les accents et les espaces, puis passe par une table de synonymes vers la clé unique de la table. Les 7 variantes retrouvent leur entrée : Colombia → Colombie, Mexico → Mexique, Jamaica → Jamaïque, South Africa → Afrique du Sud, Thailand → Thaïlande, Macédoine du Nord → Macédoine, États-Unis → USA.
+- **Pays ajoutés** : Angola, Bulgarie, France, Italie, Liban (pour « Lebanon »), Pays-Bas, République dominicaine (pour « Dominican Republic »).
+- **Décalage aléatoire retiré.** Chaque variété est au centre de son pays, au même endroit à chaque affichage. Le regroupement ne s'arrête plus au zoom 12 : les variétés d'un même pays étant exactement au même point, un clic sur leur groupe les écarte en étoile.
+- **Fenêtre** : « Position : centre du pays d'origine (approximative) ».
+
+En plus : « région, pays » retombe sur le pays quand la région est inconnue (avant, seule la partie avant la virgule était essayée). J'ai aussi ajouté quelques écritures anglaises courantes des mêmes pays (United States, North Macedonia, Italy, Netherlands, Bulgaria, Cyprus, Israel, Nepal), qui ne sont pas dans ta liste.
+
+### 3. SourcingHub et GhostVarietiesExplorer
+
+- `SourcingHub` : Chypre, Israël, Népal ajoutés. Deux écritures d'un même pays partagent maintenant une seule épingle, qui porte la première écriture rencontrée.
+- `GhostVarietiesExplorer` : « Vallée de la Bekaa, Liban » et « Virginie, États-Unis » ajoutés. Pas de repli sur le pays seul : ces lieux sont précis, un centre de pays les placerait à tort.
+- **Le test** : `server/test-support/lieux-de-la-base.ts` porte tes 14 + 3 + 2 valeurs, et `server/lieux-des-cartes.test.ts` vérifie que chacune trouve une position. Il vérifie aussi que chaque entrée des trois tables se retrouve elle-même. Il ne lit pas la base : quand une valeur nouvelle y apparaît, la requête 4 la montre, et elle s'ajoute au fichier.
+
+### Vérifications de la suite
+
+| Vérification | Résultat |
+|---|---|
+| Tests avant correctifs | Rouges comme attendu : 4 tests du stockage, le fichier des lieux entier, 5 vérifications du garde-fou. |
+| `pnpm test` | 118 fichiers, 1 645 tests passés, 1 ignoré. |
+| `pnpm check` | Vert. |
+| `pnpm check:full` | Les 6 erreurs d'avant le lot. |
+| `@ts-nocheck` | 32 fichiers, comme avant. |
+| `pnpm build:standalone` | Vert. |
+| `pnpm test:smoke` | 18 tests passés. |
+| `pnpm test:standalone` | 32 vérifications passées : les trois lieux relevés ont leur marqueur, les deux formes de zone se dessinent, la fenêtre porte la mention, le stockage est « désactivé ». |
+| Captures | Regardées pour `/carte-varietes` (fenêtre, mention) et `/patrimoine-menace` (deux polygones). |
+
+### Ce que la suite laisse ouvert
+
+1. **CarteVarietes, regroupement coupé.** L'interrupteur de regroupement est gardé. Coupé, les variétés d'un même pays s'empilent au même point et seule celle du dessus se clique : c'est la contrepartie d'une position fixe. La liste à côté de la carte les montre toutes. À toi de dire s'il faut retirer l'interrupteur de cette page.
+2. **La mention « centre du pays d'origine »** s'affiche aussi pour les entrées qui sont des régions (« Kerala, Inde »), où la position est le centre de la région.
+3. **GhostVarietiesExplorer** n'a pas de regroupement : deux variétés au même dernier lieu s'empilent. Antérieur au lot.
+4. **`STORAGE_PROVIDER` avec une valeur inconnue** (une faute de frappe) vaut `manus` dans les deux modes, comme `LLM_PROVIDER` ; `/admin/services` affiche alors « non configuré ».
+5. **Stockage désactivé, `/files/` n'est pas servi.** Sur Render, `STORAGE_PROVIDER=local` est donc indispensable, sinon les 49 fichiers migrés ne s'affichent plus. Le guide le demandait déjà à l'étape 6 ; il le dit maintenant en toutes lettres.
+6. **`PatrimoineMenace`** contient une table de lieux morte (`getCoordinatesForOrigin`, jamais appelée) : les plantes y sont placées par leurs coordonnées. Relevé, non retiré.
+7. **Non vérifié** : le rendu des 15 zones et des 96 variétés sur la vraie base. Les tests portent sur tes valeurs et sur des contours fictifs de même forme.
+
+### L'image à déployer
+
+L'intégration continue publie une image par commit poussé, sous l'étiquette `sha-` suivie des 40 caractères du commit. L'image finale est celle du sommet de la branche, le commit qui porte ce rapport :
+
+```bash
+git rev-parse origin/claude/charming-edison-6tnuvl
+```
+
+Je te donne l'étiquette exacte en fin de session, une fois la construction terminée. Variables à ne pas oublier sur l'hébergeur : `STORAGE_PROVIDER=local` (point 5 ci-dessus).
+
 ## Étape 4 : ce que le brief demandait, ce qui existe
 
 Le brief demandait de désactiver proprement l'appel à `generateImage` dans `server/routers/variety-images.ts`. Il n'y en a pas :
@@ -118,7 +217,7 @@ Hors des 13 : `components/TerroirMapLeaflet.tsx` (`/carte-terroirs`) était déj
 
 ## Fichiers touchés
 
-70 fichiers, sans compter ce rapport : 17 ajoutés, 1 supprimé, 52 modifiés.
+Étapes 0 à 5 : 70 fichiers, sans compter ce rapport : 17 ajoutés, 1 supprimé, 52 modifiés. La suite du 03.12 est listée à la fin de cette section.
 
 **Ajoutés.** `.github/workflows/garde-fou-autonome.yml` · `client/src/components/ServiceDisabledBanner.tsx` · `client/src/hooks/useServices.ts` · `client/src/lib/leafletGlobal.ts`, `leafletHelpers.ts`, `mapTiles.ts` · `client/src/pages/admin/ServicesStatus.tsx` · `server/_core/aiAvailability.ts`, `geocoding.ts`, `services.ts` · `server/ai-disabled.test.ts`, `cartes-leaflet.test.ts`, `geocodage-nominatim.test.ts`, `image-deploy-contents.test.ts`, `standalone-garde-fou.test.ts` · `server/test-support/ai-procedures.ts`, `outbound-recorder.mjs`.
 
@@ -130,9 +229,11 @@ Hors des 13 : `components/TerroirMapLeaflet.tsx` (`/carte-terroirs`) était déj
 
 **Modifiés — configuration et guides.** `.dockerignore`, `.env.example`, `.env.docker.example`, `.env.manus.example`, `.github/workflows/docker.yml`, `.github/workflows/main.yml`, `Dockerfile`, `README.md`, `CLAUDE.md`, `docs/DEPLOIEMENT.md`, `package.json`, `pnpm-lock.yaml`, `vitest.config.ts`.
 
+**Suite du 03.12.** Supprimés : les 2 006 fichiers de `.manus/db`. Ajoutés : `client/src/lib/placeCoordinates.ts`, `zoneCoordinates.ts` · `server/lieux-des-cartes.test.ts`, `stockage-defaut-autonome.test.ts`, `test-support/lieux-de-la-base.ts`. Modifiés : `client/src/pages/CarteVarietes.tsx`, `GhostVarietiesExplorer.tsx`, `PatrimoineMenace.tsx`, `SourcingHub.tsx` · `server/storage.ts`, `server/_core/services.ts`, `server/standalone-garde-fou.test.ts` · `.env.example`, `.env.docker.example`, `docs/DEPLOIEMENT.md`, `CLAUDE.md`.
+
 ## Résultat de chaque vérification
 
-État final, dans la session.
+État à la fin des étapes 0 à 5, dans la session. Les vérifications de la suite du 03.12 sont dans sa section.
 
 | Vérification | Résultat |
 |---|---|
@@ -158,10 +259,10 @@ Ce que le garde-fou a vu passer.
 ## Ce qui n'a pas pu être vérifié
 
 1. **Le rendu réel de chaque carte.** Le test rend les pages avec trois lignes par table et une image vide à la place des tuiles. Il ne dit rien de l'aspect avec des centaines de marqueurs, de la lisibilité des regroupements, ni des vraies tuiles. À regarder sur une copie de la base, page par page (adresses dans le tableau des cartes) : les marqueurs sont-ils au bon endroit, les fenêtres lisibles, les filtres justes, le regroupement utile.
-2. **Trois cartes ne placent un marqueur que si le lieu figure dans une table écrite dans la page** : `CarteVarietes` (pays d'origine), `SourcingHub` (pays), `GhostVarietiesExplorer` (dernier lieu documenté). Le test met un lieu connu dans une ligne de la base de test le temps du rendu, puis rétablit la valeur. Sur la vraie base, les lieux absents de ces tables n'ont pas de marqueur — comme avant le lot.
+2. **Trois cartes ne placent un marqueur que si le lieu figure dans une table de lieux connus** : `CarteVarietes` (pays d'origine), `SourcingHub` (pays), `GhostVarietiesExplorer` (dernier lieu documenté). Le test met un lieu connu dans une ligne de la base de test le temps du rendu, puis rétablit la valeur. *Suite du 03.12 : les valeurs absentes de la vraie base ont été ajoutées, voir plus haut.*
 3. **`TerroirMap.tsx`** : aucune page ne le monte. Porté, vérifié par les types seulement. Un test échoue le jour où une page l'importe sans l'ajouter au garde-fou.
 4. **Les vraies tuiles d'OpenStreetMap et le vrai Nominatim.** Aucune requête n'est sortie. Le géocodage est testé contre des réponses simulées, pas contre le service.
-5. **`PatrimoineMenace`** attend `geographic_zones.coordinates` sous la forme d'une liste de `{lat, lng}`, comme l'ancienne page. La base de test ne sème aucun contour : le garde-fou en donne un à une zone le temps du rendu, et le polygone se dessine. La forme réelle de la colonne est à contrôler (requête plus bas).
+5. **`PatrimoineMenace`** attend `geographic_zones.coordinates` sous la forme d'une liste de `{lat, lng}`, comme l'ancienne page. La base de test ne sème aucun contour : le garde-fou en donne un à une zone le temps du rendu, et le polygone se dessine. *Suite du 03.12 : la vraie base contient deux formes, toutes deux lues maintenant.*
 6. **L'image Docker dans la session.** `docker build` y a échoué sur un quota de Docker Hub (429) au téléchargement de `node:22-slim`, avant toute étape du projet. L'intégration continue l'a construite sur `aabf012c` ; je ne l'ai ni démarrée ni inspectée.
 7. **L'état rouge du garde-fou en intégration continue.** Sur `54079d5d`, la tâche a été annulée par la poussée suivante : l'échec voulu n'a été constaté que dans la session.
 8. **Le mode Manus** : construit (`pnpm build` vert en intégration continue), non exécuté — la règle 1 interdit de joindre un service Manus.
@@ -171,12 +272,12 @@ Ce que le garde-fou a vu passer.
 
 Décisions à prendre.
 
-1. **Étape 6** : retirer `.manus/` de l'arbre. Attend ton accord.
-2. **Tuiles d'OpenStreetMap en production.** Elles sont gratuites, sans garantie de service, et leur politique d'usage interdit l'usage intensif. Pour un site public fréquenté, prévoir un fournisseur de tuiles et le régler par `VITE_MAP_TILES_URL` (variable de dépôt GitHub du même nom, lue par `docker.yml`). Le site envoie bien l'en-tête Referer que la politique exige (aucun en-tête ne le supprime).
-3. **`LLM_PROVIDER` absent vaut `disabled` en mode autonome.** Avant, il valait `manus` et échouait à l'appel. Le choix d'un fournisseur est hors de ce lot.
-4. **`STORAGE_PROVIDER` absent vaut encore `manus`**, même en mode autonome : `/admin/services` affiche alors « non configuré ». Le guide demande de le régler ; faut-il le même défaut que pour le modèle de langage ?
-5. **Le géocodage écrit directement dans `geographic_origins`**, comme avant le lot : pas de script `deploy/`, pas de table d'archive (règle 7), et rien ne dit à l'écran que la coordonnée est calculée (règle 8). Le traitement par lot n'écrit que dans des lignes sans coordonnées ; le géocodage d'une seule fiche, réservé à l'administration, remplace celles de la fiche choisie. À reprendre dans un lot qui a un brief.
-6. **`geocodeBatch` est ouvert à tout compte connecté**, pas réservé à l'administration (`geocode`, lui, l'est). Inchangé ; à trancher au lot D.
+1. **Étape 6** : retirer `.manus/` de l'arbre. *Fait le 03.12, sur ton accord.*
+2. **Tuiles d'OpenStreetMap en production.** Elles sont gratuites, sans garantie de service, et leur politique d'usage interdit l'usage intensif. Pour un site public fréquenté, prévoir un fournisseur de tuiles et le régler par `VITE_MAP_TILES_URL` (variable de dépôt GitHub du même nom, lue par `docker.yml`). *Décidé le 03.12 : fond par défaut tant que le site est privé.* Le site envoie bien l'en-tête Referer que la politique exige (aucun en-tête ne le supprime).
+3. **`LLM_PROVIDER` absent vaut `disabled` en mode autonome.** Avant, il valait `manus` et échouait à l'appel. Le choix d'un fournisseur est hors de ce lot. *Accepté le 03.12.*
+4. **`STORAGE_PROVIDER` absent vaut encore `manus`**, même en mode autonome : `/admin/services` affiche alors « non configuré ». Le guide demande de le régler ; faut-il le même défaut que pour le modèle de langage ? *Décidé le 03.12 : oui. Fait.*
+5. **Le géocodage écrit directement dans `geographic_origins`**, comme avant le lot : pas de script `deploy/`, pas de table d'archive (règle 7), et rien ne dit à l'écran que la coordonnée est calculée (règle 8). Le traitement par lot n'écrit que dans des lignes sans coordonnées ; le géocodage d'une seule fiche, réservé à l'administration, remplace celles de la fiche choisie. À reprendre dans un lot qui a un brief. *Décidé le 03.12 : au lot D.*
+6. **`geocodeBatch` est ouvert à tout compte connecté**, pas réservé à l'administration (`geocode`, lui, l'est). Inchangé ; à trancher au lot D. *Confirmé le 03.12.*
 
 Relevé hors périmètre, non corrigé.
 
@@ -227,7 +328,9 @@ SELECT country, COUNT(*) AS n FROM extended_suppliers
 SELECT last_documented_location, COUNT(*) AS n FROM ghost_varieties
  WHERE last_documented_location IS NOT NULL GROUP BY last_documented_location ORDER BY n DESC;
 
--- 5. Forme des zones de PatrimoineMenace : une liste de {lat, lng} attendue.
+-- 5. Forme des zones de PatrimoineMenace. Relevé du 03.12 : 8 listes de
+--    {lat, lng} (ARRAY) et 7 objets Polygon (OBJECT), toutes deux lues.
+SELECT JSON_TYPE(coordinates) AS forme, COUNT(*) AS n FROM geographic_zones GROUP BY forme;
 SELECT id, name, JSON_TYPE(coordinates) AS type, JSON_LENGTH(coordinates) AS points,
        JSON_EXTRACT(coordinates, '$[0]') AS premier_point
 FROM geographic_zones;
