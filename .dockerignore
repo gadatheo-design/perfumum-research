@@ -34,6 +34,12 @@ client/dist/
 **/*.spec.ts
 coverage/
 
+# Chargeur de la base de test : il VIDE la base qu'on lui désigne (protégé
+# par le suffixe _test). Il sert à l'intégration continue, jamais à l'image :
+# ni la construction ni l'exécution n'en ont besoin. Le reste de deploy/
+# (verifier-tidb.mjs, migrate-media-urls.mjs, schema/…) part dans l'image.
+deploy/test-db/
+
 # Scripts and tools not needed at runtime
 scripts/
 scripts-remediation/
