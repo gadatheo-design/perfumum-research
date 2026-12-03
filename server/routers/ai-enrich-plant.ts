@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { assertLlmAvailable } from "../_core/aiAvailability";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -10,6 +11,7 @@ export const aiEnrichPlantRouter = router({
   enrich: protectedProcedure
     .input(z.object({ plantId: z.number() }))
     .mutation(async ({ input }) => {
+      assertLlmAvailable();
       const { invokeLLM } = await import('../_core/llm');
       const plant = await db.getPlantById(input.plantId);
       if (!plant) throw new Error('Plante non trouvée');
@@ -112,6 +114,7 @@ Réponds UNIQUEMENT avec le JSON, sans texte supplémentaire.`;
   preview: protectedProcedure
     .input(z.object({ plantId: z.number() }))
     .mutation(async ({ input }) => {
+      assertLlmAvailable();
       const { invokeLLM } = await import('../_core/llm');
       const plant = await db.getPlantById(input.plantId);
       if (!plant) throw new Error('Plante non trouvée');

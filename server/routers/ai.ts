@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { assertLlmAvailable } from "../_core/aiAvailability";
 import { TRPCError } from "@trpc/server";
 import * as db from "../db";
 import { or, lt } from "drizzle-orm";
@@ -18,6 +19,7 @@ export const aiRouter = router({
         botanicalSources: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
+        assertLlmAvailable();
         const { invokeLLM } = await import("../_core/llm");
         
         // Construire le contexte pour l'IA
@@ -175,6 +177,7 @@ Réponds avec un JSON contenant:
         botanicalSources: z.string().optional(),
       })))
       .mutation(async ({ input }) => {
+        assertLlmAvailable();
         const { invokeLLM } = await import("../_core/llm");
         const results: Array<{
           id: number;
@@ -265,6 +268,7 @@ Réponds avec un JSON contenant:
         botanicalSources: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
+        assertLlmAvailable();
         const { invokeLLM } = await import("../_core/llm");
 
         const context = [
@@ -357,6 +361,7 @@ Réponds avec un JSON contenant:
         confidenceThreshold: z.number().min(0).max(100).default(70), // Seuil de confiance pour auto-apply
       }))
       .mutation(async ({ input }) => {
+        assertLlmAvailable();
         const { invokeLLM } = await import("../_core/llm");
         
         const results: Array<{
@@ -574,6 +579,7 @@ Familles olfactives disponibles:
         maxMolecules: z.number().min(1).max(500).default(100),
       }))
       .mutation(async ({ input, ctx }) => {
+        assertLlmAvailable();
         const { invokeLLM } = await import("../_core/llm");
         
         // Récupérer toutes les molécules sans classe chimique

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { outboundSignal } from "../_core/outbound";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { assertLlmAvailable } from "../_core/aiAvailability";
 import { TRPCError } from "@trpc/server";
 import * as db from "../db";
 import { or, lt } from "drizzle-orm";
@@ -267,6 +268,7 @@ export const bibliographyRouter = router({
         offset: z.number().default(0),
       }))
       .mutation(async ({ input }) => {
+        assertLlmAvailable();
         const { invokeLLM } = await import('../_core/llm');
         const dbConn = await db.getDb();
         if (!dbConn) throw new Error('DB non disponible');

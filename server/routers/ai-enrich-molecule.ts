@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { assertLlmAvailable } from "../_core/aiAvailability";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -10,6 +11,7 @@ export const aiEnrichMoleculeRouter = router({
   preview: protectedProcedure
     .input(z.object({ id: z.number() }))
     .query(async ({ input }) => {
+      assertLlmAvailable();
       const { invokeLLM } = await import('../_core/llm');
       const [rows] = await withMysqlConnection(conn => conn.query(`SELECT id, name, formula, family, iupac_name, cas_number, olfactiveProfile, therapeuticProperties, notes FROM molecules WHERE id = ?`, [input.id]));
       const mol = (rows as Record<string,unknown>[])[0];
@@ -69,6 +71,7 @@ Réponds UNIQUEMENT avec le JSON, sans texte supplémentaire.`;
   enrich: protectedProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input }) => {
+      assertLlmAvailable();
       const { invokeLLM } = await import('../_core/llm');
       const [rows] = await withMysqlConnection(conn => conn.query(`SELECT id, name, formula, family, iupac_name, cas_number, olfactiveProfile, therapeuticProperties, notes FROM molecules WHERE id = ?`, [input.id]));
       const mol = (rows as Record<string,unknown>[])[0];

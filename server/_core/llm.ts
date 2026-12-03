@@ -1,5 +1,6 @@
 import { ENV } from "./env";
 import { outboundSignal, OUTBOUND_LONG_TIMEOUT_MS } from "./outbound";
+import { isStandalonePlatform } from "./platform";
 
 export type Role = "system" | "user" | "assistant" | "tool" | "function";
 
@@ -224,7 +225,12 @@ const normalizeToolChoice = (
  *    `fetch`. Utile pour les tests / environnements sans clé LLM du tout.
  *
  * Le défaut reste "manus" pour ne rien changer au comportement de prod
- * existant tant que personne ne positionne explicitement la variable.
+ * existant tant que personne ne positionne explicitement la variable. Seule
+ * exception : en mode autonome (PERFUMUM_PLATFORM=standalone), une variable
+ * absente vaut "disabled", puisqu'il n'y a pas de relais Manus à joindre.
+ *
+ * Les procédures n'appellent pas `invokeLLM` à l'aveugle : elles passent
+ * d'abord par `assertLlmAvailable()` (server/_core/aiAvailability.ts).
  */
 export type LlmProviderName = "manus" | "openai" | "disabled";
 
@@ -237,8 +243,13 @@ export type LlmProviderConfig = {
 };
 
 function resolveProviderName(): LlmProviderName {
-  const raw = (process.env.LLM_PROVIDER ?? "manus").trim().toLowerCase();
-  return raw === "openai" || raw === "disabled" ? raw : "manus";
+  const raw = (process.env.LLM_PROVIDER ?? "").trim().toLowerCase();
+  if (raw === "openai" || raw === "disabled") return raw;
+  // Variable absente : en mode autonome il n'y a pas de relais Manus à
+  // appeler, la fonction est donc désactivée (même règle que les
+  // notifications). `LLM_PROVIDER=manus` reste respecté s'il est écrit.
+  if (raw === "" && isStandalonePlatform) return "disabled";
+  return "manus";
 }
 
 export function getLlmProvider(): LlmProviderConfig {

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getMysqlConnection, withMysqlConnection } from "../db/mysqlPool";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { assertLlmAvailable } from "../_core/aiAvailability";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -10,6 +11,7 @@ export const aiEnrichRawMaterialRouter = router({
   enrich: protectedProcedure
     .input(z.object({ rawMaterialId: z.number() }))
     .mutation(async ({ input }) => {
+      assertLlmAvailable();
       const { invokeLLM } = await import('../_core/llm');
 
       const _conn = await getMysqlConnection();
@@ -90,6 +92,7 @@ Réponds UNIQUEMENT avec le JSON.`;
   preview: protectedProcedure
     .input(z.object({ rawMaterialId: z.number() }))
     .mutation(async ({ input }) => {
+      assertLlmAvailable();
       const { invokeLLM } = await import('../_core/llm');
 
       const _conn = await getMysqlConnection();
