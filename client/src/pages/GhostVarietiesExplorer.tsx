@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MapView } from "@/components/Map";
+import type L from "leaflet";
+import { LeafletMap } from "@/components/LeafletMap";
+import { escapeHtml, fitToPoints, htmlMarker } from "@/lib/leafletHelpers";
 import { 
   ChevronRight,
   Ghost,
@@ -94,8 +96,11 @@ export default function GhostVarietiesExplorer() {
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [selectedVariety, setSelectedVariety] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<"list" | "map">("list");
-  const mapRef = useRef<google.maps.Map | null>(null);
-  const markersRef = useRef<google.maps.marker.AdvancedMarkerElement[]>([]);
+  // La carte est démontée quand on repasse en vue « liste » : elle est gardée
+  // dans un état (et non un ref) pour que les marqueurs soient posés dès
+  // qu'elle existe, quel que soit l'ordre d'arrivée de la carte et des données.
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
+  const markersRef = useRef<L.Marker[]>([]);
 
   // Fetch data
   const { data: varieties, isLoading } = trpc.ghostVarieties.list.useQuery();
@@ -121,15 +126,15 @@ export default function GhostVarietiesExplorer() {
     return varieties?.find(v => v.id === selectedVariety) || null;
   }, [selectedVariety, varieties]);
 
-  // Initialize map markers
-  const initializeMapMarkers = (map: google.maps.Map) => {
-    mapRef.current = map;
-    
+  // Pose les marqueurs sur la carte
+  const initializeMapMarkers = (map: L.Map) => {
     // Clear existing markers
-    markersRef.current.forEach(marker => marker.map = null);
+    markersRef.current.forEach(marker => marker.remove());
     markersRef.current = [];
 
     if (!filteredVarieties) return;
+
+    const points: { lat: number; lng: number }[] = [];
 
     // Add markers for each variety with known location
     filteredVarieties.forEach((variety) => {
@@ -147,42 +152,38 @@ export default function GhostVarietiesExplorer() {
           <span class="text-xs">🌿</span>
         </div>
         <div class="mt-1 px-2 py-1 bg-white dark:bg-slate-800 rounded shadow text-xs font-medium max-w-[150px] truncate">
-          ${variety.name}
+          ${escapeHtml(variety.name)}
         </div>
       `;
 
-      const marker = new google.maps.marker.AdvancedMarkerElement({
-        map,
-        position: coords,
-        title: variety.name,
-        content: markerContent,
-      });
+      const marker = htmlMarker(coords, markerContent, { title: variety.name }).addTo(map);
 
-      marker.addListener("click", () => {
+      marker.on("click", () => {
         setSelectedVariety(variety.id);
       });
 
       markersRef.current.push(marker);
+      points.push(coords);
     });
 
     // Fit bounds to show all markers
-    if (markersRef.current.length > 0) {
-      const bounds = new google.maps.LatLngBounds();
-      markersRef.current.forEach(marker => {
-        if (marker.position) {
-          bounds.extend(marker.position as google.maps.LatLngLiteral);
-        }
-      });
-      map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
-    }
+    fitToPoints(map, points, { padding: 50 });
   };
 
-  // Update markers when filtered varieties change
+  // La carte disparaît avec la vue « carte » : ne pas garder l'ancienne.
   useEffect(() => {
-    if (mapRef.current && viewMode === "map") {
-      initializeMapMarkers(mapRef.current);
+    if (viewMode !== "map") {
+      markersRef.current = [];
+      setMapInstance(null);
     }
-  }, [filteredVarieties, viewMode]);
+  }, [viewMode]);
+
+  // Update markers when the map is ready or filtered varieties change
+  useEffect(() => {
+    if (mapInstance && viewMode === "map") {
+      initializeMapMarkers(mapInstance);
+    }
+  }, [mapInstance, filteredVarieties, viewMode]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white dark:from-slate-950 dark:to-gray-900">
@@ -311,11 +312,12 @@ export default function GhostVarietiesExplorer() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <MapView
+                  <LeafletMap
                     className="h-[500px] w-full"
                     initialCenter={{ lat: 35, lng: 20 }}
                     initialZoom={2}
-                    onMapReady={initializeMapMarkers}
+                    onMapReady={setMapInstance}
+                    ariaLabel="Carte des régions d'origine des variétés fantômes"
                   />
                 </CardContent>
               </Card>

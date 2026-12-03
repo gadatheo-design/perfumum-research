@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
-import { MapView } from "@/components/Map";
+import L from "leaflet";
+import { LeafletMap } from "@/components/LeafletMap";
+import { POPUP_OPTIONS, escapeHtml, fitToPoints, htmlMarker, parseCoordinates } from "@/lib/leafletHelpers";
 import { Link } from "wouter";
 import { 
   MapPin, 
@@ -55,8 +57,10 @@ type CategoryId = typeof PLANT_CATEGORIES[number]["id"];
 type ClimaticAxisId = typeof CLIMATIC_AXES[number]["id"];
 
 export default function CartePlantesGPS() {
-  const mapRef = useRef<google.maps.Map | null>(null);
-  const markersRef = useRef<google.maps.marker.AdvancedMarkerElement[]>([]);
+  // La carte est gardée dans l'état : les marqueurs se posent quand la carte
+  // ET les plantes sont là, quel que soit l'ordre d'arrivée.
+  const [map, setMap] = useState<L.Map | null>(null);
+  const markersRef = useRef<L.Marker[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<Set<CategoryId>>(
     () => new Set<CategoryId>(["aromatique", "tabac", "cannabis", "resine"])
   );
@@ -156,25 +160,29 @@ export default function CartePlantesGPS() {
   };
 
   // Callback quand la carte est prête
-  const handleMapReady = useCallback((map: google.maps.Map) => {
-    mapRef.current = map;
-    map.setCenter({ lat: 10, lng: -40 });
-    map.setZoom(3);
+  const handleMapReady = useCallback((readyMap: L.Map) => {
+    readyMap.setView([10, -40], 3);
+    setMap(readyMap);
+    // La carte est détruite si son cadre disparaît : ne plus rien poser dessus.
+    readyMap.on("unload", () => setMap(null));
   }, []);
 
   // Mettre à jour les marqueurs quand les plantes filtrées changent
   useEffect(() => {
-    if (!mapRef.current || !filteredPlants.length) return;
-
     // Supprimer les anciens marqueurs
-    markersRef.current.forEach(marker => {
-      marker.map = null;
-    });
+    markersRef.current.forEach(marker => marker.remove());
     markersRef.current = [];
+
+    if (!map || !filteredPlants.length) return;
+
+    const points: { lat: number; lng: number }[] = [];
+    const newMarkers: L.Marker[] = [];
 
     // Créer les nouveaux marqueurs
     filteredPlants.forEach(plant => {
       if (!plant.latitude || !plant.longitude) return;
+      const position = parseCoordinates(plant.latitude, plant.longitude);
+      if (!position) return;
 
       const category = PLANT_CATEGORIES.find(c => c.id === plant.category);
       const color = category?.color || "#94a3b8";
@@ -201,23 +209,19 @@ export default function CartePlantesGPS() {
         </div>
       `;
 
-      const marker = new google.maps.marker.AdvancedMarkerElement({
-        map: mapRef.current!,
-        position: { lat: parseFloat(plant.latitude), lng: parseFloat(plant.longitude) },
-        title: plant.name,
-        content: markerContent,
-      });
+      const marker = htmlMarker(position, markerContent, { title: plant.name }).addTo(map);
 
-      // Info window au clic
-      const infoWindow = new google.maps.InfoWindow({
-        content: `
+      // Fenêtre d'information au clic
+      const signature = plant.olfactiveSignature ? String(plant.olfactiveSignature) : "";
+      marker.bindPopup(
+        `
           <div style="padding: 12px; max-width: 300px; font-family: system-ui, sans-serif;">
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
               <div style="width: 12px; height: 12px; border-radius: 50%; background-color: ${color};"></div>
-              <h3 style="font-weight: bold; font-size: 16px; margin: 0;">${plant.name}</h3>
+              <h3 style="font-weight: bold; font-size: 16px; margin: 0;">${escapeHtml(plant.name)}</h3>
             </div>
-            ${plant.latinName ? `<p style="color: #666; font-size: 13px; font-style: italic; margin-bottom: 4px;">${plant.latinName}</p>` : ''}
-            ${plant.family ? `<p style="color: #888; font-size: 12px; margin-bottom: 8px;">Famille: ${plant.family}</p>` : ''}
+            ${plant.latinName ? `<p style="color: #666; font-size: 13px; font-style: italic; margin-bottom: 4px;">${escapeHtml(plant.latinName)}</p>` : ''}
+            ${plant.family ? `<p style="color: #888; font-size: 12px; margin-bottom: 8px;">Famille: ${escapeHtml(plant.family)}</p>` : ''}
             <div style="display: flex; gap: 4px; margin-bottom: 8px;">
               <span style="
                 background-color: ${color}20;
@@ -226,39 +230,32 @@ export default function CartePlantesGPS() {
                 border-radius: 12px;
                 font-size: 11px;
                 font-weight: 500;
-              ">${category?.name || plant.category}</span>
+              ">${escapeHtml(category?.name || plant.category)}</span>
             </div>
-            ${plant.origin ? `<p style="font-size: 12px; color: #666;"><strong>Origine:</strong> ${plant.origin}</p>` : ''}
-            ${plant.olfactiveSignature ? `<p style="font-size: 12px; color: #666; margin-top: 4px;"><strong>Signature:</strong> ${plant.olfactiveSignature.substring(0, 100)}${plant.olfactiveSignature.length > 100 ? '...' : ''}</p>` : ''}
+            ${plant.origin ? `<p style="font-size: 12px; color: #666;"><strong>Origine:</strong> ${escapeHtml(plant.origin)}</p>` : ''}
+            ${signature ? `<p style="font-size: 12px; color: #666; margin-top: 4px;"><strong>Signature:</strong> ${escapeHtml(signature.substring(0, 100))}${signature.length > 100 ? '...' : ''}</p>` : ''}
           </div>
         `,
-      });
+        POPUP_OPTIONS
+      );
 
-      marker.addListener("click", () => {
+      marker.on("click", () => {
         setSelectedPlant(plant);
-        infoWindow.open(mapRef.current!, marker);
       });
 
-      markersRef.current.push(marker);
+      newMarkers.push(marker);
+      points.push(position);
     });
 
-    // Ajuster la vue pour montrer tous les marqueurs
-    if (filteredPlants.length > 0) {
-      const bounds = new google.maps.LatLngBounds();
-      filteredPlants.forEach(plant => {
-        if (plant.latitude && plant.longitude) {
-          bounds.extend({ lat: parseFloat(plant.latitude), lng: parseFloat(plant.longitude) });
-        }
-      });
-      mapRef.current.fitBounds(bounds);
-      
-      // Limiter le zoom max
-      google.maps.event.addListenerOnce(mapRef.current, "idle", () => {
-        const zoom = mapRef.current?.getZoom();
-        if (zoom && zoom > 10) mapRef.current?.setZoom(10);
-      });
-    }
-  }, [filteredPlants]);
+    markersRef.current = newMarkers;
+
+    // Ajuster la vue pour montrer tous les marqueurs, sans dépasser le zoom 10
+    fitToPoints(map, points, { maxZoom: 10 });
+
+    return () => {
+      newMarkers.forEach(marker => marker.remove());
+    };
+  }, [map, filteredPlants]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -616,11 +613,12 @@ export default function CartePlantesGPS() {
                     {isLoading ? (
                       <Skeleton className="h-[500px] md:h-[700px] w-full" />
                     ) : (
-                      <MapView 
+                      <LeafletMap
                         className="h-[500px] md:h-[700px] w-full"
                         initialCenter={{ lat: 10, lng: -40 }}
                         initialZoom={3}
                         onMapReady={handleMapReady}
+                        ariaLabel="Carte des plantes géolocalisées"
                       />
                     )}
                   </CardContent>

@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { MapView } from "@/components/Map";
+import type L from "leaflet";
+import { LeafletMap } from "@/components/LeafletMap";
+import { createClusterGroup, escapeHtml, focusOn, htmlMarker, POPUP_OPTIONS } from "@/lib/leafletHelpers";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +29,6 @@ import {
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MarkerClusterer, SuperClusterAlgorithm } from "@googlemaps/markerclusterer";
 
 // Coordonnées des pays/régions pour les variétés
 const countryCoordinates: Record<string, { lat: number; lng: number; zoom: number }> = {
@@ -137,71 +138,63 @@ interface VarietyMarker {
 }
 
 // Custom cluster renderer for better visualization
-function createClusterRenderer() {
-  return {
-    render: ({ count, position }: { count: number; position: google.maps.LatLng }) => {
-      // Determine cluster size and color based on count
-      let size = 40;
-      let bgColor = "#6366f1";
-      let borderColor = "#4f46e5";
-      
-      if (count >= 20) {
-        size = 60;
-        bgColor = "#ef4444";
-        borderColor = "#dc2626";
-      } else if (count >= 10) {
-        size = 50;
-        bgColor = "#f59e0b";
-        borderColor = "#d97706";
-      } else if (count >= 5) {
-        size = 45;
-        bgColor = "#22c55e";
-        borderColor = "#16a34a";
-      }
+function renderCluster(count: number): HTMLElement {
+  // Determine cluster size and color based on count
+  let size = 40;
+  let bgColor = "#6366f1";
+  let borderColor = "#4f46e5";
 
-      const clusterElement = document.createElement("div");
-      clusterElement.innerHTML = `
-        <div style="
-          width: ${size}px;
-          height: ${size}px;
-          background: ${bgColor};
-          border: 3px solid ${borderColor};
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-          transition: transform 0.2s, box-shadow 0.2s;
-          font-family: system-ui, sans-serif;
-        " onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" 
-           onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';">
-          <span style="color: white; font-size: ${size > 50 ? 16 : 14}px; font-weight: 700;">
-            ${count}
-          </span>
-        </div>
-      `;
+  if (count >= 20) {
+    size = 60;
+    bgColor = "#ef4444";
+    borderColor = "#dc2626";
+  } else if (count >= 10) {
+    size = 50;
+    bgColor = "#f59e0b";
+    borderColor = "#d97706";
+  } else if (count >= 5) {
+    size = 45;
+    bgColor = "#22c55e";
+    borderColor = "#16a34a";
+  }
 
-      return new google.maps.marker.AdvancedMarkerElement({
-        position,
-        content: clusterElement,
-      });
-    },
-  };
+  const clusterElement = document.createElement("div");
+  clusterElement.innerHTML = `
+    <div style="
+      width: ${size}px;
+      height: ${size}px;
+      background: ${bgColor};
+      border: 3px solid ${borderColor};
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-family: system-ui, sans-serif;
+    " onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.4)';" 
+       onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.3)';">
+      <span style="color: white; font-size: ${size > 50 ? 16 : 14}px; font-weight: 700;">
+        ${count}
+      </span>
+    </div>
+  `;
+
+  return clusterElement;
 }
 
 export default function CarteVarietes() {
-  const mapRef = useRef<google.maps.Map | null>(null);
-  const markersRef = useRef<google.maps.marker.AdvancedMarkerElement[]>([]);
-  const clustererRef = useRef<MarkerClusterer | null>(null);
-  const infoWindowRef = useRef<google.maps.InfoWindow | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  // La carte en état : elle est recréée à chaque retour de la vue liste, et
+  // l'effet des marqueurs doit alors se relancer sur la nouvelle carte.
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
   
   const [selectedPlantType, setSelectedPlantType] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedVariety, setSelectedVariety] = useState<VarietyMarker | null>(null);
   const [viewMode, setViewMode] = useState<"map" | "list">("map");
-  const [mapReady, setMapReady] = useState(false);
   const [clusteringEnabled, setClusteringEnabled] = useState(true);
 
   // Fetch varieties data
@@ -257,33 +250,25 @@ export default function CarteVarietes() {
     });
   }, [varietyMarkers, selectedPlantType, selectedStatus, searchQuery]);
 
+  // La carte est détruite quand on passe en vue liste : ne plus s'en servir
+  useEffect(() => {
+    if (viewMode !== "map") {
+      mapRef.current = null;
+      setMapInstance(null);
+    }
+  }, [viewMode]);
+
   // Create markers when map is ready and data changes
   useEffect(() => {
-    if (!mapReady || !mapRef.current || !window.google) return;
-
-    // Clear existing clusterer
-    if (clustererRef.current) {
-      clustererRef.current.clearMarkers();
-      clustererRef.current = null;
-    }
-
-    // Clear existing markers
-    markersRef.current.forEach((marker) => {
-      marker.map = null;
-    });
-    markersRef.current = [];
-
-    // Create info window if not exists
-    if (!infoWindowRef.current) {
-      infoWindowRef.current = new google.maps.InfoWindow();
-    }
+    const map = mapInstance;
+    if (!map) return;
 
     // Create new markers
-    const newMarkers: google.maps.marker.AdvancedMarkerElement[] = [];
+    const newMarkers: L.Marker[] = [];
     
     filteredMarkers.forEach((variety) => {
       const colors = plantTypeColors[variety.plantCategory] || plantTypeColors.default;
-      const conservationColor = conservationColors[variety.conservationStatus || "unknown"];
+      const conservationColor = conservationColors[variety.conservationStatus || "unknown"] || conservationColors.unknown;
       
       // Create custom marker element
       const markerElement = document.createElement("div");
@@ -308,80 +293,71 @@ export default function CarteVarietes() {
         </div>
       `;
 
-      const marker = new google.maps.marker.AdvancedMarkerElement({
-        map: clusteringEnabled ? null : mapRef.current, // Don't add to map if clustering is enabled
-        position: variety.coordinates,
-        title: variety.name,
-        content: markerElement,
-      });
+      const marker = htmlMarker(variety.coordinates, markerElement, { title: variety.name });
 
-      marker.addListener("click", () => {
-        setSelectedVariety(variety);
-        
-        const content = `
-          <div style="padding: 12px; max-width: 280px; font-family: system-ui, sans-serif;">
-            <h3 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600;">${variety.name}</h3>
-            <p style="margin: 0 0 4px 0; color: #666; font-size: 13px;">
-              ${variety.plantName} • ${variety.varietyType}
-            </p>
-            <p style="margin: 0 0 8px 0; color: #888; font-size: 12px;">
-              📍 ${variety.countryOfOrigin}
-            </p>
-            <div style="
-              display: inline-block;
-              padding: 2px 8px;
-              border-radius: 12px;
-              font-size: 11px;
-              background: ${conservationColor}20;
-              color: ${conservationColor};
-              border: 1px solid ${conservationColor}40;
-            ">
-              ${variety.conservationStatus || "Inconnu"}
-            </div>
-            <div style="margin-top: 12px;">
-              <a href="/varietes/${variety.id}" style="
-                display: inline-block;
-                padding: 6px 12px;
-                background: #6366f1;
-                color: white;
-                text-decoration: none;
-                border-radius: 6px;
-                font-size: 12px;
-                font-weight: 500;
-              ">Voir le détail →</a>
-            </div>
+      // Fenêtre ouverte au clic sur le marqueur
+      const content = `
+        <div style="padding: 12px; max-width: 280px; font-family: system-ui, sans-serif;">
+          <h3 style="margin: 0 0 8px 0; font-size: 16px; font-weight: 600;">${escapeHtml(variety.name)}</h3>
+          <p style="margin: 0 0 4px 0; color: #666; font-size: 13px;">
+            ${escapeHtml(variety.plantName)} • ${escapeHtml(variety.varietyType)}
+          </p>
+          <p style="margin: 0 0 8px 0; color: #888; font-size: 12px;">
+            📍 ${escapeHtml(variety.countryOfOrigin)}
+          </p>
+          <div style="
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            background: ${conservationColor}20;
+            color: ${conservationColor};
+            border: 1px solid ${conservationColor}40;
+          ">
+            ${escapeHtml(variety.conservationStatus || "Inconnu")}
           </div>
-        `;
-        
-        infoWindowRef.current?.setContent(content);
-        infoWindowRef.current?.open(mapRef.current, marker);
+          <div style="margin-top: 12px;">
+            <a href="/varietes/${encodeURIComponent(String(variety.id))}" style="
+              display: inline-block;
+              padding: 6px 12px;
+              background: #6366f1;
+              color: white;
+              text-decoration: none;
+              border-radius: 6px;
+              font-size: 12px;
+              font-weight: 500;
+            ">Voir le détail →</a>
+          </div>
+        </div>
+      `;
+      marker.bindPopup(content, POPUP_OPTIONS);
+
+      marker.on("click", () => {
+        setSelectedVariety(variety);
       });
 
       newMarkers.push(marker);
     });
 
-    markersRef.current = newMarkers;
-
-    // Create clusterer if enabled
-    if (clusteringEnabled && mapRef.current && newMarkers.length > 0) {
-      clustererRef.current = new MarkerClusterer({
-        map: mapRef.current,
-        markers: newMarkers,
-        algorithm: new SuperClusterAlgorithm({
-          radius: 80,
-          maxZoom: 12,
-        }),
-        renderer: createClusterRenderer(),
-        onClusterClick: (event, cluster, map) => {
-          // Zoom in on cluster click
-          const bounds = cluster.bounds;
-          if (bounds) {
-            map.fitBounds(bounds);
-          }
-        },
-      });
+    // Create clusterer if enabled (a click on a cluster zooms in on it)
+    let clusterGroup: L.MarkerClusterGroup | null = null;
+    if (clusteringEnabled && newMarkers.length > 0) {
+      clusterGroup = createClusterGroup({ radius: 80, maxZoom: 12, render: renderCluster });
+      clusterGroup.addLayers(newMarkers);
+      map.addLayer(clusterGroup);
+    } else {
+      newMarkers.forEach((marker) => marker.addTo(map));
     }
-  }, [filteredMarkers, mapReady, clusteringEnabled]);
+
+    // Clear markers and clusterer before the next run, or when the map goes away
+    return () => {
+      if (clusterGroup) {
+        clusterGroup.clearLayers();
+        map.removeLayer(clusterGroup);
+      }
+      newMarkers.forEach((marker) => marker.remove());
+    };
+  }, [filteredMarkers, mapInstance, clusteringEnabled]);
 
   // Toggle clustering
   const toggleClustering = () => {
@@ -391,8 +367,7 @@ export default function CarteVarietes() {
   // Fly to location when variety is selected
   const flyToVariety = (variety: VarietyMarker) => {
     if (mapRef.current) {
-      mapRef.current.panTo(variety.coordinates);
-      mapRef.current.setZoom(8);
+      focusOn(mapRef.current, variety.coordinates, 8);
       setSelectedVariety(variety);
     }
   };
@@ -561,13 +536,14 @@ export default function CarteVarietes() {
                   {isLoading ? (
                     <Skeleton className="w-full h-[600px]" />
                   ) : (
-                    <MapView
+                    <LeafletMap
+                      ariaLabel="Carte des variétés"
                       className="h-[600px]"
                       initialCenter={{ lat: 20, lng: 0 }}
                       initialZoom={2}
                       onMapReady={(map) => {
                         mapRef.current = map;
-                        setMapReady(true);
+                        setMapInstance(map);
                       }}
                     />
                   )}
