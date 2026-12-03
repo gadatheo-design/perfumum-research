@@ -23,7 +23,7 @@ Un point de 0b que je n'ai pas pu confirmer : l'identifiant du service se lit da
 
 ## Ce qui est fait, commit par commit
 
-Les tests sont poussés avant les correctifs (règle 9), en quatre poussées. Deux d'entre elles sont donc rouges par construction ; c'est dit à chaque fois.
+Les tests sont poussés avant les correctifs (règle 9). Cinq poussées ; deux sont donc rouges par construction, c'est dit à chaque fois.
 
 ### Poussée 1 — trois tests, rouges
 
@@ -68,6 +68,13 @@ Vérifié à cet état : 30 vérifications sur 32 passent, 2 échouent. `/carte-
 |---|---|
 | `8c9e65f0` | `/carte-terroirs` : la carte se crée une fois les terroirs chargés. Défaut antérieur au lot : l'effet qui crée la carte ne passait qu'au premier rendu, où la page affiche un bloc d'attente à la place du cadre. Boutons de zoom en bas à droite : le compteur de terroirs les recouvrait. |
 | `aabf012c` | `/ghost-varieties-explorer` : les boutons liste et carte reçoivent un nom (« Vue liste », « Vue carte »). |
+
+### Poussée 5 — complément du garde-fou et ce rapport, verte
+
+| Commit | Contenu |
+|---|---|
+| `353cf0d6` | Le garde-fou donne un contour à une zone géographique le temps du rendu et attend un polygone sur `/patrimoine-menace` : la base de test n'en sème aucun, le portage des polygones n'était donc pas exercé. Passe sans correctif. |
+| `a75408ba` et suivant | Ce rapport. |
 
 ## Étape 4 : ce que le brief demandait, ce qui existe
 
