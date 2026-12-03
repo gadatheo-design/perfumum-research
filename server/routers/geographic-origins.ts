@@ -1,9 +1,26 @@
 import { z } from "zod";
-import { outboundSignal } from "../_core/outbound";
+import { TRPCError } from "@trpc/server";
+import {
+  GEOCODE_BATCH_LIMIT,
+  GEOCODING_ATTRIBUTION,
+  GeocodingUnavailableError,
+  assertGeocodingAvailable,
+  geocodePlace,
+  searchAddressFor,
+} from "../_core/geocoding";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
+
+type GeocodableOrigin = {
+  id: number;
+  name: string;
+  region?: string | null;
+  country?: string | null;
+  latitude?: string | null;
+  longitude?: string | null;
+};
 
 export const geographicOriginsRouter = router({
   list: publicProcedure.query(async () => {
@@ -90,93 +107,110 @@ export const geographicOriginsRouter = router({
       await db.deleteGeographicOrigin(input);
       return { success: true };
     }),
-  // Géocodage automatique d'un terroir
+  // Géocodage d'un terroir (Nominatim, voir server/_core/geocoding.ts)
   geocode: adminProcedure
     .input(z.object({
       id: z.number(),
-      address: z.string().optional(), // Si non fourni, utilise name + country + region
+      address: z.string().optional(), // Si non fourni, utilise region + country, sinon name
     }))
     .mutation(async ({ input }) => {
+      assertGeocodingAvailable();
       const origin = await db.getGeographicOriginById(input.id);
       if (!origin) {
-        throw new Error('Origine non trouvée');
+        throw new TRPCError({ code: "NOT_FOUND", message: "Origine non trouvée" });
       }
-      
-      // Construire l'adresse de recherche
-      const searchAddress = input.address || 
-        [origin.region, origin.country].filter(Boolean).join(', ') ||
-        origin.name;
-      
-      // Appeler l'API Google Geocoding via le proxy Manus
-      const FORGE_API_KEY = process.env.BUILT_IN_FORGE_API_KEY;
-      const FORGE_BASE_URL = process.env.BUILT_IN_FORGE_API_URL || 'https://forge.butterfly-effect.dev';
-      
-      const geocodeUrl = `${FORGE_BASE_URL}/v1/maps/proxy/maps/api/geocode/json?address=${encodeURIComponent(searchAddress)}&key=${FORGE_API_KEY}`;
-      
-      const response = await fetch(geocodeUrl, { signal: outboundSignal() });
-      const data = (await response.json()) as { status?: string; results?: Array<{geometry: {location: {lat: number; lng: number}}; formatted_address?: string}>};
-      
-      if (data.status !== 'OK' || !data.results || data.results.length === 0) {
-        throw new Error(`Géocodage échoué: ${data.status || 'Aucun résultat'}`);
+
+      const searchAddress = input.address?.trim() || searchAddressFor(origin);
+      if (!searchAddress) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Aucune adresse à chercher pour cette origine" });
       }
-      
-      const result = data.results[0];
-      const { lat, lng } = result.geometry.location;
-      
+
+      let result;
+      try {
+        result = await geocodePlace(searchAddress);
+      } catch (error) {
+        if (error instanceof GeocodingUnavailableError) {
+          throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: error.message });
+        }
+        throw error;
+      }
+      if (!result) {
+        throw new TRPCError({ code: "NOT_FOUND", message: `Géocodage : aucun lieu trouvé pour « ${searchAddress} »` });
+      }
+
       // Mettre à jour les coordonnées dans la base de données
       await db.updateGeographicOrigin(input.id, {
-        latitude: lat.toString(),
-        longitude: lng.toString(),
+        latitude: result.latitude.toString(),
+        longitude: result.longitude.toString(),
       });
-      
+
       return {
         success: true,
-        latitude: lat,
-        longitude: lng,
-        formattedAddress: result.formatted_address || '',
+        latitude: result.latitude,
+        longitude: result.longitude,
+        formattedAddress: result.displayName,
+        attribution: GEOCODING_ATTRIBUTION,
       };
     }),
-  // Géocodage en masse de tous les terroirs sans coordonnées
+  // Géocodage par lot des terroirs sans coordonnées.
+  //
+  // Pas de géocodage en masse dans une requête web (politique d'usage de
+  // Nominatim) : GEOCODE_BATCH_LIMIT lieux au plus par appel, à une requête
+  // par seconde. La réponse dit ce qui reste ; l'écran relance avec
+  // `afterId` = `nextAfterId`. Ce curseur évite de retenter indéfiniment les
+  // mêmes lieux introuvables.
   geocodeBatch: protectedProcedure
-    .mutation(async () => {
-      const origins = await db.getAllGeographicOrigins();
-      const originsWithoutCoords = origins.filter((o: Record<string, unknown>) => !o.latitude || !o.longitude);
-      
-      const FORGE_API_KEY = process.env.BUILT_IN_FORGE_API_KEY;
-      const FORGE_BASE_URL = process.env.BUILT_IN_FORGE_API_URL || 'https://forge.butterfly-effect.dev';
-      
+    .input(z.object({ afterId: z.number().int().min(0).optional() }).optional())
+    .mutation(async ({ input }) => {
+      assertGeocodingAvailable();
+      const afterId = input?.afterId ?? 0;
+      const origins = (await db.getAllGeographicOrigins()) as GeocodableOrigin[];
+      const pending = origins
+        .filter(o => (!o.latitude || !o.longitude) && o.id > afterId)
+        .sort((a, b) => a.id - b.id);
+      const batch = pending.slice(0, GEOCODE_BATCH_LIMIT);
+
       const results: { id: number; name: string; success: boolean; error?: string; latitude?: number; longitude?: number }[] = [];
-      
-      for (const origin of originsWithoutCoords) {
+      let interrupted: string | null = null;
+
+      for (const origin of batch) {
         try {
-          const searchAddress = [origin.region, origin.country].filter(Boolean).join(', ') || origin.name;
-          const geocodeUrl = `${FORGE_BASE_URL}/v1/maps/proxy/maps/api/geocode/json?address=${encodeURIComponent(searchAddress)}&key=${FORGE_API_KEY}`;
-          
-          const response = await fetch(geocodeUrl, { signal: outboundSignal() });
-          const data = (await response.json()) as { status?: string; results?: Array<{geometry: {location: {lat: number; lng: number}; formatted_address?: string}}> };
-          
-          if (data.status === 'OK' && data.results && data.results.length > 0) {
-            const { lat, lng } = data.results[0].geometry.location;
+          const found = await geocodePlace(searchAddressFor(origin));
+          if (found) {
             await db.updateGeographicOrigin(origin.id, {
-              latitude: lat.toString(),
-              longitude: lng.toString(),
+              latitude: found.latitude.toString(),
+              longitude: found.longitude.toString(),
             });
-            results.push({ id: origin.id, name: origin.name, success: true, latitude: lat, longitude: lng });
+            results.push({ id: origin.id, name: origin.name, success: true, latitude: found.latitude, longitude: found.longitude });
           } else {
-            results.push({ id: origin.id, name: origin.name, success: false, error: data.status || 'Aucun résultat' });
+            results.push({ id: origin.id, name: origin.name, success: false, error: "Aucun résultat" });
           }
-          
-          // Pause pour éviter le rate limiting
-          await new Promise(resolve => setTimeout(resolve, 200));
         } catch (error: unknown) {
+          if (error instanceof GeocodingUnavailableError) {
+            // Service en panne ou quota atteint : inutile d'insister, on
+            // rend la main avec ce qui a été fait.
+            interrupted = error.message;
+            break;
+          }
           results.push({ id: origin.id, name: origin.name, success: false, error: (error as Error).message });
         }
       }
-      
+
+      const lastProcessedId = results.length > 0 ? results[results.length - 1].id : afterId;
+      const remaining = pending.length - results.length;
+
       return {
-        total: originsWithoutCoords.length,
+        // Lieux sans coordonnées au moment de l'appel, après le curseur.
+        total: pending.length,
+        processed: results.length,
         success: results.filter(r => r.success).length,
         failed: results.filter(r => !r.success).length,
+        // Lieux qui restent à traiter par un prochain appel.
+        remaining,
+        nextAfterId: remaining > 0 ? lastProcessedId : null,
+        batchLimit: GEOCODE_BATCH_LIMIT,
+        interrupted,
+        attribution: GEOCODING_ATTRIBUTION,
         results,
       };
     }),
