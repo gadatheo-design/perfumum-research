@@ -13,6 +13,8 @@ import {
   CheckCircle, XCircle, AlertCircle, Zap, RefreshCw
 } from "lucide-react";
 import { toast } from "sonner";
+import { useService } from "@/hooks/useServices";
+import { ServiceDisabledBanner } from "@/components/ServiceDisabledBanner";
 
 export default function TerroirsGeocode() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -20,6 +22,10 @@ export default function TerroirsGeocode() {
   const [customAddress, setCustomAddress] = useState("");
   const [isGeocodeDialogOpen, setIsGeocodeDialogOpen] = useState(false);
   const [batchResults, setBatchResults] = useState<any>(null);
+  // Curseur du géocodage par lot : identifiant du dernier terroir traité.
+  // Le serveur traite 20 lieux au plus par appel et dit ce qui reste.
+  const [batchCursor, setBatchCursor] = useState<number | null>(null);
+  const geocoding = useService("geocoding");
 
   // Queries
   const { data: origins, isLoading, refetch } = trpc.geographicOrigins.list.useQuery();
@@ -41,7 +47,15 @@ export default function TerroirsGeocode() {
   const geocodeBatchMutation = trpc.geographicOrigins.geocodeBatch.useMutation({
     onSuccess: (data) => {
       setBatchResults(data);
-      toast.success(`Géocodage terminé: ${data.success}/${data.total} réussis`);
+      setBatchCursor(data.nextAfterId);
+      if (data.interrupted) {
+        toast.error(`Lot interrompu : ${data.interrupted}`);
+      } else {
+        toast.success(
+          `Lot terminé : ${data.success}/${data.processed} réussis` +
+            (data.remaining > 0 ? `, ${data.remaining} restants` : "")
+        );
+      }
       refetch();
     },
     onError: (error) => {
@@ -82,10 +96,19 @@ export default function TerroirsGeocode() {
       toast.info("Tous les terroirs sont déjà géocodés");
       return;
     }
-    if (confirm(`Voulez-vous géocoder les ${pendingOrigins} terroirs sans coordonnées ?`)) {
+    const lot = Math.min(pendingOrigins, 20);
+    if (confirm(`Géocoder les ${lot} prochains terroirs sans coordonnées ? Le service traite 20 lieux au plus par lot, à une requête par seconde.`)) {
       setBatchResults(null);
-      geocodeBatchMutation.mutate();
+      setBatchCursor(null);
+      geocodeBatchMutation.mutate({});
     }
+  };
+
+  // Lot suivant : reprend après le dernier terroir traité, pour ne pas
+  // retenter indéfiniment les lieux introuvables.
+  const handleNextBatch = () => {
+    if (batchCursor === null) return;
+    geocodeBatchMutation.mutate({ afterId: batchCursor });
   };
 
   if (isLoading) {
@@ -113,7 +136,14 @@ export default function TerroirsGeocode() {
           <p className="text-muted-foreground">
             Enrichissez automatiquement les coordonnées GPS des terroirs de production.
           </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Géocodage : Nominatim. Données © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a> contributors (ODbL). Une requête par seconde, 20 lieux au plus par lot.
+          </p>
         </div>
+
+        <ServiceDisabledBanner service="geocoding">
+          La recherche de coordonnées n'est pas disponible : les boutons de géocodage sont désactivés. Les coordonnées déjà enregistrées restent affichées.
+        </ServiceDisabledBanner>
 
         {/* Statistiques et Actions */}
         <div className="grid md:grid-cols-4 gap-4 mb-8">
@@ -139,7 +169,7 @@ export default function TerroirsGeocode() {
             <CardContent className="p-4">
               <Button 
                 onClick={handleBatchGeocode}
-                disabled={geocodeBatchMutation.isPending || pendingOrigins === 0}
+                disabled={geocodeBatchMutation.isPending || pendingOrigins === 0 || !geocoding.available}
                 className="w-full"
               >
                 {geocodeBatchMutation.isPending ? (
@@ -150,7 +180,7 @@ export default function TerroirsGeocode() {
                 ) : (
                   <>
                     <Zap className="h-4 w-4 mr-2" />
-                    Géocoder tout ({pendingOrigins})
+                    Géocoder par lot de 20 ({pendingOrigins})
                   </>
                 )}
               </Button>
@@ -177,13 +207,13 @@ export default function TerroirsGeocode() {
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
                 <CheckCircle className="h-5 w-5 text-green-500" />
-                Résultats du géocodage en masse
+                Résultats du géocodage par lot
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-3 gap-4 mb-4">
                 <div className="text-center p-3 bg-muted rounded-lg">
-                  <div className="text-xl font-bold">{batchResults.total}</div>
+                  <div className="text-xl font-bold">{batchResults.processed}</div>
                   <div className="text-sm text-muted-foreground">Traités</div>
                 </div>
                 <div className="text-center p-3 bg-green-500/10 rounded-lg">
@@ -196,6 +226,38 @@ export default function TerroirsGeocode() {
                 </div>
               </div>
               
+              {batchResults.interrupted && (
+                <p className="mb-4 text-sm text-red-600 flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4" />
+                  Lot interrompu : {batchResults.interrupted}. Réessayez plus tard.
+                </p>
+              )}
+
+              {batchResults.remaining > 0 && (
+                <div className="mb-4 flex flex-wrap items-center gap-3">
+                  <span className="text-sm text-muted-foreground">
+                    {batchResults.remaining} terroir(s) restent à traiter.
+                  </span>
+                  <Button
+                    size="sm"
+                    onClick={handleNextBatch}
+                    disabled={geocodeBatchMutation.isPending || batchCursor === null || !geocoding.available}
+                  >
+                    {geocodeBatchMutation.isPending ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Géocodage...
+                      </>
+                    ) : (
+                      <>
+                        <Zap className="h-4 w-4 mr-2" />
+                        Lot suivant
+                      </>
+                    )}
+                  </Button>
+                </div>
+              )}
+
               {batchResults.results.filter((r: any) => !r.success).length > 0 && (
                 <div className="mt-4">
                   <h4 className="font-medium mb-2 text-red-600">Échecs:</h4>
@@ -329,7 +391,7 @@ export default function TerroirsGeocode() {
               <Button variant="outline" onClick={() => setIsGeocodeDialogOpen(false)}>
                 Annuler
               </Button>
-              <Button onClick={handleGeocodeSubmit} disabled={geocodeMutation.isPending}>
+              <Button onClick={handleGeocodeSubmit} disabled={geocodeMutation.isPending || !geocoding.available}>
                 {geocodeMutation.isPending ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
