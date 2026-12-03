@@ -71,6 +71,8 @@ type MapPage = {
   popup?: false;
   /** Nombre minimal de formes dessinées (marqueurs ronds et polygones). */
   minShapes?: number;
+  /** Texte attendu dans la fenêtre ouverte au clic. */
+  popupText?: string;
 };
 
 /**
@@ -80,14 +82,18 @@ type MapPage = {
  */
 const MAP_PAGES: MapPage[] = [
   { file: "pages/CarteTerroirsRecherche.tsx", url: "/carte-terroirs-recherche" },
-  { file: "pages/CarteVarietes.tsx", url: "/carte-varietes" },
+  {
+    file: "pages/CarteVarietes.tsx",
+    url: "/carte-varietes",
+    popupText: "Position : centre du pays d'origine (approximative)",
+  },
   { file: "pages/CarteInteractiveTerroirs.tsx", url: "/carte-interactive-terroirs" },
   { file: "pages/CartePlantesGPS.tsx", url: "/carte-plantes-gps" },
   { file: "pages/admin/EuropeanaMap.tsx", url: "/admin/europeana-map" },
   { file: "pages/CarteOrigines.tsx", url: "/outils/carte-origines" },
   { file: "pages/SourcingHub.tsx", url: "/sourcing-hub", reveal: { role: "button", name: /carte/i } },
   { file: "pages/CarteTerroirsPlantes.tsx", url: "/carte-terroirs-plantes" },
-  { file: "pages/PatrimoineMenace.tsx", url: "/patrimoine-menace", reveal: { role: "button", name: /afficher la carte/i }, minShapes: 4 },
+  { file: "pages/PatrimoineMenace.tsx", url: "/patrimoine-menace", reveal: { role: "button", name: /afficher la carte/i }, minShapes: 5 },
   { file: "pages/GhostVarietiesExplorer.tsx", url: "/ghost-varieties-explorer", reveal: { role: "button", name: /vue carte/i }, popup: false },
   { file: "components/TerroirsMap.tsx", url: "/terroirs", reveal: { role: "tab", name: /carte/i } },
   { file: "components/content/CarteContent.tsx", url: "/plantes?tab=carte", reveal: { role: "tab", name: /carte/i } },
@@ -125,28 +131,39 @@ const procedureFailures: string[] = [];
 
 /**
  * Trois cartes ne placent un marqueur que si le lieu enregistré figure dans
- * une table de lieux connus, écrite dans la page. Les valeurs synthétiques
- * de la base de test (« country-1 ») n'y figurent pas : le temps du test,
- * trois lignes reçoivent un lieu connu, puis retrouvent leur valeur. De
- * même, une zone géographique reçoit un contour (la base de test n'en sème
- * aucun), pour que PatrimoineMenace dessine un polygone.
+ * une table de lieux connus (client/src/lib/placeCoordinates.ts). Les valeurs
+ * synthétiques de la base de test (« country-1 ») n'y figurent pas : le temps
+ * du test, une ligne de chaque table reçoit un lieu relevé dans la vraie base
+ * et que les cartes ne savaient pas placer avant le 03.12, puis retrouve sa
+ * valeur. De même, deux zones géographiques reçoivent un contour (la base de
+ * test n'en sème aucun), une dans chacune des deux formes de la vraie base,
+ * pour que PatrimoineMenace dessine deux polygones.
  */
 const KNOWN_PLACES = [
-  { table: "plant_varieties", column: "country_of_origin", value: "Inde" }, // CarteVarietes
-  { table: "extended_suppliers", column: "country", value: "France" }, // SourcingHub
-  { table: "ghost_varieties", column: "last_documented_location", value: "Grasse, France" }, // GhostVarietiesExplorer
+  { table: "plant_varieties", column: "country_of_origin", value: "Colombia", row: 0 }, // CarteVarietes
+  { table: "extended_suppliers", column: "country", value: "Chypre", row: 0 }, // SourcingHub
+  { table: "ghost_varieties", column: "last_documented_location", value: "Vallée de la Bekaa, Liban", row: 0 }, // GhostVarietiesExplorer
   {
     table: "geographic_zones", // PatrimoineMenace : liste de { lat, lng }
     column: "coordinates",
     value: JSON.stringify([{ lat: 0, lng: 0 }, { lat: 4, lng: 0 }, { lat: 4, lng: 4 }, { lat: 0, lng: 4 }]),
+    row: 0,
+  },
+  {
+    table: "geographic_zones", // PatrimoineMenace : objet Polygon, paires [latitude, longitude]
+    column: "coordinates",
+    value: JSON.stringify({ type: "Polygon", coordinates: [[[6, 6], [9, 6], [9, 9], [6, 9], [6, 6]]] }),
+    row: 1,
   },
 ] as const;
 const restoreStatements: Array<{ sql: string; params: unknown[] }> = [];
 
 async function useKnownPlaces(): Promise<void> {
   await withMysqlConnection(async connection => {
-    for (const { table, column, value } of KNOWN_PLACES) {
-      const [rows] = await connection.query(`SELECT id, \`${column}\` AS previous FROM \`${table}\` ORDER BY id LIMIT 1`);
+    for (const { table, column, value, row: offset } of KNOWN_PLACES) {
+      const [rows] = await connection.query(
+        `SELECT id, \`${column}\` AS previous FROM \`${table}\` ORDER BY id LIMIT 1 OFFSET ${Number(offset)}`
+      );
       const row = (rows as Array<{ id: number; previous: unknown }>)[0];
       if (!row) continue;
       // Une colonne JSON revient déjà lue : elle repart en texte.
@@ -389,7 +406,7 @@ describe("mode autonome, sans aucune variable Manus", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("par défaut : modèle de langage et notifications désactivés, cartes et géocodage actifs", async () => {
+  it("par défaut : modèle de langage, notifications et stockage désactivés, cartes et géocodage actifs", async () => {
     const { body } = await trpcCall("system.services", "query", undefined);
     const data = body.result?.data?.json as { platform: string; services: Array<{ key: string; state: string; provider: string }> };
     expect(data.platform).toBe("standalone");
@@ -399,6 +416,8 @@ describe("mode autonome, sans aucune variable Manus", () => {
     expect(state.maps).toBe("leaflet:active");
     expect(state.geocoding).toBe("nominatim:active");
     expect(state.imageGeneration).toBe("aucun:disabled");
+    // STORAGE_PROVIDER absent : désactivé, comme le modèle de langage.
+    expect(state.storage).toBe("disabled:disabled");
   });
 
   it(
@@ -540,6 +559,7 @@ describe("chaque page de carte se rend, sans rien demander à Manus ni à Google
         expect(markers + shapes).toBeGreaterThan(0);
         if (entry.minShapes) expect(shapes).toBeGreaterThanOrEqual(entry.minShapes);
         if (entry.popup !== false) expect(popup).toBe(true);
+        if (entry.popupText) expect(await page.locator(".leaflet-popup").first().innerText()).toContain(entry.popupText);
 
         expect(await page.getByText("An unexpected error occurred.").count()).toBe(0);
         expect(errors).toEqual([]);
