@@ -27,6 +27,7 @@ PERFUMUM est hébergé par Manus et doit pouvoir tourner ailleurs : un service w
 | `pnpm test:integration` | Tests qui demandent une base de test peuplée (`DATABASE_URL`). |
 | `pnpm check` | Types. Demande jusqu'à 8 Go de mémoire. |
 | `pnpm build:standalone` | Construction en mode autonome. `pnpm build` : mode Manus. |
+| `pnpm test:standalone` | Garde-fou : démarre le site construit en mode autonome sans variable Manus, appelle chaque procédure de lecture, rend chaque carte dans Chromium ; échoue si une requête part vers Manus. Demande `DATABASE_URL` (base de test), `pnpm build:standalone` et Chromium. |
 | `docker build --platform linux/amd64 -t perfumum .` | Image de production. |
 
 `server/scripts/` est perdu (jamais versionné, absent de l'espace Manus) : `serve-physical-tests.mjs`, `zenodo-olfactory-pilot.mjs`, `pred-o3-import.mjs`. Leurs commandes `pnpm` ont été retirées ; leur documentation est gardée, annotée. Les deux tests qui lisaient ces fichiers sont ignorés tant qu'ils sont absents. Ne pas réinventer ces scripts sans demande ; détail dans `docs/RAPPORT-LOT-1.md`.
@@ -39,6 +40,9 @@ PERFUMUM est hébergé par Manus et doit pouvoir tourner ailleurs : un service w
 - **Connexions à la base.** Toujours `withMysqlConnection()` (qui rend la connexion même en cas d'erreur), `getMysqlConnection()` avec `finally`, ou `createAppPool()` (`server/db/mysqlPool.ts`) ; jamais `mysql.createPool` ni `createConnection` directement (un test veille). Pour du SQL brut sur l'instance Drizzle : `queryRows()` (`server/db/rawQuery.ts`), jamais `db.$client.promise()`, qui n'existe pas.
 - **Porte d'accès** (`SITE_ACCESS_PASSWORD`, `server/_core/accessGate.ts`). Elle est montée avant toutes les routes ; `/healthz` est enregistré avant elle et doit le rester.
 - **Fichiers.** Les adresses enregistrées sont relatives (`/files/<clé>`). Ne jamais écrire en dur une adresse du stockage Manus. Les 19 images de l'interface qui en venaient ont été retirées, pas recopiées : n'en réintroduire aucune (`server/client-assets.test.ts` veille).
+- **Cartes.** Leaflet seulement, par `LeafletMap` (`client/src/components/LeafletMap.tsx`) et `client/src/lib/leafletHelpers.ts`. Le fond de carte ne s'écrit qu'à un endroit, `client/src/lib/mapTiles.ts` (OpenStreetMap par défaut, `VITE_MAP_TILES_URL` et `VITE_MAP_ATTRIBUTION` à la construction) ; l'attribution reste affichée. Une nouvelle page de carte s'ajoute à `MAP_PAGES` dans `server/standalone-garde-fou.test.ts`.
+- **Géocodage.** Toujours `geocodePlace()` (`server/_core/geocoding.ts`) : c'est lui qui respecte la politique de Nominatim (une requête par seconde, User-Agent, 20 lieux au plus par appel).
+- **Services externes.** Une procédure qui appelle `invokeLLM` commence par `assertLlmAvailable()` (`server/_core/aiAvailability.ts`) et s'ajoute à `server/test-support/ai-procedures.ts` ; un test veille. Un service absent répond `PRECONDITION_FAILED`, jamais une erreur 500 ; la page le dit avec `ServiceDisabledBanner`. État de chaque service : `/admin/services`.
 - **Profil radar 50 × 6.** C'est la valeur par défaut de la colonne, pas une mesure : le traiter comme « non renseigné ».
 
 ## Lots

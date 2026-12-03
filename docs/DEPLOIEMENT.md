@@ -214,12 +214,15 @@ Dans les réglages avancés du service (« Disks » → « Add Disk ») :
 |---|---|---|
 | `TRUST_PROXY` | `1` | Render place un proxy devant l'application. Avec cette valeur, les limites d'essais et de débit comptent par visiteur ; sans elle, tous les visiteurs partagent le même compteur et huit erreurs de mot de passe bloquent tout le monde un quart d'heure. |
 | `ADMIN_NAME` | `Administrateur` | Nom affiché pour le compte administrateur. |
-| `PUBLIC_CONTACT_EMAIL` | `recherche@example.org` | Adresse de contact transmise aux API scientifiques. |
+| `PUBLIC_CONTACT_EMAIL` | `recherche@example.org` | Adresse de contact transmise aux API scientifiques et au service de géocodage (Nominatim). |
+| `GEOCODING_PROVIDER` | `nominatim` | Recherche des coordonnées des terroirs. `nominatim` (valeur par défaut) ou `disabled`. |
+
+La page **Administration → État des services** (`/admin/services`) montre ce qui est actif : modèle de langage, génération d'images, notifications, stockage, cartes, géocodage.
 
 #### À ne pas définir
 
 - `PORT` : Render le fournit lui-même.
-- `VITE_ANALYTICS_ENDPOINT` et les autres variables `VITE_…` : elles n'agissent qu'au moment où l'image est construite, pas ici.
+- `VITE_ANALYTICS_ENDPOINT` et les autres variables `VITE_…` : elles n'agissent qu'au moment où l'image est construite, pas ici. C'est le cas du fond de carte (`VITE_MAP_TILES_URL`, `VITE_MAP_ATTRIBUTION`) : pour en changer, définissez ces deux noms dans les variables du dépôt GitHub (**Settings** → **Secrets and variables** → **Actions** → **Variables**), relancez la construction de l'image et déployez-la. Sans elles, les cartes utilisent les tuiles d'OpenStreetMap.
 
 ### L'accès privé, en pratique
 
