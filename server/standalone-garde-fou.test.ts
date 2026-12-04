@@ -85,7 +85,7 @@ const MAP_PAGES: MapPage[] = [
   {
     file: "pages/CarteVarietes.tsx",
     url: "/carte-varietes",
-    popupText: "Position : centre du pays d'origine (approximative)",
+    popupText: "Position approximative : centre du pays ou de la région indiqués",
   },
   { file: "pages/CarteInteractiveTerroirs.tsx", url: "/carte-interactive-terroirs" },
   { file: "pages/CartePlantesGPS.tsx", url: "/carte-plantes-gps" },

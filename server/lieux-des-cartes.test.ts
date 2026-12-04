@@ -83,8 +83,16 @@ describe("CarteVarietes : pays d'origine des variétés", () => {
     expect(page).toMatch(/createClusterGroup\(/);
   });
 
-  it("la fenêtre dit que la position est approximative", () => {
-    expect(source("pages/CarteVarietes.tsx")).toContain("Position : centre du pays d'origine (approximative)");
+  it("la fenêtre dit que la position est approximative, pour un pays comme pour une région", () => {
+    const page = source("pages/CarteVarietes.tsx");
+    expect(page).toContain("Position approximative : centre du pays ou de la région indiqués");
+    expect(page).not.toContain("centre du pays d'origine");
+  });
+
+  it("le regroupement est activé à l'ouverture de la page, et l'interrupteur reste", () => {
+    const page = source("pages/CarteVarietes.tsx");
+    expect(page).toMatch(/\[clusteringEnabled, setClusteringEnabled\] = useState\(true\)/);
+    expect(page).toMatch(/onClick=\{toggleClustering\}/);
   });
 });
 
