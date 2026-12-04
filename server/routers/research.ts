@@ -773,7 +773,7 @@ export const researchRouter = router({
             m.name,
             m.formula,
             m.olfactiveProfile,
-            m.chemicalClass,
+            m.chemical_class AS chemicalClass,
             CASE 
               WHEN LOWER(m.name) = LOWER('${mainProduct}') THEN 100
               WHEN LOWER(m.name) LIKE CONCAT('%', LOWER('${mainProduct}'), '%') THEN 80

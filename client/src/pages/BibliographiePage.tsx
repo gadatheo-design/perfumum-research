@@ -1,10 +1,11 @@
-// @ts-nocheck
 import { useState, useMemo, useCallback } from "react";
 import { Link } from "wouter";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { trpc } from "@/lib/trpc";
+import { useService } from "@/hooks/useServices";
+import { ServiceDisabledBanner } from "@/components/ServiceDisabledBanner";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -539,6 +540,7 @@ export default function BibliographiePage() {
   }, []);
   
   // Liaison LLM
+  const ai = useService("llm");
   const [llmOffset, setLlmOffset] = useState(0);
   const [llmResults, setLlmResults] = useState<any>(null);
   const [llmRunning, setLlmRunning] = useState(false);
@@ -606,6 +608,11 @@ export default function BibliographiePage() {
       
       <main className="flex-1 py-8 md:py-12">
         <div className="container">
+          {user && (
+            <ServiceDisabledBanner service="llm">
+              Le bouton « Enrichir par IA » est désactivé. La consultation, la recherche et les exports ne changent pas.
+            </ServiceDisabledBanner>
+          )}
           {/* En-tête */}
           <div className="max-w-4xl mx-auto text-center mb-10">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm mb-4">
@@ -659,7 +666,8 @@ export default function BibliographiePage() {
                     variant="outline"
                     size="sm"
                     onClick={handleAutoLink}
-                    disabled={llmRunning}
+                    disabled={llmRunning || !ai.available}
+                    title={ai.available ? undefined : "Fonction d'IA désactivée sur cette installation"}
                     className="border-violet-500/30 text-violet-600 hover:bg-violet-50 dark:hover:bg-violet-950/20"
                   >
                     <Sparkles className="h-4 w-4 mr-2" />

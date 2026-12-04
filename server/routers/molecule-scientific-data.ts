@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { pageInput, toPage, sliceToPage } from "../_core/pagination";
+import { getMoleculesPage } from "../db/molecules";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -19,8 +21,11 @@ export const moleculeScientificDataRouter = router({
   getWithoutCas: publicProcedure.query(async () => {
     return await db.getMoleculesWithoutCas();
   }),
-  getWithCas: publicProcedure.query(async () => {
-    return await db.getMoleculesWithCas();
-  }),
+  getWithCas: publicProcedure
+    .input(z.object(pageInput).default({ limit: 100, offset: 0 }))
+    .query(async ({ input }) => {
+      const { items, total } = await getMoleculesPage({ ...input, withCas: true });
+      return toPage(items, total, input.limit, input.offset);
+    }),
 })
 

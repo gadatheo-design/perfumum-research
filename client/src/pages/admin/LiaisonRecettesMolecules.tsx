@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,7 +28,7 @@ export default function LiaisonRecettesMolecules() {
 
   // Queries
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
-  const { data: molecules, isLoading: loadingMolecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
   const { data: liaisonsExistantes } = trpc.molecules?.getByRecette.useQuery(
     { recetteId: recetteSelectionnee! },
     { enabled: !!recetteSelectionnee }

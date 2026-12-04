@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/Header";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +13,7 @@ import { trpc } from "@/lib/trpc";
 
 export default function GammePheromones() {
   // Récupérer les molécules phéromones depuis la base de données
-  const { data: molecules, isLoading } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading } = useAllMolecules();
   
   const pheromones = molecules?.filter((m: { family: string | null; name: string }) => 
     m.family === 'Phéromone' || 

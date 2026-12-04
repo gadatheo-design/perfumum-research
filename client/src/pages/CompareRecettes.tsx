@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/layout/Footer";
@@ -27,7 +28,7 @@ export default function CompareRecettes() {
   const { data: allRecettes, isLoading } = trpc.recettes.list.useQuery();
   
   // Charger les molécules avec leurs profils radar
-  const { data: allMolecules } = trpc.molecules.list.useQuery();
+  const { data: allMolecules } = useAllMolecules();
   
   // Charger les associations recettes-molécules pour les recettes sélectionnées
   const { data: recettesWithMolecules } = trpc.recettes.getWithMoleculesForCompare.useQuery(

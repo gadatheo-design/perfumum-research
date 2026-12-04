@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Carte interactive des terroirs PERFUMUM avec Leaflet/OpenStreetMap
  * Alternative à Google Maps pour une meilleure fiabilité
@@ -7,6 +6,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { addBaseTiles } from "@/components/LeafletMap";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -233,7 +233,9 @@ export function TerroirMapLeaflet({ className }: { className?: string }) {
     return t.climateType === climateFilter;
   }) || []) as Terroir[];
 
-  // Initialiser la carte Leaflet
+  // Initialiser la carte Leaflet. Le cadre de la carte n'existe qu'une fois
+  // les terroirs chargés (avant, la page affiche un bloc d'attente) : l'effet
+  // doit donc repasser à ce moment-là, sinon la carte n'est jamais créée.
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -244,12 +246,11 @@ export function TerroirMapLeaflet({ className }: { className?: string }) {
       attributionControl: true,
     });
 
-    // Tuiles CartoDB (style plus élégant)
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      maxZoom: 19,
-      subdomains: "abcd",
-    }).addTo(map);
+    // Fond de carte commun (OpenStreetMap par défaut, réglable à la construction)
+    addBaseTiles(map);
+    // Le coin haut gauche porte le compteur de terroirs : les boutons de
+    // zoom vont en bas à droite, comme sur les autres cartes de terroirs.
+    map.zoomControl?.setPosition("bottomright");
 
     mapRef.current = map;
     setIsMapReady(true);
@@ -259,7 +260,7 @@ export function TerroirMapLeaflet({ className }: { className?: string }) {
       mapRef.current = null;
       setIsMapReady(false);
     };
-  }, []);
+  }, [terroirsLoading]);
 
   // Mettre à jour les marqueurs quand les terroirs changent
   useEffect(() => {

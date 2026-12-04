@@ -4,7 +4,7 @@
  * Sections: MOLECULES, MOLECULE DETAILS WITH RELATIONS, GET ALL MOLECULE-RECETTE RELATIONSHIPS FOR CORRELATION ANALYSIS (+25 autres)
  */
 
-import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
+import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, getTableColumns, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { getMysqlConnection } from "./mysqlPool";
 import { 
@@ -339,6 +339,91 @@ export async function getAllMolecules(): Promise<Molecule[]> {
   if (!db) return [];
   const rows = await db.select().from(molecules);
   return rows.map(r => parseMoleculeJsonFields(r as Record<string, unknown>)) as Molecule[];
+}
+
+/**
+ * Colonnes d'enrichissement volumineuses (synonymes PubChem, organismes et
+ * citations COCONUT, graphe Wikidata, données IFRA, références, InChI).
+ * Aucune liste ne les affiche : elles ne sont renvoyées que sur demande
+ * explicite (`fields`), ou par la fiche d'une molécule.
+ */
+export const MOLECULE_HEAVY_FIELDS = [
+  "pubchemSynonyms",
+  "coconutOrganisms",
+  "coconutCitations",
+  "wikidataKgData",
+  "ifraData",
+  "references",
+  "inchi",
+] as const;
+
+const moleculeColumns = getTableColumns(molecules);
+export type MoleculeField = keyof typeof moleculeColumns;
+export const MOLECULE_FIELDS = Object.keys(moleculeColumns) as [MoleculeField, ...MoleculeField[]];
+export const MOLECULE_DEFAULT_FIELDS = MOLECULE_FIELDS.filter(
+  f => !(MOLECULE_HEAVY_FIELDS as readonly string[]).includes(f)
+);
+
+export interface MoleculesPageOptions {
+  limit: number;
+  offset: number;
+  /** Cherche dans le nom, le nom IUPAC, le numéro CAS, la famille et le profil olfactif. */
+  search?: string;
+  family?: string;
+  chemicalClass?: string;
+  /** Seulement les molécules qui ont un numéro CAS. */
+  withCas?: boolean;
+  /** Colonnes à renvoyer ; `id` est toujours présent. Défaut : tout sauf les colonnes lourdes. */
+  fields?: MoleculeField[];
+}
+
+/** Une page de molécules, triée par nom puis identifiant (ordre stable d'une page à l'autre). */
+export async function getMoleculesPage(
+  options: MoleculesPageOptions
+): Promise<{ items: Partial<Molecule>[]; total: number }> {
+  const db = await getDb();
+  if (!db) return { items: [], total: 0 };
+
+  const conditions: SQL[] = [];
+  const search = options.search?.trim();
+  if (search) {
+    const pattern = `%${search}%`;
+    conditions.push(
+      or(
+        like(molecules.name, pattern),
+        like(molecules.iupacName, pattern),
+        like(molecules.casNumber, pattern),
+        like(molecules.family, pattern),
+        like(molecules.olfactiveProfile, pattern)
+      )!
+    );
+  }
+  if (options.family) conditions.push(eq(molecules.family, options.family));
+  if (options.chemicalClass) conditions.push(sql`${molecules.chemicalClass} = ${options.chemicalClass}`);
+  if (options.withCas) conditions.push(sql`${molecules.casNumber} IS NOT NULL AND ${molecules.casNumber} <> ''`);
+  const where = conditions.length ? and(...conditions) : undefined;
+
+  const wanted = new Set<MoleculeField>(options.fields?.length ? options.fields : MOLECULE_DEFAULT_FIELDS);
+  wanted.add("id");
+  const selection = Object.fromEntries(
+    MOLECULE_FIELDS.filter(f => wanted.has(f)).map(f => [f, moleculeColumns[f]])
+  ) as Record<string, (typeof moleculeColumns)[MoleculeField]>;
+
+  const [rows, totals] = await Promise.all([
+    db
+      .select(selection)
+      .from(molecules)
+      .where(where)
+      .orderBy(asc(molecules.name), asc(molecules.id))
+      .limit(options.limit)
+      .offset(options.offset),
+    db.select({ total: count() }).from(molecules).where(where),
+  ]);
+
+  return {
+    items: rows.map(r => parseMoleculeJsonFields(r as Record<string, unknown>)) as Partial<Molecule>[],
+    total: Number(totals[0]?.total ?? 0),
+  };
 }
 
 export async function getMoleculeById(id: number): Promise<Molecule | undefined> {
@@ -858,16 +943,21 @@ export async function getPlantPerfumes(plantId: number) {
     const dbConn = await getDb();
     if (!dbConn) return [];
     const conn = await getMysqlConnection();
-    const [rows] = await conn.execute(
-      `SELECT id, plant_id, perfume_name, perfume_house, perfumer, year,
+    try {
+      const [rows] = await conn.execute(
+        `SELECT id, plant_id, perfume_name, perfume_house, perfumer, year,
               role_in_perfume, ingredient_type, description, created_at
        FROM plant_perfumes
        WHERE plant_id = ?
        ORDER BY year ASC, perfume_name ASC`,
-      [plantId]
-    );
-    await conn.end();
-    return rows as unknown[];
+        [plantId]
+      );
+      await conn.end();
+      return rows as unknown[];
+    } finally {
+      // Rend la connexion au pool même en cas d'erreur (sans effet si déjà rendue).
+      await conn.end();
+    }
   } catch (error: unknown) {
     console.error('Error getting plant perfumes:', error);
     return [];

@@ -1,6 +1,8 @@
 // @ts-nocheck
 import { useState, useRef, useCallback } from "react";
 import { trpc } from "@/lib/trpc";
+import { useService } from "@/hooks/useServices";
+import { ServiceDisabledBanner } from "@/components/ServiceDisabledBanner";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +27,7 @@ type LogEntry = {
 type FilterMol = "missingIupac" | "missingOlfactive" | "missingTherapeutic" | "missingFamily" | "all";
 
 export default function AIBatchEnrichMolecules() {
+  const ai = useService("llm");
   const [filter, setFilter] = useState<FilterMol>("missingOlfactive");
   const [batchSize, setBatchSize] = useState(15);
   const [delayMs, setDelayMs] = useState(4000);
@@ -140,6 +143,9 @@ export default function AIBatchEnrichMolecules() {
           </div>
         </div>
 
+        <ServiceDisabledBanner service="llm">
+          L'enrichissement automatique n'est pas disponible : le bouton de lancement est désactivé. Les statistiques restent consultables.
+        </ServiceDisabledBanner>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left: Config */}
           <div className="lg:col-span-1 space-y-4">
@@ -230,7 +236,7 @@ export default function AIBatchEnrichMolecules() {
                 {/* Controls */}
                 <div className="flex gap-2 pt-2">
                   {!isRunning ? (
-                    <Button onClick={startBatch} className="flex-1 gap-2 bg-violet-600 hover:bg-violet-700">
+                    <Button onClick={startBatch} disabled={!ai.available} className="flex-1 gap-2 bg-violet-600 hover:bg-violet-700">
                       <Play className="w-4 h-4" /> Lancer
                     </Button>
                   ) : (

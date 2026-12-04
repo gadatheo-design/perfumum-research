@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { useLocation } from "wouter";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -27,7 +27,7 @@ export default function Compare() {
   }, [location]);
 
   // Fetch molecules
-  const { data: allMolecules, isLoading } = trpc.molecules.list.useQuery();
+  const { data: allMolecules, isLoading } = useAllMolecules();
   
   const selectedMolecules = useMemo(() => {
     if (!allMolecules) return [];

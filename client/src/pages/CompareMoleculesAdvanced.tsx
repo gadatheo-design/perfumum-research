@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { useState, useMemo } from 'react';
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { trpc } from '../lib/trpc';
 import { Button } from '../components/ui/button';
@@ -121,7 +121,7 @@ function RadarChart({ data }: { data: { labels: string[]; datasets: any[] } }) {
 
 export default function CompareMoleculesAdvanced() {
   const [selectedMoleculeIds, setSelectedMoleculeIds] = useState<number[]>([]);
-  const { data: allMolecules } = trpc.molecules.list.useQuery();
+  const { data: allMolecules } = useAllMolecules();
 
   // Filtrer les molécules sélectionnées
   const selectedMolecules = useMemo(() => {

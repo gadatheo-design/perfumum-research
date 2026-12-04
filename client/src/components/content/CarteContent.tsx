@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useState, useMemo, useEffect, useCallback } from "react";
+import L from "leaflet";
 import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,16 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MapView } from "@/components/Map";
+import { LeafletMap } from "@/components/LeafletMap";
+import {
+  POPUP_OPTIONS,
+  circleMarker,
+  escapeHtml,
+  fitToPoints,
+  focusOn,
+  parseCoordinates,
+  type LatLngLike,
+} from "@/lib/leafletHelpers";
 import { 
   MapPin, 
   Search, 
@@ -107,9 +117,7 @@ export function CarteContent() {
   const [selectedCountry, setSelectedCountry] = useState<string>("all");
   const [selectedClimate, setSelectedClimate] = useState<string>("all");
   const [selectedTerroir, setSelectedTerroir] = useState<Terroir | null>(null);
-  const [mapInstance, setMapInstance] = useState<google.maps.Map | null>(null);
-  const [markers, setMarkers] = useState<google.maps.Marker[]>([]);
-  const [infoWindow, setInfoWindow] = useState<google.maps.InfoWindow | null>(null);
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
 
   // Récupérer tous les terroirs
   const { data: terroirs, isLoading: isLoadingTerroirs } = trpc.terroirs.getAll.useQuery();
@@ -168,69 +176,67 @@ export function CarteContent() {
   }, [filteredTerroirs]);
 
   // Initialiser la carte
-  const handleMapReady = useCallback((map: google.maps.Map) => {
+  const handleMapReady = useCallback((map: L.Map) => {
     setMapInstance(map);
-    const iw = new google.maps.InfoWindow();
-    setInfoWindow(iw);
+    // Si la carte est démontée (changement d'onglet du hub), on oublie
+    // l'instance pour ne rien poser sur une carte détruite.
+    map.on("unload", () => {
+      setMapInstance(current => (current === map ? null : current));
+    });
   }, []);
 
   // Mettre à jour les marqueurs
   useEffect(() => {
-    if (!mapInstance || !terroirsWithCoords.length) return;
+    if (!mapInstance) return;
 
-    // Supprimer les anciens marqueurs
-    markers.forEach(marker => marker.setMap(null));
+    const created: L.CircleMarker[] = [];
+    const points: LatLngLike[] = [];
 
     // Créer les nouveaux marqueurs
-    const newMarkers = terroirsWithCoords.map((terroir: Terroir) => {
-      const lat = parseFloat(terroir.latitude!);
-      const lng = parseFloat(terroir.longitude!);
+    terroirsWithCoords.forEach((terroir: Terroir) => {
+      const position = parseCoordinates(terroir.latitude, terroir.longitude);
+      if (!position) return;
       const plantCount = plantCountByTerroir[terroir.id] || 0;
       const color = getClimateColor(terroir.climateType);
 
-      const marker = new google.maps.Marker({
-        position: { lat, lng },
-        map: mapInstance,
+      const marker = circleMarker(position, {
+        radius: 8 + Math.min(plantCount * 2, 12),
+        fillColor: color,
+        fillOpacity: 0.8,
+        strokeColor: "#ffffff",
+        strokeWeight: 2,
         title: terroir.name,
-        icon: {
-          path: google.maps.SymbolPath.CIRCLE,
-          scale: 8 + Math.min(plantCount * 2, 12),
-          fillColor: color,
-          fillOpacity: 0.8,
-          strokeColor: "#ffffff",
-          strokeWeight: 2,
-        },
       });
 
-      marker.addListener("click", () => {
-        setSelectedTerroir(terroir);
-        if (infoWindow) {
-          infoWindow.setContent(`
+      // Une seule fenêtre ouverte à la fois : Leaflet ferme la précédente.
+      marker.bindPopup(
+        `
             <div style="padding: 8px; min-width: 150px;">
-              <h3 style="font-weight: 600; margin-bottom: 4px;">${terroir.name}</h3>
-              <p style="color: #666; font-size: 12px; margin-bottom: 4px;">${terroir.country}${terroir.region ? `, ${terroir.region}` : ''}</p>
+              <h3 style="font-weight: 600; margin-bottom: 4px;">${escapeHtml(terroir.name)}</h3>
+              <p style="color: #666; font-size: 12px; margin-bottom: 4px;">${escapeHtml(terroir.country)}${terroir.region ? `, ${escapeHtml(terroir.region)}` : ''}</p>
               <p style="font-size: 12px;"><strong>${plantCount}</strong> plante${plantCount > 1 ? 's' : ''}</p>
             </div>
-          `);
-          infoWindow.open(mapInstance, marker);
-        }
+          `,
+        POPUP_OPTIONS
+      );
+
+      marker.on("click", () => {
+        setSelectedTerroir(terroir);
       });
 
-      return marker;
+      marker.addTo(mapInstance);
+      created.push(marker);
+      points.push(position);
     });
 
-    setMarkers(newMarkers);
-
     // Ajuster la vue pour inclure tous les marqueurs
-    if (newMarkers.length > 0) {
-      const bounds = new google.maps.LatLngBounds();
-      newMarkers.forEach(marker => {
-        const pos = marker.getPosition();
-        if (pos) bounds.extend(pos);
-      });
-      mapInstance.fitBounds(bounds, 50);
-    }
-  }, [mapInstance, terroirsWithCoords, plantCountByTerroir, infoWindow]);
+    fitToPoints(mapInstance, points, { padding: 50, maxZoom: 10 });
+
+    // Supprimer les marqueurs au prochain passage ou au démontage
+    return () => {
+      created.forEach(marker => marker.remove());
+    };
+  }, [mapInstance, terroirsWithCoords, plantCountByTerroir]);
 
   // Naviguer vers l'onglet terroirs avec le terroir sélectionné
   const handleViewTerroir = (terroirId: number) => {
@@ -321,10 +327,12 @@ export function CarteContent() {
         <div className="lg:col-span-2">
           <Card className="overflow-hidden">
             <div className="h-[500px]">
-              <MapView
+              <LeafletMap
                 onMapReady={handleMapReady}
-                defaultCenter={{ lat: 30, lng: 0 }}
-                defaultZoom={2}
+                initialCenter={{ lat: 30, lng: 0 }}
+                initialZoom={2}
+                ariaLabel="Carte des terroirs"
+                className="h-full"
               />
             </div>
           </Card>
@@ -442,12 +450,9 @@ export function CarteContent() {
                         className="w-full justify-start text-left h-auto py-2"
                         onClick={() => {
                           setSelectedTerroir(terroir);
-                          if (mapInstance && terroir.latitude && terroir.longitude) {
-                            mapInstance.panTo({
-                              lat: parseFloat(terroir.latitude),
-                              lng: parseFloat(terroir.longitude)
-                            });
-                            mapInstance.setZoom(8);
+                          const position = parseCoordinates(terroir.latitude, terroir.longitude);
+                          if (mapInstance && position) {
+                            focusOn(mapInstance, position, 8);
                           }
                         }}
                       >

@@ -8,9 +8,12 @@
  * - Liaison avec les molécules/plantes/recettes PERFUMUM
  */
 import { z } from "zod";
+import { outboundSignal } from "../_core/outbound";
+import { readJsonList } from "../db/jsonColumn";
 import mysql from "mysql2/promise";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getMysqlConnection } from "../db/mysqlPool";
+import { OUTBOUND_USER_AGENT } from "../_core/env";
 
 async function getConn() {
   return getMysqlConnection();
@@ -50,10 +53,10 @@ const CinemaSmellscapeInput = z.object({
 
 async function queryWikidata(sparql: string): Promise<any[]> {
   const url = `https://query.wikidata.org/sparql?query=${encodeURIComponent(sparql)}&format=json`;
-  const res = await fetch(url, {
+  const res = await fetch(url, { signal: outboundSignal(),
     headers: {
       "Accept": "application/sparql-results+json",
-      "User-Agent": "PERFUMUM-Research/1.0 (https://perfumum-h2pjhhjb.manus.space; research@perfumum.art)",
+      "User-Agent": OUTBOUND_USER_AGENT,
     },
   });
   if (!res.ok) throw new Error(`Wikidata SPARQL error: ${res.status}`);
@@ -466,10 +469,10 @@ LIMIT 30`;
       return {
         items: rows.map((r: any) => ({
           ...r,
-          linkedMoleculeIds: r.linked_molecule_ids ? JSON.parse(r.linked_molecule_ids) : [],
-          linkedPlantIds: r.linked_plant_ids ? JSON.parse(r.linked_plant_ids) : [],
-          linkedRecipeIds: r.linked_recipe_ids ? JSON.parse(r.linked_recipe_ids) : [],
-          tags: r.tags ? JSON.parse(r.tags) : [],
+          linkedMoleculeIds: readJsonList(r.linked_molecule_ids),
+          linkedPlantIds: readJsonList(r.linked_plant_ids),
+          linkedRecipeIds: readJsonList(r.linked_recipe_ids),
+          tags: readJsonList(r.tags),
         })),
         total: countRows[0]?.total ?? 0,
       };
@@ -490,10 +493,10 @@ LIMIT 30`;
       const r = rows[0];
       return {
         ...r,
-        linkedMoleculeIds: r.linked_molecule_ids ? JSON.parse(r.linked_molecule_ids) : [],
-        linkedPlantIds: r.linked_plant_ids ? JSON.parse(r.linked_plant_ids) : [],
-        linkedRecipeIds: r.linked_recipe_ids ? JSON.parse(r.linked_recipe_ids) : [],
-        tags: r.tags ? JSON.parse(r.tags) : [],
+        linkedMoleculeIds: readJsonList(r.linked_molecule_ids),
+        linkedPlantIds: readJsonList(r.linked_plant_ids),
+        linkedRecipeIds: readJsonList(r.linked_recipe_ids),
+        tags: readJsonList(r.tags),
       };
       } finally { await conn.end(); }
     }),

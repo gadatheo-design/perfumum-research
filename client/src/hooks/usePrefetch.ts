@@ -29,7 +29,8 @@ export function usePrefetch() {
       timeoutRef.current = setTimeout(() => {
         prefetchedCache.add(key);
         // Le prefetch remplit le cache tRPC
-        utils.molecules.list.prefetch();
+        // Première page seulement : la liste entière (19,6 Mo) n'est plus servie d'un bloc.
+        utils.molecules.listPage.prefetch();
       }, PREFETCH_DELAY);
     },
     [utils]
@@ -82,7 +83,8 @@ export function usePrefetch() {
 
     timeoutRef.current = setTimeout(() => {
       prefetchedCache.add(key);
-      utils.molecules.list.prefetch();
+      // Première page seulement : la liste entière (19,6 Mo) n'est plus servie d'un bloc.
+        utils.molecules.listPage.prefetch();
     }, PREFETCH_DELAY);
   }, [utils]);
 

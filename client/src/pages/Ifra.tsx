@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -49,7 +49,7 @@ export default function Ifra() {
   const { data: restrictions, isLoading: loadingRestrictions } = trpc.ifraRestrictions.list.useQuery();
   const { data: categories } = trpc.ifraCategories.list.useQuery();
   const { data: stats } = trpc.ifraCategories.getStats.useQuery();
-  const { data: allMolecules } = trpc.molecules.list.useQuery();
+  const { data: allMolecules } = useAllMolecules();
 
   // Calcul de conformité simple (une molécule)
   const { data: complianceResult } = trpc.ifraCategories.checkCompliance.useQuery(
@@ -409,7 +409,7 @@ export default function Ifra() {
                             <TableCell className="text-center">
                               {result.margin !== null ? (
                                 <span className={result.margin >= 0 ? "text-green-600" : "text-red-600"}>
-                                  {result.margin >= 0 ? "+" : ""}{(result).toFixed(3)}%
+                                  {result.margin >= 0 ? "+" : ""}{result.margin.toFixed(3)}%
                                 </span>
                               ) : (
                                 <span className="text-muted-foreground">—</span>
@@ -634,7 +634,7 @@ export default function Ifra() {
                         Limite IFRA: <strong>{complianceResult?.limit}%</strong>
                         {complianceResult?.margin !== undefined && (
                           <span className="ml-2 text-muted-foreground">
-                            (marge: {(complianceResult).toFixed(3)}%)
+                            (marge: {complianceResult.margin.toFixed(3)}%)
                           </span>
                         )}
                       </p>

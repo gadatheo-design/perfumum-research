@@ -207,6 +207,14 @@ export default function Admin() {
       bgColor: "bg-pink-50",
     },
     {
+      title: "État des services",
+      description: "IA, notifications, stockage, cartes, géocodage : ce qui est actif",
+      icon: Database,
+      href: "/admin/services",
+      color: "text-slate-600",
+      bgColor: "bg-slate-50",
+    },
+    {
       title: "Géocodage Terroirs",
       description: "Géolocaliser les terroirs",
       icon: Database,

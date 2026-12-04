@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { GammeBadge } from "@/components/GammeBadge";
 import { VoirAussi } from "@/components/VoirAussi";
@@ -8,7 +9,7 @@ import { MoleculeListLinks } from "@/components/MoleculeLink";
 
 export default function GammeRaretes() {
   // Récupérer les molécules de la gamme Raretés
-  const { data: molecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules } = useAllMolecules();
   
   const raretesMolecules = molecules?.filter(m => 
     ["Oud (Agarwood)", "Absolue d'Iris (Orris Butter)", "Ambre Gris (Ambergris)", 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readJsonColumn } from "../db/jsonColumn";
 import { sql } from "drizzle-orm";
 import { adminProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
@@ -164,6 +165,6 @@ export const zenodoOlfactoryPilotRouter = router({
       WHERE f.source_batch_id = ${input.batchId}
       ORDER BY f.created_at, f.id
     `) as any;
-    return (rows ?? []).map((row: any) => ({ id: row.id, proposalId: row.proposal_id, snapshot: typeof row.snapshot === "string" ? JSON.parse(row.snapshot) : row.snapshot, createdAt: row.created_at, finalizedByName: row.finalized_by_name }));
+    return (rows ?? []).map((row: any) => ({ id: row.id, proposalId: row.proposal_id, snapshot: readJsonColumn(row.snapshot), createdAt: row.created_at, finalizedByName: row.finalized_by_name }));
   }),
 });

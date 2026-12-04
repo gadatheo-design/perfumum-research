@@ -1,6 +1,7 @@
-// @ts-nocheck
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
+import { useService } from "@/hooks/useServices";
+import { ServiceDisabledBanner } from "@/components/ServiceDisabledBanner";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -77,6 +78,7 @@ interface MoleculeForClassification {
 }
 
 export default function AIClassificationBatch() {
+  const ai = useService("llm");
   const { toast } = useToast();
   const [selectedMolecules, setSelectedMolecules] = useState<Set<number>>(new Set());
   const [isRunning, setIsRunning] = useState(false);
@@ -307,6 +309,9 @@ export default function AIClassificationBatch() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        <ServiceDisabledBanner service="llm">
+          La classification par lot n'est pas disponible : le bouton de lancement est désactivé. Les statistiques et la liste des molécules restent consultables.
+        </ServiceDisabledBanner>
         {/* Header */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
@@ -465,7 +470,7 @@ export default function AIClassificationBatch() {
               <Button 
                 onClick={handleStartClassification}
                 className="w-full"
-                disabled={isRunning || selectedMolecules.size === 0}
+                disabled={isRunning || selectedMolecules.size === 0 || !ai.available}
               >
                 {isRunning ? (
                   <>

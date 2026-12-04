@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +55,7 @@ const itemVariants = {
 
 export default function GammesOverviewContent() {
   const { data: recettes = [] } = trpc.recettes.list.useQuery();
-  const { data: molecules = [] } = trpc.molecules.list.useQuery();
+  const { data: molecules = [] } = useAllMolecules();
   const { data: plants = [] } = trpc.plants.list.useQuery();
 
   const gammes: Gamme[] = [

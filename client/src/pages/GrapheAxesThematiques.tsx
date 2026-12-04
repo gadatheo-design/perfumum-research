@@ -1,10 +1,10 @@
-// @ts-nocheck
 /**
  * Page Graphe des Axes Thématiques
  * Visualise les connexions entre entités PERFUMUM avec un graphe de force D3.js
  */
 
 import { useMemo, useState } from "react";
+import { useAllMolecules, useAllPlantMoleculeLinks } from "@/hooks/useAllPages";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -36,11 +36,11 @@ export default function GrapheAxesThematiques() {
   const [viewMode, setViewMode] = useState<ViewMode>('molecules-recettes');
 
   // Charger les données
-  const { data: molecules, isLoading: loadingMolecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
   const { data: prototypes, isLoading: loadingPrototypes } = trpc.prototypes?.list.useQuery();
   const { data: families, isLoading: loadingFamilies } = trpc.families?.list.useQuery();
-  const { data: plantMoleculeLinks, isLoading: loadingLinks } = trpc.plantMoleculeLinks?.getAll.useQuery();
+  const { data: plantMoleculeLinks, isLoading: loadingLinks } = useAllPlantMoleculeLinks();
   const { data: plants, isLoading: loadingPlants } = trpc.plants?.list.useQuery();
   const { data: terroirs, isLoading: loadingTerroirs } = trpc.terroirs?.getAll.useQuery();
 

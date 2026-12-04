@@ -4,9 +4,11 @@
  * Procédures : getMoleculesWithoutQid, searchMoleculeQidWikidata, applyMoleculeQid
  */
 import { z } from "zod";
+import { validateQidsByCas } from "../wikidata-qid-validation";
 import mysql from "mysql2/promise";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getMysqlConnection } from "../db/mysqlPool";
+import { OUTBOUND_USER_AGENT } from "../_core/env";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -54,7 +56,7 @@ async function searchWikidataForMolecule(
       const resp = await fetch(url.toString(), {
         headers: {
           "Accept": "application/json",
-          "User-Agent": "PERFUMUM-Research/1.0 (https://perfumum.manus.space)",
+          "User-Agent": OUTBOUND_USER_AGENT,
         },
         signal: controller.signal,
       });
@@ -364,7 +366,7 @@ export const moleculesQidRouter = router({
 
   /**
    * Validation en batch : vérifie les QIDs de N molécules avec CAS via SPARQL Wikidata.
-   * Séquentiel avec délai 350ms pour respecter les rate limits.
+   * Requêtes regroupées (VALUES), 100 identifiants par requête.
    */
   batchValidateQids: publicProcedure
     .input(z.object({
@@ -391,58 +393,18 @@ export const moleculesQidRouter = router({
         await conn.end();
       }
 
-      const results: Array<{
-        moleculeId: number; name: string; casNumber: string; currentQid: string | null;
-        status: "valid" | "wrong_qid" | "missing_qid" | "not_found" | "unverifiable" | "error";
-        suggestedQid: string | null; suggestedLabel: string | null; suggestedScore?: number;
-      }> = [];
-
-      for (const mol of molecules) {
-        try {
-          const casNumber = mol.cas_number!;
-          const currentQid = mol.wikidata_qid || null;
-          let casMatch = false;
-          let suggestedQid: string | null = null;
-          let suggestedLabel: string | null = null;
-          let suggestedScore = 0;
-
-          if (currentQid) {
-            try {
-              const sparql = `SELECT ?cas WHERE { wd:${currentQid} wdt:P231 ?cas } LIMIT 5`;
-              const url = `https://query.wikidata.org/sparql?query=${encodeURIComponent(sparql)}&format=json`;
-              const resp = await fetch(url, { headers: { "Accept": "application/json", "User-Agent": "PERFUMUM-Research/1.0" }, signal: AbortSignal.timeout(6000) });
-              if (resp.ok) {
-                const data = await resp.json() as { results?: { bindings?: Array<Record<string, { value: string }>> } };
-                casMatch = (data.results?.bindings ?? []).map(b => b.cas?.value ?? "").some(c => c.toLowerCase() === casNumber.toLowerCase());
-              }
-            } catch { /* timeout */ }
-          }
-
-          if (currentQid && casMatch) {
-            results.push({ moleculeId: mol.id, name: mol.name, casNumber, currentQid, status: "valid", suggestedQid: null, suggestedLabel: null });
-          } else {
-            try {
-              const sparql = `SELECT ?item ?label WHERE { ?item wdt:P231 "${casNumber}" . OPTIONAL { ?item rdfs:label ?label FILTER(LANG(?label)="fr" || LANG(?label)="en") } } LIMIT 3`;
-              const url = `https://query.wikidata.org/sparql?query=${encodeURIComponent(sparql)}&format=json`;
-              const resp = await fetch(url, { headers: { "Accept": "application/json", "User-Agent": "PERFUMUM-Research/1.0" }, signal: AbortSignal.timeout(6000) });
-              if (resp.ok) {
-                const data = await resp.json() as { results?: { bindings?: Array<Record<string, { value: string }>> } };
-                const bindings = data.results?.bindings ?? [];
-                if (bindings[0]) {
-                  suggestedQid = (bindings[0].item?.value ?? "").split("/").pop() ?? null;
-                  suggestedLabel = bindings[0].label?.value ?? null;
-                  suggestedScore = 98;
-                }
-              }
-            } catch { /* timeout */ }
-            const status = currentQid ? (suggestedQid ? "wrong_qid" : "unverifiable") : (suggestedQid ? "missing_qid" : "not_found");
-            results.push({ moleculeId: mol.id, name: mol.name, casNumber, currentQid, status, suggestedQid, suggestedLabel, suggestedScore });
-          }
-          await new Promise(r => setTimeout(r, 350));
-        } catch {
-          results.push({ moleculeId: mol.id, name: mol.name, casNumber: mol.cas_number!, currentQid: mol.wikidata_qid || null, status: "error", suggestedQid: null, suggestedLabel: null });
-        }
-      }
+      // Une ou deux requêtes SPARQL pour tout le lot (voir le module) : la
+      // boucle d'origine en faisait une à deux par molécule, en série.
+      const results = await validateQidsByCas(molecules, async query => {
+        const url = `https://query.wikidata.org/sparql?query=${encodeURIComponent(query)}&format=json`;
+        const resp = await fetch(url, {
+          headers: { "Accept": "application/json", "User-Agent": "PERFUMUM-Research/1.0" },
+          signal: AbortSignal.timeout(15_000),
+        });
+        if (!resp.ok) throw new Error(`SPARQL ${resp.status}`);
+        const data = await resp.json() as { results?: { bindings?: Array<Record<string, { value: string }>> } };
+        return data.results?.bindings ?? [];
+      });
 
       const summary = {
         total: results.length,

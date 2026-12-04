@@ -1,13 +1,24 @@
 import { z } from "zod";
+import { pageInput, toPage, sliceToPage } from "../_core/pagination";
+import { getPlantMoleculeLinksPage, PLANT_MOLECULE_LINK_FIELDS } from "../db/molecules-plant-sources";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 
 export const plantMoleculeLinksRouter = router({
-  getAll: publicProcedure.query(async () => {
-    return db.getAllPlantMoleculeLinks();
-  }),
+  // Remplace `getAll`, qui renvoyait toutes les liaisons (16,6 Mo au 24.11).
+  listPage: publicProcedure
+    .input(z.object({
+      ...pageInput,
+      plantId: z.number().int().optional(),
+      moleculeId: z.number().int().optional(),
+      fields: z.array(z.enum(PLANT_MOLECULE_LINK_FIELDS)).max(PLANT_MOLECULE_LINK_FIELDS.length).optional(),
+    }).default({ limit: 100, offset: 0 }))
+    .query(async ({ input }) => {
+      const { items, total } = await getPlantMoleculeLinksPage(input);
+      return toPage(items, total, input.limit, input.offset);
+    }),
   getByPlant: publicProcedure
     .input(z.object({ plantId: z.number() }))
     .query(async ({ input }) => {

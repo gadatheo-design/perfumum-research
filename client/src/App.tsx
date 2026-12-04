@@ -26,6 +26,7 @@ import { GlobalSearchAdvanced } from "@/components/GlobalSearchAdvanced";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { ScrollToTop } from "./components/ScrollToTop";
 import NotFound from "@/pages/NotFound";
+import Login from "@/pages/Login";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -81,6 +82,7 @@ const AdminReferences = React.lazy(() => import('./pages/AdminReferences'));
 const LiaisonRecettesMolecules = React.lazy(() => import('./pages/admin/LiaisonRecettesMolecules'));
 const MoleculeOriginsAdmin = React.lazy(() => import('./pages/admin/MoleculeOriginsAdmin'));
 const TerroirsGeocode = React.lazy(() => import('./pages/admin/TerroirsGeocode'));
+const ServicesStatus = React.lazy(() => import('./pages/admin/ServicesStatus'));
 const AdminMoleculesIndex = React.lazy(() => import('./pages/admin/AdminMoleculesIndex'));
 const AdminPlantsIndex = React.lazy(() => import('./pages/admin/AdminPlantsIndex'));
 const AdminAccords = React.lazy(() => import('./pages/admin/AdminAccords'));
@@ -562,6 +564,7 @@ function Router() {
       <Route path="/admin/progress-report" component={AdminProgressReport} />
       <Route path="/admin/molecule-origins" component={MoleculeOriginsAdmin} />
       <Route path="/admin/terroirs-geocode" component={TerroirsGeocode} />
+      <Route path="/admin/services" component={ServicesStatus} />
       <LazyRoute path="/outils/editeur-formulation" component={EditeurFormulation} />
 
       <Route path="/admin/molecules" component={AdminMoleculesIndex} />
@@ -1173,6 +1176,7 @@ function Router() {
       <LazyRoute path="/extraction-procedes" component={ExtractionProcesses} />
       
       {/* === ERREURS === */}
+      <Route path="/login" component={Login} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

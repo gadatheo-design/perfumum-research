@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/layout/Footer";
@@ -27,7 +28,7 @@ export default function MatriceSynergies() {
   const [filterLevel, setFilterLevel] = useState<CompatibilityLevel | "all">("all");
   
   // Charger tous les terpènes avec profils radar
-  const { data: allMolecules } = trpc.molecules.list.useQuery();
+  const { data: allMolecules } = useAllMolecules();
   const { data: allSynergies } = trpc.terpeneSynergies.listAll.useQuery();
   
   const terpenes = allMolecules?.filter(m => 

@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/Header";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +11,7 @@ import { trpc } from "@/lib/trpc";
 import { linkifyMoleculeNames } from "@/lib/linkifyMolecules";
 
 export default function GammesVolcanique() {
-  const { data: molecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules } = useAllMolecules();
 
   const axes = [
     {

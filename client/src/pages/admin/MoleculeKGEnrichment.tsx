@@ -210,7 +210,14 @@ function KGSearchTab() {
 
       {kgQuery.isLoading && <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Interrogation de Wikidata SPARQL...</div>}
       {kgQuery.error && <div className="text-red-500 text-sm">Erreur: {kgQuery.error.message}</div>}
-      {kgQuery.data && <KGPanel kg={kgQuery.data as unknown as KGData} />}
+      {kgQuery.data?.status === "ok" && <KGPanel kg={kgQuery.data as unknown as KGData} />}
+      {kgQuery.data && kgQuery.data.status !== "ok" && (
+        <div className="text-sm text-muted-foreground">
+          {kgQuery.data.status === "molecule_introuvable"
+            ? "Aucune molécule ne porte cet identifiant."
+            : "Cette molécule n'a pas de QID Wikidata : pas de Knowledge Graph à afficher."}
+        </div>
+      )}
     </div>
   );
 }

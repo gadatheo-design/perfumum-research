@@ -1,4 +1,5 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
+import L from "leaflet";
 import { trpc } from "@/lib/trpc";
 import { Header } from "@/components/layout/Header";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -11,7 +12,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MapView } from "@/components/Map";
+import { LeafletMap } from "@/components/LeafletMap";
+import {
+  POPUP_OPTIONS,
+  circleMarker,
+  escapeHtml,
+  fitToPoints,
+  focusOn,
+  parseCoordinates,
+  type LatLngLike,
+} from "@/lib/leafletHelpers";
 import { Link } from "wouter";
 import { 
   MapPin, 
@@ -78,8 +88,7 @@ export default function CarteOrigines() {
   const [selectedCountry, setSelectedCountry] = useState<string>("all");
   const [selectedClimate, setSelectedClimate] = useState<string>("all");
   const [selectedOrigin, setSelectedOrigin] = useState<Origin | null>(null);
-  const [mapInstance, setMapInstance] = useState<google.maps.Map | null>(null);
-  const [markers, setMarkers] = useState<google.maps.Marker[]>([]);
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
   const [activeTab, setActiveTab] = useState<string>("terroirs");
 
   // Récupérer toutes les origines géographiques avec le nombre de molécules
@@ -139,54 +148,52 @@ export default function CarteOrigines() {
   }, [filteredOrigins]);
 
   // Callback quand la carte est prête
-  const handleMapReady = useCallback((map: google.maps.Map) => {
+  const handleMapReady = useCallback((map: L.Map) => {
     setMapInstance(map);
     
     // Centrer sur l'Europe par défaut
-    map.setCenter({ lat: 35, lng: 20 });
-    map.setZoom(2);
+    map.setView([35, 20], 2);
+
+    // Si la carte est démontée (changement d'onglet), on oublie l'instance
+    // pour ne rien poser sur une carte détruite.
+    map.on("unload", () => {
+      setMapInstance(current => (current === map ? null : current));
+    });
   }, []);
 
   // Mettre à jour les marqueurs quand les origines changent
-  useMemo(() => {
+  useEffect(() => {
     if (!mapInstance) return;
 
-    // Supprimer les anciens marqueurs
-    markers.forEach(marker => marker.setMap(null));
+    const created: L.CircleMarker[] = [];
+    const points: LatLngLike[] = [];
 
     // Créer les nouveaux marqueurs
-    const newMarkers = originsWithCoords.map(origin => {
-      const lat = parseFloat(origin.latitude!);
-      const lng = parseFloat(origin.longitude!);
-      
-      if (isNaN(lat) || isNaN(lng)) return null;
+    originsWithCoords.forEach(origin => {
+      const position = parseCoordinates(origin.latitude, origin.longitude);
+      if (!position) return;
 
       // Taille du marqueur basée sur le nombre de molécules
       const moleculeCount = origin.moleculeCount || 0;
       const scale = Math.min(8 + moleculeCount * 0.5, 16);
 
-      const marker = new google.maps.Marker({
-        position: { lat, lng },
-        map: mapInstance,
+      const marker = circleMarker(position, {
+        radius: scale,
+        fillColor: getClimateColor(origin.climate),
+        fillOpacity: 0.9,
+        strokeColor: "#ffffff",
+        strokeWeight: 2,
         title: `${origin.name} (${moleculeCount} molécules)`,
-        icon: {
-          path: google.maps.SymbolPath.CIRCLE,
-          scale: scale,
-          fillColor: getClimateColor(origin.climate),
-          fillOpacity: 0.9,
-          strokeColor: "#ffffff",
-          strokeWeight: 2,
-        },
       });
 
-      // Info window au clic avec le nombre de molécules
-      const infoWindow = new google.maps.InfoWindow({
-        content: `
+      // Fenêtre d'information au clic avec le nombre de molécules
+      marker.bindPopup(
+        `
           <div style="padding: 8px; max-width: 280px;">
-            <h3 style="font-weight: bold; margin-bottom: 4px;">${origin.name}</h3>
-            <p style="color: #666; margin-bottom: 4px;">${origin.country}${origin.region ? `, ${origin.region}` : ''}</p>
-            ${origin.climate ? `<p style="font-size: 12px; color: #888;">Climat: ${origin.climate}</p>` : ''}
-            ${origin.altitude ? `<p style="font-size: 12px; color: #888;">Altitude: ${origin.altitude}m</p>` : ''}
+            <h3 style="font-weight: bold; margin-bottom: 4px;">${escapeHtml(origin.name)}</h3>
+            <p style="color: #666; margin-bottom: 4px;">${escapeHtml(origin.country)}${origin.region ? `, ${escapeHtml(origin.region)}` : ''}</p>
+            ${origin.climate ? `<p style="font-size: 12px; color: #888;">Climat: ${escapeHtml(origin.climate)}</p>` : ''}
+            ${origin.altitude ? `<p style="font-size: 12px; color: #888;">Altitude: ${escapeHtml(origin.altitude)}m</p>` : ''}
             <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee;">
               <p style="font-size: 13px; font-weight: 500; color: #d97706;">
                 <span style="display: inline-flex; align-items: center; gap: 4px;">
@@ -196,46 +203,34 @@ export default function CarteOrigines() {
             </div>
           </div>
         `,
-      });
+        POPUP_OPTIONS
+      );
 
-      marker.addListener("click", () => {
+      marker.on("click", () => {
         setSelectedOrigin(origin);
-        infoWindow.open(mapInstance, marker);
       });
 
-      return marker;
-    }).filter(Boolean) as google.maps.Marker[];
+      marker.addTo(mapInstance);
+      created.push(marker);
+      points.push(position);
+    });
 
-    setMarkers(newMarkers);
+    // Ajuster le zoom pour voir tous les marqueurs, sans zoomer trop près
+    // s'il n'y a qu'un seul marqueur
+    fitToPoints(mapInstance, points, { maxZoom: 10 });
 
-    // Ajuster le zoom pour voir tous les marqueurs
-    if (newMarkers.length > 0) {
-      const bounds = new google.maps.LatLngBounds();
-      newMarkers.forEach(marker => {
-        const pos = marker.getPosition();
-        if (pos) bounds.extend(pos);
-      });
-      mapInstance.fitBounds(bounds);
-      
-      // Ne pas zoomer trop près s'il n'y a qu'un seul marqueur
-      const listener = google.maps.event.addListener(mapInstance, "idle", () => {
-        const zoom = mapInstance.getZoom();
-        if (zoom && zoom > 10) mapInstance.setZoom(10);
-        google.maps.event.removeListener(listener);
-      });
-    }
+    // Supprimer les marqueurs au prochain passage ou au démontage
+    return () => {
+      created.forEach(marker => marker.remove());
+    };
   }, [mapInstance, originsWithCoords]);
 
   // Centrer la carte sur une origine
   const focusOnOrigin = (origin: Origin) => {
     setSelectedOrigin(origin);
-    if (mapInstance && origin.latitude && origin.longitude) {
-      const lat = parseFloat(origin.latitude);
-      const lng = parseFloat(origin.longitude);
-      if (!isNaN(lat) && !isNaN(lng)) {
-        mapInstance.setCenter({ lat, lng });
-        mapInstance.setZoom(8);
-      }
+    const position = parseCoordinates(origin.latitude, origin.longitude);
+    if (mapInstance && position) {
+      focusOn(mapInstance, position, 8);
     }
   };
 
@@ -402,7 +397,13 @@ export default function CarteOrigines() {
                   </CardHeader>
                   <CardContent className="p-0">
                     <div className="h-[500px] w-full">
-                      <MapView onMapReady={handleMapReady} />
+                      <LeafletMap
+                        onMapReady={handleMapReady}
+                        initialCenter={{ lat: 35, lng: 20 }}
+                        initialZoom={2}
+                        ariaLabel="Carte des origines géographiques"
+                        className="h-full"
+                      />
                     </div>
                   </CardContent>
                 </Card>

@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { safeJsonParse } from "@/lib/utils";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { useState } from 'react';
 import { trpc } from '@/lib/trpc';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -113,7 +113,7 @@ export default function ReferencesV3() {
   const { data: references, isLoading: loadingRefs } = trpc.v3References.getAll.useQuery();
   const { data: axes, isLoading: loadingAxes } = trpc.thematicAxes.getAll.useQuery();
   const { data: graphData, isLoading: loadingGraph } = trpc.axisGraph.getData.useQuery();
-  const { data: molecules } = trpc.molecules?.getAll.useQuery();
+  const { data: molecules } = useAllMolecules();
   const createLinkMutation = trpc.referenceEntityLinks.create.useMutation();
 
   // Filter references

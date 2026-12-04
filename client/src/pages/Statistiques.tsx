@@ -1,4 +1,5 @@
 import { Header } from "@/components/layout/Header";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,7 +18,7 @@ const COLORS = {
 
 export default function Statistiques() {
   const { data: synergies, isLoading: loadingSynergies } = trpc.synergies?.list.useQuery();
-  const { data: molecules, isLoading: loadingMolecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
   const { data: tabacs, isLoading: loadingTabacs } = trpc.tabacs?.list.useQuery();
 
   // Synergies distribution by type

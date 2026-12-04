@@ -5,7 +5,7 @@
  * européennes par thème PERFUMUM, basée sur les facettes COUNTRY.
  *
  * Sprint 2 — Fonctionnalités :
- * - Carte Google Maps avec marqueurs proportionnels par pays
+ * - Carte Leaflet (fond OpenStreetMap) avec marqueurs proportionnels par pays
  * - Sélecteur de thème (12 thèmes disponibles)
  * - Classement des pays par nombre d'items
  * - Info-bulles avec détail institution
@@ -13,10 +13,12 @@
  * - Mode dégradé si clé API manquante (données de démonstration)
  */
 
-import { useState, useRef, useCallback, useMemo } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
-import { MapView } from "@/components/Map";
+import type L from "leaflet";
+import { LeafletMap } from "@/components/LeafletMap";
+import { escapeHtml, htmlMarker, POPUP_OPTIONS } from "@/lib/leafletHelpers";
 import {
   Card, CardContent, CardHeader, CardTitle, CardDescription,
 } from "@/components/ui/card";
@@ -70,10 +72,10 @@ const NEW_THEMES = ["flacons_parfum", "illustrations_botaniques", "routes_epices
 
 export default function EuropeanaMap() {
   const [selectedTheme, setSelectedTheme] = useState("rose_damas");
-  const [mapReady, setMapReady] = useState(false);
-  const mapRef = useRef<google.maps.Map | null>(null);
-  const markersRef = useRef<google.maps.marker.AdvancedMarkerElement[]>([]);
-  const infoWindowRef = useRef<google.maps.InfoWindow | null>(null);
+  // La carte est gardée dans un état : les marqueurs sont posés dès que la
+  // carte ET les données sont là, quel que soit l'ordre d'arrivée.
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
+  const markersRef = useRef<L.Marker[]>([]);
 
   // Charger la configuration des thèmes
   const { data: themeConfig } = trpc.europeana.thematicConfig.useQuery();
@@ -91,13 +93,11 @@ export default function EuropeanaMap() {
   }, [distribution]);
 
   // Placer les marqueurs sur la carte quand les données arrivent
-  const updateMarkers = useCallback((map: google.maps.Map, countries: CountryData[]) => {
-    // Supprimer les anciens marqueurs
-    markersRef.current.forEach((m) => { m.map = null; });
+  const updateMarkers = useCallback((map: L.Map, countries: CountryData[]) => {
+    // Supprimer les anciens marqueurs (et la fenêtre ouverte)
+    map.closePopup();
+    markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
-    if (infoWindowRef.current) {
-      infoWindowRef.current.close();
-    }
 
     const themeColor = THEME_COLORS[selectedTheme] || "#6366f1";
     const localMax = Math.max(...countries.map((c) => c.count), 1);
@@ -133,29 +133,23 @@ export default function EuropeanaMap() {
         : String(country.count);
       markerEl.title = `${country.code} — ${country.count.toLocaleString()} items`;
 
-      const marker = new google.maps.marker.AdvancedMarkerElement({
-        map,
-        position: { lat: country.lat, lng: country.lng },
-        title: country.code,
-        content: markerEl,
-      });
+      const marker = htmlMarker(
+        { lat: country.lat, lng: country.lng },
+        markerEl,
+        { title: country.code }
+      ).addTo(map);
 
-      // Info-bulle au clic
-      marker.addListener("click", () => {
-        if (!infoWindowRef.current) {
-          infoWindowRef.current = new google.maps.InfoWindow();
-        }
+      // Info-bulle au clic (une seule ouverte à la fois : Leaflet ferme la précédente)
+      const institutionsHtml = country.institutions && country.institutions.length > 0
+        ? `<div style="margin-top:6px;font-size:11px;color:#666;">
+            <strong>Institutions :</strong><br>
+            ${country.institutions.slice(0, 3).map((i) => `• ${escapeHtml(i)}`).join("<br>")}
+          </div>`
+        : "";
 
-        const institutionsHtml = country.institutions && country.institutions.length > 0
-          ? `<div style="margin-top:6px;font-size:11px;color:#666;">
-              <strong>Institutions :</strong><br>
-              ${country.institutions.slice(0, 3).map((i) => `• ${i}`).join("<br>")}
-            </div>`
-          : "";
-
-        infoWindowRef.current.setContent(`
+      marker.bindPopup(`
           <div style="font-family:sans-serif;padding:4px;max-width:220px;">
-            <div style="font-size:14px;font-weight:700;color:#1f2937;">${country.code}</div>
+            <div style="font-size:14px;font-weight:700;color:#1f2937;">${escapeHtml(country.code)}</div>
             <div style="font-size:13px;color:${themeColor};margin-top:2px;">
               <strong>${country.count.toLocaleString()}</strong> items dans les collections
             </div>
@@ -166,9 +160,7 @@ export default function EuropeanaMap() {
               </a>
             </div>
           </div>
-        `);
-        infoWindowRef.current.open({ anchor: marker, map });
-      });
+        `, POPUP_OPTIONS);
 
       // Hover effect
       markerEl.addEventListener("mouseenter", () => {
@@ -184,29 +176,12 @@ export default function EuropeanaMap() {
     });
   }, [selectedTheme]);
 
-  // Callback quand la carte est prête
-  const handleMapReady = useCallback((map: google.maps.Map) => {
-    mapRef.current = map;
-    setMapReady(true);
-
-    // Centrer sur l'Europe
-    map.setCenter({ lat: 50.0, lng: 10.0 });
-    map.setZoom(4);
-
-    // Placer les marqueurs si les données sont déjà disponibles
-    if (distribution?.countries?.length) {
-      updateMarkers(map, distribution?.countries);
-    }
-  }, [distribution, updateMarkers]);
-
-  // Mettre à jour les marqueurs quand les données changent
-  const prevThemeRef = useRef(selectedTheme);
-  if (mapRef.current && distribution?.countries && (
-    prevThemeRef.current !== selectedTheme || mapReady
-  )) {
-    prevThemeRef.current = selectedTheme;
-    updateMarkers(mapRef.current, distribution?.countries);
-  }
+  // Mettre à jour les marqueurs quand la carte est prête, quand les données
+  // arrivent et quand le thème change.
+  useEffect(() => {
+    if (!mapInstance || !distribution?.countries) return;
+    updateMarkers(mapInstance, distribution.countries);
+  }, [mapInstance, distribution, updateMarkers]);
 
   const currentThemeConfig = themeConfig?.find((t) => t.key === selectedTheme);
   const themeColor = THEME_COLORS[selectedTheme] || "#6366f1";
@@ -342,11 +317,12 @@ export default function EuropeanaMap() {
               </Link>
             </CardHeader>
             <CardContent className="p-0 mt-2">
-              <MapView
+              <LeafletMap
                 className="h-[420px] w-full"
                 initialCenter={{ lat: 50.0, lng: 10.0 }}
                 initialZoom={4}
-                onMapReady={handleMapReady}
+                onMapReady={setMapInstance}
+                ariaLabel="Carte de la distribution des collections Europeana par pays"
               />
             </CardContent>
           </Card>

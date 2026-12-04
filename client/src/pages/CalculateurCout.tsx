@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { motion, AnimatePresence } from "framer-motion";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Header } from "@/components/layout/Header";
@@ -92,7 +93,7 @@ export default function CalculateurCout() {
   const [laborCost, setLaborCost] = useState(2); // Coût main d'œuvre en $
 
   // Récupérer les molécules de la base de données
-  const { data: dbMolecules } = trpc.molecules.list.useQuery();
+  const { data: dbMolecules } = useAllMolecules();
 
   // Filtrer les molécules pour la recherche
   const filteredMolecules = useMemo(() => {

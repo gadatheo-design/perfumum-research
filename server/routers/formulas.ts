@@ -38,7 +38,8 @@ export const formulasRouter = router({
       });
     }),
   
-  getHistory: publicProcedure.query(async ({ ctx }) => {
+  // Réservée : elle ne renvoie que les données de l'utilisateur connecté.
+  getHistory: protectedProcedure.query(async ({ ctx }) => {
     if (!ctx.user) throw new Error("Not authenticated");
     return await db.getFormulaHistory(ctx.user.id);
   }),

@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { Header } from "@/components/layout/Header";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 const COLORS = ['oklch(0.60 0.15 270)', 'oklch(0.55 0.18 25)', 'oklch(0.55 0.12 160)', 'oklch(0.68 0.20 330)'];
 
 export default function ComparaisonMolecules() {
-  const { data: molecules, isLoading } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading } = useAllMolecules();
   const { data: synergies } = trpc.synergies?.list.useQuery();
   const { data: recettes } = trpc.recettes?.list.useQuery();
   

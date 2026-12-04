@@ -8,7 +8,9 @@ export const moleculeNotesRouter = router({
   get: publicProcedure
     .input(z.number()) // moleculeId
     .query(async ({ input, ctx }) => {
-      if (!ctx.user) throw new Error("Not authenticated");
+      // Appelée par la fiche molécule, visible sans connexion : un visiteur
+      // anonyme n'a pas de note, ce n'est pas une erreur.
+      if (!ctx.user) return null;
       return await db.getMoleculeNote(ctx.user.id, input);
     }),
   
@@ -28,7 +30,8 @@ export const moleculeNotesRouter = router({
       });
     }),
   
-  listMine: publicProcedure
+  // Réservée : elle ne renvoie que les données de l'utilisateur connecté.
+  listMine: protectedProcedure
     .query(async ({ ctx }) => {
       if (!ctx.user) throw new Error("Not authenticated");
       return await db.getUserMoleculeNotes(ctx.user.id);

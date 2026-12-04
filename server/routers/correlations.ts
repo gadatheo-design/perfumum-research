@@ -3,6 +3,8 @@
  * Parfum × Tabac × Cannabis
  */
 import { router, publicProcedure } from "../_core/trpc";
+import { queryRows } from "../db/rawQuery";
+import { crossDomainMoleculesSql } from "../db/verifiableQueries";
 import { z } from "zod";
 import { getDb } from "../db";
 import { sql } from "drizzle-orm";
@@ -55,42 +57,8 @@ export const correlationsRouter = router({
       const db = await getDb();
       if (!db) return { molecules: [], total: 0 };
 
-      const [rows] = await db.execute(sql`
-        SELECT 
-          m.id,
-          m.name,
-          m.family,
-          m.cas_number as casNumber,
-          m.formula,
-          m.therapeuticProperties,
-          m.olfactiveProfile,
-          GROUP_CONCAT(DISTINCT p.category ORDER BY p.category SEPARATOR ',') AS domains,
-          COUNT(DISTINCT 
-            CASE 
-              WHEN p.category = 'cannabis' THEN 'cannabis'
-              WHEN p.category = 'tabac' THEN 'tabac'
-              WHEN p.category IN ('aromatique','fleur','bois','resine','racine','autre') THEN 'parfum'
-              ELSE NULL
-            END
-          ) AS domain_count,
-          COUNT(DISTINCT p.id) AS plant_count,
-          GROUP_CONCAT(DISTINCT p.name ORDER BY p.name SEPARATOR '|') AS plant_names
-        FROM molecules m
-        JOIN plant_molecules pm ON pm.molecule_id = m.id
-        JOIN plants p ON p.id = pm.plant_id
-        WHERE p.category IN ('cannabis','tabac','aromatique','fleur','bois','resine','racine','autre')
-        GROUP BY m.id, m.name, m.family, m.cas_number, m.formula, m.therapeuticProperties, m.olfactiveProfile
-        HAVING COUNT(DISTINCT 
-          CASE 
-            WHEN p.category = 'cannabis' THEN 'cannabis'
-            WHEN p.category = 'tabac' THEN 'tabac'
-            WHEN p.category IN ('aromatique','fleur','bois','resine','racine','autre') THEN 'parfum'
-            ELSE NULL
-          END
-        ) >= ${input.minDomains}
-        ORDER BY plant_count DESC
-        LIMIT ${input.limit}
-      `) as unknown as [any[]];
+      // Texte partagé avec deploy/verifier-tidb.mjs (voir verifiableQueries.ts).
+      const rows = await queryRows(db, crossDomainMoleculesSql(input.limit), [input.minDomains]);
 
       const molecules: CrossDomainMolecule[] = (rows as any[]).map((r) => ({
         id: r.id,

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { useService } from "@/hooks/useServices";
+import { ServiceDisabledBanner } from "@/components/ServiceDisabledBanner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -104,6 +106,8 @@ export function AIClassificationSuggestion({
   const [error, setError] = useState<string | null>(null);
   const [acceptedFields, setAcceptedFields] = useState<Set<string>>(new Set());
 
+  const ai = useService("llm");
+
   const classifyMutation = trpc.ai.classifyMolecule.useMutation({
     onSuccess: (data) => {
       if (data.success && data.classification) {
@@ -177,7 +181,8 @@ export function AIClassificationSuggestion({
                 variant="outline"
                 size="sm"
                 onClick={handleClassify}
-                disabled={classifyMutation.isPending}
+                disabled={classifyMutation.isPending || !ai.available}
+                title={ai.available ? undefined : "Fonction d'IA désactivée sur cette installation"}
                 className="gap-1.5"
               >
                 {classifyMutation.isPending ? (
@@ -254,7 +259,8 @@ export function AIClassificationSuggestion({
             variant="default"
             size="sm"
             onClick={handleClassify}
-            disabled={classifyMutation.isPending}
+            disabled={classifyMutation.isPending || !ai.available}
+                title={ai.available ? undefined : "Fonction d'IA désactivée sur cette installation"}
             className="gap-1.5"
           >
             {classifyMutation.isPending ? (
@@ -273,6 +279,9 @@ export function AIClassificationSuggestion({
       </CardHeader>
 
       <CardContent className="space-y-4">
+        <ServiceDisabledBanner service="llm" className="border-amber-500/50 bg-amber-50 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+          La classification automatique n'est pas disponible. La fiche se remplit à la main.
+        </ServiceDisabledBanner>
         {error && (
           <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
             <AlertCircle className="h-4 w-4 flex-shrink-0" />

@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { trpc } from "../lib/trpc";
 import { Button } from "../components/ui/button";
@@ -46,7 +46,7 @@ export default function AdminChemicalFamilyLinking() {
   const [expandedFamilies, setExpandedFamilies] = useState<Set<number>>(new Set());
 
   // Queries
-  const { data: molecules, isLoading: loadingMolecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
   const { data: chemicalFamilies, isLoading: loadingFamilies, refetch: refetchFamilies } = 
     trpc.chemicalFamilies?.listWithCount.useQuery();
   const { data: moleculeFamilies, refetch: refetchMoleculeFamilies } = 

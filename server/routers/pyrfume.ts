@@ -12,6 +12,7 @@
  */
 
 import { z } from "zod";
+import { readJsonList } from "../db/jsonColumn";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import {
@@ -466,7 +467,7 @@ export const pyrfumeRouter = router({
       if (!targetEmbedding || !targetEmbedding.embeddingVector) return [];
 
       // Parser le vecteur cible
-      const targetVector: number[] = JSON.parse(targetEmbedding.embeddingVector as string);
+      const targetVector: number[] = readJsonList<number>(targetEmbedding.embeddingVector);
 
       // Récupérer tous les embeddings (sauf la cible)
       const allEmbeddings = await db
@@ -481,7 +482,7 @@ export const pyrfumeRouter = router({
 
       for (const emb of allEmbeddings) {
         if (emb.moleculeId === input.moleculeId) continue;
-        const vector: number[] = JSON.parse(emb.embeddingVector as string);
+        const vector: number[] = readJsonList<number>(emb.embeddingVector);
 
         // Distance cosinus : 1 - (A·B / (||A|| * ||B||))
         let dotProduct = 0;

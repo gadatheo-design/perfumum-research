@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ export default function CigarilloMoleculeLinking() {
     selectedRecipeId ? { cigarilloRecipeId: selectedRecipeId } : undefined
   );
   const { data: stats } = trpc.cigarilloMoleculeLinks.stats?.useQuery();
-  const { data: allMolecules } = trpc.molecules.list.useQuery();
+  const { data: allMolecules } = useAllMolecules();
   const { data: recipesData } = trpc.recipes.getAll.useQuery({ limit: 100, offset: 0 });
 
   const [formRecipeId, setFormRecipeId] = useState<string>("");

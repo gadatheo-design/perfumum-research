@@ -1,10 +1,10 @@
-// @ts-nocheck
 /**
  * SynergySuggestions Component
  * Affiche les suggestions de synergies moléculaires documentées pour le générateur de formules
  */
 
 import { useState } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -81,7 +81,7 @@ export function SynergySuggestions({ selectedMoleculeIds, onAddMolecule, classNa
   const { data: allSynergies, isLoading: loadingSynergies } = trpc.synergies.getAllForGenerator.useQuery();
   
   // Charger toutes les molécules pour le filtrage par profil radar
-  const { data: allMolecules } = trpc.molecules.list.useQuery();
+  const { data: allMolecules } = useAllMolecules();
 
   // Calculer les suggestions de synergies basées sur les molécules sélectionnées
   const synergySuggestions = (() => {

@@ -19,6 +19,7 @@
  * Les données sont stockées dans la colonne JSON `wikidata_kg_data` de la table molecules.
  */
 import { adminProcedure, router, publicProcedure } from "../_core/trpc";
+import { readJsonColumn } from "../db/jsonColumn";
 import { z } from "zod";
 import * as mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
@@ -196,9 +197,9 @@ export const wikidataKgRouter = router({
             "SELECT id, name, wikidata_qid, cas_number FROM molecules WHERE id = ? LIMIT 1",
             [input.moleculeId]
           );
-          if (!rows[0]) throw new Error("Molécule introuvable");
+          if (!rows[0]) return { status: "molecule_introuvable" as const, qid: null };
           const mol = rows[0] as Record<string, unknown>;
-          qidToUse = mol.wikidata_qid as string | undefined;
+          qidToUse = (mol.wikidata_qid as string | null) || undefined;
 
           // Fallback : résolution via CAS si QID absent
           if (!qidToUse && mol.cas_number) {
@@ -211,10 +212,12 @@ export const wikidataKgRouter = router({
         }
       }
 
-      if (!qidToUse) throw new Error("QID Wikidata introuvable pour cette molécule");
+      // Une molécule sans QID Wikidata est une situation normale : c'est un
+      // résultat (statut « sans_qid »), pas une erreur serveur.
+      if (!qidToUse) return { status: "sans_qid" as const, qid: null };
 
       const kg = await buildMoleculeKG(qidToUse);
-      return { qid: qidToUse, ...kg };
+      return { status: "ok" as const, qid: qidToUse, ...kg };
     }),
 
   /**
@@ -371,7 +374,7 @@ export const wikidataKgRouter = router({
         );
         if (!rows[0]) throw new Error("Molécule introuvable");
         const mol = rows[0] as Record<string, unknown>;
-        const kgData = mol.wikidata_kg_data ? JSON.parse(mol.wikidata_kg_data as string) : null;
+        const kgData = readJsonColumn(mol.wikidata_kg_data);
         return {
           moleculeId: input.moleculeId,
           name: mol.name as string,
@@ -420,7 +423,8 @@ export const wikidataKgRouter = router({
       const conn = await getMysqlConnection();
       try {
         const [rows] = await conn.execute<mysql.RowDataPacket[]>(
-          "SELECT chemical_family, sub_family FROM molecules WHERE id = ? LIMIT 1",
+          // Colonnes réelles : chemicalFamily et chemical_class (ni chemical_family ni sub_family).
+          "SELECT chemicalFamily AS chemical_family, chemical_class AS sub_family FROM molecules WHERE id = ? LIMIT 1",
           [input.moleculeId]
         );
         if (rows[0]) {

@@ -37,7 +37,8 @@ export const sharedCollectionsRouter = router({
       return await db.getSharedCollectionByToken(input);
     }),
   
-  listMine: publicProcedure
+  // Réservée : elle ne renvoie que les données de l'utilisateur connecté.
+  listMine: protectedProcedure
     .query(async ({ ctx }) => {
       if (!ctx.user) throw new Error("Not authenticated");
       return await db.getUserSharedCollections(ctx.user.id);

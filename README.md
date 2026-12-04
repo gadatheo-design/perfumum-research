@@ -27,7 +27,7 @@ PERFUMUM est une plateforme web complète de gestion et documentation d'un proje
 ## 🛠 Stack Technique
 
 ### Frontend
-- **React 19** avec TypeScript
+- **React 18.3** avec TypeScript
 - **Wouter** pour le routing
 - **Tailwind CSS 4** pour le styling
 - **shadcn/ui** pour les composants UI
@@ -132,7 +132,6 @@ Les variables suivantes sont automatiquement injectées par la plateforme Manus 
 - `VITE_APP_ID` : ID application OAuth
 - `OAUTH_SERVER_URL` : URL serveur OAuth
 - `BUILT_IN_FORGE_API_KEY` : Clé API Manus (backend)
-- `VITE_FRONTEND_FORGE_API_KEY` : Clé API Manus (frontend)
 
 ---
 

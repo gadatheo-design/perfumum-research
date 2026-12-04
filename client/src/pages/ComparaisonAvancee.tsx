@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { useState, useMemo, useCallback } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -104,7 +104,7 @@ function MoleculeSelector({
   const [searchQuery, setSearchQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
-  const { data: molecules, isLoading } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading } = useAllMolecules();
 
   const filteredMolecules = useMemo(() => {
     if (!molecules) return [];

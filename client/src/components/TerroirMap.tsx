@@ -1,18 +1,18 @@
-// @ts-nocheck
 /**
  * Carte interactive des terroirs PERFUMUM avec clustering
  * Affiche les terroirs géographiquement avec regroupement des marqueurs dans les zones denses
  */
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import { MapView } from "./Map";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import type L from "leaflet";
+import { LeafletMap } from "./LeafletMap";
+import { createClusterGroup, fitToPoints, focusOn, htmlMarker, parseCoordinates } from "@/lib/leafletHelpers";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MapPin, Leaf, Thermometer, X, Filter, Layers, ZoomIn } from "lucide-react";
-import { MarkerClusterer, SuperClusterAlgorithm } from "@googlemaps/markerclusterer";
 
 // Types pour les terroirs (basé sur le schéma de la base de données)
 interface Terroir {
@@ -82,50 +82,43 @@ function createMarkerContent(terroir: Terroir, plantCount: number): HTMLElement 
   return div;
 }
 
-// Renderer personnalisé pour les clusters
-function createClusterRenderer() {
-  return {
-    render: ({ count, position }: { count: number; position: google.maps.LatLng }) => {
-      // Taille du cluster basée sur le nombre de marqueurs
-      const size = Math.min(50 + Math.log2(count) * 10, 80);
-      
-      // Couleur du cluster basée sur la densité
-      let bgColor = "#8b5cf6"; // Violet par défaut
-      if (count >= 10) bgColor = "#ef4444"; // Rouge pour haute densité
-      else if (count >= 5) bgColor = "#f59e0b"; // Orange pour densité moyenne
-      else if (count >= 3) bgColor = "#3b82f6"; // Bleu pour faible densité
-      
-      const div = document.createElement("div");
-      div.innerHTML = `
-        <div style="
-          background: linear-gradient(135deg, ${bgColor}, ${bgColor}dd);
-          border: 4px solid white;
-          border-radius: 50%;
-          width: ${size}px;
-          height: ${size}px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-          cursor: pointer;
-          transition: all 0.3s ease;
-        " onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
-          <span style="color: white; font-weight: bold; font-size: ${size > 60 ? '18px' : '16px'}; line-height: 1;">
-            ${count}
-          </span>
-          <span style="color: rgba(255,255,255,0.8); font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px;">
-            terroirs
-          </span>
-        </div>
-      `;
-      
-      return new google.maps.marker.AdvancedMarkerElement({
-        position,
-        content: div,
-      });
-    },
-  };
+// Aspect d'un groupe de terroirs, d'après le nombre de marqueurs regroupés
+function renderCluster(count: number): HTMLElement {
+  // Taille du cluster basée sur le nombre de marqueurs
+  const size = Math.min(50 + Math.log2(count) * 10, 80);
+
+  // Couleur du cluster basée sur la densité
+  let bgColor = "#8b5cf6"; // Violet par défaut
+  if (count >= 10) bgColor = "#ef4444"; // Rouge pour haute densité
+  else if (count >= 5) bgColor = "#f59e0b"; // Orange pour densité moyenne
+  else if (count >= 3) bgColor = "#3b82f6"; // Bleu pour faible densité
+
+  const div = document.createElement("div");
+  div.innerHTML = `
+    <div style="
+      background: linear-gradient(135deg, ${bgColor}, ${bgColor}dd);
+      border: 4px solid white;
+      border-radius: 50%;
+      width: ${size}px;
+      height: ${size}px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    " onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+      <span style="color: white; font-weight: bold; font-size: ${size > 60 ? '18px' : '16px'}; line-height: 1;">
+        ${count}
+      </span>
+      <span style="color: rgba(255,255,255,0.8); font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px;">
+        terroirs
+      </span>
+    </div>
+  `;
+
+  return div;
 }
 
 // Panneau d'information du terroir
@@ -340,10 +333,16 @@ function ClusterInfoTooltip({
 
 // Composant principal
 export function TerroirMap({ className }: { className?: string }) {
-  const mapRef = useRef<google.maps.Map | null>(null);
-  const markersRef = useRef<google.maps.marker.AdvancedMarkerElement[]>([]);
-  const clustererRef = useRef<MarkerClusterer | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  // La carte en état, pour relancer l'effet des marqueurs quand elle est prête
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
+  // Points des marqueurs affichés, pour recadrer à la fermeture du panneau
+  const pointsRef = useRef<{ lat: number; lng: number }[]>([]);
   const [selectedTerroirId, setSelectedTerroirId] = useState<number | null>(null);
+  // Lu dans l'effet des marqueurs sans le relancer : une sélection ne doit
+  // pas reconstruire tous les marqueurs.
+  const selectedTerroirIdRef = useRef<number | null>(null);
+  selectedTerroirIdRef.current = selectedTerroirId;
   const [climateFilter, setClimateFilter] = useState<string | null>(null);
   const [clusteringEnabled, setClusteringEnabled] = useState(true);
 
@@ -360,119 +359,97 @@ export function TerroirMap({ className }: { className?: string }) {
   const selectedTerroir = terroirs?.find(t => t.id === selectedTerroirId) as Terroir | undefined ?? null;
 
   // Filtrer les terroirs par climat
-  const filteredTerroirs = (terroirs?.filter(t => {
-    if (!climateFilter) return true;
-    return t.climateType === climateFilter;
-  }) || []) as Terroir[];
+  const filteredTerroirs = useMemo(
+    () =>
+      (terroirs?.filter(t => {
+        if (!climateFilter) return true;
+        return t.climateType === climateFilter;
+      }) || []) as Terroir[],
+    [terroirs, climateFilter]
+  );
 
   // Compter les plantes par terroir (simplifié)
   const getPlantCount = useCallback((_terroirId: number): number => {
     return 5;
   }, []);
 
-  // Initialiser la carte avec les marqueurs
-  const handleMapReady = useCallback((map: google.maps.Map) => {
+  // La carte est créée centrée sur l'Europe/Afrique (initialCenter, initialZoom)
+  const handleMapReady = useCallback((map: L.Map) => {
     mapRef.current = map;
-    
-    // Centre initial sur l'Europe/Afrique
-    map.setCenter({ lat: 20, lng: 10 });
-    map.setZoom(2);
+    // Le coin haut gauche porte le compteur de terroirs : les boutons de
+    // zoom vont en bas à droite, où Google Maps les plaçait.
+    map.zoomControl?.setPosition("bottomright");
+    setMapInstance(map);
   }, []);
 
   // Mettre à jour les marqueurs et le clustering quand les terroirs changent
   useEffect(() => {
-    if (!mapRef.current || !filteredTerroirs.length) return;
-
-    // Nettoyer l'ancien clusterer
-    if (clustererRef.current) {
-      clustererRef.current.clearMarkers();
-      clustererRef.current.setMap(null);
-      clustererRef.current = null;
-    }
-
-    // Supprimer les anciens marqueurs
-    markersRef.current.forEach(marker => {
-      marker.map = null;
-    });
-    markersRef.current = [];
+    const map = mapInstance;
+    if (!map) return;
 
     // Créer les nouveaux marqueurs
-    const newMarkers: google.maps.marker.AdvancedMarkerElement[] = [];
-    
-    filteredTerroirs.forEach(terroir => {
-      if (!terroir.latitude || !terroir.longitude) return;
+    const newMarkers: L.Marker[] = [];
+    const points: { lat: number; lng: number }[] = [];
 
-      const lat = parseFloat(terroir.latitude);
-      const lng = parseFloat(terroir.longitude);
-      
-      if (isNaN(lat) || isNaN(lng)) return;
+    filteredTerroirs.forEach(terroir => {
+      const position = parseCoordinates(terroir.latitude, terroir.longitude);
+      if (!position) return;
 
       const plantCount = getPlantCount(terroir.id);
-      
-      const marker = new google.maps.marker.AdvancedMarkerElement({
-        position: { lat, lng },
+
+      const marker = htmlMarker(position, createMarkerContent(terroir, plantCount), {
         title: terroir.name,
-        content: createMarkerContent(terroir, plantCount),
       });
 
       // Événement de clic sur le marqueur individuel
-      marker.addListener("click", () => {
+      marker.on("click", () => {
         setSelectedTerroirId(terroir.id);
-        
+
         // Centrer la carte sur le terroir
-        mapRef.current?.panTo({ lat, lng });
-        mapRef.current?.setZoom(8);
+        if (mapRef.current) focusOn(mapRef.current, position, 8);
       });
 
       newMarkers.push(marker);
+      points.push(position);
     });
 
-    markersRef.current = newMarkers;
-
-    // Créer le clusterer si activé
+    // Regrouper les marqueurs si le clustering est activé
+    let clusterGroup: L.MarkerClusterGroup | null = null;
     if (clusteringEnabled && newMarkers.length > 0) {
-      clustererRef.current = new MarkerClusterer({
-        map: mapRef.current,
-        markers: newMarkers,
-        algorithm: new SuperClusterAlgorithm({
-          radius: 80,
-          maxZoom: 12,
-        }),
-        renderer: createClusterRenderer(),
-        onClusterClick: (_, cluster, map) => {
-          // Zoom sur le cluster au clic
-          const bounds = cluster.bounds;
-          if (bounds) {
-            map.fitBounds(bounds);
-          }
-        },
-      });
+      // Un clic sur un groupe zoome sur les terroirs qu'il contient
+      clusterGroup = createClusterGroup({ radius: 80, maxZoom: 12, render: renderCluster });
+      clusterGroup.addLayers(newMarkers);
+      map.addLayer(clusterGroup);
     } else {
       // Ajouter les marqueurs directement à la carte sans clustering
-      newMarkers.forEach(marker => {
-        marker.map = mapRef.current;
-      });
+      newMarkers.forEach(marker => marker.addTo(map));
     }
 
     // Ajuster la vue pour montrer tous les marqueurs
-    if (newMarkers.length > 0 && !selectedTerroirId) {
-      const bounds = new google.maps.LatLngBounds();
-      newMarkers.forEach(marker => {
-        if (marker.position) {
-          bounds.extend(marker.position as google.maps.LatLng);
-        }
-      });
-      mapRef.current?.fitBounds(bounds);
+    pointsRef.current = points;
+    if (points.length > 0 && !selectedTerroirIdRef.current) {
+      fitToPoints(map, points);
     }
 
-    // Cleanup
+    // Cleanup : retirer le groupe et les marqueurs
     return () => {
-      if (clustererRef.current) {
-        clustererRef.current.clearMarkers();
-        clustererRef.current.setMap(null);
+      if (clusterGroup) {
+        clusterGroup.clearLayers();
+        map.removeLayer(clusterGroup);
       }
+      newMarkers.forEach(marker => marker.remove());
     };
-  }, [filteredTerroirs, getPlantCount, selectedTerroirId, clusteringEnabled]);
+  }, [mapInstance, filteredTerroirs, getPlantCount, clusteringEnabled]);
+
+  // À la fermeture du panneau d'un terroir, revenir à la vue d'ensemble
+  const previousSelectedRef = useRef<number | null>(null);
+  useEffect(() => {
+    const previous = previousSelectedRef.current;
+    previousSelectedRef.current = selectedTerroirId;
+    if (previous !== null && selectedTerroirId === null && mapInstance) {
+      fitToPoints(mapInstance, pointsRef.current);
+    }
+  }, [selectedTerroirId, mapInstance]);
 
   // Transformer les données des plantes pour l'affichage
   const plantsForDisplay: PlantTerroir[] = selectedTerroirPlants?.map((p: any) => ({
@@ -494,7 +471,8 @@ export function TerroirMap({ className }: { className?: string }) {
   return (
     <div className={`relative ${className}`}>
       {/* Carte */}
-      <MapView
+      <LeafletMap
+        ariaLabel="Carte des terroirs"
         className="w-full h-[600px] rounded-lg overflow-hidden"
         initialCenter={{ lat: 20, lng: 10 }}
         initialZoom={2}

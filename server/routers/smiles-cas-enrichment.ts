@@ -3,6 +3,7 @@
  * Feature 4.6 — Enrichissement SMILES via PubChem CID
  */
 import { adminProcedure, router, publicProcedure, protectedProcedure } from "../_core/trpc";
+import { outboundSignal } from "../_core/outbound";
 import { z } from "zod";
 import { 
   previewSmilesAndCasEnrichment, 
@@ -106,7 +107,7 @@ export const smilesEnrichmentRouter = router({
         if (!mol.pubchemCid) continue;
         try {
           const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${mol.pubchemCid}/property/IsomericSMILES,CanonicalSMILES/JSON`;
-          const response = await fetch(url, { headers: { "User-Agent": "PERFUMUM-Research/1.0" } });
+          const response = await fetch(url, { signal: outboundSignal(), headers: { "User-Agent": "PERFUMUM-Research/1.0" } });
 
           if (!response.ok) {
             results.push({ moleculeId: mol.id, moleculeName: mol.name, pubchemCid: mol.pubchemCid, status: "error", message: `HTTP ${response.status}` });
@@ -188,7 +189,7 @@ export const smilesEnrichmentRouter = router({
         if (!mol.casNumber) continue;
         try {
           const searchUrl = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(mol.casNumber)}/property/IsomericSMILES,CanonicalSMILES,CID/JSON`;
-          const response = await fetch(searchUrl, { headers: { "User-Agent": "PERFUMUM-Research/1.0" } });
+          const response = await fetch(searchUrl, { signal: outboundSignal(), headers: { "User-Agent": "PERFUMUM-Research/1.0" } });
 
           if (response.status === 404) {
             results.push({ moleculeId: mol.id, moleculeName: mol.name, casNumber: mol.casNumber, status: "not_found", message: "CAS non trouve dans PubChem" });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { publicProcedure, router } from "../_core/trpc";
 import { getDb } from "../db/core";
 import { molecules, plants } from "../../drizzle/schema";
@@ -1511,7 +1512,7 @@ export const resinMaturationRouter = router({
     .input(z.object({ id: z.string() }))
     .query(async ({ input }) => {
       const profile = RESIN_PROFILES.find((r) => r.id === input.id);
-      if (!profile) throw new Error(`Résine non trouvée: ${input.id}`);
+      if (!profile) throw new TRPCError({ code: "NOT_FOUND", message: `Résine non trouvée: ${input.id}` });
       return profile;
     }),
 

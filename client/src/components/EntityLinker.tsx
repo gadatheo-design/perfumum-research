@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { useState, useMemo } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -92,7 +92,7 @@ export function EntityLinker({ referenceId, referenceTitle, onUpdate }: EntityLi
   const { data: existingLinks, refetch: refetchLinks } = trpc.referenceEntityLinks.getForReference.useQuery(referenceId);
 
   // Search entities based on type
-  const { data: molecules } = trpc.molecules.list.useQuery(undefined, { enabled: selectedEntityType === "molecule" });
+  const { data: molecules } = useAllMolecules({ enabled: selectedEntityType === "molecule" });
   const { data: plants } = trpc.plants.list.useQuery(undefined, { enabled: selectedEntityType === "plant" });
   const { data: recettes } = trpc.recettes.list.useQuery(undefined, { enabled: selectedEntityType === "recette" });
   const { data: terroirsData } = trpc.terroirs.getAll.useQuery(undefined, { enabled: selectedEntityType === "terroir" });

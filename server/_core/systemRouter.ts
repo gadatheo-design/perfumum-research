@@ -4,6 +4,7 @@ import { adminProcedure, publicProcedure, router } from "./trpc";
 import { cache } from "../cache";
 import { metrics } from "../metrics";
 import { cacheMonitor } from "../cacheMonitor";
+import { getServicesStatus } from "./services";
 
 export const systemRouter = router({
   health: publicProcedure
@@ -15,6 +16,11 @@ export const systemRouter = router({
     .query(() => ({
       ok: true,
     })),
+
+  // État des services (modèle de langage, génération d'images,
+  // notifications, stockage, cartes, géocodage). Public : aucune valeur
+  // secrète, et toute page doit pouvoir griser un bouton sans connexion.
+  services: publicProcedure.query(() => getServicesStatus()),
 
   notifyOwner: adminProcedure
     .input(

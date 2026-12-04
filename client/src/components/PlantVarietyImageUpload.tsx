@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { trpc } from '@/lib/trpc';
+import { ServiceDisabledBanner } from '@/components/ServiceDisabledBanner';
 import { useToast } from '@/hooks/use-toast';
 import {
   Upload, CheckCircle2, AlertCircle, X, Loader2, Camera, ImageIcon,
@@ -182,6 +183,9 @@ export function PlantVarietyImageUpload({ latinName, isAdmin, onSuccess }: Props
             {latinName && <span className="text-sm font-normal text-muted-foreground italic ml-1">— {latinName}</span>}
           </DialogTitle>
         </DialogHeader>
+        <ServiceDisabledBanner service="storage">
+          Les images ne peuvent pas être enregistrées tant que le stockage des fichiers n'est pas disponible.
+        </ServiceDisabledBanner>
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-2">
           {/* Genre / Espèce / Cultivar */}

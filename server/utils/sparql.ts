@@ -6,10 +6,11 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
+import { OUTBOUND_USER_AGENT } from "../_core/env";
+
 export const SPARQL_ENDPOINT = "https://query.wikidata.org/sparql";
 
-const WIKIDATA_USER_AGENT =
-  "PERFUMUM-Research/1.0 (https://perfumum.manus.space; olfactory-research-project) Node.js/fetch";
+const WIKIDATA_USER_AGENT = OUTBOUND_USER_AGENT;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONFIG
@@ -100,8 +101,11 @@ export async function sparqlQuery(
       if (response.status === 429 || response.status === 503) {
         // Respect Retry-After header if present
         const retryAfter = response.headers.get("Retry-After");
-        const serverDelay = retryAfter
-          ? parseInt(retryAfter, 10) * 1000
+        // Plafonné : un Retry-After de plusieurs minutes bloquait la requête
+        // web d'autant. Valeur illisible : repli sur le délai progressif.
+        const retryAfterMs = retryAfter ? parseInt(retryAfter, 10) * 1000 : NaN;
+        const serverDelay = Number.isFinite(retryAfterMs) && retryAfterMs >= 0
+          ? Math.min(retryAfterMs, cfg.maxDelayMs)
           : null;
 
         if (attempt >= cfg.maxRetries) {

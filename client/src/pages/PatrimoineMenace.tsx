@@ -1,5 +1,6 @@
 // @ts-nocheck
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import L from 'leaflet';
 import { trpc } from '@/lib/trpc';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -7,7 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertTriangle, Leaf, Shield, MapPin, Map as MapIcon, BarChart3, Clock, BookOpen, ExternalLink, Skull, TrendingDown, TreePine, Dna, FlaskConical, Globe, Network } from 'lucide-react';
 import { Link } from 'wouter';
-import { MapView } from '@/components/Map';
+import { LeafletMap } from '@/components/LeafletMap';
+import { POPUP_OPTIONS, circleMarker, escapeHtml, fitToPoints } from '@/lib/leafletHelpers';
+import { zoneRings } from '@/lib/zoneCoordinates';
 import { ZoneSpeciesPanel } from '@/components/ZoneSpeciesPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -15,9 +18,13 @@ export default function PatrimoineMenace() {
   const [iucnFilter, setIucnFilter] = useState<string | undefined>(undefined);
   const [citesFilter, setCitesFilter] = useState<string | undefined>(undefined);
   const [showMap, setShowMap] = useState(false);
-  const [mapInstance, setMapInstance] = useState<google.maps.Map | null>(null);
-  const [markers, setMarkers] = useState<google.maps.Marker[]>([]);
-  const [overlays, setOverlays] = useState<google.maps.Polygon[]>([]);
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
+  // Couches posées sur la carte : gardées hors de l'état, elles ne servent
+  // qu'à être retirées.
+  const markersRef = useRef<L.CircleMarker[]>([]);
+  const overlaysRef = useRef<L.Polygon[]>([]);
+  // Le cadrage initial ne se fait qu'une fois par carte.
+  const fittedMapRef = useRef<L.Map | null>(null);
   const [showOverlays, setShowOverlays] = useState(true);
   const [overlayFilter, setOverlayFilter] = useState<string | undefined>(undefined);
   const [selectedZone, setSelectedZone] = useState<{ 
@@ -32,67 +39,71 @@ export default function PatrimoineMenace() {
     description?: string | null;
   } | null>(null);
 
-  const { data: geographicZones } = trpc.plantsConservation.listGeographicZones.useQuery();
-
-  // Mettre à jour les overlays quand les filtres changent
-  useEffect(() => {
-    if (!mapInstance || !geographicZones) return;
-    
-    // Nettoyer les anciens overlays
-    overlays.forEach(overlay => overlay.setMap(null));
-    
-    if (!showOverlays) {
-      setOverlays([]);
-      return;
-    }
-    
-    const newOverlays: google.maps.Polygon[] = [];
-    
-    geographicZones
-      .filter(zone => !overlayFilter || zone.zoneType === overlayFilter)
-      .forEach((zone) => {
-        const polygon = new google.maps.Polygon({
-          paths: zone.coordinates,
-          strokeColor: zone.overlayColor,
-          strokeOpacity: 0.8,
-          strokeWeight: 2,
-          fillColor: zone.overlayColor,
-          fillOpacity: parseFloat(zone.overlayOpacity || '0.3'),
-          map: mapInstance,
-        });
-        
-        const infoWindow = new google.maps.InfoWindow({
-          content: `
-            <div style="padding: 12px; max-width: 350px;">
-              <h3 style="font-weight: bold; margin-bottom: 8px; color: ${zone.overlayColor};">${zone.name}</h3>
-              <p style="margin-bottom: 8px;">${zone.description}</p>
-              <div style="display: grid; grid-template-columns: auto 1fr; gap: 8px; font-size: 0.9em;">
-                <strong>Région:</strong><span>${zone.region}</span>
-                <strong>Niveau de menace:</strong><span>${zone.threatLevel}</span>
-                <strong>Espèces:</strong><span>${zone.speciesCount}</span>
-                <strong>Priorité:</strong><span>${zone.conservationPriority}</span>
-              </div>
-              ${zone.sustainableAlternatives ? `<p style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #ddd; font-size: 0.9em;"><strong>Alternatives:</strong> ${zone.sustainableAlternatives}</p>` : ''}
-              ${zone.conservationEfforts ? `<p style="margin-top: 4px; font-size: 0.9em;"><strong>Efforts:</strong> ${zone.conservationEfforts}</p>` : ''}
-            </div>
-          `,
-        });
-        
-        polygon.addListener('click', (event: google.maps.PolyMouseEvent) => {
-          infoWindow.setPosition(event.latLng);
-          infoWindow.open(mapInstance);
-        });
-        
-        newOverlays.push(polygon);
-      });
-    
-    setOverlays(newOverlays);
-  }, [mapInstance, geographicZones, showOverlays, overlayFilter]);
+  const { data: geographicZones, isLoading: zonesLoading } = trpc.plantsConservation.listGeographicZones.useQuery();
 
   const { data: threatenedPlants, isLoading } = trpc.plantsConservation.listThreatened.useQuery({
     iucn: iucnFilter as any,
     cites: citesFilter as any,
   });
+
+  // La carte est détruite quand on la masque : ne plus rien poser dessus.
+  useEffect(() => {
+    if (!showMap) setMapInstance(null);
+  }, [showMap]);
+
+  // Zones géographiques : posées quand la carte ET les zones sont là, et
+  // reposées quand les filtres changent.
+  useEffect(() => {
+    overlaysRef.current.forEach(overlay => overlay.remove());
+    overlaysRef.current = [];
+
+    if (!mapInstance || !geographicZones || !showOverlays) return;
+
+    const newOverlays: L.Polygon[] = [];
+
+    geographicZones
+      .filter(zone => !overlayFilter || zone.zoneType === overlayFilter)
+      .forEach((zone) => {
+        // Deux formes de contour dans la base : voir zoneCoordinates.ts.
+        const rings = zoneRings(zone.coordinates);
+        if (rings.length === 0) return;
+
+        const polygon = L.polygon(rings, {
+          color: zone.overlayColor,
+          opacity: 0.8,
+          weight: 2,
+          fillColor: zone.overlayColor,
+          fillOpacity: parseFloat(zone.overlayOpacity || '0.3'),
+        }).addTo(mapInstance);
+
+        // La fenêtre s'ouvre au point cliqué de la zone.
+        polygon.bindPopup(
+          `
+            <div style="padding: 12px; max-width: 350px;">
+              <h3 style="font-weight: bold; margin-bottom: 8px; color: ${escapeHtml(zone.overlayColor)};">${escapeHtml(zone.name)}</h3>
+              <p style="margin-bottom: 8px;">${escapeHtml(zone.description)}</p>
+              <div style="display: grid; grid-template-columns: auto 1fr; gap: 8px; font-size: 0.9em;">
+                <strong>Région:</strong><span>${escapeHtml(zone.region)}</span>
+                <strong>Niveau de menace:</strong><span>${escapeHtml(zone.threatLevel)}</span>
+                <strong>Espèces:</strong><span>${escapeHtml(zone.speciesCount)}</span>
+                <strong>Priorité:</strong><span>${escapeHtml(zone.conservationPriority)}</span>
+              </div>
+              ${zone.sustainableAlternatives ? `<p style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #ddd; font-size: 0.9em;"><strong>Alternatives:</strong> ${escapeHtml(zone.sustainableAlternatives)}</p>` : ''}
+              ${zone.conservationEfforts ? `<p style="margin-top: 4px; font-size: 0.9em;"><strong>Efforts:</strong> ${escapeHtml(zone.conservationEfforts)}</p>` : ''}
+            </div>
+          `,
+          { ...POPUP_OPTIONS, maxWidth: 380 }
+        );
+
+        newOverlays.push(polygon);
+      });
+
+    overlaysRef.current = newOverlays;
+
+    return () => {
+      newOverlays.forEach(overlay => overlay.remove());
+    };
+  }, [mapInstance, geographicZones, showOverlays, overlayFilter]);
 
   const iucnLabels: Record<string, { label: string; color: string; description: string }> = {
     EX: { label: 'Éteint', color: 'bg-black text-white', description: 'Espèce disparue' },
@@ -113,6 +124,84 @@ export default function PatrimoineMenace() {
     NONE: { label: 'Non listé', description: 'Pas de restriction CITES' },
     UNKNOWN: { label: 'Inconnu', description: 'Statut CITES à vérifier' },
   };
+
+  // Un marqueur par plante qui a des coordonnées GPS : posés quand la carte
+  // ET les plantes sont là, et reposés quand les filtres changent la liste.
+  useEffect(() => {
+    markersRef.current.forEach(marker => marker.remove());
+    markersRef.current = [];
+
+    if (!mapInstance || !threatenedPlants) return;
+
+    const newMarkers: L.CircleMarker[] = [];
+
+    threatenedPlants.forEach((plant) => {
+      // Utiliser les vraies coordonnées GPS si disponibles
+      const lat = plant.latitude ? parseFloat(plant.latitude) : null;
+      const lng = plant.longitude ? parseFloat(plant.longitude) : null;
+
+      if (lat && lng && Number.isFinite(lat) && Number.isFinite(lng)) {
+        const coords = { lat, lng };
+
+        const marker = circleMarker(coords, {
+          radius: 10,
+          fillColor: getColorForStatus(plant.conservationStatus || ''),
+          fillOpacity: 0.9,
+          strokeColor: '#fff',
+          strokeWeight: 2,
+          title: plant.name,
+        }).addTo(mapInstance);
+
+        const iucnInfo = plant.conservationStatus ? iucnLabels[plant.conservationStatus] : null;
+        marker.bindPopup(
+          `
+            <div style="padding: 8px; max-width: 300px;">
+              <h3 style="font-weight: bold; margin-bottom: 4px;">${escapeHtml(plant.name)}</h3>
+              <p style="font-style: italic; color: #666; margin-bottom: 8px;">${escapeHtml(plant.latinName || '')}</p>
+              ${iucnInfo ? `<p style="margin-bottom: 4px;"><strong>Statut IUCN:</strong> ${escapeHtml(iucnInfo.label)}</p>` : ''}
+              ${plant.origin ? `<p style="margin-bottom: 4px;"><strong>Origine:</strong> ${escapeHtml(plant.origin)}</p>` : ''}
+              ${plant.conservationNotes ? `<p style="margin-top: 8px; font-size: 0.9em; color: #666;">${escapeHtml(plant.conservationNotes)}</p>` : ''}
+            </div>
+          `,
+          POPUP_OPTIONS
+        );
+
+        newMarkers.push(marker);
+      }
+    });
+
+    markersRef.current = newMarkers;
+
+    return () => {
+      newMarkers.forEach(marker => marker.remove());
+    };
+    // iucnLabels est une table fixe, recréée à chaque rendu : hors des dépendances.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapInstance, threatenedPlants]);
+
+  // Cadrage initial sur l'ensemble des zones et des marqueurs, une fois par
+  // carte, quand les deux listes sont arrivées. Déclaré après les deux effets
+  // ci-dessus : il lit les couches qu'ils viennent de poser.
+  useEffect(() => {
+    if (!mapInstance || zonesLoading || isLoading) return;
+    if (fittedMapRef.current === mapInstance) return;
+
+    const points: { lat: number; lng: number }[] = [];
+    overlaysRef.current.forEach(overlay => {
+      (overlay.getLatLngs().flat(2) as L.LatLng[]).forEach(point => {
+        points.push({ lat: point.lat, lng: point.lng });
+      });
+    });
+    markersRef.current.forEach(marker => {
+      const point = marker.getLatLng();
+      points.push({ lat: point.lat, lng: point.lng });
+    });
+
+    if (points.length === 0) return;
+    fittedMapRef.current = mapInstance;
+    // Pas de plafond de zoom : l'ancienne carte cadrait au plus près.
+    fitToPoints(mapInstance, points, { padding: 20, maxZoom: 18 });
+  }, [mapInstance, zonesLoading, isLoading, geographicZones, threatenedPlants]);
 
   return (
     <div className="container mx-auto py-8 space-y-8">
@@ -327,128 +416,10 @@ export default function PatrimoineMenace() {
                   onClose={() => setSelectedZone(null)}
                 />
               )}
-              <MapView
-                onMapReady={(map) => {
-                  setMapInstance(map);
-                  
-                  // Nettoyer les anciens marqueurs et overlays
-                  markers.forEach(marker => marker.setMap(null));
-                  overlays.forEach(overlay => overlay.setMap(null));
-                  const newMarkers: google.maps.Marker[] = [];
-                  const newOverlays: google.maps.Polygon[] = [];
-                  
-                  const bounds = new google.maps.LatLngBounds();
-                  
-                  // Ajouter les overlays de zones géographiques
-                  if (geographicZones && showOverlays) {
-                    geographicZones
-                      .filter(zone => !overlayFilter || zone.zoneType === overlayFilter)
-                      .forEach((zone) => {
-                        const polygon = new google.maps.Polygon({
-                          paths: zone.coordinates,
-                          strokeColor: zone.overlayColor,
-                          strokeOpacity: 0.8,
-                          strokeWeight: 2,
-                          fillColor: zone.overlayColor,
-                          fillOpacity: parseFloat(zone.overlayOpacity || '0.3'),
-                          map: map,
-                        });
-                        
-                        const infoWindow = new google.maps.InfoWindow({
-                          content: `
-                            <div style="padding: 12px; max-width: 350px;">
-                              <h3 style="font-weight: bold; margin-bottom: 8px; color: ${zone.overlayColor};">${zone.name}</h3>
-                              <p style="margin-bottom: 8px;">${zone.description}</p>
-                              <div style="display: grid; grid-template-columns: auto 1fr; gap: 8px; font-size: 0.9em;">
-                                <strong>Région:</strong><span>${zone.region}</span>
-                                <strong>Niveau de menace:</strong><span>${zone.threatLevel}</span>
-                                <strong>Espèces:</strong><span>${zone.speciesCount}</span>
-                                <strong>Priorité:</strong><span>${zone.conservationPriority}</span>
-                              </div>
-                              ${zone.sustainableAlternatives ? `<p style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #ddd; font-size: 0.9em;"><strong>Alternatives:</strong> ${zone.sustainableAlternatives}</p>` : ''}
-                              ${zone.conservationEfforts ? `<p style="margin-top: 4px; font-size: 0.9em;"><strong>Efforts:</strong> ${zone.conservationEfforts}</p>` : ''}
-                            </div>
-                          `,
-                        });
-                        
-                        polygon.addListener('click', () => {
-                          setSelectedZone({
-                            id: zone.id,
-                            name: zone.name,
-                            color: zone.overlayColor || '#3b82f6',
-                            threatLevel: zone.threatLevel,
-                            conservationPriority: zone.conservationPriority,
-                            conservationEfforts: zone.conservationEfforts,
-                            sustainableAlternatives: zone.sustainableAlternatives,
-                            speciesCount: zone.speciesCount,
-                            description: zone.description,
-                          });
-                        });
-                        
-                        newOverlays.push(polygon);
-                        
-                        // Étendre les bounds pour inclure la zone
-                        zone.coordinates.forEach((coord: {lat: number, lng: number}) => {
-                          bounds.extend(new google.maps.LatLng(coord.lat, coord.lng));
-                        });
-                      });
-                  }
-                  
-                  // Ajouter un marqueur pour chaque plante avec coordonnées GPS
-                  if (threatenedPlants) {
-                    threatenedPlants?.forEach((plant) => {
-                      // Utiliser les vraies coordonnées GPS si disponibles
-                      const lat = plant.latitude ? parseFloat(plant.latitude) : null;
-                      const lng = plant.longitude ? parseFloat(plant.longitude) : null;
-                      
-                      if (lat && lng) {
-                        const coords = { lat, lng };
-                        
-                        const marker = new google.maps.Marker({
-                          position: coords,
-                          map: map,
-                          title: plant.name,
-                          icon: {
-                            path: google.maps.SymbolPath.CIRCLE,
-                            scale: 10,
-                            fillColor: getColorForStatus(plant.conservationStatus || ''),
-                            fillOpacity: 0.9,
-                            strokeColor: '#fff',
-                            strokeWeight: 2,
-                          },
-                        });
-                        
-                        const iucnInfo = plant.conservationStatus ? iucnLabels[plant.conservationStatus] : null;
-                        const infoWindow = new google.maps.InfoWindow({
-                          content: `
-                            <div style="padding: 8px; max-width: 300px;">
-                              <h3 style="font-weight: bold; margin-bottom: 4px;">${plant.name}</h3>
-                              <p style="font-style: italic; color: #666; margin-bottom: 8px;">${plant.latinName || ''}</p>
-                              ${iucnInfo ? `<p style="margin-bottom: 4px;"><strong>Statut IUCN:</strong> ${iucnInfo.label}</p>` : ''}
-                              ${plant.origin ? `<p style="margin-bottom: 4px;"><strong>Origine:</strong> ${plant.origin}</p>` : ''}
-                              ${plant.conservationNotes ? `<p style="margin-top: 8px; font-size: 0.9em; color: #666;">${plant.conservationNotes}</p>` : ''}
-                            </div>
-                          `,
-                        });
-                        
-                        marker.addListener('click', () => {
-                          infoWindow.open(map, marker);
-                        });
-                        
-                        newMarkers.push(marker);
-                        bounds.extend(coords);
-                      }
-                    });
-                  }
-                  
-                  setMarkers(newMarkers);
-                  setOverlays(newOverlays);
-                  
-                  // Ajuster la vue pour inclure tous les éléments
-                  if (newMarkers.length > 0 || newOverlays.length > 0) {
-                    map.fitBounds(bounds);
-                  }
-                }}
+              <LeafletMap
+                className="h-full"
+                ariaLabel="Carte des espèces menacées et des zones de conservation"
+                onMapReady={setMapInstance}
               />
             </div>
           </CardContent>

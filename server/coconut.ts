@@ -1,3 +1,4 @@
+import { outboundSignal } from "./_core/outbound";
 /**
  * Service LOTUS (Linked Open natUral producTS) — remplace COCONUT
  * API publique gratuite pour l'enrichissement des molécules avec données de produits naturels
@@ -442,7 +443,7 @@ export async function searchCOCONUT(name: string, limit: number = 5): Promise<CO
     try {
       const url = `${LOTUS_API_BASE}/search/simple?query=${encodeURIComponent(variant)}&limit=${limit}`;
       
-      const response = await fetch(url, {
+      const response = await fetch(url, { signal: outboundSignal(),
         headers: { 'Accept': 'application/json' },
       });
       
@@ -476,7 +477,7 @@ export async function getCOCONUTMolecule(lotusId: string): Promise<COCONUTMolecu
   try {
     const url = `${LOTUS_API_BASE}/search/simple?query=${encodeURIComponent(lotusId)}&limit=1`;
     
-    const response = await fetch(url, {
+    const response = await fetch(url, { signal: outboundSignal(),
       headers: { 'Accept': 'application/json' },
     });
     
@@ -501,7 +502,7 @@ export async function searchCOCONUTBySMILES(smiles: string): Promise<COCONUTMole
   try {
     const url = `${LOTUS_API_BASE}/search/simple?query=${encodeURIComponent(smiles)}&limit=5`;
     
-    const response = await fetch(url, {
+    const response = await fetch(url, { signal: outboundSignal(),
       headers: { 'Accept': 'application/json' },
     });
     
@@ -547,7 +548,7 @@ export async function enrichMoleculeFromCOCONUT(moleculeName: string, casNumber?
       await sleep(DELAY_MS);
       try {
         const casUrl = `${LOTUS_API_BASE}/search/simple?query=${encodeURIComponent(casNumber.trim())}&limit=3`;
-        const casResponse = await fetch(casUrl, { headers: { 'Accept': 'application/json' } });
+        const casResponse = await fetch(casUrl, { signal: outboundSignal(), headers: { 'Accept': 'application/json' } });
         if (casResponse.ok) {
           const casData = await casResponse.json() as { naturalProducts?: Record<string, unknown>[] };
           if (casData.naturalProducts && casData.naturalProducts.length > 0) {

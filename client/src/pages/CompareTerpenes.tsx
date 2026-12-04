@@ -1,4 +1,5 @@
 import { safeJsonParse } from "@/lib/utils";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { useState } from "react";
 import { Link } from "wouter";
 import { Header } from "@/components/layout/Header";
@@ -32,7 +33,7 @@ export default function CompareTerpenes() {
   });
   
   // Charger tous les terpènes
-  const { data: allMolecules, isLoading } = trpc.molecules.list.useQuery();
+  const { data: allMolecules, isLoading } = useAllMolecules();
   const terpenes = allMolecules?.filter(m => TERPENE_IDS.includes(m.id)) || [];
   
   const selectedTerpenes = terpenes.filter(t => selectedIds.includes(t.id));

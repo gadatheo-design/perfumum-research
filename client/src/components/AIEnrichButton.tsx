@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
@@ -13,6 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Sparkles, Loader2, CheckCircle2, AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useService } from "@/hooks/useServices";
 
 interface AIEnrichButtonProps {
   entityType: "plant" | "rawMaterial";
@@ -25,6 +25,7 @@ interface AIEnrichButtonProps {
 
 export function AIEnrichButton({ entityType, entityId, entityName, onEnrichSuccess, size = "sm", variant = "outline" }: AIEnrichButtonProps) {
   const { toast } = useToast();
+  const ai = useService("llm");
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<any>(null);
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
@@ -69,6 +70,8 @@ export function AIEnrichButton({ entityType, entityId, entityName, onEnrichSucce
   return (
     <>
       <Button variant={variant} size={size} onClick={handleOpen}
+        disabled={!ai.available}
+        title={ai.available ? undefined : "Fonction d'IA désactivée sur cette installation"}
         className="gap-1.5 text-amber-600 border-amber-400/50 hover:bg-amber-50 hover:border-amber-500 dark:text-amber-400 dark:hover:bg-amber-950/30">
         <Sparkles className="h-3.5 w-3.5" />
         Enrichir avec l'IA

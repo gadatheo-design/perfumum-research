@@ -1,3 +1,4 @@
+import { outboundSignal } from "./_core/outbound";
 /**
  * Service ChEBI (Chemical Entities of Biological Interest)
  * API gratuite de l'EBI pour l'enrichissement des données moléculaires
@@ -119,7 +120,7 @@ export async function searchChEBI(name: string): Promise<ChEBISearchResult[]> {
     
     const url = `${CHEBI_BASE}/test/getLiteEntity?search=${encodeURIComponent(englishName)}&searchCategory=ALL&maximumResults=5&starsCategory=ALL`;
     
-    const response = await fetch(url, {
+    const response = await fetch(url, { signal: outboundSignal(),
       headers: {
         'Accept': 'application/json',
       },
@@ -154,7 +155,7 @@ export async function getChEBIEntity(chebiId: string): Promise<ChEBIEntity | nul
   try {
     const url = `${CHEBI_BASE}/test/getCompleteEntity?chebiId=${encodeURIComponent(chebiId)}`;
     
-    const response = await fetch(url, {
+    const response = await fetch(url, { signal: outboundSignal(),
       headers: {
         'Accept': 'application/json',
       },

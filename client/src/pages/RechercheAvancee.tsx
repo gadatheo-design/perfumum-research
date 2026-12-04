@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { safeJsonParse } from "@/lib/utils";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { motion, AnimatePresence } from "framer-motion";
@@ -332,7 +332,7 @@ export default function RechercheAvancee() {
   
   const searchInputRef = useRef<HTMLInputElement>(null);
   
-  const { data: molecules = [], isLoading: loadingMolecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules = [], isLoading: loadingMolecules } = useAllMolecules();
   const { data: civilisations = [], isLoading: loadingCivilisations } = trpc.civilisations?.list.useQuery();
   const { data: plants = [], isLoading: loadingPlants } = trpc.plants?.list.useQuery();
 

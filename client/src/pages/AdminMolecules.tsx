@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { useState, useEffect } from "react";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { trpc } from "../lib/trpc";
 import { Button } from "../components/ui/button";
@@ -107,7 +107,7 @@ export default function AdminMolecules() {
   const [selectedFamilyIds, setSelectedFamilyIds] = useState<number[]>([]);
   const [familyPopoverOpen, setFamilyPopoverOpen] = useState(false);
 
-  const { data: molecules, isLoading, refetch } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading, refetch } = useAllMolecules();
   const { data: chemicalFamilies } = trpc.chemicalFamilies?.listAll.useQuery();
   
   const updateRadarMutation = trpc.molecules?.updateRadar.useMutation({

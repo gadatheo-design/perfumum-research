@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { publicProcedure, router } from '../_core/trpc';
 import { getDb } from '../db/core';
+import { queryRows } from '../db/rawQuery';
 import mysql from 'mysql2/promise';
 import { getMysqlConnection } from "../db/mysqlPool";
 
@@ -70,7 +71,8 @@ export const resinTobaccoRecipesRouter = router({
       const db = await getDb();
       if (!db) return null;
       
-      const [rows] = await (db as any).execute(`
+      // queryRows : db.execute(texte, paramètres) n'envoie pas les paramètres.
+      const rows = await queryRows(db, `
         SELECT id, name, category, gamme, description, 
                notes_tete, notes_coeur, notes_fond,
                formula, protocol, intensity, maturationTime, 

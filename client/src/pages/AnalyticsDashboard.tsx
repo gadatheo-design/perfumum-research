@@ -1,4 +1,5 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { useAllMolecules } from "@/hooks/useAllPages";
 import { VoirAussi } from "@/components/VoirAussi";
 import { 
   BarChart3, 
@@ -18,7 +19,7 @@ import { trpc } from "@/lib/trpc";
 
 export default function AnalyticsDashboard() {
   // Récupérer les statistiques
-  const { data: molecules, isLoading: loadingMolecules } = trpc.molecules?.list.useQuery();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
 
   // Calculer les statistiques par famille

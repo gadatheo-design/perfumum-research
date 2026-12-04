@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { outboundSignal } from "../_core/outbound";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { assertLlmAvailable } from "../_core/aiAvailability";
 import { TRPCError } from "@trpc/server";
 import * as db from "../db";
 import { or, lt } from "drizzle-orm";
@@ -266,6 +268,7 @@ export const bibliographyRouter = router({
         offset: z.number().default(0),
       }))
       .mutation(async ({ input }) => {
+        assertLlmAvailable();
         const { invokeLLM } = await import('../_core/llm');
         const dbConn = await db.getDb();
         if (!dbConn) throw new Error('DB non disponible');
@@ -432,7 +435,7 @@ export const bibliographyRouter = router({
       .query(async ({ input }) => {
         const doi = input.doi.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//, '');
         const url = `https://api.crossref.org/works/${encodeURIComponent(doi)}`;
-        const res = await fetch(url, { headers: { 'User-Agent': 'PERFUMUM-Research/1.0 (mailto:research@perfumum.fr)' } });
+        const res = await fetch(url, { signal: outboundSignal(), headers: { 'User-Agent': 'PERFUMUM-Research/1.0 (mailto:research@perfumum.fr)' } });
         if (!res.ok) throw new Error(`CrossRef: ${res.status} pour DOI ${doi}`);
         const json = await res.json() as { message: Record<string, unknown> };
         const m = json.message;
@@ -474,7 +477,7 @@ export const bibliographyRouter = router({
           const q = encodeURIComponent(input.title.trim());
           apiUrl = `https://api.openalex.org/works?search=${q}&per-page=5&mailto=research@perfumum.fr`;
         }
-        const res = await fetch(apiUrl);
+        const res = await fetch(apiUrl, { signal: outboundSignal() });
         if (!res.ok) throw new Error(`OpenAlex: ${res.status}`);
         const json = await res.json() as Record<string, unknown>;
         const works: Record<string, unknown>[] = json.results
@@ -954,7 +957,6 @@ export const bibliographyRouter = router({
             WHERE (title LIKE ${pattern}
               OR authors LIKE ${pattern}
               OR doi LIKE ${pattern})
-            AND deprecated_at IS NULL
             ORDER BY year DESC
             LIMIT ${input.limit}`
         );

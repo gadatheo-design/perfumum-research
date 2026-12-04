@@ -1,6 +1,8 @@
 // @ts-nocheck
 import { useState, useRef, useCallback } from "react";
 import { trpc } from "@/lib/trpc";
+import { useService } from "@/hooks/useServices";
+import { ServiceDisabledBanner } from "@/components/ServiceDisabledBanner";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +29,7 @@ type FilterPlant = "missingDescription" | "missingOlfactiveProfile" | "missingTh
 type FilterMat = "missingDescription" | "missingOlfactiveNotes" | "missingUsages" | "all";
 
 export default function AIBatchEnrich() {
+  const ai = useService("llm");
   const [activeTab, setActiveTab] = useState<"plants" | "rawMaterials">("plants");
   const [filterPlant, setFilterPlant] = useState<FilterPlant>("missingDescription");
   const [filterMat, setFilterMat] = useState<FilterMat>("missingDescription");
@@ -158,6 +161,9 @@ export default function AIBatchEnrich() {
           </div>
         </div>
 
+        <ServiceDisabledBanner service="llm">
+          L'enrichissement automatique n'est pas disponible : le bouton de lancement est désactivé. Les statistiques restent consultables.
+        </ServiceDisabledBanner>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <StatCard icon={<Leaf className="h-4 w-4 text-emerald-500" />} label="Plantes total" value={plantStats.data?.total ?? "…"} />
           <StatCard icon={<AlertCircle className="h-4 w-4 text-amber-500" />} label="Sans description" value={plantStats.data?.missingDescription ?? "…"} sub="plantes" />
@@ -236,7 +242,7 @@ export default function AIBatchEnrich() {
 
                 <div className="pt-2 space-y-2">
                   {!isRunning ? (
-                    <Button onClick={startBatch} className="w-full gap-2 bg-amber-600 hover:bg-amber-700 text-white">
+                    <Button onClick={startBatch} disabled={!ai.available} className="w-full gap-2 bg-amber-600 hover:bg-amber-700 text-white">
                       <Play className="h-4 w-4" />Lancer l'enrichissement
                     </Button>
                   ) : (

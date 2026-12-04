@@ -1,8 +1,10 @@
-// @ts-nocheck
 import { safeJsonParse } from "@/lib/utils";
-import { useState, useMemo, useRef, useCallback } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Link } from "wouter";
-import { MapView } from "@/components/Map";
+import type L from "leaflet";
+import { LeafletMap } from "@/components/LeafletMap";
+import { escapeHtml, htmlMarker, POPUP_OPTIONS } from "@/lib/leafletHelpers";
+import { supplierCountryPosition, type PlacePosition } from "@/lib/placeCoordinates";
 import { trpc } from "@/lib/trpc";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -373,51 +375,41 @@ export default function SourcingHub() {
   }, [suppliers, filterCategory, filterType, filterCountry, search, sortBy]);
 
   const [viewMode, setViewMode] = useState<"list" | "map">("list");
-  const mapRef = useRef<any>(null);
-  const markersRef = useRef<any[]>([]);
+  // La carte est démontée en vue « liste » : elle est gardée dans un état pour
+  // que les épingles soient posées dès que la carte ET les fournisseurs sont là.
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
+  const markersRef = useRef<L.Marker[]>([]);
 
-  // Coordonnées par pays pour la carte
-  const COUNTRY_COORDS: Record<string, { lat: number; lng: number }> = {
-    "Suisse": { lat: 46.8182, lng: 8.2275 },
-    "France": { lat: 46.2276, lng: 2.2137 },
-    "Allemagne": { lat: 51.1657, lng: 10.4515 },
-    "USA": { lat: 37.0902, lng: -95.7129 },
-    "Belgique": { lat: 50.5039, lng: 4.4699 },
-    "Royaume-Uni": { lat: 55.3781, lng: -3.4360 },
-    "Pays-Bas": { lat: 52.1326, lng: 5.2913 },
-    "Espagne": { lat: 40.4637, lng: -3.7492 },
-    "Italie": { lat: 41.8719, lng: 12.5674 },
-    "Inde": { lat: 20.5937, lng: 78.9629 },
-    "Brésil": { lat: -14.2350, lng: -51.9253 },
-    "Maroc": { lat: 31.7917, lng: -7.0926 },
-    "Turquie": { lat: 38.9637, lng: 35.2433 },
-    "Bulgarie": { lat: 42.7339, lng: 25.4858 },
-    "Grèce": { lat: 39.0742, lng: 21.8243 },
-    "Égypte": { lat: 26.8206, lng: 30.8025 },
-    "Madagascar": { lat: -18.7669, lng: 46.8691 },
-    "Indonésie": { lat: -0.7893, lng: 113.9213 },
-    "Sri Lanka": { lat: 7.8731, lng: 80.7718 },
-    "Chine": { lat: 35.8617, lng: 104.1954 },
-    "Japon": { lat: 36.2048, lng: 138.2529 },
-    "Canada": { lat: 56.1304, lng: -106.3468 },
-    "Australie": { lat: -25.2744, lng: 133.7751 },
-    "Afrique du Sud": { lat: -30.5595, lng: 22.9375 },
-  };
+  // La carte disparaît avec la vue « carte » : ne pas garder l'ancienne.
+  useEffect(() => {
+    if (viewMode !== "map") {
+      markersRef.current = [];
+      setMapInstance(null);
+    }
+  }, [viewMode]);
 
-  const handleMapReady = useCallback((map: any) => {
-    mapRef.current = map;
+  useEffect(() => {
+    const map = mapInstance;
+    if (!map || viewMode !== "map") return;
+
+    // Retirer les épingles déjà posées
+    markersRef.current.forEach(marker => marker.remove());
+    markersRef.current = [];
+
     // Placer les épingles pour chaque fournisseur
-    const suppliersByCountry: Record<string, any[]> = {};
+    // Une épingle par pays : deux écritures d'un même pays (« USA »,
+    // « États-Unis ») trouvent la même position et partagent la même épingle.
+    type CountryGroup = { country: string; suppliers: any[] };
+    const suppliersByCountry = new Map<PlacePosition, CountryGroup>();
     suppliers?.forEach((s: any) => {
-      if (s.country) {
-        if (!suppliersByCountry[s.country]) suppliersByCountry[s.country] = [];
-        suppliersByCountry[s.country].push(s);
-      }
+      const coords = supplierCountryPosition(s.country);
+      if (!coords) return;
+      const group: CountryGroup = suppliersByCountry.get(coords) ?? { country: s.country, suppliers: [] };
+      group.suppliers.push(s);
+      suppliersByCountry.set(coords, group);
     });
 
-    Object.entries(suppliersByCountry).forEach(([country, countrySuppliers]) => {
-      const coords = COUNTRY_COORDS[country];
-      if (!coords) return;
+    suppliersByCountry.forEach(({ country, suppliers: countrySuppliers }, coords) => {
 
       const catCounts = { tabac: 0, cannabis: 0, parfum: 0, botanique: 0 };
       countrySuppliers.forEach((s: any) => {
@@ -427,30 +419,23 @@ export default function SourcingHub() {
 
       const pinEl = document.createElement('div');
       pinEl.style.cssText = 'background:#1e293b;color:white;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);';
-      pinEl.innerHTML = `<div style="font-size:12px;margin-bottom:2px;">${country}</div><div style="font-size:10px;opacity:0.8;">${countrySuppliers.length} fournisseur${countrySuppliers.length > 1 ? 's' : ''}</div>`;
+      pinEl.innerHTML = `<div style="font-size:12px;margin-bottom:2px;">${escapeHtml(country)}</div><div style="font-size:10px;opacity:0.8;">${countrySuppliers.length} fournisseur${countrySuppliers.length > 1 ? 's' : ''}</div>`;
 
-      const marker = new window.google.maps.marker.AdvancedMarkerElement({
-        map,
-        position: coords,
-        title: country,
-        content: pinEl,
-      });
+      const marker = htmlMarker(coords, pinEl, { title: country }).addTo(map);
 
-      // InfoWindow au clic
-      const infoWindow = new window.google.maps.InfoWindow({
-        content: `<div style="font-family:sans-serif;min-width:180px;">
-          <h3 style="margin:0 0 8px;font-size:14px;font-weight:700;">${country}</h3>
-          ${countrySuppliers.map(s => `<div style="margin:4px 0;font-size:12px;"><strong>${s.name}</strong><br/><span style="color:#64748b;">${SUPPLIER_TYPE_LABELS[s.supplierType] || s.supplierType}</span></div>`).join('')}
+      // Fenêtre au clic
+      marker.bindPopup(
+        `<div style="font-family:sans-serif;min-width:180px;">
+          <h3 style="margin:0 0 8px;font-size:14px;font-weight:700;">${escapeHtml(country)}</h3>
+          ${countrySuppliers.map(s => `<div style="margin:4px 0;font-size:12px;"><strong>${escapeHtml(s.name)}</strong><br/><span style="color:#64748b;">${escapeHtml(SUPPLIER_TYPE_LABELS[s.supplierType] || s.supplierType)}</span></div>`).join('')}
         </div>`,
-      });
-
-      marker.addListener('click', () => {
-        infoWindow.open(map, marker);
-      });
+        POPUP_OPTIONS
+      );
 
       markersRef.current.push(marker);
     });
-  }, [suppliers]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapInstance, suppliers, viewMode]);
 
   const stats = useMemo(() => ({
     total: suppliers?.length,
@@ -617,11 +602,12 @@ export default function SourcingHub() {
       {viewMode === "map" && (
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="rounded-xl overflow-hidden border border-border/50 shadow-sm">
-            <MapView
+            <LeafletMap
               initialCenter={{ lat: 30, lng: 10 }}
               initialZoom={2}
-              onMapReady={handleMapReady}
+              onMapReady={setMapInstance}
               className="h-[500px]"
+              ariaLabel="Carte des fournisseurs par pays"
             />
           </div>
           <p className="text-xs text-muted-foreground mt-2 text-center">

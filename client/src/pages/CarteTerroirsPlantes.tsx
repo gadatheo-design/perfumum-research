@@ -1,5 +1,5 @@
-// @ts-nocheck
 import { useState, useCallback, useMemo, useEffect } from "react";
+import L from "leaflet";
 import { trpc } from "@/lib/trpc";
 import { Header } from "@/components/layout/Header";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -12,7 +12,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MapView } from "@/components/Map";
+import { LeafletMap } from "@/components/LeafletMap";
+import {
+  POPUP_OPTIONS,
+  circleMarker,
+  escapeHtml,
+  fitToPoints,
+  focusOn,
+  parseCoordinates,
+  type LatLngLike,
+} from "@/lib/leafletHelpers";
 import { Link } from "wouter";
 import { 
   MapPin, 
@@ -123,8 +132,7 @@ export default function CarteTerroirsPlantes() {
   const [selectedCountry, setSelectedCountry] = useState<string>("all");
   const [selectedClimate, setSelectedClimate] = useState<string>("all");
   const [selectedTerroir, setSelectedTerroir] = useState<Terroir | null>(null);
-  const [mapInstance, setMapInstance] = useState<google.maps.Map | null>(null);
-  const [markers, setMarkers] = useState<google.maps.Marker[]>([]);
+  const [mapInstance, setMapInstance] = useState<L.Map | null>(null);
   const [activeTab, setActiveTab] = useState<string>("carte");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
@@ -188,54 +196,52 @@ export default function CarteTerroirsPlantes() {
   }, [filteredTerroirs]);
 
   // Callback quand la carte est prête
-  const handleMapReady = useCallback((map: google.maps.Map) => {
+  const handleMapReady = useCallback((map: L.Map) => {
     setMapInstance(map);
-    map.setCenter({ lat: 25, lng: 10 });
-    map.setZoom(2);
+    map.setView([25, 10], 2);
+    // L'onglet « Carte » démonte la carte quand on le quitte : on oublie
+    // alors l'instance, pour ne rien poser sur une carte détruite.
+    map.on("unload", () => {
+      setMapInstance(current => (current === map ? null : current));
+    });
   }, []);
 
   // Mettre à jour les marqueurs quand les terroirs changent
   useEffect(() => {
     if (!mapInstance) return;
 
-    // Supprimer les anciens marqueurs
-    markers.forEach(marker => marker.setMap(null));
+    const created: L.CircleMarker[] = [];
+    const points: LatLngLike[] = [];
 
     // Créer les nouveaux marqueurs
-    const newMarkers = terroirsWithCoords.map((terroir: Terroir) => {
-      const lat = parseFloat(terroir.latitude!);
-      const lng = parseFloat(terroir.longitude!);
-      
-      if (isNaN(lat) || isNaN(lng)) return null;
+    terroirsWithCoords.forEach((terroir: Terroir) => {
+      const position = parseCoordinates(terroir.latitude, terroir.longitude);
+      if (!position) return;
 
       // Taille du marqueur basée sur le nombre de plantes
       const plantCount = plantCountByTerroir[terroir.id] || 0;
       const scale = Math.min(8 + plantCount * 1.5, 18);
+      const climateColor = getClimateColor(terroir.climateType);
 
-      const marker = new google.maps.Marker({
-        position: { lat, lng },
-        map: mapInstance,
+      const marker = circleMarker(position, {
+        radius: scale,
+        fillColor: climateColor,
+        fillOpacity: 0.85,
+        strokeColor: "#ffffff",
+        strokeWeight: 2,
         title: `${terroir.name} (${plantCount} plantes)`,
-        icon: {
-          path: google.maps.SymbolPath.CIRCLE,
-          scale: scale,
-          fillColor: getClimateColor(terroir.climateType),
-          fillOpacity: 0.85,
-          strokeColor: "#ffffff",
-          strokeWeight: 2,
-        },
       });
 
-      // Info window au clic
-      const infoWindow = new google.maps.InfoWindow({
-        content: `
+      // Fenêtre d'information au clic
+      marker.bindPopup(
+        `
           <div style="padding: 12px; max-width: 300px; font-family: system-ui, sans-serif;">
-            <h3 style="font-weight: 600; font-size: 16px; margin-bottom: 4px; color: #1f2937;">${terroir.name}</h3>
-            <p style="color: #6b7280; margin-bottom: 8px; font-size: 14px;">${terroir.country}${terroir.region ? `, ${terroir.region}` : ''}</p>
+            <h3 style="font-weight: 600; font-size: 16px; margin-bottom: 4px; color: #1f2937;">${escapeHtml(terroir.name)}</h3>
+            <p style="color: #6b7280; margin-bottom: 8px; font-size: 14px;">${escapeHtml(terroir.country)}${terroir.region ? `, ${escapeHtml(terroir.region)}` : ''}</p>
             
             <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
-              ${terroir.climateType ? `<span style="background: ${getClimateColor(terroir.climateType)}20; color: ${getClimateColor(terroir.climateType)}; padding: 2px 8px; border-radius: 12px; font-size: 12px;">${getClimateLabel(terroir.climateType)}</span>` : ''}
-              ${terroir.altitude ? `<span style="background: #f3f4f6; color: #4b5563; padding: 2px 8px; border-radius: 12px; font-size: 12px;">⛰️ ${terroir.altitude}</span>` : ''}
+              ${terroir.climateType ? `<span style="background: ${climateColor}20; color: ${climateColor}; padding: 2px 8px; border-radius: 12px; font-size: 12px;">${escapeHtml(getClimateLabel(terroir.climateType))}</span>` : ''}
+              ${terroir.altitude ? `<span style="background: #f3f4f6; color: #4b5563; padding: 2px 8px; border-radius: 12px; font-size: 12px;">⛰️ ${escapeHtml(terroir.altitude)}</span>` : ''}
             </div>
             
             <div style="border-top: 1px solid #e5e7eb; padding-top: 10px; margin-top: 6px;">
@@ -244,48 +250,36 @@ export default function CarteTerroirsPlantes() {
               </p>
             </div>
             
-            ${terroir.reputation ? `<p style="font-size: 12px; color: #6b7280; margin-top: 8px; line-height: 1.4;">${terroir.reputation.substring(0, 150)}${terroir.reputation.length > 150 ? '...' : ''}</p>` : ''}
+            ${terroir.reputation ? `<p style="font-size: 12px; color: #6b7280; margin-top: 8px; line-height: 1.4;">${escapeHtml(terroir.reputation.substring(0, 150))}${terroir.reputation.length > 150 ? '...' : ''}</p>` : ''}
           </div>
         `,
-      });
+        POPUP_OPTIONS
+      );
 
-      marker.addListener("click", () => {
+      marker.on("click", () => {
         setSelectedTerroir(terroir);
-        infoWindow.open(mapInstance, marker);
       });
 
-      return marker;
-    }).filter(Boolean) as google.maps.Marker[];
+      marker.addTo(mapInstance);
+      created.push(marker);
+      points.push(position);
+    });
 
-    setMarkers(newMarkers);
+    // Ajuster le zoom pour voir tous les marqueurs, sans dépasser le zoom 10
+    fitToPoints(mapInstance, points, { maxZoom: 10 });
 
-    // Ajuster le zoom pour voir tous les marqueurs
-    if (newMarkers.length > 0) {
-      const bounds = new google.maps.LatLngBounds();
-      newMarkers.forEach(marker => {
-        const pos = marker.getPosition();
-        if (pos) bounds.extend(pos);
-      });
-      mapInstance.fitBounds(bounds);
-      
-      const listener = google.maps.event.addListener(mapInstance, "idle", () => {
-        const zoom = mapInstance.getZoom();
-        if (zoom && zoom > 10) mapInstance.setZoom(10);
-        google.maps.event.removeListener(listener);
-      });
-    }
+    // Supprimer les marqueurs au prochain passage ou au démontage
+    return () => {
+      created.forEach(marker => marker.remove());
+    };
   }, [mapInstance, terroirsWithCoords, plantCountByTerroir]);
 
   // Centrer la carte sur un terroir
   const focusOnTerroir = (terroir: Terroir) => {
     setSelectedTerroir(terroir);
-    if (mapInstance && terroir.latitude && terroir.longitude) {
-      const lat = parseFloat(terroir.latitude);
-      const lng = parseFloat(terroir.longitude);
-      if (!isNaN(lat) && !isNaN(lng)) {
-        mapInstance.setCenter({ lat, lng });
-        mapInstance.setZoom(8);
-      }
+    const position = parseCoordinates(terroir.latitude, terroir.longitude);
+    if (mapInstance && position) {
+      focusOn(mapInstance, position, 8);
     }
   };
 
@@ -442,7 +436,13 @@ export default function CarteTerroirsPlantes() {
                   <div className="lg:col-span-2">
                     <Card className="overflow-hidden">
                       <div className="h-[400px] md:h-[500px] lg:h-[600px]">
-                        <MapView onMapReady={handleMapReady} />
+                        <LeafletMap
+                          onMapReady={handleMapReady}
+                          initialCenter={{ lat: 25, lng: 10 }}
+                          initialZoom={2}
+                          ariaLabel="Carte des terroirs et de leurs plantes"
+                          className="h-full"
+                        />
                       </div>
                     </Card>
                     
