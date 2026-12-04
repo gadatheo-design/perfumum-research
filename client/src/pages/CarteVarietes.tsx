@@ -130,10 +130,10 @@ export default function CarteVarietes() {
     return varietiesData
       .filter((v: any) => v.countryOfOrigin)
       .map((v: any) => {
-        // Le pays d'origine donne la position : le centre du pays, le même
-        // à chaque affichage. Les variétés d'un même pays sont au même
-        // point ; le regroupement les sépare (un clic sur un groupe les
-        // écarte en étoile).
+        // Le lieu d'origine donne la position : le centre du pays ou de la
+        // région indiqués, le même à chaque affichage. Les variétés d'un
+        // même lieu sont au même point ; le regroupement les sépare (un
+        // clic sur un groupe les écarte en étoile).
         const coords = varietyCountryPosition(v.countryOfOrigin);
         if (!coords) return null;
 
@@ -224,7 +224,7 @@ export default function CarteVarietes() {
             📍 ${escapeHtml(variety.countryOfOrigin)}
           </p>
           <p style="margin: 0 0 8px 0; color: #888; font-size: 11px; font-style: italic;">
-            Position : centre du pays d'origine (approximative)
+            Position approximative : centre du pays ou de la région indiqués
           </p>
           <div style="
             display: inline-block;

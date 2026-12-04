@@ -1,6 +1,6 @@
 # Rapport du lot A — couper les dernières dépendances à Manus
 
-État au 03.12.2026, suite comprise. Les étapes 0 à 6 sont faites et poussées sur `claude/charming-edison-6tnuvl` (pull request #2), ainsi que la suite demandée le 03.12 après lecture de ce rapport : voir « Suite du 03.12 ». Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
+État au 04.12.2026, suites du 03.12 et du 04.12 comprises. Les étapes 0 à 6 sont faites et poussées sur `claude/charming-edison-6tnuvl` (pull request #2), ainsi que la suite demandée le 03.12 après lecture de ce rapport et ses deux réglages du 04.12 : voir « Suite du 03.12 » et « Suite du 04.12 ». Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
 
 ## L'essentiel
 
@@ -131,7 +131,7 @@ En plus de ce que tu demandais : les deux formes sont lues aussi quand elles arr
 - **Synonymes.** La recherche ignore la casse, les accents et les espaces, puis passe par une table de synonymes vers la clé unique de la table. Les 7 variantes retrouvent leur entrée : Colombia → Colombie, Mexico → Mexique, Jamaica → Jamaïque, South Africa → Afrique du Sud, Thailand → Thaïlande, Macédoine du Nord → Macédoine, États-Unis → USA.
 - **Pays ajoutés** : Angola, Bulgarie, France, Italie, Liban (pour « Lebanon »), Pays-Bas, République dominicaine (pour « Dominican Republic »).
 - **Décalage aléatoire retiré.** Chaque variété est au centre de son pays, au même endroit à chaque affichage. Le regroupement ne s'arrête plus au zoom 12 : les variétés d'un même pays étant exactement au même point, un clic sur leur groupe les écarte en étoile.
-- **Fenêtre** : « Position : centre du pays d'origine (approximative) ».
+- **Fenêtre** : « Position : centre du pays d'origine (approximative) ». *Remplacée le 04.12 par « Position approximative : centre du pays ou de la région indiqués ».*
 
 En plus : « région, pays » retombe sur le pays quand la région est inconnue (avant, seule la partie avant la virgule était essayée). J'ai aussi ajouté quelques écritures anglaises courantes des mêmes pays (United States, North Macedonia, Italy, Netherlands, Bulgaria, Cyprus, Israel, Nepal), qui ne sont pas dans ta liste.
 
@@ -157,23 +157,51 @@ En plus : « région, pays » retombe sur le pays quand la région est inconnue 
 
 ### Ce que la suite laisse ouvert
 
-1. **CarteVarietes, regroupement coupé.** L'interrupteur de regroupement est gardé. Coupé, les variétés d'un même pays s'empilent au même point et seule celle du dessus se clique : c'est la contrepartie d'une position fixe. La liste à côté de la carte les montre toutes. À toi de dire s'il faut retirer l'interrupteur de cette page.
-2. **La mention « centre du pays d'origine »** s'affiche aussi pour les entrées qui sont des régions (« Kerala, Inde »), où la position est le centre de la région.
+1. **CarteVarietes, regroupement coupé.** L'interrupteur de regroupement est gardé. Coupé, les variétés d'un même pays s'empilent au même point et seule celle du dessus se clique : c'est la contrepartie d'une position fixe. La liste à côté de la carte les montre toutes. *Décidé le 04.12 : l'interrupteur reste, activé à l'ouverture.*
+2. **La mention « centre du pays d'origine »** s'affiche aussi pour les entrées qui sont des régions (« Kerala, Inde »), où la position est le centre de la région. *Corrigé le 04.12, voir plus bas.*
 3. **GhostVarietiesExplorer** n'a pas de regroupement : deux variétés au même dernier lieu s'empilent. Antérieur au lot.
 4. **`STORAGE_PROVIDER` avec une valeur inconnue** (une faute de frappe) vaut `manus` dans les deux modes, comme `LLM_PROVIDER` ; `/admin/services` affiche alors « non configuré ».
 5. **Stockage désactivé, `/files/` n'est pas servi.** Sur Render, `STORAGE_PROVIDER=local` est donc indispensable, sinon les 49 fichiers migrés ne s'affichent plus. Le guide le demandait déjà à l'étape 6 ; il le dit maintenant en toutes lettres.
 6. **`PatrimoineMenace`** contient une table de lieux morte (`getCoordinatesForOrigin`, jamais appelée) : les plantes y sont placées par leurs coordonnées. Relevé, non retiré.
 7. **Non vérifié** : le rendu des 15 zones et des 96 variétés sur la vraie base. Les tests portent sur tes valeurs et sur des contours fictifs de même forme.
 
+### Suite du 04.12
+
+Tes réponses au compte rendu de la suite.
+
+| Point | Décision | Fait |
+|---|---|---|
+| Écritures anglaises de pays ajoutées hors de ta liste | Acceptées. | Rien à changer. |
+| `SourcingHub` : une seule épingle pour deux écritures d'un même pays | Acceptée. | Rien à changer. |
+| Interrupteur de regroupement de `CarteVarietes` | Gardé, activé par défaut. | Il l'était déjà. Un test le fixe (`bfebb9b4`). |
+| Mention de position | « Position approximative : centre du pays ou de la région indiqués », partout. | `bfebb9b4` (tests), puis ce commit. |
+
+La mention n'existe qu'à un endroit de l'interface : la fenêtre des marqueurs de `/carte-varietes`. `SourcingHub` et `GhostVarietiesExplorer` n'en portent pas ; je n'en ai pas ajouté.
+
+| Commit | Contenu |
+|---|---|
+| `bfebb9b4` | Tests, poussés avant le correctif (règle 9) : `server/lieux-des-cartes.test.ts` attend la nouvelle mention et refuse l'ancienne, le garde-fou l'attend dans la fenêtre ouverte. Un test de plus fixe l'interrupteur : présent, activé à l'ouverture. Avant le correctif : 1 test unitaire échoue. |
+| ce commit | `client/src/pages/CarteVarietes.tsx` : la mention, et le commentaire qui l'explique. Ce rapport. |
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` | 118 fichiers, 1 646 tests passés, 1 ignoré. |
+| `pnpm check` | Vert. |
+| `pnpm build:standalone` | Vert. |
+| `pnpm test:standalone` | 32 vérifications passées ; la fenêtre ouverte de `/carte-varietes` porte la nouvelle mention. |
+
 ### L'image à déployer
 
-L'intégration continue publie une image par commit poussé, sous l'étiquette `sha-` suivie des 40 caractères du commit. L'image finale est celle du sommet de la branche, le commit qui porte ce rapport :
+L'intégration continue publie une image par commit poussé, sous l'étiquette `sha-` suivie des 40 caractères du commit.
+
+- **Image de la suite du 03.12** : `sha-dfb5d1f388cf152ebb494473475c53f79d17222f`. Elle ne contient pas la mention du 04.12.
+- **Décidé le 04.12** : pas d'image à part pour la mention ; elle sera déployée le jour de la bascule, avec `main`. L'intégration continue construit tout de même une image pour chaque commit poussé sur la branche ; celle du sommet se lit ainsi :
 
 ```bash
 git rev-parse origin/claude/charming-edison-6tnuvl
 ```
 
-Je te donne l'étiquette exacte en fin de session, une fois la construction terminée. Variables à ne pas oublier sur l'hébergeur : `STORAGE_PROVIDER=local` (point 5 ci-dessus).
+Variable à ne pas oublier sur l'hébergeur : `STORAGE_PROVIDER=local` (point 5 ci-dessus).
 
 ## Étape 4 : ce que le brief demandait, ce qui existe
 
