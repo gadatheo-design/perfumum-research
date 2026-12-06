@@ -46,8 +46,12 @@ describe("lecture de App.tsx", () => {
     expect(routes.length).toBeGreaterThan(400);
     expect(routes.find(route => route.path === "/")).toBeDefined();
     expect(routes.find(route => route.path === "/gammes")?.redirectTo).toBe("/gammes-hub");
-    // Une route en commentaire n'est pas une route.
-    expect(routes.find(route => route.path === "/galerie-botaniques")).toBeUndefined();
+    // Une route en commentaire n'est pas une route. (L'exemple était /galerie-botaniques, en commentaire
+    // dans App.tsx jusqu'au lot E, qui a rétabli sa route.)
+    const exemple = declaredRoutes(
+      'const R = () => (<Switch>{/* <Route path="/en-commentaire" component={A} /> */}<Route path="/servie" component={B} /></Switch>);'
+    );
+    expect(exemple.map(route => route.path)).toEqual(["/servie"]);
   });
 
   it("une adresse se suit jusqu'à sa page : paramètres, requête, redirection", () => {

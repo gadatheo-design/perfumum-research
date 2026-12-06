@@ -395,7 +395,9 @@ const TimelineBibliographie = React.lazy(() => import('./pages/TimelineBibliogra
 const FormulesReference = React.lazy(() => import('./pages/FormulesReference'));
 const ComparaisonAvancee = React.lazy(() => import('./pages/ComparaisonAvancee'));
 const TimelinePerfumum = React.lazy(() => import('./pages/TimelinePerfumum'));
-// import GalerieBotaniques from "./pages/GalerieBotaniques"; // Maintenant intégré dans Plants.tsx
+// Lot E, 06.12.2026 : la page est de nouveau servie à /galerie-botaniques (voir sa route). L'ancienne ligne,
+// « import GalerieBotaniques … // Maintenant intégré dans Plants.tsx », était en commentaire.
+const GalerieBotaniques = React.lazy(() => import('./pages/GalerieBotaniques'));
 const Gallery = React.lazy(() => import('./pages/Gallery'));
 const BatchImport = React.lazy(() => import('./pages/BatchImport'));
 const Ifra = React.lazy(() => import('./pages/Ifra'));
@@ -1024,7 +1026,11 @@ function Router() {
       {/* Lot E, 06.12.2026 — seconde déclaration, sans effet (la première redirige vers /recettes?tab=formules) :
           <LazyRoute path="/formules-reference" component={FormulesReference} /> */}
       <LazyRouteRaw path="/comparaison" component={ComparaisonAvancee} />
-      {/* <Route path="/galerie-botaniques" component={GalerieBotaniques} /> */} {/* Intégré dans /plants?tab=gallery */}
+      {/* Lot E, 06.12.2026 : route rétablie, comme le demande docs/plan-du-site.tsv. Elle était en commentaire
+          depuis que la galerie avait été reprise dans un onglet de l'ancienne page Plantes ; or /plants affiche
+          aujourd'hui l'Atlas des plantes, qui n'a pas cet onglet, et l'adresse menait à la page introuvable.
+          La page ne fait que lire : ses fiches sont écrites dans son fichier, elle n'appelle pas le serveur. */}
+      <LazyRouteRaw path="/galerie-botaniques" component={GalerieBotaniques} />
       <LazyRoute path="/galerie" component={Gallery} />
       <LazyRoute path="/gallery" component={Gallery} />
       <LazyRoute path="/galerie/import" component={BatchImport} />
