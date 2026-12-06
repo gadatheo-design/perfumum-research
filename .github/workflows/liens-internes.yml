@@ -1,0 +1,33 @@
+name: Liens internes
+
+# Lot E0 — chaque adresse écrite en dur dans le menu, les visites guidées et
+# la page Sourcing doit mener à une route déclarée dans client/src/App.tsx
+# (server/liens-internes.test.ts). Le test lit le code source : ni base, ni
+# navigateur, ni secret.
+
+on:
+  push:
+    branches: [main, autonomie, "claude/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: liens-internes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  liens:
+    name: Menu, visites guidées et Sourcing mènent à des routes déclarées
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Liens internes
+        run: pnpm exec vitest run server/liens-internes.test.ts
