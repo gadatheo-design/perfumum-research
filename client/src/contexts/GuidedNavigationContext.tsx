@@ -308,8 +308,7 @@ export const CREATOR_STEPS: GuidedStep[] = [
     title: 'Générateur IA',
     shortTitle: 'IA',
     description: "Générez des formules avec l'intelligence artificielle",
-    // Lot E0, 06.12.2026 : était '/generateur-formule', sans route ; App.tsx déclare GenerateurFormules à cette
-    // adresse (qui, pour l'instant, redirige vers /outils-hub?tab=formulation, comme l'entrée du menu).
+    // Lot E0, 06.12.2026 : était '/generateur-formule', sans route ; la page GenerateurFormules est à cette adresse.
     path: '/outils/generateur-formules',
     icon: '🤖',
     category: 'creation',
