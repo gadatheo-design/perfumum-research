@@ -822,8 +822,10 @@ function Router() {
       </Route>
       {/* Anciennes routes redirigées vers RecettesHub */}
       {/* Legacy redirects for accords and formules-reference */}
-      <Route path="/accords" component={() => <SimpleRedirect to="/recettes-hub?tab=accords" />} />
-      <Route path="/formules-reference" component={() => <SimpleRedirect to="/recettes-hub?tab=formules" />} />
+      {/* Lot E0, 06.12.2026 : ces deux redirections visaient /recettes-hub, qui n'a pas de route.
+          RecettesHub est servie à /recettes, et lit l'onglet dans ?tab=. */}
+      <Route path="/accords" component={() => <SimpleRedirect to="/recettes?tab=accords" />} />
+      <Route path="/formules-reference" component={() => <SimpleRedirect to="/recettes?tab=formules" />} />
       <LazyRoute path="/accords-legacy" component={Accords} />
       <LazyRoute path="/accords-dedies" component={AccordsDedies} />
       <LazyRoute path="/experimental-accords" component={ExperimentalAccords} />
