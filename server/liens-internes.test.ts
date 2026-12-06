@@ -4,8 +4,10 @@
  * Chaque adresse écrite en dur dans le menu, les visites guidées, la page
  * Sourcing et les cartes du hub des outils doit mener à une route déclarée
  * dans client/src/App.tsx — et, si cette route redirige, la redirection doit
- * elle aussi aboutir à une page. Les redirections de App.tsx sont vérifiées
- * une à une : leur cible existe et n'est pas une autre redirection.
+ * elle aussi aboutir à une page. Les redirections sont vérifiées une à une :
+ * leur cible existe et n'est pas une autre redirection. Depuis l'étape 3 du
+ * lot E, elles viennent toutes de la table
+ * `client/src/config/redirections.json`, que ce test lit avec App.tsx.
  *
  * Le 29.11.2026, quatorze adresses de ces fichiers ne menaient nulle part
  * (docs/RAPPORT-LOT-E0.md). Pour retirer une entrée sans la perdre, la mettre
@@ -17,12 +19,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { declaredRoutes, firstRouteFor, hardCodedAddresses, resolveAddress } from "./test-support/client-routes";
+import { declaredRoutes, firstRouteFor, hardCodedAddresses, resolveAddress, routesDuSite } from "./test-support/client-routes";
 
 const client = path.resolve(import.meta.dirname, "..", "client", "src");
 const read = (relative: string) => fs.readFileSync(path.join(client, relative), "utf8");
 
-const routes = declaredRoutes(read("App.tsx"));
+/** Les routes de App.tsx et celles de la table des redirections, dans l'ordre du routeur. */
+const routes = routesDuSite(path.resolve(import.meta.dirname, ".."));
 
 /** Fichiers surveillés, et le nombre minimal d'adresses qu'on doit y lire. */
 const SOURCES = [
@@ -37,15 +40,17 @@ const SOURCES = [
   { file: "components/content/FormulationContent.tsx", atLeast: 4 },
 ] as const;
 
-/** Les trois fichiers qui portent les cartes de /outils-hub. */
-const TOOLS_HUB = "/outils-hub";
+/** Les trois fichiers qui portent les cartes du hub des outils, servi à /outils depuis l'étape 3 du lot E. */
+const TOOLS_HUB = "/outils";
 const TOOLS_HUB_CARDS = SOURCES.filter(source => source.file.startsWith("components/content/"));
 
-describe("lecture de App.tsx", () => {
+describe("lecture de App.tsx et de la table des redirections", () => {
   it("les routes sont lues, redirections comprises", () => {
     expect(routes.length).toBeGreaterThan(400);
     expect(routes.find(route => route.path === "/")).toBeDefined();
-    expect(routes.find(route => route.path === "/gammes")?.redirectTo).toBe("/gammes-hub");
+    // Lot E, étape 3 : la page des gammes est servie à /gammes, et /gammes-hub y redirige, par la table.
+    expect(routes.find(route => route.path === "/gammes")).toMatchObject({ component: "GammesHub", redirectTo: undefined });
+    expect(routes.find(route => route.path === "/gammes-hub")).toMatchObject({ redirectTo: "/gammes", fromTable: true });
     // Une route en commentaire n'est pas une route. (L'exemple était /galerie-botaniques, en commentaire
     // dans App.tsx jusqu'au lot E, qui a rétabli sa route.)
     const exemple = declaredRoutes(
@@ -57,7 +62,8 @@ describe("lecture de App.tsx", () => {
   it("une adresse se suit jusqu'à sa page : paramètres, requête, redirection", () => {
     expect(resolveAddress("/plantes/12", routes)).toMatchObject({ ok: true, route: { path: "/plantes/:id" } });
     expect(resolveAddress("/molecules?search=linalol", routes)).toMatchObject({ ok: true, route: { path: "/molecules" } });
-    expect(resolveAddress("/gammes", routes)).toMatchObject({ ok: true, route: { path: "/gammes-hub" }, via: ["/gammes-hub"] });
+    expect(resolveAddress("/gammes-hub", routes)).toMatchObject({ ok: true, route: { path: "/gammes" }, via: ["/gammes"] });
+    expect(resolveAddress("/plants/12?vue=carte", routes)).toMatchObject({ ok: true, route: { path: "/plantes/:id" }, via: ["/plantes/:id"] });
     expect(resolveAddress("/cette-page-n-existe-pas", routes)).toMatchObject({ ok: false, reason: "aucune route" });
   });
 });
@@ -82,16 +88,17 @@ describe("chaque adresse écrite en dur mène à une route déclarée dans App.t
  * pas de route ; quatre outils redirigeaient vers le hub des outils, dont les
  * cartes renvoient à ces mêmes adresses.
  */
-describe("redirections de App.tsx", () => {
-  it("la cible de chaque SimpleRedirect est une route déclarée, qui n'est pas elle-même une redirection", () => {
+describe("redirections du site", () => {
+  it("la cible de chaque redirection est une route déclarée, qui n'est pas elle-même une redirection", () => {
     const redirects = routes.filter(route => route.redirectTo !== undefined);
-    // Garde contre un test qui passerait à vide.
-    expect(redirects.length).toBeGreaterThanOrEqual(8);
+    // Garde contre un test qui passerait à vide : les 84 lignes « rediriger » du plan et la ligne « retirer ».
+    expect(redirects.length).toBeGreaterThanOrEqual(85);
 
     const broken: string[] = [];
     for (const route of redirects) {
       const target = route.redirectTo as string;
-      const landing = firstRouteFor(target, routes);
+      // Une cible à paramètre (`/plantes/:id`) reçoit une valeur.
+      const landing = firstRouteFor(target.replace(/:[A-Za-z]+/g, "valeur"), routes);
       const where = `${route.path} → ${target} (ligne ${route.line})`;
       if (!landing) broken.push(`${where} : aucune route`);
       else if (landing.path === "/404") broken.push(`${where} : route de la page introuvable`);

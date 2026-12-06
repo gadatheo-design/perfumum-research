@@ -46,7 +46,8 @@ import { classifyTrpcPath } from "./_core/rateLimiter";
 import { closeAllPools, withMysqlConnection } from "./db/mysqlPool";
 import { appRouter } from "./routers";
 import { AI_PROCEDURES } from "./test-support/ai-procedures";
-import { defautDe, pagesGardees, type Compte, type PageGardee } from "./test-support/pages-gardees";
+import { readRedirectTable } from "./test-support/client-routes";
+import { adresseDExemple, defautDe, pagesGardees, type Compte, type PageGardee } from "./test-support/pages-gardees";
 import { lirePlan, RUBRIQUES_PUBLIQUES, RUBRIQUE_ADMIN } from "./test-support/plan-du-site";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -94,7 +95,8 @@ const MAP_PAGES: MapPage[] = [
   },
   { file: "pages/CarteInteractiveTerroirs.tsx", url: "/carte-interactive-terroirs" },
   { file: "pages/CartePlantesGPS.tsx", url: "/carte-plantes-gps" },
-  { file: "pages/admin/EuropeanaMap.tsx", url: "/admin/europeana-map" },
+  // Lot E, étape 3 : /admin/europeana-map redirige vers /europeana-map, où la même carte est servie.
+  { file: "pages/admin/EuropeanaMap.tsx", url: "/europeana-map" },
   { file: "pages/CarteOrigines.tsx", url: "/outils/carte-origines" },
   { file: "pages/SourcingHub.tsx", url: "/sourcing-hub", reveal: { role: "button", name: /carte/i } },
   { file: "pages/CarteTerroirsPlantes.tsx", url: "/carte-terroirs-plantes" },
@@ -630,7 +632,7 @@ const CRASH_PAGES = [
   "/landraces",
   "/heatmap-correlations",
   "/reseau-axes",
-  "/terpene-profiles",
+  "/profils-terpeniques", // /terpene-profiles le 16.11 ; elle y redirige depuis l'étape 3 du lot E
   "/reseau-plantes-terroirs",
   "/graphe-relations",
 ] as const;
@@ -714,7 +716,8 @@ describe("lot E0 : les pages qui plantaient le 16.11 s'ouvrent sans erreur dans 
  * sur une adresse du site) : la page doit s'ouvrir, onglets compris, sans
  * aucun message. Sur la base de test, connecté en administrateur.
  */
-const PROCEDURE_PAGES = ["/admin/data-quality", "/conservation", "/graphe-familles-chimiques", "/reseau", "/smiles"] as const;
+// /structures : la page était ouverte à /smiles le 16.11 ; /smiles y redirige depuis l'étape 3.
+const PROCEDURE_PAGES = ["/admin/data-quality", "/conservation", "/graphe-familles-chimiques", "/reseau", "/structures"] as const;
 
 describe("lot E : les pages en erreur de procédure le 16.11 s'ouvrent sans erreur dans la console", () => {
   it.each(PROCEDURE_PAGES.map(url => ({ url })))(
@@ -750,6 +753,15 @@ const REDIRECTED_TO_TAB = [
   // Lot E, étape 1 : ces deux adresses affichaient l'Atlas des plantes sur son premier onglet.
   { url: "/terroirs", path: "/plantes", tab: "terroirs", label: "Terroirs" },
   { url: "/varietes", path: "/plantes", tab: "varietes", label: "Variétés" },
+  // Lot E, étape 3 : la page des gammes est servie à /gammes, celle des outils à /outils. Les cinq
+  // adresses de gamme ouvrent leur onglet ; l'ancienne adresse d'un hub garde l'onglet demandé.
+  { url: "/gammes/petrichor", path: "/gammes", tab: "petrichor", label: "Pétrichor" },
+  { url: "/gammes/volcanique", path: "/gammes", tab: "volcanique", label: "Volcanique" },
+  { url: "/gammes/glaciaire", path: "/gammes", tab: "glaciaire", label: "Glaciaire" },
+  { url: "/gammes/biolab", path: "/gammes", tab: "bio-lab", label: "Bio-Lab" },
+  { url: "/gammes/mossi", path: "/gammes", tab: "mossi", label: "Mossi" },
+  { url: "/gammes-hub?tab=volcanique", path: "/gammes", tab: "volcanique", label: "Volcanique" },
+  { url: "/outils-hub?tab=calculateurs", path: "/outils", tab: "calculateurs", label: "Calculateurs" },
 ] as const;
 
 const TOOL_PAGES = [
@@ -840,7 +852,7 @@ const ONE_HEADER_PAGES: Array<{ url: string; filsAriane?: number }> = [
   { url: "/molecules", filsAriane: 1 },
   { url: "/molecules-hub" },
   { url: "/recettes" },
-  { url: "/outils-hub" },
+  { url: "/outils" }, // /outils-hub jusqu'à l'étape 3
   { url: "/reseau-axes" },
   { url: "/graphe-relations" },
   // Aucun en-tête le 06.12.
@@ -1089,7 +1101,9 @@ describe("lot E, étape 2 : les huit pages à gabarit de connexion s'ouvrent san
  * d'onglet. MoleculesHub, servie à /molecules-hub, écrivait /molecules?tab=… :
  * un clic sur un onglet faisait quitter la page.
  */
-const TABBED_PAGES = ["/molecules-hub", "/plantes", "/recettes", "/gammes-hub", "/outils-hub"] as const;
+// Étape 3 : les pages des gammes et des outils sont servies à /gammes et à /outils (et non plus à
+// /gammes-hub et /outils-hub), et écrivent cette adresse.
+const TABBED_PAGES = ["/molecules-hub", "/plantes", "/recettes", "/gammes", "/outils"] as const;
 
 describe("lot E, étape 1 : changer d'onglet ne fait pas quitter la page", () => {
   it.each(TABBED_PAGES.map(url => ({ url })))(
@@ -1121,6 +1135,114 @@ describe("lot E, étape 1 : changer d'onglet ne fait pas quitter la page", () =>
     },
     90_000
   );
+});
+
+/**
+ * Lot E, étape 3 — les redirections.
+ *
+ * Une seule table (`client/src/config/redirections.json`, produite par
+ * `pnpm redirections`) et un seul composant. Une redirection garde les
+ * paramètres de l'adresse, la chaîne de requête et l'ancre, et remplace
+ * l'entrée d'historique : « Précédent » ramène à la page d'avant.
+ *
+ * Le 06.12.2026, 75 des 85 adresses à rediriger affichaient encore une page à
+ * leur propre adresse.
+ */
+const PARAM_REDIRECTS = [
+  { depuis: "/plants/1?essai=oui&q=a%20b#ancre", arrivee: "/plantes/1?essai=oui&q=a%20b#ancre" },
+  { depuis: "/molecule/1?onglet=plantes#sources", arrivee: "/molecules/1?onglet=plantes#sources" },
+  { depuis: "/final-recipes/1#haut", arrivee: "/recettes-finales/1#haut" },
+] as const;
+
+const adresseDe = (page: Page) => {
+  const url = new URL(page.url());
+  return url.pathname + url.search + url.hash;
+};
+
+describe("lot E, étape 3 : les redirections", () => {
+  const table = readRedirectTable(root);
+  const lignes = [...table.fixes, ...table.aParametre];
+
+  it.each(PARAM_REDIRECTS)(
+    "$depuis, ouverte directement : paramètre, requête et ancre gardés, entrée d'historique remplacée",
+    async ({ depuis, arrivee }) => {
+      const page = await context!.newPage();
+      try {
+        await openAndSettle(page, "/glossaire");
+        await page.goto(`${baseUrl}${depuis}`, { waitUntil: "domcontentloaded" });
+        await page.waitForURL(url => url.pathname === new URL(arrivee, baseUrl).pathname, { timeout: 15_000 }).catch(() => undefined);
+        const arrive = adresseDe(page);
+        await page.goBack({ waitUntil: "domcontentloaded" });
+        expect({ arrivee: arrive, precedent: adresseDe(page) }).toEqual({ arrivee, precedent: "/glossaire" });
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+
+  it.each(PARAM_REDIRECTS)(
+    "$depuis, par un lien du site : même adresse d'arrivée, « Précédent » ramène à la page d'avant",
+    async ({ depuis, arrivee }) => {
+      const page = await context!.newPage();
+      try {
+        await openAndSettle(page, "/glossaire");
+        // Ce que fait un lien du site : une nouvelle entrée d'historique, sans recharger la page.
+        await page.evaluate(adresse => history.pushState(null, "", adresse), depuis);
+        await page.waitForURL(url => url.pathname === new URL(arrivee, baseUrl).pathname, { timeout: 15_000 }).catch(() => undefined);
+        const arrive = adresseDe(page);
+        await page.goBack();
+        await page.waitForTimeout(500);
+        expect({ arrivee: arrive, precedent: adresseDe(page) }).toEqual({ arrivee, precedent: "/glossaire" });
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+
+  it("/dashboard mène à /admin", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/dashboard");
+      expect({
+        adresse: adresseDe(page),
+        ecranErreur: (await page.getByText("An unexpected error occurred.").count()) > 0,
+        console: errors,
+      }).toEqual({ adresse: "/admin", ecranErreur: false, console: [] });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("chaque ligne de la table mène, dans Chromium, à l'adresse que la table donne", async () => {
+    // Les 84 lignes « rediriger » du plan et la ligne « retirer ».
+    expect(lignes.length).toBeGreaterThanOrEqual(85);
+    const ecarts: string[] = [];
+    let suivante = 0;
+    const ouvrir = async () => {
+      for (;;) {
+        const numero = suivante++;
+        const ligne = lignes[numero];
+        if (!ligne) return;
+        const depuis = adresseDExemple(ligne.de);
+        const attendue = adresseDExemple(ligne.vers);
+        const page = await context!.newPage();
+        try {
+          // Une adresse par page, pour le limiteur de débit (TRUST_PROXY, plus haut).
+          await page.setExtraHTTPHeaders({ "X-Forwarded-For": `10.78.${(numero >> 8) & 255}.${numero & 255}` });
+          await page.goto(`${baseUrl}${depuis}`, { waitUntil: "domcontentloaded" });
+          await page.waitForURL(url => url.pathname + url.search === attendue, { timeout: 15_000 }).catch(() => undefined);
+          if (adresseDe(page) !== attendue) ecarts.push(`${depuis} : arrive à ${adresseDe(page)}, pas à ${attendue}`);
+        } finally {
+          await page.close();
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: 5 }, ouvrir));
+    expect(ecarts.sort()).toEqual([]);
+  }, 600_000);
 });
 
 describe("bilan des requêtes sortantes", () => {

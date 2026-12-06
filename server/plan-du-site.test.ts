@@ -7,9 +7,15 @@
  *
  *   1. Les règles du tableur lui-même : colonnes, rubriques, unicité des
  *      adresses canoniques, cibles des redirections.
- *   2. La conformité du code : pour chaque ligne, la première route de
- *      `client/src/App.tsx` qui correspond à l'adresse fait-elle ce que la
- *      ligne demande ?
+ *   2. La conformité du code : pour chaque ligne, la première route du site
+ *      qui correspond à l'adresse fait-elle ce que la ligne demande ? Les
+ *      routes sont celles de `client/src/App.tsx` et, depuis l'étape 3,
+ *      celles de la table des redirections
+ *      (`client/src/config/redirections.json`), dans l'ordre où le routeur
+ *      les essaie.
+ *   3. La table des redirections : elle est celle que `pnpm redirections`
+ *      produit à partir du tableur, et aucune redirection ne s'écrit
+ *      ailleurs.
  *
  * Les lignes qui ne sont pas encore conformes figurent dans
  * `docs/plan-du-site-ecarts.txt`, avec le constat du jour. Le test échoue si
@@ -29,7 +35,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { declaredRoutes } from "./test-support/client-routes";
+import { APP_PATH, TABLE_PATH, declaredRoutes, firstRouteFor, readRedirectTable, routesDuSite, tableGroupsUsed } from "./test-support/client-routes";
+import { tableAttendue } from "../tools/redirections";
 import {
   COLONNES,
   NIVEAUX,
@@ -58,7 +65,12 @@ const ecartsPath = path.join(root, "docs", "plan-du-site-ecarts.txt");
 
 const plan = lirePlan(fs.readFileSync(planPath, "utf8"));
 const { lignes } = plan;
-const routes = declaredRoutes(fs.readFileSync(path.join(root, "client", "src", "App.tsx"), "utf8"));
+const appSource = fs.readFileSync(path.join(root, APP_PATH), "utf8");
+/** Toutes les routes du site, table des redirections comprise, dans l'ordre du routeur. */
+const routes = routesDuSite(root);
+/** Les seules routes écrites dans App.tsx. */
+const routesDeApp = declaredRoutes(appSource);
+const table = readRedirectTable(root);
 
 const gardees = lignes.filter(estGardee);
 const redirigees = lignes.filter(estRedirigee);
@@ -198,7 +210,7 @@ describe("les pages gardées que le garde-fou ouvre (étape 1 bis)", () => {
 });
 
 describe("le code, ligne par ligne, contre le plan", () => {
-  it("les routes de App.tsx sont lues, avec leur composant", () => {
+  it("les routes du site sont lues, avec leur composant", () => {
     expect(routes.length).toBeGreaterThan(400);
     expect(routes.find(route => route.path === "/molecules")?.component).toBe("Molecules");
     expect(routes.find(route => route.path === "/conservation")?.component).toBe("Conservation");
@@ -207,7 +219,7 @@ describe("le code, ligne par ligne, contre le plan", () => {
     expect(routes.filter(route => route.component === undefined && route.redirectTo === undefined).map(route => route.path)).toEqual([]);
   });
 
-  it("chaque route déclarée dans App.tsx a sa ligne dans le plan", () => {
+  it("chaque route du site a sa ligne dans le plan", () => {
     const prevues = new Set<string>();
     for (const ligne of lignes) {
       prevues.add(motif(ligne.route));
@@ -215,6 +227,47 @@ describe("le code, ligne par ligne, contre le plan", () => {
       if (estGardee(ligne)) prevues.add(motif(ligne.adresseCanonique));
     }
     expect(routes.filter(route => !prevues.has(motif(route.path))).map(route => `${route.path} (ligne ${route.line} de App.tsx)`)).toEqual([]);
+  });
+
+  // Étape 3. Le 06.12.2026, douze redirections étaient écrites à la main dans
+  // App.tsx, et 75 adresses à rediriger y affichaient encore une page.
+  it("aucune redirection ne s'écrit dans App.tsx : elles viennent toutes de la table", () => {
+    expect(routesDeApp.filter(route => route.redirectTo !== undefined).map(route => `${route.path} (ligne ${route.line})`)).toEqual([]);
+    // App.tsx déroule la table en deux fois : les adresses fixes d'abord, les adresses à paramètre ensuite.
+    expect(tableGroupsUsed(appSource)).toEqual(["fixes", "aParametre"]);
+    // Les adresses fixes passent avant toute page, les adresses à paramètre après toutes les pages.
+    const rangs = routes.map((route, rang) => ({ route, rang }));
+    const pages = rangs.filter(({ route }) => !route.fromTable && route.path !== "/404").map(({ rang }) => rang);
+    const fixes = rangs.filter(({ route }) => route.fromTable && parametres(route.path) === 0).map(({ rang }) => rang);
+    const aParametre = rangs.filter(({ route }) => route.fromTable && parametres(route.path) > 0).map(({ rang }) => rang);
+    expect(fixes.length).toBe(table.fixes.length);
+    expect(aParametre.length).toBe(table.aParametre.length);
+    expect(Math.max(...fixes)).toBeLessThan(Math.min(...pages));
+    expect(Math.min(...aParametre)).toBeGreaterThan(Math.max(...pages));
+  });
+
+  it("la table des redirections est celle que « pnpm redirections » produit à partir du plan", () => {
+    const attendue = tableAttendue(root);
+    expect(attendue.erreurs).toEqual([]);
+    const fichier = path.join(root, TABLE_PATH);
+    expect(fs.existsSync(fichier) ? fs.readFileSync(fichier, "utf8") : "(fichier absent)").toBe(attendue.texte);
+    // Les 84 lignes « rediriger » et la ligne « retirer » y sont toutes.
+    const dansLaTable = new Set([...table.fixes, ...table.aParametre].map(entree => entree.de));
+    expect(ou(redirigees.filter(ligne => !dansLaTable.has(ligne.route)))).toEqual([]);
+  });
+
+  it("une redirection mène en un seul saut à une page, avec les paramètres que l'adresse lui donne", () => {
+    const fautives: string[] = [];
+    for (const { de, vers } of [...table.fixes, ...table.aParametre]) {
+      const arrivee = firstRouteFor(vers.replace(/:[A-Za-z]+/g, "valeur"), routes);
+      if (!arrivee) fautives.push(`${de} → ${vers} : aucune route`);
+      else if (arrivee.redirectTo !== undefined) fautives.push(`${de} → ${vers} : la cible redirige à son tour vers ${arrivee.redirectTo}`);
+      else if (arrivee.path === "/404") fautives.push(`${de} → ${vers} : page introuvable`);
+      const donnes = new Set(de.split("/").filter(segment => segment.startsWith(":")));
+      const demandes = (vers.split("?")[0] ?? "").split("/").filter(segment => segment.startsWith(":"));
+      if (demandes.some(segment => !donnes.has(segment))) fautives.push(`${de} → ${vers} : paramètre que l'adresse ne donne pas`);
+    }
+    expect(fautives).toEqual([]);
   });
 
   // Étape 1. Le routeur retient la première route qui correspond : une

@@ -9,170 +9,104 @@
 #   PLAN_DU_SITE_ECARTS=ecrire pnpm exec vitest run server/plan-du-site.test.ts
 /absorbe-scale	/methodologie/echelle-absorbe-8-axes n'est pas encore servie (aucune route) ; affiche AbsorbeScale au lieu de rediriger vers /methodologie/echelle-absorbe-8-axes
 /accords-legacy	/anciennes/accords n'est pas encore servie (aucune route) ; affiche Accords au lieu de rediriger vers /anciennes/accords
-/admin/europeana-map	la cible /carte-europeana n'affiche pas de page (aucune route) ; affiche EuropeanaMap au lieu de rediriger vers /carte-europeana
-/admin/extraction-methods	affiche ExtractionMethods au lieu de rediriger vers /methodes-extraction
-/admin/plants/new	affiche AdminPlantsIndex au lieu de rediriger vers /admin/plants-manage
-/analysis-hub	affiche AnalysisHub au lieu de rediriger vers /hub-analyse
-/analytical-methods	affiche AnalyticalMethodsPage au lieu de rediriger vers /methodes-analytiques
+/admin/europeana-map	la cible /carte-europeana n'affiche pas de page (aucune route) ; redirige vers /europeana-map, pas vers /carte-europeana
 /analytics	/admin/statistiques n'est pas encore servie (aucune route) ; affiche AnalyticsDashboard au lieu de rediriger vers /admin/statistiques
 /analytics/advanced	/admin/statistiques/avancees n'est pas encore servie (aucune route) ; affiche AnalyticsDashboardAdvanced au lieu de rediriger vers /admin/statistiques/avancees
-/aromatic-rarities	affiche AromaticRarities au lieu de rediriger vers /matieres-premieres-rares
 /aromatic-rarities/:id	/matieres-premieres-rares/:id n'est pas encore servie (aucune route) ; affiche AromaticRarityDetailPage au lieu de rediriger vers /matieres-premieres-rares/:id
 /associations	/associations-resines-tabacs n'est pas encore servie (aucune route) ; affiche Associations au lieu de rediriger vers /associations-resines-tabacs
-/axes-thematiques	affiche GrapheAxesThematiques au lieu de rediriger vers /graphe-axes-thematiques
-/batch-import	la cible /admin/galerie/import n'affiche pas de page (aucune route) ; affiche BatchImport au lieu de rediriger vers /admin/galerie/import
+/batch-import	la cible /admin/galerie/import n'affiche pas de page (aucune route) ; redirige vers /galerie/import, pas vers /admin/galerie/import
 /bibliographie-globale	/admin/bibliographie n'est pas encore servie (aucune route) ; affiche BibliographieGlobale au lieu de rediriger vers /admin/bibliographie
 /bibliographie-hub	/references-par-axe n'est pas encore servie (aucune route) ; affiche Bibliographie au lieu de rediriger vers /references-par-axe
-/biosynthetic-pathways	affiche BiosyntheticPathways au lieu de rediriger vers /voies-biosynthetiques
 /bulk-import-references	/admin/imports/liaisons-references n'est pas encore servie (aucune route) ; affiche BulkImportReferences au lieu de rediriger vers /admin/imports/liaisons-references
-/cannabis-landraces	la cible /landraces-cannabis n'affiche pas de page (aucune route) ; affiche CannabisLandraces au lieu de rediriger vers /landraces-cannabis
-/carte-origines	affiche CarteVarietes au lieu de rediriger vers /carte-varietes
+/cannabis-landraces	la cible /landraces-cannabis n'affiche pas de page (aucune route) ; redirige vers /landraces, pas vers /landraces-cannabis
 /chemical-families	/familles-chimiques n'est pas encore servie (aucune route) ; affiche ChemicalFamilies au lieu de rediriger vers /familles-chimiques
-/chromatograms	affiche GCMSChromatograms au lieu de rediriger vers /chromatogrammes-gcms
-/cigarillo-recipes	affiche CigarilloRecipes au lieu de rediriger vers /recettes-cigarillos
 /civilisation/:id	/traditions-olfactives/:id n'est pas encore servie (aucune route) ; affiche CivilisationDetail au lieu de rediriger vers /traditions-olfactives/:id
 /civilisations	/traditions-olfactives n'est pas encore servie (aucune route) ; affiche Civilisations au lieu de rediriger vers /traditions-olfactives
 /claims-and-proofs	/affirmations-et-preuves n'est pas encore servie (aucune route) ; affiche ClaimsAndProofs au lieu de rediriger vers /affirmations-et-preuves
 /colombie	/gammes/colombie n'est pas encore servie (aucune route) ; affiche ColombieLine au lieu de rediriger vers /gammes/colombie
 /comparaison	/comparaison-avancee n'est pas encore servie (aucune route) ; affiche ComparaisonAvancee au lieu de rediriger vers /comparaison-avancee
 /compare	/comparaison-molecules-simple n'est pas encore servie (aucune route) ; affiche Compare au lieu de rediriger vers /comparaison-molecules-simple
-/compare-landraces	affiche LandraceComparator au lieu de rediriger vers /comparateur-landraces
 /compare-molecules-advanced	/comparaison-molecules-avancee n'est pas encore servie (aucune route) ; affiche CompareMoleculesAdvanced au lieu de rediriger vers /comparaison-molecules-avancee
-/compare-plants	affiche ComparePlants au lieu de rediriger vers /comparaison-plantes
 /compare-radar	/comparaison-radar n'est pas encore servie (aucune route) ; affiche CompareRadar au lieu de rediriger vers /comparaison-radar
 /compare-recettes	/comparaison-recettes n'est pas encore servie (aucune route) ; affiche CompareRecettes au lieu de rediriger vers /comparaison-recettes
-/compare-spectra	affiche SpectraComparison au lieu de rediriger vers /comparaison-spectres
 /compare-terpenes	/comparateur-terpenes n'est pas encore servie (aucune route) ; affiche CompareTerpenes au lieu de rediriger vers /comparateur-terpenes
-/compound-search	affiche CompoundSearch au lieu de rediriger vers /recherche-compose
 /conformite-ifra	/admin/enrichissements/ifra n'est pas encore servie (aucune route) ; affiche IFRACompliance au lieu de rediriger vers /admin/enrichissements/ifra
 /contributor	/admin/contributions/ajouter n'est pas encore servie (aucune route) ; affiche ContributorInterface au lieu de rediriger vers /admin/contributions/ajouter
-/contributor/add	la cible /admin/contributions/ajouter n'affiche pas de page (aucune route) ; affiche ContributorInterface au lieu de rediriger vers /admin/contributions/ajouter
-/contributor/links	la cible /admin/liaisons/plantes-molecules n'affiche pas de page (aucune route) ; affiche PlantMoleculeLinking au lieu de rediriger vers /admin/liaisons/plantes-molecules
+/contributor/add	la cible /admin/contributions/ajouter n'affiche pas de page (aucune route) ; redirige vers /contributor, pas vers /admin/contributions/ajouter
+/contributor/links	la cible /admin/liaisons/plantes-molecules n'affiche pas de page (aucune route) ; redirige vers /plant-molecule-linking, pas vers /admin/liaisons/plantes-molecules
 /contributor/simple	/admin/contributions/ajouter-simple n'est pas encore servie (aucune route) ; affiche SimplifiedContributorForm au lieu de rediriger vers /admin/contributions/ajouter-simple
 /coverage-goal	/admin/liaisons/objectif-couverture n'est pas encore servie (aucune route) ; affiche CoverageGoalDashboard au lieu de rediriger vers /admin/liaisons/objectif-couverture
 /csv-validation-import	/admin/imports/csv-validation n'est pas encore servie (aucune route) ; affiche CSVValidationImport au lieu de rediriger vers /admin/imports/csv-validation
-/dashboard	affiche DashboardMinimal au lieu de rediriger vers /admin
 /dashboard/recherche	/admin/tableau-recherche n'est pas encore servie (aucune route) ; affiche DashboardRecherche au lieu de rediriger vers /admin/tableau-recherche
 /enhanced-radar	/profils-radar-enrichis n'est pas encore servie (aucune route) ; affiche EnhancedRadarDemo au lieu de rediriger vers /profils-radar-enrichis
 /enrichissement	/admin/enrichissements n'est pas encore servie (aucune route) ; affiche EnrichmentDashboard au lieu de rediriger vers /admin/enrichissements
-/enrichment	la cible /admin/enrichissements n'affiche pas de page (aucune route) ; affiche EnrichmentDashboard au lieu de rediriger vers /admin/enrichissements
+/enrichment	la cible /admin/enrichissements n'affiche pas de page (aucune route) ; redirige vers /enrichissement, pas vers /admin/enrichissements
 /europeana-map	/carte-europeana n'est pas encore servie (aucune route) ; affiche EuropeanaMap au lieu de rediriger vers /carte-europeana
 /experimental-accords	/accords-experimentaux n'est pas encore servie (aucune route) ; affiche ExperimentalAccords au lieu de rediriger vers /accords-experimentaux
-/extraction-methods	affiche ExtractionMethods au lieu de rediriger vers /methodes-extraction
 /familles/list	/familles/liste n'est pas encore servie (aucune route) ; affiche FamillesList au lieu de rediriger vers /familles/liste
-/final-recipes	affiche FinalRecipes au lieu de rediriger vers /recettes-finales
-/final-recipes/:id	affiche FinalRecipeDetail au lieu de rediriger vers /recettes-finales/:id
 /fournisseurs	/admin/sourcing/fournisseurs n'est pas encore servie (aucune route) ; affiche Fournisseurs au lieu de rediriger vers /admin/sourcing/fournisseurs
 /galerie	/admin/galerie n'est pas encore servie (aucune route) ; affiche Gallery au lieu de rediriger vers /admin/galerie
 /galerie/import	/admin/galerie/import n'est pas encore servie (aucune route) ; affiche BatchImport au lieu de rediriger vers /admin/galerie/import
-/gallery	la cible /admin/galerie n'affiche pas de page (aucune route) ; affiche Gallery au lieu de rediriger vers /admin/galerie
-/gammes	page gardée : redirige vers /gammes-hub
-/gammes-hub	la cible /gammes n'affiche pas de page (redirige vers /gammes-hub) ; affiche GammesHub au lieu de rediriger vers /gammes
-/gammes/biolab	la cible /gammes n'affiche pas de page (redirige vers /gammes-hub) ; redirige vers /gammes-hub?tab=bio-lab, pas vers /gammes
-/gammes/glaciaire	la cible /gammes n'affiche pas de page (redirige vers /gammes-hub) ; redirige vers /gammes-hub?tab=glaciaire, pas vers /gammes
-/gammes/mossi	la cible /gammes n'affiche pas de page (redirige vers /gammes-hub) ; redirige vers /gammes-hub?tab=mossi, pas vers /gammes
-/gammes/petrichor	la cible /gammes n'affiche pas de page (redirige vers /gammes-hub) ; redirige vers /gammes-hub?tab=petrichor, pas vers /gammes
-/gammes/volcanique	la cible /gammes n'affiche pas de page (redirige vers /gammes-hub) ; redirige vers /gammes-hub?tab=volcanique, pas vers /gammes
-/gcms-chromatograms	affiche GCMSChromatograms au lieu de rediriger vers /chromatogrammes-gcms
-/gcms-hub	affiche AnalysisHub au lieu de rediriger vers /hub-analyse
-/genealogy	affiche GenealogyGraph au lieu de rediriger vers /arbre-genealogique
+/gallery	la cible /admin/galerie n'affiche pas de page (aucune route) ; redirige vers /galerie, pas vers /admin/galerie
 /genomics-explorer	/explorateur-genomique n'est pas encore servie (aucune route) ; affiche GenomicsExplorer au lieu de rediriger vers /explorateur-genomique
 /gestion	/admin/gestion n'est pas encore servie (aucune route) ; affiche GestionPage au lieu de rediriger vers /admin/gestion
 /ghost-varieties-explorer	/herbier-des-disparus n'est pas encore servie (aucune route) ; affiche GhostVarietiesExplorer au lieu de rediriger vers /herbier-des-disparus
 /ghost-variety/:id	/herbier-des-disparus/:id n'est pas encore servie (aucune route) ; affiche GhostVarietyDetail au lieu de rediriger vers /herbier-des-disparus/:id
 /ghost-variety/:id/upload-image	/admin/herbier-des-disparus/:id/image n'est pas encore servie (aucune route) ; affiche GhostVarietyImageUpload au lieu de rediriger vers /admin/herbier-des-disparus/:id/image
 /ghost-variety/new	/admin/herbier-des-disparus/nouvelle n'est pas encore servie (aucune route) ; affiche GhostVarietyForm au lieu de rediriger vers /admin/herbier-des-disparus/nouvelle
-/graphe-synergies	affiche SynergiesPage au lieu de rediriger vers /synergies
 /h2-linking	/admin/liaisons/h2-plantes-menacees n'est pas encore servie (aucune route) ; affiche H2LinkingInterface au lieu de rediriger vers /admin/liaisons/h2-plantes-menacees
 /h3-linking	/admin/liaisons/h3-traditions n'est pas encore servie (aucune route) ; affiche H3LinkingInterface au lieu de rediriger vers /admin/liaisons/h3-traditions
-/he-absolue-co2	affiche ComparaisonExtractions au lieu de rediriger vers /comparaison-extractions
 /heritage-conservation	/patrimoine-et-conservation n'est pas encore servie (aucune route) ; affiche HeritageConservation au lieu de rediriger vers /patrimoine-et-conservation
 /historic-cigarettes	/cigarettes-historiques n'est pas encore servie (aucune route) ; affiche HistoricCigarettes au lieu de rediriger vers /cigarettes-historiques
 /historique-formules	/outils/historique-formules n'est pas encore servie (aucune route) ; affiche HistoriqueFormules au lieu de rediriger vers /outils/historique-formules
-/identify-spectrum	affiche SpectraIdentification au lieu de rediriger vers /identification-spectre
 /imports	/admin/imports n'est pas encore servie (aucune route) ; affiche ImportsHub au lieu de rediriger vers /admin/imports
-/inventaire	affiche RawMaterialsInventory au lieu de rediriger vers /matieres-premieres
-/inventory	affiche RawMaterialsInventory au lieu de rediriger vers /matieres-premieres
 /inventory-dashboard	/admin/inventaire n'est pas encore servie (aucune route) ; affiche InventoryDashboard au lieu de rediriger vers /admin/inventaire
-/landrace-comparator	affiche LandraceComparator au lieu de rediriger vers /comparateur-landraces
 /landraces	/landraces-cannabis n'est pas encore servie (aucune route) ; affiche CannabisLandraces au lieu de rediriger vers /landraces-cannabis
 /landraces/:slug	/landraces-cannabis/:slug n'est pas encore servie (aucune route) ; affiche LandraceDetail au lieu de rediriger vers /landraces-cannabis/:slug
-/leaf-economies	affiche LeafEconomies au lieu de rediriger vers /san-andres
 /linking-dashboard	/admin/liaisons n'est pas encore servie (aucune route) ; affiche LinkingDashboard au lieu de rediriger vers /admin/liaisons
 /login	/connexion n'est pas encore servie (aucune route) ; affiche Login au lieu de rediriger vers /connexion
-/mass-spectrometry	affiche MSSpectraViewer au lieu de rediriger vers /spectres-masse
 /matieres-premieres/nouvelle	/admin/matieres/nouvelle n'est pas encore servie (aucune route) ; affiche RawMaterialForm au lieu de rediriger vers /admin/matieres/nouvelle
-/methode-absorbe	affiche MethodeAbsorbe au lieu de rediriger vers /methode
-/methodologie/gcms	affiche GCMS au lieu de rediriger vers /methodologie/gc-ms
 /molecular-transformations	/transformations-moleculaires n'est pas encore servie (aucune route) ; affiche MolecularTransformations au lieu de rediriger vers /transformations-moleculaires
-/molecule-plant-relations	affiche MoleculePlantRelations au lieu de rediriger vers /relations-molecule-plante
 /molecule-recette-audit	/admin/audits/molecules-recettes n'est pas encore servie (aucune route) ; affiche MoleculeRecetteAudit au lieu de rediriger vers /admin/audits/molecules-recettes
 /molecule-recette-dragdrop	/admin/liaisons/molecules-recettes-en-masse n'est pas encore servie (aucune route) ; affiche MoleculeRecetteDragDrop au lieu de rediriger vers /admin/liaisons/molecules-recettes-en-masse
 /molecule-recette-import-csv	/admin/imports/molecules-recettes n'est pas encore servie (aucune route) ; affiche MoleculeRecetteImportCSV au lieu de rediriger vers /admin/imports/molecules-recettes
 /molecule-recette-linking	/admin/liaisons/molecules-recettes n'est pas encore servie (aucune route) ; affiche MoleculeRecetteLinking au lieu de rediriger vers /admin/liaisons/molecules-recettes
-/molecule/:id	affiche MoleculeDetail au lieu de rediriger vers /molecules/:id
 /molecules-hub	/hub-molecules n'est pas encore servie (aucune route) ; affiche MoleculesHub au lieu de rediriger vers /hub-molecules
 /mon-dashboard	/mon-tableau-de-bord n'est pas encore servie (aucune route) ; affiche MonDashboard au lieu de rediriger vers /mon-tableau-de-bord
-/ms-spectra	affiche MSSpectraViewer au lieu de rediriger vers /spectres-masse
 /nicotiana-explorer	/nicotiana n'est pas encore servie (aucune route) ; affiche NicotianaExplorer au lieu de rediriger vers /nicotiana
 /nicotiana-phylogeny	/nicotiana/phylogenie n'est pas encore servie (aucune route) ; affiche NicotianaPhylogeny au lieu de rediriger vers /nicotiana/phylogenie
 /nicotiana-species/:speciesId	/nicotiana/especes/:id n'est pas encore servie (aucune route) ; affiche NicotianaSpeciesDetail au lieu de rediriger vers /nicotiana/especes/:id
 /outil-formulation	/outils/formulation-par-synergies n'est pas encore servie (aucune route) ; affiche OutilFormulation au lieu de rediriger vers /outils/formulation-par-synergies
-/outils	page gardée : redirige vers /outils-hub
-/outils-formulation	la cible /outils n'affiche pas de page (redirige vers /outils-hub) ; redirige vers /outils-hub, pas vers /outils
-/outils-hub	la cible /outils n'affiche pas de page (redirige vers /outils-hub) ; affiche OutilsHub au lieu de rediriger vers /outils
 /outils/carte-origines	/carte-origines-molecules n'est pas encore servie (aucune route) ; affiche CarteOrigines au lieu de rediriger vers /carte-origines-molecules
 /outils/enrichissement-pubchem	/admin/enrichissements/pubchem-fiches n'est pas encore servie (aucune route) ; affiche EnrichissementPubChem au lieu de rediriger vers /admin/enrichissements/pubchem-fiches
 /outils/export-bibliographique	/bibliographie/export n'est pas encore servie (aucune route) ; affiche ExportBibliographique au lieu de rediriger vers /bibliographie/export
 /outils/visualisations-correlation	/visualisations-correlation n'est pas encore servie (aucune route) ; affiche VisualisationsCorrelation au lieu de rediriger vers /visualisations-correlation
 /parcours/:code	/parcours-olfactif/:code n'est pas encore servie (aucune route) ; affiche ParcoursDetail au lieu de rediriger vers /parcours-olfactif/:code
-/percepts	affiche PerceptSearch au lieu de rediriger vers /recherche-percepts
-/perique	affiche PeriqueFermentation au lieu de rediriger vers /fermentation-perique
 /perique-compounds	/composes-perique n'est pas encore servie (aucune route) ; affiche PeriqueCompounds au lieu de rediriger vers /composes-perique
-/perique-fermentation	affiche PeriqueFermentation au lieu de rediriger vers /fermentation-perique
-/phylogenetic	affiche PhylogeneticView au lieu de rediriger vers /phylogenetique
 /plant-molecule-audit	/admin/audits/plantes-molecules n'est pas encore servie (aucune route) ; affiche PlantMoleculeAudit au lieu de rediriger vers /admin/audits/plantes-molecules
 /plant-molecule-linking	/admin/liaisons/plantes-molecules n'est pas encore servie (aucune route) ; affiche PlantMoleculeLinking au lieu de rediriger vers /admin/liaisons/plantes-molecules
 /plant-terroir-audit	/admin/audits/plantes-terroirs n'est pas encore servie (aucune route) ; affiche PlantTerroirAudit au lieu de rediriger vers /admin/audits/plantes-terroirs
 /plant-terroir-dragdrop	/admin/liaisons/plantes-terroirs-en-masse n'est pas encore servie (aucune route) ; affiche PlantTerroirDragDrop au lieu de rediriger vers /admin/liaisons/plantes-terroirs-en-masse
 /plant-terroir-import-csv	/admin/imports/plantes-terroirs n'est pas encore servie (aucune route) ; affiche PlantTerroirImportCSV au lieu de rediriger vers /admin/imports/plantes-terroirs
 /plant-terroir-linking	/admin/liaisons/plantes-terroirs n'est pas encore servie (aucune route) ; affiche PlantTerroirLinking au lieu de rediriger vers /admin/liaisons/plantes-terroirs
-/plant-varieties	affiche PlantsHub au lieu de rediriger vers /plantes
-/plantes-varietes	affiche PlantsHub au lieu de rediriger vers /plantes
-/plantes-varietes/new	la cible /admin/varietes/nouvelle n'affiche pas de page (aucune route) ; affiche VarietyForm au lieu de rediriger vers /admin/varietes/nouvelle
-/plants	affiche PlantsHub au lieu de rediriger vers /plantes
+/plantes-varietes/new	la cible /admin/varietes/nouvelle n'affiche pas de page (aucune route) ; redirige vers /varietes/new, pas vers /admin/varietes/nouvelle
 /plants-legacy	/anciennes/plantes n'est pas encore servie (aucune route) ; affiche Plants au lieu de rediriger vers /anciennes/plantes
-/plants/:id	affiche PlantDetail au lieu de rediriger vers /plantes/:id
 /plants/:id/edit	/admin/plantes/:id/modifier n'est pas encore servie (aucune route) ; affiche PlantForm au lieu de rediriger vers /admin/plantes/:id/modifier
-/plants/by-molecule	affiche PlantsByMolecule au lieu de rediriger vers /plantes/par-molecule
 /plants/new	/admin/plantes/nouvelle n'est pas encore servie (aucune route) ; affiche PlantForm au lieu de rediriger vers /admin/plantes/nouvelle
 /projet/timeline	/projet/chronologie n'est pas encore servie (aucune route) ; affiche TimelinePerfumum au lieu de rediriger vers /projet/chronologie
-/protocols	affiche TechnicalProtocols au lieu de rediriger vers /protocoles
-/publication-molecule-graph	affiche PublicationMoleculeGraph au lieu de rediriger vers /graphe-publications-molecules
-/pyrolysis	affiche PyrolysisVisualization au lieu de rediriger vers /pyrolyse
-/raw-materials	affiche RawMaterialsInventory au lieu de rediriger vers /matieres-premieres
 /raw-materials/:id	/matieres-premieres/:id/dossier n'est pas encore servie (aucune route) ; affiche RawMaterialDetail au lieu de rediriger vers /matieres-premieres/:id/dossier
 /recette/colombie/:id	/gammes/colombie/recette/:id n'est pas encore servie (aucune route) ; affiche RecetteColombie au lieu de rediriger vers /gammes/colombie/recette/:id
 /recettes-leaf-economies	/recettes-radicales n'est pas encore servie (aucune route) ; affiche RecettesLeafEconomies au lieu de rediriger vers /recettes-radicales
 /recettes-tl	/recettes-tagetes-lucida n'est pas encore servie (aucune route) ; affiche RecettesTL au lieu de rediriger vers /recettes-tagetes-lucida
 /recettes/:slug	/recettes-cigarillos/:slug n'est pas encore servie (aucune route) ; affiche RecipeDetail au lieu de rediriger vers /recettes-cigarillos/:slug
-/recherche-avancee	affiche RechercheAvancee au lieu de rediriger vers /recherche
 /recipe-network	/reseau-recettes n'est pas encore servie (aucune route) ; affiche RecipeNetworkPage au lieu de rediriger vers /reseau-recettes
 /reference-entity-link-manager	/admin/liaisons/references-entites n'est pas encore servie (aucune route) ; affiche ReferenceEntityLinkManager au lieu de rediriger vers /admin/liaisons/references-entites
 /references-graph	/graphe-references n'est pas encore servie (aucune route) ; affiche ReferencesGraph au lieu de rediriger vers /graphe-references
 /references-v3	/references n'est pas encore servie (aucune route) ; affiche ReferencesV3 au lieu de rediriger vers /references
-/reglementation-ifra	affiche Ifra au lieu de rediriger vers /ifra
-/research-data	affiche ResearchData au lieu de rediriger vers /recherche-scientifique/donnees
-/research-graph	affiche PublicationMoleculeGraph au lieu de rediriger vers /graphe-publications-molecules
 /resine-cbd/:id	/programmes-recherche/resines-cbd/:id n'est pas encore servie (aucune route) ; affiche RecetteCBDDetail au lieu de rediriger vers /programmes-recherche/resines-cbd/:id
-/resines-cbd	affiche ResinesCBD au lieu de rediriger vers /programmes-recherche/resines-cbd
 /san-andres/echantillon/:id/edit	/admin/san-andres/echantillons/:id/modifier n'est pas encore servie (aucune route) ; affiche LeafEconomyForm au lieu de rediriger vers /admin/san-andres/echantillons/:id/modifier
 /san-andres/echantillon/new	/admin/san-andres/echantillons/nouveau n'est pas encore servie (aucune route) ; affiche LeafEconomyForm au lieu de rediriger vers /admin/san-andres/echantillons/nouveau
-/san-andres/leaf-economies	affiche LeafEconomies au lieu de rediriger vers /san-andres
 /sankey-flow	/flux-recettes n'est pas encore servie (aucune route) ; affiche SankeyFlow au lieu de rediriger vers /flux-recettes
-/search-compound	affiche CompoundSearch au lieu de rediriger vers /recherche-compose
-/smiles	affiche SmilesViewer au lieu de rediriger vers /structures
-/soil-analysis	affiche SoilAnalysis au lieu de rediriger vers /analyses-pedologiques
 /sources/pyrfume	/admin/enrichissements/pyrfume n'est pas encore servie (aucune route) ; affiche PyrfumeIntegration au lieu de rediriger vers /admin/enrichissements/pyrfume
 /sourcing	/admin/sourcing/reseau n'est pas encore servie (aucune route) ; affiche Sourcing au lieu de rediriger vers /admin/sourcing/reseau
 /sourcing-hub	/admin/sourcing n'est pas encore servie (aucune route) ; affiche SourcingHub au lieu de rediriger vers /admin/sourcing
@@ -183,19 +117,14 @@
 /sourcing/madagascar	/admin/sourcing/madagascar n'est pas encore servie (aucune route) ; affiche SourcingMadagascar au lieu de rediriger vers /admin/sourcing/madagascar
 /sourcing/north-america	/admin/sourcing/amerique-du-nord n'est pas encore servie (aucune route) ; affiche SourcingNorthAmerica au lieu de rediriger vers /admin/sourcing/amerique-du-nord
 /sourcing/tabac	/admin/sourcing/tabac n'est pas encore servie (aucune route) ; affiche SourcingTabac au lieu de rediriger vers /admin/sourcing/tabac
-/spectra-comparison	affiche SpectraComparison au lieu de rediriger vers /comparaison-spectres
-/spectra-identification	affiche SpectraIdentification au lieu de rediriger vers /identification-spectre
-/stats-olfactives	affiche OlfactiveStats au lieu de rediriger vers /statistiques
-/stock-dashboard	la cible /admin/inventaire n'affiche pas de page (aucune route) ; affiche InventoryDashboard au lieu de rediriger vers /admin/inventaire
+/stock-dashboard	la cible /admin/inventaire n'affiche pas de page (aucune route) ; redirige vers /inventory-dashboard, pas vers /admin/inventaire
 /storyline/:slug	/fils-narratifs/:slug n'est pas encore servie (aucune route) ; affiche StorylineDetail au lieu de rediriger vers /fils-narratifs/:slug
 /storylines	/fils-narratifs n'est pas encore servie (aucune route) ; affiche StorylineIndex au lieu de rediriger vers /fils-narratifs
 /suggest-reference-links	/admin/liaisons/references-suggestions n'est pas encore servie (aucune route) ; affiche SuggestReferenceLinks au lieu de rediriger vers /admin/liaisons/references-suggestions
 /synergies-graph-visualization	/synergies/graphe n'est pas encore servie (aucune route) ; affiche SynergiesGraphVisualization au lieu de rediriger vers /synergies/graphe
-/tableau-inventaire	la cible /admin/inventaire n'affiche pas de page (aucune route) ; affiche InventoryDashboard au lieu de rediriger vers /admin/inventaire
+/tableau-inventaire	la cible /admin/inventaire n'affiche pas de page (aucune route) ; redirige vers /inventory-dashboard, pas vers /admin/inventaire
 /terp-profiles	/san-andres/profils-terpeniques n'est pas encore servie (aucune route) ; affiche TerpProfiles au lieu de rediriger vers /san-andres/profils-terpeniques
 /terp-profiles/compare	/san-andres/profils-terpeniques/comparaison n'est pas encore servie (aucune route) ; affiche TerpProfilesCompare au lieu de rediriger vers /san-andres/profils-terpeniques/comparaison
-/terpene-profiles	affiche TerpeneProfiles au lieu de rediriger vers /profils-terpeniques
-/terpenes	affiche TerpeneProfiles au lieu de rediriger vers /profils-terpeniques
 /terroirs-legacy	/anciennes/terroirs n'est pas encore servie (aucune route) ; affiche Terroirs au lieu de rediriger vers /anciennes/terroirs
 /timeline	/calendrier-recherche n'est pas encore servie (aucune route) ; affiche Timeline au lieu de rediriger vers /calendrier-recherche
 /timeline-botanique	/chronologie-botanique n'est pas encore servie (aucune route) ; affiche TimelineBotanique au lieu de rediriger vers /chronologie-botanique
@@ -205,8 +134,6 @@
 /tobacco-landrace/:name	/landraces-tabac/:name n'est pas encore servie (aucune route) ; affiche TobaccoLandraceDetail au lieu de rediriger vers /landraces-tabac/:name
 /tobacco-landraces	/landraces-tabac n'est pas encore servie (aucune route) ; affiche TobaccoLandraces au lieu de rediriger vers /landraces-tabac
 /tps-genes	/genes-tps n'est pas encore servie (aucune route) ; affiche TpsGenesExplorer au lieu de rediriger vers /genes-tps
-/tps-pathways	affiche BiosyntheticPathways au lieu de rediriger vers /voies-biosynthetiques
-/transformations-pyrolytiques	affiche PyrolysisVisualization au lieu de rediriger vers /pyrolyse
 /varietes-legacy	/anciennes/varietes n'est pas encore servie (aucune route) ; affiche PlantVarieties au lieu de rediriger vers /anciennes/varietes
 /varietes/new	/admin/varietes/nouvelle n'est pas encore servie (aucune route) ; affiche VarietyForm au lieu de rediriger vers /admin/varietes/nouvelle
 /variety-genealogy/:genus	/genealogie-varietes/:genus n'est pas encore servie (aucune route) ; affiche VarietyGenealogyPage au lieu de rediriger vers /genealogie-varietes/:genus
