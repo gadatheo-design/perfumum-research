@@ -68,6 +68,17 @@ export function RecipeNetworkPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {/* Lot E0, 06.12.2026 : dire d'où viennent les liens (voir lib/recipeNetwork.ts). */}
+          <div
+            role="note"
+            className="mb-4 flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <p>
+              <strong>Liens de démonstration.</strong> Les recettes et les molécules viennent de la base ; les liens
+              entre elles sont tirés au hasard à chaque affichage et ne décrivent pas la composition des recettes.
+            </p>
+          </div>
           <RecipeNetworkGraph nodes={nodes} links={links} />
         </CardContent>
       </Card>
