@@ -8,7 +8,9 @@
  *      administrateur (les procédures réservées sont donc exécutées aussi) ;
  *   2. appelle les procédures qui passaient par Manus : géocodage,
  *      notification, modèle de langage ;
- *   3. rend chaque page de carte dans un vrai navigateur (Chromium).
+ *   3. rend chaque page de carte dans un vrai navigateur (Chromium) ;
+ *   4. ouvre les pages qui plantaient à l'essai du 16.11.2026 (lot E0) :
+ *      aucune erreur dans la console du navigateur.
  *
  * Toute requête sortante est interceptée — côté serveur par
  * server/test-support/outbound-recorder.mjs (au niveau des connexions),
@@ -126,6 +128,7 @@ let browser: Browser | null = null;
 let context: BrowserContext | null = null;
 const browserOutbound: Outbound[] = [];
 const pageReports: PageReport[] = [];
+const crashPageReports: Array<{ url: string; ecranErreur: string | null; console: string[] }> = [];
 const procedureCodes: Record<string, number> = {};
 const procedureFailures: string[] = [];
 
@@ -384,6 +387,7 @@ afterAll(async () => {
           sortiesServeur: hosts(serverOutbound()),
           sortiesNavigateur: hosts(browserOutbound),
           cartes: pageReports,
+          pagesLotE0: crashPageReports,
         },
         null,
         2
@@ -582,6 +586,71 @@ describe("chaque page de carte se rend, sans rien demander à Manus ni à Google
     });
     expect(importers.map(file => path.relative(root, file))).toEqual([]);
   });
+});
+
+/**
+ * Lot E0 — les huit pages qui plantaient à l'essai du 16.11.2026. Chacune
+ * doit s'ouvrir sans erreur dans la console du navigateur : ni exception, ni
+ * `console.error`, ni écran « An unexpected error occurred. ». Les ressources
+ * que ce test refuse lui-même (tout ce qui sort de la machine) ne comptent
+ * pas : Chromium les signale par « Failed to load resource », sans que la
+ * page y soit pour rien.
+ */
+const CRASH_PAGES = [
+  "/recipe-network",
+  "/protocoles",
+  "/landraces",
+  "/heatmap-correlations",
+  "/reseau-axes",
+  "/terpene-profiles",
+  "/reseau-plantes-terroirs",
+  "/graphe-relations",
+] as const;
+
+describe("lot E0 : les pages qui plantaient le 16.11 s'ouvrent sans erreur dans la console", () => {
+  it.each(CRASH_PAGES.map(url => ({ url })))(
+    "$url",
+    async ({ url }) => {
+      const page = await context!.newPage();
+      const errors: string[] = [];
+      page.on("pageerror", error => errors.push(`exception : ${error.message}`));
+      page.on("console", message => {
+        if (message.type() !== "error") return;
+        // Refus du test lui-même, pas de la page (voir context.route).
+        if (/^Failed to load resource: net::ERR_(BLOCKED_BY_CLIENT|FAILED)/.test(message.text())) {
+          const source = message.location().url;
+          if (source && !source.startsWith(baseUrl)) return;
+        }
+        errors.push(`console.error : ${message.text()}`.slice(0, 600));
+      });
+      try {
+        const response = await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
+        expect(response?.status()).toBe(200);
+        // Laisse arriver le code de la page et ses données.
+        await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
+        await page.waitForTimeout(1500);
+
+        if (artefacts) {
+          fs.mkdirSync(artefacts, { recursive: true });
+          const name = url.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+          await page.screenshot({ path: path.join(artefacts, `e0-${name}.png`) });
+        }
+
+        // Une seule comparaison, pour que l'échec donne la cause : la
+        // première ligne de l'écran d'erreur et les messages de la console.
+        const crashed = (await page.getByText("An unexpected error occurred.").count()) > 0;
+        const cause = crashed ? ((await page.locator("pre").first().innerText()).split("\n")[0] ?? "") : "";
+        const report = { ecranErreur: crashed ? cause : null, console: errors };
+        crashPageReports.push({ url, ...report });
+        expect(report).toEqual({ ecranErreur: null, console: [] });
+        // La page est bien rendue, dans la mise en page commune.
+        expect((await page.locator("main").first().innerText()).trim().length).toBeGreaterThan(0);
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
 });
 
 describe("bilan des requêtes sortantes", () => {
