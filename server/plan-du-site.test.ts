@@ -37,6 +37,7 @@ import {
   RUBRIQUES_PUBLIQUES,
   SORTS_GARDES,
   SORTS_REDIRIGES,
+  declareesDeuxFois,
   ecartDe,
   ecrireEcarts,
   estGardee,
@@ -44,6 +45,7 @@ import {
   estRenommee,
   lireEcarts,
   lirePlan,
+  masquees,
   motif,
   ongletDe,
   parametres,
@@ -181,6 +183,18 @@ describe("le code, ligne par ligne, contre le plan", () => {
       if (estGardee(ligne)) prevues.add(motif(ligne.adresseCanonique));
     }
     expect(routes.filter(route => !prevues.has(motif(route.path))).map(route => `${route.path} (ligne ${route.line} de App.tsx)`)).toEqual([]);
+  });
+
+  // Étape 1. Le routeur retient la première route qui correspond : une
+  // seconde déclaration de la même adresse ne sert jamais, et laisse croire
+  // qu'un composant est atteint. Le 06.12.2026, huit adresses étaient
+  // déclarées deux fois et une route fixe était masquée.
+  it("aucune adresse n'est déclarée deux fois dans App.tsx", () => {
+    expect(declareesDeuxFois(routes)).toEqual([]);
+  });
+
+  it("aucune route fixe n'est masquée par une route à paramètre déclarée avant elle", () => {
+    expect(masquees(routes)).toEqual([]);
   });
 
   it("chaque ligne est conforme, ou figure dans docs/plan-du-site-ecarts.txt avec son constat", () => {

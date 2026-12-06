@@ -5,6 +5,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
+import { getAllNavItems } from "../client/src/config/navigationConfig";
 
 // Lire le fichier navigationConfig.ts comme texte pour valider sa structure
 const configPath = resolve(__dirname, "../client/src/config/navigationConfig.ts");
@@ -88,6 +89,14 @@ describe("navigationConfig.ts — intégrité structurelle", () => {
   it("l'export bibliographique pointe vers /outils/export-bibliographique", () => {
     expect(configContent).toContain("/outils/export-bibliographique");
     expect(configContent).not.toContain('href: "/export-bibliographique"');
+  });
+
+  // Lot E, étape 1 : l'entrée visait /traditions-olfactives, sans route, et le
+  // lot E0 l'avait mise en commentaire. La page existe, à /civilisations ;
+  // elle prendra l'adresse /traditions-olfactives à l'étape 5.
+  it("l'entrée « Traditions olfactives » mène à la page des civilisations", () => {
+    const entree = getAllNavItems().find(item => /^traditions olfactives$/i.test(item.label));
+    expect(entree?.href).toBe("/civilisations");
   });
 
   it("Header.tsx référence navigationConfig", () => {

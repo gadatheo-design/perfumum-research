@@ -736,6 +736,9 @@ describe("lot E : les pages en erreur de procédure le 16.11 s'ouvrent sans erre
 const REDIRECTED_TO_TAB = [
   { url: "/accords", path: "/recettes", tab: "accords", label: "Accords" },
   { url: "/formules-reference", path: "/recettes", tab: "formules", label: "Formules" },
+  // Lot E, étape 1 : ces deux adresses affichaient l'Atlas des plantes sur son premier onglet.
+  { url: "/terroirs", path: "/plantes", tab: "terroirs", label: "Terroirs" },
+  { url: "/varietes", path: "/plantes", tab: "varietes", label: "Variétés" },
 ] as const;
 
 const TOOL_PAGES = [
@@ -757,7 +760,7 @@ async function openAndSettle(page: Page, url: string): Promise<void> {
   }
 }
 
-describe("lot E0, ajout : une redirection arrive sur une page, onglet ouvert", () => {
+describe("lots E0 et E : une redirection arrive sur une page, onglet ouvert", () => {
   it.each(REDIRECTED_TO_TAB)(
     "$url",
     async ({ url, path: expectedPath, tab, label }) => {
@@ -801,6 +804,113 @@ describe("lot E0, ajout : chaque outil affiche sa page, à son adresse", () => {
           ecranErreur: (await page.getByText("An unexpected error occurred.").count()) > 0,
           console: errors,
         }).toEqual({ adresse: url, titre: true, ecranErreur: false, console: [] });
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+});
+
+/**
+ * Lot E, étape 1 — l'en-tête et le pied de page du site, une fois chacun.
+ *
+ * Une page qui porte déjà son en-tête et que le routeur habille encore
+ * (`LazyRoute`, `WithLayout`) les affiche deux fois ; une page qui n'en porte
+ * pas et que le routeur n'habille pas n'en affiche aucun. Les adresses
+ * ci-dessous sont celles que le brief du lot E et le rapport du lot E0
+ * nomment ; le défaut touche d'autres pages (docs/RAPPORT-LOT-E.md).
+ *
+ * `filsAriane` : sur la page Molécules, un seul fil d'Ariane, celui de
+ * l'en-tête.
+ */
+const ONE_HEADER_PAGES: Array<{ url: string; filsAriane?: number }> = [
+  // Deux en-têtes le 06.12.
+  { url: "/molecules", filsAriane: 1 },
+  { url: "/molecules-hub" },
+  { url: "/recettes" },
+  { url: "/outils-hub" },
+  { url: "/reseau-axes" },
+  { url: "/graphe-relations" },
+  // Aucun en-tête le 06.12.
+  { url: "/resines-encens" },
+  { url: "/plantes/par-molecule" },
+  { url: "/europeana-map" },
+  { url: "/ghost-variety/1" },
+];
+
+describe("lot E, étape 1 : un en-tête et un pied de page, ni plus ni moins", () => {
+  it.each(ONE_HEADER_PAGES)(
+    "$url",
+    async ({ url, filsAriane }) => {
+      const page = await context!.newPage();
+      const errors = consoleErrorsOf(page);
+      try {
+        await openAndSettle(page, url);
+        const seen = await page.evaluate(() => ({
+          // L'en-tête du site porte le logo ; une page peut avoir d'autres balises <header>.
+          entetes: [...document.querySelectorAll("header")].filter(header => (header.textContent ?? "").includes("PERFUMUM")).length,
+          pieds: document.querySelectorAll("footer").length,
+          // Le fil d'Ariane de l'en-tête et celui que la page ajoute commencent tous deux par un lien vers l'accueil.
+          // (La barre de navigation mobile, fixée en bas de l'écran, aussi : elle ne compte pas.)
+          filsAriane: [...document.querySelectorAll("nav")].filter(
+            nav => !nav.closest("header") && !nav.closest("footer") && !nav.classList.contains("fixed") && nav.querySelector('a[href="/"]')
+          ).length,
+        }));
+        expect({
+          adresse: new URL(page.url()).pathname,
+          entetes: seen.entetes,
+          pieds: seen.pieds,
+          ...(filsAriane === undefined ? {} : { filsAriane: seen.filsAriane }),
+          ecranErreur: (await page.getByText("An unexpected error occurred.").count()) > 0,
+          console: errors,
+        }).toEqual({
+          adresse: url,
+          entetes: 1,
+          pieds: 1,
+          ...(filsAriane === undefined ? {} : { filsAriane }),
+          ecranErreur: false,
+          console: [],
+        });
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+});
+
+/**
+ * Lot E, étape 1 — une page à onglets écrit sa propre adresse quand on change
+ * d'onglet. MoleculesHub, servie à /molecules-hub, écrivait /molecules?tab=… :
+ * un clic sur un onglet faisait quitter la page.
+ */
+const TABBED_PAGES = ["/molecules-hub", "/plantes", "/recettes", "/gammes-hub", "/outils-hub"] as const;
+
+describe("lot E, étape 1 : changer d'onglet ne fait pas quitter la page", () => {
+  it.each(TABBED_PAGES.map(url => ({ url })))(
+    "$url",
+    async ({ url }) => {
+      const page = await context!.newPage();
+      const errors = consoleErrorsOf(page);
+      try {
+        await openAndSettle(page, url);
+        const second = page.getByRole("tab").nth(1);
+        const label = (await second.innerText()).trim();
+        await second.click();
+        await page.waitForTimeout(1500);
+        const arrived = new URL(page.url());
+        const selected = await page
+          .locator('[role="tab"][aria-selected="true"]')
+          .first()
+          .innerText({ timeout: 5000 })
+          .catch(() => "(aucun onglet)");
+        expect({
+          adresse: arrived.pathname,
+          ongletDansAdresse: arrived.searchParams.get("tab") !== null,
+          ongletOuvert: selected.trim(),
+          console: errors,
+        }).toEqual({ adresse: url, ongletDansAdresse: true, ongletOuvert: label, console: [] });
       } finally {
         await page.close();
       }
