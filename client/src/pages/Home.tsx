@@ -66,7 +66,7 @@ export default function Home() {
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" className="gap-2 font-semibold" asChild>
-                  <Link href="/dashboard">
+                  <Link href="/admin">
                     Accéder au Dashboard
                   </Link>
                 </Button>
@@ -644,7 +644,7 @@ export default function Home() {
                     <Link href="/leaf-economies" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer font-medium text-emerald-600 dark:text-emerald-400">
                       → San Andrés / Leaf Economies ✨
                     </Link>
-                    <Link href="/dashboard" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
+                    <Link href="/admin" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → Dashboard Analytics
                     </Link>
                   </CardContent>
@@ -773,7 +773,7 @@ export default function Home() {
                       → Méthodes Analytiques
                     </Link>
                     <Button variant="outline" size="sm" className="w-full mt-2 group-hover:border-purple-600" asChild>
-                      <Link href="/dashboard">
+                      <Link href="/admin">
                         Accéder <ArrowRight className="h-3 w-3 ml-2" />
                       </Link>
                     </Button>

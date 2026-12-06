@@ -51,7 +51,7 @@ const updates: Update[] = [
       { text: "Navigation améliorée entre toutes les sections", link: "/" },
       { text: "Hyperliens cohérents entre pages liées", link: "/systeme" },
       { text: "Mise à jour du header avec les dernières nouveautés", link: "/nouveautes" },
-      { text: "Amélioration de l'UX mobile et desktop", link: "/dashboard" },
+      { text: "Amélioration de l'UX mobile et desktop", link: "/admin" },
     ],
   },
   {
@@ -63,7 +63,7 @@ const updates: Update[] = [
     items: [
       { text: "Audit de toutes les routes existantes (150+ pages)", link: "/systeme" },
       { text: "Identification et correction des liens cassés", link: "/" },
-      { text: "Amélioration de la cohérence de navigation", link: "/dashboard" },
+      { text: "Amélioration de la cohérence de navigation", link: "/admin" },
     ],
   },
   {

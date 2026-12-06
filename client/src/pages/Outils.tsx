@@ -33,7 +33,7 @@ export default function Outils() {
       icon: BarChart3,
       title: "Dashboard Statistiques",
       description: "Vue d'ensemble analytique : distribution familles, top 10 molécules, évolution recettes",
-      href: "/dashboard",
+      href: "/admin",
       status: "Actif",
       color: "text-green-600",
       bgColor: "bg-green-50"

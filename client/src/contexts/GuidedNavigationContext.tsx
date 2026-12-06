@@ -145,7 +145,7 @@ export const PRESENTATION_STEPS: GuidedStep[] = [
     title: 'Conclusion — Dashboard',
     shortTitle: 'Dashboard',
     description: 'Synthèse du projet et vision décennale 2025-2035',
-    path: '/dashboard',
+    path: '/admin',
     icon: '📊',
     category: 'conclusion',
     duration: '1 min',
