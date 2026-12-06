@@ -103,8 +103,8 @@ const defaultFormData: FormData = {
 };
 
 export default function LeafEconomyForm() {
-  const [, params] = useRoute("/san-andres/echantillon/:id/edit");
-  const [, newParams] = useRoute("/san-andres/echantillon/new");
+  const [, params] = useRoute("/admin/san-andres/echantillons/:id/modifier");
+  const [, newParams] = useRoute("/admin/san-andres/echantillons/nouveau");
   const isNew = newParams !== null;
   const id = params?.id ? parseInt(params.id, 10) : null;
   const [, navigate] = useLocation();
