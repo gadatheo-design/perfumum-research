@@ -621,7 +621,9 @@ function Router() {
       <Route path="/admin/data-quality-remediation" component={DataQualityRemediation} />
       <Route path="/admin/taxonomy-enrichment" component={TaxonomyEnrichment} />
       <Route path="/admin/europeana" component={EuropeanaExplorer} />
-      <Route path="/europeana-map" component={EuropeanaMap} />
+      {/* Lot E, 06.12.2026 : à cette adresse publique, la page s'affichait sans l'en-tête ni le pied de page
+          du site. Ancienne déclaration : <Route path="/europeana-map" component={EuropeanaMap} /> */}
+      <LazyRoute path="/europeana-map" component={EuropeanaMap} />
       <Route path="/admin/europeana-map" component={EuropeanaMap} />
       <Route path="/admin/europeana-qid-batch" component={EuropeanaQidBatch} />
       <Route path="/admin/coconut-batch" component={COCONUTBatch} />
@@ -795,8 +797,11 @@ function Router() {
           <LazyRoute path="/inventaire" component={Inventaire} /> */}
       
       {/* === MOLÉCULES (Consolidé) === */}
-      <LazyRoute path="/molecules-hub" component={MoleculesHub} />
-      <LazyRoute path="/molecules" component={Molecules} />
+      {/* Lot E, 06.12.2026 : ces deux pages portent déjà leur en-tête et leur pied de page ; sous LazyRoute
+          (WithLayout), elles les affichaient deux fois. Même correction, plus bas, pour /recettes,
+          /graphe-relations, /outils-hub et /reseau-axes. */}
+      <LazyRouteRaw path="/molecules-hub" component={MoleculesHub} />
+      <LazyRouteRaw path="/molecules" component={Molecules} />
       <LazyRoute path="/recherche-molecule" component={MoleculeSearch} />
       {/* Lazy-loaded detail pages */}
       <Route path="/molecule/:id">
@@ -821,7 +826,7 @@ function Router() {
       <LazyRoute path="/chemical-families" component={ChemicalFamilies} />
       
       {/* === RECETTES === */}
-      <LazyRoute path="/recettes" component={RecettesHub} />
+      <LazyRouteRaw path="/recettes" component={RecettesHub} />{/* Lot E : porte son en-tête (voir /molecules) */}
       <LazyRoute path="/recettes-tl" component={RecettesTL} />
       <Route path="/recette/:id">
         {(params) => (
@@ -865,7 +870,7 @@ function Router() {
       <LazyRoute path="/graphe-plante-molecule" component={GraphePlanteMolecule} />
       <LazyRoute path="/graphe-synergies" component={SynergiesPage} />
       <LazyRoute path="/synergies" component={SynergiesPage} />
-      <LazyRoute path="/graphe-relations" component={RelationsGraph} />
+      <LazyRouteRaw path="/graphe-relations" component={RelationsGraph} />{/* Lot E : porte son en-tête (voir /molecules) */}
       <LazyRoute path="/suggestions-synergies" component={SuggestionsSynergies} />
       <LazyRoute path="/synergies-heatmap" component={SynergiesHeatmap} />
       <LazyRoute path="/synergies-graph-visualization" component={SynergiesGraphVisualization} />
@@ -879,7 +884,7 @@ function Router() {
       {/* === OUTILS === */}
       {/* Legacy redirects to outils-hub */}
       <Route path="/outils" component={() => <SimpleRedirect to="/outils-hub" />} />
-      <LazyRoute path="/outils-hub" component={OutilsHub} />
+      <LazyRouteRaw path="/outils-hub" component={OutilsHub} />{/* Lot E : porte son en-tête (voir /molecules) */}
       <Route path="/outils-formulation" component={() => <SimpleRedirect to="/outils-hub" />} />
       {/* Lot E0, 06.12.2026 : ces quatre adresses redirigeaient vers le hub, dont les cartes renvoient
           à ces mêmes adresses : on tournait en rond, et les pages ne s'affichaient jamais. Chaque page
@@ -984,7 +989,7 @@ function Router() {
           </Suspense>
         )}
       </Route>
-      <LazyRoute path="/reseau-axes" component={ReseauAxes} />
+      <LazyRouteRaw path="/reseau-axes" component={ReseauAxes} />{/* Lot E : porte son en-tête (voir /molecules) */}
       <LazyRoute path="/gestion" component={GestionPage} />
       <Route path="/collaborations">{() => <WithLayout><Collaborations /></WithLayout>}</Route>
       <LazyRoute path="/archives" component={Archives} />
@@ -1040,13 +1045,8 @@ function Router() {
       <LazyRoute path="/varietes-fantomes" component={VarietesFantomes} />
       <LazyRoute path="/ghost-varieties-explorer" component={GhostVarietiesExplorer} />
       <LazyRoute path="/ghost-variety/new" component={GhostVarietyForm} />
-      <Route path="/ghost-variety/:id">
-        {(params) => (
-          <Suspense fallback={<PageLoader />}>
-            <GhostVarietyDetail />
-          </Suspense>
-        )}
-      </Route>
+      {/* Lot E, 06.12.2026 : la fiche s'affichait sans l'en-tête ni le pied de page du site (route sans WithLayout). */}
+      <LazyRoute path="/ghost-variety/:id" component={GhostVarietyDetail} />
       <LazyRoute path="/ghost-variety/:id/upload-image" component={GhostVarietyImageUpload} />
       <Route path="/recettes-leaf-economies">{() => <WithLayout><RecettesLeafEconomies /></WithLayout>}</Route>
       <LazyRoute path="/terp-profiles" component={TerpProfiles} />
@@ -1085,20 +1085,9 @@ function Router() {
       <LazyRoute path="/statistiques" component={OlfactiveStats} />
       <LazyRoute path="/plants/new" component={PlantForm} />
       <LazyRoute path="/plants/:id/edit" component={PlantForm} />
-      <Route path="/plantes/par-molecule">
-        {() => (
-          <Suspense fallback={<PageLoader />}>
-            <PlantsByMolecule />
-          </Suspense>
-        )}
-      </Route>
-      <Route path="/plants/by-molecule">
-        {() => (
-          <Suspense fallback={<PageLoader />}>
-            <PlantsByMolecule />
-          </Suspense>
-        )}
-      </Route>
+      {/* Lot E, 06.12.2026 : la page s'affichait sans l'en-tête ni le pied de page du site (routes sans WithLayout). */}
+      <LazyRoute path="/plantes/par-molecule" component={PlantsByMolecule} />
+      <LazyRoute path="/plants/by-molecule" component={PlantsByMolecule} />
       <Route path="/plants/:id">
         {(params) => (
           <Suspense fallback={<PageLoader />}>
@@ -1209,7 +1198,8 @@ function Router() {
       <LazyRouteRaw path="/admin/iucn-enrichment" component={IUCNEnrichment} />
       <LazyRouteRaw path="/admin/phylo-enrichment" component={PhyloEnrichment} />
       <LazyRouteRaw path="/admin/api-coverage" component={ApiCoverage} />
-      <LazyRouteRaw path="/resines-encens" component={ResinMaturation} />
+      {/* Lot E, 06.12.2026 : était sous LazyRouteRaw, sans en-tête ni pied de page, alors que la page n'en porte pas. */}
+      <LazyRoute path="/resines-encens" component={ResinMaturation} />
       <LazyRoute path="/extraction-procedes" component={ExtractionProcesses} />
       
       {/* === ERREURS === */}
