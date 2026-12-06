@@ -178,7 +178,8 @@ export const RESEARCHER_TOUR: TourConfig = {
       title: 'Heatmap des Synergies',
       shortTitle: 'Heatmap',
       description: 'Visualisation matricielle des compatibilités',
-      path: '/heatmap-synergies',
+      // Lot E0, 06.12.2026 : était '/heatmap-synergies', sans route ; la page SynergiesHeatmap est à cette adresse.
+      path: '/synergies-heatmap',
       icon: '🗺️',
       category: 'recherche',
     },
@@ -247,7 +248,9 @@ export const CREATOR_TOUR: TourConfig = {
       title: 'Les Accords Olfactifs',
       shortTitle: 'Accords',
       description: 'Comprendre les combinaisons harmonieuses',
-      path: '/accords',
+      // Lot E0, 06.12.2026 : était '/accords', que App.tsx redirige vers /recettes-hub (sans route) ;
+      // la page Accords est à cette adresse. À remettre à '/accords' une fois la redirection corrigée.
+      path: '/accords-legacy',
       icon: '🎵',
       category: 'intro',
     },
@@ -283,7 +286,8 @@ export const CREATOR_TOUR: TourConfig = {
       title: 'Éditeur de Formulation',
       shortTitle: 'Éditeur',
       description: 'Créez vos propres formules olfactives',
-      path: '/editeur-formulation',
+      // Lot E0, 06.12.2026 : était '/editeur-formulation', sans route ; la page EditeurFormulation est à cette adresse.
+      path: '/outils/editeur-formulation',
       icon: '✏️',
       category: 'creation',
     },
@@ -292,7 +296,9 @@ export const CREATOR_TOUR: TourConfig = {
       title: 'Générateur IA',
       shortTitle: 'IA',
       description: 'Générez des formules avec l\'intelligence artificielle',
-      path: '/generateur-formule',
+      // Lot E0, 06.12.2026 : était '/generateur-formule', sans route ; App.tsx déclare GenerateurFormules à cette
+      // adresse (qui, pour l'instant, redirige vers /outils-hub?tab=formulation, comme l'entrée du menu).
+      path: '/outils/generateur-formules',
       icon: '🤖',
       category: 'creation',
     },
