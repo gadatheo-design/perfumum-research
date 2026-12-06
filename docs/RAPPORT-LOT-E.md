@@ -1,6 +1,6 @@
 # Rapport du lot E — Navigation
 
-État au 06.12.2026, après les étapes 0, 1 et 1 bis. Pull request en brouillon : #5, « Lot E — Navigation ». Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
+État au 06.12.2026, après les étapes 0, 1, 1 bis et 2. Pull request en brouillon : #5, « Lot E — Navigation ». Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
 
 Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/plan-du-site.tsv`, tel qu'il est versé dans le dépôt.
 
@@ -12,6 +12,7 @@ Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/
 - **L'étape 1 est faite** : entrée « Traditions olfactives » rétablie, `/terroirs` et `/varietes` redirigées vers leur onglet, huit secondes déclarations retirées du routeur, une route masquée rendue, MoleculesHub corrigée, dix pages ramenées à un en-tête et un pied de page.
 - **Le tableur n'a pas été modifié.**
 - **L'étape 1 bis est faite** (ton accord du 06.12). Plus aucune adresse n'affiche deux en-têtes ou deux pieds de page : 142 routes corrigées, une ligne chacune. Un seul fil d'Ariane par page, celui de l'en-tête, sauf sur treize fiches dont le fil porte le nom de l'objet. Le garde-fou ouvre les 396 pages gardées et compte. `/galerie-botaniques` a retrouvé sa route. L'audit de navigation ne compte plus les routes en commentaire.
+- **L'étape 2 est faite.** Les huit pages qui affichaient « Sign in to continue » s'ouvrent sans session, avec l'en-tête et le pied de page du site. Leurs trois écritures restent, visibles seulement de qui peut s'en servir. Aucun droit d'accès n'a changé côté serveur.
 - **À savoir.** Huit pages plantent sur la base de test, hors du périmètre du lot : les cinq déjà relevées, et trois croisées à l'étape 1 bis. Voir « Pannes relevées ».
 
 ## L'état des 481 lignes
@@ -46,7 +47,7 @@ Aucune.
 | Les cinq pages en « erreur de procédure » le 16.11 n'ont pas été revérifiées (complément) | Elles s'ouvrent | `/admin/data-quality`, `/conservation`, `/graphe-familles-chimiques`, `/reseau`, `/smiles` : onglets ouverts, aucune procédure en échec, console vide. Sur la base de test, connecté en administrateur. Ce n'est pas la vraie base : voir « Ce qui n'a pas pu être vérifié ». |
 | MoleculesHub écrit `/molecules?tab=…` alors qu'elle est servie à `/molecules-hub` (brief, « à vérifier dans un navigateur ») | Confirmée | Un clic sur le deuxième onglet mène à `/molecules?tab=familles`, qui affiche la page Molécules : on quitte la page à onglets. Corrigé. |
 | `/terroirs` et `/varietes` ouvrent l'onglet Plantes | Confirmée | Corrigé. |
-| `/parcours-olfactif` « charge sans erreur » sans session (étape 2, vu en passant) | Infirmée | Sans session, la page affiche « Sign in to continue », comme les sept autres pages de l'étape 2. Avec session, elle s'affiche sans en-tête. Rien n'est corrigé ici : c'est l'étape 2. |
+| `/parcours-olfactif` « charge sans erreur » sans session (étape 2, vu en passant) | Infirmée | Sans session, la page affiche « Sign in to continue », comme les sept autres pages de l'étape 2. Avec session, elle s'affichait sans en-tête. Corrigé à l'étape 2. |
 
 Les autres suppositions [H] du tableur (30 lignes) concernent des pages qui se recoupent ou d'anciennes versions : elles ne commandent aucune action des étapes 0 et 1.
 
@@ -136,16 +137,36 @@ Trois fiches transmettaient déjà le nom à l'en-tête (`/molecules/:id`, `/pla
 
 **`/galerie-botaniques`.** La page ne fait que lire : ses onze fiches sont écrites dans son fichier, elle n'appelle pas le serveur, n'envoie ni ne supprime rien. Sa route est donc rétablie. Les fiches s'affichent sans illustration : leurs images venaient du stockage Manus et ont été retirées au lot A.
 
-**Les exceptions du test** (`server/test-support/pages-gardees.ts`), chacune avec sa raison :
+**Les exceptions du test** (`server/test-support/pages-gardees.ts`), chacune avec sa raison. `/parcours-olfactif` en faisait partie jusqu'à l'étape 2 :
 
 | Page | Ce qu'elle affiche | Raison |
 |---|---|---|
 | `/login`, `/404` | Ni en-tête ni pied de page | Pages plein écran par construction. |
 | `/compare`, `/prototypes/:code` | Un en-tête, pas de pied de page | L'état vide de la page n'en écrit pas (voir plus haut). |
-| `/parcours-olfactif` | Non comptée | Gabarit de connexion : ouverte à l'étape 2. |
 | `/spectres-masse`, `/recette/:id`, `/storyline/:slug`, `/landraces/:slug` | Non comptées | Elles plantent sur la base de test (pannes relevées). |
 
 Une page d'administration peut n'avoir ni en-tête ni pied de page du site : 68 sur 131 n'en ont pas. Leur coquille relève du lot D ; le test y vérifie seulement qu'aucun n'est en double.
+
+### Étape 2
+
+| Commit | Contenu |
+|---|---|
+| `6c3962c` | Le test, poussé seul avant le correctif (règle 9). Le garde-fou ouvre sans session les huit pages : chacune affiche son titre, un en-tête, un pied de page, et pas « Sign in to continue ». Les boutons des trois écritures ne s'affichent pas sans session, et restent là pour l'administrateur. `/parcours-olfactif` sort des exceptions du test de l'étape 1 bis. |
+| `4f25b0d` | Le correctif. Dans les huit pages, `DashboardLayout` est remplacé par `PageOuverte`, une simple marge ; l'en-tête et le pied de page viennent de la route. `/parcours-olfactif` passe à `LazyRoute` ; les sept autres routes l'étaient déjà. |
+
+Les huit pages : `/historic-cigarettes`, `/molecular-transformations`, `/perique-compounds`, `/tabacs-naturels`, `/tabacs-originaux`, `/tps-genes`, `/parcours-olfactif`, `/parcours/:code`.
+
+**Les droits d'accès.** Rien ne change côté serveur. Les procédures de lecture de ces pages étaient déjà publiques : c'est le gabarit, et lui seul, qui fermait la page. Les trois écritures étaient déjà protégées par le serveur ; leur bouton suit maintenant la même règle, pour qu'un visiteur ne voie pas un bouton qui lui répondrait par un refus.
+
+| Page | Écriture | Procédure | Qui voit le bouton |
+|---|---|---|---|
+| `/molecular-transformations` | « Ajouter une transformation » | `research.createMolecularTransformation` (administrateur) | L'administrateur |
+| `/tps-genes`, onglet des liaisons | « Auto-liaison » | `autoLinkTpsGenesToMolecules` (session) | Un utilisateur connecté |
+| `/tps-genes`, onglet des liaisons | Corbeille d'une liaison | `deleteTpsGeneMoleculeLink` (administrateur) | L'administrateur |
+
+Avant, un utilisateur connecté sans le rôle d'administrateur voyait « Ajouter une transformation » et la corbeille, et recevait un refus au clic. Il ne les voit plus.
+
+**Ce que la page perd.** `DashboardLayout` affichait une barre latérale à gauche, avec une seule entrée, « Accueil », et le nom de l'utilisateur connecté. Elle n'apparaît plus sur ces huit pages : l'en-tête du site porte le menu et le compte. Le fichier `DashboardLayout.tsx` reste, et sept pages d'administration s'en servent encore.
 
 ## Les six composants qu'aucune adresse n'atteint
 
@@ -199,12 +220,26 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 | `pnpm test:standalone` (garde-fou complet) | 76 tests verts sur 76, en 4 minutes 30 (150 secondes avant l'étape 1 bis). |
 | Balayage des 481 adresses dans Chromium, après les correctifs (essai à la main, connecté) | Aucune adresse à deux en-têtes ou deux pieds de page. Aucune page avec l'en-tête du site et sans fil d'Ariane, hors l'accueil. |
 | Captures (essai à la main, sans session) | `/varietes/1` et `/ghost-variety/1` : le fil de la page, avec le nom, et pas celui de l'en-tête. `/galerie-botaniques` : un en-tête, un fil, onze fiches sans illustration. `/programmes-recherche` : un seul fil. |
-| Intégration continue | @@CI-1BIS@@ |
+| Intégration continue | Sur `44ce7a1` (dernier commit de l'étape 1 bis) : « Liens internes », « Procédures publiques de lecture », « Construire et publier », et les contrôles que la pull request a déclenchés (« Build Client », « TypeScript Check », « Integration Tests », « audit-navigation ») verts. Le garde-fou y a été **annulé**, pas rouge : la poussée suivante est arrivée pendant qu'il tournait, et son workflow annule le passage en cours. Son résultat sur le code de l'étape 1 bis se lit donc sur le commit de l'étape 2. Sur `7eea5a8` (les tests seuls) : garde-fou rouge, comme attendu. |
+
+### Après l'étape 2
+
+| Vérification | Résultat |
+|---|---|
+| Test de l'étape 2 sur le site d'avant le correctif | Rouge, comme attendu : neuf échecs, les huit pages sans session et la rubrique Découvrir de l'étape 1 bis (`/parcours-olfactif`, sortie des exceptions). |
+| Le même, après le correctif | Vert : huit pages sans session, deux pages rouvertes en administrateur pour leurs boutons. |
+| `pnpm test:standalone` (garde-fou complet) | 86 tests verts sur 86, en 4 minutes 50. |
+| `pnpm test` | 123 fichiers, 1 703 tests verts, 1 ignoré. |
+| `pnpm check` | Aucune erreur de type. |
+| `pnpm build:standalone` | Construit sans erreur. |
+| `python3 analyze-navigation.py` | Code 0. |
+| Les huit pages dans Chromium, sans session (essai à la main) | Titre affiché, un en-tête, un pied de page, aucun bouton d'écriture, console vide. Sur `/parcours/code-1`, le nom du parcours est le titre d'une carte, pas une balise de titre : le test le cherche comme texte. |
+| Intégration continue | Sur `4f25b0d` : tous les contrôles verts, garde-fou compris (deux passages : la poussée et la pull request). C'est aussi le premier résultat vert du garde-fou dans l'intégration continue pour le code de l'étape 1 bis. Sur `6c3962c` (le test seul) : garde-fou rouge, comme attendu ; le reste vert. |
 
 ## Ce qui n'a pas pu être vérifié
 
 - **La vraie base.** Tout est vérifié sur la base de test. Les cinq pages en erreur de procédure s'y ouvrent ; je ne sais pas ce qu'elles font sur les données réelles. Requêtes en fin de rapport.
-- **Les pages sans session, une à une.** Le garde-fou travaille connecté en administrateur. Le balayage sans session a été fait une fois, à la main, à trois pages de front : il a déclenché le limiteur de débit sur 117 pages. Les comptes d'en-têtes n'en dépendent pas ; les erreurs de procédure relevées sans session, si.
+- **Les pages sans session, une à une.** Le garde-fou travaille connecté en administrateur, sauf pour les huit pages de l'étape 2. Le balayage sans session a été fait une fois, à la main, à trois pages de front : il a déclenché le limiteur de débit sur 117 pages. Les comptes d'en-têtes n'en dépendent pas ; les erreurs de procédure relevées sans session, si.
 - **L'aspect.** J'ai regardé les captures des dix pages corrigées, pas jugé leur mise en page au-delà de l'en-tête et du pied de page.
 
 ## Ce qui reste ouvert
@@ -268,7 +303,7 @@ Ce nombre montera à l'étape 3, puis redescendra à l'étape 5, quand les liens
 
 **10. `CLAUDE.md` n'est pas touché.** La session « suite du lot E0 » le modifie (règle 2, périmée). J'y ajouterai en fin de lot la ligne du lot E et les notes sur le test du plan, pour ne pas créer de conflit maintenant.
 
-**11. La pull request en brouillon « Lot E — Navigation » n'est pas ouverte.** Dis-moi si tu la veux dès maintenant.
+**11. La pull request en brouillon « Lot E — Navigation » est ouverte : #5.**
 
 ## Requêtes à rejouer sur une copie de la vraie base
 
