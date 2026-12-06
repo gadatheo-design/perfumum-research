@@ -59,7 +59,9 @@ export const PAGES_HORS_REGLE: Record<string, Exception> = {
 };
 
 export type PageGardee = {
+  /** La ligne du plan (colonne `route`) ; c'est elle qui indexe `PAGES_HORS_REGLE`. */
   route: string;
+  /** L'adresse à ouvrir : celle où la page est servie. */
   adresse: string;
   rubrique: string;
   /** Une page d'administration peut n'avoir ni en-tête ni pied de page du site (sa coquille relève du lot D). */
@@ -67,10 +69,15 @@ export type PageGardee = {
   exception?: Exception;
 };
 
-export function pagesGardees(lignes: LignePlan[]): PageGardee[] {
+/**
+ * `adresseServie` : l'adresse où la page d'une ligne est servie aujourd'hui —
+ * son adresse canonique une fois la route déplacée (étapes 4 et 5 du lot E),
+ * sa route actuelle sinon. Sans lui, la route actuelle.
+ */
+export function pagesGardees(lignes: LignePlan[], adresseServie: (ligne: LignePlan) => string = ligne => ligne.route): PageGardee[] {
   return lignes.filter(estGardee).map(ligne => ({
     route: ligne.route,
-    adresse: adresseDExemple(ligne.route),
+    adresse: adresseDExemple(adresseServie(ligne)),
     rubrique: ligne.rubrique,
     admin: ligne.rubrique === RUBRIQUE_ADMIN,
     exception: PAGES_HORS_REGLE[ligne.route],

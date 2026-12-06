@@ -46,9 +46,9 @@ import { classifyTrpcPath } from "./_core/rateLimiter";
 import { closeAllPools, withMysqlConnection } from "./db/mysqlPool";
 import { appRouter } from "./routers";
 import { AI_PROCEDURES } from "./test-support/ai-procedures";
-import { readRedirectTable } from "./test-support/client-routes";
+import { firstRouteFor, readRedirectTable, routesDuSite } from "./test-support/client-routes";
 import { adresseDExemple, defautDe, pagesGardees, type Compte, type PageGardee } from "./test-support/pages-gardees";
-import { lirePlan, RUBRIQUES_PUBLIQUES, RUBRIQUE_ADMIN } from "./test-support/plan-du-site";
+import { estGardee, lirePlan, motif, RUBRIQUES_PUBLIQUES, RUBRIQUE_ADMIN, type LignePlan } from "./test-support/plan-du-site";
 
 const root = path.resolve(import.meta.dirname, "..");
 const dist = path.join(root, "dist");
@@ -98,7 +98,8 @@ const MAP_PAGES: MapPage[] = [
   // Lot E, étape 3 : /admin/europeana-map redirige vers /europeana-map, où la même carte est servie.
   { file: "pages/admin/EuropeanaMap.tsx", url: "/europeana-map" },
   { file: "pages/CarteOrigines.tsx", url: "/outils/carte-origines" },
-  { file: "pages/SourcingHub.tsx", url: "/sourcing-hub", reveal: { role: "button", name: /carte/i } },
+  // Lot E, étape 4 : la page de sourcing est servie sous /admin ; /sourcing-hub y redirige.
+  { file: "pages/SourcingHub.tsx", url: "/admin/sourcing", reveal: { role: "button", name: /carte/i } },
   { file: "pages/CarteTerroirsPlantes.tsx", url: "/carte-terroirs-plantes" },
   { file: "pages/PatrimoineMenace.tsx", url: "/patrimoine-menace", reveal: { role: "button", name: /afficher la carte/i }, minShapes: 5 },
   { file: "pages/GhostVarietiesExplorer.tsx", url: "/ghost-varieties-explorer", reveal: { role: "button", name: /vue carte/i }, popup: false },
@@ -947,6 +948,9 @@ async function compterSur(pageGardee: PageGardee, numero: number): Promise<strin
     if (response?.status() !== 200) return `${pageGardee.adresse} : réponse ${response?.status()}`;
     await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => undefined);
     await page.waitForTimeout(500);
+    // La page est ouverte là où elle est servie : l'adresse ne doit pas changer (aucune redirection).
+    const arrivee = new URL(page.url()).pathname;
+    if (arrivee !== pageGardee.adresse) return `${pageGardee.adresse} : l'adresse devient ${arrivee}`;
     const defaut = defautDe(pageGardee, await page.evaluate(compter));
     return defaut === null ? null : `${pageGardee.adresse} : ${defaut}`;
   } finally {
@@ -956,7 +960,14 @@ async function compterSur(pageGardee: PageGardee, numero: number): Promise<strin
 
 describe("lot E, étape 1 bis : chaque page gardée, un en-tête, un pied de page, un fil d'Ariane", () => {
   const plan = lirePlan(fs.readFileSync(path.join(root, "docs", "plan-du-site.tsv"), "utf8"));
-  const toutes = pagesGardees(plan.lignes);
+  // Chaque page s'ouvre à l'adresse où elle est servie : son adresse canonique si App.tsx l'y sert déjà
+  // (les outils passés sous /admin à l'étape 4), sa route actuelle sinon.
+  const routesDuRouteur = routesDuSite(root);
+  const adresseServie = (ligne: LignePlan) => {
+    const route = firstRouteFor(ligne.adresseCanonique, routesDuRouteur);
+    return route && route.redirectTo === undefined && motif(route.path) === motif(ligne.adresseCanonique) ? ligne.adresseCanonique : ligne.route;
+  };
+  const toutes = pagesGardees(plan.lignes, adresseServie);
 
   it.each([...RUBRIQUES_PUBLIQUES, RUBRIQUE_ADMIN])(
     "%s",
@@ -1243,6 +1254,90 @@ describe("lot E, étape 3 : les redirections", () => {
     await Promise.all(Array.from({ length: 5 }, ouvrir));
     expect(ecarts.sort()).toEqual([]);
   }, 600_000);
+});
+
+/**
+ * Lot E, étape 4 — les outils de travail sont servis sous /admin.
+ *
+ * Le balayage de l'étape 1 bis ouvre chacun à sa nouvelle adresse, et celui
+ * de l'étape 3 suit chaque ancienne adresse jusqu'à la nouvelle. Restent
+ * deux choses que seul le navigateur montre : le menu d'administration en
+ * tête de la page /admin, et le formulaire d'échantillon de San Andrés, qui
+ * lit sa propre adresse pour savoir s'il crée ou s'il modifie.
+ */
+describe("lot E, étape 4 : les outils de travail sous /admin", () => {
+  it("/admin affiche en tête les dix entrées du menu d'administration", async () => {
+    const plan = lirePlan(fs.readFileSync(path.join(root, "docs", "plan-du-site.tsv"), "utf8"));
+    const attendu = plan.lignes
+      .filter(ligne => estGardee(ligne) && ligne.rubrique === RUBRIQUE_ADMIN && ligne.sort === "menu")
+      .map(ligne => ({ adresse: ligne.adresseCanonique, titre: ligne.titre }));
+    expect(attendu).toHaveLength(10);
+
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/admin");
+      const vu = await page.evaluate(() => {
+        const menu = document.querySelector('nav[aria-label="Menu d\'administration"]');
+        const liens = [...(menu?.querySelectorAll("a[href]") ?? [])];
+        const premierLien = document.querySelector("main a[href]");
+        return {
+          entrees: liens.map(lien => ({ adresse: lien.getAttribute("href"), titre: (lien.textContent ?? "").trim() })),
+          // Le premier lien du contenu de la page est une entrée du menu : rien ne passe avant lui.
+          enTete: premierLien !== null && menu !== null && menu.contains(premierLien),
+          pageCourante: liens.filter(lien => lien.getAttribute("aria-current") === "page").map(lien => lien.getAttribute("href")),
+        };
+      });
+      expect({ ...vu, console: errors }).toEqual({ entrees: attendu, enTete: true, pageCourante: ["/admin"], console: [] });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("le formulaire d'échantillon de San Andrés s'ouvre en création à sa nouvelle adresse, et l'ancienne y mène", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      const vu: Record<string, { adresse: string; creation: boolean }> = {};
+      for (const depart of ["/admin/san-andres/echantillons/nouveau", "/san-andres/echantillon/new"]) {
+        await openAndSettle(page, depart);
+        vu[depart] = {
+          adresse: adresseDe(page),
+          creation: (await page.getByRole("heading", { name: "Nouvel échantillon" }).count()) > 0,
+        };
+      }
+      const arrivee = { adresse: "/admin/san-andres/echantillons/nouveau", creation: true };
+      expect({ vu, console: errors }).toEqual({
+        vu: { "/admin/san-andres/echantillons/nouveau": arrivee, "/san-andres/echantillon/new": arrivee },
+        console: [],
+      });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  // Sur la base de test, le formulaire plante ensuite en modification : `climaticAxis` et `usage` y sont
+  // du texte qui n'est pas du JSON (panne antérieure à l'étape, relevée dans le rapport du lot E, hors
+  // périmètre). Le test ne regarde donc pas ce que la page affiche : il vérifie que le formulaire a lu son
+  // adresse — il ne demande l'échantillon au serveur que s'il s'est reconnu en modification.
+  it("le formulaire d'échantillon se reconnaît en modification à /admin/san-andres/echantillons/:id/modifier", async () => {
+    const page = await context!.newPage();
+    const demandes: string[] = [];
+    page.on("request", request => {
+      const url = new URL(request.url());
+      if (url.pathname.startsWith("/api/trpc/")) demandes.push(...url.pathname.slice("/api/trpc/".length).split(","));
+    });
+    try {
+      await openAndSettle(page, "/san-andres/echantillon/1/edit");
+      expect({
+        adresse: adresseDe(page),
+        echantillonDemande: demandes.includes("leafEconomies.getById"),
+        creation: (await page.getByRole("heading", { name: "Nouvel échantillon" }).count()) > 0,
+      }).toEqual({ adresse: "/admin/san-andres/echantillons/1/modifier", echantillonDemande: true, creation: false });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
 });
 
 describe("bilan des requêtes sortantes", () => {
