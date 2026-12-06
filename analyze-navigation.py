@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit de navigation PERFUMUM.
 
-- Extrait les routes déclarées dans App.tsx
+- Extrait les routes déclarées dans App.tsx, hors commentaires
 - Extrait les liens internes depuis les pages/composants
 - Extrait les entrées du menu depuis client/src/config/navigationConfig.ts
   (lot E, 06.12.2026 : le menu y vit, et l'audit ne le lisait pas)
@@ -66,8 +66,15 @@ def should_ignore_link(link: str) -> bool:
 
 
 def extract_routes_from_app() -> dict[str, str]:
-    """Extrait toutes les routes déclarées via Route/LazyRoute dans App.tsx."""
-    content = APP_TSX_PATH.read_text(encoding="utf-8")
+    """Extrait toutes les routes déclarées via Route/LazyRoute dans App.tsx.
+
+    Hors commentaires (lot E, 06.12.2026) : une route mise en commentaire
+    n'est pas une route. L'audit la comptait comme déclarée, et un lien vers
+    elle passait pour bon ; c'était le cas de /galerie-botaniques. Le test du
+    plan du site (server/plan-du-site.test.ts) lit le routeur de la même
+    façon, par l'analyseur de TypeScript.
+    """
+    content = strip_comments(APP_TSX_PATH.read_text(encoding="utf-8"))
     pattern = r'<(?:Route|LazyRoute|LazyRouteRaw)\s+path=["\']([^"\' ]+)["\']'
     routes: dict[str, str] = {}
     for route in re.findall(pattern, content):
