@@ -46,6 +46,7 @@ PERFUMUM est hébergé par Manus et doit pouvoir tourner ailleurs : un service w
 - **Services externes.** Une procédure qui appelle `invokeLLM` commence par `assertLlmAvailable()` (`server/_core/aiAvailability.ts`) et s'ajoute à `server/test-support/ai-procedures.ts` ; un test veille. Un service absent répond `PRECONDITION_FAILED`, jamais une erreur 500 ; la page le dit avec `ServiceDisabledBanner`. État de chaque service : `/admin/services`.
 - **Profil radar 50 × 6.** C'est la valeur par défaut de la colonne, pas une mesure : le traiter comme « non renseigné ».
 - **Liens internes.** Toute adresse écrite en dur dans le menu (`navigationConfig.ts`), les visites guidées (`guidedTours.ts`, `GuidedNavigationContext.tsx`), `Sourcing.tsx` et `MatierePremierePage.tsx` doit mener à une route déclarée dans `App.tsx`, redirections suivies (`server/liens-internes.test.ts`, workflow `liens-internes.yml`). Pour retirer une entrée sans la perdre : la mettre en commentaire avec la date, les commentaires ne sont pas lus. Un fichier de plus à surveiller s'ajoute à `SOURCES`.
+- **Redirections.** La cible d'un `SimpleRedirect` de `App.tsx` est une route déclarée, qui n'est pas elle-même une redirection (même test). Ne pas rediriger vers `/outils-hub` une adresse que ses cartes utilisent : elles tourneraient en rond. Une page qui porte déjà son en-tête et son pied de page se déclare avec `LazyRouteRaw`, pas sous `WithLayout`.
 - **Pages réparées.** Une page réparée après une panne s'ajoute à `CRASH_PAGES` dans `server/standalone-garde-fou.test.ts` : elle doit s'ouvrir dans Chromium, onglets compris, sans erreur dans la console. Si la panne dépend d'une donnée, l'écrire dans la base de test le temps du test (`KNOWN_PLACES`).
 - **Ce que rend la base.** Une colonne `DECIMAL` arrive en texte : la convertir avant `toFixed`, sans changer une valeur absente en 0. Une colonne JSON arrive déjà décodée, objet ou tableau : ne jamais l'afficher telle quelle (`formatTerpeneList`, `client/src/lib/terpeneList.ts`). `db.execute` rend `[lignes, champs]` : les lignes sont le premier élément, pas le premier élément du premier élément.
 - **Déploiement automatique.** Le travail « Déployer sur Render » du workflow « Image Docker » ne fait rien sans le secret `RENDER_DEPLOY_HOOK_URL`, ne tourne que sur `main` et attend le garde-fou sur le même commit (`.github/scripts/`, `docs/DEPLOIEMENT.md` étape 9). L'adresse du hook ne s'affiche jamais.
@@ -56,7 +57,7 @@ PERFUMUM est hébergé par Manus et doit pouvoir tourner ailleurs : un service w
 |---|---|---|
 | A | Dépendances Manus (cartes, géocodage, modèle de langage, génération d'images) | Sur cette branche (`claude/charming-edison-6tnuvl`). Rapport : `docs/RAPPORT-LOT-A.md`. |
 | B | API | Fusionné dans cette branche (pull request #3). Rapport : `docs/RAPPORT-LOT-B.md`. |
-| E0 | Réparations visibles : 8 pages, liens morts, déploiement automatique | Pull request en brouillon vers `main`. Rapport : `docs/RAPPORT-LOT-E0.md`. |
+| E0 | Réparations visibles : 8 pages, liens morts, redirections, outils du hub, déploiement automatique | Pull request en brouillon vers `main`. Rapport : `docs/RAPPORT-LOT-E0.md`. |
 | E | Navigation | Ensuite. |
 | D | Administration | Ensuite, après E. |
 | C | API ouverte | Ensuite, après D. |

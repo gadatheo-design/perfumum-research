@@ -1,14 +1,15 @@
 # Rapport du lot E0 — réparations visibles, sans attendre le plan du site
 
-État au 06.12.2026. Branche `claude/ecstatic-thompson-un2jx4`, partie de `main` (`40d35a4e`, le commit qui tourne sur Render). 17 commits. Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus. `client/src/App.tsx` n'est pas touché ; l'organisation du menu non plus, hors les cinq entrées mortes.
+État au 06.12.2026, ajout du même jour compris (points 3 bis, 3 ter et 4 bis). Branche `claude/ecstatic-thompson-un2jx4`, partie de `main` (`40d35a4e`, le commit qui tourne sur Render). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus. L'organisation du menu n'est pas touchée, hors les cinq entrées mortes. `client/src/App.tsx` n'est touché que pour l'ajout : deux cibles de redirection et quatre routes d'outils.
 
 ## L'essentiel
 
 - **Les 8 pages plantaient toujours sur `main`.** Cinq plantent sur n'importe quelle base ; trois ne plantent qu'avec des données que la base de test n'avait pas. Les 8 s'ouvrent maintenant sans erreur dans la console, et le garde-fou (Chromium) le vérifie à chaque poussée.
 - **Les 14 liens étaient toujours morts**, plus un quinzième trouvé par le test (`/accords`, dans les visites guidées). 5 pointent maintenant vers la page qui existe déjà à une autre adresse, 4 entrées de menu sont retirées en commentaire daté, 6 noms restent affichés sans lien. Aucune page créée, aucun texte inventé.
 - **Un test d'intégration continue** refuse désormais toute adresse du menu, des visites guidées, de Sourcing et de la fiche matière première qui ne mène pas à une route de `App.tsx`.
+- **Ajout du 06.12.** `/accords` et `/formules-reference` arrivent sur `/recettes`, onglet ouvert, au lieu de la page introuvable. Les quatre outils qui tournaient en rond avec le hub (`/calculateur`, `/outils/dilution`, `/outils/calculateur-cout`, `/outils/generateur-formules`) affichent leur page, à la même adresse. Le test vérifie maintenant la cible de chaque redirection de `App.tsx`.
 - **Déploiement automatique** (facultatif, commit séparé) : écrit, testé contre un faux serveur, inactif tant que le secret `RENDER_DEPLOY_HOOK_URL` n'existe pas. Il attend le garde-fou sur le même commit. Il n'a jamais tourné pour de vrai : il ne s'exécute que sur `main`.
-- **Trois choses à savoir avant de fusionner** : la forme réelle de `cannabis_landraces.dominant_terpenes` n'est pas connue (requête à rejouer) ; la page `/recipe-network` trace des liens tirés au hasard (elle le dit maintenant) ; `App.tsx` contient deux redirections vers une adresse sans route, que je n'avais pas le droit de corriger.
+- **Trois choses à savoir avant de fusionner** : la forme réelle de `cannabis_landraces.dominant_terpenes` n'est pas connue (requête à rejouer) ; la page `/recipe-network` trace des liens tirés au hasard (elle le dit maintenant) ; l'entrée « Calculateur » du menu ouvre désormais le Calculateur de Proportions, plus l'onglet Calculateurs du hub.
 
 ## Avant / après
 
@@ -38,6 +39,8 @@ Les trois dernières passaient à vide dans la première version du test. Les lo
 | Entrées de menu retirées, en commentaire daté | — | 4 |
 | Noms laissés affichés sans lien | — | 6 |
 | Étapes de visite retirées | — | 0 |
+| Redirections de `App.tsx` vers une adresse sans route (ajout) | 2 | 0 |
+| Outils qui renvoyaient au hub, dont les cartes renvoient à eux (ajout) | 4 adresses, 7 cartes | 0 |
 
 ## Liens retirés ou redirigés
 
@@ -50,10 +53,10 @@ Règle suivie : un lien n'est redirigé que si le **même composant** existe à 
 | Menu, « Tabacs Niche » | `/tabacs-niche` | `/programmes-recherche/tabacs-niche` | Seule route du composant `TabacsNiche` |
 | Visites, « Heatmap synergies » | `/heatmap-synergies` | `/synergies-heatmap` | Route du composant `SynergiesHeatmap`. `/matrice-synergies` existe aussi, c'est un autre composant : écarté |
 | Visites, éditeur de formulation | `/editeur-formulation` | `/outils/editeur-formulation` | Route du composant `EditeurFormulation` |
-| Visites, générateur (« IA ») | `/generateur-formule` | `/outils/generateur-formules` | Adresse déclarée pour `GenerateurFormules`. **Mais** `App.tsx` la redirige aujourd'hui vers `/outils-hub?tab=formulation` : l'étape arrive sur l'onglet Formulation du hub, comme l'entrée du menu (voir « Ce qui reste ouvert ») |
-| Visites, « Accords » | `/accords` | `/accords-legacy` | `/accords` est redirigée par `App.tsx` vers `/recettes-hub?tab=accords`, qui n'a pas de route. Le composant `Accords` est à `/accords-legacy`. À remettre à `/accords` quand la redirection sera corrigée |
+| Visites, générateur (« IA ») | `/generateur-formule` | `/outils/generateur-formules` | Adresse du composant `GenerateurFormules`. Depuis l'ajout (3 ter), elle affiche bien la page, plus l'onglet du hub |
+| Visites, « Accords » | `/accords` | `/accords-legacy` | Le composant `Accords` est à `/accords-legacy`. Depuis l'ajout (3 bis), `/accords` aboutit, mais sur `/recettes?tab=accords` : la visite se croirait à l'étape « Recettes » (ci-dessous). L'étape reste donc sur `/accords-legacy` |
 
-Les quatre étapes de visite sont changées aux deux endroits qui les portent (`guidedTours.ts` et `GuidedNavigationContext.tsx`). J'ai écarté `/recettes?tab=accords` pour l'étape « Accords » : la visite compare l'adresse sans sa requête, et aurait sauté à l'étape « Recettes ».
+Les quatre étapes de visite sont changées aux deux endroits qui les portent (`guidedTours.ts` et `GuidedNavigationContext.tsx`). Pour l'étape « Accords », j'ai écarté `/accords` et `/recettes?tab=accords` : la visite reconnaît une étape à son adresse sans la requête, et les deux mènent à `/recettes`, qui est l'adresse d'une autre étape.
 
 Les pistes [H] du brief sont donc confirmées pour quatre des cinq. La cinquième, `/phylogenetique` pour `/classification-phylogenetique`, n'est pas appliquée : voir ci-dessous.
 
@@ -74,6 +77,35 @@ Pour remettre une entrée : retirer les deux barres du commentaire, une fois la 
 |---|---|---|
 | Sourcing | `/sourcing/uk`, `/sourcing/suisse`, `/sourcing/egypte`, `/sourcing/japon`, `/sourcing/maroc` | La carte du pays reste, avec son contenu ; le bouton « Voir le détail » n'apparaît que pour les pays qui ont une page (cannabis, colombie, france, inde, madagascar, north-america, tabac) |
 | Fiche matière première, « Terroir lié » | `/terroirsmap` | Le nom du terroir reste affiché. Trois pages pouvaient convenir (`/terroirs/:id`, `/carte-terroirs`, `/terroirs?tab=carte`) : je n'ai pas choisi |
+
+### Ajout du 06.12 — redirections de `App.tsx` (3 bis) et outils du hub (3 ter)
+
+Tes deux hypothèses [H] sont vérifiées, et vraies.
+
+**3 bis. Redirections vers une adresse sans route (2).** `RecettesHub`, servie à `/recettes`, lit l'onglet dans `?tab=` ; ses onglets s'appellent `liste`, `accords` et `formules`.
+
+| Adresse | Menait à | Mène maintenant à | Vérifié dans Chromium |
+|---|---|---|---|
+| `/accords` | `/recettes-hub?tab=accords` — page introuvable | `/recettes?tab=accords` | Arrive sur `/recettes`, onglet « Accords » ouvert, console vide |
+| `/formules-reference` | `/recettes-hub?tab=formules` — page introuvable | `/recettes?tab=formules` | Arrive sur `/recettes`, onglet « Formules de Référence » ouvert, console vide |
+
+Plus aucune mention de `/recettes-hub` dans le code. La page complète `FormulesReference`, déclarée plus bas à la même adresse (l. 1008), reste masquée par la redirection, comme avant : tu as demandé de corriger la redirection, pas de la retirer.
+
+**3 ter. Outils qui tournaient en rond (4).** Vérifié : les cartes des onglets du hub (`OutilsOverviewContent`, `CalculateurContent`, `FormulationContent`) renvoient à ces quatre adresses, que `App.tsx` redirigeait vers le hub. Sept cartes ramenaient ainsi à l'onglet d'où l'on venait. Les quatre pages existent ; trois n'étaient même plus importées dans `App.tsx`.
+
+| Adresse (inchangée) | Menait à | Affiche maintenant | Comment la page est identifiée |
+|---|---|---|---|
+| `/calculateur` | `/outils-hub?tab=calculateurs` | `ProportionsCalculator` — « Calculateur de Proportions » | `docs/GUIDE_UTILISATION.md` et `docs/VERIFICATION_REPORT.md` : « Calculateur de Proportions (`/calculateur`) ». Aucun autre calculateur sans adresse |
+| `/outils/dilution` | `/outils-hub?tab=calculateurs` | `DilutionCalculator` — « Calculateur de Dilution » | Titre de la page = titre de la carte du hub |
+| `/outils/calculateur-cout` | `/outils-hub?tab=calculateurs` | `CalculateurCout` — « Calculateur de Coût » | Nom du fichier, titre de la page = titre de la carte |
+| `/outils/generateur-formules` | `/outils-hub?tab=formulation` | `GenerateurFormules` — « Générateur de Formules IA » | Déjà déclarée à cette adresse, mais après la redirection |
+
+- Aucune adresse renommée. Les quatre anciennes redirections restent dans `App.tsx`, en commentaire daté.
+- Les quatre pages portent déjà leur en-tête et leur pied de page : je les ai déclarées sans le gabarit commun (`LazyRouteRaw`). L'ancienne déclaration de `GenerateurFormules`, sous `WithLayout`, affichait l'en-tête deux fois ; je l'ai vu sur la capture et corrigé dans la foulée, l'ancienne ligne restant en commentaire.
+- `/outils` et `/outils-formulation` redirigent toujours vers le hub : c'est leur rôle. `/outils/editeur-formulation` affichait déjà sa page.
+- **Conséquence visible.** Le menu (« Calculateur »), le pied de page, la page d'accueil et le méga-menu pointent vers `/calculateur` : ils ouvrent désormais le Calculateur de Proportions, plus l'onglet Calculateurs du hub. L'onglet reste accessible par `/outils-hub?tab=calculateurs`.
+
+**4 bis.** Le test vérifie la cible de chaque `SimpleRedirect` de `App.tsx` (11 aujourd'hui) : route déclarée, et pas elle-même une redirection. Il vérifie aussi qu'aucune carte du hub des outils ne ramène au hub. J'ai contrôlé à la main que l'onglet nommé par chacune des 11 redirections existe dans son hub (`/gammes-hub`, `/recettes`, `/outils-hub`) ; le test, lui, ne regarde pas l'onglet, sauf pour les deux de l'ajout, ouvertes dans Chromium.
 
 ## Ce qui est fait, commit par commit
 
@@ -126,11 +158,19 @@ Pour remettre une entrée : retirer les deux barres du commentaire, une fois la 
 - L'adresse du hook n'est lue que par une variable d'environnement et n'est jamais affichée, pas plus que la réponse de Render (un test le vérifie).
 - Conséquence à connaître : après un retour en arrière manuel, la prochaine modification de `main` redéploie la version la plus récente. C'est écrit dans le guide.
 
+### Ajout du 06.12 (points 3 bis, 3 ter, 4 bis)
+
+| Commit | Contenu | Intégration continue sur ce commit |
+|---|---|---|
+| `4741dc5f` | Tests, poussés avant les correctifs. `liens-internes` : cible de chaque `SimpleRedirect` ; cartes du hub des outils ajoutées aux fichiers surveillés ; aucune carte ne ramène au hub. Garde-fou : les deux redirections arrivent sur `/recettes`, onglet ouvert ; les quatre outils affichent leur page à leur adresse. | Rouge, comme attendu : 2 + 7 échecs (liens), 6 (garde-fou) |
+| `4cdead5e` | `App.tsx` : `/accords` et `/formules-reference` visent `/recettes?tab=…`. Commentaire de l'étape « Accords » des visites mis à jour. | — |
+| `f42d5e6d` | `App.tsx` : les quatre outils retrouvent leur page. Commentaires des visites et de `OutilsHub.tsx` mis à jour. | À lire sur la pull request |
+
 ### Rapport
 
 | Commit | Contenu |
 |---|---|
-| celui-ci | `docs/RAPPORT-LOT-E0.md` ; `CLAUDE.md` : lot E0 dans le tableau, et quatre notes (liens internes, pages du garde-fou, ce que rend la base, déploiement automatique). |
+| `c51e3ec6`, puis celui de l'ajout | `docs/RAPPORT-LOT-E0.md` ; `CLAUDE.md` : lot E0 dans le tableau, et cinq notes (liens internes, redirections, pages du garde-fou, ce que rend la base, déploiement automatique). |
 
 ## Résultat de chaque vérification
 
@@ -139,17 +179,19 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 | Vérification | Résultat |
 |---|---|
 | `pnpm check` | Vert |
-| `pnpm test` | Vert : 122 fichiers, 1 677 tests réussis, 1 ignoré, comme avant le lot |
+| `pnpm test` | Vert : 122 fichiers, 1 682 tests réussis, 1 ignoré, comme avant le lot |
 | `pnpm test:smoke` | Vert : 3 fichiers, 19 tests |
-| `pnpm build:standalone` puis `pnpm test:standalone` | Vert : 40 tests, dont les 8 pages |
-| `server/liens-internes.test.ts` | Vert : 7 tests ; 0 adresse morte |
+| `pnpm build:standalone` puis `pnpm test:standalone` | Vert : 46 tests, dont les 8 pages, les 2 redirections et les 4 outils |
+| `server/liens-internes.test.ts` | Vert : 12 tests ; 0 adresse morte, 0 redirection sans page, 0 carte qui ramène au hub |
+| Captures des 4 outils et des 2 redirections (essai à la main) | Pages attendues, un seul en-tête sur les 4 outils |
 | `server/render-deploy-hook.test.ts` | Vert : 8 tests |
 | Cibles des 5 redirections, ouvertes dans Chromium (essai à la main, non conservé) | Aucune erreur : `/programmes-recherche/tabacs-niche`, `/synergies-heatmap`, `/outils/editeur-formulation`, `/outils/generateur-formules`, `/accords-legacy`, et `/sourcing` |
 | `attendre-garde-fou.sh`, lancé à la main sur le vrai dépôt | Commit vert (`3a8ddd9b`) : réussit. Commit rouge (`8f593e8f`) : échoue, « pas de déploiement ». Commit inconnu : échoue à la limite de temps |
 | Intégration continue sur `3a8ddd9b` (avant le commit de déploiement) | Verte : garde-fou, liens internes, image, test de fumée |
+| Intégration continue sur `c51e3ec6` (lot sans l'ajout) | Verte, tous les travaux ; « Déployer sur Render » sauté, comme prévu hors de `main` |
 | Intégration continue sur le sommet de la branche | À lire sur la pull request |
 
-Chaque test a été vu rouge avant son correctif, en local et sur l'intégration continue (colonne de droite du premier tableau).
+Chaque test a été vu rouge avant son correctif, en local et sur l'intégration continue. Les chiffres ci-dessus sont ceux du sommet de la branche, ajout compris.
 
 ## Ce qui n'a pas pu être vérifié
 
@@ -158,6 +200,7 @@ Chaque test a été vu rouge avant son correctif, en local et sur l'intégration
 - **Le déploiement automatique, de bout en bout.** Le travail ne s'exécute que sur `main`, avec le secret : il n'a jamais tourné. L'appel du hook est vérifié contre un faux serveur, pas contre Render.
 - **La documentation de Render.** `render.com` est refusé par le réseau de la session : la page `render.com/docs/deploy-hooks` n'a pas été lue. Le nom du paramètre (`imgURL`) et son encodage viennent du brief et du guide existant. La contrainte « même dépôt d'images que le service, seule l'étiquette change » est citée de mémoire et signalée comme telle dans le guide.
 - **Les visites guidées, jouées en entier.** J'ai ouvert chaque adresse cible ; je n'ai pas déroulé les visites étape par étape dans un navigateur.
+- **Le fonctionnement des quatre outils.** Chacun s'ouvre à son adresse, avec son titre, sans erreur dans la console. Je n'ai lancé ni calcul de dilution, ni enregistrement de formule, ni export : ces pages n'étaient plus servies depuis longtemps, et le test ne prouve que leur ouverture.
 - **L'aspect.** Les pages s'ouvrent sans erreur ; je n'ai pas jugé leur mise en page. Deux d'entre elles affichent deux en-têtes (ci-dessous).
 
 ## Ce qui reste ouvert
@@ -167,8 +210,8 @@ Relevé en passant, **non corrigé** (règle 11).
 **Demande une décision de ta part**
 
 1. **`/recipe-network` trace des liens tirés au hasard.** Le code d'origine le dit (« pour démonstration ») : recettes et molécules viennent de la base, les liens entre elles non. La page le dit maintenant ; elle ne plante plus. Reste à décider : la brancher sur la vraie composition des recettes, ou la garder ainsi.
-2. **Deux redirections de `App.tsx` mènent à une adresse sans route** : `/accords` → `/recettes-hub?tab=accords` (l. 825) et `/formules-reference` → `/recettes-hub?tab=formules` (l. 826). `RecettesHub` est à `/recettes`. Hors périmètre (déclarations de routes). Le menu ne les emprunte pas ; la visite guidée ne passe plus par `/accords`.
-3. **La page `GenerateurFormules` est inatteignable.** `/outils/generateur-formules` est déclarée deux fois ; la première déclaration, une redirection vers le hub, gagne. La carte du hub renvoie à la même adresse.
+2. *Réglé par l'ajout (3 bis)* : les deux redirections vers `/recettes-hub`.
+3. *Réglé par l'ajout (3 ter)* : la page `GenerateurFormules` s'affiche.
 4. **Le lien « Terroir lié »** de la fiche matière première : laquelle des trois pages veux-tu ?
 
 **Pannes**
@@ -180,10 +223,10 @@ Relevé en passant, **non corrigé** (règle 11).
 
 **Routes et liens**
 
-9. **`App.tsx` déclare neuf adresses deux fois** (la première gagne) : `/inventaire`, `/outils/editeur-formulation`, `/outils/generateur-formules`, `/formules-reference`, `/ifra`, `/chemotypes`, `/matieres-premieres`, `/raw-materials`, `/statistiques`. `/san-andres/echantillon/new` est masquée par `/san-andres/echantillon/:id`.
+9. **`App.tsx` déclare huit adresses deux fois** (la première gagne) : `/inventaire`, `/outils/editeur-formulation`, `/formules-reference`, `/ifra`, `/chemotypes`, `/matieres-premieres`, `/raw-materials`, `/statistiques`. Deux cas à connaître : la page complète `FormulesReference` est masquée par la redirection vers l'onglet (voir 3 bis) ; la redirection de `/outils/editeur-formulation` vers le hub est masquée par la page, et ne sert donc à rien. `/san-andres/echantillon/new` est masquée par `/san-andres/echantillon/:id`.
 10. **Le reste du client contient d'autres adresses mortes.** Un balayage de tout `client/src` donne environ 90 chaînes distinctes sans route. Beaucoup sont des fichiers statiques ou des tables de libellés ; parmi les vraies : `/accord/…`, `/accords/…`, `/plant/…`, `/varieties/…`, `/prototype/…`, `/terp-profiles/…`, `/references/…`, `/chimie`, cinq sous-pages de `/recherche-scientifique/`, et les mêmes `/sourcing/…` dans `SourcingHub`. Le test du lot ne surveille que les cinq fichiers du brief ; l'étendre est une ligne par fichier, une fois le plan du site arrêté.
 11. **`PhylogeneticsHub.tsx`** n'a aucune route.
-12. **Deux en-têtes** sur `/reseau-axes` et `/graphe-relations` (celui de la page et celui du gabarit).
+12. **Deux en-têtes** sur `/reseau-axes`, `/graphe-relations`, et aussi sur `/recettes` et `/outils-hub` (vu sur les captures de l'ajout) : la page porte son en-tête, et le gabarit `WithLayout` en ajoute un. Défaut général, à traiter avec le plan du site ; je ne l'ai corrigé que pour `GenerateurFormules`, dont je touchais la déclaration.
 
 **Intégration continue**
 
@@ -193,6 +236,12 @@ Relevé en passant, **non corrigé** (règle 11).
 **Consignes**
 
 15. **La règle 2 de `CLAUDE.md` est dépassée** : elle demande de partir de `claude/charming-edison-6tnuvl` « tant que la pull request #2 n'est pas fusionnée », alors que `main` porte maintenant les lots A et B et que ce brief part de `main`. Je ne l'ai pas réécrite : c'est ta règle. J'ai seulement ajouté le lot E0 au tableau et quatre notes techniques.
+
+**Vu en rendant les outils à leur adresse**
+
+16. **La carte du hub qui mène à `/calculateur` s'appelle « Calculateur de Formule »** et annonce un équilibre des notes de tête, cœur et fond ; la page s'appelle « Calculateur de Proportions » et compose une formule de terpènes. Je n'ai changé ni l'une ni l'autre.
+17. **Le Calculateur de Coût affiche des prix écrits dans le code** (`client/src/lib/moleculePrices.ts`, en dollars par kilo, sans source). La page ne dit pas d'où ils viennent (règle 8). Elle redevient visible avec cet ajout.
+18. **Le test ne suit que `SimpleRedirect`.** `LegacyRedirect` est importé dans `App.tsx` mais n'y est pas utilisé ; s'il l'était, ses cibles ne seraient pas vérifiées.
 
 ## Requêtes à rejouer sur une copie de la vraie base
 
