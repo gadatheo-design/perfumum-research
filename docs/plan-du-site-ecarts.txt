@@ -197,7 +197,6 @@
 /terp-profiles/compare	/san-andres/profils-terpeniques/comparaison n'est pas encore servie (aucune route) ; affiche TerpProfilesCompare au lieu de rediriger vers /san-andres/profils-terpeniques/comparaison
 /terpene-profiles	affiche TerpeneProfiles au lieu de rediriger vers /profils-terpeniques
 /terpenes	affiche TerpeneProfiles au lieu de rediriger vers /profils-terpeniques
-/terroirs	affiche PlantsHub au lieu de rediriger vers /plantes
 /terroirs-legacy	/anciennes/terroirs n'est pas encore servie (aucune route) ; affiche Terroirs au lieu de rediriger vers /anciennes/terroirs
 /timeline	/calendrier-recherche n'est pas encore servie (aucune route) ; affiche Timeline au lieu de rediriger vers /calendrier-recherche
 /timeline-botanique	/chronologie-botanique n'est pas encore servie (aucune route) ; affiche TimelineBotanique au lieu de rediriger vers /chronologie-botanique
@@ -209,7 +208,6 @@
 /tps-genes	/genes-tps n'est pas encore servie (aucune route) ; affiche TpsGenesExplorer au lieu de rediriger vers /genes-tps
 /tps-pathways	affiche BiosyntheticPathways au lieu de rediriger vers /voies-biosynthetiques
 /transformations-pyrolytiques	affiche PyrolysisVisualization au lieu de rediriger vers /pyrolyse
-/varietes	affiche PlantsHub au lieu de rediriger vers /plantes
 /varietes-legacy	/anciennes/varietes n'est pas encore servie (aucune route) ; affiche PlantVarieties au lieu de rediriger vers /anciennes/varietes
 /varietes/new	/admin/varietes/nouvelle n'est pas encore servie (aucune route) ; affiche VarietyForm au lieu de rediriger vers /admin/varietes/nouvelle
 /variety-genealogy/:genus	/genealogie-varietes/:genus n'est pas encore servie (aucune route) ; affiche VarietyGenealogyPage au lieu de rediriger vers /genealogie-varietes/:genus

@@ -1044,7 +1044,10 @@ function Router() {
       <LazyRoute path="/plants" component={PlantsHub} />
       <LazyRoute path="/plantes" component={PlantsHub} />
       <LazyRoute path="/plants-legacy" component={Plants} />
-      <LazyRoute path="/varietes" component={PlantsHub} />
+      {/* Lot E, 06.12.2026 : PlantsHub ne lit l'onglet que dans ?tab= ; servie à /varietes ou à /terroirs,
+          elle s'ouvrait sur l'onglet Plantes. Ces deux adresses redirigent vers /plantes, onglet ouvert.
+          Ancienne déclaration : <LazyRoute path="/varietes" component={PlantsHub} /> */}
+      <Route path="/varietes" component={() => <SimpleRedirect to="/plantes?tab=varietes" />} />
       <LazyRoute path="/plant-varieties" component={PlantsHub} />
       <LazyRoute path="/plantes-varietes" component={PlantsHub} />
       <LazyRoute path="/varietes-legacy" component={PlantVarieties} />
@@ -1103,7 +1106,9 @@ function Router() {
       <LazyRoute path="/recettes-finales" component={FinalRecipes} />
       <LazyRoute path="/final-recipes/:id" component={FinalRecipeDetail} />
       <LazyRoute path="/recettes-finales/:id" component={FinalRecipeDetail} />
-      <LazyRoute path="/terroirs" component={PlantsHub} />
+      {/* Lot E, 06.12.2026 : voir /varietes plus haut.
+          Ancienne déclaration : <LazyRoute path="/terroirs" component={PlantsHub} /> */}
+      <Route path="/terroirs" component={() => <SimpleRedirect to="/plantes?tab=terroirs" />} />
       <LazyRoute path="/terroirs-legacy" component={Terroirs} />
       <LazyRoute path="/terroirs/:id" component={TerroirDetail} />
       <LazyRoute path="/chemotypes" component={ChemotypesExplorer} />

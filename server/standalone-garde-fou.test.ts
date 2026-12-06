@@ -98,7 +98,10 @@ const MAP_PAGES: MapPage[] = [
   { file: "pages/CarteTerroirsPlantes.tsx", url: "/carte-terroirs-plantes" },
   { file: "pages/PatrimoineMenace.tsx", url: "/patrimoine-menace", reveal: { role: "button", name: /afficher la carte/i }, minShapes: 5 },
   { file: "pages/GhostVarietiesExplorer.tsx", url: "/ghost-varieties-explorer", reveal: { role: "button", name: /vue carte/i }, popup: false },
-  { file: "components/TerroirsMap.tsx", url: "/terroirs", reveal: { role: "tab", name: /carte/i } },
+  // Lot E, étape 1 : cette entrée ouvrait /terroirs, qui affichait l'Atlas des plantes (PlantsHub) et
+  // sa carte (CarteContent, ligne suivante) : TerroirsMap n'était pas rendue. Seule la page Terroirs
+  // la monte, à /terroirs-legacy.
+  { file: "components/TerroirsMap.tsx", url: "/terroirs-legacy", reveal: { role: "tab", name: /carte/i } },
   { file: "components/content/CarteContent.tsx", url: "/plantes?tab=carte", reveal: { role: "tab", name: /carte/i } },
   { file: "components/TerroirMapLeaflet.tsx", url: "/carte-terroirs", popup: false },
 ];
