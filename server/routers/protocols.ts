@@ -69,19 +69,20 @@ export const protocolsRouter = router({
   getStats: publicProcedure.query(async () => {
     const db = await getDb();
     if (!db) return { total: 0, byDifficulty: [], byCategory: [] };
-    const [totalResult] = await db.execute(sql`SELECT COUNT(*) as total FROM technical_protocols`) as unknown as [any[]];
-    const totalRows = (totalResult[0] as unknown) as Record<string, unknown>[];
-    const total = totalRows[0]?.total || 0;
-    const [diffResult] = await db.execute(sql`
+    // db.execute rend [lignes, champs] : le premier élément est déjà la
+    // liste des lignes. Jusqu'au lot E0, le code en prenait encore le premier
+    // élément — une ligne à la place de la liste — et /protocoles plantait
+    // (« byDifficulty.find is not a function »), avec un total toujours à 0.
+    const [totalRows] = await db.execute(sql`SELECT COUNT(*) as total FROM technical_protocols`) as unknown as [{ total: number }[]];
+    const total = Number(totalRows[0]?.total) || 0;
+    const [byDifficulty] = await db.execute(sql`
       SELECT difficulty_level, COUNT(*) as count FROM technical_protocols
       GROUP BY difficulty_level ORDER BY count DESC
-    `) as unknown as [any[]];
-    const byDifficulty = (diffResult[0] as unknown) as { difficulty_level: string; count: number }[];
-    const [catResult] = await db.execute(sql`
+    `) as unknown as [{ difficulty_level: string; count: number }[]];
+    const [byCategory] = await db.execute(sql`
       SELECT category, COUNT(*) as count FROM technical_protocols
       WHERE category IS NOT NULL GROUP BY category ORDER BY count DESC
-    `) as unknown as [any[]];
-    const byCategory = (catResult[0] as unknown) as { category: string; count: number }[];
+    `) as unknown as [{ category: string; count: number }[]];
     return {
       total,
       byDifficulty,
