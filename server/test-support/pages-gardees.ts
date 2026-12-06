@@ -52,7 +52,6 @@ export const PAGES_HORS_REGLE: Record<string, Exception> = {
       "aucun prototype de la base de test ne se retrouve par son code : la page affiche « Prototype non trouvé », avec son en-tête mais sans pied de page (contenu de la page, relevé dans le rapport du lot E)",
     attendu: { entetes: 1, pieds: 0 },
   },
-  "/parcours-olfactif": { raison: "gabarit de connexion (DashboardLayout) : ouverte à l'étape 2 du lot E" },
   "/spectres-masse": { raison: "plante sur la base de test ; confiée à la session « suite du lot E0 »" },
   "/recette/:id": { raison: "plante sur la base de test ; confiée à la session « suite du lot E0 »" },
   "/storyline/:slug": { raison: "plante sur la base de test quand le fil narratif existe ; relevé dans le rapport du lot E, hors périmètre" },

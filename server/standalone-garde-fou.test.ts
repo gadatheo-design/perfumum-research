@@ -971,6 +971,118 @@ describe("lot E, étape 1 bis : chaque page gardée, un en-tête, un pied de pag
 });
 
 /**
+ * Lot E, étape 2 — huit pages publiques rendaient `DashboardLayout`, qui
+ * affiche « Sign in to continue » à qui n'est pas connecté, alors que leurs
+ * procédures de lecture sont publiques. Elles s'ouvrent maintenant sans
+ * session, avec l'en-tête et le pied de page du site.
+ *
+ * Trois écritures restent sur deux de ces pages ; le serveur les protège
+ * (`research.createMolecularTransformation` et
+ * `research.deleteTpsGeneMoleculeLink` : administrateur ;
+ * `research.autoLinkTpsGenesToMolecules` : session). Leurs boutons ne
+ * s'affichent qu'à une session qui peut s'en servir : absents sans session,
+ * présents pour l'administrateur.
+ */
+const OPENED_PAGES: { url: string; titre: string; onglet?: RegExp; ecritures?: string[] }[] = [
+  { url: "/historic-cigarettes", titre: "Cigarettes Historiques" },
+  { url: "/molecular-transformations", titre: "Transformations Moléculaires", ecritures: ["Ajouter une transformation"] },
+  { url: "/perique-compounds", titre: "Composés du Perique" },
+  { url: "/tabacs-naturels", titre: "Tabacs Naturels" },
+  { url: "/tps-genes", titre: "Gènes TPS du Tabac", onglet: /liaisons molécules/i, ecritures: ["Auto-liaison"] },
+  { url: "/parcours-olfactif", titre: "Parcours Olfactif" },
+  // Le parcours « code-1 » de la base de test est publié ; son nom est « name-1 ».
+  { url: "/parcours/code-1", titre: "name-1" },
+  { url: "/tabacs-originaux", titre: "Tabacs Originaux" },
+];
+
+describe("lot E, étape 2 : les huit pages à gabarit de connexion s'ouvrent sans session", () => {
+  let anonyme: BrowserContext | undefined;
+
+  beforeAll(async () => {
+    // Un visiteur : aucun cookie de session. Comme pour le contexte connecté, rien ne sort.
+    anonyme = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
+    await anonyme.route("**/*", async route => {
+      const url = new URL(route.request().url());
+      if (url.origin === baseUrl || url.protocol === "data:" || url.protocol === "blob:") return route.continue();
+      browserOutbound.push({ via: "navigateur", host: url.hostname, url: `${url.origin}${url.pathname}` });
+      return route.abort("blockedbyclient");
+    });
+  });
+
+  afterAll(async () => {
+    await anonyme?.close();
+  });
+
+  async function voir(qui: BrowserContext, entry: (typeof OPENED_PAGES)[number]) {
+    const page = await qui.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      const response = await page.goto(`${baseUrl}${entry.url}`, { waitUntil: "domcontentloaded" });
+      expect(response?.status()).toBe(200);
+      await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
+      await page.waitForTimeout(1000);
+      if (entry.onglet) {
+        await page.getByRole("tab", { name: entry.onglet }).click();
+        await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
+        await page.waitForTimeout(500);
+      }
+      const texte = await page.locator("body").innerText();
+      const boutons: Record<string, number> = {};
+      for (const name of entry.ecritures ?? []) boutons[name] = await page.getByRole("button", { name }).count();
+      return {
+        adresse: new URL(page.url()).pathname,
+        connexionDemandee: texte.includes("Sign in to continue"),
+        titre: (await page.getByRole("heading", { name: entry.titre }).count()) > 0,
+        ...(await page.evaluate(() => ({
+          entetes: document.querySelectorAll("[data-site-header]").length,
+          pieds: document.querySelectorAll("[data-site-footer]").length,
+          // La suppression d'une liaison est une icône sans libellé (corbeille).
+          corbeilles: document.querySelectorAll("button svg.lucide-trash-2, button svg.lucide-trash2").length,
+        }))),
+        boutons,
+        ecranErreur: texte.includes("An unexpected error occurred."),
+        console: errors,
+      };
+    } finally {
+      await page.close();
+    }
+  }
+
+  it.each(OPENED_PAGES)(
+    "$url, sans session : son titre, l'en-tête du site, aucun bouton d'écriture",
+    async entry => {
+      const vu = await voir(anonyme!, entry);
+      expect(vu).toEqual({
+        adresse: entry.url,
+        connexionDemandee: false,
+        titre: true,
+        entetes: 1,
+        pieds: 1,
+        corbeilles: 0,
+        boutons: Object.fromEntries((entry.ecritures ?? []).map(name => [name, 0])),
+        ecranErreur: false,
+        console: [],
+      });
+    },
+    90_000
+  );
+
+  it.each(OPENED_PAGES.filter(entry => entry.ecritures))(
+    "$url, administrateur connecté : les boutons d'écriture sont toujours là",
+    async entry => {
+      const vu = await voir(context!, entry);
+      expect({ adresse: vu.adresse, titre: vu.titre, entetes: vu.entetes, boutons: vu.boutons }).toEqual({
+        adresse: entry.url,
+        titre: true,
+        entetes: 1,
+        boutons: Object.fromEntries((entry.ecritures ?? []).map(name => [name, 1])),
+      });
+    },
+    90_000
+  );
+});
+
+/**
  * Lot E, étape 1 — une page à onglets écrit sa propre adresse quand on change
  * d'onglet. MoleculesHub, servie à /molecules-hub, écrivait /molecules?tab=… :
  * un clic sur un onglet faisait quitter la page.
