@@ -168,7 +168,7 @@
 /resine-cbd/:id	/programmes-recherche/resines-cbd/:id n'est pas encore servie (aucune route) ; affiche RecetteCBDDetail au lieu de rediriger vers /programmes-recherche/resines-cbd/:id
 /resines-cbd	affiche ResinesCBD au lieu de rediriger vers /programmes-recherche/resines-cbd
 /san-andres/echantillon/:id/edit	/admin/san-andres/echantillons/:id/modifier n'est pas encore servie (aucune route) ; affiche LeafEconomyForm au lieu de rediriger vers /admin/san-andres/echantillons/:id/modifier
-/san-andres/echantillon/new	/admin/san-andres/echantillons/nouveau n'est pas encore servie (aucune route) ; masquée par /san-andres/echantillon/:id, déclarée avant elle
+/san-andres/echantillon/new	/admin/san-andres/echantillons/nouveau n'est pas encore servie (aucune route) ; affiche LeafEconomyForm au lieu de rediriger vers /admin/san-andres/echantillons/nouveau
 /san-andres/leaf-economies	affiche LeafEconomies au lieu de rediriger vers /san-andres
 /sankey-flow	/flux-recettes n'est pas encore servie (aucune route) ; affiche SankeyFlow au lieu de rediriger vers /flux-recettes
 /search-compound	affiche CompoundSearch au lieu de rediriger vers /recherche-compose
