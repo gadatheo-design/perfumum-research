@@ -135,8 +135,11 @@ export const NAV_GROUPS: NavGroup[] = [
         items: [
           { href: "/atlas", label: "Atlas Géo-Temporel" },
           { href: "/carte-plantes-gps", label: "Carte GPS Plantes" },
-          // Retiré le 06.12.2026 (lot E0), aucune route ni page correspondante :
+          // Retiré le 06.12.2026 (lot E0), aucune route à cette adresse :
           // { href: "/traditions-olfactives", label: "Traditions Olfactives", badge: "HUB" },
+          // Rétabli le 06.12.2026 (lot E, étape 1) : la page existe, à /civilisations. Elle prendra
+          // l'adresse /traditions-olfactives à l'étape 5 (docs/plan-du-site.tsv).
+          { href: "/civilisations", label: "Traditions Olfactives", badge: "HUB" },
           { href: "/archives-olfactives", label: "Archives Olfactives" },
           // Retiré le 06.12.2026 (lot E0), aucune route ; plusieurs frises existent, aucune ne correspond sans ambiguïté :
           // { href: "/timeline-civilisations", label: "Timeline des Traditions" },
