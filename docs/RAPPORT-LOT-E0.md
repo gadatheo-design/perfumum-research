@@ -420,7 +420,7 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 | `pnpm test:smoke` | Vert : 3 fichiers, 26 tests (19 avant la suite) |
 | `pnpm build:standalone` puis `pnpm test:standalone` | Vert : 58 tests, dont les 20 pages réparées (8 du lot, 12 de la suite), les 2 redirections et les 4 outils |
 | `server/liens-internes.test.ts` | Vert (compris dans `pnpm test`) : le lien « Terroir lié » mène à une route déclarée |
-| Intégration continue sur la branche | Lancée à la poussée : résultats sur la pull request |
+| Intégration continue sur la tête de branche (`41c1131`, pull request #6) | Verte : types, construction, `pnpm test` (nouveau workflow, première exécution), test de fumée, garde-fou, liens internes, image Docker. « Déployer sur Render » est ignoré hors de `main`, comme prévu |
 
 Captures d'écran du garde-fou relues pour `/admin/liaison-cigarillos-molecules` (compteurs à 3, trois liaisons), `/recipe-network` et `/molecule/1`.
 
@@ -429,7 +429,7 @@ Captures d'écran du garde-fou relues pour `/admin/liaison-cigarillos-molecules`
 - **Aucune des 12 adresses n'a été ouverte sur les vraies données.** La base de test a 3 lignes par table. Les requêtes ci-dessous disent si les correctifs couvrent les données réelles.
 - **Le graphe sur 4 732 liens** n'est vérifié que par un test sans base (480 recettes de 9 molécules, de même ordre de grandeur) : plafonds tenus, aucun lien sans nœud. Son aspect avec les vraies proportions n'a pas été vu.
 - **PubChem joignable.** Le réseau de la session et celui du garde-fou sont coupés : le cas nominal n'est couvert que par un test où `fetch` est remplacé. Sur le site, une fiche molécule avec un identifiant PubChem doit montrer ses articles.
-- **Le workflow « Tests (pnpm test) »** n'a tourné que sur cette branche (voir le tableau). Je n'ai pas pu le lancer avant de le pousser.
+- **Le workflow « Tests (pnpm test) »** n'a tourné que sur cette branche, où il est vert (voir le tableau) ; il n'a pas encore tourné sur `main`.
 - **L'enrichissement sur TiDB.** Le test tourne sur MySQL 8 ; TiDB valide aussi les colonnes JSON, je ne l'ai pas essayé.
 - **Les 14 autres listes déroulantes** (hors `/galerie`) ne sont vérifiées que par le test statique et les types : je n'ai pas ouvert chacune dans Chromium. Plusieurs sont derrière un fichier à importer ou un formulaire.
 
@@ -442,7 +442,7 @@ Captures d'écran du garde-fou relues pour `/admin/liaison-cigarillos-molecules`
 
 Le garde-fou les vérifie sur leur texte et note `miseEnPageCommune: false` dans son résumé. Les deux relèvent des en-têtes, donc du lot E.
 
-Risque de conflit à la fusion avec le lot E : `CLAUDE.md` (je change la règle 2, trois lignes du tableau des lots et j'ajoute trois notes) et `server/standalone-garde-fou.test.ts`, si le lot E y ajoute des pages.
+Risque de conflit à la fusion avec le lot E : `CLAUDE.md` (je change la règle 2, trois lignes du tableau des lots, je complète une note et j'en ajoute trois) et `server/standalone-garde-fou.test.ts`, si le lot E y ajoute des pages.
 
 ### Ce qui reste ouvert
 
