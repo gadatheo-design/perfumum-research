@@ -313,6 +313,18 @@ Concentration: ${concentration}%
                 Estimez le coût de production de vos formulations parfumées. 
                 Ajoutez des molécules, ajustez les proportions et visualisez les coûts en temps réel.
               </p>
+
+              {/* Lot E0, 06.12.2026 : dire d'où viennent les prix (client/src/lib/moleculePrices.ts). */}
+              <div
+                role="note"
+                className="mx-auto mb-6 flex max-w-2xl items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-left text-sm"
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <p>
+                  <strong>Prix indicatifs écrits dans le code, sans source, en dollars par kilo.</strong> Ils ne
+                  viennent ni de la base ni d'un fournisseur : le coût affiché est un ordre de grandeur, pas un devis.
+                </p>
+              </div>
               
               {/* Stats rapides */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-2xl mx-auto">
