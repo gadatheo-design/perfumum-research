@@ -1,26 +1,25 @@
 import { useMemo } from "react";
-import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { RecipeNetworkGraph } from "@/components/charts/RecipeNetworkGraph";
-import { buildRecipeNetwork } from "@/lib/recipeNetwork";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Info } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 export function RecipeNetworkPage() {
-  const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
-  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
+  // Suite du 06.12 : le graphe vient de la composition enregistrée dans la base
+  // (recette.getNetwork, shared/recipeNetwork.ts), plus de liens tirés au hasard.
+  const { data: network, isLoading } = trpc.recette.getNetwork.useQuery();
 
-  const isLoading = loadingRecettes || loadingMolecules;
-
-  // Préparer les données pour le graphe
-  const { nodes, links } = useMemo(() => {
-    if (!recettes || !molecules) {
-      return { nodes: [], links: [] };
-    }
-    return buildRecipeNetwork(recettes, molecules);
-  }, [recettes, molecules]);
+  // d3 écrit dans les nœuds et les liens qu'il reçoit (positions, références) :
+  // il travaille sur une copie, pas sur le cache des requêtes.
+  const { nodes, links } = useMemo(
+    () => ({
+      nodes: (network?.nodes ?? []).map(node => ({ ...node })),
+      links: (network?.links ?? []).map(link => ({ ...link })),
+    }),
+    [network]
+  );
 
   if (isLoading) {
     return (
@@ -39,7 +38,7 @@ export function RecipeNetworkPage() {
     );
   }
 
-  if (!recettes || !molecules) {
+  if (!network) {
     return (
       <div className="container py-8">
         <Card className="border-destructive">
@@ -68,18 +67,37 @@ export function RecipeNetworkPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {/* Lot E0, 06.12.2026 : dire d'où viennent les liens (voir lib/recipeNetwork.ts). */}
+          {/* Lot E0, 06.12.2026 : dire d'où viennent les liens (voir shared/recipeNetwork.ts). */}
           <div
             role="note"
-            className="mb-4 flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
+            className="mb-4 flex items-start gap-2 rounded-md border border-sky-500/40 bg-sky-500/10 p-3 text-sm"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-            <p>
-              <strong>Liens de démonstration.</strong> Les recettes et les molécules viennent de la base ; les liens
-              entre elles sont tirés au hasard à chaque affichage et ne décrivent pas la composition des recettes.
-            </p>
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
+            <div className="space-y-1">
+              <p>
+                <strong>Liens importés de la base.</strong> Chaque lien est une ligne de composition d'une recette,
+                lue dans les tables <code>molecules_recettes</code> ({network.bySource.molecules_recettes} liens) et{" "}
+                <code>recette_molecules</code> ({network.bySource.recette_molecules} liens de plus, pour les couples
+                que la première ne connaît pas), réunies comme sur la fiche de la recette. L'épaisseur du trait suit
+                la proportion quand elle est enregistrée.
+              </p>
+              <p>
+                {network.withComposition.recettes} recette{network.withComposition.recettes > 1 ? "s" : ""} sur{" "}
+                {network.totalRecettes} {network.withComposition.recettes > 1 ? "ont" : "a"} une composition
+                enregistrée ({network.withComposition.liens} liens, {network.withComposition.molecules} molécules). Le
+                graphe en montre {network.shown.recettes}, dans l'ordre de leur identifiant, avec{" "}
+                {network.shown.molecules} molécule{network.shown.molecules > 1 ? "s" : ""} et {network.shown.liens}{" "}
+                lien{network.shown.liens > 1 ? "s" : ""} : au plus {network.maxNodes} nœuds et {network.maxLinks} liens.
+              </p>
+            </div>
           </div>
-          <RecipeNetworkGraph nodes={nodes} links={links} />
+          {nodes.length === 0 ? (
+            <p className="py-12 text-center text-sm text-muted-foreground">
+              Aucune composition de recette n'est enregistrée dans la base : le graphe n'a rien à montrer.
+            </p>
+          ) : (
+            <RecipeNetworkGraph nodes={nodes} links={links} />
+          )}
         </CardContent>
       </Card>
 
@@ -107,7 +125,7 @@ export function RecipeNetworkPage() {
             </li>
             <li>
               <strong>Survol</strong> : Passez la souris sur un nœud pour voir ses informations 
-              détaillées (nom, type, nombre d'utilisations).
+              détaillées (nom, type et, pour une molécule, nombre de recettes de la base qui l'emploient).
             </li>
             <li>
               <strong>Réinitialiser</strong> : Cliquez sur le bouton de réinitialisation pour 
@@ -132,8 +150,9 @@ export function RecipeNetworkPage() {
           </ul>
 
           <p className="mt-4 text-muted-foreground text-xs">
-            Note : Pour des raisons de performance, ce graphe affiche un maximum de 100 nœuds 
-            et 200 liens. Si vous avez plus de données, seul un échantillon est affiché.
+            Note : Pour des raisons de performance, ce graphe affiche un maximum de {network.maxNodes} nœuds
+            et {network.maxLinks} liens. Une recette y entre avec toute sa composition, ou pas du tout ; au-delà,
+            seul un échantillon est affiché (voir l'encart au-dessus du graphe).
           </p>
         </CardContent>
       </Card>

@@ -10,5 +10,11 @@ export const recetteRouter = router({
     .query(async ({ input }) => {
       return await db.getRecetteWithRelations(input.id);
     }),
+
+  // /recipe-network — suite du 06.12 : les liens de la base (les deux tables
+  // de composition, réunies comme sur la fiche), plus des liens tirés au hasard.
+  getNetwork: publicProcedure.query(async () => {
+    return await db.getRecipeCompositionNetwork();
+  }),
 })
 
