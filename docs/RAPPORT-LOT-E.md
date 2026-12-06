@@ -1,39 +1,38 @@
 # Rapport du lot E — Navigation
 
-État au 06.12.2026, après les étapes 0, 1, 1 bis et 2. Pull request en brouillon : #5, « Lot E — Navigation ». Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
+État au 06.12.2026, après les étapes 0, 1, 1 bis, 2 et 3. Pull request en brouillon : #5, « Lot E — Navigation ». Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
 
 Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/plan-du-site.tsv`, tel qu'il est versé dans le dépôt.
 
 ## L'essentiel
 
-- **Le plan est rejoué contre le code à chaque poussée.** `server/plan-du-site.test.ts` vérifie les règles du tableur, puis compare chacune des 481 lignes au routeur. 278 lignes sont conformes ; les 203 autres sont dans `docs/plan-du-site-ecarts.txt`, chacune avec son constat. La liste ne peut que diminuer.
+- **Le plan est rejoué contre le code à chaque poussée.** `server/plan-du-site.test.ts` vérifie les règles du tableur, puis compare chacune des 481 lignes au routeur. 351 lignes sont conformes ; les 130 autres sont dans `docs/plan-du-site-ecarts.txt`, chacune avec son constat. La liste ne peut que diminuer.
 - **L'audit de navigation lit le menu.** Sur le menu d'avant le lot E0, il échoue sur les cinq liens morts ; sur le menu d'aujourd'hui, il n'en trouve aucun.
 - **Les cinq pages « en erreur de procédure » du 16.11 s'ouvrent sans erreur** sur la base de test. Le garde-fou les ouvre désormais à chaque poussée.
 - **L'étape 1 est faite** : entrée « Traditions olfactives » rétablie, `/terroirs` et `/varietes` redirigées vers leur onglet, huit secondes déclarations retirées du routeur, une route masquée rendue, MoleculesHub corrigée, dix pages ramenées à un en-tête et un pied de page.
 - **Le tableur n'a pas été modifié.**
 - **L'étape 1 bis est faite** (ton accord du 06.12). Plus aucune adresse n'affiche deux en-têtes ou deux pieds de page : 142 routes corrigées, une ligne chacune. Un seul fil d'Ariane par page, celui de l'en-tête, sauf sur treize fiches dont le fil porte le nom de l'objet. Le garde-fou ouvre les 396 pages gardées et compte. `/galerie-botaniques` a retrouvé sa route. L'audit de navigation ne compte plus les routes en commentaire.
 - **L'étape 2 est faite.** Les huit pages qui affichaient « Sign in to continue » s'ouvrent sans session, avec l'en-tête et le pied de page du site. Leurs trois écritures restent, visibles seulement de qui peut s'en servir. Aucun droit d'accès n'a changé côté serveur.
+- **L'étape 3 est faite.** Une seule table de redirections, produite à partir du tableur par `pnpm redirections`, et un seul composant, qui garde le paramètre, la requête et l'ancre et remplace l'entrée d'historique. 85 adresses y sont. `/gammes` et `/outils` servent leur page ; `/dashboard` mène à `/admin`.
 - **À savoir.** Huit pages plantent sur la base de test, hors du périmètre du lot : les cinq déjà relevées, et trois croisées à l'étape 1 bis. Voir « Pannes relevées ».
 
 ## L'état des 481 lignes
 
-| | Lignes |
-|---|---|
-| Conformes | 278 |
-| En écart | 203 |
+| | Après l'étape 2 | Après l'étape 3 |
+|---|---|---|
+| Conformes | 278 | 351 |
+| En écart | 203 | 130 |
 
-Les lignes conformes sont 274 pages gardées à leur adresse (dont `/galerie-botaniques`, depuis l'étape 1 bis), `/accords` et `/formules-reference` (redirigées par le lot E0) et, depuis l'étape 1, `/terroirs` et `/varietes`. Au début de l'étape 0, la liste comptait 206 lignes.
+Les lignes conformes sont 276 pages gardées à leur adresse (dont `/gammes` et `/outils`, depuis l'étape 3) et 75 adresses qui redirigent vers leur cible. Au début de l'étape 0, la liste des écarts comptait 206 lignes.
 
 | Constat | Lignes | Étape qui le lève |
 |---|---|---|
 | Page renommée : l'adresse canonique n'est pas encore servie, l'ancienne affiche encore sa page | 120 | 4 (51 outils sous `/admin`) et 5 (69 pages publiques) |
-| Adresse à rediriger qui affiche encore sa page | 63 | 3 |
-| Adresse à rediriger dont la cible n'existe pas encore (page à renommer) | 10 | 3, puis 4 ou 5 |
-| `/gammes`, `/outils` : gardées, mais redirigent vers `/gammes-hub` et `/outils-hub` ; et les huit adresses qui dépendent d'elles (`/gammes-hub`, `/outils-hub`, cinq gammes, `/outils-formulation`) | 10 | 3 |
+| Adresse redirigée, mais vers l'adresse actuelle de sa cible, qui n'a pas encore son adresse canonique | 10 | 4 (huit lignes) et 5 (`/admin/europeana-map`, `/cannabis-landraces`) |
 
 Le détail, ligne par ligne, est dans `docs/plan-du-site-ecarts.txt`.
 
-**Garde-fou 3 du brief, contrôlé d'avance.** Pour chaque ligne « rediriger », j'ai comparé le composant servi aujourd'hui à l'adresse et celui servi à l'adresse actuelle de la cible. Ils sont identiques partout, sauf les exceptions prévues : `/dashboard`, `/gammes-hub`, `/outils-hub`. Aucune redirection de l'étape 3 ne remplacera donc une page par une autre.
+**Garde-fou 3 du brief.** Avant de rediriger, j'ai comparé, pour chaque ligne « rediriger », le composant servi à l'adresse et celui servi à l'adresse actuelle de la cible. Ils étaient identiques partout, sauf les trois exceptions prévues : `/gammes-hub` et `/outils-hub` (leur page est passée à l'adresse courte) et `/dashboard`. Aucune redirection de l'étape 3 n'a remplacé une page par une autre.
 
 ## Modifications de `docs/plan-du-site.tsv`
 
@@ -168,6 +167,54 @@ Avant, un utilisateur connecté sans le rôle d'administrateur voyait « Ajouter
 
 **Ce que la page perd.** `DashboardLayout` affichait une barre latérale à gauche, avec une seule entrée, « Accueil », et le nom de l'utilisateur connecté. Elle n'apparaît plus sur ces huit pages : l'en-tête du site porte le menu et le compte. Le fichier `DashboardLayout.tsx` reste, et sept pages d'administration s'en servent encore.
 
+### Étape 3
+
+| Commit | Contenu |
+|---|---|
+| `6e91772` | Les tests, poussés seuls avant le correctif (règle 9), avec ce qu'il leur faut pour lire une table : le lecteur de routes des tests (`client-routes.ts`) et le script qui dit ce que la table doit contenir (`tools/redirections.ts`). Plan du site : aucune redirection ne s'écrit dans `App.tsx` ; la table versionnée est celle que le script produit ; chaque ligne mène en un saut à une page. Liste des écarts ramenée à 130 lignes. Garde-fou : paramètre, requête, ancre et entrée d'historique ; les cinq adresses de gamme ; `/gammes` et `/outils` ; `/dashboard` ; chaque ligne de la table, ouverte dans Chromium. |
+| `8f211b8` | La table (`client/src/config/redirections.json`, 85 lignes), le composant (`Redirection.tsx`), la commande `pnpm redirections`. `App.tsx` déroule la table et perd les 85 routes correspondantes. `/gammes` et `/outils` servent `GammesHub` et `OutilsHub`, qui écrivent leur nouvelle adresse au changement d'onglet. `/dashboard` redirige vers `/admin`. `analyze-navigation.py` lit la table. `LegacyRedirect.tsx` est retiré. |
+| `4baa00f` | Les huit liens vers `/dashboard` mènent à `/admin`. |
+| `d24a3bd` | Les liens vers les pages des gammes et des outils suivent leur adresse : menu, cartes de la vue d'ensemble, visites guidées, barre du bas sur mobile. |
+
+**Comment la table se fait.** `pnpm redirections` lit deux fichiers et n'en écrit qu'un. Le tableur dit quelles adresses ne font plus que mener à une page. `App.tsx` dit où chaque page est servie aujourd'hui. La cible d'une redirection est cette adresse-là : l'adresse canonique si la page y est déjà, son adresse actuelle sinon. Une redirection mène donc toujours à une page en un seul saut.
+
+Aux étapes 4 et 5, renommer une page tiendra en deux gestes : changer l'adresse de sa route dans `App.tsx`, relancer `pnpm redirections`. L'ancienne adresse entre alors dans la table, et les redirections qui visaient cette page suivent. La table ne se modifie pas à la main : le test du plan la compare à ce que le script produit, et le script refuse d'écrire si une adresse à rediriger affiche encore une page.
+
+**Comment le routeur la lit.** Le routeur retient la première route qui correspond. La table a donc deux groupes : les 82 adresses fixes, déroulées avant toute page, et les 3 adresses à paramètre (`/plants/:id`, `/molecule/:id`, `/final-recipes/:id`), déroulées après toutes les pages. Ainsi `/plants/:id` ne prend pas `/plants/new`, et aucune route à paramètre d'une page ne masque une redirection fixe. Le test du plan vérifie cet ordre.
+
+**Ce que garde une redirection.** Le paramètre, repris tel qu'il est écrit dans l'adresse ; la chaîne de requête ; l'ancre. Quand la redirection ouvre un onglet, l'onglet s'ajoute à la requête et l'emporte sur un `tab` déjà présent. L'entrée d'historique est remplacée : « Précédent » ramène à la page d'avant. Le garde-fou le vérifie dans Chromium, à l'ouverture directe et par un lien du site.
+
+**Les 85 lignes.**
+
+| Ce qu'était l'adresse | Lignes |
+|---|---|
+| Elle affichait en double la page de sa cible | 72 |
+| Elle redirigeait déjà, par une ligne écrite à la main dans `App.tsx` (cinq gammes, `/accords`, `/formules-reference`, `/outils-formulation`, `/terroirs`, `/varietes`) | 10 |
+| `/gammes-hub`, `/outils-hub` : leur page est passée à `/gammes` et à `/outils` | 2 |
+| `/dashboard` : sa page, un message de diagnostic, n'est plus servie ; le fichier `DashboardMinimal` reste | 1 |
+
+Neuf lignes ouvrent un onglet, comme le complément du brief les compte : `/accords`, `/formules-reference`, les cinq gammes, `/terroirs`, `/varietes`.
+
+**Dix cibles provisoires.** Leur page n'a pas encore son adresse canonique ; la redirection mène à son adresse d'aujourd'hui.
+
+| Adresse | Mène aujourd'hui à | Mènera à | Étape |
+|---|---|---|---|
+| `/gallery` | `/galerie` | `/admin/galerie` | 4 |
+| `/batch-import` | `/galerie/import` | `/admin/galerie/import` | 4 |
+| `/contributor/add` | `/contributor` | `/admin/contributions/ajouter` | 4 |
+| `/contributor/links` | `/plant-molecule-linking` | `/admin/liaisons/plantes-molecules` | 4 |
+| `/enrichment` | `/enrichissement` | `/admin/enrichissements` | 4 |
+| `/plantes-varietes/new` | `/varietes/new` | `/admin/varietes/nouvelle` | 4 |
+| `/stock-dashboard`, `/tableau-inventaire` | `/inventory-dashboard` | `/admin/inventaire` | 4 |
+| `/admin/europeana-map` | `/europeana-map` | `/carte-europeana` | 5 |
+| `/cannabis-landraces` | `/landraces` | `/landraces-cannabis` | 5 |
+
+**`/admin/europeana-map` et `/admin/extraction-methods`** affichaient leur page sans l'en-tête du site. Elles mènent maintenant à la page publique, qui le porte. C'est ce que le tableur demande (« même composant que la page publique »).
+
+**`/dashboard`.** La ligne est à trancher ; je l'ai appliquée telle qu'elle est écrite. Les huit liens repointés : trois sur l'accueil (« Accéder au Dashboard », « Dashboard Analytics », « Accéder »), deux dans les nouveautés, un sur la page Outils et un dans les visualisations (« Dashboard Statistiques »), et la dernière étape de la visite guidée (« Conclusion — Dashboard »). Je n'ai pas touché aux libellés. Un fait pour ta décision : plusieurs promettent des statistiques ou une synthèse du projet, et mènent maintenant à la page d'administration. `/statistiques` (les statistiques olfactives) correspondrait mieux à ces libellés.
+
+**Un composant de redirection retiré.** `client/src/components/LegacyRedirect.tsx` portait `SimpleRedirect` et `LegacyRedirect`. Plus rien ne les utilise, et le brief veut un seul composant : le fichier est retiré. Ce n'est pas une page.
+
 ## Les six composants qu'aucune adresse n'atteint
 
 Le brief en compte sept. `GenerateurFormules` est de nouveau servi depuis le lot E0 (`/outils/generateur-formules`). Les fichiers des six autres restent en place.
@@ -236,10 +283,27 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 | Les huit pages dans Chromium, sans session (essai à la main) | Titre affiché, un en-tête, un pied de page, aucun bouton d'écriture, console vide. Sur `/parcours/code-1`, le nom du parcours est le titre d'une carte, pas une balise de titre : le test le cherche comme texte. |
 | Intégration continue | Sur `4f25b0d` : tous les contrôles verts, garde-fou compris (deux passages : la poussée et la pull request). C'est aussi le premier résultat vert du garde-fou dans l'intégration continue pour le code de l'étape 1 bis. Sur `6c3962c` (le test seul) : garde-fou rouge, comme attendu ; le reste vert. |
 
+### Après l'étape 3
+
+| Vérification | Résultat |
+|---|---|
+| Tests de l'étape 3 sur le site d'avant le correctif | Rouges, comme attendu : 6 échecs sans navigateur (plan du site, liens internes), 17 dans Chromium. |
+| `server/plan-du-site.test.ts` | 23 tests verts. 351 lignes conformes, 130 dans la liste des écarts. |
+| `server/liens-internes.test.ts` | 12 tests verts. Il lit la table avec `App.tsx` : chaque redirection mène à une page, jamais à une autre redirection. |
+| `server/table-des-redirections.test.ts` | 7 tests verts : le calcul de l'adresse d'arrivée. |
+| `pnpm redirections --verifier` | La table versionnée est à jour : 85 redirections (82 fixes, 3 à paramètre). |
+| `pnpm test` | 124 fichiers, 1 713 tests verts, 1 ignoré. |
+| `pnpm check` | Aucune erreur de type. Aussi sur le commit des tests seuls. |
+| `pnpm build:standalone` | Construit sans erreur. |
+| `python3 analyze-navigation.py` | Code 0 : 481 routes, table comprise ; aucun lien cassé. |
+| `pnpm test:standalone` (garde-fou complet) | 101 tests verts sur 101, en 5 minutes 40. Les 85 lignes de la table sont ouvertes une à une dans Chromium : chacune arrive à l'adresse que la table donne. |
+| Intégration continue | Sur `d24a3bd` : tous les contrôles verts, garde-fou compris. Sur `6e91772` (les tests seuls) : « Liens internes » (avec le plan du site) et le garde-fou rouges, comme attendu ; le reste vert, types compris. |
+
 ## Ce qui n'a pas pu être vérifié
 
 - **La vraie base.** Tout est vérifié sur la base de test. Les cinq pages en erreur de procédure s'y ouvrent ; je ne sais pas ce qu'elles font sur les données réelles. Requêtes en fin de rapport.
 - **Les pages sans session, une à une.** Le garde-fou travaille connecté en administrateur, sauf pour les huit pages de l'étape 2. Le balayage sans session a été fait une fois, à la main, à trois pages de front : il a déclenché le limiteur de débit sur 117 pages. Les comptes d'en-têtes n'en dépendent pas ; les erreurs de procédure relevées sans session, si.
+- **Les 85 redirections, au-delà de l'adresse d'arrivée.** Le garde-fou vérifie que chacune arrive à la bonne adresse, et le test du plan que cette adresse sert une page. Il ne rouvre pas la page d'arrivée pour chaque ligne ; les pages gardées sont ouvertes par le balayage de l'étape 1 bis.
 - **L'aspect.** J'ai regardé les captures des dix pages corrigées, pas jugé leur mise en page au-delà de l'en-tête et du pied de page.
 
 ## Ce qui reste ouvert
@@ -284,20 +348,33 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 
 **7. `LeafEconomyForm` reconnaît le mode « nouveau » à l'adresse `/san-andres/echantillon/new`, écrite en dur** (`useRoute`). À l'étape 4, quand la page passera à `/admin/san-andres/echantillons/nouveau`, cette ligne du composant devra suivre.
 
-**8. Liens internes vers une adresse redirigée : 124 chaînes dans 41 fichiers**, relevées dans tout `client/src`. Ils fonctionnent, par la redirection.
+**8. Liens internes vers une adresse redirigée : 474 chaînes dans 141 fichiers, pour 81 adresses**, relevées dans tout `client/src` après l'étape 3. Ils fonctionnent, par la redirection. Avant l'étape 3, ils étaient 124 dans 41 fichiers : les 75 adresses qui affichaient une page sont devenues des redirections.
 
 | Adresse redirigée | Fichiers |
 |---|---|
-| `/gammes` | 16 |
+| `/molecule/:id` | 39 |
+| `/plants/:id` | 31 |
+| `/plants` | 18 |
+| `/leaf-economies` | 15 |
+| `/resines-cbd` | 14 |
 | `/gammes/petrichor` | 11 |
-| `/accords`, `/gammes/volcanique`, `/terroirs` | 10 chacune |
+| `/gammes/volcanique`, `/accords`, `/terroirs`, `/ms-spectra` | 10 chacune |
+| `/gcms-chromatograms` | 9 |
+| `/recherche-avancee`, `/compare-spectra` | 8 chacune |
 | `/gammes/biolab` | 7 |
-| `/varietes` | 6 |
-| `/gammes/glaciaire`, `/gammes/mossi` | 4 chacune |
-| `/formules-reference` | 2 |
-| `/outils`, `/outils-formulation` | 1 chacune |
+| 67 autres adresses | 1 à 6 chacune |
 
-Ce nombre montera à l'étape 3, puis redescendra à l'étape 5, quand les liens seront repointés.
+Le brief ne repointe les liens qu'à l'étape 5, pour les pages renommées. Les deux adresses les plus citées, `/molecule/:id` et `/plants/:id`, ne sont pas des pages renommées : aucune étape ne les repointe. Chaque clic sur un tel lien passe donc par une redirection, sans rechargement. Dis-moi si tu veux que l'étape 5 repointe aussi ces liens.
+
+Cinq entrées du menu actuel visent une adresse redirigée : `/admin/extraction-methods`, `/compound-search`, `/gcms-chromatograms`, `/leaf-economies`, `/ms-spectra`. Elles fonctionnent ; l'étape 6 réécrit le menu.
+
+**8 bis. Relevé à l'étape 3, hors périmètre, non corrigé.**
+
+- `server/redirections.test.ts` existait avant le lot. Il ne lit pas le code : il compare des listes écrites dans le test à elles-mêmes. Il affirme encore que `/gammes` redirige vers `/gammes-hub`. Il passe, et ne protège rien. Je ne l'ai pas modifié ; le test réel est dans `server/plan-du-site.test.ts`, `server/table-des-redirections.test.ts` et le garde-fou.
+- `client/src/components/layout/TabsContainer.tsx` exporte deux aides de redirection (`createLegacyRedirect` et un crochet voisin) que rien n'appelle.
+- `server/wikidata.ts` écrit l'identifiant JSON-LD d'une molécule à l'adresse `/molecule/<id>`, qui redirige maintenant vers `/molecules/<id>`.
+- Le fil d'Ariane de l'en-tête donne à `/statistiques` le parent « Dashboard » (`/dashboard`) : ce lien mène maintenant à `/admin`. La table de `DynamicBreadcrumb.tsx` est à revoir à l'étape 6, avec les nouveaux titres.
+- Le service worker (garde-fou 9 du brief) : pas regardé à cette étape ; il concerne le menu, à l'étape 6.
 
 **9. Le brief compte treize pages publiques à « écritures intégrées » ; le tableur en porte douze** : `/axes-recherche`, `/axes-recherche/:code`, `/landraces`, `/matieres-premieres/:id`, `/molecular-transformations`, `/molecules/:id`, `/plants-legacy`, `/recette/:id`, `/references-v3`, `/storyline/:slug`, `/tps-genes`, `/varietes/:id`. Aucune n'est modifiée.
 
