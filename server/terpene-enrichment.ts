@@ -37,6 +37,24 @@ function findProfile(name: string, origin?: string | null): Record<string, numbe
   return null;
 }
 
+/**
+ * Valeur de la colonne JSON `cannabis_landraces.dominant_terpenes` pour un
+ * profil : un objet « nom du terpène → nombre entier », les cinq terpènes
+ * les plus présents, du plus présent au moins présent. C'est la forme des
+ * lignes déjà dans la base.
+ *
+ * Jusqu'au 06.12.2026, l'enrichissement y écrivait du texte (« Myrcene
+ * (45.0%), … ») : MySQL 8 le refuse dans une colonne JSON, l'écriture
+ * échouait après avoir inséré les terpènes de la première landrace.
+ *
+ * Le nombre est la part du profil ci-dessus, en pour cent (0.45 → 45). Ces
+ * profils sont écrits dans le code, sans source : ce ne sont pas des mesures.
+ */
+export function dominantTerpenesJson(profile: Record<string, number>): string {
+  const top = Object.entries(profile).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return JSON.stringify(Object.fromEntries(top.map(([name, share]) => [name, Math.round(share * 100)])));
+}
+
 export async function enrichLandraceTerpenes() {
   const db = await getDb(); if (!db) throw new Error('DB unavailable');
   const landraces = ((await db.execute(sql`SELECT id, name, origin FROM cannabis_landraces`))[0] as unknown as any[]);
@@ -47,8 +65,9 @@ export async function enrichLandraceTerpenes() {
     const profile = findProfile(l.name, l.origin);
     if (!profile) { results.push({ name: l.name, status: 'no_profile', terpenes: 0 }); continue; }
     for (const [t, p] of Object.entries(profile)) await db.execute(sql`INSERT INTO landrace_terpenes (landrace_id, terpene_name, percentage) VALUES (${l.id}, ${t}, ${String(Math.round(p * 100) / 100)})`);
-    const dom = Object.entries(profile).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([n, p]) => `${n} (${(p * 100).toFixed(1)}%)`).join(', ');
-    await db.execute(sql`UPDATE cannabis_landraces SET dominant_terpenes = ${dom} WHERE id = ${l.id}`);
+    // Du JSON, et seulement là où la colonne est vide : une valeur déjà
+    // enregistrée (importée) n'est pas remplacée par un profil du code.
+    await db.execute(sql`UPDATE cannabis_landraces SET dominant_terpenes = ${dominantTerpenesJson(profile)} WHERE id = ${l.id} AND dominant_terpenes IS NULL`);
     results.push({ name: l.name, status: 'enriched', terpenes: Object.keys(profile).length }); enriched++;
   }
   return { total: landraces.length, enriched, skipped, results };
