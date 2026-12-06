@@ -42,7 +42,7 @@ export default function GammesHub() {
     setActiveTab(value);
     const newParams = new URLSearchParams(searchString);
     newParams.set("tab", value);
-    setLocation(`/gammes-hub?${newParams.toString()}`, { replace: true });
+    setLocation(`/gammes?${newParams.toString()}`, { replace: true });
   };
 
   const tabs = [

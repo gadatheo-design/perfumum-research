@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Audit de navigation PERFUMUM.
 
-- Extrait les routes déclarées dans App.tsx, hors commentaires
+- Extrait les routes déclarées dans App.tsx, hors commentaires, et celles de la
+  table des redirections (client/src/config/redirections.json ; lot E, étape 3)
 - Extrait les liens internes depuis les pages/composants
 - Extrait les entrées du menu depuis client/src/config/navigationConfig.ts
   (lot E, 06.12.2026 : le menu y vit, et l'audit ne le lisait pas)
@@ -25,6 +26,8 @@ APP_TSX_PATH = PROJECT_PATH / "client/src/App.tsx"
 REPORT_PATH = PROJECT_PATH / "navigation-audit-report.json"
 # Le menu : lu par Header, MegaMenuOptimized, MobileMenu et MobileBottomNav.
 NAV_CONFIG_PATH = PROJECT_PATH / "client/src/config/navigationConfig.ts"
+# La table des redirections, produite par « pnpm redirections » (tools/redirections.ts).
+REDIRECTIONS_PATH = PROJECT_PATH / "client/src/config/redirections.json"
 
 MENU_CANDIDATES = [
     COMPONENTS_PATH / "layout/Header.tsx",
@@ -73,12 +76,20 @@ def extract_routes_from_app() -> dict[str, str]:
     elle passait pour bon ; c'était le cas de /galerie-botaniques. Le test du
     plan du site (server/plan-du-site.test.ts) lit le routeur de la même
     façon, par l'analyseur de TypeScript.
+
+    Lot E, étape 3 : les redirections ne sont plus écrites dans App.tsx, qui
+    déroule une table. Ses adresses de départ sont des routes du site.
     """
     content = strip_comments(APP_TSX_PATH.read_text(encoding="utf-8"))
     pattern = r'<(?:Route|LazyRoute|LazyRouteRaw)\s+path=["\']([^"\' ]+)["\']'
     routes: dict[str, str] = {}
     for route in re.findall(pattern, content):
         routes[normalize_link(route)] = "Route"
+    if REDIRECTIONS_PATH.exists() and "routesDeRedirection(" in content:
+        table = json.loads(REDIRECTIONS_PATH.read_text(encoding="utf-8"))
+        for groupe in ("fixes", "aParametre"):
+            for entree in table.get(groupe, []):
+                routes.setdefault(normalize_link(entree["de"]), "Redirection")
     return routes
 
 
