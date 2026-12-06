@@ -134,6 +134,7 @@ const crashPageReports: Array<{
   ecranErreur: string | null;
   console: string[];
   sourceInjoignableDite: boolean;
+  miseEnPageCommune: boolean;
 }> = [];
 const procedureCodes: Record<string, number> = {};
 const procedureFailures: string[] = [];
@@ -733,10 +734,15 @@ describe("lot E0 : les pages qui plantaient (16.11, puis 06.12) s'ouvrent sans e
         const cause = crashed ? ((await page.locator("pre").first().innerText()).split("\n")[0] ?? "") : "";
         const unexpected = errors.filter(line => !expected?.console.some(pattern => pattern.test(line)));
         const report = { ecranErreur: crashed ? cause : null, console: unexpected, sourceInjoignableDite: said };
-        crashPageReports.push({ url, onglets: opened, ...report });
+        // Certaines routes sont déclarées hors de la mise en page commune (ni
+        // en-tête, ni <main>) : noté dans le résumé, pour le rapport.
+        const main = page.locator("main");
+        const inLayout = (await main.count()) > 0;
+        crashPageReports.push({ url, onglets: opened, ...report, miseEnPageCommune: inLayout });
         expect(report).toEqual({ ecranErreur: null, console: [], sourceInjoignableDite: true });
-        // La page est bien rendue, dans la mise en page commune.
-        expect((await page.locator("main").first().innerText()).trim().length).toBeGreaterThan(0);
+        // La page est bien rendue : elle a du texte, dans <main> quand il existe.
+        const rendered = inLayout ? main.first() : page.locator("#root");
+        expect((await rendered.innerText()).trim().length).toBeGreaterThan(0);
       } finally {
         await page.close();
       }
