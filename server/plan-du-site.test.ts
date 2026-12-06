@@ -1,0 +1,222 @@
+/**
+ * Le plan du site, rejoué contre le code (lot E, étape 0).
+ *
+ * `docs/plan-du-site.tsv` dit, pour chacune des 481 adresses du site, ce
+ * qu'elle devient : gardée à son adresse, servie à une nouvelle adresse, ou
+ * redirigée vers une page gardée. Ce test vérifie deux choses.
+ *
+ *   1. Les règles du tableur lui-même : colonnes, rubriques, unicité des
+ *      adresses canoniques, cibles des redirections.
+ *   2. La conformité du code : pour chaque ligne, la première route de
+ *      `client/src/App.tsx` qui correspond à l'adresse fait-elle ce que la
+ *      ligne demande ?
+ *
+ * Les lignes qui ne sont pas encore conformes figurent dans
+ * `docs/plan-du-site-ecarts.txt`, avec le constat du jour. Le test échoue si
+ * une ligne en écart n'y figure pas, si une ligne conforme y figure encore,
+ * ou si le constat a changé. La liste ne fait que diminuer : elle est vide à
+ * la fin du lot E.
+ *
+ * Après un changement d'adresse, mettre la liste à jour :
+ *
+ *   PLAN_DU_SITE_ECARTS=ecrire pnpm exec vitest run server/plan-du-site.test.ts
+ *
+ * Cette commande retire les lignes devenues conformes et rafraîchit les
+ * constats ; elle refuse d'ajouter une adresse à la liste.
+ *
+ * Test sans base ni navigateur : il lit le code source.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { declaredRoutes } from "./test-support/client-routes";
+import {
+  COLONNES,
+  NIVEAUX,
+  RUBRIQUE_ADMIN,
+  RUBRIQUES_PUBLIQUES,
+  SORTS_GARDES,
+  SORTS_REDIRIGES,
+  ecartDe,
+  ecrireEcarts,
+  estGardee,
+  estRedirigee,
+  estRenommee,
+  lireEcarts,
+  lirePlan,
+  motif,
+  ongletDe,
+  parametres,
+} from "./test-support/plan-du-site";
+
+const root = path.resolve(import.meta.dirname, "..");
+const planPath = path.join(root, "docs", "plan-du-site.tsv");
+const ecartsPath = path.join(root, "docs", "plan-du-site-ecarts.txt");
+
+const plan = lirePlan(fs.readFileSync(planPath, "utf8"));
+const { lignes } = plan;
+const routes = declaredRoutes(fs.readFileSync(path.join(root, "client", "src", "App.tsx"), "utf8"));
+
+const gardees = lignes.filter(estGardee);
+const redirigees = lignes.filter(estRedirigee);
+const parRoute = new Map(lignes.map(ligne => [ligne.route, ligne]));
+const parAdresseCanonique = new Map(gardees.map(ligne => [ligne.adresseCanonique, ligne]));
+
+/** Les lignes fautives, lisibles dans le message d'échec. */
+const ou = (fautives: typeof lignes, dire: (ligne: (typeof lignes)[number]) => string = ligne => ligne.route) =>
+  fautives.map(ligne => `ligne ${ligne.ligne} : ${dire(ligne)}`);
+
+describe("docs/plan-du-site.tsv : les règles du tableur", () => {
+  it("481 lignes, neuf colonnes", () => {
+    expect(plan.entete).toEqual([...COLONNES]);
+    expect(lignes.length).toBe(481);
+    expect(plan.largeurs.filter(largeur => largeur !== COLONNES.length)).toEqual([]);
+  });
+
+  it("chaque adresse commence par « / » et n'apparaît qu'une fois", () => {
+    expect(ou(lignes.filter(ligne => !/^\/($|[^/\s])/.test(ligne.route) || /\s/.test(ligne.route)))).toEqual([]);
+    expect(ou(lignes.filter(ligne => parRoute.get(ligne.route) !== ligne))).toEqual([]);
+    // Deux lignes pour un même motif (`/x/:id` et `/x/:slug`) se disputeraient la même route.
+    const motifs = new Map<string, string>();
+    const doubles: string[] = [];
+    for (const ligne of lignes) {
+      const deja = motifs.get(motif(ligne.route));
+      if (deja) doubles.push(`${ligne.route} et ${deja}`);
+      else motifs.set(motif(ligne.route), ligne.route);
+    }
+    expect(doubles).toEqual([]);
+  });
+
+  it("sept rubriques publiques, et « admin »", () => {
+    const connues = new Set<string>([...RUBRIQUES_PUBLIQUES, RUBRIQUE_ADMIN]);
+    expect(ou(lignes.filter(ligne => !connues.has(ligne.rubrique)), ligne => `${ligne.route} : « ${ligne.rubrique} »`)).toEqual([]);
+    expect([...new Set(lignes.map(ligne => ligne.rubrique))].sort()).toEqual([...connues].sort());
+  });
+
+  it("sort, niveau et « à trancher » prennent une valeur connue", () => {
+    const sorts = new Set<string>([...SORTS_GARDES, ...SORTS_REDIRIGES]);
+    expect(ou(lignes.filter(ligne => !sorts.has(ligne.sort)), ligne => `${ligne.route} : sort « ${ligne.sort} »`)).toEqual([]);
+    expect(ou(lignes.filter(ligne => !(NIVEAUX as readonly string[]).includes(ligne.niveau)), ligne => `${ligne.route} : niveau « ${ligne.niveau} »`)).toEqual([]);
+    expect(ou(lignes.filter(ligne => ligne.aTrancher !== "oui" && ligne.aTrancher !== "non"))).toEqual([]);
+    // « outil » est le niveau de l'administration, et d'elle seule.
+    expect(ou(lignes.filter(ligne => (ligne.niveau === "outil") !== (ligne.rubrique === RUBRIQUE_ADMIN)))).toEqual([]);
+    expect(ou(lignes.filter(ligne => ligne.titre.trim() === ""))).toEqual([]);
+  });
+
+  it("37 lignes attendent une décision", () => {
+    expect(lignes.filter(ligne => ligne.aTrancher === "oui").length).toBe(37);
+  });
+
+  it("« admin » si et seulement si l'adresse canonique commence par /admin", () => {
+    const sousAdmin = (adresse: string) => adresse === "/admin" || adresse.startsWith("/admin/");
+    expect(ou(lignes.filter(ligne => (ligne.rubrique === RUBRIQUE_ADMIN) !== sousAdmin(ligne.adresseCanonique)))).toEqual([]);
+  });
+
+  it("dix entrées de menu au plus par rubrique : 66 au menu public, 10 au menu d'administration", () => {
+    const auMenu = (rubrique: string) => lignes.filter(ligne => ligne.sort === "menu" && ligne.rubrique === rubrique).length;
+    const comptes = Object.fromEntries([...RUBRIQUES_PUBLIQUES, RUBRIQUE_ADMIN].map(rubrique => [rubrique, auMenu(rubrique)]));
+    expect(Object.entries(comptes).filter(([, compte]) => compte < 1 || compte > 10)).toEqual([]);
+    expect(RUBRIQUES_PUBLIQUES.reduce((somme, rubrique) => somme + (comptes[rubrique] ?? 0), 0)).toBe(66);
+    expect(comptes[RUBRIQUE_ADMIN]).toBe(10);
+  });
+
+  it("les adresses canoniques des pages gardées sont uniques", () => {
+    expect(ou(gardees.filter(ligne => parAdresseCanonique.get(ligne.adresseCanonique) !== ligne), ligne => `${ligne.route} → ${ligne.adresseCanonique}`)).toEqual([]);
+    expect(ou(gardees.filter(ligne => ligne.cible !== ""), ligne => `${ligne.route} : une page gardée n'a pas de cible`)).toEqual([]);
+  });
+
+  it("une page renommée prend une adresse libre, avec les mêmes paramètres", () => {
+    const renommees = gardees.filter(estRenommee);
+    // L'adresse canonique n'est pas l'adresse actuelle d'une autre ligne : elle serait prise.
+    expect(ou(renommees.filter(ligne => parRoute.has(ligne.adresseCanonique)), ligne => `${ligne.route} → ${ligne.adresseCanonique}`)).toEqual([]);
+    expect(ou(renommees.filter(ligne => parametres(ligne.route) !== parametres(ligne.adresseCanonique)), ligne => `${ligne.route} → ${ligne.adresseCanonique}`)).toEqual([]);
+  });
+
+  it("chaque cible est l'adresse canonique d'une page gardée, jamais une adresse redirigée", () => {
+    expect(ou(redirigees.filter(ligne => !parAdresseCanonique.has(ligne.cible)), ligne => `${ligne.route} → ${ligne.cible}`)).toEqual([]);
+    // Une adresse redirigée : celle d'une ligne « rediriger » ou « retirer », ou l'ancienne adresse d'une page renommée.
+    const quittees = new Set(lignes.filter(ligne => estRedirigee(ligne) || estRenommee(ligne)).map(ligne => ligne.route));
+    expect(ou(redirigees.filter(ligne => quittees.has(ligne.cible)), ligne => `${ligne.route} → ${ligne.cible}`)).toEqual([]);
+    // La cible reçoit les paramètres de l'adresse : elle n'en demande pas d'autres.
+    expect(ou(redirigees.filter(ligne => parametres(ligne.cible) > parametres(ligne.route)), ligne => `${ligne.route} → ${ligne.cible}`)).toEqual([]);
+  });
+
+  it("une ligne redirigée répète l'adresse, la rubrique, le titre et le niveau de sa cible", () => {
+    const differentes = redirigees.filter(ligne => {
+      const cible = parAdresseCanonique.get(ligne.cible);
+      return (
+        !cible ||
+        ligne.adresseCanonique !== ligne.cible ||
+        ligne.rubrique !== cible.rubrique ||
+        ligne.titre !== cible.titre ||
+        ligne.niveau !== cible.niveau
+      );
+    });
+    expect(ou(differentes)).toEqual([]);
+  });
+
+  it("84 redirections et un retrait ; neuf redirections ouvrent un onglet", () => {
+    expect(lignes.filter(ligne => ligne.sort === "rediriger").length).toBe(84);
+    expect(lignes.filter(ligne => ligne.sort === "retirer").length).toBe(1);
+    const onglets = redirigees.map(ligne => ongletDe(ligne.remarque)).filter((onglet): onglet is string => onglet !== undefined);
+    expect(onglets.sort()).toEqual(["accords", "bio-lab", "formules", "glaciaire", "mossi", "petrichor", "terroirs", "varietes", "volcanique"]);
+  });
+});
+
+describe("le code, ligne par ligne, contre le plan", () => {
+  it("les routes de App.tsx sont lues, avec leur composant", () => {
+    expect(routes.length).toBeGreaterThan(400);
+    expect(routes.find(route => route.path === "/molecules")?.component).toBe("Molecules");
+    expect(routes.find(route => route.path === "/conservation")?.component).toBe("Conservation");
+    expect(routes.find(route => route.path === "/accords")).toMatchObject({ redirectTo: "/recettes?tab=accords", component: undefined });
+    // Toute route affiche une page ou redirige.
+    expect(routes.filter(route => route.component === undefined && route.redirectTo === undefined).map(route => route.path)).toEqual([]);
+  });
+
+  it("chaque route déclarée dans App.tsx a sa ligne dans le plan", () => {
+    const prevues = new Set<string>();
+    for (const ligne of lignes) {
+      prevues.add(motif(ligne.route));
+      // Une page gardée peut déjà être servie à son adresse canonique.
+      if (estGardee(ligne)) prevues.add(motif(ligne.adresseCanonique));
+    }
+    expect(routes.filter(route => !prevues.has(motif(route.path))).map(route => `${route.path} (ligne ${route.line} de App.tsx)`)).toEqual([]);
+  });
+
+  it("chaque ligne est conforme, ou figure dans docs/plan-du-site-ecarts.txt avec son constat", () => {
+    const constates = new Map<string, string>();
+    for (const ligne of lignes) {
+      const ecart = ecartDe(ligne, routes);
+      if (ecart !== null) constates.set(ligne.route, ecart);
+    }
+
+    const texte = fs.existsSync(ecartsPath) ? fs.readFileSync(ecartsPath, "utf8") : "";
+    const versionnes = lireEcarts(texte);
+    const nouveaux = [...constates.keys()].filter(route => !versionnes.has(route));
+
+    if (process.env.PLAN_DU_SITE_ECARTS === "ecrire") {
+      // La liste ne fait que diminuer : on n'y ajoute rien, sauf à sa création.
+      if (versionnes.size > 0) expect(nouveaux).toEqual([]);
+      const enTete = texte
+        .split(/\r?\n/)
+        .filter(row => row.startsWith("#"))
+        .join("\n");
+      fs.writeFileSync(ecartsPath, ecrireEcarts(enTete, constates));
+      return;
+    }
+
+    expect({
+      "en écart, absentes de la liste": nouveaux.map(route => `${route} : ${constates.get(route)}`),
+      "conformes, encore dans la liste": [...versionnes.keys()].filter(route => !constates.has(route)),
+      "constat changé (relancer avec PLAN_DU_SITE_ECARTS=ecrire)": [...constates]
+        .filter(([route, constat]) => versionnes.has(route) && versionnes.get(route) !== constat)
+        .map(([route, constat]) => `${route} : ${constat}`),
+    }).toEqual({
+      "en écart, absentes de la liste": [],
+      "conformes, encore dans la liste": [],
+      "constat changé (relancer avec PLAN_DU_SITE_ECARTS=ecrire)": [],
+    });
+    // Une adresse de la liste est une adresse du plan.
+    expect([...versionnes.keys()].filter(route => !parRoute.has(route))).toEqual([]);
+  });
+});

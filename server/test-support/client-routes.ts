@@ -20,6 +20,10 @@ export type DeclaredRoute = {
   path: string;
   /** Cible de `<SimpleRedirect to="…">` si la route ne fait que rediriger. */
   redirectTo?: string;
+  /** Composant de page servi (lot E) ; absent pour une redirection. */
+  component?: string;
+  /** Vrai si la route ajoute l'en-tête et le pied de page communs (`LazyRoute` ou `WithLayout`). */
+  layout: boolean;
   line: number;
 };
 
@@ -63,6 +67,47 @@ function redirectTargetUnder(node: ts.Node): string | undefined {
   return found;
 }
 
+/** Balises qui entourent la page sans être la page. */
+const WRAPPERS = new Set(["WithLayout", "Suspense", "PageLoader", "SimpleRedirect"]);
+
+/** Nom du composant de page servi par une route : `component={X}`, ou la première balise qui n'est pas un habillage. */
+function pageComponentOf(node: ts.Node, opening: ts.JsxOpeningLikeElement): string | undefined {
+  for (const attribute of opening.attributes.properties) {
+    if (!ts.isJsxAttribute(attribute) || attribute.name.getText() !== "component" || !attribute.initializer) continue;
+    const value = ts.isJsxExpression(attribute.initializer) ? attribute.initializer.expression : undefined;
+    if (value && ts.isIdentifier(value)) return value.text;
+  }
+  let found: string | undefined;
+  const visit = (child: ts.Node) => {
+    if (found !== undefined) return;
+    if (child !== opening && (ts.isJsxSelfClosingElement(child) || ts.isJsxOpeningElement(child))) {
+      const tag = child.tagName.getText();
+      if (/^[A-Z]/.test(tag) && !WRAPPERS.has(tag)) {
+        found = tag;
+        return;
+      }
+    }
+    ts.forEachChild(child, visit);
+  };
+  visit(node);
+  return found;
+}
+
+/** Vrai si un `<WithLayout>` figure sous le nœud. */
+function hasLayoutUnder(node: ts.Node): boolean {
+  let found = false;
+  const visit = (child: ts.Node) => {
+    if (found) return;
+    if ((ts.isJsxSelfClosingElement(child) || ts.isJsxOpeningElement(child)) && child.tagName.getText() === "WithLayout") {
+      found = true;
+      return;
+    }
+    ts.forEachChild(child, visit);
+  };
+  visit(node);
+  return found;
+}
+
 /** Routes déclarées, dans l'ordre du fichier (wouter prend la première qui correspond). */
 export function declaredRoutes(appSource: string): DeclaredRoute[] {
   const file = parse("App.tsx", appSource);
@@ -73,7 +118,14 @@ export function declaredRoutes(appSource: string): DeclaredRoute[] {
       const routePath = stringAttribute(opening, "path");
       // Sans `path` : la route de repli (page introuvable), pas une adresse.
       if (routePath !== undefined) {
-        routes.push({ path: routePath, redirectTo: redirectTargetUnder(node), line: lineOf(file, node) });
+        const redirectTo = redirectTargetUnder(node);
+        routes.push({
+          path: routePath,
+          redirectTo,
+          component: redirectTo === undefined ? pageComponentOf(node, opening) : undefined,
+          layout: opening.tagName.getText() === "LazyRoute" || hasLayoutUnder(node),
+          line: lineOf(file, node),
+        });
       }
       return;
     }
