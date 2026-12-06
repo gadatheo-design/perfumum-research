@@ -1,29 +1,27 @@
 # Rapport du lot E — Navigation
 
-État au 06.12.2026, après les étapes 0 et 1. Les étapes 2 à 6 attendent ton accord. Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
+État au 06.12.2026, après les étapes 0, 1 et 1 bis. Pull request en brouillon : #5, « Lot E — Navigation ». Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
 
 Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/plan-du-site.tsv`, tel qu'il est versé dans le dépôt.
 
 ## L'essentiel
 
-- **Le plan est rejoué contre le code à chaque poussée.** `server/plan-du-site.test.ts` vérifie les règles du tableur, puis compare chacune des 481 lignes au routeur. 277 lignes sont conformes ; les 204 autres sont dans `docs/plan-du-site-ecarts.txt`, chacune avec son constat. La liste ne peut que diminuer.
+- **Le plan est rejoué contre le code à chaque poussée.** `server/plan-du-site.test.ts` vérifie les règles du tableur, puis compare chacune des 481 lignes au routeur. 278 lignes sont conformes ; les 203 autres sont dans `docs/plan-du-site-ecarts.txt`, chacune avec son constat. La liste ne peut que diminuer.
 - **L'audit de navigation lit le menu.** Sur le menu d'avant le lot E0, il échoue sur les cinq liens morts ; sur le menu d'aujourd'hui, il n'en trouve aucun.
 - **Les cinq pages « en erreur de procédure » du 16.11 s'ouvrent sans erreur** sur la base de test. Le garde-fou les ouvre désormais à chaque poussée.
 - **L'étape 1 est faite** : entrée « Traditions olfactives » rétablie, `/terroirs` et `/varietes` redirigées vers leur onglet, huit secondes déclarations retirées du routeur, une route masquée rendue, MoleculesHub corrigée, dix pages ramenées à un en-tête et un pied de page.
 - **Le tableur n'a pas été modifié.**
-- **Trois choses à savoir avant de continuer.**
-  1. Le défaut « deux en-têtes » ne touche pas que la page Molécules : 135 adresses publiques l'ont encore, dont 30 des 66 entrées du futur menu. Je n'ai corrigé que les pages que le brief et le rapport du lot E0 nomment. Voir « Ce qui reste ouvert », point 1.
-  2. La ligne `/galerie-botaniques` du tableur demande de garder une page qui n'a plus de route depuis longtemps. Point 2.
-  3. Cinq pages plantent sur la base de test, hors du périmètre du lot. Point 4.
+- **L'étape 1 bis est faite** (ton accord du 06.12). Plus aucune adresse n'affiche deux en-têtes ou deux pieds de page : 142 routes corrigées, une ligne chacune. Un seul fil d'Ariane par page, celui de l'en-tête, sauf sur treize fiches dont le fil porte le nom de l'objet. Le garde-fou ouvre les 396 pages gardées et compte. `/galerie-botaniques` a retrouvé sa route. L'audit de navigation ne compte plus les routes en commentaire.
+- **À savoir.** Huit pages plantent sur la base de test, hors du périmètre du lot : les cinq déjà relevées, et trois croisées à l'étape 1 bis. Voir « Pannes relevées ».
 
 ## L'état des 481 lignes
 
 | | Lignes |
 |---|---|
-| Conformes | 277 |
-| En écart | 204 |
+| Conformes | 278 |
+| En écart | 203 |
 
-Les lignes conformes sont 273 pages gardées à leur adresse, `/accords` et `/formules-reference` (redirigées par le lot E0) et, depuis l'étape 1, `/terroirs` et `/varietes`. Au début de l'étape 0, la liste comptait 206 lignes.
+Les lignes conformes sont 274 pages gardées à leur adresse (dont `/galerie-botaniques`, depuis l'étape 1 bis), `/accords` et `/formules-reference` (redirigées par le lot E0) et, depuis l'étape 1, `/terroirs` et `/varietes`. Au début de l'étape 0, la liste comptait 206 lignes.
 
 | Constat | Lignes | Étape qui le lève |
 |---|---|---|
@@ -31,7 +29,6 @@ Les lignes conformes sont 273 pages gardées à leur adresse, `/accords` et `/fo
 | Adresse à rediriger qui affiche encore sa page | 63 | 3 |
 | Adresse à rediriger dont la cible n'existe pas encore (page à renommer) | 10 | 3, puis 4 ou 5 |
 | `/gammes`, `/outils` : gardées, mais redirigent vers `/gammes-hub` et `/outils-hub` ; et les huit adresses qui dépendent d'elles (`/gammes-hub`, `/outils-hub`, cinq gammes, `/outils-formulation`) | 10 | 3 |
-| `/galerie-botaniques` : aucune route | 1 | Décision (point 2) |
 
 Le détail, ligne par ligne, est dans `docs/plan-du-site-ecarts.txt`.
 
@@ -91,6 +88,65 @@ Le tableur n'avait pas à être copié : il était déjà dans `docs/` (complém
 
 `/admin/europeana-map`, même composant, reste sans en-tête : c'est une adresse d'administration, que l'étape 3 redirige.
 
+### Étape 1 bis
+
+| Commit | Contenu |
+|---|---|
+| `7eea5a8` | Les tests, poussés seuls avant les correctifs (règle 9). Garde-fou : chaque page gardée du plan, ouverte dans Chromium, affiche un en-tête, un pied de page et un seul fil d'Ariane ; 254 pages en défaut sur 396. Plan du site : `/galerie-botaniques` sort de la liste des écarts. L'en-tête et le pied de page du site portent un repère (`data-site-header`, `data-site-footer`). Le serveur du garde-fou reçoit `TRUST_PROXY=1`, comme sur Render : chaque page du balayage a sa propre adresse pour le limiteur de débit. |
+| `3ccf617` | En-têtes : 142 routes de `App.tsx` cessent d'habiller une page qui porte déjà son en-tête (`LazyRoute` devient `LazyRouteRaw`, ou la route perd `<WithLayout>`). Aucun fichier de page n'est touché. |
+| `04c70b2` | `/galerie-botaniques` : la route est rétablie, le commentaire faux retiré. |
+| `2d0f3ee` | Fil d'Ariane : un seul par page. La règle tient dans les composants (`Breadcrumbs`, `DynamicBreadcrumb`, `layout/Breadcrumb`, et un nouveau `FilDeLaPage` autour des fils écrits à la main dans 17 pages). |
+| `1f7e4c8` | `analyze-navigation.py` lit le routeur hors commentaires. |
+
+**En-têtes : comment les 142 routes ont été choisies.** Deux lectures, qui donnent la même liste : le code (la route habille la page, et le fichier de la page rend `<Header />`) et Chromium (deux en-têtes à l'écran). Avant de corriger, j'ai mesuré ce que ces pages affichent pendant le chargement des données, en retardant les réponses du serveur : toutes montrent déjà leur propre en-tête. Retirer l'habillage de la route ne les en prive donc à aucun moment.
+
+**Les neuf pages à compte impair.** Elles avaient deux causes, que le compte mêlait.
+
+| Pages | Ce qui se passait | Suite |
+|---|---|---|
+| `/prototypes`, `/laboratoire`, `/civilisations`, `/installations`, `/favoris` (2 en-têtes, 3 pieds) | Même cause que les autres (route qui habille), plus un petit pied de page écrit dans la page (« © 2025 PERFUMUM — Recherche Olfactive »), au-dessus de celui du site. | Route corrigée : un en-tête, un pied de page du site. Le petit pied de la page est du contenu : il reste, je ne l'ai pas touché. `/admin` et `/bio-mineralis` en ont un aussi. |
+| `/prototypes/:code`, `/compare` (2 en-têtes, 1 pied) | Même cause. Mais la page n'écrit pas de pied de page dans un de ses états : « Prototype non trouvé », et « Aucune molécule sélectionnée ». | Route corrigée : un en-tête. Dans ces deux états, la page n'a plus de pied de page (elle n'avait que celui de la route). C'est du contenu de page : listé comme exception du test, avec sa raison. Voir aussi les pannes relevées, point `/compare`. |
+| `/recherche/fondements-theoriques` (1 en-tête, 3 pieds), `/systeme` (2 en-têtes, 1 pied) | Faux positifs de mon premier comptage : deux citations signées par une balise `<footer>`, et un bandeau de titre écrit dans une balise `<header>`. | Rien à corriger. Le test compte maintenant l'en-tête et le pied de page du site par leur repère. |
+| `/bio-mineralis` (1 en-tête, 2 pieds) | Le petit pied de page de la page, sous celui du site. | Rien à corriger côté route. |
+
+**Fil d'Ariane : la règle appliquée.** Celui de l'en-tête partout. Le fil d'une page reste, et celui de l'en-tête se masque, quand trois conditions sont réunies : la page est une fiche (route à paramètre), elle donne un libellé à son fil (le nom de l'objet), et elle ne l'a pas déjà transmis à l'en-tête. Une page sans l'en-tête du site garde son fil comme avant. Rien n'est retiré des pages : leurs fils restent dans leur code.
+
+Les pages où le fil de la page reste (treize adresses, douze pages, vues dans Chromium) :
+
+| Adresse | Fil affiché | Ce que montrait l'en-tête |
+|---|---|---|
+| `/terpene/:id` | Résines CBD › Terpènes › nom | Molécules › Terpènes › Myrcène (libellé fixe, faux) |
+| `/resine-cbd/:id` | Résines CBD › nom | Resine Cbd › 1 |
+| `/etudes-climatiques/:id` | Études Climatiques › nom | … › 1 |
+| `/archives-terrain/:id` | Archives Terrain › nom | … › 1 |
+| `/protocoles-moleculaires/:id` | Protocoles Moléculaires › nom | … › 1 |
+| `/san-andres/echantillon/:id` | San Andrés › Leaf Economies › espèce | San Andrés › Echantillon › 1 |
+| `/ghost-variety/:id` | Variétés fantômes › nom | Ghost Variety › 1 |
+| `/ghost-variety/:id/upload-image` (outil) | Variétés fantômes › nom › Ajouter une image | Ghost Variety › 1 › Upload Image |
+| `/varietes/:id` | Variétés › nom | Variétés › 1 |
+| `/plants/:id/edit` (outil) | Plantes › Modifier | Plantes › 1 › Edit |
+| `/recettes-finales/:id`, `/final-recipes/:id` | Recettes Finales › nom | … › 1 |
+| `/raw-materials/:id` | Matières Premières › nom | … › 1 |
+
+Trois fiches transmettaient déjà le nom à l'en-tête (`/molecules/:id`, `/plantes/:id`, `/tabac/:id`) : l'en-tête y garde son fil, avec le nom.
+
+**Fil d'Ariane : ce que la règle fait perdre.** Sur quelques pages sans paramètre, le fil de la page disait mieux que celui de l'en-tête, qui lit une table écrite à la main (`DynamicBreadcrumb.tsx`) : `/plants/new` (« Nouvelle plante », l'en-tête dit « New »), `/admin/plants/new` (« Plantes › Nouvelle », l'en-tête dit « Plants › New »), `/plantes/par-molecule` (« Plantes par molécule », l'en-tête dit « Par Molecule »), les trois pages `/contributor/…`. Sur la plupart des autres, c'est l'inverse : le fil de la page n'avait ni accents ni rubrique parente. Compléter la table de l'en-tête pour ces pages est une retouche de contenu, que je n'ai pas faite ; les nouveaux titres de l'étape 6 la rendront de toute façon nécessaire.
+
+**Autre mécanisme possible, non retenu.** Les trois fiches citées plus haut transmettent leur nom à l'en-tête par `useBreadcrumbSegments`. Faire de même pour les onze autres donnerait un fil unique, toujours au même endroit ; il faudrait modifier chaque page. Tu as demandé de garder le fil de la page : c'est ce qui est fait.
+
+**`/galerie-botaniques`.** La page ne fait que lire : ses onze fiches sont écrites dans son fichier, elle n'appelle pas le serveur, n'envoie ni ne supprime rien. Sa route est donc rétablie. Les fiches s'affichent sans illustration : leurs images venaient du stockage Manus et ont été retirées au lot A.
+
+**Les exceptions du test** (`server/test-support/pages-gardees.ts`), chacune avec sa raison :
+
+| Page | Ce qu'elle affiche | Raison |
+|---|---|---|
+| `/login`, `/404` | Ni en-tête ni pied de page | Pages plein écran par construction. |
+| `/compare`, `/prototypes/:code` | Un en-tête, pas de pied de page | L'état vide de la page n'en écrit pas (voir plus haut). |
+| `/parcours-olfactif` | Non comptée | Gabarit de connexion : ouverte à l'étape 2. |
+| `/spectres-masse`, `/recette/:id`, `/storyline/:slug`, `/landraces/:slug` | Non comptées | Elles plantent sur la base de test (pannes relevées). |
+
+Une page d'administration peut n'avoir ni en-tête ni pied de page du site : 68 sur 131 n'en ont pas. Leur coquille relève du lot D ; le test y vérifie seulement qu'aucun n'est en double.
+
 ## Les six composants qu'aucune adresse n'atteint
 
 Le brief en compte sept. `GenerateurFormules` est de nouveau servi depuis le lot E0 (`/outils/generateur-formules`). Les fichiers des six autres restent en place.
@@ -110,6 +166,8 @@ Les deux autres secondes déclarations n'avaient pas de composant propre : `/out
 
 Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes synthétiques (`pnpm test:db:load`), Chromium, site construit par `pnpm build:standalone`.
 
+### Après les étapes 0 et 1
+
 | Vérification | Résultat |
 |---|---|
 | `server/plan-du-site.test.ts` | 17 tests verts. 277 lignes conformes, 204 dans la liste des écarts, aucune hors liste. |
@@ -125,6 +183,24 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 | Captures des dix pages corrigées (essai à la main) | Regardées une à une pour `/molecules`, `/resines-encens`, `/europeana-map`, `/ghost-variety/1` et `/plantes/par-molecule` : un en-tête, la page dessous, rien de recouvert. Sur `/ghost-variety/1` et `/plantes/par-molecule`, le fil d'Ariane de l'en-tête s'ajoute à celui que la page portait déjà : c'est le cas de la plupart des pages du site (point 1 de « Ce qui reste ouvert »). Les cinq autres ne sont vérifiées que par le garde-fou. |
 | Intégration continue | Sur `4c4f1d1` (dernier commit de code) : « Liens internes » (avec le plan du site), « Procédures publiques de lecture », « Serveur autonome, procédures de lecture et cartes » et « Construire et publier » verts ; « Déployer sur Render » ignoré (hors `main`). Sur `c60a279` (les tests seuls) : « Liens internes » et le garde-fou rouges, comme attendu. |
 
+### Après l'étape 1 bis
+
+| Vérification | Résultat |
+|---|---|
+| Test de l'étape 1 bis sur le site d'avant les correctifs | Rouge, comme attendu : 254 pages en défaut sur 396 (deux en-têtes, deux ou trois fils d'Ariane, `/galerie-botaniques` sans page). |
+| Le même, après les 142 routes | 18 pages en défaut, toutes pour un second fil d'Ariane écrit à la main. |
+| Le même, à la fin | Vert : 396 pages gardées, en deux minutes. |
+| `server/plan-du-site.test.ts` | 20 tests verts. 278 lignes conformes, 203 dans la liste des écarts. |
+| `pnpm test` | 123 fichiers, 1 703 tests verts, 1 ignoré. |
+| `pnpm check` | Aucune erreur de type. |
+| `pnpm build:standalone` | Construit sans erreur. |
+| `python3 analyze-navigation.py` | Code 0 : 481 routes lues hors commentaires, les mêmes que l'analyseur de TypeScript du test du plan ; aucun lien cassé. |
+| Le même audit, sur le routeur d'avant le rétablissement de `/galerie-botaniques` | Code 1 : un lien cassé, celui de la recherche globale vers cette adresse. |
+| `pnpm test:standalone` (garde-fou complet) | 76 tests verts sur 76, en 4 minutes 30 (150 secondes avant l'étape 1 bis). |
+| Balayage des 481 adresses dans Chromium, après les correctifs (essai à la main, connecté) | Aucune adresse à deux en-têtes ou deux pieds de page. Aucune page avec l'en-tête du site et sans fil d'Ariane, hors l'accueil. |
+| Captures (essai à la main, sans session) | `/varietes/1` et `/ghost-variety/1` : le fil de la page, avec le nom, et pas celui de l'en-tête. `/galerie-botaniques` : un en-tête, un fil, onze fiches sans illustration. `/programmes-recherche` : un seul fil. |
+| Intégration continue | @@CI-1BIS@@ |
+
 ## Ce qui n'a pas pu être vérifié
 
 - **La vraie base.** Tout est vérifié sur la base de test. Les cinq pages en erreur de procédure s'y ouvrent ; je ne sais pas ce qu'elles font sur les données réelles. Requêtes en fin de rapport.
@@ -133,19 +209,22 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 
 ## Ce qui reste ouvert
 
-### Demande une décision de ta part
+### Décisions prises le 06.12, et ce qui en a été fait
 
-**1. Deux en-têtes : 135 adresses publiques.** Le balayage compte, avant les correctifs, 148 adresses qui affichent deux fois l'en-tête et le pied de page. Six sont corrigées. Restent 135 adresses publiques (109 pages gardées, dont 30 des 66 entrées du futur menu : `/plantes`, `/familles`, `/synergies`, `/chemotypes`, `/glossaire`, `/a-propos`, `/bibliographie`, `/axes-recherche`, `/comparateur`, `/recherche`, `/visualisations`…) et 17 outils de travail. La cause est partout la même : la page porte son en-tête, et la route l'habille encore. La correction est celle faite ici pour six pages : une ligne par route dans `App.tsx`, sans toucher au contenu. Sept pages demandent un regard de plus : elles affichent trois pieds de page, ou deux en-têtes pour un seul pied (`/prototypes`, `/laboratoire`, `/civilisations`, `/installations`, `/favoris`, `/compare`, `/prototypes/:code`), et deux autres un en-tête pour deux ou trois pieds (`/bio-mineralis`, `/recherche/fondements-theoriques`). Je propose de le faire en une étape « 1 bis », avec un test du garde-fou qui ouvre chaque page gardée. Je ne l'ai pas fait sans ton accord : le brief ne nommait que la page Molécules.
-
-Dans le même ordre d'idées, la plupart des pages affichent deux fils d'Ariane : celui de l'en-tête et le leur. Je n'ai retiré le second que sur la page Molécules, comme demandé. Lequel garder ailleurs ?
-
-**2. `/galerie-botaniques`.** Le tableur garde cette page à son adresse, présentée sur la page de sa rubrique. Dans `App.tsx`, sa route est en commentaire (« intégré dans /plants?tab=gallery »), et l'adresse mène à la page introuvable. Or `/plants` affiche aujourd'hui l'Atlas des plantes, qui n'a pas d'onglet galerie : la galerie n'est plus atteinte que par `/plants-legacy`. Le fichier `GalerieBotaniques.tsx` existe. La recherche globale et le fil d'Ariane proposent encore cette adresse. Deux lectures possibles : rétablir la route (la ligne s'applique telle qu'elle est écrite), ou changer la ligne. Je n'ai fait ni l'un ni l'autre.
-
-**3. L'audit `analyze-navigation.py` compte les routes en commentaire.** Il lit `App.tsx` par expressions régulières : `/galerie-botaniques` lui paraît déclarée. S'il lisait le routeur comme le test du plan, il échouerait aujourd'hui sur cette adresse (lien de la recherche globale). Je ne l'ai pas durci avant ta décision sur le point 2.
+| Point | Décision | État |
+|---|---|---|
+| 1. Deux en-têtes, deux fils d'Ariane | Étape 1 bis | Faite. Voir « Étape 1 bis ». |
+| 2. `/galerie-botaniques` | Rétablir la route si la page ne fait que lire | Faite : elle ne fait que lire. |
+| 3. `analyze-navigation.py` | Lire le routeur comme le test du plan | Fait. |
+| 4 et 5. Pannes relevées | Confiées à la session « suite du lot E0 » | Je n'y ai pas touché. La liste est ci-dessous, avec trois pannes de plus. |
+| 6. `/historique-formules` | La ligne reste à trancher | Rien de fait. |
+| 7. `LeafEconomyForm` | À l'étape 4 | Voir l'étape 4. |
+| 10. `CLAUDE.md` | En fin de lot | Pas encore touché. |
+| 11. Pull request | En brouillon | Ouverte : #5. |
 
 ### Pannes relevées, non corrigées (hors périmètre)
 
-**4. Cinq pages plantent à l'ouverture, sur la base de test** (écran « An unexpected error occurred. »), rouvertes une à une pour écarter le limiteur de débit :
+**4. Huit pages plantent à l'ouverture, sur la base de test** (écran « An unexpected error occurred. »), rouvertes une à une. Les cinq premières lignes datent de l'étape 1 ; les trois dernières ont été croisées à l'étape 1 bis, en ouvrant les fiches avec un objet qui existe dans la base de test.
 
 | Adresses | Erreur |
 |---|---|
@@ -154,12 +233,17 @@ Dans le même ordre d'idées, la plupart des pages affichent deux fils d'Ariane 
 | `/recette/:id` | `proportion.toFixed is not a function` (même famille) |
 | `/galerie`, `/gallery` | `<Select.Item />` à valeur vide (un des 17 que la session « suite du lot E0 » traite) |
 | `/admin/liaison-cigarillos-molecules` | `g.map is not a function` |
+| `/landraces/:slug`, quand la fiche existe | `percentage.toFixed is not a function` (colonne `DECIMAL` reçue en texte) |
+| `/storyline/:slug`, quand le fil narratif existe | `JSON.parse` d'une colonne qui ne contient pas du JSON. La valeur de la base de test est synthétique : à confirmer sur la vraie base, mais la lecture n'est pas protégée. |
+| `/san-andres/echantillon/:id/edit` | `Cannot read properties of null (reading 'includes')` |
 
-`/inventory-dashboard` est au menu actuel. Le plan garde ces cinq pages : deux dans l'espace public (`/spectres-masse`, `/recette/:id`), trois sous `/admin`.
+`/inventory-dashboard` est au menu actuel. Le plan garde ces huit pages : quatre dans l'espace public (`/spectres-masse`, `/recette/:id`, `/landraces/:slug`, `/storyline/:slug`), quatre sous `/admin`.
 
 **5. `/molecule/:id`** : `bibliographySources.getPubChemLiterature` répond par une erreur 500 (« fetch failed ») quand PubChem ne répond pas. La page s'affiche ; la règle de `CLAUDE.md` voudrait une erreur typée.
 
 **6. `/historique-formules`** : sans session, `formulas.getHistory` répond 401 et la page reste vide. La ligne est déjà à trancher.
+
+**6 bis. `/compare` ne lit jamais sa sélection.** La page cherche `?ids=…` dans l'adresse que rend `useLocation()` de wouter, qui ne contient pas la chaîne de requête. `/compare?ids=1,2` affiche donc « Aucune molécule sélectionnée », comme `/compare`. Vu en ouvrant la page pour compter son pied de page ; la ligne est à trancher (quel comparateur garder), je n'ai rien corrigé.
 
 ### Pour les étapes suivantes
 
