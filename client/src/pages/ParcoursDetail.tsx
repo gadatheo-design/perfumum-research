@@ -1,7 +1,8 @@
 import { useState, useMemo } from "react";
 import { Link, useParams, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
-import DashboardLayout from "@/components/DashboardLayout";
+// Lot E, étape 2 (06.12.2026) : la page est publique. Elle rendait DashboardLayout, qui exige une session.
+import { PageOuverte } from "@/components/PageOuverte";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -90,19 +91,19 @@ export default function ParcoursDetail() {
 
   if (loadingJourney) {
     return (
-      <DashboardLayout>
+      <PageOuverte>
         <div className="space-y-6">
           <Skeleton className="h-10 w-96" />
           <Skeleton className="h-48" />
           <Skeleton className="h-[400px]" />
         </div>
-      </DashboardLayout>
+      </PageOuverte>
     );
   }
 
   if (error || !journey) {
     return (
-      <DashboardLayout>
+      <PageOuverte>
         <div className="space-y-6">
           <Button variant="ghost" onClick={() => setLocation('/parcours-olfactif')}>
             <ArrowLeft className="h-4 w-4 mr-2" />
@@ -116,12 +117,12 @@ export default function ParcoursDetail() {
             </AlertDescription>
           </Alert>
         </div>
-      </DashboardLayout>
+      </PageOuverte>
     );
   }
 
   return (
-    <DashboardLayout>
+    <PageOuverte>
       <div className="space-y-6">
         {/* Header avec retour */}
         <div className="flex items-center gap-4">
@@ -417,6 +418,6 @@ export default function ParcoursDetail() {
           </div>
         </div>
       </div>
-    </DashboardLayout>
+    </PageOuverte>
   );
 }

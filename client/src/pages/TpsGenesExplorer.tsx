@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
-import DashboardLayout from "@/components/DashboardLayout";
+import { useAuth } from "@/_core/hooks/useAuth";
+// Lot E, étape 2 (06.12.2026) : la page est publique. Elle rendait DashboardLayout, qui exige une session.
+import { PageOuverte } from "@/components/PageOuverte";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -68,7 +70,7 @@ export default function TpsGenesExplorer() {
   const isLoading = genesLoading || pathwaysLoading;
 
   return (
-    <DashboardLayout>
+    <PageOuverte>
       <div className="space-y-6 p-6">
         {/* Header */}
         <div className="space-y-2">
@@ -372,7 +374,7 @@ export default function TpsGenesExplorer() {
           </CardContent>
         </Card>
       </div>
-    </DashboardLayout>
+    </PageOuverte>
   );
 }
 
@@ -390,6 +392,7 @@ function TpsGeneMoleculeLinksTab({ tpsGenes }: TpsGeneMoleculeLinksTabProps) {
   const [relationshipFilter, setRelationshipFilter] = useState<string>("all");
   const [confidenceFilter, setConfidenceFilter] = useState<string>("all");
   const [isAutoLinkDialogOpen, setIsAutoLinkDialogOpen] = useState(false);
+  const { user } = useAuth();
 
   const { data: links = [], isLoading: linksLoading, refetch: refetchLinks } = trpc.research.getTpsGeneMoleculeLinks.useQuery(
     selectedGeneId !== "all" ? { tpsGeneId: parseInt(selectedGeneId) } : undefined
@@ -524,6 +527,9 @@ function TpsGeneMoleculeLinksTab({ tpsGenes }: TpsGeneMoleculeLinksTabProps) {
           </Select>
         </div>
 
+        {/* Lot E, étape 2 : la liaison automatique demande une session (research.autoLinkTpsGenesToMolecules) ;
+            son bouton ne s'affiche qu'à un utilisateur connecté. Le serveur le vérifie de toute façon. */}
+        {user && (
         <Dialog open={isAutoLinkDialogOpen} onOpenChange={setIsAutoLinkDialogOpen}>
           <DialogTrigger asChild>
             <Button variant="outline" className="gap-2">
@@ -566,6 +572,7 @@ function TpsGeneMoleculeLinksTab({ tpsGenes }: TpsGeneMoleculeLinksTabProps) {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        )}
       </div>
 
       {/* Links List */}
@@ -636,7 +643,9 @@ function TpsGeneMoleculeLinksTab({ tpsGenes }: TpsGeneMoleculeLinksTabProps) {
                     </div>
                   </div>
 
-                  {/* Actions */}
+                  {/* Actions. Lot E, étape 2 : la suppression est réservée à l'administrateur
+                      (research.deleteTpsGeneMoleculeLink) ; son bouton ne s'affiche qu'à lui. */}
+                  {user?.role === "admin" && (
                   <Button
                     variant="ghost"
                     size="icon"
@@ -646,6 +655,7 @@ function TpsGeneMoleculeLinksTab({ tpsGenes }: TpsGeneMoleculeLinksTabProps) {
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
+                  )}
                 </div>
               ))}
             </div>

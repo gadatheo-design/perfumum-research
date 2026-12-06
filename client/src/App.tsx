@@ -1187,13 +1187,9 @@ function Router() {
       <LazyRouteRaw path="/references-graph" component={ReferencesGraph} />
       <LazyRoute path="/carte-interactive-terroirs" component={CarteInteractiveTerroirs} />
       <LazyRoute path="/carte-terroirs" component={TerroirMapPage} />
-      <Route path="/parcours-olfactif">
-        {() => (
-          <Suspense fallback={<PageLoader />}>
-            <ParcoursOlfactif />
-          </Suspense>
-        )}
-      </Route>
+      {/* Lot E, étape 2 (06.12.2026) : la page est publique et ne rend plus DashboardLayout ; sa route lui donne
+          l'en-tête et le pied de page du site, comme aux sept autres pages ouvertes à cette étape. */}
+      <LazyRoute path="/parcours-olfactif" component={ParcoursOlfactif} />
       <LazyRoute path="/parcours/:code" component={ParcoursDetail} />
       <Route path="/bio-mineralis">{() => <WithLayout><BioMineralis /></WithLayout>}</Route>
       <Route path="/admin/duplicates" component={AdminDuplicates} />

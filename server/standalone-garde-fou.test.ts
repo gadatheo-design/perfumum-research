@@ -983,15 +983,16 @@ describe("lot E, étape 1 bis : chaque page gardée, un en-tête, un pied de pag
  * s'affichent qu'à une session qui peut s'en servir : absents sans session,
  * présents pour l'administrateur.
  */
-const OPENED_PAGES: { url: string; titre: string; onglet?: RegExp; ecritures?: string[] }[] = [
+const OPENED_PAGES: { url: string; titre: string; horsBalise?: boolean; onglet?: RegExp; ecritures?: string[] }[] = [
   { url: "/historic-cigarettes", titre: "Cigarettes Historiques" },
   { url: "/molecular-transformations", titre: "Transformations Moléculaires", ecritures: ["Ajouter une transformation"] },
   { url: "/perique-compounds", titre: "Composés du Perique" },
   { url: "/tabacs-naturels", titre: "Tabacs Naturels" },
   { url: "/tps-genes", titre: "Gènes TPS du Tabac", onglet: /liaisons molécules/i, ecritures: ["Auto-liaison"] },
   { url: "/parcours-olfactif", titre: "Parcours Olfactif" },
-  // Le parcours « code-1 » de la base de test est publié ; son nom est « name-1 ».
-  { url: "/parcours/code-1", titre: "name-1" },
+  // Le parcours « code-1 » de la base de test est publié ; son nom, « name-1 », est le titre d'une carte,
+  // pas une balise de titre.
+  { url: "/parcours/code-1", titre: "name-1", horsBalise: true },
   { url: "/tabacs-originaux", titre: "Tabacs Originaux" },
 ];
 
@@ -1032,7 +1033,8 @@ describe("lot E, étape 2 : les huit pages à gabarit de connexion s'ouvrent san
       return {
         adresse: new URL(page.url()).pathname,
         connexionDemandee: texte.includes("Sign in to continue"),
-        titre: (await page.getByRole("heading", { name: entry.titre }).count()) > 0,
+        titre:
+          (await (entry.horsBalise ? page.getByText(entry.titre, { exact: true }) : page.getByRole("heading", { name: entry.titre })).count()) > 0,
         ...(await page.evaluate(() => ({
           entetes: document.querySelectorAll("[data-site-header]").length,
           pieds: document.querySelectorAll("[data-site-footer]").length,
