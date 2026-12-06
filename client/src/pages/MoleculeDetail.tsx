@@ -3,6 +3,7 @@ import { Link, useParams } from "wouter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ReferencesList } from "@/components/ReferencesList";
 import { trpc } from "@/lib/trpc";
+import { isSourceUnavailableError } from "@/hooks/useServices";
 import { useEffect, useCallback } from "react";
 import { ArrowLeft, Loader2, Atom, Droplet, Thermometer, Zap, Sparkles, Leaf, FileDown, Globe, AlertTriangle, Beaker, MapPin, Shield, ExternalLink, Box, Flame, ArrowRight, GitBranch, Dna, Download, RefreshCw, Star, Wine, Plus, Trash2, Search, BookOpen, Copy, Check, FlaskConical, Network } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -809,9 +810,14 @@ export default function MoleculeDetail() {
   );
 
   // Publications PubChem en temps réel (via PubMed)
-  const { data: pubchemLiterature, isLoading: loadingPubchemLit } = trpc.bibliographySources.getPubChemLiterature.useQuery(
+  // Suite du 06.12 : quand PubChem ne répond pas, la procédure le dit par une
+  // erreur typée (503). La page l'écrit, et ne redemande pas trois fois.
+  const { data: pubchemLiterature, isLoading: loadingPubchemLit, error: pubchemLiteratureError } = trpc.bibliographySources.getPubChemLiterature.useQuery(
     { pubchemCid: molecule?.pubchemCid ?? 0 },
-    { enabled: !!molecule?.pubchemCid }
+    {
+      enabled: !!molecule?.pubchemCid,
+      retry: (failureCount, error) => !isSourceUnavailableError(error) && failureCount < 3,
+    }
   );
 
   // Badge Bibliographie — références PERFUMUM liées à cette molécule
@@ -1942,6 +1948,12 @@ export default function MoleculeDetail() {
                           />
                         ))}
                       </div>
+                    ) : pubchemLiteratureError ? (
+                      <p role="status" className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+                        {isSourceUnavailableError(pubchemLiteratureError)
+                          ? "PubChem est injoignable pour le moment : les publications PubMed de ce composé ne peuvent pas être affichées. Elles ne sont pas enregistrées dans la base : la page les demande à PubChem à chaque affichage."
+                          : "Les publications PubMed de ce composé n'ont pas pu être lues."}
+                      </p>
                     ) : (
                       <p className="text-sm text-muted-foreground italic py-2">Aucune publication PubMed trouvée pour ce composé (CID {molecule?.pubchemCid}).</p>
                     )}

@@ -44,6 +44,15 @@ export function useService(key: ServiceKey): {
   };
 }
 
+/**
+ * Vrai si l'erreur tRPC dit qu'une source externe est injoignable pour le
+ * moment (PubChem, Nominatim) : la page l'écrit à la place du contenu, et
+ * ne retente pas l'appel.
+ */
+export function isSourceUnavailableError(error: unknown): boolean {
+  return (error as { data?: { code?: string } } | null)?.data?.code === "SERVICE_UNAVAILABLE";
+}
+
 /** Vrai si l'erreur tRPC vient d'une fonction désactivée sur l'installation. */
 export function isServiceDisabledError(error: unknown): boolean {
   return (error as { data?: { code?: string } } | null)?.data?.code === "PRECONDITION_FAILED";
