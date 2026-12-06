@@ -46,6 +46,8 @@ import { classifyTrpcPath } from "./_core/rateLimiter";
 import { closeAllPools, withMysqlConnection } from "./db/mysqlPool";
 import { appRouter } from "./routers";
 import { AI_PROCEDURES } from "./test-support/ai-procedures";
+import { defautDe, pagesGardees, type Compte, type PageGardee } from "./test-support/pages-gardees";
+import { lirePlan, RUBRIQUES_PUBLIQUES, RUBRIQUE_ADMIN } from "./test-support/plan-du-site";
 
 const root = path.resolve(import.meta.dirname, "..");
 const dist = path.join(root, "dist");
@@ -328,6 +330,12 @@ beforeAll(async () => {
     ADMIN_EMAIL,
     ADMIN_PASSWORD_HASH: hashPassword(ADMIN_PASSWORD),
     LOG_LEVEL: "warn",
+    // Comme sur Render (docs/DEPLOIEMENT.md) : un proxy de confiance. Le
+    // balayage des pages gardées (lot E, étape 1 bis) donne à chaque page sa
+    // propre adresse dans X-Forwarded-For, pour que 400 pages ouvertes à la
+    // suite ne se heurtent pas au limiteur de débit. Les autres tests
+    // n'envoient pas cet en-tête : leur adresse reste celle de la machine.
+    TRUST_PROXY: "1",
     NODE_OPTIONS: `--import=${path.join(root, "server", "test-support", "outbound-recorder.mjs")}`,
     GARDE_FOU_OUTBOUND_LOG: outboundLog,
   };
@@ -851,9 +859,9 @@ describe("lot E, étape 1 : un en-tête et un pied de page, ni plus ni moins", (
       try {
         await openAndSettle(page, url);
         const seen = await page.evaluate(() => ({
-          // L'en-tête du site porte le logo ; une page peut avoir d'autres balises <header>.
-          entetes: [...document.querySelectorAll("header")].filter(header => (header.textContent ?? "").includes("PERFUMUM")).length,
-          pieds: document.querySelectorAll("footer").length,
+          // L'en-tête et le pied de page du site portent un repère ; une page peut avoir d'autres <header> et <footer>.
+          entetes: document.querySelectorAll("[data-site-header]").length,
+          pieds: document.querySelectorAll("[data-site-footer]").length,
           // Le fil d'Ariane de l'en-tête et celui que la page ajoute commencent tous deux par un lien vers l'accueil.
           // (La barre de navigation mobile, fixée en bas de l'écran, aussi : elle ne compte pas.)
           filsAriane: [...document.querySelectorAll("nav")].filter(
@@ -880,6 +888,85 @@ describe("lot E, étape 1 : un en-tête et un pied de page, ni plus ni moins", (
       }
     },
     90_000
+  );
+});
+
+/**
+ * Lot E, étape 1 bis — chaque page gardée du plan du site affiche l'en-tête
+ * du site une fois, son pied de page une fois, et un seul fil d'Ariane.
+ *
+ * Le défaut : la page porte son en-tête, et la route l'habille encore
+ * (`LazyRoute`, `WithLayout`) ; ou la page ajoute son fil d'Ariane à celui de
+ * l'en-tête. Le test ouvre chaque ligne gardée de docs/plan-du-site.tsv, à
+ * l'adresse où elle est servie aujourd'hui. Une page d'administration peut
+ * n'avoir ni en-tête ni pied de page du site (sa coquille relève du lot D) :
+ * on y vérifie seulement qu'aucun n'est en double. Les exceptions, avec leur
+ * raison, sont dans server/test-support/pages-gardees.ts.
+ */
+function compter(): Compte {
+  const hors = (element: Element) => element.closest("[data-site-header], [data-site-footer]") !== null;
+  const fils = new Set<Element>();
+  for (const lien of document.querySelectorAll('a[href="/"]')) {
+    if (hors(lien)) continue;
+    const nav = lien.closest("nav");
+    if (nav) {
+      // La barre de navigation mobile, fixée en bas de l'écran, mène aussi à l'accueil.
+      if (!nav.classList.contains("fixed") && !hors(nav)) fils.add(nav);
+      continue;
+    }
+    // Un fil écrit à la main dans la page : un lien vers l'accueil, puis des chevrons.
+    const boite = lien.parentElement?.closest("div, ol, ul");
+    if (boite && (boite.textContent ?? "").length < 200 && boite.querySelector('svg[class*="chevron-right"]')) fils.add(boite);
+  }
+  return {
+    entetes: document.querySelectorAll("[data-site-header]").length,
+    pieds: document.querySelectorAll("[data-site-footer]").length,
+    filsAriane: fils.size,
+  };
+}
+
+async function compterSur(pageGardee: PageGardee, numero: number): Promise<string | null> {
+  if (pageGardee.exception && !pageGardee.exception.attendu) return null;
+  const page = await context!.newPage();
+  try {
+    // Une adresse par page, pour le limiteur de débit (TRUST_PROXY, plus haut).
+    await page.setExtraHTTPHeaders({ "X-Forwarded-For": `10.77.${(numero >> 8) & 255}.${numero & 255}` });
+    const response = await page.goto(`${baseUrl}${pageGardee.adresse}`, { waitUntil: "domcontentloaded" });
+    if (response?.status() !== 200) return `${pageGardee.adresse} : réponse ${response?.status()}`;
+    await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => undefined);
+    await page.waitForTimeout(500);
+    const defaut = defautDe(pageGardee, await page.evaluate(compter));
+    return defaut === null ? null : `${pageGardee.adresse} : ${defaut}`;
+  } finally {
+    await page.close();
+  }
+}
+
+describe("lot E, étape 1 bis : chaque page gardée, un en-tête, un pied de page, un fil d'Ariane", () => {
+  const plan = lirePlan(fs.readFileSync(path.join(root, "docs", "plan-du-site.tsv"), "utf8"));
+  const toutes = pagesGardees(plan.lignes);
+
+  it.each([...RUBRIQUES_PUBLIQUES, RUBRIQUE_ADMIN])(
+    "%s",
+    async rubrique => {
+      const pages = toutes.filter(page => page.rubrique === rubrique);
+      expect(pages.length).toBeGreaterThan(0);
+      const defauts: string[] = [];
+      // Cinq pages de front : un balayage de 400 pages tient en quelques minutes.
+      let suivante = 0;
+      const ouvrir = async () => {
+        for (;;) {
+          const index = suivante++;
+          const pageGardee = pages[index];
+          if (!pageGardee) return;
+          const defaut = await compterSur(pageGardee, toutes.indexOf(pageGardee));
+          if (defaut) defauts.push(defaut);
+        }
+      };
+      await Promise.all(Array.from({ length: 5 }, ouvrir));
+      expect(defauts.sort()).toEqual([]);
+    },
+    900_000
   );
 });
 

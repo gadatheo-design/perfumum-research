@@ -50,6 +50,7 @@ import {
   ongletDe,
   parametres,
 } from "./test-support/plan-du-site";
+import { PAGES_HORS_REGLE, adresseDExemple, defautDe, pagesGardees } from "./test-support/pages-gardees";
 
 const root = path.resolve(import.meta.dirname, "..");
 const planPath = path.join(root, "docs", "plan-du-site.tsv");
@@ -162,6 +163,37 @@ describe("docs/plan-du-site.tsv : les règles du tableur", () => {
     expect(lignes.filter(ligne => ligne.sort === "retirer").length).toBe(1);
     const onglets = redirigees.map(ligne => ongletDe(ligne.remarque)).filter((onglet): onglet is string => onglet !== undefined);
     expect(onglets.sort()).toEqual(["accords", "bio-lab", "formules", "glaciaire", "mossi", "petrichor", "terroirs", "varietes", "volcanique"]);
+  });
+});
+
+describe("les pages gardées que le garde-fou ouvre (étape 1 bis)", () => {
+  const pages = pagesGardees(lignes);
+
+  it("une adresse à ouvrir par ligne gardée, sans paramètre restant", () => {
+    expect(pages.length).toBe(gardees.length);
+    expect(pages.filter(page => page.adresse.includes(":")).map(page => page.route)).toEqual([]);
+    expect(adresseDExemple("/plantes/:id")).toBe("/plantes/1");
+    expect(adresseDExemple("/storyline/:slug")).toBe("/storyline/slug-1");
+  });
+
+  it("chaque exception désigne une page publique gardée, et dit pourquoi", () => {
+    for (const [route, exception] of Object.entries(PAGES_HORS_REGLE)) {
+      const ligne = parRoute.get(route);
+      expect(ligne && estGardee(ligne) && ligne.rubrique !== RUBRIQUE_ADMIN, route).toBe(true);
+      expect(exception.raison.length, route).toBeGreaterThan(20);
+    }
+  });
+
+  it("une page publique : un en-tête et un pied de page ; d'administration : pas de double ; partout, un fil d'Ariane au plus", () => {
+    const publique = { route: "/x", adresse: "/x", rubrique: "Molécules", admin: false };
+    const admin = { route: "/admin/x", adresse: "/admin/x", rubrique: RUBRIQUE_ADMIN, admin: true };
+    expect(defautDe(publique, { entetes: 1, pieds: 1, filsAriane: 1 })).toBeNull();
+    expect(defautDe(publique, { entetes: 2, pieds: 2, filsAriane: 1 })).toBe("2 en-tête(s) au lieu de 1, 2 pied(s) de page au lieu de 1");
+    expect(defautDe(publique, { entetes: 0, pieds: 0, filsAriane: 0 })).not.toBeNull();
+    expect(defautDe(publique, { entetes: 1, pieds: 1, filsAriane: 2 })).toBe("2 fils d'Ariane");
+    expect(defautDe(admin, { entetes: 0, pieds: 0, filsAriane: 0 })).toBeNull();
+    expect(defautDe(admin, { entetes: 2, pieds: 1, filsAriane: 0 })).toBe("2 en-têtes");
+    expect(defautDe({ ...publique, exception: { raison: "état vide sans pied de page", attendu: { entetes: 1, pieds: 0 } } }, { entetes: 1, pieds: 0, filsAriane: 1 })).toBeNull();
   });
 });
 

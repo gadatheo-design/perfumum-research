@@ -64,7 +64,6 @@
 /final-recipes/:id	affiche FinalRecipeDetail au lieu de rediriger vers /recettes-finales/:id
 /fournisseurs	/admin/sourcing/fournisseurs n'est pas encore servie (aucune route) ; affiche Fournisseurs au lieu de rediriger vers /admin/sourcing/fournisseurs
 /galerie	/admin/galerie n'est pas encore servie (aucune route) ; affiche Gallery au lieu de rediriger vers /admin/galerie
-/galerie-botaniques	page gardée : aucune route
 /galerie/import	/admin/galerie/import n'est pas encore servie (aucune route) ; affiche BatchImport au lieu de rediriger vers /admin/galerie/import
 /gallery	la cible /admin/galerie n'affiche pas de page (aucune route) ; affiche Gallery au lieu de rediriger vers /admin/galerie
 /gammes	page gardée : redirige vers /gammes-hub
