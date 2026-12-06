@@ -28,7 +28,10 @@ export default function RelationsGraph() {
 
   // Récupérer les données
   const { data: axes, isLoading: axesLoading } = trpc.researchAxes.list.useQuery({});
-  const { data: references, isLoading: refsLoading } = trpc.bibliography.list.useQuery({});
+  // bibliography.list renvoie { entries, total }, pas un tableau : jusqu'au
+  // lot E0 la page appelait .slice() sur cet objet et plantait.
+  const { data: referencesData, isLoading: refsLoading } = trpc.bibliography.list.useQuery({});
+  const references = referencesData?.entries;
   const { data: plants, isLoading: plantsLoading } = trpc.plants?.list.useQuery();
   const { data: molecules, isLoading: moleculesLoading } = useAllMolecules();
   const { data: terroirs, isLoading: terroirsLoading } = trpc.terroirs?.getAll.useQuery();
@@ -65,7 +68,7 @@ export default function RelationsGraph() {
 
     // Ajouter les références
     if (references && graphMode !== "axes") {
-      ((references as any)?.items || references || []).slice(0, 50).forEach((ref: any) => {
+      references.slice(0, 50).forEach((ref: any) => {
         // Vérifier si la référence est liée à un axe visible
         const linkedAxes = axisLinks?.filter((link: any) => link.referenceId === ref.id) || [];
         const isLinkedToVisibleAxis = selectedAxis === "all" || 
