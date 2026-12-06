@@ -68,14 +68,20 @@ export const NAV_GROUPS: NavGroup[] = [
         items: [
           { href: "/analysis-hub", label: "Hub Analyse", badge: "HUB" },
           { href: "/comparateur", label: "Hub Comparateur", badge: "HUB" },
-          { href: "/imports", label: "Hub Imports", badge: "HUB" },
+          // Retiré du menu public le 06.12.2026 (lot E, étape 4) : outil de travail, servi sous /admin
+          // et atteint depuis la page /admin. Ancienne adresse : /imports
+          // { href: "/admin/imports", label: "Hub Imports", badge: "HUB" },
           { href: "/synergies", label: "Synergies Moléculaires" },
           { href: "/terp-profiles", label: "Profils Terpéniques" },
           { href: "/ifra", label: "Conformité IFRA" },
           { href: "/smiles", label: "Structures SMILES" },
-          { href: "/sourcing-hub", label: "Hub Sourcing" },
+          // Retiré du menu public le 06.12.2026 (lot E, étape 4) : outil de travail, servi sous /admin
+          // et atteint depuis la page /admin. Ancienne adresse : /sourcing-hub
+          // { href: "/admin/sourcing", label: "Hub Sourcing" },
           { href: "/alternatives-durables", label: "Alternatives durables" },
-          { href: "/inventory-dashboard", label: "Tableau de Bord Inventaire" },
+          // Retiré du menu public le 06.12.2026 (lot E, étape 4) : outil de travail, servi sous /admin
+          // et atteint depuis la page /admin. Ancienne adresse : /inventory-dashboard
+          // { href: "/admin/inventaire", label: "Tableau de Bord Inventaire" },
         ],
       },
       {
@@ -223,7 +229,9 @@ export const NAV_GROUPS: NavGroup[] = [
           { href: "/plantes/par-molecule", label: "Plantes par molécule" },
           { href: "/parfums", label: "Parfums emblématiques" },
           { href: "/muscs", label: "Muscs — Guide comparatif" },
-          { href: "/enrichissement", label: "Enrichissement PubChem" },
+          // Retiré du menu public le 06.12.2026 (lot E, étape 4) : outil de travail, servi sous /admin
+          // et atteint depuis la page /admin. Ancienne adresse : /enrichissement
+          // { href: "/admin/enrichissements", label: "Enrichissement PubChem" },
           { href: "/claims-and-proofs", label: "Claims & Preuves" },
         ],
       },
@@ -254,11 +262,16 @@ export const NAV_GROUPS: NavGroup[] = [
           { href: "/a-propos", label: "À propos" },
           { href: "/contribuer", label: "Contribuer" },
           { href: "/projet/timeline", label: "Timeline du Projet" },
-          { href: "/admin/completude", label: "Tableau de complétude", badge: "ADMIN" },
-          { href: "/admin/phylo-enrichment", label: "Enrichissement Phylo", badge: "ADMIN" },
-          { href: "/admin/bibliographic-enrichment", label: "Enrichissement Bibliographique", badge: "ADMIN" },
-          { href: "/admin/extraction-methods", label: "Procédés d'Extraction", badge: "ADMIN" },
-          { href: "/admin/api-coverage", label: "Couverture APIs", badge: "ADMIN" },
+          // Retirés du menu public le 06.12.2026 (lot E, étape 4) : pages d'administration, atteintes
+          // depuis la page /admin, qui porte en tête le menu d'administration.
+          // { href: "/admin/completude", label: "Tableau de complétude", badge: "ADMIN" },
+          // { href: "/admin/phylo-enrichment", label: "Enrichissement Phylo", badge: "ADMIN" },
+          // { href: "/admin/bibliographic-enrichment", label: "Enrichissement Bibliographique", badge: "ADMIN" },
+          // { href: "/admin/api-coverage", label: "Couverture APIs", badge: "ADMIN" },
+          // Lot E, étape 4 : cette entrée visait /admin/extraction-methods, qui redirige vers la page
+          // publique des méthodes d'extraction. Elle y mène directement, sans l'étiquette ADMIN.
+          { href: "/methodes-extraction", label: "Procédés d'Extraction" },
+          // Seule porte vers l'administration depuis le menu : gardée jusqu'à la réécriture du menu (étape 6).
           { href: "/admin", label: "Administration", badge: "ADMIN" },
           { href: "/outils", label: "Hub Outils", badge: "HUB" },
         ],
