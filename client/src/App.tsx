@@ -523,6 +523,10 @@ const LazyRoute: React.FC<{ path: string; component: React.LazyExoticComponent<R
 );
 
 // LazyRouteRaw sans WithLayout — pour les pages admin/dashboard qui gèrent leur propre layout
+// Lot E, étape 1 bis (06.12.2026) : aussi pour toute page qui rend elle-même <Header /> et <Footer />.
+// Sous LazyRoute ou WithLayout, une telle page affichait deux en-têtes et deux pieds de page : 142 routes
+// sont passées à LazyRouteRaw (ou ont perdu <WithLayout>), sans que le contenu des pages change. Le garde-fou
+// ouvre chaque page gardée et compte (server/standalone-garde-fou.test.ts, « étape 1 bis »).
 const LazyRouteRaw: React.FC<{ path: string; component: React.LazyExoticComponent<React.ComponentType<unknown>> }> = ({ path, component: Component }) => (
   <Route path={path}>
     {() => (
@@ -550,11 +554,11 @@ function Router() {
       <Route path="/admin/liaison-recettes-molecules" component={LiaisonRecettesMolecules} />
       <Route path="/molecule-recette-linking" component={MoleculeRecetteLinking} />
       <Route path="/molecule-recette-audit" component={MoleculeRecetteAudit} />
-      <LazyRoute path="/molecule-recette-dragdrop" component={MoleculeRecetteDragDrop} />
+      <LazyRouteRaw path="/molecule-recette-dragdrop" component={MoleculeRecetteDragDrop} />
       <Route path="/molecule-recette-import-csv" component={MoleculeRecetteImportCSV} />
       <Route path="/plant-terroir-linking" component={PlantTerroirLinking} />
       <Route path="/plant-terroir-audit" component={PlantTerroirAudit} />
-      <LazyRoute path="/plant-terroir-dragdrop" component={PlantTerroirDragDrop} />
+      <LazyRouteRaw path="/plant-terroir-dragdrop" component={PlantTerroirDragDrop} />
       <Route path="/plant-terroir-import-csv" component={PlantTerroirImportCSV} />
       <Route path="/plant-molecule-audit" component={PlantMoleculeAudit} />
       <Route path="/linking-dashboard" component={LinkingDashboard} />
@@ -569,12 +573,12 @@ function Router() {
       <Route path="/admin/classification-review" component={ClassificationReviewQueue} />
       <Route path="/admin/notifications" component={AdminNotifications} />
       <Route path="/admin/completude" component={AdminCompletude} />
-      <LazyRoute path="/reseau-liaisons" component={ReseauLiaisons} />
+      <LazyRouteRaw path="/reseau-liaisons" component={ReseauLiaisons} />
       <Route path="/admin/progress-report" component={AdminProgressReport} />
       <Route path="/admin/molecule-origins" component={MoleculeOriginsAdmin} />
       <Route path="/admin/terroirs-geocode" component={TerroirsGeocode} />
       <Route path="/admin/services" component={ServicesStatus} />
-      <LazyRoute path="/outils/editeur-formulation" component={EditeurFormulation} />
+      <LazyRouteRaw path="/outils/editeur-formulation" component={EditeurFormulation} />
 
       <Route path="/admin/molecules" component={AdminMoleculesIndex} />
       <Route path="/admin/plants-manage" component={AdminPlantsIndex} />
@@ -643,16 +647,16 @@ function Router() {
       <Route path="/atlas"><WithLayout><Suspense fallback={<PageLoader />}><AtlasOlfactif /></Suspense></WithLayout></Route>
       
       {/* === RECHERCHE === */}
-      <LazyRoute path="/recherche-avancee" component={RechercheAvancee} />
-      <LazyRoute path="/recherche-globale" component={RechercheGlobale} />
+      <LazyRouteRaw path="/recherche-avancee" component={RechercheAvancee} />
+      <LazyRouteRaw path="/recherche-globale" component={RechercheGlobale} />
       
       {/* === PROJET === */}
-      <LazyRoute path="/le-projet" component={LeProjet} />
+      <LazyRouteRaw path="/le-projet" component={LeProjet} />
       <Route path="/manifeste">{() => <WithLayout><Manifeste /></WithLayout>}</Route>
-      <LazyRoute path="/a-propos" component={APropos} />
-      <LazyRoute path="/contact" component={Contact} />
-      <LazyRoute path="/nouveautes" component={Nouveautes} />
-      <LazyRoute path="/projet/timeline" component={TimelinePerfumum} />
+      <LazyRouteRaw path="/a-propos" component={APropos} />
+      <LazyRouteRaw path="/contact" component={Contact} />
+      <LazyRouteRaw path="/nouveautes" component={Nouveautes} />
+      <LazyRouteRaw path="/projet/timeline" component={TimelinePerfumum} />
       
       {/* === ABSORBE X - RECHERCHE AVANCÉE === */}
       <Route path="/absorbe-x">{() => <WithLayout><AbsorbeXDashboard /></WithLayout>}</Route>
@@ -743,28 +747,28 @@ function Router() {
       <LazyRoute path="/osmotheque" component={OsmothequeMolecules} />
       
       {/* === CLAIMS & PREUVES === */}
-      <LazyRoute path="/claims-and-proofs" component={ClaimsAndProofs} />
+      <LazyRouteRaw path="/claims-and-proofs" component={ClaimsAndProofs} />
       
       {/* === MATIÈRES PREMIÈRES RARES === */}
-      <LazyRoute path="/aromatic-rarities" component={AromaticRarities} />
+      <LazyRouteRaw path="/aromatic-rarities" component={AromaticRarities} />
       <LazyRoute path="/aromatic-rarities/:id" component={AromaticRarityDetailPage} />
-      <LazyRoute path="/matieres-premieres-rares" component={AromaticRarities} />
+      <LazyRouteRaw path="/matieres-premieres-rares" component={AromaticRarities} />
 
       {/* === CONSERVATION === */}
       <Route path="/conservation">{() => <WithLayout><Conservation /></WithLayout>}</Route>
       
       {/* === PROTOTYPES === */}
-      <LazyRoute path="/prototypes" component={Prototypes} />
-      <LazyRoute path="/prototypes/c1" component={C1Fermentum} />
-      <LazyRoute path="/prototypes/c2" component={C2ClarusVerde} />
-      <LazyRoute path="/prototypes/c3" component={C3LactaSolis} />
-      <LazyRoute path="/prototypes/c4" component={C4TerraAmbra} />
-      <LazyRoute path="/prototypes/:code" component={PrototypeDetail} />
+      <LazyRouteRaw path="/prototypes" component={Prototypes} />
+      <LazyRouteRaw path="/prototypes/c1" component={C1Fermentum} />
+      <LazyRouteRaw path="/prototypes/c2" component={C2ClarusVerde} />
+      <LazyRouteRaw path="/prototypes/c3" component={C3LactaSolis} />
+      <LazyRouteRaw path="/prototypes/c4" component={C4TerraAmbra} />
+      <LazyRouteRaw path="/prototypes/:code" component={PrototypeDetail} />
       
       {/* === GAMMES === */}
       {/* Legacy redirects to gammes-hub */}
       <Route path="/gammes" component={() => <SimpleRedirect to="/gammes-hub" />} />
-      <LazyRoute path="/gammes-hub" component={GammesHub} />
+      <LazyRouteRaw path="/gammes-hub" component={GammesHub} />
       <Route path="/gammes/petrichor" component={() => <SimpleRedirect to="/gammes-hub?tab=petrichor" />} />
       <Route path="/gammes/volcanique" component={() => <SimpleRedirect to="/gammes-hub?tab=volcanique" />} />
       <Route path="/gammes/glaciaire" component={() => <SimpleRedirect to="/gammes-hub?tab=glaciaire" />} />
@@ -772,7 +776,7 @@ function Router() {
       <Route path="/gammes/mossi" component={() => <SimpleRedirect to="/gammes-hub?tab=mossi" />} />
       {/* Note: /gammes/signatures, /gammes/pheromones, /gammes/raretes are not in hub - keep original routes */}
       <LazyRoute path="/gammes/signatures" component={GammeSignatures} />
-      <LazyRoute path="/gammes/pheromones" component={GammePheromones} />
+      <LazyRouteRaw path="/gammes/pheromones" component={GammePheromones} />
       <Route path="/gammes/raretes">{() => <WithLayout><GammeRaretes /></WithLayout>}</Route>
       
       <LazyRoute path="/colombie" component={ColombieLine} />
@@ -789,10 +793,10 @@ function Router() {
       <LazyRoute path="/sourcing-hub" component={SourcingHub} />
       
       {/* === LABORATOIRE === */}
-      <LazyRoute path="/laboratoire" component={Laboratoire} />
+      <LazyRouteRaw path="/laboratoire" component={Laboratoire} />
       <Route path="/laboratoire/recettes">{() => <WithLayout><LaboratoireRecettes /></WithLayout>}</Route>
-      <LazyRoute path="/laboratoire/matrice-interactive" component={MatriceInteractive} />
-      <LazyRoute path="/laboratoire/statistiques" component={Statistiques} />
+      <LazyRouteRaw path="/laboratoire/matrice-interactive" component={MatriceInteractive} />
+      <LazyRouteRaw path="/laboratoire/statistiques" component={Statistiques} />
       {/* Lot E, 06.12.2026 — seconde déclaration, sans effet (la première affiche RawMaterialsInventory) :
           <LazyRoute path="/inventaire" component={Inventaire} /> */}
       
@@ -819,15 +823,15 @@ function Router() {
           </Suspense>
         )}
       </Route>
-      <LazyRoute path="/terpene/:id" component={TerpeneDetail} />
+      <LazyRouteRaw path="/terpene/:id" component={TerpeneDetail} />
       {/* Anciennes routes redirigées vers MoleculesHub */}
-      <LazyRoute path="/familles" component={Familles} />
-      <LazyRoute path="/familles/list" component={FamillesList} />
-      <LazyRoute path="/chemical-families" component={ChemicalFamilies} />
+      <LazyRouteRaw path="/familles" component={Familles} />
+      <LazyRouteRaw path="/familles/list" component={FamillesList} />
+      <LazyRouteRaw path="/chemical-families" component={ChemicalFamilies} />
       
       {/* === RECETTES === */}
       <LazyRouteRaw path="/recettes" component={RecettesHub} />{/* Lot E : porte son en-tête (voir /molecules) */}
-      <LazyRoute path="/recettes-tl" component={RecettesTL} />
+      <LazyRouteRaw path="/recettes-tl" component={RecettesTL} />
       <Route path="/recette/:id">
         {(params) => (
           <Suspense fallback={<PageLoader />}>
@@ -841,45 +845,45 @@ function Router() {
           RecettesHub est servie à /recettes, et lit l'onglet dans ?tab=. */}
       <Route path="/accords" component={() => <SimpleRedirect to="/recettes?tab=accords" />} />
       <Route path="/formules-reference" component={() => <SimpleRedirect to="/recettes?tab=formules" />} />
-      <LazyRoute path="/accords-legacy" component={Accords} />
-      <LazyRoute path="/accords-dedies" component={AccordsDedies} />
+      <LazyRouteRaw path="/accords-legacy" component={Accords} />
+      <LazyRouteRaw path="/accords-dedies" component={AccordsDedies} />
       <LazyRoute path="/experimental-accords" component={ExperimentalAccords} />
         <Route path="/recherche-radicale">{() => <WithLayout><RechercheRadicale /></WithLayout>}</Route>
         <Route path="/recherche/fondements-theoriques">{() => <WithLayout><FondementsPhilosophiques /></WithLayout>}</Route>
       
       {/* === RÉSINES CBD === */}
       <LazyRoute path="/resines-cbd" component={ResinesCBD} />
-      <LazyRoute path="/resine-cbd/:id" component={RecetteCBDDetail} />
+      <LazyRouteRaw path="/resine-cbd/:id" component={RecetteCBDDetail} />
       <LazyRoute path="/protocoles-maturation" component={ProtocolesMaturation} />
       
       {/* === COMPARAISON & VISUALISATION === */}
-      <LazyRoute path="/comparateur" component={ComparateurHub} />
-      <LazyRoute path="/imports" component={ImportsHub} />
+      <LazyRouteRaw path="/comparateur" component={ComparateurHub} />
+      <LazyRouteRaw path="/imports" component={ImportsHub} />
       <LazyRoute path="/sources/pyrfume" component={PyrfumeIntegration} />
-      <LazyRoute path="/compare" component={Compare} />
-      <LazyRoute path="/compare-terpenes" component={CompareTerpenes} />
-      <LazyRoute path="/compare-radar" component={CompareRadar} />
-      <LazyRoute path="/compare-recettes" component={CompareRecettes} />
+      <LazyRouteRaw path="/compare" component={Compare} />
+      <LazyRouteRaw path="/compare-terpenes" component={CompareTerpenes} />
+      <LazyRouteRaw path="/compare-radar" component={CompareRadar} />
+      <LazyRouteRaw path="/compare-recettes" component={CompareRecettes} />
       <Route path="/compare-molecules-advanced">{() => <WithLayout><CompareMoleculesAdvanced /></WithLayout>}</Route>
-      <LazyRoute path="/comparaison-molecules" component={ComparaisonMolecules} />
+      <LazyRouteRaw path="/comparaison-molecules" component={ComparaisonMolecules} />
       <LazyRoute path="/compare-plants" component={ComparePlants} />
       <LazyRoute path="/comparaison-plantes" component={ComparePlants} />
-      <LazyRoute path="/comparateur-avance" component={ComparateurAvance} />
-      <LazyRoute path="/matrice-synergies" component={MatriceSynergies} />
-      <LazyRoute path="/graphe-molecules-recettes" component={GrapheMoleculesRecettes} />
-      <LazyRoute path="/graphe-plante-molecule" component={GraphePlanteMolecule} />
-      <LazyRoute path="/graphe-synergies" component={SynergiesPage} />
-      <LazyRoute path="/synergies" component={SynergiesPage} />
+      <LazyRouteRaw path="/comparateur-avance" component={ComparateurAvance} />
+      <LazyRouteRaw path="/matrice-synergies" component={MatriceSynergies} />
+      <LazyRouteRaw path="/graphe-molecules-recettes" component={GrapheMoleculesRecettes} />
+      <LazyRouteRaw path="/graphe-plante-molecule" component={GraphePlanteMolecule} />
+      <LazyRouteRaw path="/graphe-synergies" component={SynergiesPage} />
+      <LazyRouteRaw path="/synergies" component={SynergiesPage} />
       <LazyRouteRaw path="/graphe-relations" component={RelationsGraph} />{/* Lot E : porte son en-tête (voir /molecules) */}
       <LazyRoute path="/suggestions-synergies" component={SuggestionsSynergies} />
-      <LazyRoute path="/synergies-heatmap" component={SynergiesHeatmap} />
-      <LazyRoute path="/synergies-graph-visualization" component={SynergiesGraphVisualization} />
+      <LazyRouteRaw path="/synergies-heatmap" component={SynergiesHeatmap} />
+      <LazyRouteRaw path="/synergies-graph-visualization" component={SynergiesGraphVisualization} />
       <Route path="/correlations">{() => <WithLayout><CorrelationsParfumTabacCannabis /></WithLayout>}</Route>
       <LazyRoute path="/parfums" component={ParfumsEmblematiques} />
       <LazyRoute path="/muscs" component={MuscsComparatif} />
       <Route path="/recipe-network">{() => <WithLayout><RecipeNetworkPage /></WithLayout>}</Route>
-      <LazyRoute path="/sankey-flow" component={SankeyFlow} />
-      <LazyRoute path="/enhanced-radar" component={EnhancedRadarDemo} />
+      <LazyRouteRaw path="/sankey-flow" component={SankeyFlow} />
+      <LazyRouteRaw path="/enhanced-radar" component={EnhancedRadarDemo} />
       
       {/* === OUTILS === */}
       {/* Legacy redirects to outils-hub */}
@@ -904,15 +908,15 @@ function Router() {
       <Route path="/analyses">{() => <WithLayout><CorrelationAnalysis /></WithLayout>}</Route>
       <LazyRoute path="/absorbe-scale" component={AbsorbeScale} />
       <LazyRoute path="/outils/enrichissement-pubchem" component={EnrichissementPubChem} />
-      <LazyRoute path="/outils/carte-origines" component={CarteOrigines} />
-      <LazyRoute path="/carte-terroirs-recherche" component={CarteTerroirsRecherche} />
-      <LazyRoute path="/carte-plantes-gps" component={CartePlantesGPS} />
-      <LazyRoute path="/outils/visualisations-correlation" component={VisualisationsCorrelation} />
+      <LazyRouteRaw path="/outils/carte-origines" component={CarteOrigines} />
+      <LazyRouteRaw path="/carte-terroirs-recherche" component={CarteTerroirsRecherche} />
+      <LazyRouteRaw path="/carte-plantes-gps" component={CartePlantesGPS} />
+      <LazyRouteRaw path="/outils/visualisations-correlation" component={VisualisationsCorrelation} />
       <LazyRoute path="/outils/export-bibliographique" component={ExportBibliographique} />
       
       {/* === RECHERCHE SCIENTIFIQUE === */}
       <Route path="/recherche-scientifique">{() => <WithLayout><RechercheScientifique /></WithLayout>}</Route>
-      <LazyRoute path="/recherche-scientifique/synergies-moleculaires" component={SynergiesMoleculaires} />
+      <LazyRouteRaw path="/recherche-scientifique/synergies-moleculaires" component={SynergiesMoleculaires} />
       <LazyRoute path="/recherche-scientifique/pyrolyse-combustion" component={PyrolyseCombustion} />
       <LazyRoute path="/recherche-scientifique/courbes-volatilite" component={CourbesVolatilite} />
       <LazyRoute path="/recherche-scientifique/degradation-terpenes" component={DegradationTerpenes} />
@@ -931,9 +935,9 @@ function Router() {
       <Route path="/programmes-recherche/tabacs-niche">{() => <WithLayout><TabacsNiche /></WithLayout>}</Route>
       
       {/* === JOURNAL & MÉTHODOLOGIE === */}
-      <Route path="/journal">{() => <WithLayout><Journal /></WithLayout>}</Route>
-      <Route path="/methode">{() => <WithLayout><MethodeAbsorbe /></WithLayout>}</Route>
-      <Route path="/methode-absorbe">{() => <WithLayout><MethodeAbsorbe /></WithLayout>}</Route>
+      <Route path="/journal">{() => <Journal />}</Route>
+      <Route path="/methode">{() => <MethodeAbsorbe />}</Route>
+      <Route path="/methode-absorbe">{() => <MethodeAbsorbe />}</Route>
       <Route path="/methodologie/absorbe">{() => <WithLayout><MethodologieAbsorbe /></WithLayout>}</Route>
       <Route path="/methodologie/recherche">{() => <WithLayout><MethodologieRecherche /></WithLayout>}</Route>
       {/* Lot E0, 06.12.2026 : cette page porte déjà son en-tête et son pied de page ; sous WithLayout,
@@ -941,26 +945,26 @@ function Router() {
       <Route path="/outils/generateur-formules">{() => <WithLayout><GenerateurFormules /></WithLayout>}</Route> */}
       <LazyRouteRaw path="/outils/generateur-formules" component={GenerateurFormules} />
       <Route path="/historique-formules">{() => <WithLayout><HistoriqueFormules /></WithLayout>}</Route>
-      <Route path="/methodologie/echelle-absorbe">{() => <WithLayout><EchelleAbsorbe /></WithLayout>}</Route>
-      <Route path="/methodologie/pyrolyse">{() => <WithLayout><Pyrolyse /></WithLayout>}</Route>
-      <Route path="/methodologie/gc-ms">{() => <WithLayout><GCMS /></WithLayout>}</Route>
-      <Route path="/methodologie/gcms">{() => <WithLayout><GCMS /></WithLayout>}</Route>
+      <Route path="/methodologie/echelle-absorbe">{() => <EchelleAbsorbe />}</Route>
+      <Route path="/methodologie/pyrolyse">{() => <Pyrolyse />}</Route>
+      <Route path="/methodologie/gc-ms">{() => <GCMS />}</Route>
+      <Route path="/methodologie/gcms">{() => <GCMS />}</Route>
       
       {/* === CONTENU ÉDITORIAL === */}
-      <LazyRoute path="/etudes" component={Etudes} />
-      <LazyRoute path="/etudes-climatiques" component={EtudesClimatiques} />
+      <LazyRouteRaw path="/etudes" component={Etudes} />
+      <LazyRouteRaw path="/etudes-climatiques" component={EtudesClimatiques} />
       <LazyRoute path="/etudes-climatiques/:id" component={EtudeClimatiqueDetail} />
-      <LazyRoute path="/archives-terrain" component={ArchivesTerrain} />
+      <LazyRouteRaw path="/archives-terrain" component={ArchivesTerrain} />
       <LazyRoute path="/archives-terrain/:id" component={ArchiveTerrainDetail} />
-      <LazyRoute path="/protocoles-moleculaires" component={ProtocolesMoleculaires} />
+      <LazyRouteRaw path="/protocoles-moleculaires" component={ProtocolesMoleculaires} />
       <LazyRoute path="/protocoles-moleculaires/:id" component={ProtocoleMoleculaireDetail} />
-      <LazyRoute path="/tests-extraction" component={TestsExtraction} />
-      <LazyRoute path="/tests-extraction/:id" component={TestExtractionDetail} />
-      <LazyRoute path="/odeurs-situees" component={OdeursSituees} />
-      <LazyRoute path="/odeurs-situees/:id" component={OdeurSitueeDetail} />
-      <LazyRoute path="/projets" component={Projets} />
-      <LazyRoute path="/terrains" component={Terrains} />
-      <LazyRoute path="/bibliographie" component={BibliographiePage} />
+      <LazyRouteRaw path="/tests-extraction" component={TestsExtraction} />
+      <LazyRouteRaw path="/tests-extraction/:id" component={TestExtractionDetail} />
+      <LazyRouteRaw path="/odeurs-situees" component={OdeursSituees} />
+      <LazyRouteRaw path="/odeurs-situees/:id" component={OdeurSitueeDetail} />
+      <LazyRouteRaw path="/projets" component={Projets} />
+      <LazyRouteRaw path="/terrains" component={Terrains} />
+      <LazyRouteRaw path="/bibliographie" component={BibliographiePage} />
       <Route path="/bibliographie-globale">
         {() => (
           <Suspense fallback={<PageLoader />}>
@@ -973,15 +977,15 @@ function Router() {
       <LazyRoute path="/bulk-import-references" component={BulkImportReferences} />
       <LazyRoute path="/reseau-liaisons-references" component={ReferenceLinkNetwork} />
       <LazyRoute path="/suggest-reference-links" component={SuggestReferenceLinks} />
-      <LazyRoute path="/visualisations" component={Visualisations} />
-      <LazyRoute path="/bibliographie-hub" component={Bibliographie} />
-      <LazyRoute path="/heritage-conservation" component={HeritageConservation} />
-      <LazyRoute path="/h2-linking" component={H2LinkingInterface} />
-      <LazyRoute path="/h3-linking" component={H3LinkingInterface} />
-      <LazyRoute path="/genomics-explorer" component={GenomicsExplorer} />
+      <LazyRouteRaw path="/visualisations" component={Visualisations} />
+      <LazyRouteRaw path="/bibliographie-hub" component={Bibliographie} />
+      <LazyRouteRaw path="/heritage-conservation" component={HeritageConservation} />
+      <LazyRouteRaw path="/h2-linking" component={H2LinkingInterface} />
+      <LazyRouteRaw path="/h3-linking" component={H3LinkingInterface} />
+      <LazyRouteRaw path="/genomics-explorer" component={GenomicsExplorer} />
       <LazyRoute path="/tps-genes" component={TpsGenesExplorer} />
       <LazyRoute path="/molecular-transformations" component={MolecularTransformations} />
-      <LazyRoute path="/axes-recherche" component={AxesRecherche} />
+      <LazyRouteRaw path="/axes-recherche" component={AxesRecherche} />
       <Route path="/axes-recherche/:code">
         {(params) => (
           <Suspense fallback={<PageLoader />}>
@@ -990,22 +994,22 @@ function Router() {
         )}
       </Route>
       <LazyRouteRaw path="/reseau-axes" component={ReseauAxes} />{/* Lot E : porte son en-tête (voir /molecules) */}
-      <LazyRoute path="/gestion" component={GestionPage} />
+      <LazyRouteRaw path="/gestion" component={GestionPage} />
       <Route path="/collaborations">{() => <WithLayout><Collaborations /></WithLayout>}</Route>
-      <LazyRoute path="/archives" component={Archives} />
+      <LazyRouteRaw path="/archives" component={Archives} />
       <LazyRoute path="/patrimoine-menace" component={PatrimoineMenace} />
       <Route path="/explorer-par-odeur">{() => <WithLayout><ExplorerParOdeur /></WithLayout>}</Route>
       <LazyRoute path="/alternatives-durables" component={AlternativesDurables} />
       <LazyRoute path="/archives-olfactives" component={ArchivesOlfactives} />
 
-      <LazyRoute path="/glossaire" component={Glossaire} />
-      <LazyRoute path="/glossaire-visuel-radar" component={GlossaireVisuelRadar} />
-      <LazyRoute path="/contribuer" component={Contribuer} />
-      <LazyRoute path="/contributor" component={ContributorInterface} />
-      <LazyRoute path="/contributor/add" component={ContributorInterface} />
-      <LazyRoute path="/contributor/links" component={PlantMoleculeLinking} />
-      <LazyRoute path="/contributor/simple" component={SimplifiedContributorForm} />
-      <LazyRoute path="/coverage-goal" component={CoverageGoalDashboard} />
+      <LazyRouteRaw path="/glossaire" component={Glossaire} />
+      <LazyRouteRaw path="/glossaire-visuel-radar" component={GlossaireVisuelRadar} />
+      <LazyRouteRaw path="/contribuer" component={Contribuer} />
+      <LazyRouteRaw path="/contributor" component={ContributorInterface} />
+      <LazyRouteRaw path="/contributor/add" component={ContributorInterface} />
+      <LazyRouteRaw path="/contributor/links" component={PlantMoleculeLinking} />
+      <LazyRouteRaw path="/contributor/simple" component={SimplifiedContributorForm} />
+      <LazyRouteRaw path="/coverage-goal" component={CoverageGoalDashboard} />
       <Route path="/csv-validation-import">
         {() => (
           <Suspense fallback={<PageLoader />}>
@@ -1013,13 +1017,13 @@ function Router() {
           </Suspense>
         )}
       </Route>
-      <LazyRoute path="/plant-molecule-linking" component={PlantMoleculeLinking} />
-      <LazyRoute path="/timeline" component={Timeline} />
-      <LazyRoute path="/timeline/interactive" component={TimelineInteractive} />
-      <LazyRoute path="/timeline/bibliographie" component={TimelineBibliographie} />
+      <LazyRouteRaw path="/plant-molecule-linking" component={PlantMoleculeLinking} />
+      <LazyRouteRaw path="/timeline" component={Timeline} />
+      <LazyRouteRaw path="/timeline/interactive" component={TimelineInteractive} />
+      <LazyRouteRaw path="/timeline/bibliographie" component={TimelineBibliographie} />
       {/* Lot E, 06.12.2026 — seconde déclaration, sans effet (la première redirige vers /recettes?tab=formules) :
           <LazyRoute path="/formules-reference" component={FormulesReference} /> */}
-      <LazyRoute path="/comparaison" component={ComparaisonAvancee} />
+      <LazyRouteRaw path="/comparaison" component={ComparaisonAvancee} />
       {/* <Route path="/galerie-botaniques" component={GalerieBotaniques} /> */} {/* Intégré dans /plants?tab=gallery */}
       <LazyRoute path="/galerie" component={Gallery} />
       <LazyRoute path="/gallery" component={Gallery} />
@@ -1049,29 +1053,29 @@ function Router() {
       <LazyRoute path="/ghost-variety/:id" component={GhostVarietyDetail} />
       <LazyRoute path="/ghost-variety/:id/upload-image" component={GhostVarietyImageUpload} />
       <Route path="/recettes-leaf-economies">{() => <WithLayout><RecettesLeafEconomies /></WithLayout>}</Route>
-      <LazyRoute path="/terp-profiles" component={TerpProfiles} />
-      <LazyRoute path="/terp-profiles/compare" component={TerpProfilesCompare} />
-      <LazyRoute path="/plants" component={PlantsHub} />
-      <LazyRoute path="/plantes" component={PlantsHub} />
-      <LazyRoute path="/plants-legacy" component={Plants} />
+      <LazyRouteRaw path="/terp-profiles" component={TerpProfiles} />
+      <LazyRouteRaw path="/terp-profiles/compare" component={TerpProfilesCompare} />
+      <LazyRouteRaw path="/plants" component={PlantsHub} />
+      <LazyRouteRaw path="/plantes" component={PlantsHub} />
+      <LazyRouteRaw path="/plants-legacy" component={Plants} />
       {/* Lot E, 06.12.2026 : PlantsHub ne lit l'onglet que dans ?tab= ; servie à /varietes ou à /terroirs,
           elle s'ouvrait sur l'onglet Plantes. Ces deux adresses redirigent vers /plantes, onglet ouvert.
           Ancienne déclaration : <LazyRoute path="/varietes" component={PlantsHub} /> */}
       <Route path="/varietes" component={() => <SimpleRedirect to="/plantes?tab=varietes" />} />
-      <LazyRoute path="/plant-varieties" component={PlantsHub} />
-      <LazyRoute path="/plantes-varietes" component={PlantsHub} />
-      <LazyRoute path="/varietes-legacy" component={PlantVarieties} />
-      <LazyRoute path="/varietes/new" component={VarietyForm} />
-      <LazyRoute path="/varietes/:id" component={VarietyDetail} />
+      <LazyRouteRaw path="/plant-varieties" component={PlantsHub} />
+      <LazyRouteRaw path="/plantes-varietes" component={PlantsHub} />
+      <LazyRouteRaw path="/varietes-legacy" component={PlantVarieties} />
+      <LazyRouteRaw path="/varietes/new" component={VarietyForm} />
+      <LazyRouteRaw path="/varietes/:id" component={VarietyDetail} />
       <LazyRoute path="/genealogy" component={GenealogyGraph} />
       <LazyRoute path="/arbre-genealogique" component={GenealogyGraph} />
-      <LazyRoute path="/plantes-varietes/new" component={VarietyForm} />
-      <LazyRoute path="/carte-varietes" component={CarteVarietes} />
-      <LazyRoute path="/carte-origines" component={CarteVarietes} />
-      <LazyRoute path="/chemotypes" component={Chemotypes} />
+      <LazyRouteRaw path="/plantes-varietes/new" component={VarietyForm} />
+      <LazyRouteRaw path="/carte-varietes" component={CarteVarietes} />
+      <LazyRouteRaw path="/carte-origines" component={CarteVarietes} />
+      <LazyRouteRaw path="/chemotypes" component={Chemotypes} />
       <LazyRoute path="/phylogenetique" component={PhylogeneticView} />
       <LazyRoute path="/phylogenetic" component={PhylogeneticView} />
-      <LazyRoute path="/famille/:name" component={FamilyDetail} />
+      <LazyRouteRaw path="/famille/:name" component={FamilyDetail} />
       <LazyRoute path="/smiles" component={SmilesViewer} />
       <LazyRoute path="/structures" component={SmilesViewer} />
       <LazyRoute path="/enrichissement" component={EnrichmentDashboard} />
@@ -1081,8 +1085,8 @@ function Router() {
       <LazyRoute path="/conformite-ifra" component={IFRACompliance} />
       <LazyRoute path="/percepts" component={PerceptSearch} />
       <LazyRoute path="/recherche-percepts" component={PerceptSearch} />
-      <LazyRoute path="/stats-olfactives" component={OlfactiveStats} />
-      <LazyRoute path="/statistiques" component={OlfactiveStats} />
+      <LazyRouteRaw path="/stats-olfactives" component={OlfactiveStats} />
+      <LazyRouteRaw path="/statistiques" component={OlfactiveStats} />
       <LazyRoute path="/plants/new" component={PlantForm} />
       <LazyRoute path="/plants/:id/edit" component={PlantForm} />
       {/* Lot E, 06.12.2026 : la page s'affichait sans l'en-tête ni le pied de page du site (routes sans WithLayout). */}
@@ -1102,57 +1106,57 @@ function Router() {
           </Suspense>
         )}
       </Route>
-      <LazyRoute path="/final-recipes" component={FinalRecipes} />
-      <LazyRoute path="/recettes-finales" component={FinalRecipes} />
-      <LazyRoute path="/final-recipes/:id" component={FinalRecipeDetail} />
-      <LazyRoute path="/recettes-finales/:id" component={FinalRecipeDetail} />
+      <LazyRouteRaw path="/final-recipes" component={FinalRecipes} />
+      <LazyRouteRaw path="/recettes-finales" component={FinalRecipes} />
+      <LazyRouteRaw path="/final-recipes/:id" component={FinalRecipeDetail} />
+      <LazyRouteRaw path="/recettes-finales/:id" component={FinalRecipeDetail} />
       {/* Lot E, 06.12.2026 : voir /varietes plus haut.
           Ancienne déclaration : <LazyRoute path="/terroirs" component={PlantsHub} /> */}
       <Route path="/terroirs" component={() => <SimpleRedirect to="/plantes?tab=terroirs" />} />
-      <LazyRoute path="/terroirs-legacy" component={Terroirs} />
-      <LazyRoute path="/terroirs/:id" component={TerroirDetail} />
+      <LazyRouteRaw path="/terroirs-legacy" component={Terroirs} />
+      <LazyRouteRaw path="/terroirs/:id" component={TerroirDetail} />
       {/* Lot E, 06.12.2026 — seconde déclaration, sans effet (la première affiche Chemotypes) :
           <LazyRoute path="/chemotypes" component={ChemotypesExplorer} /> */}
       <LazyRoute path="/methodes-analytiques" component={AnalyticalMethodsPage} />
       <LazyRoute path="/analytical-methods" component={AnalyticalMethodsPage} />
       <LazyRoute path="/origines-geographiques" component={OriginesGeographiques} />
-      <LazyRoute path="/extraction-methods" component={ExtractionMethods} />
-      <LazyRoute path="/methodes-extraction" component={ExtractionMethods} />
+      <LazyRouteRaw path="/extraction-methods" component={ExtractionMethods} />
+      <LazyRouteRaw path="/methodes-extraction" component={ExtractionMethods} />
       <LazyRoute path="/comparaison-extractions" component={ComparaisonExtractions} />
       <LazyRoute path="/he-absolue-co2" component={ComparaisonExtractions} />
       
       {/* === MATIÈRES PREMIÈRES & RELATIONS === */}
       {/* Lot E, 06.12.2026 — seconde déclaration, sans effet (la première affiche RawMaterialsInventory) :
           <LazyRoute path="/matieres-premieres" component={MatieresPremieres} /> */}
-      <LazyRoute path="/matieres-premieres/nouvelle" component={RawMaterialForm} />
+      <LazyRouteRaw path="/matieres-premieres/nouvelle" component={RawMaterialForm} />
       <LazyRoute path="/matieres-premieres/:id" component={MatierePremierePage} />
       {/* Lot E, 06.12.2026 — seconde déclaration, sans effet (la première affiche RawMaterialsInventory) :
           <LazyRoute path="/raw-materials" component={RawMaterials} /> */}
-      <LazyRoute path="/raw-materials/:id" component={RawMaterialDetail} />
-      <LazyRoute path="/relations-molecule-plante" component={MoleculePlantRelations} />
-      <LazyRoute path="/molecule-plant-relations" component={MoleculePlantRelations} />
+      <LazyRouteRaw path="/raw-materials/:id" component={RawMaterialDetail} />
+      <LazyRouteRaw path="/relations-molecule-plante" component={MoleculePlantRelations} />
+      <LazyRouteRaw path="/molecule-plant-relations" component={MoleculePlantRelations} />
       
       {/* === CIVILISATIONS & TRADITIONS === */}
-      <LazyRoute path="/civilisations" component={Civilisations} />
+      <LazyRouteRaw path="/civilisations" component={Civilisations} />
       <LazyRoute path="/civilisation/:id" component={CivilisationDetail} />
-      <LazyRoute path="/installations" component={Installations} />
+      <LazyRouteRaw path="/installations" component={Installations} />
       
       {/* === TABACS & ASSOCIATIONS === */}
       <Route path="/tabacs-resines">{() => <WithLayout><TabacsResines /></WithLayout>}</Route>
       <LazyRoute path="/tabacs-naturels" component={TabacsNaturels} />
       <LazyRoute path="/tabacs-originaux" component={TabacsOriginaux} />
-      <LazyRoute path="/associations" component={Associations} />
+      <LazyRouteRaw path="/associations" component={Associations} />
       <LazyRoute path="/fournisseurs" component={Fournisseurs} />
       
       {/* === DASHBOARDS === */}
       <LazyRoute path="/dashboard" component={DashboardMinimal} />
-      <LazyRoute path="/dashboard/recherche" component={DashboardRecherche} />
+      <LazyRouteRaw path="/dashboard/recherche" component={DashboardRecherche} />
       <LazyRoute path="/analytics" component={AnalyticsDashboard} />
-      <LazyRoute path="/analytics/advanced" component={AnalyticsDashboardAdvanced} />
+      <LazyRouteRaw path="/analytics/advanced" component={AnalyticsDashboardAdvanced} />
       <LazyRoute path="/mon-dashboard" component={MonDashboard} />
       {/* Lot E, 06.12.2026 — seconde déclaration, sans effet (la première affiche OlfactiveStats) :
           <LazyRoute path="/statistiques" component={Statistics} /> */}
-      <LazyRoute path="/recherche" component={RechercheAvancee} />
+      <LazyRouteRaw path="/recherche" component={RechercheAvancee} />
       <LazyRoute path="/recherche-profil-moleculaire" component={RechercheProfilMoleculaire} />
       {/* Route /recherche-avancee déjà définie ligne 364 avec RechercheAvancee */}
       <LazyRoute path="/recherche-croisee" component={CrossSearch} />
@@ -1160,21 +1164,21 @@ function Router() {
       <Route path="/heatmap-correlations">{() => <WithLayout><RadarCorrelationHeatmap /></WithLayout>}</Route>
       
       {/* === UTILISATEUR === */}
-      <LazyRoute path="/favoris" component={Favoris} />
+      <LazyRouteRaw path="/favoris" component={Favoris} />
       <Route path="/mes-favoris">{() => <WithLayout><MyFavorites /></WithLayout>}</Route>
-      <LazyRoute path="/reseau" component={Reseau} />
-      <LazyRoute path="/reseau-molecules-plantes" component={ReseauMoleculePlante} />
-      <LazyRoute path="/reseau-plantes-molecules" component={PlantMoleculeNetwork} />
+      <LazyRouteRaw path="/reseau" component={Reseau} />
+      <LazyRouteRaw path="/reseau-molecules-plantes" component={ReseauMoleculePlante} />
+      <LazyRouteRaw path="/reseau-plantes-molecules" component={PlantMoleculeNetwork} />
       <LazyRoute path="/reseau-plantes-terroirs" component={PlantTerroirNetwork} />
-      <LazyRoute path="/carte-terroirs-plantes" component={CarteTerroirsPlantes} />
-      <LazyRoute path="/graphe-terroir-plante-molecule" component={GrapheTerroirPlanteMolecule} />
-      <LazyRoute path="/graphe-molecules-familles-chimiques" component={GrapheMoleculesFamillesChimiques} />
-      <LazyRoute path="/vue-connexions" component={VueDetailConnexions} />
-      <LazyRoute path="/graphe-axes-thematiques" component={GrapheAxesThematiques} />
+      <LazyRouteRaw path="/carte-terroirs-plantes" component={CarteTerroirsPlantes} />
+      <LazyRouteRaw path="/graphe-terroir-plante-molecule" component={GrapheTerroirPlanteMolecule} />
+      <LazyRouteRaw path="/graphe-molecules-familles-chimiques" component={GrapheMoleculesFamillesChimiques} />
+      <LazyRouteRaw path="/vue-connexions" component={VueDetailConnexions} />
+      <LazyRouteRaw path="/graphe-axes-thematiques" component={GrapheAxesThematiques} />
       {/* Alias court */}
-      <LazyRoute path="/axes-thematiques" component={GrapheAxesThematiques} />
-      <LazyRoute path="/graphe-references-axes" component={GrapheReferencesAxes} />
-      <LazyRoute path="/references-graph" component={ReferencesGraph} />
+      <LazyRouteRaw path="/axes-thematiques" component={GrapheAxesThematiques} />
+      <LazyRouteRaw path="/graphe-references-axes" component={GrapheReferencesAxes} />
+      <LazyRouteRaw path="/references-graph" component={ReferencesGraph} />
       <LazyRoute path="/carte-interactive-terroirs" component={CarteInteractiveTerroirs} />
       <LazyRoute path="/carte-terroirs" component={TerroirMapPage} />
       <Route path="/parcours-olfactif">
