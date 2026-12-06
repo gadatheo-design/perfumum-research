@@ -1,5 +1,7 @@
 import { Link, useParams } from "wouter";
 import { trpc } from "@/lib/trpc";
+// Suite du 06.12 : les proportions sont des colonnes DECIMAL, reçues en texte.
+import { formatDecimal } from "@/lib/decimal";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -45,7 +47,8 @@ interface RecipeMolecule {
   radarSweetness?: number | null;
   radarSpiciness?: number | null;
   radarEarthiness?: number | null;
-  proportion?: number | null;
+  /** DECIMAL dans molecules_recettes (reçue en texte), entier dans recette_molecules. */
+  proportion?: number | string | null;
   role?: string | null;
   linkNotes?: string | null;
   linkSource?: string | null;
@@ -802,7 +805,7 @@ export default function RecetteDetail() {
                         <Badge variant="outline" className="cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/50 transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
                           {molecule.proportion && (
-                            <span className="ml-2 text-xs opacity-70">{(molecule.proportion).toFixed(2)}%</span>
+                            <span className="ml-2 text-xs opacity-70">{formatDecimal(molecule.proportion, 2)}%</span>
                           )}
                         </Badge>
                       </Link>
@@ -824,7 +827,7 @@ export default function RecetteDetail() {
                         <Badge variant="outline" className="cursor-pointer hover:bg-pink-100 dark:hover:bg-pink-900/50 transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
                           {molecule.proportion && (
-                            <span className="ml-2 text-xs opacity-70">{(molecule.proportion).toFixed(2)}%</span>
+                            <span className="ml-2 text-xs opacity-70">{formatDecimal(molecule.proportion, 2)}%</span>
                           )}
                         </Badge>
                       </Link>
@@ -846,7 +849,7 @@ export default function RecetteDetail() {
                         <Badge variant="outline" className="cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
                           {molecule.proportion && (
-                            <span className="ml-2 text-xs opacity-70">{(molecule.proportion).toFixed(2)}%</span>
+                            <span className="ml-2 text-xs opacity-70">{formatDecimal(molecule.proportion, 2)}%</span>
                           )}
                         </Badge>
                       </Link>
@@ -868,7 +871,7 @@ export default function RecetteDetail() {
                         <Badge variant="outline" className="cursor-pointer hover:bg-muted transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
                           {molecule.proportion && (
-                            <span className="ml-2 text-xs opacity-70">{(molecule.proportion).toFixed(2)}%</span>
+                            <span className="ml-2 text-xs opacity-70">{formatDecimal(molecule.proportion, 2)}%</span>
                           )}
                         </Badge>
                       </Link>
@@ -910,7 +913,7 @@ export default function RecetteDetail() {
                           <div className="mb-2">
                             <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
                               <span>Proportion</span>
-                              <span className="font-semibold">{(molecule.proportion).toFixed(2)}%</span>
+                              <span className="font-semibold">{formatDecimal(molecule.proportion, 2)}%</span>
                             </div>
                             <div className="w-full bg-muted rounded-full h-1.5">
                               <div 
