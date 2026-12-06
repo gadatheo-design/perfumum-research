@@ -100,8 +100,8 @@ const MAP_PAGES: MapPage[] = [
   { file: "pages/GhostVarietiesExplorer.tsx", url: "/ghost-varieties-explorer", reveal: { role: "button", name: /vue carte/i }, popup: false },
   // Lot E, étape 1 : cette entrée ouvrait /terroirs, qui affichait l'Atlas des plantes (PlantsHub) et
   // sa carte (CarteContent, ligne suivante) : TerroirsMap n'était pas rendue. Seule la page Terroirs
-  // la monte, à /terroirs-legacy.
-  { file: "components/TerroirsMap.tsx", url: "/terroirs-legacy", reveal: { role: "tab", name: /carte/i } },
+  // la monte, à /terroirs-legacy. Un clic sur un marqueur y ouvre une fiche de la page.
+  { file: "components/TerroirsMap.tsx", url: "/terroirs-legacy", reveal: { role: "tab", name: /carte/i }, popup: false },
   { file: "components/content/CarteContent.tsx", url: "/plantes?tab=carte", reveal: { role: "tab", name: /carte/i } },
   { file: "components/TerroirMapLeaflet.tsx", url: "/carte-terroirs", popup: false },
 ];
