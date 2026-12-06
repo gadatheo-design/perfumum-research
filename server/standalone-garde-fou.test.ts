@@ -9,8 +9,9 @@
  *   2. appelle les procédures qui passaient par Manus : géocodage,
  *      notification, modèle de langage ;
  *   3. rend chaque page de carte dans un vrai navigateur (Chromium) ;
- *   4. ouvre les pages qui plantaient à l'essai du 16.11.2026 (lot E0) :
- *      aucune erreur dans la console du navigateur.
+ *   4. ouvre les pages qui plantaient à l'essai du 16.11.2026 (lot E0) et
+ *      celles qui y étaient en erreur de procédure (lot E) : aucune erreur
+ *      dans la console du navigateur.
  *
  * Toute requête sortante est interceptée — côté serveur par
  * server/test-support/outbound-recorder.mjs (au niveau des connexions),
@@ -639,46 +640,80 @@ function consoleErrorsOf(page: Page): string[] {
   return errors;
 }
 
+/**
+ * Ouvre une page et chacun de ses onglets ; rend l'écran d'erreur éventuel
+ * et les messages de la console. Le détail part dans `resume.json`.
+ */
+async function openWithEveryTab(page: Page, url: string, prefix: string): Promise<{ ecranErreur: string | null; console: string[] }> {
+  const errors = consoleErrorsOf(page);
+  const opened: string[] = [];
+  const response = await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  // Laisse arriver le code de la page et ses données.
+  await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
+  await page.waitForTimeout(1500);
+
+  // Puis chaque onglet de la page : une partie du contenu ne se rend
+  // qu'une fois son onglet ouvert.
+  const tabs = await page.getByRole("tab").count();
+  for (let index = 0; index < tabs; index++) {
+    if ((await page.getByText("An unexpected error occurred.").count()) > 0) break;
+    const tab = page.getByRole("tab").nth(index);
+    opened.push((await tab.innerText().catch(() => "")).trim());
+    await tab.click({ timeout: 5000 }).catch(() => undefined);
+    await page.waitForTimeout(500);
+  }
+
+  if (artefacts) {
+    fs.mkdirSync(artefacts, { recursive: true });
+    const name = url.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+    await page.screenshot({ path: path.join(artefacts, `${prefix}-${name}.png`) });
+  }
+
+  // Une seule comparaison, pour que l'échec donne la cause : la
+  // première ligne de l'écran d'erreur et les messages de la console.
+  const crashed = (await page.getByText("An unexpected error occurred.").count()) > 0;
+  const cause = crashed ? ((await page.locator("pre").first().innerText()).split("\n")[0] ?? "") : "";
+  const report = { ecranErreur: crashed ? cause : null, console: errors };
+  crashPageReports.push({ url, onglets: opened, ...report });
+  return report;
+}
+
 describe("lot E0 : les pages qui plantaient le 16.11 s'ouvrent sans erreur dans la console", () => {
   it.each(CRASH_PAGES.map(url => ({ url })))(
     "$url",
     async ({ url }) => {
       const page = await context!.newPage();
-      const errors = consoleErrorsOf(page);
-      const opened: string[] = [];
       try {
-        const response = await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
-        expect(response?.status()).toBe(200);
-        // Laisse arriver le code de la page et ses données.
-        await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
-        await page.waitForTimeout(1500);
-
-        // Puis chaque onglet de la page : une partie du contenu ne se rend
-        // qu'une fois son onglet ouvert.
-        const tabs = await page.getByRole("tab").count();
-        for (let index = 0; index < tabs; index++) {
-          if ((await page.getByText("An unexpected error occurred.").count()) > 0) break;
-          const tab = page.getByRole("tab").nth(index);
-          opened.push((await tab.innerText().catch(() => "")).trim());
-          await tab.click({ timeout: 5000 }).catch(() => undefined);
-          await page.waitForTimeout(500);
-        }
-
-        if (artefacts) {
-          fs.mkdirSync(artefacts, { recursive: true });
-          const name = url.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
-          await page.screenshot({ path: path.join(artefacts, `e0-${name}.png`) });
-        }
-
-        // Une seule comparaison, pour que l'échec donne la cause : la
-        // première ligne de l'écran d'erreur et les messages de la console.
-        const crashed = (await page.getByText("An unexpected error occurred.").count()) > 0;
-        const cause = crashed ? ((await page.locator("pre").first().innerText()).split("\n")[0] ?? "") : "";
-        const report = { ecranErreur: crashed ? cause : null, console: errors };
-        crashPageReports.push({ url, onglets: opened, ...report });
-        expect(report).toEqual({ ecranErreur: null, console: [] });
+        expect(await openWithEveryTab(page, url, "e0")).toEqual({ ecranErreur: null, console: [] });
         // La page est bien rendue, dans la mise en page commune.
         expect((await page.locator("main").first().innerText()).trim().length).toBeGreaterThan(0);
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+});
+
+/**
+ * Lot E, étape 0 — les cinq pages notées « erreur de procédure » à l'essai
+ * du 16.11.2026, que personne n'avait rouvertes depuis le lot B. Une
+ * procédure qui échoue se voit dans la console (« Failed to load resource »
+ * sur une adresse du site) : la page doit s'ouvrir, onglets compris, sans
+ * aucun message. Sur la base de test, connecté en administrateur.
+ */
+const PROCEDURE_PAGES = ["/admin/data-quality", "/conservation", "/graphe-familles-chimiques", "/reseau", "/smiles"] as const;
+
+describe("lot E : les pages en erreur de procédure le 16.11 s'ouvrent sans erreur dans la console", () => {
+  it.each(PROCEDURE_PAGES.map(url => ({ url })))(
+    "$url",
+    async ({ url }) => {
+      const page = await context!.newPage();
+      try {
+        expect(await openWithEveryTab(page, url, "e-procedure")).toEqual({ ecranErreur: null, console: [] });
+        // La page a rendu son titre.
+        expect((await page.locator("h1").first().innerText()).trim().length).toBeGreaterThan(0);
       } finally {
         await page.close();
       }
