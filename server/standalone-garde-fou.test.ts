@@ -128,7 +128,7 @@ let browser: Browser | null = null;
 let context: BrowserContext | null = null;
 const browserOutbound: Outbound[] = [];
 const pageReports: PageReport[] = [];
-const crashPageReports: Array<{ url: string; ecranErreur: string | null; console: string[] }> = [];
+const crashPageReports: Array<{ url: string; onglets: string[]; ecranErreur: string | null; console: string[] }> = [];
 const procedureCodes: Record<string, number> = {};
 const procedureFailures: string[] = [];
 
@@ -140,7 +140,8 @@ const procedureFailures: string[] = [];
  * et que les cartes ne savaient pas placer avant le 03.12, puis retrouve sa
  * valeur. De même, deux zones géographiques reçoivent un contour (la base de
  * test n'en sème aucun), une dans chacune des deux formes de la vraie base,
- * pour que PatrimoineMenace dessine deux polygones.
+ * pour que PatrimoineMenace dessine deux polygones. Les dernières entrées
+ * servent aux pages du lot E0 (voir plus bas).
  */
 const KNOWN_PLACES = [
   { table: "plant_varieties", column: "country_of_origin", value: "Colombia", row: 0 }, // CarteVarietes
@@ -158,6 +159,19 @@ const KNOWN_PLACES = [
     value: JSON.stringify({ type: "Polygon", coordinates: [[[6, 6], [9, 6], [9, 9], [6, 9], [6, 6]]] }),
     row: 1,
   },
+  // Lot E0 — deux pages ne plantaient qu'avec des données que la base de
+  // test ne sème pas. /terpene-profiles présélectionne Basma, Latakia et
+  // Perique : sans l'un de ces noms, ni le radar ni le tableau n'ont de ligne.
+  { table: "landrace_terpene_profiles", column: "landrace_name", value: "Basma", row: 0 },
+  // /landraces affiche la colonne JSON dominant_terpenes telle quelle : la
+  // base de test y sème « [] ». Deux formes possibles dans la vraie base.
+  {
+    table: "cannabis_landraces",
+    column: "dominant_terpenes",
+    value: JSON.stringify([{ name: "Myrcène", percentage: 0.45 }, { name: "Limonène", percentage: 0.12 }]),
+    row: 0,
+  },
+  { table: "cannabis_landraces", column: "dominant_terpenes", value: JSON.stringify({ "β-Caryophyllène": 0.18, Linalol: 0.15 }), row: 1 },
 ] as const;
 const restoreStatements: Array<{ sql: string; params: unknown[] }> = [];
 
@@ -590,11 +604,13 @@ describe("chaque page de carte se rend, sans rien demander à Manus ni à Google
 
 /**
  * Lot E0 — les huit pages qui plantaient à l'essai du 16.11.2026. Chacune
- * doit s'ouvrir sans erreur dans la console du navigateur : ni exception, ni
- * `console.error`, ni écran « An unexpected error occurred. ». Les ressources
- * que ce test refuse lui-même (tout ce qui sort de la machine) ne comptent
- * pas : Chromium les signale par « Failed to load resource », sans que la
- * page y soit pour rien.
+ * doit s'ouvrir, onglets compris, sans erreur dans la console du navigateur :
+ * ni exception, ni `console.error`, ni écran « An unexpected error
+ * occurred. ». /recipe-network ne plante qu'au-delà de 100 nœuds, que la
+ * base de test n'atteint pas : server/recipe-network.test.ts s'en charge.
+ * Les ressources que ce test refuse lui-même (tout ce qui sort de la
+ * machine) ne comptent pas : Chromium les signale par « Failed to load
+ * resource », sans que la page y soit pour rien.
  */
 const CRASH_PAGES = [
   "/recipe-network",
@@ -613,6 +629,7 @@ describe("lot E0 : les pages qui plantaient le 16.11 s'ouvrent sans erreur dans 
     async ({ url }) => {
       const page = await context!.newPage();
       const errors: string[] = [];
+      const opened: string[] = [];
       page.on("pageerror", error => errors.push(`exception : ${error.message}`));
       page.on("console", message => {
         if (message.type() !== "error") return;
@@ -630,6 +647,17 @@ describe("lot E0 : les pages qui plantaient le 16.11 s'ouvrent sans erreur dans 
         await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
         await page.waitForTimeout(1500);
 
+        // Puis chaque onglet de la page : une partie du contenu ne se rend
+        // qu'une fois son onglet ouvert.
+        const tabs = await page.getByRole("tab").count();
+        for (let index = 0; index < tabs; index++) {
+          if ((await page.getByText("An unexpected error occurred.").count()) > 0) break;
+          const tab = page.getByRole("tab").nth(index);
+          opened.push((await tab.innerText().catch(() => "")).trim());
+          await tab.click({ timeout: 5000 }).catch(() => undefined);
+          await page.waitForTimeout(500);
+        }
+
         if (artefacts) {
           fs.mkdirSync(artefacts, { recursive: true });
           const name = url.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
@@ -641,7 +669,7 @@ describe("lot E0 : les pages qui plantaient le 16.11 s'ouvrent sans erreur dans 
         const crashed = (await page.getByText("An unexpected error occurred.").count()) > 0;
         const cause = crashed ? ((await page.locator("pre").first().innerText()).split("\n")[0] ?? "") : "";
         const report = { ecranErreur: crashed ? cause : null, console: errors };
-        crashPageReports.push({ url, ...report });
+        crashPageReports.push({ url, onglets: opened, ...report });
         expect(report).toEqual({ ecranErreur: null, console: [] });
         // La page est bien rendue, dans la mise en page commune.
         expect((await page.locator("main").first().innerText()).trim().length).toBeGreaterThan(0);

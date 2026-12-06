@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useAllMolecules } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { RecipeNetworkGraph } from "@/components/charts/RecipeNetworkGraph";
+import { buildRecipeNetwork } from "@/lib/recipeNetwork";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle } from "lucide-react";
@@ -18,65 +19,7 @@ export function RecipeNetworkPage() {
     if (!recettes || !molecules) {
       return { nodes: [], links: [] };
     }
-
-    const nodeMap = new Map();
-    const linkArray: any[] = [];
-
-    // Ajouter les recettes comme nœuds
-    recettes?.forEach((recette) => {
-      nodeMap.set(`recipe-${recette.id}`, {
-        id: `recipe-${recette.id}`,
-        name: recette.name,
-        type: "recipe",
-      });
-    });
-
-    // Ajouter les molécules comme nœuds et créer les liens
-    const moleculeUsageCount = new Map<number, number>();
-
-    recettes?.forEach((recette) => {
-      // Simuler les molécules d'une recette (à adapter selon votre structure de données)
-      // Pour l'instant, on crée des liens aléatoires pour démonstration
-      const randomMolecules = molecules
-        .sort(() => Math.random() - 0.5)
-        .slice(0, Math.floor(Math.random() * 5) + 3);
-
-      randomMolecules.forEach((molecule) => {
-        // Ajouter la molécule comme nœud
-        if (!nodeMap.has(`molecule-${molecule.id}`)) {
-          nodeMap.set(`molecule-${molecule.id}`, {
-            id: `molecule-${molecule.id}`,
-            name: molecule.name,
-            type: "molecule",
-            count: 0,
-          });
-        }
-
-        // Incrémenter le compteur d'usage
-        const currentCount = moleculeUsageCount.get(molecule.id) || 0;
-        moleculeUsageCount.set(molecule.id, currentCount + 1);
-
-        // Créer un lien entre la recette et la molécule
-        linkArray.push({
-          source: `recipe-${recette.id}`,
-          target: `molecule-${molecule.id}`,
-          value: Math.random() * 10 + 1, // Valeur aléatoire pour la force du lien
-        });
-      });
-    });
-
-    // Mettre à jour les compteurs d'usage dans les nœuds
-    moleculeUsageCount.forEach((count, moleculeId) => {
-      const node = nodeMap.get(`molecule-${moleculeId}`);
-      if (node) {
-        node.count = count;
-      }
-    });
-
-    return {
-      nodes: Array.from(nodeMap.values()).slice(0, 100), // Limiter à 100 nœuds pour la performance
-      links: linkArray.slice(0, 200), // Limiter à 200 liens
-    };
+    return buildRecipeNetwork(recettes, molecules);
   }, [recettes, molecules]);
 
   if (isLoading) {
