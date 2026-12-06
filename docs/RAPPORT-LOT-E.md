@@ -1,12 +1,12 @@
 # Rapport du lot E — Navigation
 
-État au 06.12.2026, après les étapes 0, 1, 1 bis, 2 et 3. Pull request en brouillon : #5, « Lot E — Navigation ». Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
+État au 06.12.2026, après les étapes 0, 1, 1 bis, 2, 3 et 4. Pull request en brouillon : #5, « Lot E — Navigation ». Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
 
 Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/plan-du-site.tsv`, tel qu'il est versé dans le dépôt.
 
 ## L'essentiel
 
-- **Le plan est rejoué contre le code à chaque poussée.** `server/plan-du-site.test.ts` vérifie les règles du tableur, puis compare chacune des 481 lignes au routeur. 351 lignes sont conformes ; les 130 autres sont dans `docs/plan-du-site-ecarts.txt`, chacune avec son constat. La liste ne peut que diminuer.
+- **Le plan est rejoué contre le code à chaque poussée.** `server/plan-du-site.test.ts` vérifie les règles du tableur, puis compare chacune des 481 lignes au routeur. 410 lignes sont conformes ; les 71 autres sont dans `docs/plan-du-site-ecarts.txt`, chacune avec son constat. La liste ne peut que diminuer.
 - **L'audit de navigation lit le menu.** Sur le menu d'avant le lot E0, il échoue sur les cinq liens morts ; sur le menu d'aujourd'hui, il n'en trouve aucun.
 - **Les cinq pages « en erreur de procédure » du 16.11 s'ouvrent sans erreur** sur la base de test. Le garde-fou les ouvre désormais à chaque poussée.
 - **L'étape 1 est faite** : entrée « Traditions olfactives » rétablie, `/terroirs` et `/varietes` redirigées vers leur onglet, huit secondes déclarations retirées du routeur, une route masquée rendue, MoleculesHub corrigée, dix pages ramenées à un en-tête et un pied de page.
@@ -14,21 +14,22 @@ Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/
 - **L'étape 1 bis est faite** (ton accord du 06.12). Plus aucune adresse n'affiche deux en-têtes ou deux pieds de page : 142 routes corrigées, une ligne chacune. Un seul fil d'Ariane par page, celui de l'en-tête, sauf sur treize fiches dont le fil porte le nom de l'objet. Le garde-fou ouvre les 396 pages gardées et compte. `/galerie-botaniques` a retrouvé sa route. L'audit de navigation ne compte plus les routes en commentaire.
 - **L'étape 2 est faite.** Les huit pages qui affichaient « Sign in to continue » s'ouvrent sans session, avec l'en-tête et le pied de page du site. Leurs trois écritures restent, visibles seulement de qui peut s'en servir. Aucun droit d'accès n'a changé côté serveur.
 - **L'étape 3 est faite.** Une seule table de redirections, produite à partir du tableur par `pnpm redirections`, et un seul composant, qui garde le paramètre, la requête et l'ancre et remplace l'entrée d'historique. 85 adresses y sont. `/gammes` et `/outils` servent leur page ; `/dashboard` mène à `/admin`.
+- **L'étape 4 est faite.** Les 51 outils de travail (imports, liaisons, audits, sourcing, inventaire, formulaires) sont servis sous `/admin` ; leurs anciennes adresses y mènent. Le menu public ne mène plus à l'administration que par l'entrée « Administration ». La page `/admin` porte en tête les dix entrées du menu d'administration. Aucun droit d'accès n'a changé : sans session, 93 des 131 pages d'administration affichent encore leurs données, les pages de sourcing en tête. La liste est en annexe, pour le lot D.
 - **À savoir.** Huit pages plantent sur la base de test, hors du périmètre du lot : les cinq déjà relevées, et trois croisées à l'étape 1 bis. Voir « Pannes relevées ».
 
 ## L'état des 481 lignes
 
-| | Après l'étape 2 | Après l'étape 3 |
-|---|---|---|
-| Conformes | 278 | 351 |
-| En écart | 203 | 130 |
+| | Après l'étape 2 | Après l'étape 3 | Après l'étape 4 |
+|---|---|---|---|
+| Conformes | 278 | 351 | 410 |
+| En écart | 203 | 130 | 71 |
 
-Les lignes conformes sont 276 pages gardées à leur adresse (dont `/gammes` et `/outils`, depuis l'étape 3) et 75 adresses qui redirigent vers leur cible. Au début de l'étape 0, la liste des écarts comptait 206 lignes.
+Les lignes conformes sont 327 pages gardées à leur adresse (dont les 51 outils passés sous `/admin` à l'étape 4) et 83 adresses qui redirigent vers leur cible. Au début de l'étape 0, la liste des écarts comptait 206 lignes.
 
 | Constat | Lignes | Étape qui le lève |
 |---|---|---|
-| Page renommée : l'adresse canonique n'est pas encore servie, l'ancienne affiche encore sa page | 120 | 4 (51 outils sous `/admin`) et 5 (69 pages publiques) |
-| Adresse redirigée, mais vers l'adresse actuelle de sa cible, qui n'a pas encore son adresse canonique | 10 | 4 (huit lignes) et 5 (`/admin/europeana-map`, `/cannabis-landraces`) |
+| Page renommée : l'adresse canonique n'est pas encore servie, l'ancienne affiche encore sa page | 69 | 5 (les 69 pages publiques) |
+| Adresse redirigée, mais vers l'adresse actuelle de sa cible, qui n'a pas encore son adresse canonique | 2 | 5 (`/admin/europeana-map`, `/cannabis-landraces`) |
 
 Le détail, ligne par ligne, est dans `docs/plan-du-site-ecarts.txt`.
 
@@ -215,6 +216,79 @@ Neuf lignes ouvrent un onglet, comme le complément du brief les compte : `/acco
 
 **Un composant de redirection retiré.** `client/src/components/LegacyRedirect.tsx` portait `SimpleRedirect` et `LegacyRedirect`. Plus rien ne les utilise, et le brief veut un seul composant : le fichier est retiré. Ce n'est pas une page.
 
+### Étape 4
+
+| Commit | Contenu |
+|---|---|
+| `1e9984d` | Les tests, poussés seuls avant le correctif (règle 9). `server/administration.test.ts` : chaque outil de la rubrique « admin » est servi à son adresse sous `/admin` et son ancienne adresse y mène en un saut ; le menu public ne mène à aucun d'eux, sauf au tableau de bord ; `/admin` affiche en tête les dix entrées du menu d'administration ; les quatre pages pivots, et tout le client, atteignent ces outils sans redirection. `tools/repointer-liens.ts`, dont le test se sert. Deux assertions de `server/navigationConfig.test.ts` qui ne lisaient que du texte lisent maintenant le menu. Garde-fou : la carte de `SourcingHub` à `/admin/sourcing`, le menu en tête de `/admin`, le formulaire d'échantillon à ses deux nouvelles adresses ; le balayage des pages gardées ouvre chaque page à l'adresse où elle est servie et vérifie que cette adresse ne change pas. |
+| `00ea6e0` | Les 51 routes prennent leur adresse sous `/admin` dans `App.tsx`. La table des redirections, refaite par `pnpm redirections`, passe de 85 à 136 lignes. `LeafEconomyForm` compare son adresse aux deux nouvelles. La liste des écarts passe de 130 à 71 lignes. |
+| `ced695b` | Le menu public : huit entrées mises en commentaire avec la date, une entrée repointée, l'entrée « Administration » gardée. |
+| `b04e36b` | Le menu d'administration (`client/src/config/adminMenu.ts`), affiché en tête de la page `/admin` ; les liens de cette page suivent les adresses. |
+| `c55a2b3` | Les liens vers les outils, dans tout le client : pages pivots `ImportsHub`, `LinkingDashboard` et `SourcingHub`, table du fil d'Ariane, cartes des hubs, accueil, visites guidées. |
+
+**Les 51 pages déplacées.** Chaque route a changé d'adresse là où elle était déclarée, sans changer d'habillage (`Route`, `LazyRoute` ou `LazyRouteRaw`, comme avant). Aucune page n'est supprimée, aucune n'est remplacée par une redirection : c'est l'ancienne adresse qui redirige.
+
+| Sous | Pages | Anciennes adresses |
+|---|---|---|
+| `/admin/liaisons` | 11 | `/linking-dashboard`, `/coverage-goal`, `/h2-linking`, `/h3-linking`, `/molecule-recette-linking`, `/molecule-recette-dragdrop`, `/plant-molecule-linking`, `/plant-terroir-linking`, `/plant-terroir-dragdrop`, `/reference-entity-link-manager`, `/suggest-reference-links` |
+| `/admin/sourcing` | 10 | `/sourcing-hub`, `/sourcing`, `/sourcing/cannabis`, `/sourcing/colombie`, `/sourcing/france`, `/sourcing/inde`, `/sourcing/madagascar`, `/sourcing/north-america`, `/sourcing/tabac`, `/fournisseurs` |
+| `/admin/imports` | 5 | `/imports`, `/bulk-import-references`, `/csv-validation-import`, `/molecule-recette-import-csv`, `/plant-terroir-import-csv` |
+| `/admin/enrichissements` | 4 | `/enrichissement`, `/conformite-ifra`, `/outils/enrichissement-pubchem`, `/sources/pyrfume` |
+| `/admin/audits` | 3 | `/molecule-recette-audit`, `/plant-molecule-audit`, `/plant-terroir-audit` |
+| `/admin/statistiques`, `/admin/tableau-recherche` | 3 | `/analytics`, `/analytics/advanced`, `/dashboard/recherche` |
+| `/admin/contributions` | 2 | `/contributor`, `/contributor/simple` |
+| `/admin/galerie` | 2 | `/galerie`, `/galerie/import` |
+| Formulaires de création et de modification | 8 | `/plants/new`, `/plants/:id/edit`, `/varietes/new`, `/matieres-premieres/nouvelle`, `/ghost-variety/new`, `/ghost-variety/:id/upload-image`, `/san-andres/echantillon/new`, `/san-andres/echantillon/:id/edit` |
+| `/admin/bibliographie`, `/admin/gestion`, `/admin/inventaire` | 3 | `/bibliographie-globale`, `/gestion`, `/inventory-dashboard` |
+
+**La table des redirections : 136 lignes** (130 adresses fixes, 6 à paramètre). Les 51 anciennes adresses y sont entrées. Les huit redirections de l'étape 3 qui visaient une de ces pages mènent maintenant à son adresse sous `/admin`, toujours en un saut : `/gallery`, `/batch-import`, `/contributor/add`, `/contributor/links`, `/enrichment`, `/plantes-varietes/new`, `/stock-dashboard`, `/tableau-inventaire`. Je n'ai rien écrit à la main dans la table : j'ai déplacé les routes, puis relancé `pnpm redirections`.
+
+**Aucun droit d'accès n'a changé.** Avant de déplacer, j'ai cherché une règle qui déciderait d'un droit d'après le préfixe `/admin` : il n'y en a ni dans le client (aucun garde de route, aucun test du préfixe) ni dans le serveur (la porte d'accès ne regarde pas l'adresse de la page ; les droits sont portés par chaque procédure). Une page qui s'ouvrait sans session avant l'étape s'ouvre donc toujours sans session, à sa nouvelle adresse. Le préfixe range, il ne protège pas : c'est l'objet du lot D, et de l'annexe de ce rapport.
+
+**Le menu public.** Huit entrées en sortent, mises en commentaire avec la date et, pour les pages déplacées, leur ancienne adresse :
+
+| Entrée | Adresse |
+|---|---|
+| Hub Imports | `/admin/imports` (était `/imports`) |
+| Hub Sourcing | `/admin/sourcing` (était `/sourcing-hub`) |
+| Tableau de Bord Inventaire | `/admin/inventaire` (était `/inventory-dashboard`) |
+| Enrichissement PubChem | `/admin/enrichissements` (était `/enrichissement`) |
+| Tableau de complétude | `/admin/completude` |
+| Enrichissement Phylo | `/admin/phylo-enrichment` |
+| Enrichissement Bibliographique | `/admin/bibliographic-enrichment` |
+| Couverture APIs | `/admin/api-coverage` |
+
+L'entrée « Procédés d'Extraction » visait `/admin/extraction-methods`, qui redirige depuis l'étape 3 vers la page publique `/methodes-extraction` : elle y mène directement, sans l'étiquette ADMIN. L'entrée « Administration » (`/admin`) reste dans le groupe Projet. C'est la seule porte vers l'administration depuis le menu ; ni l'en-tête ni le pied de page n'en ont d'autre. Si je l'avais retirée aussi, plus rien ne menait à `/admin` : je la garde jusqu'à l'étape 6, qui réécrit le menu. Dis-moi si tu la veux ailleurs.
+
+**Le menu d'administration.** `client/src/config/adminMenu.ts` porte les dix lignes « admin » de sort « menu », à leur adresse canonique, avec le titre du plan, dans l'ordre du plan : Tableau de bord, File de révision IA, Complétude, Qualité des données, État des services, Validation des contributions, Enrichissements, Imports et exports, Liaisons, Sourcing. La page `/admin` les affiche sous son titre, avant ses statistiques et ses cartes. Le test compare la liste au plan ; le garde-fou vérifie dans Chromium que ce sont les dix premiers liens de la page. Je n'ai pas construit de coquille d'administration : les autres pages d'administration n'affichent pas ce menu.
+
+**Les liens.** Une fois les routes déplacées, tout lien du site vers un outil serait passé par la redirection de son ancienne adresse. `tools/repointer-liens.ts` les a réécrits : 172 adresses dans 59 fichiers (chaînes, gabarits comme `/plants/${id}/edit`, et clés d'objet). Six autres l'ont été à la main, sur les pages pivots : quatre liens de `Admin` et un d'`ImportsHub` passaient par une redirection de l'étape 3 (`/batch-import`, `/admin/extraction-methods`, `/admin/europeana-map`, `/accords`), et le lien « Page dédiée » de `SourcingHub` composait son adresse (`/sourcing/${cat}`), ce que ni le script ni le test ne savaient lire — ses deux adresses sont maintenant écrites en toutes lettres.
+
+Le brief ne demandait que les quatre pages pivots. Je suis allé au-delà pour deux raisons. La table du fil d'Ariane de l'en-tête (`DynamicBreadcrumb.tsx`) est indexée par adresse : sans ses 38 lignes mises à jour, les pages déplacées perdaient leur titre dans le fil. Et les outils se renvoient les uns aux autres. Le script est versionné, liste par défaut et n'écrit qu'avec `--appliquer` ; il servira à l'étape 5 (`--rubrique` prend le nom d'une rubrique du plan). Un test échoue si une adresse écrite en dur vise de nouveau l'ancienne adresse d'un outil.
+
+**`LeafEconomyForm`** (point 7 des décisions). Le formulaire lit sa propre adresse pour savoir s'il crée ou s'il modifie. Ses deux comparaisons suivent les nouvelles adresses. Le garde-fou l'ouvre en création (titre « Nouvel échantillon », par la nouvelle et par l'ancienne adresse) et en modification. En modification, il plante sur la base de test, comme avant l'étape : c'est la panne déjà relevée (`climaticAxis` et `usage` y sont du texte qui n'est pas du JSON). Le test vérifie donc autre chose que l'affichage : le formulaire demande l'échantillon au serveur, ce qu'il ne fait que s'il s'est reconnu en modification. Les dix autres composants qui lisent leur adresse (`useRoute`) comparent tous une adresse où une page est servie ; aucun n'a bougé à cette étape. Ils sont listés au point 7, pour l'étape 5.
+
+**Pour le lot D : ce qu'un visiteur sans session obtient sous `/admin`.** J'ai ouvert les 131 pages de la rubrique « admin » sans session, sur la base de test, en notant l'écran affiché et la réponse de chaque procédure. Le détail est en annexe.
+
+| Ce que fait la page sans session | Pages |
+|---|---|
+| Elle affiche ses données | 93 |
+| Elle affiche un écran de connexion ou de refus | 20, dont 16 où des lectures répondent quand même |
+| Elle s'affiche sans rien demander au serveur à l'ouverture (formulaires, imports) | 14 |
+| Le serveur refuse toutes ses lectures | 4 |
+
+- **Les fournisseurs d'abord.** `/admin/sourcing` et ses sept pages par pays ou par filière affichent les fournisseurs sans session : `extendedSuppliers.getAll`, `getByCountry`, `getCannabisSuppliers` et `getTabacSuppliers` sont publiques. `/admin/sourcing/fournisseurs` affiche « Accès réservé » ; `/admin/sourcing/reseau` ne lit rien au serveur.
+- **158 procédures différentes ont répondu sans session** à l'ouverture de ces pages (hors `auth.*`).
+- **Lecture des fichiers des pages**, sans rien lancer : ils appellent 219 procédures publiques, 129 réservées à une session et 77 à l'administrateur. Parmi les publiques, deux écritures au sens de tRPC, `sparql.europeanaQuery` et `sparql.internalQuery` (des requêtes de lecture envoyées en POST), et six lectures dont le nom évoque un traitement : `bibliography.enrichFromDOI`, `bibliography.enrichFromTitle`, `europeana.enrichPlantQidBatch`, `taxonomyEnrichment.enrichPlantTaxonomy`, `taxonomyEnrichment.runBatchEnrichment`, `tropicosEnrichment.batchSearchNames`. J'ai lu la troisième : elle ne modifie rien, mais elle part à chaque ouverture de `/admin/europeana-qid-batch`, sans session, et interroge Europeana. Je n'ai pas lu les cinq autres.
+- **Limites.** La base de test, pas la vraie. Les lectures faites à l'ouverture seulement : ni les onglets, ni les boutons. La lecture des fichiers s'arrête au fichier de la page : les appels de ses composants n'y sont pas. Je n'ai appelé aucune écriture.
+
+**Relevé à l'étape 4, hors périmètre, non corrigé.**
+
+- L'accueil mène à trois outils d'administration (`/admin`, `/admin/sparql-explorer`, `/admin/sourcing/reseau`), et une visite guidée passe par `/admin/contributions/ajouter` (c'était `/contributor`). Ces liens fonctionnent. Le brief ne retire les outils que du menu ; l'accueil et les visites guidées relèvent de l'étape 6 ou du lot D.
+- Sur la page `/admin`, la carte « Import par Lot » annonce un import de données JSON ou CSV et mène à l'import d'images de la galerie. C'était déjà le cas (`/batch-import`).
+- `client/src/components/MegaMenu.tsx`, un ancien menu, n'est importé nulle part : l'en-tête utilise `MegaMenuOptimized`, qui lit `navigationConfig.ts`. Le script y a repointé cinq liens, que personne ne voit.
+- Le rapport de l'étape 3 comptait cinq entrées du menu visant une adresse redirigée. C'était faux : il y en avait seize, pour quatorze adresses. Le chiffre corrigé est au point 8.
+
 ## Les six composants qu'aucune adresse n'atteint
 
 Le brief en compte sept. `GenerateurFormules` est de nouveau servi depuis le lot E0 (`/outils/generateur-formules`). Les fichiers des six autres restent en place.
@@ -299,11 +373,33 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 | `pnpm test:standalone` (garde-fou complet) | 101 tests verts sur 101, en 5 minutes 40. Les 85 lignes de la table sont ouvertes une à une dans Chromium : chacune arrive à l'adresse que la table donne. |
 | Intégration continue | Sur `d24a3bd` : tous les contrôles verts, garde-fou compris. Sur `6e91772` (les tests seuls) : « Liens internes » (avec le plan du site) et le garde-fou rouges, comme attendu ; le reste vert, types compris. |
 
+### Après l'étape 4
+
+| Vérification | Résultat |
+|---|---|
+| Tests de l'étape 4 sur le site d'avant le correctif (`1e9984d`) | Rouges, comme attendu : 9 échecs sans navigateur (7 dans `server/administration.test.ts`, 2 dans `server/navigationConfig.test.ts`), 4 dans Chromium (la carte de `SourcingHub` à `/admin/sourcing`, le menu d'administration, le formulaire d'échantillon en création et en modification). `pnpm check` : aucune erreur de type sur ce commit. |
+| `server/administration.test.ts` | 13 tests verts. |
+| `server/plan-du-site.test.ts` | 23 tests verts. 410 lignes conformes, 71 dans la liste des écarts. |
+| `server/liens-internes.test.ts`, `server/navigationConfig.test.ts` | 12 et 18 tests verts. |
+| `pnpm redirections --verifier` | La table versionnée est à jour : 136 redirections (130 fixes, 6 à paramètre). |
+| `pnpm exec tsx tools/repointer-liens.ts --rubrique admin` | 0 adresse à réécrire, 0 à reprendre à la main. |
+| `pnpm test` | 125 fichiers, 1 726 tests verts, 1 ignoré. |
+| `pnpm check` | Aucune erreur de type. |
+| `pnpm build:standalone` | Construit sans erreur. |
+| `python3 analyze-navigation.py` | Code 0 ; aucun lien cassé. |
+| `pnpm test:standalone` (garde-fou complet) | 104 tests verts sur 104, en 5 minutes 45. Les 396 pages gardées sont ouvertes à l'adresse où elles sont servies, et aucune ne change d'adresse ; les 136 lignes de la table arrivent à l'adresse que la table donne. |
+| Balayage sans session des 131 pages d'administration | Fait une fois, à la main, sur le site construit et la base de test, une adresse par page pour le limiteur de débit. Résultat en annexe. Ce n'est pas un test : aucun droit ne change à cette étape, il n'y a rien à faire passer au vert. |
+| Intégration continue | Sur `a0c63b7` : tous les contrôles verts, garde-fou compris. Sur `1e9984d` (les tests seuls) : le garde-fou rouge, comme attendu ; le reste vert, types compris — le test sans navigateur n'était pas encore rejoué par l'intégration continue (voir ci-dessous). |
+
+`pnpm test` n'est pas rejoué par l'intégration continue : son travail « Integration Tests » s'arrête avec un avis quand le secret `CI_DATABASE_URL` n'est pas configuré, ce qui est le cas. Le test de l'étape 4 ne demande ni base ni navigateur ; je l'ai ajouté au travail « Liens internes », à côté du test du plan (commit `a0c63b7`). `server/navigationConfig.test.ts` et le reste de `pnpm test` ne tournent donc que sur un poste.
+
 ## Ce qui n'a pas pu être vérifié
 
 - **La vraie base.** Tout est vérifié sur la base de test. Les cinq pages en erreur de procédure s'y ouvrent ; je ne sais pas ce qu'elles font sur les données réelles. Requêtes en fin de rapport.
 - **Les pages sans session, une à une.** Le garde-fou travaille connecté en administrateur, sauf pour les huit pages de l'étape 2. Le balayage sans session a été fait une fois, à la main, à trois pages de front : il a déclenché le limiteur de débit sur 117 pages. Les comptes d'en-têtes n'en dépendent pas ; les erreurs de procédure relevées sans session, si.
-- **Les 85 redirections, au-delà de l'adresse d'arrivée.** Le garde-fou vérifie que chacune arrive à la bonne adresse, et le test du plan que cette adresse sert une page. Il ne rouvre pas la page d'arrivée pour chaque ligne ; les pages gardées sont ouvertes par le balayage de l'étape 1 bis.
+- **Les 136 redirections, au-delà de l'adresse d'arrivée.** Le garde-fou vérifie que chacune arrive à la bonne adresse, et le test du plan que cette adresse sert une page. Il ne rouvre pas la page d'arrivée pour chaque ligne ; les pages gardées sont ouvertes par le balayage de l'étape 1 bis.
+- **Les droits, sur la vraie base et au-delà de l'ouverture.** Le relevé sans session de l'étape 4 dit ce qui répond à l'ouverture de chaque page d'administration, sur la base de test. Il ne dit rien des onglets, des boutons ni des écritures : je n'en ai appelé aucune.
+- **Le formulaire d'échantillon en modification.** Il plante sur la base de test (panne déjà relevée) ; je n'ai pas pu voir son titre « Modifier … » à la nouvelle adresse. Le garde-fou vérifie qu'il s'y reconnaît en modification, pas qu'il s'affiche.
 - **L'aspect.** J'ai regardé les captures des dix pages corrigées, pas jugé leur mise en page au-delà de l'en-tête et du pied de page.
 
 ## Ce qui reste ouvert
@@ -317,7 +413,7 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 | 3. `analyze-navigation.py` | Lire le routeur comme le test du plan | Fait. |
 | 4 et 5. Pannes relevées | Confiées à la session « suite du lot E0 » | Je n'y ai pas touché. La liste est ci-dessous, avec trois pannes de plus. |
 | 6. `/historique-formules` | La ligne reste à trancher | Rien de fait. |
-| 7. `LeafEconomyForm` | À l'étape 4 | Voir l'étape 4. |
+| 7. `LeafEconomyForm` | À l'étape 4 | Fait à l'étape 4 : le formulaire lit ses deux nouvelles adresses. |
 | 10. `CLAUDE.md` | En fin de lot | Pas encore touché. |
 | 11. Pull request | En brouillon | Ouverte : #5. |
 
@@ -327,16 +423,16 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 
 | Adresses | Erreur |
 |---|---|
-| `/inventory-dashboard`, `/tableau-inventaire`, `/stock-dashboard` | `toFixed is not a function` (colonne `DECIMAL` reçue en texte) |
+| `/admin/inventaire` (était `/inventory-dashboard` ; `/tableau-inventaire` et `/stock-dashboard` y mènent) | `toFixed is not a function` (colonne `DECIMAL` reçue en texte) |
 | `/ms-spectra`, `/spectres-masse`, `/mass-spectrometry` | `Cannot read properties of undefined (reading 'sort')` |
 | `/recette/:id` | `proportion.toFixed is not a function` (même famille) |
-| `/galerie`, `/gallery` | `<Select.Item />` à valeur vide (un des 17 que la session « suite du lot E0 » traite) |
+| `/admin/galerie` (était `/galerie` ; `/gallery` y mène) | `<Select.Item />` à valeur vide (un des 17 que la session « suite du lot E0 » traite) |
 | `/admin/liaison-cigarillos-molecules` | `g.map is not a function` |
 | `/landraces/:slug`, quand la fiche existe | `percentage.toFixed is not a function` (colonne `DECIMAL` reçue en texte) |
 | `/storyline/:slug`, quand le fil narratif existe | `JSON.parse` d'une colonne qui ne contient pas du JSON. La valeur de la base de test est synthétique : à confirmer sur la vraie base, mais la lecture n'est pas protégée. |
-| `/san-andres/echantillon/:id/edit` | `Cannot read properties of null (reading 'includes')` |
+| `/admin/san-andres/echantillons/:id/modifier` (était `/san-andres/echantillon/:id/edit`) | `Cannot read properties of null (reading 'includes')` : `climaticAxis` et `usage` sont lues comme du JSON, et la base de test y porte du texte quelconque. À confirmer sur la vraie base (requête 4). |
 
-`/inventory-dashboard` est au menu actuel. Le plan garde ces huit pages : quatre dans l'espace public (`/spectres-masse`, `/recette/:id`, `/landraces/:slug`, `/storyline/:slug`), quatre sous `/admin`.
+L'inventaire n'est plus au menu public depuis l'étape 4. Le plan garde ces huit pages : quatre dans l'espace public (`/spectres-masse`, `/recette/:id`, `/landraces/:slug`, `/storyline/:slug`), quatre sous `/admin`.
 
 **5. `/molecule/:id`** : `bibliographySources.getPubChemLiterature` répond par une erreur 500 (« fetch failed ») quand PubChem ne répond pas. La page s'affiche ; la règle de `CLAUDE.md` voudrait une erreur typée.
 
@@ -346,9 +442,9 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 
 ### Pour les étapes suivantes
 
-**7. `LeafEconomyForm` reconnaît le mode « nouveau » à l'adresse `/san-andres/echantillon/new`, écrite en dur** (`useRoute`). À l'étape 4, quand la page passera à `/admin/san-andres/echantillons/nouveau`, cette ligne du composant devra suivre.
+**7. Dix composants lisent leur propre adresse** (`useRoute`), comme le faisait `LeafEconomyForm`, traité à l'étape 4 : `AromaticRarityDetailPage`, `LeafEconomyDetail`, `MatierePremierePage`, `NicotianaSpeciesDetail`, `OdeurSitueeDetail`, `PrototypeDetail`, `RecetteColombie`, `TestExtractionDetail`, `TobaccoLandraceDetail`, `VarietyGenealogyPage`. Si l'étape 5 déplace leur page, l'adresse qu'ils comparent doit suivre, sans quoi la fiche ne trouve plus son objet. `tools/repointer-liens.ts` réécrit ces adresses avec les autres ; le balayage du garde-fou ouvre chaque fiche à sa nouvelle adresse.
 
-**8. Liens internes vers une adresse redirigée : 474 chaînes dans 141 fichiers, pour 81 adresses**, relevées dans tout `client/src` après l'étape 3. Ils fonctionnent, par la redirection. Avant l'étape 3, ils étaient 124 dans 41 fichiers : les 75 adresses qui affichaient une page sont devenues des redirections.
+**8. Liens internes vers une adresse redirigée : 468 chaînes dans 139 fichiers, pour 81 adresses**, relevées dans tout `client/src` après l'étape 4 (474 chaînes dans 141 fichiers après l'étape 3). Aucune ne vise l'ancienne adresse d'un outil passé sous `/admin`. Ils fonctionnent, par la redirection. Avant l'étape 3, ils étaient 124 dans 41 fichiers : les 75 adresses qui affichaient une page sont devenues des redirections.
 
 | Adresse redirigée | Fichiers |
 |---|---|
@@ -358,15 +454,15 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 | `/leaf-economies` | 15 |
 | `/resines-cbd` | 14 |
 | `/gammes/petrichor` | 11 |
-| `/gammes/volcanique`, `/accords`, `/terroirs`, `/ms-spectra` | 10 chacune |
-| `/gcms-chromatograms` | 9 |
+| `/gammes/volcanique`, `/terroirs`, `/ms-spectra` | 10 chacune |
+| `/accords`, `/gcms-chromatograms` | 9 chacune |
 | `/recherche-avancee`, `/compare-spectra` | 8 chacune |
 | `/gammes/biolab` | 7 |
 | 67 autres adresses | 1 à 6 chacune |
 
 Le brief ne repointe les liens qu'à l'étape 5, pour les pages renommées. Les deux adresses les plus citées, `/molecule/:id` et `/plants/:id`, ne sont pas des pages renommées : aucune étape ne les repointe. Chaque clic sur un tel lien passe donc par une redirection, sans rechargement. Dis-moi si tu veux que l'étape 5 repointe aussi ces liens.
 
-Cinq entrées du menu actuel visent une adresse redirigée : `/admin/extraction-methods`, `/compound-search`, `/gcms-chromatograms`, `/leaf-economies`, `/ms-spectra`. Elles fonctionnent ; l'étape 6 réécrit le menu.
+Quinze entrées du menu actuel visent une adresse redirigée, pour treize adresses : `/terroirs`, `/aromatic-rarities`, `/final-recipes`, `/analysis-hub` (deux fois), `/smiles`, `/genealogy`, `/leaf-economies`, `/gcms-chromatograms`, `/ms-spectra`, `/compound-search`, `/percepts`, `/stats-olfactives`, `/recherche-avancee` (deux fois). Elles fonctionnent ; l'étape 6 réécrit le menu. Le rapport de l'étape 3 en comptait cinq : c'était faux, il y en avait seize (ces quinze et `/admin/extraction-methods`, repointée à l'étape 4).
 
 **8 bis. Relevé à l'étape 3, hors périmètre, non corrigé.**
 
@@ -402,3 +498,158 @@ Lecture seule. Elles disent si les cinq pages en erreur de procédure le 16.11 s
 ```sql
 SELECT COUNT(*) AS plantes FROM plants;
 ```
+
+**4. Le formulaire d'échantillon de San Andrés, en modification** (`/admin/san-andres/echantillons/:id/modifier`). Il plante sur la base de test parce que deux colonnes de texte, lues comme du JSON, n'en contiennent pas. Combien d'échantillons réels sont dans ce cas ? Attendu : 0 sur les deux lignes ; sinon, le formulaire plante pour ces échantillons.
+
+```sql
+SELECT COUNT(*) AS echantillons,
+       SUM(climatic_axis IS NOT NULL AND climatic_axis <> '' AND NOT JSON_VALID(climatic_axis)) AS axes_illisibles,
+       SUM(`usage` IS NOT NULL AND `usage` <> '' AND NOT JSON_VALID(`usage`)) AS usages_illisibles
+FROM leaf_economies;
+```
+
+**5. Pour le lot D : ce que les pages de sourcing montrent sans session.** Sur le site branché à la copie, sans se connecter, ouvrir `/admin/sourcing` et `/admin/sourcing/tabac`. Sur la base de test, les fournisseurs s'affichent. Combien de lignes, et avec quels contacts, sont ainsi lisibles ?
+
+```sql
+SELECT COUNT(*) AS fournisseurs FROM extended_suppliers;
+```
+
+## Annexe — pour le lot D : les pages sous `/admin`, ouvertes sans session
+
+Relevé du 06.12.2026, après l'étape 4, sur le site construit en mode autonome et la base de test. Chaque page de la rubrique « admin » du plan (131) est ouverte dans Chromium sans session ; les fiches le sont avec l'objet 1. Sont notés : l'écran affiché, et la réponse de chaque procédure appelée à l'ouverture. Une procédure « répond » quand le serveur rend un résultat ; `auth.*` n'est pas compté. L'étape 4 n'a changé aucun de ces droits : avant elle, les mêmes pages répondaient de la même façon, à leur ancienne adresse.
+
+**a. 93 pages affichent leurs données sans session**
+
+| Adresse | Page | Procédures qui répondent sans session |
+|---|---|---|
+| `/admin/sourcing` | Sourcing | `extendedSuppliers.getAll` |
+| `/admin/sourcing/amerique-du-nord` | Sourcing Amérique du Nord | `extendedSuppliers.getByCountry` |
+| `/admin/sourcing/cannabis` | Sourcing cannabis | `extendedSuppliers.getCannabisSuppliers` |
+| `/admin/sourcing/colombie` | Sourcing Colombie | `extendedSuppliers.getByCountry` |
+| `/admin/sourcing/france` | Sourcing France | `extendedSuppliers.getByCountry` |
+| `/admin/sourcing/inde` | Sourcing Inde | `extendedSuppliers.getByCountry` |
+| `/admin/sourcing/madagascar` | Sourcing Madagascar | `extendedSuppliers.getByCountry` |
+| `/admin/sourcing/tabac` | Sourcing tabac | `extendedSuppliers.getTabacSuppliers` |
+| `/admin` | Tableau de bord | `admin.getStats` |
+| `/admin/accords` | Gestion des accords | `accords.list`, `families.list` |
+| `/admin/ai-batch-enrich` | Enrichissement IA par lot | `plants.getBatchEnrichStats`, `rawMaterials.getBatchEnrichStats`, `system.services` |
+| `/admin/ai-batch-enrich-molecules` | Enrichissement IA des molécules | `molecules.getBatchEnrichStats`, `system.services` |
+| `/admin/api-coverage` | Couverture des API | `apiCoverage.getGlobalCoverage` |
+| `/admin/audits/molecules-recettes` | Audit molécules–recettes | `molecules.getAllRecetteRelationsWithNames`, `molecules.getRecetteAuditStats`, `molecules.getRecetteSuggestions` |
+| `/admin/audits/plantes-molecules` | Audit plantes–molécules | `linkingCoverage.getPlantMoleculeAuditStats` |
+| `/admin/audits/plantes-terroirs` | Audit plantes–terroirs | `plantTerroirs.getAllWithNames`, `plantTerroirs.getAuditStats`, `plantTerroirs.getSuggestions` |
+| `/admin/bibliographic-enrichment` | Enrichissement bibliographique | `bibliography.getLinkStats`, `bibliography.getStats`, `bibliography.list`, `system.services` |
+| `/admin/bibliographie` | Gestion de la bibliographie | `bibliography.getLinkedAxes`, `bibliography.getStats`, `bibliography.list`, `researchAxes.list` |
+| `/admin/bundle-visualizer` | Visualisation du bundle | `admin.getBundleStats` |
+| `/admin/chebi-batch` | Enrichissement ChEBI | `molecules.getEnrichmentStats` |
+| `/admin/chemical-family-linking` | Liaison molécules–familles chimiques | `chemicalFamilies.listWithCount`, `molecules.listPage` |
+| `/admin/cinema-smellscapes` | Smellscapes cinématographiques | `cinemaSmellscapes.stats` |
+| `/admin/coconut-batch` | Enrichissement COCONUT par lot | `coconut.getEnrichmentStats` |
+| `/admin/coconut-enrichment` | Enrichissement COCONUT | `coconutEnrichment.getStats` |
+| `/admin/data-quality` | Qualité des données | `dataCleanup.analyzeDuplicates`, `dataCleanup.analyzeLinkCoverage`, `dataCleanup.getMoleculesWithoutPlants`, `dataCleanup.getMoleculesWithoutRecettes`, `dataCleanup.getPlantsWithoutMolecules`, `dataCleanup.previewEnrichFormulas`, `dataQuality.getMetrics` |
+| `/admin/duplicates` | Gestion des doublons | `duplicates.analyzeMolecules`, `duplicates.analyzePlants` |
+| `/admin/enrichissements/ifra` | Statuts IFRA et enrichissement | `ifra.getEnrichmentStats`, `ifra.getMoleculesByStatus`, `ifra.getStats` |
+| `/admin/enrichissements/pubchem-fiches` | Enrichissement PubChem par fiche | `pubchem.getAllMoleculesToEnrich`, `pubchem.getEnrichmentStats`, `pubchem.getMoleculesToEnrich` |
+| `/admin/enrichissements/pyrfume` | Intégration Pyrfume | `pyrfume.getDatasets`, `pyrfume.getKnownDatasets`, `pyrfume.getStats`, `pyrfume.getUnmappedMolecules` |
+| `/admin/europeana` | Explorateur Europeana | `europeana.stats` |
+| `/admin/europeana-qid-batch` | Enrichissement QID des plantes | `europeana.enrichPlantQidBatch` |
+| `/admin/familles` | Gestion des familles | `families.list` |
+| `/admin/galerie` | Galerie d'images de travail (plante ensuite sur la base de test) | `gallery.getStats`, `gallery.list`, `plants.list` |
+| `/admin/gbif-batch` | Enrichissement GBIF par lot | `gbif.getStats` |
+| `/admin/gbif-enrichment` | Enrichissement GBIF | `gbifEnrichment.getStats` |
+| `/admin/goodscents-import` | Import GoodScents | `goodscents.getCoverageStats`, `goodscents.getTopDescriptors` |
+| `/admin/historique` | Historique des modifications | `history.getRecent` |
+| `/admin/import-export-plants` | Import et export des plantes | `plantVarieties.getAll`, `plants.list` |
+| `/admin/imports/molecules-recettes` | Import CSV molécules–recettes | `molecules.listPage`, `recettes.list` |
+| `/admin/imports/plantes-terroirs` | Import CSV plantes–terroirs | `plantTerroirs.getAllWithNames`, `plants.list`, `terroirs.getAll` |
+| `/admin/inventaire` | Inventaire du stock (plante ensuite sur la base de test) | `rawMaterials.getAll`, `rawMaterials.getAllInventory`, `rawMaterials.getInventoryStats` |
+| `/admin/iucn-enrichment` | Enrichissement UICN | `iucnEnrichment.getStats` |
+| `/admin/knapsack-batch` | KNApSAcK : liaisons plante–molécule | `knapsack.getStats` |
+| `/admin/knowledge-graph` | Graphe de connaissances | `sparql.internalQuery` |
+| `/admin/liaison-cigarillos-molecules` | Liaison cigarillos–molécules (plante ensuite sur la base de test) | `cigarilloMoleculeLinks.list`, `cigarilloMoleculeLinks.stats`, `molecules.listPage`, `recipes.getAll` |
+| `/admin/liaison-recettes-molecules` | Liaison recettes–molécules | `molecules.listPage`, `recettes.list` |
+| `/admin/liaisons` | Liaisons | `linkingCoverage.getStats` |
+| `/admin/liaisons/h2-plantes-menacees` | Liaisons H2, plantes menacées | `leafEconomies.list`, `referenceEntityLinks.getStats`, `v3References.getAll` |
+| `/admin/liaisons/h3-traditions` | Liaisons H3, traditions olfactives | `civilisations.list`, `v3References.list` |
+| `/admin/liaisons/molecules-recettes` | Liaison molécules–recettes | `molecules.listPage`, `recettes.getAllWithMolecules`, `recettes.list` |
+| `/admin/liaisons/molecules-recettes-en-masse` | Liaisons molécules–recettes en masse | `molecules.getAllRecetteRelationsWithNames`, `molecules.listPage`, `recettes.list` |
+| `/admin/liaisons/objectif-couverture` | Objectif de couverture des liaisons | `linkingCoverage.getPlantMoleculeAuditStats`, `linkingCoverage.getStats`, `molecules.listPage`, `plants.list` |
+| `/admin/liaisons/plantes-molecules` | Liaisons plantes–molécules | `contributor.getAllPlantMoleculeLinks`, `contributor.getEnrichmentStats`, `contributor.getOrphanMolecules`, `contributor.getOrphanPlants`, `contributor.getPlantMoleculeStats` |
+| `/admin/liaisons/plantes-terroirs` | Liaison plantes–terroirs | `plantTerroirs.getAll`, `plantTerroirs.getNetworkStats`, `plants.list`, `terroirs.getAll` |
+| `/admin/liaisons/plantes-terroirs-en-masse` | Liaisons plantes–terroirs en masse | `plantTerroirs.getAllWithNames`, `plants.list`, `terroirs.getAll` |
+| `/admin/liaisons/references-entites` | Liaisons références–entités | `molecules.listPage`, `plants.list`, `referenceEntityLinks.getAll`, `v3References.getAll` |
+| `/admin/lotus-batch` | LOTUS : liaisons plante–molécule par lot | `gbif.getPlantsToEnrich`, `lotus.getStats` |
+| `/admin/lotus-enrichment` | Enrichissement LOTUS | `lotusEnrichment.getStats` |
+| `/admin/matieres` | Gestion des matières premières | `laboratoire.list` |
+| `/admin/matieres/nouvelle` | Nouvelle matière première | `extractionMethods.getAll`, `plants.list`, `terroirs.getAll` |
+| `/admin/molecule-manager` | Doublons et relations des molécules | `moleculeManager.getDuplicateGroups`, `moleculeManager.getStats` |
+| `/admin/molecule-origins` | Origines géographiques des molécules | `geographicOrigins.list`, `geographicOrigins.listWithMoleculeCount`, `molecules.listPage` |
+| `/admin/molecule-qid-enrichment` | Enrichissement QID des molécules | `moleculesQid.getMoleculesWithoutQid`, `moleculesQid.getQidCoverageStats` |
+| `/admin/molecules` | Gestion des molécules | `molecules.listPage` |
+| `/admin/nose` | NOSE, ontologie olfactive | `olfactiveEmissions.getStats`, `olfactiveExperiences.getStats`, `olfactiveExperiences.list` |
+| `/admin/phylo-enrichment` | Enrichissement phylogénétique | `gbif.getStats`, `ncbiTaxonomy.getStatus`, `phyloBatch.getGenera`, `powoKew.getStatus` |
+| `/admin/plant-molecules` | Gestion plantes–molécules | `contributor.getPlantMoleculeStats` |
+| `/admin/plantes/:id/modifier` | Modifier une plante | `plants.getById` |
+| `/admin/plants-manage` | Gestion des plantes | `plantsAdmin.getCoverageStats`, `plantsAdmin.listPaginated` |
+| `/admin/pubchem-batch` | Enrichissement PubChem par lot | `molecules.getEnrichmentStats` |
+| `/admin/pubchem-iupac-batch` | Noms IUPAC via PubChem | `pubchemIupac.getIupacStats` |
+| `/admin/qid-cas-validator` | Validation des QID par le CAS | `moleculesQid.getQidCoverageStats` |
+| `/admin/recettes` | Gestion des recettes | `recettes.list` |
+| `/admin/reclassify-molecules` | Reclassification des matières premières | `dataCleanup.getMisclassifiedMolecules` |
+| `/admin/references` | Gestion des références | `molecules.listPage` |
+| `/admin/san-andres/echantillons/:id/modifier` | Modifier un échantillon (plante ensuite sur la base de test) | `leafEconomies.getById` |
+| `/admin/services` | État des services | `system.services` |
+| `/admin/smiles-batch` | Enrichissement SMILES | `smilesEnrichment.getSmilesStats` |
+| `/admin/sparql-explorer` | Explorateur SPARQL | `sparql.noseStats` |
+| `/admin/statistiques` | Tableau de bord analytique | `molecules.listPage`, `recettes.list` |
+| `/admin/statistiques/avancees` | Tableau de bord analytique avancé | `analytics.getActivityTimeline`, `analytics.getDashboardStats`, `analytics.getMostViewedMolecules`, `analytics.getMostViewedRecipes`, `analytics.getPopularSearches`, `analytics.getStatistics`, `molecules.listPage`, `recettes.list` |
+| `/admin/storylines` | Gestion des fils narratifs | `storylines.getStats`, `storylines.list` |
+| `/admin/synergies` | Gestion des synergies | `synergies.getAllMoleculeSynergies`, `synergies.list` |
+| `/admin/tableau-recherche` | Tableau de bord de recherche | `favorites.list`, `molecules.listPage`, `prototypes.list`, `recettes.list`, `synergies.list` |
+| `/admin/taxonomy-enrichment` | Enrichissement taxonomique | `taxonomyEnrichment.getPlantsWithoutFamily`, `taxonomyEnrichment.getTaxonomyCoverageStats` |
+| `/admin/terroirs-geocode` | Géocodage des terroirs | `geographicOrigins.list`, `system.services` |
+| `/admin/thermal-matrix` | Matrice thermique ABSORBE | `rawMaterials.getThermalMatrix` |
+| `/admin/tropicos-enrichment` | Enrichissement Tropicos | `tropicosEnrichment.getStats` |
+| `/admin/v3-migration` | Migration bibliographique v3 | `crossref.getCitationStats`, `sparql.getCacheStats`, `v3Migration.getMigrationStats`, `v3Migration.previewMigration` |
+| `/admin/varietes/nouvelle` | Nouvelle variété | `plantVarieties.getPlants` |
+| `/admin/variety-images` | Images des variétés | `system.services`, `varietyImages.getAll`, `varietyImages.getStats`, `varietyImages.getTerroirsWithImages` |
+| `/admin/wikidata-batch` | Enrichissement Wikidata | `wikidata.getStats`, `wikidata.listEnrichedMolecules` |
+| `/admin/wikimedia-batch` | Images botaniques Wikimedia | `wikimediaImages.getStats` |
+
+**b. 20 pages affichent un écran de connexion ou de refus ; pour 16 d'entre elles, des lectures répondent quand même**
+
+| Adresse | Page | Écran affiché | Procédures qui répondent sans session |
+|---|---|---|---|
+| `/admin/ai-classification` | Classification IA en masse | « Sign in to continue » | `ai.getUnclassifiedStats`, `system.services` |
+| `/admin/ai-classification-batch` | Classification IA par lot de 50 | « Sign in to continue » | `ai.getUnclassifiedMoleculesWithPlants`, `ai.getUnclassifiedStats`, `system.services` |
+| `/admin/classification-review` | File de révision IA | « Sign in to continue » | `classificationReviews.getPending`, `classificationReviews.getStats` |
+| `/admin/completude` | Complétude | « Accès restreint » | — |
+| `/admin/contributions` | Contributions reçues | « Accès réservé » | `plantContributions.getStats` |
+| `/admin/contributions/ajouter-simple` | Contribution simplifiée | « Connexion requise » | `molecules.listPage`, `plants.list` |
+| `/admin/enrichissements` | Enrichissements | « Connectez-vous » | `molecules.getEnrichmentStats`, `molecules.getUnenriched`, `molecules.getUnenrichedForChEBI` |
+| `/admin/galerie/import` | Import d'images par lot | « Connexion requise » | `batchImport.getCsvTemplate` |
+| `/admin/gcms-import` | Import GC-MS | « Accès réservé » | — |
+| `/admin/gestion` | Gestion du projet | « Accès restreint » | `molecules.listPage`, `plants.list`, `recettes.list` |
+| `/admin/herbier-des-disparus/:id/image` | Image d'une variété disparue | « Connexion requise » | `ghostVarieties.getById` |
+| `/admin/herbier-des-disparus/nouvelle` | Nouvelle variété disparue | « Connexion requise » | `ghostVarietyExtended.getMoleculesForLinking`, `ghostVarietyExtended.getPlantsForLinking` |
+| `/admin/import-export` | Import et export des données | « Connexion requise » | `importExport.getStats` |
+| `/admin/imports/csv-validation` | Import CSV avec validation | « Connexion requise » | — |
+| `/admin/niche-plant-linking` | Liaisons des plantes de niche | « Sign in to continue » | `contributor.getOrphanPlants`, `contributor.getPlantMoleculeStats`, `molecules.listPage` |
+| `/admin/notifications` | Notifications | « Sign in to continue » | `notifications.list` |
+| `/admin/orphan-molecules` | Molécules orphelines | « Sign in to continue » | `orphanMolecules.getStats`, `orphanMolecules.list` |
+| `/admin/progress-report` | Rapport de progression | « Sign in to continue » | `progressReports.getLatest`, `progressReports.getReport`, `progressReports.listSnapshots` |
+| `/admin/sourcing/fournisseurs` | Annuaire des fournisseurs | « Accès réservé » | — |
+| `/admin/validation` | Validation des contributions | « Accès refusé » | `validation.getStats` |
+
+**c. 14 pages s'affichent sans rien demander au serveur à l'ouverture** (formulaires et pages d'import : leurs appels partent à l'envoi)
+
+`/admin/contributions/ajouter`, `/admin/import-csv`, `/admin/import-csv-preview`, `/admin/imports`, `/admin/imports/liaisons-references`, `/admin/liaisons/references-suggestions`, `/admin/lotus-batch-genus`, `/admin/lotus-plant-linker`, `/admin/molecule-kg-enrichment`, `/admin/molecules/new`, `/admin/plantes/nouvelle`, `/admin/san-andres/echantillons/nouveau`, `/admin/sourcing/reseau`, `/admin/wikidata-sync`.
+
+**d. 4 pages dont le serveur refuse toutes les lectures sans session**
+
+| Adresse | Page | Procédures refusées |
+|---|---|---|
+| `/admin/data-quality-remediation` | Remédiation des données | `dataQualityRemediation.getDashboard`, `dataQualityRemediation.getLiveOrphanAudit`, `dataQualityRemediation.listCases`, `dataQualityRemediation.previewBibliographyNormalization`, `dataQualityRemediation.previewIntermediateConfidenceCas`, `dataQualityRemediation.previewSourcedOlfactoryProfiles`, `dataQualityRemediation.previewSourcedPlantMoleculeRelations` |
+| `/admin/variety-genealogy-import` | Import de généalogies de variétés | `varietyGenealogyImport.getTemplate` |
+| `/admin/zenodo-term-comparator` | Comparateur de termes Zenodo | `zenodoTermComparator.getOverview`, `zenodoTermComparator.listComparisons` |
+| `/admin/zenodo-term-review` | Revue des termes Zenodo | `zenodoOlfactoryPilot.exportFinalizations`, `zenodoOlfactoryPilot.getFinalizationPreview`, `zenodoOlfactoryPilot.getOverview`, `zenodoOlfactoryPilot.listProposals` |
