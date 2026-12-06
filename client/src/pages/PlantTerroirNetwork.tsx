@@ -10,6 +10,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AlertCircle, Network, Leaf, MapPin, Beaker, FlaskConical, RefreshCw } from "lucide-react";
 
+/**
+ * Valeur de l'entrée « Tous les pays ». Radix refuse un <SelectItem> dont la
+ * valeur est une chaîne vide (elle sert à vider la sélection) : la page
+ * plantait à l'ouverture. Le filtre, lui, reste "" quand aucun pays n'est choisi.
+ */
+const ALL_COUNTRIES = "__tous-les-pays__";
+
 export function PlantTerroirNetwork() {
   const [showPlants, setShowPlants] = useState(true);
   const [showTerroirs, setShowTerroirs] = useState(true);
@@ -170,14 +177,17 @@ export function PlantTerroirNetwork() {
                 {/* Filtre par pays */}
                 <div className="flex items-center gap-2">
                   <Label>Pays :</Label>
-                  <Select value={countryFilter} onValueChange={setCountryFilter}>
+                  <Select
+                    value={countryFilter || ALL_COUNTRIES}
+                    onValueChange={value => setCountryFilter(value === ALL_COUNTRIES ? "" : value)}
+                  >
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="Tous les pays" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Tous les pays</SelectItem>
+                      <SelectItem value={ALL_COUNTRIES}>Tous les pays</SelectItem>
                       {countries.map(country => (
-                        <SelectItem key={country} value={country || ""}>
+                        <SelectItem key={country} value={country}>
                           {country}
                         </SelectItem>
                       ))}

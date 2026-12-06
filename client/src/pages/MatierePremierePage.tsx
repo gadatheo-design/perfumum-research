@@ -756,12 +756,10 @@ export default function MatierePremierePage() {
                   {material?.terroir && (
                     <div className="mt-2 pt-2 border-t border-zinc-800">
                       <p className="text-zinc-500 text-xs mb-1">Terroir lié</p>
-                      <Link href={`/terroirsmap`}>
-                        <span className="text-amber-400 hover:text-amber-300 cursor-pointer flex items-center gap-1">
-                          {material?.terroir.name}
-                          <ExternalLink className="h-3 w-3" />
-                        </span>
-                      </Link>
+                      {/* Lot E0, 06.12.2026 : le nom menait à "/terroirsmap", sans route. Aucune page ne
+                          correspond sans ambiguïté (fiche /terroirs/:id, carte /carte-terroirs, onglet
+                          /terroirs?tab=carte) : le nom reste affiché, sans lien. */}
+                      <span className="text-amber-400">{material?.terroir.name}</span>
                       {material?.terroir.country && (
                         <p className="text-zinc-500 text-xs mt-1">{material?.terroir.country}</p>
                       )}

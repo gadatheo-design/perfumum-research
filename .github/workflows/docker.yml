@@ -18,6 +18,12 @@ name: Image Docker
 #   - sha-<commit complet>, qui ne bouge jamais : c'est elle qu'il faut
 #     utiliser pour un retour en arrière.
 # `latest` reste réservée à main.
+#
+# Déploiement automatique (lot E0), sur main seulement : si le secret
+# RENDER_DEPLOY_HOOK_URL existe, le travail « Déployer sur Render » attend que
+# le garde-fou du mode autonome soit vert sur le même commit, puis demande à
+# Render de déployer l'image sha-<commit> qui vient d'être publiée. Sans le
+# secret, il ne fait rien. Détail : docs/DEPLOIEMENT.md, étape 9.
 
 on:
   push:
@@ -110,3 +116,52 @@ jobs:
             echo "docker compose pull app && docker compose up -d app"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  deployer:
+    name: Déployer sur Render (main, si le hook est configuré)
+    needs: build
+    # main seulement. Les branches de travail publient une image d'essai, que
+    # personne ne déploie d'office ; une pull request ne publie rien.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # Le garde-fou s'arrête de lui-même au bout de 30 minutes.
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      # Lire l'état du garde-fou sur le même commit.
+      actions: read
+
+    steps:
+      - name: Le hook est-il configuré ?
+        id: hook
+        # Un secret ne se lit pas dans une condition `if:` : il passe par une
+        # variable d'environnement, et seule sa présence est retenue.
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "present=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=non" >> "$GITHUB_OUTPUT"
+            echo "Secret RENDER_DEPLOY_HOOK_URL absent : aucun déploiement demandé." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.hook.outputs.present == 'oui'
+
+      - name: Attendre le garde-fou sur ce commit
+        if: steps.hook.outputs.present == 'oui'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/attendre-garde-fou.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+
+      - name: Demander le déploiement à Render
+        if: steps.hook.outputs.present == 'oui'
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          # L'étiquette sha-<commit> ne bouge jamais : ce qui est déployé est
+          # exactement ce que le garde-fou vient de valider. Un nom d'image
+          # s'écrit en minuscules.
+          image="${REGISTRY}/${IMAGE_NAME,,}:sha-${GITHUB_SHA}"
+          .github/scripts/deployer-sur-render.sh "$image" | tee -a "$GITHUB_STEP_SUMMARY"

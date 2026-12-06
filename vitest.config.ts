@@ -57,6 +57,7 @@ export const DB_DEPENDENT_TESTS = [
   "server/molecule-origins.test.ts",
   "server/network.test.ts",
   "server/new-features.test.ts",
+  "server/pages-lot-e0.test.ts",
   "server/plants-molecules.test.ts",
   "server/point3-extended.test.ts",
   "server/points123.test.ts",

@@ -406,11 +406,13 @@ export default function ReseauAxes() {
     return [];
   }, [entriesData]);
   
-  // Récupérer les liens axe-bibliographie pour chaque axe
-  const axisReferenceQueries = axes?.map((axis: any) => 
-    trpc.researchAxes.getBibliography.useQuery(axis.id, {
-      enabled: !!axis.id,
-    })
+  // Récupérer les liens axe-bibliographie pour chaque axe.
+  // Un seul hook, quel que soit le nombre d'axes : jusqu'au lot E0 la page
+  // appelait useQuery dans une boucle sur les axes. La liste est vide au
+  // premier rendu puis remplie : le nombre de hooks changeait d'un rendu à
+  // l'autre, ce que React interdit, et la page plantait à l'arrivée des axes.
+  const axisReferenceQueries = trpc.useQueries(t =>
+    axes.map((axis: any) => t.researchAxes.getBibliography(axis.id, { enabled: !!axis.id }))
   );
   
   // Construire la map des références par axe

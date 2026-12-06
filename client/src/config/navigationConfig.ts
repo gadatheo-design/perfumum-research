@@ -84,7 +84,8 @@ export const NAV_GROUPS: NavGroup[] = [
         viewAllHref: "/tabacotheque",
         items: [
           { href: "/tabacotheque", label: "Vue d'ensemble", badge: "HUB" },
-          { href: "/tabacs-niche", label: "Tabacs Niche" },
+          // Lot E0, 06.12.2026 : était "/tabacs-niche", sans route ; la page TabacsNiche est à cette adresse.
+          { href: "/programmes-recherche/tabacs-niche", label: "Tabacs Niche" },
           { href: "/tabacs-naturels", label: "Tabacs Naturels" },
           { href: "/historic-cigarettes", label: "Cigarettes Historiques" },
           { href: "/recettes-cigarillos", label: "Recettes Cigarillos" },
@@ -134,11 +135,14 @@ export const NAV_GROUPS: NavGroup[] = [
         items: [
           { href: "/atlas", label: "Atlas Géo-Temporel" },
           { href: "/carte-plantes-gps", label: "Carte GPS Plantes" },
-          { href: "/traditions-olfactives", label: "Traditions Olfactives", badge: "HUB" },
+          // Retiré le 06.12.2026 (lot E0), aucune route ni page correspondante :
+          // { href: "/traditions-olfactives", label: "Traditions Olfactives", badge: "HUB" },
           { href: "/archives-olfactives", label: "Archives Olfactives" },
-          { href: "/timeline-civilisations", label: "Timeline des Traditions" },
+          // Retiré le 06.12.2026 (lot E0), aucune route ; plusieurs frises existent, aucune ne correspond sans ambiguïté :
+          // { href: "/timeline-civilisations", label: "Timeline des Traditions" },
           { href: "/europeana-map", label: "Carte Europeana" },
-          { href: "/comparaison-genres", label: "Comparaison Genres" },
+          // Retiré le 06.12.2026 (lot E0), aucune route ni page correspondante :
+          // { href: "/comparaison-genres", label: "Comparaison Genres" },
         ],
       },
       {
@@ -153,7 +157,8 @@ export const NAV_GROUPS: NavGroup[] = [
           { href: "/leaf-economies", label: "Leaf Economies" },
           { href: "/timeline-botanique", label: "Timeline botanique" },
           { href: "/molecules-disparues", label: "Molécules Disparues & IFRA" },
-          { href: "/classification-phylogenetique", label: "Classification Détaillée" },
+          // Retiré le 06.12.2026 (lot E0), aucune route ; /phylogenetique est déjà la première entrée de cette section :
+          // { href: "/classification-phylogenetique", label: "Classification Détaillée" },
         ],
       },
     ],

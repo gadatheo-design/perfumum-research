@@ -287,6 +287,10 @@ const MethodeAbsorbe = React.lazy(() => import('./pages/MethodeAbsorbe'));
 const MethodologieAbsorbe = React.lazy(() => import('@/pages/methodologie/MethodologieAbsorbe'));
 const MethodologieRecherche = React.lazy(() => import('@/pages/MethodologieRecherche').then(m => ({ default: m.MethodologieRecherche })));
 const GenerateurFormules = React.lazy(() => import('./pages/GenerateurFormules'));
+// Lot E0, 06.12.2026 : trois calculateurs dont les pages existaient sans route (voir /outils-hub plus bas).
+const ProportionsCalculator = React.lazy(() => import('./pages/ProportionsCalculator'));
+const DilutionCalculator = React.lazy(() => import('./pages/DilutionCalculator'));
+const CalculateurCout = React.lazy(() => import('./pages/CalculateurCout'));
 const HistoriqueFormules = React.lazy(() => import('./pages/HistoriqueFormules'));
 const EchelleAbsorbe = React.lazy(() => import('./pages/methodologie/EchelleAbsorbe'));
 const Pyrolyse = React.lazy(() => import('./pages/methodologie/Pyrolyse'));
@@ -822,8 +826,10 @@ function Router() {
       </Route>
       {/* Anciennes routes redirigées vers RecettesHub */}
       {/* Legacy redirects for accords and formules-reference */}
-      <Route path="/accords" component={() => <SimpleRedirect to="/recettes-hub?tab=accords" />} />
-      <Route path="/formules-reference" component={() => <SimpleRedirect to="/recettes-hub?tab=formules" />} />
+      {/* Lot E0, 06.12.2026 : ces deux redirections visaient /recettes-hub, qui n'a pas de route.
+          RecettesHub est servie à /recettes, et lit l'onglet dans ?tab=. */}
+      <Route path="/accords" component={() => <SimpleRedirect to="/recettes?tab=accords" />} />
+      <Route path="/formules-reference" component={() => <SimpleRedirect to="/recettes?tab=formules" />} />
       <LazyRoute path="/accords-legacy" component={Accords} />
       <LazyRoute path="/accords-dedies" component={AccordsDedies} />
       <LazyRoute path="/experimental-accords" component={ExperimentalAccords} />
@@ -869,11 +875,19 @@ function Router() {
       <Route path="/outils" component={() => <SimpleRedirect to="/outils-hub" />} />
       <LazyRoute path="/outils-hub" component={OutilsHub} />
       <Route path="/outils-formulation" component={() => <SimpleRedirect to="/outils-hub" />} />
+      {/* Lot E0, 06.12.2026 : ces quatre adresses redirigeaient vers le hub, dont les cartes renvoient
+          à ces mêmes adresses : on tournait en rond, et les pages ne s'affichaient jamais. Chaque page
+          reprend l'adresse que le hub utilise. Ces pages portent leur en-tête et leur pied de page :
+          LazyRouteRaw. Anciennes redirections, retirées :
       <Route path="/calculateur" component={() => <SimpleRedirect to="/outils-hub?tab=calculateurs" />} />
       <Route path="/outils/dilution" component={() => <SimpleRedirect to="/outils-hub?tab=calculateurs" />} />
       <Route path="/outils/calculateur-cout" component={() => <SimpleRedirect to="/outils-hub?tab=calculateurs" />} />
-      <Route path="/outils/editeur-formulation" component={() => <SimpleRedirect to="/outils-hub?tab=formulation" />} />
       <Route path="/outils/generateur-formules" component={() => <SimpleRedirect to="/outils-hub?tab=formulation" />} />
+          /outils/generateur-formules affiche GenerateurFormules, déclarée plus bas. */}
+      <LazyRouteRaw path="/calculateur" component={ProportionsCalculator} />
+      <LazyRouteRaw path="/outils/dilution" component={DilutionCalculator} />
+      <LazyRouteRaw path="/outils/calculateur-cout" component={CalculateurCout} />
+      <Route path="/outils/editeur-formulation" component={() => <SimpleRedirect to="/outils-hub?tab=formulation" />} />
       {/* Keep these as they're not in hub */}
       <Route path="/analyses">{() => <WithLayout><CorrelationAnalysis /></WithLayout>}</Route>
       <LazyRoute path="/absorbe-scale" component={AbsorbeScale} />
@@ -910,7 +924,10 @@ function Router() {
       <Route path="/methode-absorbe">{() => <WithLayout><MethodeAbsorbe /></WithLayout>}</Route>
       <Route path="/methodologie/absorbe">{() => <WithLayout><MethodologieAbsorbe /></WithLayout>}</Route>
       <Route path="/methodologie/recherche">{() => <WithLayout><MethodologieRecherche /></WithLayout>}</Route>
-      <Route path="/outils/generateur-formules">{() => <WithLayout><GenerateurFormules /></WithLayout>}</Route>
+      {/* Lot E0, 06.12.2026 : cette page porte déjà son en-tête et son pied de page ; sous WithLayout,
+          elle les affichait deux fois. Ancienne déclaration :
+      <Route path="/outils/generateur-formules">{() => <WithLayout><GenerateurFormules /></WithLayout>}</Route> */}
+      <LazyRouteRaw path="/outils/generateur-formules" component={GenerateurFormules} />
       <Route path="/historique-formules">{() => <WithLayout><HistoriqueFormules /></WithLayout>}</Route>
       <Route path="/methodologie/echelle-absorbe">{() => <WithLayout><EchelleAbsorbe /></WithLayout>}</Route>
       <Route path="/methodologie/pyrolyse">{() => <WithLayout><Pyrolyse /></WithLayout>}</Route>

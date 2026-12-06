@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Search, Leaf, MapPin, Sparkles, FlaskConical, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { formatTerpeneList } from "@/lib/terpeneList";
 
 export default function CannabisLandraces() {
   const [search, setSearch] = useState("");
@@ -214,10 +215,11 @@ export default function CannabisLandraces() {
                     </p>
                   )}
 
-                  {landrace.dominant_terpenes && (
+                  {/* Colonne JSON : mise en texte avant affichage (un objet faisait planter la page). */}
+                  {formatTerpeneList(landrace.dominant_terpenes) && (
                     <div className="flex items-center gap-2 text-sm pt-2 border-t border-border/50">
                       <Sparkles className="h-4 w-4 text-purple-500" />
-                      <span className="text-muted-foreground line-clamp-1">{landrace.dominant_terpenes}</span>
+                      <span className="text-muted-foreground line-clamp-1">{formatTerpeneList(landrace.dominant_terpenes)}</span>
                     </div>
                   )}
                 </CardContent>

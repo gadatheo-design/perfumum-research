@@ -316,7 +316,7 @@ export default function RadarCorrelationHeatmap() {
                             {strongest.axis.label}
                           </span>
                           <Badge variant="secondary" className="ml-2">
-                            r = {(strongest).toFixed(2)}
+                            r = {strongest.value.toFixed(2)}
                           </Badge>
                         </p>
                       </div>

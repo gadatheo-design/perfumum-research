@@ -428,6 +428,44 @@ curl -X POST 'https://api.render.com/deploy/srv-exemplefictif0000?key=CleFictive
 
 Cette adresse vaut un mot de passe : quiconque la connaît peut redéployer le service. Ne la mettez ni dans le dépôt ni dans un message. Si elle fuit, Render permet de la régénérer.
 
+### Automatiquement, à chaque modification de `main` (facultatif)
+
+Depuis le lot E0, GitHub peut appeler ce « deploy hook » lui-même. Tant que vous n'avez rien configuré, rien ne change : Render ne se met pas à jour tout seul.
+
+**Mettre en route.**
+
+1. Dans Render : Service → **Settings** → **Deploy Hook** → copiez l'adresse, telle quelle (sans `imgURL`).
+2. Dans GitHub : dépôt `gadatheo-design/perfumum-research` → **Settings** → **Secrets and variables** → **Actions** → **New repository secret** :
+   - Name : `RENDER_DEPLOY_HOOK_URL` ;
+   - Secret : l'adresse copiée.
+
+   Ce champ est fait pour cela : GitHub ne réaffiche jamais la valeur, et la masque dans les journaux. Ne la collez nulle part ailleurs.
+
+**Ce qui se passe ensuite**, à chaque modification de `main` (et seulement de `main`) :
+
+1. l'image est construite et publiée, avec son étiquette `sha-…` (workflow « Image Docker », travail « Construire et publier ») ;
+2. le travail « Déployer sur Render » attend la fin du garde-fou du mode autonome **sur le même commit** ;
+3. si le garde-fou est vert, il demande à Render de déployer exactement cette image : `imgURL` vaut `ghcr.io/gadatheo-design/perfumum-research:sha-<commit>`, encodée ;
+4. Render déploie comme pour un déploiement manuel : la nouvelle version n'est mise en service que si `/healthz` répond (étape 8).
+
+Pour suivre : GitHub → onglet **Actions** → « Image Docker » → travail « Déployer sur Render ». Après le déploiement, `/healthz` doit donner le même `commit`.
+
+| Situation | Résultat |
+|---|---|
+| Le secret n'existe pas | Le travail passe au vert sans rien faire ; son résumé dit « aucun déploiement demandé » |
+| Le garde-fou est rouge, annulé ou introuvable pour ce commit | **Pas de déploiement** ; le travail est rouge et dit pourquoi. La version en service ne bouge pas |
+| Render refuse l'appel (adresse régénérée, service supprimé…) | Le travail est rouge et donne le code HTTP reçu. Mettez le secret à jour |
+| Une nouvelle modification de `main` arrive pendant l'attente | L'ancienne exécution est annulée ; seule la plus récente déploie |
+
+**Arrêter.** Supprimez le secret `RENDER_DEPLOY_HOOK_URL` dans GitHub. Les mises à jour redeviennent manuelles.
+
+**Deux points à connaître.**
+
+- Après un retour en arrière (étape 10), la prochaine modification de `main` redéploiera la version la plus récente. Supprimez le secret le temps de corriger, si vous voulez rester sur l'ancienne.
+- Une branche de travail (`claude/…`, `autonomie`) n'est jamais déployée automatiquement : son image est publiée, c'est tout.
+
+*À vérifier sur place.* La documentation de Render (<https://render.com/docs/deploy-hooks>, section « Deploying from an image registry ») n'a pas pu être consultée depuis la session qui a écrit ce passage, le 06.12.2026 : le nom du paramètre (`imgURL`) et son encodage sont ceux déjà donnés plus haut. De mémoire de cette documentation, l'image passée doit venir du même dépôt d'images que celle du service — seule l'étiquette change —, ce qui est le cas ici. Faites un premier essai en surveillant l'onglet **Events** du service.
+
 ---
 
 ## 10. Revenir en arrière

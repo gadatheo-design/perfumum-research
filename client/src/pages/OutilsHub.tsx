@@ -25,6 +25,12 @@ const VisualisationsContent = lazy(() => import("@/components/content/Visualisat
  * - /compare-radar → Comparaison radar
  * 
  * Legacy routes are automatically redirected here with the appropriate tab.
+ *
+ * Lot E0, 06.12.2026 : seules /outils et /outils-formulation redirigent ici.
+ * Les cartes des onglets mènent aux pages des outils (/calculateur,
+ * /outils/dilution, /outils/calculateur-cout, /outils/generateur-formules…),
+ * qui ont chacune leur route dans App.tsx : ne pas rediriger ces adresses
+ * vers le hub, les cartes tourneraient en rond (server/liens-internes.test.ts).
  */
 export default function OutilsHub() {
   const searchString = useSearch();
