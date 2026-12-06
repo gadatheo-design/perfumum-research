@@ -280,7 +280,7 @@ export default function GammesOverviewContent() {
                   </div>
                   
                   {/* CTA */}
-                  <Link href={`/gammes-hub?tab=${gamme.tabId}`}>
+                  <Link href={`/gammes?tab=${gamme.tabId}`}>
                     <Button variant="ghost" className="w-full mt-2 group">
                       Explorer
                       <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />

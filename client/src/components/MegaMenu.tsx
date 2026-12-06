@@ -420,7 +420,7 @@ export function MegaMenu() {
         },
         {
           label: "Gammes",
-          path: "/gammes-hub",
+          path: "/gammes",
           icon: <Palette className="h-4 w-4" />,
           description: "Collections thématiques",
           badge: "HUB",
@@ -686,7 +686,7 @@ export function MegaMenu() {
     badge: featuredData.mostLinkedMolecule.family || undefined,
   } : {
     label: "Hub Outils",
-    path: "/outils-hub",
+    path: "/outils",
     icon: <LayoutGrid className="h-5 w-5" />,
     description: "Tous les outils de formulation, analyse et calcul",
     badge: "HUB",

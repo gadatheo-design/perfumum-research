@@ -52,7 +52,7 @@ export const NAV_GROUPS: NavGroup[] = [
         viewAllHref: "/recettes",
         items: [
           { href: "/recettes", label: "Recettes", badge: "HUB" },
-          { href: "/gammes-hub", label: "Gammes", badge: "HUB" },
+          { href: "/gammes", label: "Gammes", badge: "HUB" },
           { href: "/outils/editeur-formulation", label: "Éditeur de Formulation" },
           { href: "/outils/generateur-formules", label: "Générateur IA" },
           { href: "/calculateur", label: "Calculateur" },
@@ -260,7 +260,7 @@ export const NAV_GROUPS: NavGroup[] = [
           { href: "/admin/extraction-methods", label: "Procédés d'Extraction", badge: "ADMIN" },
           { href: "/admin/api-coverage", label: "Couverture APIs", badge: "ADMIN" },
           { href: "/admin", label: "Administration", badge: "ADMIN" },
-          { href: "/outils-hub", label: "Hub Outils", badge: "HUB" },
+          { href: "/outils", label: "Hub Outils", badge: "HUB" },
         ],
       },
     ],
