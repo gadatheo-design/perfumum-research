@@ -7,7 +7,7 @@ PERFUMUM est hébergé par Manus et doit pouvoir tourner ailleurs : un service w
 ## Règles
 
 1. **Pas de production.** Ne jamais se connecter à la base de production ni à un service Manus. Aucune donnée réelle n'est nécessaire : tests unitaires, base de test vide ou données synthétiques.
-2. **Branche dédiée.** Tant que la pull request #2 n'est pas fusionnée, partir de `claude/charming-edison-6tnuvl`, pas de `main` : elle porte les lots 1, 1 bis, A et B. Ne rien pousser sur `main` et ne pas fusionner la pull request : Manus pousse lui-même sur `main`, la fusion se fera au moment de la bascule.
+2. **Branche dédiée.** Partir de `main`, sur une branche dédiée au lot. Ne rien pousser sur `main` et ne pas fusionner soi-même la pull request.
 3. **Le mode Manus continue de marcher.** `PERFUMUM_PLATFORM` garde `manus` comme valeur par défaut dans le code ; seul le Dockerfile de production choisit `standalone`. Toute nouveauté est inactive tant que sa variable n'est pas définie.
 4. **Rien ne disparaît.** Ne supprimer aucune fonctionnalité ni aucune page. Une page cassée se répare ou se signale dans le rapport.
 5. **Aucun secret.** Ni secret ni adresse de base réelle dans le dépôt ; les exemples de configuration prennent des valeurs fictives.
@@ -48,16 +48,19 @@ PERFUMUM est hébergé par Manus et doit pouvoir tourner ailleurs : un service w
 - **Liens internes.** Toute adresse écrite en dur dans le menu (`navigationConfig.ts`), les visites guidées (`guidedTours.ts`, `GuidedNavigationContext.tsx`), `Sourcing.tsx` et `MatierePremierePage.tsx` doit mener à une route déclarée dans `App.tsx`, redirections suivies (`server/liens-internes.test.ts`, workflow `liens-internes.yml`). Pour retirer une entrée sans la perdre : la mettre en commentaire avec la date, les commentaires ne sont pas lus. Un fichier de plus à surveiller s'ajoute à `SOURCES`.
 - **Redirections.** La cible d'un `SimpleRedirect` de `App.tsx` est une route déclarée, qui n'est pas elle-même une redirection (même test). Ne pas rediriger vers `/outils-hub` une adresse que ses cartes utilisent : elles tourneraient en rond. Une page qui porte déjà son en-tête et son pied de page se déclare avec `LazyRouteRaw`, pas sous `WithLayout`.
 - **Pages réparées.** Une page réparée après une panne s'ajoute à `CRASH_PAGES` dans `server/standalone-garde-fou.test.ts` : elle doit s'ouvrir dans Chromium, onglets compris, sans erreur dans la console. Si la panne dépend d'une donnée, l'écrire dans la base de test le temps du test (`KNOWN_PLACES`).
-- **Ce que rend la base.** Une colonne `DECIMAL` arrive en texte : la convertir avant `toFixed`, sans changer une valeur absente en 0. Une colonne JSON arrive déjà décodée, objet ou tableau : ne jamais l'afficher telle quelle (`formatTerpeneList`, `client/src/lib/terpeneList.ts`). `db.execute` rend `[lignes, champs]` : les lignes sont le premier élément, pas le premier élément du premier élément.
+- **Ce que rend la base.** Une colonne `DECIMAL` (et un `SUM()` dessus) arrive en texte : la convertir avant `toFixed`, sans changer une valeur absente en 0 (`decimalToNumber`, `formatDecimal`, `client/src/lib/decimal.ts`). Une colonne JSON arrive déjà décodée, objet ou tableau : ne jamais l'afficher telle quelle (`formatTerpeneList`, `client/src/lib/terpeneList.ts`). `db.execute` rend `[lignes, champs]` : les lignes sont le premier élément, pas le premier élément du premier élément.
+- **Listes déroulantes.** Jamais de `<SelectItem value="">` : Radix le refuse et la page plante. Pour une entrée « Tous » ou « Aucun » : `EMPTY_SELECT_VALUE`, `toSelectValue()` et `fromSelectValue()` (`client/src/lib/selectEmptyValue.ts`) ; `server/select-item-vide.test.ts` veille.
+- **Source externe injoignable.** Une procédure qui interroge une source externe à chaque appel (PubChem, Nominatim) répond `SERVICE_UNAVAILABLE` quand elle ne répond pas, jamais une erreur 500 ; la page le dit (`isSourceUnavailableError`, `client/src/hooks/useServices.ts`) et ne retente pas l'appel. Dans le garde-fou, le réseau du serveur est coupé : la page s'ajoute à `EXPECTED_ERRORS` avec le texte qu'elle doit afficher.
+- **Intégration continue.** `pnpm test` tourne à chaque poussée (workflow « Tests (pnpm test) », base MySQL jetable).
 - **Déploiement automatique.** Le travail « Déployer sur Render » du workflow « Image Docker » ne fait rien sans le secret `RENDER_DEPLOY_HOOK_URL`, ne tourne que sur `main` et attend le garde-fou sur le même commit (`.github/scripts/`, `docs/DEPLOIEMENT.md` étape 9). L'adresse du hook ne s'affiche jamais.
 
 ## Lots
 
 | Lot | Objet | État |
 |---|---|---|
-| A | Dépendances Manus (cartes, géocodage, modèle de langage, génération d'images) | Sur cette branche (`claude/charming-edison-6tnuvl`). Rapport : `docs/RAPPORT-LOT-A.md`. |
-| B | API | Fusionné dans cette branche (pull request #3). Rapport : `docs/RAPPORT-LOT-B.md`. |
-| E0 | Réparations visibles : 8 pages, liens morts, redirections, outils du hub, déploiement automatique | Pull request en brouillon vers `main`. Rapport : `docs/RAPPORT-LOT-E0.md`. |
+| A | Dépendances Manus (cartes, géocodage, modèle de langage, génération d'images) | Fusionné dans `main` (pull request #2). Rapport : `docs/RAPPORT-LOT-A.md`. |
+| B | API | Fusionné dans `main` (pull requests #3, puis #2). Rapport : `docs/RAPPORT-LOT-B.md`. |
+| E0 | Réparations visibles : pages en panne, liens morts, redirections, outils du hub, déploiement automatique | Fusionné dans `main` (pull request #4). Suite du 06.12 : pull request en brouillon vers `main`. Rapport : `docs/RAPPORT-LOT-E0.md`. |
 | E | Navigation | Ensuite. |
 | D | Administration | Ensuite, après E. |
 | C | API ouverte | Ensuite, après D. |
