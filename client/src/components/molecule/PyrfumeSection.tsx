@@ -160,7 +160,7 @@ export function PyrfumeSection({ moleculeId }: { moleculeId: number }) {
         ) : (
           <p className="text-sm text-muted-foreground">
             Cette molécule n'est pas encore mappée dans Pyrfume.
-            <a href="/sources/pyrfume" className="text-purple-500 hover:underline ml-1">Lancer le matching →</a>
+            <a href="/admin/enrichissements/pyrfume" className="text-purple-500 hover:underline ml-1">Lancer le matching →</a>
           </p>
         )}
       </div>
@@ -205,7 +205,7 @@ export function PyrfumeSection({ moleculeId }: { moleculeId: number }) {
         <div className="text-center py-6 text-muted-foreground">
           <FlaskConical className="h-8 w-8 mx-auto mb-2 opacity-50" />
           <p>Aucune donnée Pyrfume disponible pour cette molécule.</p>
-          <a href="/sources/pyrfume" className="text-purple-500 hover:underline text-sm">
+          <a href="/admin/enrichissements/pyrfume" className="text-purple-500 hover:underline text-sm">
             Accéder au hub d'intégration Pyrfume →
           </a>
         </div>

@@ -133,7 +133,7 @@ export const PRESENTATION_STEPS: GuidedStep[] = [
     title: 'Interface Contributeur',
     shortTitle: 'Contribuer',
     description: 'Système collaboratif, détection de doublons, workflow de validation',
-    path: '/contributor',
+    path: '/admin/contributions/ajouter',
     icon: '👥',
     category: 'conclusion',
     duration: '2 min',

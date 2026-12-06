@@ -168,7 +168,7 @@ export default function SourcingInde() {
       
       {/* Header */}
       <div className="flex items-center gap-4 mb-6">
-        <Link href="/sourcing">
+        <Link href="/admin/sourcing/reseau">
           <Button variant="ghost" size="icon" className="btn-enhanced">
             <ArrowLeft className="h-5 w-5" />
           </Button>

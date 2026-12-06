@@ -69,7 +69,7 @@ export default function Outils() {
       icon: Beaker,
       title: "Enrichissement PubChem",
       description: "Enrichir automatiquement les molécules avec les données scientifiques (CAS, IUPAC, masse moléculaire) depuis PubChem",
-      href: "/outils/enrichissement-pubchem",
+      href: "/admin/enrichissements/pubchem-fiches",
       status: "Actif",
       color: "text-emerald-600",
       bgColor: "bg-emerald-50"

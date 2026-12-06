@@ -442,7 +442,7 @@ export default function HeritageConservation() {
         <Breadcrumbs 
           customItems={[
             { label: "Accueil", path: "/" },
-            { label: "Bibliographie", path: "/bibliographie-globale" },
+            { label: "Bibliographie", path: "/admin/bibliographie" },
             { label: "Heritage & Conservation" }
           ]}
         />
@@ -450,7 +450,7 @@ export default function HeritageConservation() {
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-4">
-            <Link href="/bibliographie-globale">
+            <Link href="/admin/bibliographie">
               <Button variant="ghost" size="sm" className="text-slate-400 hover:text-slate-200">
                 <ArrowLeft className="w-4 h-4 mr-1" />
                 Retour
@@ -608,7 +608,7 @@ export default function HeritageConservation() {
 
         {/* Quick Links to Related Pages */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Link href="/h2-linking">
+          <Link href="/admin/liaisons/h2-plantes-menacees">
             <Card className="bg-slate-900/50 border-slate-700 hover:border-green-600 transition-colors cursor-pointer group">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
@@ -629,7 +629,7 @@ export default function HeritageConservation() {
             </Card>
           </Link>
           
-          <Link href="/h3-linking">
+          <Link href="/admin/liaisons/h3-traditions">
             <Card className="bg-slate-900/50 border-slate-700 hover:border-amber-600 transition-colors cursor-pointer group">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">

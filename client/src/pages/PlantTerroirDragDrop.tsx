@@ -262,7 +262,7 @@ export default function PlantTerroirDragDrop() {
           <div className="container">
             <div className="max-w-4xl mx-auto">
               <div className="flex items-center gap-4 mb-6">
-                <Link href="/plant-terroir-linking">
+                <Link href="/admin/liaisons/plantes-terroirs">
                   <Button variant="ghost" size="sm">
                     <ArrowLeft className="h-4 w-4 mr-2" />
                     Retour Liaisons

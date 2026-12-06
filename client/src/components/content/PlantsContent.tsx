@@ -380,7 +380,7 @@ export function PlantsContent() {
         <p className="text-sm text-muted-foreground">
           {filteredPlants.length} résultat{filteredPlants.length !== 1 ? "s" : ""}
         </p>
-        <Link href="/plants/new">
+        <Link href="/admin/plantes/nouvelle">
           <Button size="sm">
             <Plus className="w-4 h-4 mr-2" />
             Nouvelle plante

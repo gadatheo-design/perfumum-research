@@ -218,7 +218,7 @@ export default function Gallery() {
         
         <div className="flex gap-2">
           {user && (
-            <Link href="/galerie/import">
+            <Link href="/admin/galerie/import">
               <Button variant="outline" className="gap-2">
                 <FileUp className="h-4 w-4" />
                 Import par lot

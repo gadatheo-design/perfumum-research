@@ -1066,7 +1066,7 @@ export default function GhostVarietyDetail() {
                 </div>
                 {user && (
                   <Button asChild>
-                    <Link href={`/ghost-variety/${varietyId}/upload-image`}>
+                    <Link href={`/admin/herbier-des-disparus/${varietyId}/image`}>
                       <Plus className="h-4 w-4 mr-2" />
                       Ajouter une image
                     </Link>

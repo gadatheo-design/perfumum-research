@@ -409,7 +409,7 @@ export default function SystemePerfumum() {
               <div className="text-sm text-muted-foreground">Outil analytique</div>
             </Link>
 
-            <Link href="/sourcing" className="bg-card p-4 rounded-lg border border-border hover:border-primary transition-colors">
+            <Link href="/admin/sourcing/reseau" className="bg-card p-4 rounded-lg border border-border hover:border-primary transition-colors">
               <Map className="h-5 w-5 text-primary mb-2" />
               <div className="font-semibold mb-1">Sourcing Global</div>
               <div className="text-sm text-muted-foreground">10 régions</div>

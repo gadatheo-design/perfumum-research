@@ -300,7 +300,7 @@ export default function Home() {
                       <Link href="/calculateur" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
                         → Calculateur de proportions
                       </Link>
-                      <Link href="/sourcing" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
+                      <Link href="/admin/sourcing/reseau" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
                         → Fournisseurs internationaux
                       </Link>
                       <Link href="/outils-formulation" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">

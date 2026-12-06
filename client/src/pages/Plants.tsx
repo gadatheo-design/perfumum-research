@@ -250,7 +250,7 @@ export default function Plants() {
               Variétés, chémotypes et états botaniques — Base de données ABSORBE
             </p>
           </div>
-          <Link href="/plants/new">
+          <Link href="/admin/plantes/nouvelle">
             <Button>
               <Plus className="w-4 h-4 mr-2" />
               Nouvelle plante
@@ -369,7 +369,7 @@ export default function Plants() {
                   ? "Essayez de modifier vos filtres de recherche."
                   : "Commencez par ajouter votre première plante."}
               </p>
-              <Link href="/plants/new">
+              <Link href="/admin/plantes/nouvelle">
                 <Button>
                   <Plus className="w-4 h-4 mr-2" />
                   Ajouter une plante

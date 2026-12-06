@@ -199,7 +199,7 @@ export default function GhostVarietiesExplorer() {
                 pour la parfumerie et l'étude olfactive.
               </p>
               <Button asChild className="mt-4 bg-white/10 hover:bg-white/20 border-white/30">
-                <Link href="/ghost-variety/new">
+                <Link href="/admin/herbier-des-disparus/nouvelle">
                   <Plus className="h-4 w-4 mr-2" />
                   Ajouter une variété
                 </Link>

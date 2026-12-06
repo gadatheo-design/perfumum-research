@@ -494,9 +494,9 @@ export default function LinkingDashboard() {
                         <CardDescription>Outils pour gérer les liaisons molécule-recette</CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-3">
-                        <Link href="/molecule-recette-audit"><Button variant="outline" className="w-full justify-between">Audit des liaisons<ArrowRight className="h-4 w-4" /></Button></Link>
-                        <Link href="/molecule-recette-dragdrop"><Button variant="outline" className="w-full justify-between">Création en masse<ArrowRight className="h-4 w-4" /></Button></Link>
-                        <Link href="/molecule-recette-import-csv"><Button variant="outline" className="w-full justify-between">Import CSV<ArrowRight className="h-4 w-4" /></Button></Link>
+                        <Link href="/admin/audits/molecules-recettes"><Button variant="outline" className="w-full justify-between">Audit des liaisons<ArrowRight className="h-4 w-4" /></Button></Link>
+                        <Link href="/admin/liaisons/molecules-recettes-en-masse"><Button variant="outline" className="w-full justify-between">Création en masse<ArrowRight className="h-4 w-4" /></Button></Link>
+                        <Link href="/admin/imports/molecules-recettes"><Button variant="outline" className="w-full justify-between">Import CSV<ArrowRight className="h-4 w-4" /></Button></Link>
                       </CardContent>
                     </Card>
 
@@ -506,8 +506,8 @@ export default function LinkingDashboard() {
                         <CardDescription>Outils pour gérer les liaisons plante-molécule</CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-3">
-                        <Link href="/plant-molecule-linking"><Button variant="outline" className="w-full justify-between">Interface de liaison<ArrowRight className="h-4 w-4" /></Button></Link>
-                        <Link href="/plant-molecule-audit"><Button variant="outline" className="w-full justify-between">Audit des liaisons<ArrowRight className="h-4 w-4" /></Button></Link>
+                        <Link href="/admin/liaisons/plantes-molecules"><Button variant="outline" className="w-full justify-between">Interface de liaison<ArrowRight className="h-4 w-4" /></Button></Link>
+                        <Link href="/admin/audits/plantes-molecules"><Button variant="outline" className="w-full justify-between">Audit des liaisons<ArrowRight className="h-4 w-4" /></Button></Link>
                       </CardContent>
                     </Card>
 
@@ -517,9 +517,9 @@ export default function LinkingDashboard() {
                         <CardDescription>Outils pour gérer les liaisons plante-terroir</CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-3">
-                        <Link href="/plant-terroir-audit"><Button variant="outline" className="w-full justify-between">Audit des liaisons<ArrowRight className="h-4 w-4" /></Button></Link>
-                        <Link href="/plant-terroir-dragdrop"><Button variant="outline" className="w-full justify-between">Création en masse<ArrowRight className="h-4 w-4" /></Button></Link>
-                        <Link href="/plant-terroir-import-csv"><Button variant="outline" className="w-full justify-between">Import CSV<ArrowRight className="h-4 w-4" /></Button></Link>
+                        <Link href="/admin/audits/plantes-terroirs"><Button variant="outline" className="w-full justify-between">Audit des liaisons<ArrowRight className="h-4 w-4" /></Button></Link>
+                        <Link href="/admin/liaisons/plantes-terroirs-en-masse"><Button variant="outline" className="w-full justify-between">Création en masse<ArrowRight className="h-4 w-4" /></Button></Link>
+                        <Link href="/admin/imports/plantes-terroirs"><Button variant="outline" className="w-full justify-between">Import CSV<ArrowRight className="h-4 w-4" /></Button></Link>
                       </CardContent>
                     </Card>
 
@@ -529,7 +529,7 @@ export default function LinkingDashboard() {
                         <CardDescription>Ajouter de nouvelles données</CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-3">
-                        <Link href="/contributor"><Button variant="outline" className="w-full justify-between">Interface Contributeur<ArrowRight className="h-4 w-4" /></Button></Link>
+                        <Link href="/admin/contributions/ajouter"><Button variant="outline" className="w-full justify-between">Interface Contributeur<ArrowRight className="h-4 w-4" /></Button></Link>
                         <Link href="/admin/import-csv"><Button variant="outline" className="w-full justify-between">Import CSV Global<ArrowRight className="h-4 w-4" /></Button></Link>
                       </CardContent>
                     </Card>

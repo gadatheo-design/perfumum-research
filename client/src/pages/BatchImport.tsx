@@ -197,7 +197,7 @@ export default function BatchImport() {
           <div className="flex items-center gap-2 text-slate-400 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
             <span>/</span>
-            <Link href="/galerie" className="hover:text-white transition-colors">Galerie</Link>
+            <Link href="/admin/galerie" className="hover:text-white transition-colors">Galerie</Link>
             <span>/</span>
             <span>Import batch</span>
           </div>
@@ -413,7 +413,7 @@ export default function BatchImport() {
             )}
 
             <div className="flex justify-end gap-4">
-              <Link href="/galerie">
+              <Link href="/admin/galerie">
                 <Button variant="outline">
                   <ChevronLeft className="h-4 w-4 mr-2" />
                   Retour à la galerie
@@ -641,7 +641,7 @@ export default function BatchImport() {
                     <Upload className="h-4 w-4 mr-2" />
                     Nouvel import
                   </Button>
-                  <Link href="/galerie">
+                  <Link href="/admin/galerie">
                     <Button>
                       <ImageIcon className="h-4 w-4 mr-2" />
                       Voir la galerie

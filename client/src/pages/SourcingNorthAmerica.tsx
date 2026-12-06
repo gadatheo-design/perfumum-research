@@ -404,7 +404,7 @@ export default function SourcingNorthAmerica() {
         <Breadcrumbs />
         
         {/* Navigation retour */}
-        <Link href="/sourcing">
+        <Link href="/admin/sourcing/reseau">
           <Button variant="ghost" className="mb-6 gap-2">
             <ArrowLeft className="h-4 w-4" />
             Retour au Sourcing Global
@@ -761,27 +761,27 @@ export default function SourcingNorthAmerica() {
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-3">
-              <Link href="/sourcing/france">
+              <Link href="/admin/sourcing/france">
                 <Button variant="outline" className="gap-2">
                   🇫🇷 France
                 </Button>
               </Link>
-              <Link href="/sourcing/colombie">
+              <Link href="/admin/sourcing/colombie">
                 <Button variant="outline" className="gap-2">
                   🇨🇴 Colombie
                 </Button>
               </Link>
-              <Link href="/sourcing/madagascar">
+              <Link href="/admin/sourcing/madagascar">
                 <Button variant="outline" className="gap-2">
                   🇲🇬 Madagascar
                 </Button>
               </Link>
-              <Link href="/sourcing/inde">
+              <Link href="/admin/sourcing/inde">
                 <Button variant="outline" className="gap-2">
                   🇮🇳 Inde
                 </Button>
               </Link>
-              <Link href="/sourcing">
+              <Link href="/admin/sourcing/reseau">
                 <Button variant="default" className="gap-2">
                   <ChevronRight className="h-4 w-4" />
                   Toutes les régions

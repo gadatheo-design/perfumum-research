@@ -140,7 +140,7 @@ const updates: Update[] = [
     type: "improvement",
     items: [
       { text: "Rapport d'audit complet du site (96 pages, 176 molécules, 195 recettes)", link: "/statistiques" },
-      { text: "Fournisseurs ajouté au menu Études", link: "/fournisseurs" },
+      { text: "Fournisseurs ajouté au menu Études", link: "/admin/sourcing/fournisseurs" },
       { text: "Chimie du Tabac, Synergies Terpènes, Protocoles ajoutés au menu Résines CBD", link: "/chimie-tabac" },
       { text: "Page Nouveautés créée", link: "/nouveautes" },
     ],
@@ -201,7 +201,7 @@ const updates: Update[] = [
       { text: "5 recettes Cheese Terpenic Line (Classic, Tropical, Blue, Smoky, Sweet)", link: "/recettes" },
       { text: "6 recettes Ester Lab (Velvet Fruit, Cassis Blanc, Butter Flower...)", link: "/recettes" },
       { text: "8 molécules niches (Indole, Skatole, Acides gras C4-C10)", link: "/molecules" },
-      { text: "Page Fournisseurs avec 12 fournisseurs référencés", link: "/fournisseurs" },
+      { text: "Page Fournisseurs avec 12 fournisseurs référencés", link: "/admin/sourcing/fournisseurs" },
     ],
   },
   {

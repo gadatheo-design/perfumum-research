@@ -606,7 +606,7 @@ export default function GammeRaretes() {
             { href: "/molecules", title: "Toutes les Molécules", description: "206 molécules dans la base" },
             { href: "/gammes/pheromones", title: "Gamme Phéromones", description: "Molécules de communication" },
             { href: "/gammes/signatures", title: "Gamme Signatures", description: "Profils d'exception" },
-            { href: "/fournisseurs", title: "Fournisseurs", description: "Sources d'approvisionnement" }
+            { href: "/admin/sourcing/fournisseurs", title: "Fournisseurs", description: "Sources d'approvisionnement" }
           ]}
         />
       </div>

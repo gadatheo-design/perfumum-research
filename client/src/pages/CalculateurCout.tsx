@@ -940,7 +940,7 @@ Concentration: ${concentration}%
                       <div className="text-sm text-muted-foreground">Calculs de dilution</div>
                     </div>
                   </Link>
-                  <Link href="/fournisseurs">
+                  <Link href="/admin/sourcing/fournisseurs">
                     <div className="group p-4 bg-background rounded-lg border border-border/50 hover:border-primary/40 hover:shadow-md transition-all cursor-pointer">
                       <div className="font-medium flex items-center gap-2 mb-1 text-foreground">
                         <Package className="w-4 h-4 text-primary" />

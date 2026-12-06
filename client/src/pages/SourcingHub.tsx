@@ -467,13 +467,13 @@ export default function SourcingHub() {
               </p>
             </div>
             <div className="flex gap-3 shrink-0">
-              <Link href="/sourcing/tabac">
+              <Link href="/admin/sourcing/tabac">
                 <Button variant="outline" size="sm" className="gap-2">
                   <Cigarette className="h-4 w-4" />
                   Tabac
                 </Button>
               </Link>
-              <Link href="/sourcing/cannabis">
+              <Link href="/admin/sourcing/cannabis">
                 <Button variant="outline" size="sm" className="gap-2">
                   <Leaf className="h-4 w-4" />
                   Cannabis
@@ -666,7 +666,7 @@ export default function SourcingHub() {
                         <Badge variant="secondary">{catSuppliers.length}</Badge>
                         {(cat === "tabac" || cat === "cannabis") && (
                           <Link
-                            href={`/sourcing/${cat}`}
+                            href={cat === "tabac" ? "/admin/sourcing/tabac" : "/admin/sourcing/cannabis"}
                             className="ml-auto text-xs text-primary hover:underline flex items-center gap-1"
                           >
                             Page dédiée

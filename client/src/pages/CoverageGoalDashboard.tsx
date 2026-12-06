@@ -208,7 +208,7 @@ export default function CoverageGoalDashboard() {
                   Actualiser
                 </Button>
                 <Button asChild className="gap-2">
-                  <Link href="/plant-molecule-linking">
+                  <Link href="/admin/liaisons/plantes-molecules">
                     <Link2 className="h-4 w-4" />
                     Interface de Liaison
                   </Link>
@@ -372,7 +372,7 @@ export default function CoverageGoalDashboard() {
                             <div>
                               <p className="font-medium">Utiliser l'auto-liaison</p>
                               <p className="text-sm text-muted-foreground">
-                                Allez sur le <Link href="/linking-dashboard" className="text-primary hover:underline">tableau de bord des liaisons</Link> pour créer des liaisons automatiquement.
+                                Allez sur le <Link href="/admin/liaisons" className="text-primary hover:underline">tableau de bord des liaisons</Link> pour créer des liaisons automatiquement.
                               </p>
                             </div>
                           </div>
@@ -396,7 +396,7 @@ export default function CoverageGoalDashboard() {
                             <div>
                               <p className="font-medium">Import CSV</p>
                               <p className="text-sm text-muted-foreground">
-                                Importez des liaisons en masse via <Link href="/plant-molecule-linking" className="text-primary hover:underline">l'interface de liaison</Link>.
+                                Importez des liaisons en masse via <Link href="/admin/liaisons/plantes-molecules" className="text-primary hover:underline">l'interface de liaison</Link>.
                               </p>
                             </div>
                           </div>

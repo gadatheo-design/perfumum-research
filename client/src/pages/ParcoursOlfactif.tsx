@@ -857,7 +857,7 @@ export default function ParcoursOlfactif() {
                                 ) : (
                                   <>
                                     Ce terroir n'a pas encore de plantes associées.
-                                    <Link href="/plant-terroir-linking" className="underline ml-1">
+                                    <Link href="/admin/liaisons/plantes-terroirs" className="underline ml-1">
                                       Ajouter des liaisons
                                     </Link>
                                   </>
@@ -932,7 +932,7 @@ export default function ParcoursOlfactif() {
                                 ) : (
                                   <>
                                     Cette plante n'a pas encore de molécules associées.
-                                    <Link href="/plant-molecule-linking" className="underline ml-1">
+                                    <Link href="/admin/liaisons/plantes-molecules" className="underline ml-1">
                                       Ajouter des liaisons
                                     </Link>
                                   </>

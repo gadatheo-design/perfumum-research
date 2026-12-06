@@ -21,7 +21,7 @@ const sourcingRegions = [
     color: "#3B82F6",
     suppliers: 4,
     molecules: ["Rose de Mai", "Jasmin", "Lavande", "Immortelle"],
-    link: "/sourcing/france",
+    link: "/admin/sourcing/france",
     description: "Grasse, Provence, Landes"
   },
   {
@@ -32,7 +32,7 @@ const sourcingRegions = [
     color: "#10B981",
     suppliers: 2,
     molecules: ["Lippia", "Café Geisha", "Palo Santo"],
-    link: "/sourcing/colombie",
+    link: "/admin/sourcing/colombie",
     description: "Valle del Cauca, Quindío"
   },
   {
@@ -43,7 +43,7 @@ const sourcingRegions = [
     color: "#F97316",
     suppliers: 4,
     molecules: ["Santal Mysore", "Mitti Attar", "Jasmin Sambac"],
-    link: "/sourcing/inde",
+    link: "/admin/sourcing/inde",
     description: "Kannauj, Mysore, Himalaya"
   },
   {
@@ -54,7 +54,7 @@ const sourcingRegions = [
     color: "#059669",
     suppliers: 4,
     molecules: ["Vanille Bourbon", "Ylang-Ylang", "Girofle"],
-    link: "/sourcing/madagascar",
+    link: "/admin/sourcing/madagascar",
     description: "SAVA, Nosy Be, Anosy"
   },
   {
