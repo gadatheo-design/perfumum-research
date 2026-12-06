@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,9 +41,17 @@ interface TerpeneProfile {
   landrace_name: string;
   terpene_name: string;
   terpene_category: string;
-  concentration_ppm: number;
-  relative_abundance: number;
+  /** null : non renseigné dans la base. */
+  concentration_ppm: number | null;
+  relative_abundance: number | null;
   olfactory_contribution: string;
+}
+
+/** Colonne DECIMAL reçue en chaîne : nombre, ou null si elle n'est pas renseignée. */
+function decimalToNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
 }
 
 // Composant Radar Chart D3.js
@@ -145,7 +153,7 @@ function RadarChart({
       const points = allTerpenes.map((terpene, i) => {
         const angle = angleSlice * i - Math.PI / 2;
         const profile = landraceData.find(d => d.terpene_name === terpene);
-        const value = profile ? profile.relative_abundance : 0;
+        const value = profile?.relative_abundance ?? 0;
         return {
           x: Math.cos(angle) * rScale(value),
           y: Math.sin(angle) * rScale(value)
@@ -173,7 +181,7 @@ function RadarChart({
       // Points
       points.forEach((point, i) => {
         const profile = landraceData.find(d => d.terpene_name === allTerpenes[i]);
-        if (profile && profile.relative_abundance > 0) {
+        if (profile && (profile.relative_abundance ?? 0) > 0) {
           g.append("circle")
             .attr("cx", point.x)
             .attr("cy", point.y)
@@ -218,7 +226,7 @@ function ComparisonBarChart({
     const filteredData = data.filter(d => 
       d.terpene_name === selectedTerpene && 
       selectedLandraces.includes(d.landrace_name)
-    ).sort((a, b) => b.concentration_ppm - a.concentration_ppm);
+    ).sort((a, b) => (b.concentration_ppm ?? 0) - (a.concentration_ppm ?? 0));
 
     if (filteredData.length === 0) return;
 
@@ -253,9 +261,9 @@ function ComparisonBarChart({
       .join("rect")
       .attr("class", "bar")
       .attr("x", d => x(d.landrace_name) || 0)
-      .attr("y", d => y(d.concentration_ppm))
+      .attr("y", d => y(d.concentration_ppm ?? 0))
       .attr("width", x.bandwidth())
-      .attr("height", d => height - margin.bottom - y(d.concentration_ppm))
+      .attr("height", d => height - margin.bottom - y(d.concentration_ppm ?? 0))
       .attr("fill", d => LANDRACE_COLORS[d.landrace_name] || "#6366f1")
       .attr("rx", 4);
 
@@ -265,11 +273,11 @@ function ComparisonBarChart({
       .join("text")
       .attr("class", "label")
       .attr("x", d => (x(d.landrace_name) || 0) + x.bandwidth() / 2)
-      .attr("y", d => y(d.concentration_ppm) - 5)
+      .attr("y", d => y(d.concentration_ppm ?? 0) - 5)
       .attr("text-anchor", "middle")
       .attr("fill", "#d1d5db")
       .attr("font-size", "11px")
-      .text(d => `${d.concentration_ppm} ppm`);
+      .text(d => (d.concentration_ppm === null ? "—" : `${d.concentration_ppm} ppm`));
 
     // Titre Y
     svg.append("text")
@@ -294,7 +302,19 @@ export default function TerpeneProfiles() {
 
   // Récupérer les profils terpéniques
   const { data: profilesRaw, isLoading } = trpc.tobacco.getTerpeneProfiles.useQuery();
-  const profiles = profilesRaw as unknown as TerpeneProfile[] | undefined;
+  // concentration_ppm et relative_abundance sont des colonnes DECIMAL : le
+  // pilote MySQL les rend en chaînes. Jusqu'au lot E0 la page les prenait
+  // pour des nombres et plantait sur .toFixed() dès qu'une landrace
+  // sélectionnée avait un profil. Elles sont converties une fois, ici.
+  const profiles = useMemo(
+    () =>
+      (profilesRaw as unknown as TerpeneProfile[] | undefined)?.map(profile => ({
+        ...profile,
+        concentration_ppm: decimalToNumber(profile.concentration_ppm),
+        relative_abundance: decimalToNumber(profile.relative_abundance),
+      })),
+    [profilesRaw]
+  );
 
   // Filtrer par catégorie
   const filteredProfiles = profiles?.filter(p => {
@@ -551,7 +571,7 @@ export default function TerpeneProfiles() {
                   <tbody>
                     {filteredProfiles
                       .filter(p => selectedLandraces.includes(p.landrace_name))
-                      .sort((a, b) => b.concentration_ppm - a.concentration_ppm)
+                      .sort((a, b) => (b.concentration_ppm ?? 0) - (a.concentration_ppm ?? 0))
                       .map((profile, idx) => (
                         <tr key={idx} className="border-b border-border/30 hover:bg-muted/30">
                           <td className="py-3 px-4">
