@@ -1,0 +1,482 @@
+route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
+/	Découvrir	/	hors-menu		Accueil	découverte	non	atteinte par le logo
+/404	Découvrir	/404	hors-menu		Page introuvable	découverte	non	page d'erreur
+/a-propos	Projet et sources	/a-propos	menu		À propos	découverte	non	
+/absorbe-scale	Projet et sources	/methodologie/echelle-absorbe-8-axes	hors-menu		Échelle ABSORBE à 8 axes	approfondissement	oui	[H] recoupe /methodologie/echelle-absorbe
+/absorbe-x	Projet et sources	/absorbe-x	rubrique		Absorbe X	approfondissement	non	hub voisin de PERFUMUM, gardé sur le site hors du menu (décidé le 6.12) ; au menu aujourd'hui
+/absorbe-x/guide-laboratoire	Projet et sources	/absorbe-x/guide-laboratoire	hors-menu		Guide de laboratoire	approfondissement	non	sous-page d'Absorbe X ; au menu aujourd'hui
+/absorbe-x/manifeste	Projet et sources	/absorbe-x/manifeste	hors-menu		Manifeste d'Absorbe X	approfondissement	non	sous-page d'Absorbe X ; au menu aujourd'hui
+/absorbe-x/neuro-olfaction	Projet et sources	/absorbe-x/neuro-olfaction	hors-menu		Neuro-olfaction	approfondissement	non	sous-page d'Absorbe X
+/absorbe-x/notes-recherche	Projet et sources	/absorbe-x/notes-recherche	hors-menu		Notes de recherche	approfondissement	non	sous-page d'Absorbe X ; au menu aujourd'hui
+/absorbe-x/odeurs-perdues	Projet et sources	/absorbe-x/odeurs-perdues	hors-menu		Odeurs perdues	approfondissement	non	sous-page d'Absorbe X
+/absorbe-x/patrimoine	Projet et sources	/absorbe-x/patrimoine	hors-menu		Patrimoine olfactif menacé (Absorbe X)	approfondissement	non	sous-page d'Absorbe X ; [H] recoupe /patrimoine-menace
+/absorbe-x/quantique	Projet et sources	/absorbe-x/quantique	hors-menu		Olfaction quantique	approfondissement	non	sous-page d'Absorbe X
+/accords	Matières et formules	/recettes	rediriger	/recettes	Recettes, accords et formules	approfondissement	non	onglet Accords ; redirige aujourd'hui vers /recettes-hub, adresse inexistante
+/accords-dedies	Matières et formules	/accords-dedies	rubrique		Accords dédiés	approfondissement	oui	[H] recoupe l'onglet Accords de /recettes ; aucun lien entrant
+/accords-legacy	Matières et formules	/anciennes/accords	hors-menu		Accords (ancienne version)	approfondissement	oui	[H] ancienne version ; à retirer si /recettes couvre tout ; aucun lien entrant
+/admin	admin	/admin	menu		Tableau de bord	outil	non	présente toutes les pages d'administration, par section ; au menu public aujourd'hui
+/admin/accords	admin	/admin/accords	rubrique		Gestion des accords	outil	non	
+/admin/ai-batch-enrich	admin	/admin/ai-batch-enrich	rubrique		Enrichissement IA par lot	outil	non	
+/admin/ai-batch-enrich-molecules	admin	/admin/ai-batch-enrich-molecules	rubrique		Enrichissement IA des molécules	outil	non	
+/admin/ai-classification	admin	/admin/ai-classification	rubrique		Classification IA en masse	outil	non	
+/admin/ai-classification-batch	admin	/admin/ai-classification-batch	rubrique		Classification IA par lot de 50	outil	non	
+/admin/api-coverage	admin	/admin/api-coverage	rubrique		Couverture des API	outil	non	calcule la couverture par source ; ses onglets écrivent en base ; la partie lecture peut nourrir une page publique sur les sources ; au menu aujourd'hui
+/admin/bibliographic-enrichment	admin	/admin/bibliographic-enrichment	rubrique		Enrichissement bibliographique	outil	non	au menu aujourd'hui
+/admin/bundle-visualizer	admin	/admin/bundle-visualizer	rubrique		Visualisation du bundle	outil	non	outil de développement
+/admin/chebi-batch	admin	/admin/chebi-batch	rubrique		Enrichissement ChEBI	outil	non	
+/admin/chemical-family-linking	admin	/admin/chemical-family-linking	rubrique		Liaison molécules–familles chimiques	outil	non	
+/admin/cinema-smellscapes	admin	/admin/cinema-smellscapes	rubrique		Smellscapes cinématographiques	outil	non	outil de collecte ; contenu publiable plus tard
+/admin/classification-review	admin	/admin/classification-review	menu		File de révision IA	outil	non	validation humaine des classifications IA
+/admin/coconut-batch	admin	/admin/coconut-batch	rubrique		Enrichissement COCONUT par lot	outil	oui	le titre affiché dit « Enrichissement LOTUS » : COCONUT ou LOTUS ?
+/admin/coconut-enrichment	admin	/admin/coconut-enrichment	rubrique		Enrichissement COCONUT	outil	non	
+/admin/completude	admin	/admin/completude	menu		Complétude	outil	non	accès restreint le 16.11 ; au menu public aujourd'hui
+/admin/contributions	admin	/admin/contributions	rubrique		Contributions reçues	outil	non	
+/admin/data-quality	admin	/admin/data-quality	menu		Qualité des données	outil	non	erreur de procédure le 16.11, réparation en cours
+/admin/data-quality-remediation	admin	/admin/data-quality-remediation	rubrique		Remédiation des données	outil	non	
+/admin/duplicates	admin	/admin/duplicates	rubrique		Gestion des doublons	outil	non	
+/admin/europeana	admin	/admin/europeana	rubrique		Explorateur Europeana	outil	non	
+/admin/europeana-map	Traditions et patrimoine	/carte-europeana	rediriger	/carte-europeana	Carte Europeana	données	non	même composant que la carte publique
+/admin/europeana-qid-batch	admin	/admin/europeana-qid-batch	rubrique		Enrichissement QID des plantes	outil	non	
+/admin/extraction-methods	Matières et formules	/methodes-extraction	rediriger	/methodes-extraction	Méthodes d'extraction et publications	sources	non	même composant que la page publique ; au menu aujourd'hui
+/admin/familles	admin	/admin/familles	rubrique		Gestion des familles	outil	non	
+/admin/gbif-batch	admin	/admin/gbif-batch	rubrique		Enrichissement GBIF par lot	outil	non	
+/admin/gbif-enrichment	admin	/admin/gbif-enrichment	rubrique		Enrichissement GBIF	outil	non	
+/admin/gcms-import	admin	/admin/gcms-import	rubrique		Import GC-MS	outil	non	
+/admin/goodscents-import	admin	/admin/goodscents-import	rubrique		Import GoodScents	outil	non	
+/admin/historique	admin	/admin/historique	rubrique		Historique des modifications	outil	non	
+/admin/import-csv	admin	/admin/import-csv	rubrique		Import CSV	outil	non	[H] trois imports CSV voisins, avec /admin/import-csv-preview et /admin/imports/csv-validation
+/admin/import-csv-preview	admin	/admin/import-csv-preview	rubrique		Import CSV avec aperçu	outil	non	
+/admin/import-export	admin	/admin/import-export	rubrique		Import et export des données	outil	non	
+/admin/import-export-plants	admin	/admin/import-export-plants	rubrique		Import et export des plantes	outil	non	
+/admin/iucn-enrichment	admin	/admin/iucn-enrichment	rubrique		Enrichissement UICN	outil	non	
+/admin/knapsack-batch	admin	/admin/knapsack-batch	rubrique		KNApSAcK : liaisons plante–molécule	outil	non	
+/admin/knowledge-graph	admin	/admin/knowledge-graph	rubrique		Graphe de connaissances	outil	non	
+/admin/liaison-cigarillos-molecules	admin	/admin/liaison-cigarillos-molecules	rubrique		Liaison cigarillos–molécules	outil	non	
+/admin/liaison-recettes-molecules	admin	/admin/liaison-recettes-molecules	rubrique		Liaison recettes–molécules	outil	non	
+/admin/lotus-batch	admin	/admin/lotus-batch	rubrique		LOTUS : liaisons plante–molécule par lot	outil	non	
+/admin/lotus-batch-genus	admin	/admin/lotus-batch-genus	rubrique		Import LOTUS par genre	outil	non	
+/admin/lotus-enrichment	admin	/admin/lotus-enrichment	rubrique		Enrichissement LOTUS	outil	non	
+/admin/lotus-plant-linker	admin	/admin/lotus-plant-linker	rubrique		Liaison LOTUS–plantes	outil	non	
+/admin/matieres	admin	/admin/matieres	rubrique		Gestion des matières premières	outil	non	
+/admin/molecule-kg-enrichment	admin	/admin/molecule-kg-enrichment	rubrique		Enrichissement du graphe moléculaire	outil	non	
+/admin/molecule-manager	admin	/admin/molecule-manager	rubrique		Doublons et relations des molécules	outil	non	
+/admin/molecule-origins	admin	/admin/molecule-origins	rubrique		Origines géographiques des molécules	outil	non	
+/admin/molecule-qid-enrichment	admin	/admin/molecule-qid-enrichment	rubrique		Enrichissement QID des molécules	outil	non	
+/admin/molecules	admin	/admin/molecules	rubrique		Gestion des molécules	outil	non	
+/admin/molecules/new	admin	/admin/molecules/new	rubrique		Nouvelle molécule	outil	non	
+/admin/niche-plant-linking	admin	/admin/niche-plant-linking	rubrique		Liaisons des plantes de niche	outil	non	
+/admin/nose	admin	/admin/nose	rubrique		NOSE, ontologie olfactive	outil	non	
+/admin/notifications	admin	/admin/notifications	rubrique		Notifications	outil	non	
+/admin/orphan-molecules	admin	/admin/orphan-molecules	rubrique		Molécules orphelines	outil	non	
+/admin/phylo-enrichment	admin	/admin/phylo-enrichment	rubrique		Enrichissement phylogénétique	outil	non	au menu aujourd'hui
+/admin/plant-molecules	admin	/admin/plant-molecules	rubrique		Gestion plantes–molécules	outil	non	
+/admin/plants-manage	admin	/admin/plants-manage	rubrique		Gestion des plantes	outil	non	
+/admin/plants/new	admin	/admin/plants-manage	rediriger	/admin/plants-manage	Gestion des plantes	outil	non	même composant que la gestion des plantes, pas de formulaire propre
+/admin/progress-report	admin	/admin/progress-report	rubrique		Rapport de progression	outil	non	
+/admin/pubchem-batch	admin	/admin/pubchem-batch	rubrique		Enrichissement PubChem par lot	outil	non	
+/admin/pubchem-iupac-batch	admin	/admin/pubchem-iupac-batch	rubrique		Noms IUPAC via PubChem	outil	non	
+/admin/qid-cas-validator	admin	/admin/qid-cas-validator	rubrique		Validation des QID par le CAS	outil	non	
+/admin/recettes	admin	/admin/recettes	rubrique		Gestion des recettes	outil	non	
+/admin/reclassify-molecules	admin	/admin/reclassify-molecules	rubrique		Reclassification des matières premières	outil	non	l'adresse dit « molecules », la page traite des matières premières : à corriger au lot D
+/admin/references	admin	/admin/references	rubrique		Gestion des références	outil	non	
+/admin/services	admin	/admin/services	menu		État des services	outil	non	ajoutée le 6.12 (absente de l'inventaire du 29.11)
+/admin/smiles-batch	admin	/admin/smiles-batch	rubrique		Enrichissement SMILES	outil	non	
+/admin/sparql-explorer	admin	/admin/sparql-explorer	rubrique		Explorateur SPARQL	outil	non	
+/admin/storylines	admin	/admin/storylines	rubrique		Gestion des fils narratifs	outil	non	
+/admin/synergies	admin	/admin/synergies	rubrique		Gestion des synergies	outil	non	
+/admin/taxonomy-enrichment	admin	/admin/taxonomy-enrichment	rubrique		Enrichissement taxonomique	outil	non	
+/admin/terroirs-geocode	admin	/admin/terroirs-geocode	rubrique		Géocodage des terroirs	outil	non	
+/admin/thermal-matrix	admin	/admin/thermal-matrix	rubrique		Matrice thermique ABSORBE	outil	non	lecture seule
+/admin/tropicos-enrichment	admin	/admin/tropicos-enrichment	rubrique		Enrichissement Tropicos	outil	non	
+/admin/v3-migration	admin	/admin/v3-migration	rubrique		Migration bibliographique v3	outil	non	migration, cache SPARQL et citations CrossRef
+/admin/validation	admin	/admin/validation	menu		Validation des contributions	outil	non	accès restreint le 16.11
+/admin/variety-genealogy-import	admin	/admin/variety-genealogy-import	rubrique		Import de généalogies de variétés	outil	non	
+/admin/variety-images	admin	/admin/variety-images	rubrique		Images des variétés	outil	non	
+/admin/wikidata-batch	admin	/admin/wikidata-batch	rubrique		Enrichissement Wikidata	outil	non	
+/admin/wikidata-sync	admin	/admin/wikidata-sync	rubrique		Synchronisation Wikidata	outil	non	
+/admin/wikimedia-batch	admin	/admin/wikimedia-batch	rubrique		Images botaniques Wikimedia	outil	non	
+/admin/zenodo-term-comparator	admin	/admin/zenodo-term-comparator	rubrique		Comparateur de termes Zenodo	outil	non	
+/admin/zenodo-term-review	admin	/admin/zenodo-term-review	rubrique		Revue des termes Zenodo	outil	non	
+/alternatives-durables	Plantes et terroirs	/alternatives-durables	rubrique		Alternatives durables	données	non	au menu aujourd'hui
+/analyses	Relations	/analyses	rubrique		Analyses de corrélations	données	non	terpènes présents ensemble dans les recettes
+/analyses-pedologiques	Plantes et terroirs	/analyses-pedologiques	rubrique		Analyses pédologiques	données	non	aucun lien entrant
+/analysis-hub	Molécules	/hub-analyse	rediriger	/hub-analyse	Analyses GC-MS	données	non	
+/analytical-methods	Projet et sources	/methodes-analytiques	rediriger	/methodes-analytiques	Méthodes analytiques	approfondissement	non	
+/analytics	admin	/admin/statistiques	rubrique		Tableau de bord analytique	outil	non	
+/analytics/advanced	admin	/admin/statistiques/avancees	rubrique		Tableau de bord analytique avancé	outil	non	
+/arbre-genealogique	Plantes et terroirs	/arbre-genealogique	menu		Arbre généalogique des variétés	approfondissement	non	
+/archives	Projet et sources	/archives	rubrique		Archives du projet	sources	non	aucun lien entrant
+/archives-olfactives	Traditions et patrimoine	/archives-olfactives	menu		Archives olfactives	approfondissement	non	
+/archives-terrain	Traditions et patrimoine	/archives-terrain	menu		Archives de terrain	données	non	
+/archives-terrain/:id	Traditions et patrimoine	/archives-terrain/:id	hors-menu		Fiche d'archive de terrain	données	non	
+/aromatic-rarities	Matières et formules	/matieres-premieres-rares	rediriger	/matieres-premieres-rares	Matières premières rares	découverte	non	
+/aromatic-rarities/:id	Matières et formules	/matieres-premieres-rares/:id	hors-menu		Fiche matière rare	approfondissement	non	
+/associations	Matières et formules	/associations-resines-tabacs	rubrique		Associations résines–tabacs	approfondissement	non	aucun lien entrant
+/atlas	Découvrir	/atlas	menu		Atlas olfactif	découverte	non	entrer par le lieu
+/axes-recherche	Projet et sources	/axes-recherche	menu		Axes de recherche	approfondissement	non	écritures intégrées, à réserver à l'admin
+/axes-recherche/:code	Projet et sources	/axes-recherche/:code	hors-menu		Fiche d'axe de recherche	approfondissement	non	écritures intégrées, à réserver à l'admin
+/axes-thematiques	Relations	/graphe-axes-thematiques	rediriger	/graphe-axes-thematiques	Graphe des axes thématiques	données	non	
+/batch-import	admin	/admin/galerie/import	rediriger	/admin/galerie/import	Import d'images par lot	outil	non	
+/bibliographie	Projet et sources	/bibliographie	menu		Bibliographie	sources	non	bouton de liaison par IA à passer sous /admin
+/bibliographie-globale	admin	/admin/bibliographie	rubrique		Gestion de la bibliographie	outil	non	création, suppression, import BibTeX et CSV
+/bibliographie-hub	Projet et sources	/references-par-axe	hors-menu		Références par axe thématique	sources	oui	deux bases de références (bibliography, v3References) : laquelle fait foi ?
+/bio-mineralis	Matières et formules	/bio-mineralis	rubrique		Bio-Mineralis	approfondissement	non	six accords expérimentaux
+/biosynthetic-pathways	Molécules	/voies-biosynthetiques	rediriger	/voies-biosynthetiques	Voies de biosynthèse	approfondissement	non	
+/botanique-critique	Plantes et terroirs	/botanique-critique	rubrique		Botanique critique	approfondissement	non	
+/bulk-import-references	admin	/admin/imports/liaisons-references	rubrique		Import en masse de liaisons	outil	non	
+/calculateur	Matières et formules	/calculateur	rubrique		Calculateur de proportions	données	non	page rétablie par le lot E0 le 6.12 (ProportionsCalculator) ; la carte du hub l'appelait « Calculateur de Formule »
+/cannabis-landraces	Plantes et terroirs	/landraces-cannabis	rediriger	/landraces-cannabis	Landraces de cannabis	approfondissement	non	
+/carte-interactive-terroirs	Plantes et terroirs	/carte-interactive-terroirs	rubrique		Carte interactive des terroirs	données	oui	[H] recoupe /carte-terroirs : quelle carte de terroirs fait référence ?
+/carte-origines	Plantes et terroirs	/carte-varietes	rediriger	/carte-varietes	Carte des variétés	données	non	
+/carte-plantes-gps	Plantes et terroirs	/carte-plantes-gps	menu		Carte des plantes	découverte	non	
+/carte-terroirs	Plantes et terroirs	/carte-terroirs	rubrique		Carte des terroirs	données	non	proposée comme carte de terroirs de référence
+/carte-terroirs-plantes	Plantes et terroirs	/carte-terroirs-plantes	rubrique		Carte des terroirs et des plantes	données	oui	[H] recoupe /carte-terroirs : quelle carte de terroirs fait référence ?
+/carte-terroirs-recherche	Plantes et terroirs	/carte-terroirs-recherche	rubrique		Carte des terrains de recherche	données	non	Colombie et Burkina Faso
+/carte-varietes	Plantes et terroirs	/carte-varietes	rubrique		Carte des variétés	données	non	landraces de cannabis et variétés de tabac
+/chemical-families	Molécules	/familles-chimiques	menu		Familles chimiques	approfondissement	non	
+/chemotypes	Molécules	/chemotypes	menu		Chémotypes	approfondissement	non	déclarée deux fois : le composant ChemotypesExplorer, 2e déclaration, n'est atteint nulle part
+/chimie-tabac	Molécules	/chimie-tabac	rubrique		Chimie du tabac	approfondissement	non	
+/chromatogrammes-gcms	Molécules	/chromatogrammes-gcms	rubrique		Chromatogrammes GC-MS	données	non	
+/chromatograms	Molécules	/chromatogrammes-gcms	rediriger	/chromatogrammes-gcms	Chromatogrammes GC-MS	données	non	
+/cigarillo-recipes	Matières et formules	/recettes-cigarillos	rediriger	/recettes-cigarillos	Recettes de cigarillos	approfondissement	non	
+/civilisation/:id	Traditions et patrimoine	/traditions-olfactives/:id	hors-menu		Fiche de tradition	approfondissement	non	
+/civilisations	Traditions et patrimoine	/traditions-olfactives	menu		Traditions olfactives	découverte	non	le menu actuel pointe déjà vers /traditions-olfactives, adresse inexistante
+/claims-and-proofs	Projet et sources	/affirmations-et-preuves	menu		Affirmations et preuves	sources	non	
+/collaborations	Projet et sources	/collaborations	rubrique		Collaborations	découverte	non	
+/colombie	Matières et formules	/gammes/colombie	rubrique		Gamme Colombie	approfondissement	non	
+/comparaison	Relations	/comparaison-avancee	rubrique		Comparaison avancée (8 molécules)	données	oui	[H] l'un des cinq comparateurs de molécules : lesquels garder en vue ?
+/comparaison-extractions	Relations	/comparaison-extractions	rubrique		Comparaison des extractions	données	non	
+/comparaison-molecules	Relations	/comparaison-molecules	rubrique		Comparaison de molécules	données	non	proposé comme comparateur de molécules de référence
+/comparaison-plantes	Relations	/comparaison-plantes	rubrique		Comparaison de plantes	données	non	
+/comparaison-spectres	Molécules	/comparaison-spectres	rubrique		Comparaison de spectres	données	non	
+/comparaison-terpenes	Relations	/comparaison-terpenes	rubrique		Comparaison terpénique	données	non	tabac, cannabis, parfumerie
+/comparateur	Relations	/comparateur	menu		Comparateur	approfondissement	non	pivot des outils de comparaison
+/comparateur-avance	Relations	/comparateur-avance	rubrique		Comparateur molécules ou recettes	données	oui	[H] l'un des cinq comparateurs de molécules : lesquels garder en vue ?
+/comparateur-landraces	Relations	/comparateur-landraces	rubrique		Comparateur de landraces	données	non	
+/compare	Relations	/comparaison-molecules-simple	rubrique		Comparaison de molécules (simple)	données	oui	[H] l'un des cinq comparateurs de molécules : lesquels garder en vue ?
+/compare-landraces	Relations	/comparateur-landraces	rediriger	/comparateur-landraces	Comparateur de landraces	données	non	
+/compare-molecules-advanced	Relations	/comparaison-molecules-avancee	rubrique		Comparateur de molécules avancé	données	oui	[H] l'un des cinq comparateurs de molécules : lesquels garder en vue ?
+/compare-plants	Relations	/comparaison-plantes	rediriger	/comparaison-plantes	Comparaison de plantes	données	non	
+/compare-radar	Relations	/comparaison-radar	rubrique		Comparaison radar	données	non	
+/compare-recettes	Relations	/comparaison-recettes	rubrique		Comparaison de recettes	données	non	
+/compare-spectra	Molécules	/comparaison-spectres	rediriger	/comparaison-spectres	Comparaison de spectres	données	non	
+/compare-terpenes	Relations	/comparateur-terpenes	rubrique		Comparateur de terpènes	données	non	propriétés de 2 à 4 terpènes
+/compound-search	Molécules	/recherche-compose	rediriger	/recherche-compose	Recherche par composé	données	non	au menu aujourd'hui
+/conformite-ifra	admin	/admin/enrichissements/ifra	rubrique		Statuts IFRA et enrichissement	outil	oui	liste par statut IFRA et enrichissement par lot sur la même page : scinder ?
+/conservation	Plantes et terroirs	/conservation	menu		Conservation	approfondissement	non	erreur de procédure le 16.11, réparation en cours
+/contact	Projet et sources	/contact	rubrique		Contact	découverte	non	
+/contribuer	Projet et sources	/contribuer	menu		Contribuer	découverte	non	
+/contributor	admin	/admin/contributions/ajouter	rubrique		Ajouter des données	outil	oui	crée molécules et plantes ; si des contributeurs extérieurs sont prévus, un espace connecté hors /admin
+/contributor/add	admin	/admin/contributions/ajouter	rediriger	/admin/contributions/ajouter	Ajouter des données	outil	non	
+/contributor/links	admin	/admin/liaisons/plantes-molecules	rediriger	/admin/liaisons/plantes-molecules	Liaisons plantes–molécules	outil	non	
+/contributor/simple	admin	/admin/contributions/ajouter-simple	rubrique		Contribution simplifiée	outil	oui	même question que /contributor
+/corpus-burkina	Traditions et patrimoine	/corpus-burkina	rubrique		Corpus Burkina Faso / Mossi	approfondissement	non	aucun lien entrant
+/correlations	Relations	/correlations	menu		Corrélations moléculaires	données	non	parfum, tabac, cannabis
+/coverage-goal	admin	/admin/liaisons/objectif-couverture	rubrique		Objectif de couverture des liaisons	outil	non	
+/csv-validation-import	admin	/admin/imports/csv-validation	rubrique		Import CSV avec validation	outil	non	
+/dashboard	admin	/admin	retirer	/admin	Tableau de bord	outil	oui	page vide : 11 lignes, un message de diagnostic ; 8 liens entrants à repointer
+/dashboard/recherche	admin	/admin/tableau-recherche	rubrique		Tableau de bord de recherche	outil	non	
+/enhanced-radar	Relations	/profils-radar-enrichis	hors-menu		Profils radar enrichis	données	oui	[H] page de démonstration : à intégrer ou à retirer
+/enrichissement	admin	/admin/enrichissements	menu		Enrichissements	outil	non	lance PubChem et ChEBI ; au menu public aujourd'hui
+/enrichment	admin	/admin/enrichissements	rediriger	/admin/enrichissements	Enrichissements	outil	non	
+/etudes	Projet et sources	/etudes	rubrique		Études	approfondissement	non	cinq gammes atmosphériques ; [H] recoupe /gammes
+/etudes-climatiques	Projet et sources	/etudes-climatiques	rubrique		Études climatiques	données	non	
+/etudes-climatiques/:id	Projet et sources	/etudes-climatiques/:id	hors-menu		Fiche d'étude climatique	données	non	
+/europeana-map	Traditions et patrimoine	/carte-europeana	menu		Carte Europeana	données	non	[H] sans en-tête du site
+/experimental-accords	Matières et formules	/accords-experimentaux	rubrique		Accords expérimentaux	approfondissement	non	aucun lien entrant
+/explorer-par-odeur	Découvrir	/explorer-par-odeur	menu		Explorer par odeur	découverte	non	entrer par la sensation
+/extraction-methods	Matières et formules	/methodes-extraction	rediriger	/methodes-extraction	Méthodes d'extraction et publications	sources	non	
+/extraction-procedes	Matières et formules	/extraction-procedes	menu		Procédés d'extraction	approfondissement	non	
+/famille/:name	Molécules	/famille/:name	hors-menu		Fiche de famille olfactive	approfondissement	non	
+/familles	Molécules	/familles	menu		Familles olfactives	découverte	non	
+/familles/list	Molécules	/familles/liste	hors-menu		Liste des familles olfactives	découverte	non	sous-page de /familles
+/favoris	Découvrir	/favoris	hors-menu		Molécules favorites	découverte	oui	des comptes visiteurs sont-ils prévus ? [H] recoupe /mes-favoris ; aucun lien entrant
+/fermentation-perique	Molécules	/fermentation-perique	rubrique		Fermentation du périque	approfondissement	non	
+/final-recipes	Matières et formules	/recettes-finales	rediriger	/recettes-finales	Recettes finales	données	non	
+/final-recipes/:id	Matières et formules	/recettes-finales/:id	rediriger	/recettes-finales/:id	Fiche de recette finale	données	non	
+/formules-reference	Matières et formules	/recettes	rediriger	/recettes	Recettes, accords et formules	approfondissement	non	onglet Formules ; redirige aujourd'hui vers /recettes-hub, adresse inexistante ; déclarée deux fois : le composant FormulesReference, 2e déclaration, n'est atteint nulle part
+/fournisseurs	admin	/admin/sourcing/fournisseurs	rubrique		Annuaire des fournisseurs	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
+/galerie	admin	/admin/galerie	rubrique		Galerie d'images de travail	outil	non	envoi et suppression d'images
+/galerie-botaniques	Plantes et terroirs	/galerie-botaniques	rubrique		Galerie botanique	découverte	non	
+/galerie-olfactive	Découvrir	/galerie-olfactive	menu		Galerie olfactive	découverte	non	entrer par l'image
+/galerie/import	admin	/admin/galerie/import	rubrique		Import d'images par lot	outil	non	
+/gallery	admin	/admin/galerie	rediriger	/admin/galerie	Galerie d'images de travail	outil	non	
+/gammes	Matières et formules	/gammes	menu		Gammes olfactives	approfondissement	non	redirection aujourd'hui : y servir la page pivot de /gammes-hub
+/gammes-hub	Matières et formules	/gammes	rediriger	/gammes	Gammes olfactives	approfondissement	non	la page pivot passe à /gammes
+/gammes/biolab	Matières et formules	/gammes	rediriger	/gammes	Gammes olfactives	approfondissement	non	onglet Bio-Lab
+/gammes/glaciaire	Matières et formules	/gammes	rediriger	/gammes	Gammes olfactives	approfondissement	non	onglet Glaciaire
+/gammes/mossi	Matières et formules	/gammes	rediriger	/gammes	Gammes olfactives	approfondissement	non	onglet Mossi
+/gammes/petrichor	Matières et formules	/gammes	rediriger	/gammes	Gammes olfactives	approfondissement	non	onglet Pétrichor
+/gammes/pheromones	Matières et formules	/gammes/pheromones	rubrique		Gamme Phéromones	approfondissement	non	absente de la page pivot
+/gammes/raretes	Matières et formules	/gammes/raretes	rubrique		Gamme Raretés	approfondissement	non	absente de la page pivot
+/gammes/signatures	Matières et formules	/gammes/signatures	rubrique		Gamme Signatures	approfondissement	non	absente de la page pivot
+/gammes/volcanique	Matières et formules	/gammes	rediriger	/gammes	Gammes olfactives	approfondissement	non	onglet Volcanique
+/gcms-chromatograms	Molécules	/chromatogrammes-gcms	rediriger	/chromatogrammes-gcms	Chromatogrammes GC-MS	données	non	au menu aujourd'hui
+/gcms-hub	Molécules	/hub-analyse	rediriger	/hub-analyse	Analyses GC-MS	données	non	
+/genealogy	Plantes et terroirs	/arbre-genealogique	rediriger	/arbre-genealogique	Arbre généalogique des variétés	approfondissement	non	
+/genomics-explorer	Molécules	/explorateur-genomique	rubrique		Explorateur génomique	données	non	
+/gestion	admin	/admin/gestion	rubrique		Gestion du projet	outil	non	
+/ghost-varieties-explorer	Plantes et terroirs	/herbier-des-disparus	menu		Herbier des disparus	approfondissement	non	variétés disparues ou menacées
+/ghost-variety/:id	Plantes et terroirs	/herbier-des-disparus/:id	hors-menu		Fiche de variété disparue	approfondissement	non	[H] sans en-tête du site
+/ghost-variety/:id/upload-image	admin	/admin/herbier-des-disparus/:id/image	hors-menu		Image d'une variété disparue	outil	non	
+/ghost-variety/new	admin	/admin/herbier-des-disparus/nouvelle	rubrique		Nouvelle variété disparue	outil	non	
+/glossaire	Découvrir	/glossaire	menu		Glossaire	découverte	non	
+/glossaire-visuel-radar	Découvrir	/glossaire-visuel-radar	rubrique		Lire un profil radar	découverte	non	
+/graphe-axes-thematiques	Relations	/graphe-axes-thematiques	rubrique		Graphe des axes thématiques	données	non	
+/graphe-familles-chimiques	Molécules	/graphe-familles-chimiques	rubrique		Graphe des familles chimiques	données	non	erreur de procédure le 16.11, réparation en cours
+/graphe-molecules-familles-chimiques	Molécules	/graphe-molecules-familles-chimiques	rubrique		Graphe molécules–familles chimiques	données	non	[H] recoupe /graphe-familles-chimiques
+/graphe-molecules-recettes	Relations	/graphe-molecules-recettes	menu		Graphe molécules–recettes	données	non	
+/graphe-plante-molecule	Relations	/graphe-plante-molecule	menu		Graphe plante–molécule	données	non	
+/graphe-publications-molecules	Projet et sources	/graphe-publications-molecules	rubrique		Graphe publications–molécules	sources	non	
+/graphe-references-axes	Projet et sources	/graphe-references-axes	rubrique		Graphe références–axes	sources	non	
+/graphe-relations	Projet et sources	/graphe-relations	rubrique		Graphe axes, références, entités	sources	non	plantait le 16.11, réparation en cours
+/graphe-synergies	Molécules	/synergies	rediriger	/synergies	Synergies moléculaires	approfondissement	non	
+/graphe-terroir-plante-molecule	Relations	/graphe-terroir-plante-molecule	menu		Graphe terroir–plante–molécule	données	non	
+/h2-linking	admin	/admin/liaisons/h2-plantes-menacees	rubrique		Liaisons H2, plantes menacées	outil	non	
+/h3-linking	admin	/admin/liaisons/h3-traditions	rubrique		Liaisons H3, traditions olfactives	outil	non	
+/he-absolue-co2	Relations	/comparaison-extractions	rediriger	/comparaison-extractions	Comparaison des extractions	données	non	
+/heatmap-correlations	Relations	/heatmap-correlations	rubrique		Heatmap des axes radar	données	non	plantait le 16.11, réparation en cours
+/heritage-conservation	Traditions et patrimoine	/patrimoine-et-conservation	menu		Patrimoine et conservation	sources	non	références bibliographiques
+/historic-cigarettes	Traditions et patrimoine	/cigarettes-historiques	menu		Cigarettes historiques	approfondissement	non	la connexion vient du gabarit DashboardLayout, la lecture est déjà publique côté API : à ouvrir (décidé le 6.12)
+/historique-formules	Matières et formules	/outils/historique-formules	hors-menu		Historique des formules	données	oui	liste et supprime les formules sauvegardées par le générateur, atteignable depuis le générateur, rétabli par le lot E0 le 6.12
+/hub-analyse	Molécules	/hub-analyse	menu		Analyses GC-MS	données	non	pivot : chromatogrammes, spectres, identification
+/identification-spectre	Molécules	/identification-spectre	rubrique		Identification de spectres	données	non	
+/identify-spectrum	Molécules	/identification-spectre	rediriger	/identification-spectre	Identification de spectres	données	non	
+/ifra	Matières et formules	/ifra	menu		Réglementation IFRA	données	non	déclarée deux fois : la 2e déclaration est sans effet
+/imports	admin	/admin/imports	menu		Imports et exports	outil	non	pivot des outils d'import ; au menu public aujourd'hui
+/installations	Projet et sources	/installations	rubrique		Installations	découverte	non	aucun lien entrant
+/interactions-tabac-cannabis	Molécules	/interactions-tabac-cannabis	rubrique		Interactions tabac–cannabis–parfum	approfondissement	non	
+/inventaire	Matières et formules	/matieres-premieres	rediriger	/matieres-premieres	Matières premières	découverte	non	déclarée deux fois : le composant Inventaire, 2e déclaration, n'est atteint nulle part
+/inventory	Matières et formules	/matieres-premieres	rediriger	/matieres-premieres	Matières premières	découverte	non	
+/inventory-dashboard	admin	/admin/inventaire	rubrique		Inventaire du stock	outil	non	au menu aujourd'hui
+/journal	Projet et sources	/journal	rubrique		Journal de recherche	approfondissement	non	aucun lien entrant
+/laboratoire	Matières et formules	/laboratoire	hors-menu		Laboratoire (ancien pivot)	approfondissement	oui	[H] pivot antérieur aux pages de rubrique : le garder ?
+/laboratoire/matrice-interactive	Relations	/laboratoire/matrice-interactive	rubrique		Matrice tabacs × molécules	données	non	
+/laboratoire/recettes	Matières et formules	/laboratoire/recettes	rubrique		R&D recettes	approfondissement	non	
+/laboratoire/statistiques	Relations	/laboratoire/statistiques	rubrique		Statistiques avancées	données	non	synergies, familles chimiques, tabacs × molécules ; aucun lien entrant
+/landrace-comparator	Relations	/comparateur-landraces	rediriger	/comparateur-landraces	Comparateur de landraces	données	non	
+/landraces	Plantes et terroirs	/landraces-cannabis	menu		Landraces de cannabis	approfondissement	non	plantait le 16.11, réparation en cours ; écritures intégrées, à réserver à l'admin
+/landraces/:slug	Plantes et terroirs	/landraces-cannabis/:slug	hors-menu		Fiche de landrace de cannabis	approfondissement	non	
+/le-projet	Projet et sources	/le-projet	rubrique		Le projet	découverte	non	
+/leaf-economies	Plantes et terroirs	/san-andres	rediriger	/san-andres	San Andrés, Leaf Economies	approfondissement	non	au menu aujourd'hui
+/linking-dashboard	admin	/admin/liaisons	menu		Liaisons	outil	non	pivot des outils de liaison
+/login	Découvrir	/connexion	hors-menu		Connexion	découverte	non	page de connexion du mode autonome
+/manifeste	Projet et sources	/manifeste	menu		Manifeste	découverte	non	
+/mass-spectrometry	Molécules	/spectres-masse	rediriger	/spectres-masse	Spectres de masse	données	non	
+/matieres-premieres	Matières et formules	/matieres-premieres	menu		Matières premières	découverte	non	déclarée deux fois : le composant MatieresPremieres, 2e déclaration, n'est atteint nulle part
+/matieres-premieres-rares	Matières et formules	/matieres-premieres-rares	menu		Matières premières rares	découverte	non	
+/matieres-premieres/:id	Matières et formules	/matieres-premieres/:id	hors-menu		Fiche matière première	approfondissement	non	écritures intégrées, à réserver à l'admin
+/matieres-premieres/nouvelle	admin	/admin/matieres/nouvelle	rubrique		Nouvelle matière première	outil	non	
+/matrice-synergies	Molécules	/matrice-synergies	rubrique		Matrice de synergies terpéniques	données	non	
+/mes-favoris	Découvrir	/mes-favoris	hors-menu		Mes favoris	découverte	oui	des comptes visiteurs sont-ils prévus ? [H] recoupe /favoris ; aucun lien entrant
+/methode	Projet et sources	/methode	hors-menu		Méthode ABSORBE (version longue)	approfondissement	oui	[H] recoupe /methodologie/absorbe
+/methode-absorbe	Projet et sources	/methode	rediriger	/methode	Méthode ABSORBE (version longue)	approfondissement	non	
+/methodes-analytiques	Projet et sources	/methodes-analytiques	menu		Méthodes analytiques	approfondissement	non	
+/methodes-extraction	Matières et formules	/methodes-extraction	rubrique		Méthodes d'extraction et publications	sources	non	[H] voisine de /extraction-procedes
+/methodologie/absorbe	Projet et sources	/methodologie/absorbe	menu		Méthode ABSORBE	approfondissement	non	
+/methodologie/echelle-absorbe	Projet et sources	/methodologie/echelle-absorbe	rubrique		Échelle ABSORBE	approfondissement	non	au menu aujourd'hui
+/methodologie/gc-ms	Projet et sources	/methodologie/gc-ms	rubrique		Chromatographie GC-MS	approfondissement	non	au menu aujourd'hui
+/methodologie/gcms	Projet et sources	/methodologie/gc-ms	rediriger	/methodologie/gc-ms	Chromatographie GC-MS	approfondissement	non	
+/methodologie/pyrolyse	Projet et sources	/methodologie/pyrolyse	rubrique		Pyrolyse contrôlée	approfondissement	non	
+/methodologie/recherche	Projet et sources	/methodologie/recherche	rubrique		Méthodologie de recherche	approfondissement	non	aucun lien entrant
+/molecular-transformations	Molécules	/transformations-moleculaires	rubrique		Transformations moléculaires	données	non	la connexion vient du gabarit DashboardLayout, la lecture est déjà publique côté API : à ouvrir (décidé le 6.12) ; au menu aujourd'hui ; écritures intégrées, à réserver à l'admin
+/molecule-plant-relations	Relations	/relations-molecule-plante	rediriger	/relations-molecule-plante	Relations molécule–plante	données	non	
+/molecule-recette-audit	admin	/admin/audits/molecules-recettes	rubrique		Audit molécules–recettes	outil	non	
+/molecule-recette-dragdrop	admin	/admin/liaisons/molecules-recettes-en-masse	rubrique		Liaisons molécules–recettes en masse	outil	non	
+/molecule-recette-import-csv	admin	/admin/imports/molecules-recettes	rubrique		Import CSV molécules–recettes	outil	non	
+/molecule-recette-linking	admin	/admin/liaisons/molecules-recettes	rubrique		Liaison molécules–recettes	outil	oui	[H] recoupe /admin/liaison-recettes-molecules
+/molecule/:id	Molécules	/molecules/:id	rediriger	/molecules/:id	Fiche molécule	approfondissement	non	
+/molecules	Molécules	/molecules	menu		Atlas des molécules	découverte	non	
+/molecules-disparues	Traditions et patrimoine	/molecules-disparues	menu		Molécules disparues et interdites	approfondissement	non	
+/molecules-hub	Molécules	/hub-molecules	hors-menu		Molécules (page à onglets)	découverte	oui	recoupe /molecules, /familles et /familles-chimiques ; base possible de la page de rubrique
+/molecules/:id	Molécules	/molecules/:id	hors-menu		Fiche molécule	approfondissement	non	écritures intégrées, à réserver à l'admin
+/mon-dashboard	Découvrir	/mon-tableau-de-bord	hors-menu		Mon tableau de bord	découverte	oui	des comptes visiteurs sont-ils prévus ? ; aucun lien entrant
+/ms-spectra	Molécules	/spectres-masse	rediriger	/spectres-masse	Spectres de masse	données	non	au menu aujourd'hui
+/muscs	Molécules	/muscs	menu		Muscs, guide comparatif	approfondissement	non	
+/nicotiana-explorer	Plantes et terroirs	/nicotiana	rubrique		Explorateur Nicotiana	approfondissement	non	au menu aujourd'hui
+/nicotiana-phylogeny	Plantes et terroirs	/nicotiana/phylogenie	rubrique		Phylogénie du genre Nicotiana	approfondissement	non	aucun lien entrant
+/nicotiana-species/:speciesId	Plantes et terroirs	/nicotiana/especes/:id	hors-menu		Fiche d'espèce Nicotiana	approfondissement	non	
+/nouveautes	Projet et sources	/nouveautes	rubrique		Nouveautés	découverte	non	historique des mises à jour du site
+/odeurs-situees	Traditions et patrimoine	/odeurs-situees	menu		Odeurs situées	découverte	non	
+/odeurs-situees/:id	Traditions et patrimoine	/odeurs-situees/:id	hors-menu		Fiche d'odeur située	approfondissement	non	
+/origines-geographiques	Plantes et terroirs	/origines-geographiques	rubrique		Origines géographiques des matières	données	non	
+/osmotheque	Traditions et patrimoine	/osmotheque	menu		Osmothèque	approfondissement	non	molécules historiques de la parfumerie
+/outil-formulation	Matières et formules	/outils/formulation-par-synergies	rubrique		Formulation par synergies	données	oui	[H] recoupe l'éditeur de formulation
+/outils	Matières et formules	/outils	menu		Outils et calculateurs	données	non	redirection aujourd'hui : y servir la page pivot de /outils-hub
+/outils-formulation	Matières et formules	/outils	rediriger	/outils	Outils et calculateurs	données	non	
+/outils-hub	Matières et formules	/outils	rediriger	/outils	Outils et calculateurs	données	non	la page pivot passe à /outils
+/outils/calculateur-cout	Matières et formules	/outils/calculateur-cout	rubrique		Calculateur de coût	données	non	page rétablie par le lot E0 le 6.12 (CalculateurCout) ; prix écrits dans le code, sans source
+/outils/carte-origines	Plantes et terroirs	/carte-origines-molecules	rubrique		Carte des origines et des molécules	données	non	sortie de /outils : c'est une carte
+/outils/dilution	Matières et formules	/outils/dilution	rubrique		Calculateur de dilution	données	non	page rétablie par le lot E0 le 6.12 (DilutionCalculator)
+/outils/editeur-formulation	Matières et formules	/outils/editeur-formulation	rubrique		Éditeur de formulation	données	non	calcul local, n'écrit pas en base ; au menu aujourd'hui ; déclarée deux fois : la 2e déclaration est sans effet
+/outils/enrichissement-pubchem	admin	/admin/enrichissements/pubchem-fiches	rubrique		Enrichissement PubChem par fiche	outil	non	[H] recoupe /admin/pubchem-batch
+/outils/export-bibliographique	Projet et sources	/bibliographie/export	rubrique		Export bibliographique	sources	non	au menu aujourd'hui
+/outils/generateur-formules	Matières et formules	/outils/generateur-formules	rubrique		Générateur de formules	données	oui	page rétablie par le lot E0 le 6.12 (GenerateurFormules, titre « Générateur de Formules IA ») : dépend-elle du modèle de langage, désactivé ? sauvegarde des formules : écriture
+/outils/visualisations-correlation	Relations	/visualisations-correlation	rubrique		Visualisations de corrélation	données	non	
+/parcours-olfactif	Découvrir	/parcours-olfactif	menu		Parcours olfactifs	découverte	non	terroirs, plantes, molécules ; rend aussi le gabarit à connexion DashboardLayout : à ouvrir de même
+/parcours/:code	Découvrir	/parcours-olfactif/:code	hors-menu		Parcours	découverte	non	rend aussi le gabarit à connexion DashboardLayout : à ouvrir de même
+/parfums	Découvrir	/parfums	menu		Parfums emblématiques	découverte	non	
+/patrimoine-menace	Plantes et terroirs	/patrimoine-menace	rubrique		Patrimoine olfactif menacé	approfondissement	non	
+/percepts	Molécules	/recherche-percepts	rediriger	/recherche-percepts	Recherche par percept	données	non	
+/perique	Molécules	/fermentation-perique	rediriger	/fermentation-perique	Fermentation du périque	approfondissement	non	
+/perique-compounds	Molécules	/composes-perique	rubrique		Composés du périque	données	non	la connexion vient du gabarit DashboardLayout, la lecture est déjà publique côté API : à ouvrir (décidé le 6.12) ; au menu aujourd'hui
+/perique-fermentation	Molécules	/fermentation-perique	rediriger	/fermentation-perique	Fermentation du périque	approfondissement	non	
+/phylogenetic	Plantes et terroirs	/phylogenetique	rediriger	/phylogenetique	Classification phylogénétique	approfondissement	non	
+/phylogenetique	Plantes et terroirs	/phylogenetique	menu		Classification phylogénétique	approfondissement	non	
+/plant-molecule-audit	admin	/admin/audits/plantes-molecules	rubrique		Audit plantes–molécules	outil	non	
+/plant-molecule-linking	admin	/admin/liaisons/plantes-molecules	rubrique		Liaisons plantes–molécules	outil	non	
+/plant-terroir-audit	admin	/admin/audits/plantes-terroirs	rubrique		Audit plantes–terroirs	outil	non	
+/plant-terroir-dragdrop	admin	/admin/liaisons/plantes-terroirs-en-masse	rubrique		Liaisons plantes–terroirs en masse	outil	non	
+/plant-terroir-import-csv	admin	/admin/imports/plantes-terroirs	rubrique		Import CSV plantes–terroirs	outil	non	
+/plant-terroir-linking	admin	/admin/liaisons/plantes-terroirs	rubrique		Liaison plantes–terroirs	outil	non	
+/plant-varieties	Plantes et terroirs	/plantes	rediriger	/plantes	Atlas des plantes	découverte	non	
+/plantes	Plantes et terroirs	/plantes	menu		Atlas des plantes	découverte	non	onglets : plantes, variétés, terroirs, carte, réseau
+/plantes-varietes	Plantes et terroirs	/plantes	rediriger	/plantes	Atlas des plantes	découverte	non	
+/plantes-varietes/new	admin	/admin/varietes/nouvelle	rediriger	/admin/varietes/nouvelle	Nouvelle variété	outil	non	
+/plantes/:id	Plantes et terroirs	/plantes/:id	hors-menu		Fiche plante	approfondissement	non	
+/plantes/par-molecule	Plantes et terroirs	/plantes/par-molecule	menu		Plantes par molécule	données	non	[H] sans en-tête du site
+/plants	Plantes et terroirs	/plantes	rediriger	/plantes	Atlas des plantes	découverte	non	
+/plants-legacy	Plantes et terroirs	/anciennes/plantes	hors-menu		Plantes aromatiques (ancienne version)	approfondissement	oui	[H] ancienne version ; à retirer si /plantes couvre tout ; écritures intégrées, à réserver à l'admin ; aucun lien entrant
+/plants/:id	Plantes et terroirs	/plantes/:id	rediriger	/plantes/:id	Fiche plante	approfondissement	non	
+/plants/:id/edit	admin	/admin/plantes/:id/modifier	hors-menu		Modifier une plante	outil	non	
+/plants/by-molecule	Plantes et terroirs	/plantes/par-molecule	rediriger	/plantes/par-molecule	Plantes par molécule	données	non	
+/plants/new	admin	/admin/plantes/nouvelle	rubrique		Nouvelle plante	outil	non	
+/profils-terpeniques	Molécules	/profils-terpeniques	rubrique		Profils terpéniques des landraces de tabac	données	non	plantait le 16.11, réparation en cours
+/programmes-recherche	Projet et sources	/programmes-recherche	menu		Programmes de recherche	approfondissement	non	
+/programmes-recherche/resines-cbd	Projet et sources	/programmes-recherche/resines-cbd	rubrique		Programme Résines CBD	approfondissement	non	
+/programmes-recherche/tabacs-niche	Projet et sources	/programmes-recherche/tabacs-niche	rubrique		Programme Tabacs de niche	approfondissement	non	le menu actuel pointe vers /tabacs-niche, adresse inexistante
+/projet/timeline	Projet et sources	/projet/chronologie	rubrique		Chronologie du projet 2025-2035	découverte	non	au menu aujourd'hui
+/projets	Projet et sources	/projets	rubrique		Projets et terrains	découverte	non	
+/protocoles	Projet et sources	/protocoles	menu		Protocoles techniques	données	non	plantait le 16.11, réparation en cours
+/protocoles-maturation	Projet et sources	/protocoles-maturation	rubrique		Protocoles de maturation	données	non	
+/protocoles-moleculaires	Projet et sources	/protocoles-moleculaires	rubrique		Protocoles de reconstruction olfactive	données	non	
+/protocoles-moleculaires/:id	Projet et sources	/protocoles-moleculaires/:id	hors-menu		Fiche de protocole de reconstruction	données	non	
+/protocoles/:slug	Projet et sources	/protocoles/:slug	hors-menu		Fiche de protocole	données	non	
+/protocols	Projet et sources	/protocoles	rediriger	/protocoles	Protocoles techniques	données	non	
+/prototypes	Matières et formules	/prototypes	menu		Prototypes C1–C4	approfondissement	non	
+/prototypes/:code	Matières et formules	/prototypes/:code	hors-menu		Fiche de prototype	approfondissement	oui	[H] double accès avec les quatre pages fixes c1 à c4
+/prototypes/c1	Matières et formules	/prototypes/c1	hors-menu		C1, Fermentum	approfondissement	non	sous-page de /prototypes
+/prototypes/c2	Matières et formules	/prototypes/c2	hors-menu		C2, Clarus Verde	approfondissement	non	sous-page de /prototypes
+/prototypes/c3	Matières et formules	/prototypes/c3	hors-menu		C3, Lacta Solis	approfondissement	non	sous-page de /prototypes
+/prototypes/c4	Matières et formules	/prototypes/c4	hors-menu		C4, Terra Ambra	approfondissement	non	sous-page de /prototypes
+/publication-molecule-graph	Projet et sources	/graphe-publications-molecules	rediriger	/graphe-publications-molecules	Graphe publications–molécules	sources	non	
+/pyrolyse	Molécules	/pyrolyse	rubrique		Transformations pyrolytiques	données	non	
+/pyrolysis	Molécules	/pyrolyse	rediriger	/pyrolyse	Transformations pyrolytiques	données	non	
+/raw-materials	Matières et formules	/matieres-premieres	rediriger	/matieres-premieres	Matières premières	découverte	non	déclarée deux fois : le composant RawMaterials, 2e déclaration, n'est atteint nulle part
+/raw-materials/:id	Matières et formules	/matieres-premieres/:id/dossier	hors-menu		Dossier de matière première	données	oui	deux fiches matière (celle-ci : molécules, stock, spectres) : laquelle fait foi ?
+/recette/:id	Matières et formules	/recette/:id	hors-menu		Fiche recette	approfondissement	non	écritures intégrées, à réserver à l'admin
+/recette/colombie/:id	Matières et formules	/gammes/colombie/recette/:id	hors-menu		Recette de la gamme Colombie	approfondissement	non	
+/recettes	Matières et formules	/recettes	menu		Recettes, accords et formules	approfondissement	non	onglets : recettes, accords, formules de référence
+/recettes-cigarillos	Matières et formules	/recettes-cigarillos	rubrique		Recettes de cigarillos	approfondissement	non	au menu aujourd'hui
+/recettes-finales	Matières et formules	/recettes-finales	menu		Recettes finales	données	non	parfum, encens, espace
+/recettes-finales/:id	Matières et formules	/recettes-finales/:id	hors-menu		Fiche de recette finale	données	non	
+/recettes-leaf-economies	Matières et formules	/recettes-radicales	rubrique		Recettes radicales	approfondissement	non	huit recettes non commerciales, Leaf Economies
+/recettes-tl	Matières et formules	/recettes-tagetes-lucida	rubrique		Recettes Tagetes lucida	approfondissement	non	au menu aujourd'hui
+/recettes/:slug	Matières et formules	/recettes-cigarillos/:slug	hors-menu		Fiche de recette de cigarillo	approfondissement	non	l'adresse actuelle laisse croire à une recette générale
+/recherche	Relations	/recherche	menu		Recherche	découverte	non	
+/recherche-avancee	Relations	/recherche	rediriger	/recherche	Recherche	découverte	non	
+/recherche-compose	Molécules	/recherche-compose	rubrique		Recherche par composé	données	non	
+/recherche-croisee	Relations	/recherche-croisee	rubrique		Recherche croisée	données	non	terroirs, plantes, molécules ; aucun lien entrant
+/recherche-globale	Relations	/recherche-globale	rubrique		Recherche globale	découverte	oui	[H] recoupe /recherche : une seule recherche générale ? ; aucun lien entrant
+/recherche-molecule	Molécules	/recherche-molecule	rubrique		Recherche par molécule	données	non	au menu aujourd'hui
+/recherche-percepts	Molécules	/recherche-percepts	menu		Recherche par percept	données	non	
+/recherche-profil-moleculaire	Molécules	/recherche-profil-moleculaire	rubrique		Recherche par profil moléculaire	données	non	aucun lien entrant
+/recherche-radicale	Projet et sources	/recherche-radicale	rubrique		Recherche radicale	approfondissement	oui	objet non compris : liste tirée de la table rechercheRadicale, sans texte d'introduction
+/recherche-scientifique	Projet et sources	/recherche-scientifique	rubrique		Recherche scientifique	approfondissement	non	pivot de six modules
+/recherche-scientifique/courbes-volatilite	Projet et sources	/recherche-scientifique/courbes-volatilite	hors-menu		Courbes de volatilité	données	non	module de /recherche-scientifique
+/recherche-scientifique/degradation-terpenes	Projet et sources	/recherche-scientifique/degradation-terpenes	hors-menu		Dégradation des terpènes	données	non	module de /recherche-scientifique
+/recherche-scientifique/donnees	Projet et sources	/recherche-scientifique/donnees	hors-menu		Données de recherche	sources	non	publications, méthodes, chercheurs, institutions ; aucun lien entrant
+/recherche-scientifique/modeles-analytiques-gcms	Projet et sources	/recherche-scientifique/modeles-analytiques-gcms	hors-menu		Modèles analytiques GC-MS	données	non	module de /recherche-scientifique
+/recherche-scientifique/pyrolyse-combustion	Projet et sources	/recherche-scientifique/pyrolyse-combustion	hors-menu		Pyrolyse et combustion	données	non	module de /recherche-scientifique
+/recherche-scientifique/synergies-moleculaires	Projet et sources	/recherche-scientifique/synergies-moleculaires	hors-menu		Synergies moléculaires (module)	données	non	module de /recherche-scientifique
+/recherche/fondements-theoriques	Projet et sources	/recherche/fondements-theoriques	rubrique		Fondements théoriques	approfondissement	non	
+/recipe-network	Relations	/reseau-recettes	rubrique		Réseau des recettes	données	non	plantait le 16.11, réparation en cours ; au menu aujourd'hui
+/reference-entity-link-manager	admin	/admin/liaisons/references-entites	rubrique		Liaisons références–entités	outil	non	
+/references-graph	Projet et sources	/graphe-references	rubrique		Graphe des références par axe	sources	non	aucun lien entrant
+/references-v3	Projet et sources	/references	rubrique		Références bibliographiques	sources	oui	deux bases de références (bibliography, v3References) : laquelle fait foi ? ; écritures intégrées, à réserver à l'admin
+/reglementation-ifra	Matières et formules	/ifra	rediriger	/ifra	Réglementation IFRA	données	non	
+/relations-molecule-plante	Relations	/relations-molecule-plante	rubrique		Relations molécule–plante	données	non	aucun lien entrant
+/research-data	Projet et sources	/recherche-scientifique/donnees	rediriger	/recherche-scientifique/donnees	Données de recherche	sources	non	
+/research-graph	Projet et sources	/graphe-publications-molecules	rediriger	/graphe-publications-molecules	Graphe publications–molécules	sources	non	
+/reseau	Relations	/reseau	rubrique		Réseau de relations	données	non	prototypes, molécules, recettes, accords, traditions ; erreur de procédure le 16.11, réparation en cours
+/reseau-axes	Relations	/reseau-axes	rubrique		Réseau d'axes	données	non	plantait le 16.11, réparation en cours
+/reseau-liaisons	Relations	/reseau-liaisons	menu		Réseau de liaisons	données	non	recettes, matières, molécules
+/reseau-liaisons-references	Projet et sources	/reseau-liaisons-references	rubrique		Réseau références–entités	sources	non	aucun lien entrant
+/reseau-molecules-plantes	Relations	/reseau-molecules-plantes	rubrique		Réseau molécule–plante–terroir	données	non	
+/reseau-plantes-molecules	Relations	/reseau-plantes-molecules	rubrique		Réseau plantes–molécules	données	oui	[H] l'une des quatre vues plante–molécule : lesquelles garder en vue ? ; aucun lien entrant
+/reseau-plantes-terroirs	Relations	/reseau-plantes-terroirs	rubrique		Réseau plantes–terroirs	données	non	aussi onglet Réseau de /plantes ; plantait le 16.11, réparation en cours
+/resine-cbd/:id	Projet et sources	/programmes-recherche/resines-cbd/:id	hors-menu		Fiche de résine CBD	approfondissement	non	
+/resines-cbd	Projet et sources	/programmes-recherche/resines-cbd	rediriger	/programmes-recherche/resines-cbd	Programme Résines CBD	approfondissement	non	
+/resines-encens	Matières et formules	/resines-encens	menu		Résines et encens	approfondissement	non	[H] sans en-tête du site
+/san-andres	Plantes et terroirs	/san-andres	rubrique		San Andrés, Leaf Economies	approfondissement	non	
+/san-andres/echantillon/:id	Plantes et terroirs	/san-andres/echantillon/:id	hors-menu		Fiche d'échantillon San Andrés	données	non	
+/san-andres/echantillon/:id/edit	admin	/admin/san-andres/echantillons/:id/modifier	hors-menu		Modifier un échantillon	outil	non	
+/san-andres/echantillon/new	admin	/admin/san-andres/echantillons/nouveau	rubrique		Nouvel échantillon San Andrés	outil	non	
+/san-andres/leaf-economies	Plantes et terroirs	/san-andres	rediriger	/san-andres	San Andrés, Leaf Economies	approfondissement	non	
+/sankey-flow	Relations	/flux-recettes	menu		Flux des recettes	données	non	
+/search-compound	Molécules	/recherche-compose	rediriger	/recherche-compose	Recherche par composé	données	non	
+/smiles	Molécules	/structures	rediriger	/structures	Structures moléculaires	données	non	
+/soil-analysis	Plantes et terroirs	/analyses-pedologiques	rediriger	/analyses-pedologiques	Analyses pédologiques	données	non	
+/sources/pyrfume	admin	/admin/enrichissements/pyrfume	rubrique		Intégration Pyrfume	outil	non	lance un appariement et un chargement de jeux de données
+/sourcing	admin	/admin/sourcing/reseau	rubrique		Réseau de sourcing	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
+/sourcing-hub	admin	/admin/sourcing	menu		Sourcing	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12 ; au menu public aujourd'hui
+/sourcing/cannabis	admin	/admin/sourcing/cannabis	rubrique		Sourcing cannabis	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
+/sourcing/colombie	admin	/admin/sourcing/colombie	rubrique		Sourcing Colombie	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
+/sourcing/france	admin	/admin/sourcing/france	rubrique		Sourcing France	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
+/sourcing/inde	admin	/admin/sourcing/inde	rubrique		Sourcing Inde	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
+/sourcing/madagascar	admin	/admin/sourcing/madagascar	rubrique		Sourcing Madagascar	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
+/sourcing/north-america	admin	/admin/sourcing/amerique-du-nord	rubrique		Sourcing Amérique du Nord	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
+/sourcing/tabac	admin	/admin/sourcing/tabac	rubrique		Sourcing tabac	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
+/spectra-comparison	Molécules	/comparaison-spectres	rediriger	/comparaison-spectres	Comparaison de spectres	données	non	
+/spectra-identification	Molécules	/identification-spectre	rediriger	/identification-spectre	Identification de spectres	données	non	
+/spectres-masse	Molécules	/spectres-masse	rubrique		Spectres de masse	données	non	
+/statistiques	Relations	/statistiques	menu		Statistiques olfactives	données	non	déclarée deux fois : le composant Statistics, 2e déclaration, n'est atteint nulle part
+/stats-olfactives	Relations	/statistiques	rediriger	/statistiques	Statistiques olfactives	données	non	
+/stock-dashboard	admin	/admin/inventaire	rediriger	/admin/inventaire	Inventaire du stock	outil	non	
+/storyline/:slug	Découvrir	/fils-narratifs/:slug	hors-menu		Fil narratif	découverte	non	écritures intégrées, à réserver à l'admin
+/storylines	Découvrir	/fils-narratifs	menu		Fils narratifs	découverte	non	entrer par le récit
+/structures	Molécules	/structures	menu		Structures moléculaires	données	non	erreur de procédure le 16.11, réparation en cours
+/suggest-reference-links	admin	/admin/liaisons/references-suggestions	rubrique		Suggestions de liaisons de références	outil	non	
+/suggestions-synergies	Molécules	/suggestions-synergies	rubrique		Suggestions de synergies	données	non	
+/synergies	Molécules	/synergies	menu		Synergies moléculaires	approfondissement	non	
+/synergies-graph-visualization	Molécules	/synergies/graphe	rubrique		Graphe des synergies	données	non	aucun lien entrant
+/synergies-heatmap	Molécules	/synergies-heatmap	rubrique		Heatmap des synergies	données	non	au menu aujourd'hui
+/synergies-terpenes-niches	Molécules	/synergies-terpenes-niches	rubrique		Synergies terpènes × molécules de niche	approfondissement	non	
+/systeme	Projet et sources	/systeme	rubrique		Système PERFUMUM	découverte	non	
+/tabac/:id	Plantes et terroirs	/tabac/:id	hors-menu		Fiche tabac	approfondissement	non	
+/tabacotheque	Plantes et terroirs	/tabacotheque	menu		Tabacothèque	approfondissement	non	
+/tabacs-naturels	Plantes et terroirs	/tabacs-naturels	rubrique		Tabacs naturels	approfondissement	non	la connexion vient du gabarit DashboardLayout, la lecture est déjà publique côté API : à ouvrir (décidé le 6.12) ; au menu aujourd'hui
+/tabacs-originaux	Plantes et terroirs	/tabacs-originaux	rubrique		Tabacs originaux	approfondissement	non	rend aussi le gabarit à connexion DashboardLayout : à ouvrir de même ; aucun lien entrant
+/tabacs-resines	Plantes et terroirs	/tabacs-resines	rubrique		Tabacs et résines	approfondissement	non	
+/tableau-inventaire	admin	/admin/inventaire	rediriger	/admin/inventaire	Inventaire du stock	outil	non	
+/terp-profiles	Plantes et terroirs	/san-andres/profils-terpeniques	rubrique		Fiches terpéniques de San Andrés	données	non	au menu sous « Profils terpéniques » ; au menu aujourd'hui
+/terp-profiles/compare	Plantes et terroirs	/san-andres/profils-terpeniques/comparaison	hors-menu		Comparaison des fiches terpéniques	données	non	
+/terpene-profiles	Molécules	/profils-terpeniques	rediriger	/profils-terpeniques	Profils terpéniques des landraces de tabac	données	non	
+/terpene/:id	Molécules	/terpene/:id	hors-menu		Fiche terpène	approfondissement	non	
+/terpenes	Molécules	/profils-terpeniques	rediriger	/profils-terpeniques	Profils terpéniques des landraces de tabac	données	non	
+/terrains	Projet et sources	/terrains	rubrique		Terrains d'étude	découverte	non	aucun lien entrant
+/terroirs	Plantes et terroirs	/plantes	rediriger	/plantes	Atlas des plantes	découverte	non	onglet Terroirs ; s'ouvre aujourd'hui sur l'onglet Plantes
+/terroirs-legacy	Plantes et terroirs	/anciennes/terroirs	hors-menu		Terroirs du monde (ancienne version)	approfondissement	oui	[H] ancienne version ; à retirer si /plantes couvre tout ; aucun lien entrant
+/terroirs/:id	Plantes et terroirs	/terroirs/:id	hors-menu		Fiche terroir	approfondissement	non	
+/tests-extraction	Projet et sources	/tests-extraction	rubrique		Tests d'extraction de terrain	données	non	
+/tests-extraction/:id	Projet et sources	/tests-extraction/:id	hors-menu		Fiche de test d'extraction	données	non	
+/timeline	Projet et sources	/calendrier-recherche	rubrique		Calendrier de recherche	découverte	oui	[H] l'un des trois calendriers du projet : lequel fait foi ?
+/timeline-botanique	Plantes et terroirs	/chronologie-botanique	menu		Chronologie botanique	approfondissement	non	
+/timeline-recettes	Matières et formules	/evolution-recettes	rubrique		Évolution des recettes	données	non	
+/timeline/bibliographie	Projet et sources	/bibliographie/frise	rubrique		Frise bibliographique	sources	non	
+/timeline/interactive	Projet et sources	/feuille-de-route	rubrique		Feuille de route	découverte	oui	[H] l'un des trois calendriers du projet : lequel fait foi ?
+/tobacco-landrace/:name	Plantes et terroirs	/landraces-tabac/:name	hors-menu		Fiche de landrace de tabac	approfondissement	non	
+/tobacco-landraces	Plantes et terroirs	/landraces-tabac	rubrique		Landraces de tabac	données	non	
+/tps-genes	Molécules	/genes-tps	rubrique		Gènes TPS du tabac	données	non	la connexion vient du gabarit DashboardLayout, la lecture est déjà publique côté API : à ouvrir (décidé le 6.12) ; au menu aujourd'hui ; écritures intégrées, à réserver à l'admin
+/tps-pathways	Molécules	/voies-biosynthetiques	rediriger	/voies-biosynthetiques	Voies de biosynthèse	approfondissement	non	
+/transformations-pyrolytiques	Molécules	/pyrolyse	rediriger	/pyrolyse	Transformations pyrolytiques	données	non	
+/varietes	Plantes et terroirs	/plantes	rediriger	/plantes	Atlas des plantes	découverte	non	onglet Variétés ; s'ouvre aujourd'hui sur l'onglet Plantes
+/varietes-fantomes	Plantes et terroirs	/varietes-fantomes	rubrique		Variétés fantômes	approfondissement	non	tabac et cannabis hors taxonomie
+/varietes-legacy	Plantes et terroirs	/anciennes/varietes	hors-menu		Plantes et variétés (ancienne version)	approfondissement	oui	[H] ancienne version ; à retirer si /plantes couvre tout ; aucun lien entrant
+/varietes/:id	Plantes et terroirs	/varietes/:id	hors-menu		Fiche variété	approfondissement	non	écritures intégrées, à réserver à l'admin
+/varietes/new	admin	/admin/varietes/nouvelle	rubrique		Nouvelle variété	outil	non	
+/variety-genealogy/:genus	Plantes et terroirs	/genealogie-varietes/:genus	hors-menu		Généalogie des variétés d'un genre	approfondissement	non	
+/visualisation/gcms	Molécules	/visualisation/gcms	rubrique		Chromatogramme interactif	données	non	aucun lien entrant
+/visualisations	Relations	/visualisations	menu		Visualisations	découverte	non	pivot des visualisations
+/voies-biosynthetiques	Molécules	/voies-biosynthetiques	menu		Voies de biosynthèse	approfondissement	non	
+/vue-connexions	Relations	/vue-connexions	rubrique		Toutes les connexions	données	non	terroirs, plantes, molécules, recettes ; aucun lien entrant
