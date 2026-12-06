@@ -105,7 +105,8 @@ const regions = [
     ],
     molecules: ["Oud", "Mitti Attar", "Ambroxan", "Iso E Super", "Hedione"],
     color: "bg-red-500",
-    link: "/sourcing/uk"
+    // Lot E0, 06.12.2026 : était "/sourcing/uk", sans route ni page ; le pays reste affiché, sans lien.
+    link: null
   },
   {
     id: "usa",
@@ -162,7 +163,8 @@ const regions = [
     ],
     molecules: ["Hedione", "Javanol", "Clearwood", "Ambroxan", "Cashmeran"],
     color: "bg-amber-500",
-    link: "/sourcing/suisse"
+    // Lot E0, 06.12.2026 : était "/sourcing/suisse", sans route ni page ; le pays reste affiché, sans lien.
+    link: null
   },
   {
     id: "egypte",
@@ -187,7 +189,8 @@ const regions = [
     ],
     molecules: ["Encens Oliban", "Boswellia Sacra", "Myrrhe", "Oud", "Ambre Gris"],
     color: "bg-yellow-600",
-    link: "/sourcing/egypte"
+    // Lot E0, 06.12.2026 : était "/sourcing/egypte", sans route ni page ; le pays reste affiché, sans lien.
+    link: null
   },
   {
     id: "haiti",
@@ -273,7 +276,8 @@ const regions = [
     ],
     molecules: ["Hinoki", "Yuzu", "Shiso", "Matcha"],
     color: "bg-rose-500",
-    link: "/sourcing/japon"
+    // Lot E0, 06.12.2026 : était "/sourcing/japon", sans route ni page ; le pays reste affiché, sans lien.
+    link: null
   },
   {
     id: "maroc",
@@ -291,7 +295,8 @@ const regions = [
     ],
     molecules: ["Rose de Damas", "Argan", "Cèdre de l'Atlas", "Néroli"],
     color: "bg-red-600",
-    link: "/sourcing/maroc"
+    // Lot E0, 06.12.2026 : était "/sourcing/maroc", sans route ni page ; le pays reste affiché, sans lien.
+    link: null
   }
 ];
 
