@@ -33,6 +33,10 @@ describe("graphe des recettes : nœuds et liens", () => {
     const kept = new Set(nodes.map(node => node.id));
     const dangling = links.filter(link => !kept.has(link.source) || !kept.has(link.target));
     expect(dangling).toEqual([]);
+    // L'échantillon gardé n'est pas vide : des recettes, avec leurs molécules.
+    expect(nodes.some(node => node.type === "recipe")).toBe(true);
+    expect(nodes.some(node => node.type === "molecule")).toBe(true);
+    expect(links.length).toBeGreaterThan(0);
   });
 
   it("ne modifie pas la liste de molécules reçue", () => {
