@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ResponsiveTable } from "@/components/ui/responsive-table";
+import { FilDeLaPage } from "@/components/FilDeLaPage";
 
 export function ModelesAnalytiquesGCMS() {
   // Spectres de référence monoterpènes
@@ -65,7 +66,8 @@ export function ModelesAnalytiquesGCMS() {
   return (
     <div className="min-h-screen bg-background">
       {/* Breadcrumbs */}
-      <div className="border-b border-border/40 bg-muted/30">
+      {/* Lot E, 06.12.2026 : un seul fil d'Ariane par page (voir components/FilDeLaPage.tsx). */}
+      <FilDeLaPage className="border-b border-border/40 bg-muted/30">
         <div className="container py-3">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Link href="/" className="hover:text-foreground transition-colors">Accueil</Link>
@@ -75,7 +77,7 @@ export function ModelesAnalytiquesGCMS() {
             <span className="text-foreground font-medium">Modeles-analytiques-gcms</span>
           </div>
         </div>
-      </div>
+      </FilDeLaPage>
 
       {/* Hero Section */}
       <section className="relative py-16 md:py-20 border-b border-border/50 overflow-hidden">

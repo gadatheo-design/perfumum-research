@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { trpc } from "@/lib/trpc";
+import { FilDeLaPage } from "@/components/FilDeLaPage";
 
 export default function ResinesCBD() {
   // Fetch CBD collections from database
@@ -131,7 +132,8 @@ export default function ResinesCBD() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/20">
       {/* Breadcrumbs */}
-      <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      {/* Lot E, 06.12.2026 : un seul fil d'Ariane par page (voir components/FilDeLaPage.tsx). */}
+      <FilDeLaPage className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container py-3">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Link href="/" className="hover:text-foreground transition-colors">Accueil</Link>
@@ -141,7 +143,7 @@ export default function ResinesCBD() {
             <span className="text-foreground font-medium">Resines-cbd</span>
           </div>
         </div>
-      </div>
+      </FilDeLaPage>
 
       {/* Hero Section */}
       <div className="relative overflow-hidden">

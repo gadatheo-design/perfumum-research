@@ -37,6 +37,7 @@ import {
   Info,
 } from "lucide-react";
 import { TabErrorBoundary } from "@/components/TabErrorBoundary";
+import { FilDeLaPage } from "@/components/FilDeLaPage";
 
 // Couleurs par type de variété
 const VARIETY_TYPE_COLORS: Record<string, string> = {
@@ -332,13 +333,14 @@ export default function GhostVarietyDetail() {
       {/* Header */}
       <div className="bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 text-white py-8 px-4">
         <div className="container max-w-6xl">
-          <div className="flex items-center gap-2 text-slate-400 text-sm mb-4">
+          {/* Lot E, 06.12.2026 : un seul fil d'Ariane par page (voir components/FilDeLaPage.tsx). */}
+          <FilDeLaPage porteUnNom className="flex items-center gap-2 text-slate-400 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
             <ChevronRight className="h-4 w-4" />
             <Link href="/ghost-varieties-explorer" className="hover:text-white transition-colors">Variétés fantômes</Link>
             <ChevronRight className="h-4 w-4" />
             <span className="text-white">{variety.name}</span>
-          </div>
+          </FilDeLaPage>
 
           <div className="flex items-start gap-6">
             {/* Primary image or placeholder */}

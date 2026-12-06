@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { ChevronRight, Home } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
+import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +19,8 @@ interface BreadcrumbSegment {
 interface DynamicBreadcrumbProps {
   segments?: BreadcrumbSegment[];
   className?: string;
+  /** Vrai pour le fil que l'en-tête du site affiche lui-même (lot E, étape 1 bis). */
+  delEntete?: boolean;
 }
 
 // Configuration complète des routes avec leurs labels et parents
@@ -663,11 +666,18 @@ function ScrollProgressBar() {
   );
 }
 
-export function DynamicBreadcrumb({ segments, className = "" }: DynamicBreadcrumbProps) {
+export function DynamicBreadcrumb({ segments, className = "", delEntete = false }: DynamicBreadcrumbProps) {
   const [location] = useLocation();
+  // Lot E, étape 1 bis : un seul fil d'Ariane par page. Posé dans une page, ce composant répète celui de
+  // l'en-tête : il ne s'affiche que si la page n'a pas l'en-tête du site (voir contexts/BreadcrumbContext.tsx).
+  const { entetes } = useBreadcrumb();
 
   // Si segments n'est pas fourni, générer automatiquement depuis l'URL
   const breadcrumbSegments = segments || buildBreadcrumbChain(location);
+
+  if (!delEntete && entetes > 0) {
+    return null;
+  }
 
   // Ne pas afficher sur la page d'accueil
   if (location === "/" && !segments) {

@@ -27,6 +27,7 @@ import {
   Check,
   Loader2
 } from "lucide-react";
+import { FilDeLaPage } from "@/components/FilDeLaPage";
 
 // Types de variétés
 const VARIETY_TYPES = [
@@ -325,13 +326,14 @@ export default function GhostVarietyForm() {
       {/* Header */}
       <div className="bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 text-white py-8 px-4">
         <div className="container max-w-4xl">
-          <div className="flex items-center gap-2 text-slate-400 text-sm mb-4">
+          {/* Lot E, 06.12.2026 : un seul fil d'Ariane par page (voir components/FilDeLaPage.tsx). */}
+          <FilDeLaPage className="flex items-center gap-2 text-slate-400 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
             <ChevronRight className="h-4 w-4" />
             <Link href="/ghost-varieties-explorer" className="hover:text-white transition-colors">Variétés fantômes</Link>
             <ChevronRight className="h-4 w-4" />
             <span>Nouvelle variété</span>
-          </div>
+          </FilDeLaPage>
           <h1 className="text-3xl font-bold flex items-center gap-3">
             <Ghost className="h-8 w-8" />
             Ajouter une variété fantôme

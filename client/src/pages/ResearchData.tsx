@@ -32,6 +32,7 @@ import {
   Beaker,
   BarChart3
 } from 'lucide-react';
+import { FilDeLaPage } from "@/components/FilDeLaPage";
 
 export default function ResearchData() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -98,13 +99,14 @@ export default function ResearchData() {
     <div className="container py-8">
       {/* Header */}
       <div className="mb-8">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+        {/* Lot E, 06.12.2026 : un seul fil d'Ariane par page (voir components/FilDeLaPage.tsx). */}
+        <FilDeLaPage className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
           <Link href="/" className="hover:text-foreground">Accueil</Link>
           <ChevronRight className="w-4 h-4" />
           <Link href="/recherche" className="hover:text-foreground">Recherche</Link>
           <ChevronRight className="w-4 h-4" />
           <span>Données scientifiques</span>
-        </div>
+        </FilDeLaPage>
         <h1 className="text-3xl font-bold mb-2">Données de Recherche Scientifique</h1>
         <p className="text-muted-foreground max-w-3xl">
           Publications, méthodes analytiques, chercheurs et institutions de référence dans le domaine 

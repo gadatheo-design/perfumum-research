@@ -23,6 +23,7 @@ import {
   Check,
   AlertCircle,
 } from "lucide-react";
+import { FilDeLaPage } from "@/components/FilDeLaPage";
 
 const IMAGE_TYPE_LABELS: Record<string, string> = {
   botanical_illustration: "Illustration botanique",
@@ -238,7 +239,8 @@ export default function GhostVarietyImageUpload() {
       {/* Header */}
       <div className="bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 text-white py-8 px-4">
         <div className="container max-w-2xl">
-          <div className="flex items-center gap-2 text-slate-400 text-sm mb-4">
+          {/* Lot E, 06.12.2026 : un seul fil d'Ariane par page (voir components/FilDeLaPage.tsx). */}
+          <FilDeLaPage porteUnNom className="flex items-center gap-2 text-slate-400 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
             <ChevronRight className="h-4 w-4" />
             <Link href="/ghost-varieties-explorer" className="hover:text-white transition-colors">Variétés fantômes</Link>
@@ -246,7 +248,7 @@ export default function GhostVarietyImageUpload() {
             <Link href={`/ghost-variety/${varietyId}`} className="hover:text-white transition-colors">{variety?.name}</Link>
             <ChevronRight className="h-4 w-4" />
             <span>Ajouter une image</span>
-          </div>
+          </FilDeLaPage>
 
           <h1 className="text-3xl font-bold flex items-center gap-3">
             <ImageIcon className="h-8 w-8" />
