@@ -34,3 +34,6 @@ jobs:
       # Lot E — le plan du site (docs/plan-du-site.tsv) rejoué contre le routeur.
       - name: Plan du site
         run: pnpm exec vitest run server/plan-du-site.test.ts
+      # Lot E, étape 4 — les outils de travail sous /admin : adresses, menu public, menu d'administration, liens.
+      - name: Outils sous /admin
+        run: pnpm exec vitest run server/administration.test.ts
