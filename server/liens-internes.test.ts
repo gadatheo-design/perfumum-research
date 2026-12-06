@@ -1,9 +1,11 @@
 /**
  * Liens internes (lot E0).
  *
- * Chaque adresse écrite en dur dans le menu, les visites guidées et la page
- * Sourcing doit mener à une route déclarée dans client/src/App.tsx — et, si
- * cette route redirige, la redirection doit elle aussi aboutir à une page.
+ * Chaque adresse écrite en dur dans le menu, les visites guidées, la page
+ * Sourcing et les cartes du hub des outils doit mener à une route déclarée
+ * dans client/src/App.tsx — et, si cette route redirige, la redirection doit
+ * elle aussi aboutir à une page. Les redirections de App.tsx sont vérifiées
+ * une à une : leur cible existe et n'est pas une autre redirection.
  *
  * Le 29.11.2026, quatorze adresses de ces fichiers ne menaient nulle part
  * (docs/RAPPORT-LOT-E0.md). Pour retirer une entrée sans la perdre, la mettre
@@ -15,7 +17,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { declaredRoutes, hardCodedAddresses, resolveAddress } from "./test-support/client-routes";
+import { declaredRoutes, firstRouteFor, hardCodedAddresses, resolveAddress } from "./test-support/client-routes";
 
 const client = path.resolve(import.meta.dirname, "..", "client", "src");
 const read = (relative: string) => fs.readFileSync(path.join(client, relative), "utf8");
@@ -29,7 +31,15 @@ const SOURCES = [
   { file: "contexts/GuidedNavigationContext.tsx", atLeast: 30 }, // visites guidées
   { file: "pages/Sourcing.tsx", atLeast: 5 }, // régions de sourcing
   { file: "pages/MatierePremierePage.tsx", atLeast: 3 }, // lien « Terroir lié » du 29.11
+  // Cartes du hub des outils (ajout du 06.12).
+  { file: "components/content/OutilsOverviewContent.tsx", atLeast: 10 },
+  { file: "components/content/CalculateurContent.tsx", atLeast: 4 },
+  { file: "components/content/FormulationContent.tsx", atLeast: 4 },
 ] as const;
+
+/** Les trois fichiers qui portent les cartes de /outils-hub. */
+const TOOLS_HUB = "/outils-hub";
+const TOOLS_HUB_CARDS = SOURCES.filter(source => source.file.startsWith("components/content/"));
 
 describe("lecture de App.tsx", () => {
   it("les routes sont lues, redirections comprises", () => {
@@ -60,5 +70,42 @@ describe("chaque adresse écrite en dur mène à une route déclarée dans App.t
       if (!resolution.ok && !dead.has(address)) dead.set(address, `${address} (ligne ${line}) : ${resolution.reason}`);
     }
     expect([...dead.values()]).toEqual([]);
+  });
+});
+
+/**
+ * Ajout du 06.12.2026. Deux redirections menaient à /recettes-hub, qui n'a
+ * pas de route ; quatre outils redirigeaient vers le hub des outils, dont les
+ * cartes renvoient à ces mêmes adresses.
+ */
+describe("redirections de App.tsx", () => {
+  it("la cible de chaque SimpleRedirect est une route déclarée, qui n'est pas elle-même une redirection", () => {
+    const redirects = routes.filter(route => route.redirectTo !== undefined);
+    // Garde contre un test qui passerait à vide.
+    expect(redirects.length).toBeGreaterThanOrEqual(8);
+
+    const broken: string[] = [];
+    for (const route of redirects) {
+      const target = route.redirectTo as string;
+      const landing = firstRouteFor(target, routes);
+      const where = `${route.path} → ${target} (ligne ${route.line})`;
+      if (!landing) broken.push(`${where} : aucune route`);
+      else if (landing.path === "/404") broken.push(`${where} : route de la page introuvable`);
+      else if (landing.redirectTo !== undefined) broken.push(`${where} : la cible redirige à son tour vers ${landing.redirectTo}`);
+    }
+    expect(broken).toEqual([]);
+  });
+
+  it("une carte du hub des outils ne ramène pas au hub", () => {
+    const loops: string[] = [];
+    for (const { file } of TOOLS_HUB_CARDS) {
+      for (const { address, line } of hardCodedAddresses(file, read(file))) {
+        const resolution = resolveAddress(address, routes);
+        if (resolution.ok && resolution.via.length > 0 && resolution.route.path === TOOLS_HUB) {
+          loops.push(`${file} : ${address} (ligne ${line}) revient à ${resolution.via.join(" → ")}`);
+        }
+      }
+    }
+    expect(loops).toEqual([]);
   });
 });

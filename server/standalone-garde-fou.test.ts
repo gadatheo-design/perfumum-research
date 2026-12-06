@@ -623,23 +623,29 @@ const CRASH_PAGES = [
   "/graphe-relations",
 ] as const;
 
+/** Exceptions et `console.error` d'une page, au fil de l'eau. */
+function consoleErrorsOf(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(`exception : ${error.message}`));
+  page.on("console", message => {
+    if (message.type() !== "error") return;
+    // Refus du test lui-même, pas de la page (voir context.route).
+    if (/^Failed to load resource: net::ERR_(BLOCKED_BY_CLIENT|FAILED)/.test(message.text())) {
+      const source = message.location().url;
+      if (source && !source.startsWith(baseUrl)) return;
+    }
+    errors.push(`console.error : ${message.text()}`.slice(0, 600));
+  });
+  return errors;
+}
+
 describe("lot E0 : les pages qui plantaient le 16.11 s'ouvrent sans erreur dans la console", () => {
   it.each(CRASH_PAGES.map(url => ({ url })))(
     "$url",
     async ({ url }) => {
       const page = await context!.newPage();
-      const errors: string[] = [];
+      const errors = consoleErrorsOf(page);
       const opened: string[] = [];
-      page.on("pageerror", error => errors.push(`exception : ${error.message}`));
-      page.on("console", message => {
-        if (message.type() !== "error") return;
-        // Refus du test lui-même, pas de la page (voir context.route).
-        if (/^Failed to load resource: net::ERR_(BLOCKED_BY_CLIENT|FAILED)/.test(message.text())) {
-          const source = message.location().url;
-          if (source && !source.startsWith(baseUrl)) return;
-        }
-        errors.push(`console.error : ${message.text()}`.slice(0, 600));
-      });
       try {
         const response = await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
         expect(response?.status()).toBe(200);
@@ -673,6 +679,93 @@ describe("lot E0 : les pages qui plantaient le 16.11 s'ouvrent sans erreur dans 
         expect(report).toEqual({ ecranErreur: null, console: [] });
         // La page est bien rendue, dans la mise en page commune.
         expect((await page.locator("main").first().innerText()).trim().length).toBeGreaterThan(0);
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+});
+
+/**
+ * Lot E0, ajout du 06.12.2026 — adresses qui n'affichaient pas leur page.
+ *
+ *   - /accords et /formules-reference redirigeaient vers /recettes-hub, qui
+ *     n'a pas de route : elles doivent arriver sur /recettes, onglet ouvert ;
+ *   - quatre outils redirigeaient vers le hub des outils, dont les cartes
+ *     renvoient à ces mêmes adresses : chacun doit afficher sa page, à
+ *     l'adresse demandée.
+ *
+ * Dans les deux cas, sans erreur dans la console.
+ */
+const REDIRECTED_TO_TAB = [
+  { url: "/accords", path: "/recettes", tab: "accords", label: "Accords" },
+  { url: "/formules-reference", path: "/recettes", tab: "formules", label: "Formules" },
+] as const;
+
+const TOOL_PAGES = [
+  { url: "/calculateur", title: "Calculateur de Proportions" },
+  { url: "/outils/dilution", title: "Calculateur de Dilution" },
+  { url: "/outils/calculateur-cout", title: "Calculateur de Coût" },
+  { url: "/outils/generateur-formules", title: "Générateur de Formules" },
+] as const;
+
+async function openAndSettle(page: Page, url: string): Promise<void> {
+  const response = await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
+  await page.waitForTimeout(1500);
+  if (artefacts) {
+    fs.mkdirSync(artefacts, { recursive: true });
+    const name = url.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+    await page.screenshot({ path: path.join(artefacts, `e0-ajout-${name}.png`) });
+  }
+}
+
+describe("lot E0, ajout : une redirection arrive sur une page, onglet ouvert", () => {
+  it.each(REDIRECTED_TO_TAB)(
+    "$url",
+    async ({ url, path: expectedPath, tab, label }) => {
+      const page = await context!.newPage();
+      const errors = consoleErrorsOf(page);
+      try {
+        await openAndSettle(page, url);
+        const arrived = new URL(page.url());
+        const selected = await page
+          .locator('[role="tab"][aria-selected="true"]')
+          .first()
+          .innerText({ timeout: 5000 })
+          .catch(() => "(aucun onglet)");
+        expect({
+          adresse: arrived.pathname,
+          onglet: arrived.searchParams.get("tab"),
+          ongletOuvert: selected.includes(label),
+          ecranErreur: (await page.getByText("An unexpected error occurred.").count()) > 0,
+          console: errors,
+        }).toEqual({ adresse: expectedPath, onglet: tab, ongletOuvert: true, ecranErreur: false, console: [] });
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+});
+
+describe("lot E0, ajout : chaque outil affiche sa page, à son adresse", () => {
+  it.each(TOOL_PAGES)(
+    "$url",
+    async ({ url, title }) => {
+      const page = await context!.newPage();
+      const errors = consoleErrorsOf(page);
+      try {
+        await openAndSettle(page, url);
+        const titles = (await page.locator("h1").allInnerTexts()).map(text => text.trim());
+        expect({
+          adresse: new URL(page.url()).pathname,
+          titre: titles.some(text => text.includes(title)),
+          ecranErreur: (await page.getByText("An unexpected error occurred.").count()) > 0,
+          console: errors,
+        }).toEqual({ adresse: url, titre: true, ecranErreur: false, console: [] });
       } finally {
         await page.close();
       }

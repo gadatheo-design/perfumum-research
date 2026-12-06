@@ -97,6 +97,12 @@ function routeRegExp(pattern: string): RegExp {
   return new RegExp(`^${body || "/"}$`);
 }
 
+/** Première route qui correspond à une adresse (celle que wouter retient), sans suivre de redirection. */
+export function firstRouteFor(address: string, routes: DeclaredRoute[]): DeclaredRoute | undefined {
+  const current = pathOf(address);
+  return routes.find(candidate => routeRegExp(candidate.path).test(current));
+}
+
 /**
  * Suit une adresse jusqu'à la page qu'elle affiche : première route qui
  * correspond, puis ses redirections. Échec si aucune route ne correspond, si
@@ -106,7 +112,7 @@ export function resolveAddress(address: string, routes: DeclaredRoute[]): Resolu
   const via: string[] = [];
   let current = pathOf(address);
   for (let hop = 0; hop < 6; hop++) {
-    const route = routes.find(candidate => routeRegExp(candidate.path).test(current));
+    const route = firstRouteFor(current, routes);
     if (!route) {
       return { ok: false, via, reason: via.length ? `redirigée vers ${current}, qui n'a pas de route` : "aucune route" };
     }
