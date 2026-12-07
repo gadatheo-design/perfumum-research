@@ -52,10 +52,14 @@ export const PAGES_HORS_REGLE: Record<string, Exception> = {
       "aucun prototype de la base de test ne se retrouve par son code : la page affiche « Prototype non trouvé », avec son en-tête mais sans pied de page (contenu de la page, relevé dans le rapport du lot E)",
     attendu: { entetes: 1, pieds: 0 },
   },
-  "/spectres-masse": { raison: "plante sur la base de test ; confiée à la session « suite du lot E0 »" },
-  "/recette/:id": { raison: "plante sur la base de test ; confiée à la session « suite du lot E0 »" },
+  // /spectres-masse et /landraces/:slug ont quitté cette liste le 07.12 : la suite du lot E0 les a réparées
+  // (pull request #6), elles affichent un en-tête et un pied de page.
+  "/recette/:id": {
+    raison:
+      "réparée par la suite du lot E0, la fiche s'affiche sans en-tête ni pied de page : sa route n'a pas la mise en page commune. À corriger au début de l'étape 5 du lot E (décision du 07.12)",
+    attendu: { entetes: 0, pieds: 0 },
+  },
   "/storyline/:slug": { raison: "plante sur la base de test quand le fil narratif existe ; relevé dans le rapport du lot E, hors périmètre" },
-  "/landraces/:slug": { raison: "plante sur la base de test quand la fiche existe ; relevé dans le rapport du lot E, hors périmètre" },
 };
 
 export type PageGardee = {
