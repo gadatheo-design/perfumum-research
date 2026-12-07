@@ -17,8 +17,8 @@
     "test:all": "vitest run --config vitest.all.config.ts",
     "test:db:load": "node deploy/test-db/load.mjs",
     "inventaire:procedures": "tsx tools/inventaire-procedures.ts",
-    "test:smoke": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/api-smoke.test.ts server/api-corrections-lot-b.test.ts server/pages-lot-e0.test.ts",
-    "test:standalone": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/standalone-garde-fou.test.ts",
+    "test:smoke": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/api-smoke.test.ts server/api-corrections-lot-b.test.ts server/pages-lot-e0.test.ts server/champs-sensibles.test.ts",
+    "test:standalone": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/standalone-garde-fou.test.ts server/garde-admin.test.ts",
     "db:push": "drizzle-kit generate && drizzle-kit migrate",
     "physical-tests:zip": "zip -qr deliverables/perfumum-essais-physiques-autonomes.zip deliverables/essais-physiques-autonomes"
   },

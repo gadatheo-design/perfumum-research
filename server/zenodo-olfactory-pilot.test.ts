@@ -50,7 +50,7 @@ describe("pilote Zenodo de termes olfactifs", () => {
     const publicCaller = appRouter.createCaller(createContext(null));
     const adminCaller = appRouter.createCaller(createContext("admin"));
 
-    await expect(publicCaller.zenodoOlfactoryPilot.getOverview()).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(publicCaller.zenodoOlfactoryPilot.getOverview()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     const [overview, proposals] = await Promise.all([
       adminCaller.zenodoOlfactoryPilot.getOverview(),
       adminCaller.zenodoOlfactoryPilot.listProposals({}),
@@ -104,7 +104,7 @@ describe("pilote Zenodo de termes olfactifs", () => {
   it("réserve le comparateur aux administrateurs et classe les correspondances exactes en premier", async () => {
     const publicCaller = appRouter.createCaller(createContext(null));
     const adminCaller = appRouter.createCaller(createContext("admin"));
-    await expect(publicCaller.zenodoTermComparator.getOverview({})).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(publicCaller.zenodoTermComparator.getOverview({})).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     const comparisons = await adminCaller.zenodoTermComparator.listComparisons({ search: "", status: undefined });
     expect(comparisons).toHaveLength(50);
 

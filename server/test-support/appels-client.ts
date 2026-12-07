@@ -30,6 +30,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import { isAdminAddress } from "../../shared/adminAddress";
 import { declaredRoutes, type DeclaredRoute } from "./client-routes";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
@@ -250,10 +251,6 @@ function adminRoutesOfPlan(): Set<string> {
   return new Set(
     lines.map(line => line.split("\t")).filter(cells => cells[rubrique] === "admin").map(cells => cells[route])
   );
-}
-
-export function isAdminAddress(address: string): boolean {
-  return address === "/admin" || address.startsWith("/admin/");
 }
 
 /**

@@ -94,10 +94,10 @@ describe("descriptorLinks : contrat du schéma relationnel", () => {
   it("réserve la réassociation des liens orphelins aux administrateurs", async () => {
     await expect(
       caller.descriptorLinks.reassignOrphanPlantLink({ linkId: -1, targetPlantId: 1 })
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     await expect(
       caller.descriptorLinks.reassignOrphanMoleculeLink({ linkId: -1, targetMoleculeId: 1 })
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
 
   it("refuse la réassociation d’un lien qui n’est pas orphelin", async () => {

@@ -167,7 +167,7 @@ describe("lot B : procédures corrigées", () => {
       () => caller.importExport.exportMoleculesJSON(),
       () => caller.importExport.exportPlantesCSV(),
     ]) {
-      await expect(call()).rejects.toMatchObject({ code: "FORBIDDEN" });
+      await expect(call()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     }
   });
 
