@@ -1,0 +1,56 @@
+name: Tests (pnpm test)
+
+# Lot E0, suite du 06.12 — lance `pnpm test` à chaque poussée, sur n'importe
+# quelle branche. Jusqu'ici, main.yml ne le lançait qu'avec le secret
+# CI_DATABASE_URL, qui n'existe pas : les tests unitaires ne tournaient
+# qu'à la main.
+#
+# La base est celle du garde-fou : MySQL 8 jetable, schéma du dépôt et
+# lignes synthétiques (pnpm test:db:load). `pnpm test` n'en a pas besoin
+# pour ses propres tests ; elle est là pour que le code qui lit DATABASE_URL
+# au chargement trouve une base de test, jamais autre chose.
+# Aucune donnée réelle, aucun secret.
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: pnpm test (MySQL 8 jetable)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: perfumum-test
+          MYSQL_DATABASE: perfumum_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pperfumum-test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      # Base jetable du service ci-dessus : ce mot de passe n'est pas un secret.
+      DATABASE_URL: mysql://root:perfumum-test@127.0.0.1:3306/perfumum_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Charger le schéma et les lignes synthétiques
+        run: pnpm test:db:load
+      - name: Tests
+        run: pnpm test

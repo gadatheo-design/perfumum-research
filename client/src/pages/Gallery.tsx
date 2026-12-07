@@ -1,3 +1,4 @@
+import { EMPTY_SELECT_VALUE, fromSelectValue, toSelectValue } from "@/lib/selectEmptyValue";
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -335,15 +336,15 @@ export default function Gallery() {
                 <div className="space-y-2">
                   <Label htmlFor="plantId">Plante associée (optionnel)</Label>
                   <Select 
-                    value={uploadForm.plantId} 
-                    onValueChange={(value) => setUploadForm(prev => ({ ...prev, plantId: value }))}
+                    value={toSelectValue(uploadForm.plantId)}
+                    onValueChange={(value) => setUploadForm(prev => ({ ...prev, plantId: fromSelectValue(value) }))}
                   >
                     <SelectTrigger>
                       <Leaf className="h-4 w-4 mr-2" />
                       <SelectValue placeholder="Sélectionner une plante" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Aucune plante</SelectItem>
+                      <SelectItem value={EMPTY_SELECT_VALUE}>Aucune plante</SelectItem>
                       {plants?.map(plant => (
                         <SelectItem key={plant.id} value={plant.id.toString()}>
                           {plant.name}
@@ -420,13 +421,13 @@ export default function Gallery() {
           />
         </div>
         
-        <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+        <Select value={toSelectValue(selectedCategory)} onValueChange={value => setSelectedCategory(fromSelectValue(value))}>
           <SelectTrigger className="w-[180px]">
             <Filter className="h-4 w-4 mr-2" />
             <SelectValue placeholder="Toutes catégories" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">Toutes catégories</SelectItem>
+            <SelectItem value={EMPTY_SELECT_VALUE}>Toutes catégories</SelectItem>
             {CATEGORY_OPTIONS.map(opt => (
               <SelectItem key={opt.value} value={opt.value}>
                 {opt.label}
@@ -435,13 +436,13 @@ export default function Gallery() {
           </SelectContent>
         </Select>
         
-        <Select value={selectedPlantFilter} onValueChange={setSelectedPlantFilter}>
+        <Select value={toSelectValue(selectedPlantFilter)} onValueChange={value => setSelectedPlantFilter(fromSelectValue(value))}>
           <SelectTrigger className="w-[180px]">
             <Leaf className="h-4 w-4 mr-2" />
             <SelectValue placeholder="Toutes plantes" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">Toutes plantes</SelectItem>
+            <SelectItem value={EMPTY_SELECT_VALUE}>Toutes plantes</SelectItem>
             {plants?.map(plant => (
               <SelectItem key={plant.id} value={plant.id.toString()}>
                 {plant.name}

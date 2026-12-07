@@ -1,3 +1,4 @@
+import { EMPTY_SELECT_VALUE, fromSelectValue, toSelectValue } from "@/lib/selectEmptyValue";
 import { useState, useMemo, useCallback } from "react";
 import { useAllMolecules, useAllPlantMoleculeLinks } from "@/hooks/useAllPages";
 import { Link } from "wouter";
@@ -474,12 +475,12 @@ export default function ParcoursOlfactif() {
                           <Thermometer className="h-3 w-3" />
                           Climat
                         </label>
-                        <Select value={selectedClimate} onValueChange={setSelectedClimate}>
+                        <Select value={toSelectValue(selectedClimate)} onValueChange={value => setSelectedClimate(fromSelectValue(value))}>
                           <SelectTrigger className="h-9">
                             <SelectValue placeholder="Tous" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Tous les climats</SelectItem>
+                            <SelectItem value={EMPTY_SELECT_VALUE}>Tous les climats</SelectItem>
                             {filterOptions?.climates?.map((climate: string) => (
                               <SelectItem key={climate} value={climate}>
                                 {climateLabels[climate]?.label || climate}
@@ -494,12 +495,12 @@ export default function ParcoursOlfactif() {
                           <Globe className="h-3 w-3" />
                           Pays
                         </label>
-                        <Select value={selectedCountry} onValueChange={setSelectedCountry}>
+                        <Select value={toSelectValue(selectedCountry)} onValueChange={value => setSelectedCountry(fromSelectValue(value))}>
                           <SelectTrigger className="h-9">
                             <SelectValue placeholder="Tous" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Tous les pays</SelectItem>
+                            <SelectItem value={EMPTY_SELECT_VALUE}>Tous les pays</SelectItem>
                             {filterOptions?.countries?.map((country: string) => (
                               <SelectItem key={country} value={country}>
                                 {country}
@@ -515,12 +516,12 @@ export default function ParcoursOlfactif() {
                           <Leaf className="h-3 w-3" />
                           Catégorie plante
                         </label>
-                        <Select value={selectedPlantCategory} onValueChange={setSelectedPlantCategory}>
+                        <Select value={toSelectValue(selectedPlantCategory)} onValueChange={value => setSelectedPlantCategory(fromSelectValue(value))}>
                           <SelectTrigger className="h-9">
                             <SelectValue placeholder="Toutes" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Toutes les catégories</SelectItem>
+                            <SelectItem value={EMPTY_SELECT_VALUE}>Toutes les catégories</SelectItem>
                             {filterOptions?.plantCategories?.map((cat: string) => (
                               <SelectItem key={cat} value={cat}>
                                 {cat}
@@ -535,12 +536,12 @@ export default function ParcoursOlfactif() {
                           <Sparkles className="h-3 w-3" />
                           Famille olfactive
                         </label>
-                        <Select value={selectedOlfactiveFamily} onValueChange={setSelectedOlfactiveFamily}>
+                        <Select value={toSelectValue(selectedOlfactiveFamily)} onValueChange={value => setSelectedOlfactiveFamily(fromSelectValue(value))}>
                           <SelectTrigger className="h-9">
                             <SelectValue placeholder="Toutes" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Toutes les familles</SelectItem>
+                            <SelectItem value={EMPTY_SELECT_VALUE}>Toutes les familles</SelectItem>
                             {filterOptions?.olfactiveFamilies?.map((fam: string) => (
                               <SelectItem key={fam} value={fam}>
                                 {fam}
@@ -556,12 +557,12 @@ export default function ParcoursOlfactif() {
                           <FlaskConical className="h-3 w-3" />
                           Famille chimique
                         </label>
-                        <Select value={selectedMoleculeFamily} onValueChange={setSelectedMoleculeFamily}>
+                        <Select value={toSelectValue(selectedMoleculeFamily)} onValueChange={value => setSelectedMoleculeFamily(fromSelectValue(value))}>
                           <SelectTrigger className="h-9">
                             <SelectValue placeholder="Toutes" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Toutes les familles</SelectItem>
+                            <SelectItem value={EMPTY_SELECT_VALUE}>Toutes les familles</SelectItem>
                             {filterOptions?.moleculeFamilies?.map((fam: string) => (
                               <SelectItem key={fam} value={fam}>
                                 {fam}
@@ -576,12 +577,12 @@ export default function ParcoursOlfactif() {
                           <Star className="h-3 w-3" />
                           Gamme
                         </label>
-                        <Select value={selectedGamme} onValueChange={setSelectedGamme}>
+                        <Select value={toSelectValue(selectedGamme)} onValueChange={value => setSelectedGamme(fromSelectValue(value))}>
                           <SelectTrigger className="h-9">
                             <SelectValue placeholder="Toutes" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Toutes les gammes</SelectItem>
+                            <SelectItem value={EMPTY_SELECT_VALUE}>Toutes les gammes</SelectItem>
                             {filterOptions?.gammes?.map((gamme: string) => (
                               <SelectItem key={gamme} value={gamme}>
                                 {gamme}

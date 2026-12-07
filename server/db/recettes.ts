@@ -247,6 +247,7 @@ import { getDb } from './core';
 import { ENV } from '../_core/env';
 import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiveTerm, getDictionaryStats } from '../../shared/olfactiveSynonyms';
 import { expandWithScientificNames, getScientificDictionaryStats } from '../../shared/botanicalLatinNames';
+import { buildRecipeNetwork, mergeCompositionLinks, MAX_LINKS, MAX_NODES } from '../../shared/recipeNetwork';
 
 
 // ====================================================================
@@ -397,6 +398,67 @@ export async function getRecetteWithRelations(id: number) {
     molecules: mergedMolecules,
     family,
     accord,
+  };
+}
+
+// ============================================================================
+// GRAPHE DES RECETTES (/recipe-network)
+// ============================================================================
+
+/**
+ * Graphe recettes ↔ molécules, construit sur la composition enregistrée.
+ *
+ * Mêmes tables et même règle que la fiche recette ci-dessus
+ * (getRecetteWithRelations) : molecules_recettes, puis les couples que seule
+ * recette_molecules connaît. Le graphe et la fiche montrent donc les mêmes
+ * liens. Les plafonds (100 nœuds, 200 liens) sont appliqués ici : la page ne
+ * reçoit que l'échantillon, avec les décomptes de ce que la base contient.
+ */
+export async function getRecipeCompositionNetwork() {
+  const db = await getDb();
+  if (!db) throw new Error('Database not available');
+
+  const fromMoleculesRecettes = await db
+    .select({
+      recetteId: recettes.id,
+      recetteName: recettes.name,
+      moleculeId: molecules.id,
+      moleculeName: molecules.name,
+      proportion: moleculesRecettes.proportion,
+      role: moleculesRecettes.role,
+    })
+    .from(moleculesRecettes)
+    .innerJoin(recettes, eq(moleculesRecettes.recetteId, recettes.id))
+    .innerJoin(molecules, eq(moleculesRecettes.moleculeId, molecules.id))
+    .orderBy(asc(recettes.id), desc(moleculesRecettes.proportion), asc(molecules.id));
+
+  const fromRecetteMolecules = await db
+    .select({
+      recetteId: recettes.id,
+      recetteName: recettes.name,
+      moleculeId: molecules.id,
+      moleculeName: molecules.name,
+      proportion: recetteMolecules.proportion,
+      role: recetteMolecules.role,
+    })
+    .from(recetteMolecules)
+    .innerJoin(recettes, eq(recetteMolecules.recetteId, recettes.id))
+    .innerJoin(molecules, eq(recetteMolecules.moleculeId, molecules.id))
+    .orderBy(asc(recettes.id), desc(recetteMolecules.proportion), asc(molecules.id));
+
+  const [total] = await db.select({ count: count() }).from(recettes);
+
+  // Recettes dans l'ordre de leur identifiant, quelle que soit la table.
+  const merged = mergeCompositionLinks(fromMoleculesRecettes, fromRecetteMolecules).sort((a, b) => a.recetteId - b.recetteId);
+
+  return {
+    ...buildRecipeNetwork(merged),
+    /** Recettes de la base, avec ou sans composition. */
+    totalRecettes: Number(total?.count) || 0,
+    /** Lignes lues dans chaque table, avant de les réunir. */
+    tables: { molecules_recettes: fromMoleculesRecettes.length, recette_molecules: fromRecetteMolecules.length },
+    maxNodes: MAX_NODES,
+    maxLinks: MAX_LINKS,
   };
 }
 

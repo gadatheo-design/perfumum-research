@@ -94,12 +94,14 @@ export const recipesRouter = router({
       SELECT difficulty_level, COUNT(*) as count FROM cigarillo_recipes
       GROUP BY difficulty_level ORDER BY FIELD(difficulty_level, 'débutant', 'intermédiaire', 'avancé', 'expert')
     `) as unknown as [any[]];
-    const byDifficulty = (diffResult[0] as unknown) as { difficulty_level: string; count: number }[];
+    // `diffResult` est déjà la liste des lignes : `[0]` n'en gardait que la première
+    // (même faute que protocols.getStats, corrigée au lot E0).
+    const byDifficulty = diffResult as { difficulty_level: string; count: number }[];
     const [collResult] = await db.execute(sql`
       SELECT collection, COUNT(*) as count FROM cigarillo_recipes
       WHERE collection IS NOT NULL GROUP BY collection ORDER BY count DESC
     `) as unknown as [any[]];
-    const byCollection = (collResult[0] as unknown) as { collection: string; count: number }[];
+    const byCollection = collResult as { collection: string; count: number }[];
     const [avgResult] = await db.execute(sql`
       SELECT AVG(maturation_days) as avg_days FROM cigarillo_recipes WHERE maturation_days IS NOT NULL
     `) as unknown as [any[]];

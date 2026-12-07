@@ -10,6 +10,7 @@
  * - Recherche libre avec facettes optionnelles
  */
 
+import { EMPTY_SELECT_VALUE, fromSelectValue, toSelectValue } from "@/lib/selectEmptyValue";
 import React, { useState, useMemo, useCallback } from "react";
 import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
@@ -1019,12 +1020,12 @@ function IiifFullTextTab() {
         </div>
         <div>
           <Label>Thème (optionnel)</Label>
-          <Select value={themeFilter || ""} onValueChange={(v) => setThemeFilter(v || undefined)}>
+          <Select value={toSelectValue(themeFilter)} onValueChange={(v) => setThemeFilter(fromSelectValue(v) || undefined)}>
             <SelectTrigger className="w-44">
               <SelectValue placeholder="Tous les thèmes" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">Tous les thèmes</SelectItem>
+              <SelectItem value={EMPTY_SELECT_VALUE}>Tous les thèmes</SelectItem>
               <SelectItem value="distillation_alchimie">⚗️ Distillation & Alchimie</SelectItem>
               <SelectItem value="illustrations_botaniques">🌱 Illustrations botaniques</SelectItem>
               <SelectItem value="encens">🕯️ Encens & Oliban</SelectItem>
@@ -1448,12 +1449,12 @@ function AnnotationsSearchTab() {
         </div>
         <div>
           <Label>Type d'annotation</Label>
-          <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as any)}>
+          <Select value={toSelectValue(typeFilter)} onValueChange={(v) => setTypeFilter(fromSelectValue(v) as any)}>
             <SelectTrigger className="w-40">
               <SelectValue placeholder="Tous les types" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">Tous les types</SelectItem>
+              <SelectItem value={EMPTY_SELECT_VALUE}>Tous les types</SelectItem>
               <SelectItem value="tagging">Tags sémantiques</SelectItem>
               <SelectItem value="transcribing">Transcriptions</SelectItem>
               <SelectItem value="describing">Descriptions</SelectItem>
@@ -1666,12 +1667,12 @@ function LibraryTab() {
         {stats && stats.byTheme.length > 0 && (
           <div>
             <Label>Filtrer par thème</Label>
-            <Select value={themeFilter ?? ""} onValueChange={(v) => { setThemeFilter(v || undefined); setPage(1); }}>
+            <Select value={toSelectValue(themeFilter)} onValueChange={(v) => { setThemeFilter(fromSelectValue(v) || undefined); setPage(1); }}>
               <SelectTrigger className="w-44">
                 <SelectValue placeholder="Tous les thèmes" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Tous les thèmes</SelectItem>
+                <SelectItem value={EMPTY_SELECT_VALUE}>Tous les thèmes</SelectItem>
                 {stats.byTheme.map((t) => (
                   <SelectItem key={t.theme} value={t.theme}>
                     {THEME_META[t.theme]?.icon || ""} {t.theme} ({t.count})

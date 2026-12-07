@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Leaf, MapPin, Sparkles, Activity, Droplets } from "lucide-react";
 import { TerpeneRadarChart } from "@/components/TerpeneRadarChart";
+import { formatTerpeneList } from "@/lib/terpeneList";
 
 // Composant pour charger et afficher les terpènes
 function TerpeneRadarSection({ landraceId }: { landraceId: number }) {
@@ -79,6 +80,8 @@ export default function LandraceDetail() {
       </div>
     );
   }
+
+  const dominantTerpenes = formatTerpeneList(landrace.dominant_terpenes);
 
   return (
     <div className="container py-8">
@@ -200,7 +203,10 @@ export default function LandraceDetail() {
       {/* Graphique radar des terpènes */}
       <TerpeneRadarSection landraceId={landrace?.id} />
 
-      {(landrace?.dominant_terpenes || landrace?.total_terpene_content) && (
+      {/* Suite du 06.12 : dominant_terpenes est une colonne JSON, reçue en objet ou en
+          liste. Mise en texte avant affichage, comme sur /landraces : React refuse
+          d'afficher un objet et la fiche plantait. Les nombres restent sans unité. */}
+      {(dominantTerpenes || landrace?.total_terpene_content) && (
         <Card className="bg-card/50 border-border/50 mb-6">
           <CardHeader>
             <div className="flex items-center gap-2">
@@ -209,10 +215,10 @@ export default function LandraceDetail() {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            {landrace?.dominant_terpenes && (
+            {dominantTerpenes && (
               <div>
                 <p className="text-sm font-medium mb-2">Terpènes dominants</p>
-                <p className="text-muted-foreground">{landrace?.dominant_terpenes}</p>
+                <p className="text-muted-foreground">{dominantTerpenes}</p>
               </div>
             )}
             {landrace?.total_terpene_content && (

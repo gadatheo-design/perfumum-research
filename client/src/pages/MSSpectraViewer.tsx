@@ -11,6 +11,8 @@ import {
   Zap, Scale, FlaskConical, Activity
 } from 'lucide-react';
 import { Link } from 'wouter';
+import { decimalToNumber } from '@/lib/decimal';
+import { spectrumPeaks } from '@/lib/msSpectrum';
 
 interface MsSpectrum {
   id: number;
@@ -33,10 +35,19 @@ function MsSpectrumChart({ spectrum }: { spectrum: MsSpectrum }) {
   const containerRef = useRef<HTMLDivElement>(null);
   
   useEffect(() => {
-    if (!svgRef.current || !spectrum?.spectrum_data?.peaks) return;
-    
+    if (!svgRef.current) return;
+
     const svg = d3.select(svgRef.current);
     svg.selectAll('*').remove();
+
+    // Suite du 06.12 : la colonne JSON peut ne porter aucun pic (voir lib/msSpectrum.ts).
+    const peaks = spectrumPeaks(spectrum?.spectrum_data);
+    if (peaks.length === 0) {
+      svg.attr('width', 0).attr('height', 0);
+      return;
+    }
+    // base_peak_mz est une colonne DECIMAL : elle arrive en texte.
+    const basePeakMz = decimalToNumber(spectrum.base_peak_mz);
     
     const containerWidth = containerRef.current?.clientWidth || 800;
     const width = containerWidth;
@@ -50,7 +61,6 @@ function MsSpectrumChart({ spectrum }: { spectrum: MsSpectrum }) {
     const g = svg.append('g')
       .attr('transform', `translate(${margin.left},${margin.top})`);
     
-    const peaks = spectrum.spectrum_data.peaks;
     const maxMz = Math.max(...peaks.map(p => p.mz)) * 1.1;
     
     // Échelles
@@ -116,7 +126,7 @@ function MsSpectrumChart({ spectrum }: { spectrum: MsSpectrum }) {
       .attr('x2', d => xScale(d.mz))
       .attr('y1', innerHeight)
       .attr('y2', d => yScale(d.intensity))
-      .attr('stroke', d => d.mz === spectrum.base_peak_mz ? '#22c55e' : '#3b82f6')
+      .attr('stroke', d => d.mz === basePeakMz ? '#22c55e' : '#3b82f6')
       .attr('stroke-width', 2);
     
     // Labels des pics principaux
@@ -126,7 +136,7 @@ function MsSpectrumChart({ spectrum }: { spectrum: MsSpectrum }) {
         .attr('y', yScale(peak.intensity) - 8)
         .attr('text-anchor', 'middle')
         .attr('font-size', '11px')
-        .attr('fill', peak.mz === spectrum.base_peak_mz ? '#22c55e' : '#888')
+        .attr('fill', peak.mz === basePeakMz ? '#22c55e' : '#888')
         .text(peak.mz);
     });
     
@@ -157,6 +167,8 @@ export default function MSSpectraViewer() {
   const { data: spectra, isLoading } = trpc.tobacco.getMsSpectra.useQuery();
   
   const currentSpectrum = spectra?.[currentIndex] as MsSpectrum | undefined;
+  // Du plus intense au moins intense ; liste vide si la colonne ne porte pas de pics.
+  const currentPeaks = spectrumPeaks(currentSpectrum?.spectrum_data);
   
   const handlePrevious = () => {
     if (currentIndex > 0) setCurrentIndex(currentIndex - 1);
@@ -347,6 +359,11 @@ export default function MSSpectraViewer() {
                     {/* Graphique du spectre */}
                     <div className="bg-black/30 rounded-lg p-4 mb-6">
                       <MsSpectrumChart spectrum={currentSpectrum} />
+                      {currentPeaks.length === 0 && (
+                        <p className="py-8 text-center text-sm text-muted-foreground">
+                          Aucun pic enregistré pour ce spectre.
+                        </p>
+                      )}
                     </div>
                     
                     {/* Pattern de fragmentation */}
@@ -381,9 +398,14 @@ export default function MSSpectraViewer() {
                           </tr>
                         </thead>
                         <tbody>
-                          {currentSpectrum.spectrum_data.peaks
-                            .sort((a, b) => b.intensity - a.intensity)
-                            .map((peak, idx) => (
+                          {currentPeaks.length === 0 && (
+                            <tr>
+                              <td colSpan={3} className="py-4 px-3 text-center text-sm text-muted-foreground">
+                                Aucun pic enregistré pour ce spectre.
+                              </td>
+                            </tr>
+                          )}
+                          {currentPeaks.map((peak, idx) => (
                               <tr key={idx} className="border-b border-border/50">
                                 <td className="py-2 px-3 font-mono">{peak.mz}</td>
                                 <td className="py-2 px-3 text-right">
@@ -396,9 +418,9 @@ export default function MSSpectraViewer() {
                                   </div>
                                 </td>
                                 <td className="py-2 px-3">
-                                  {peak.mz === currentSpectrum.base_peak_mz ? (
+                                  {peak.mz === decimalToNumber(currentSpectrum.base_peak_mz) ? (
                                     <Badge className="bg-green-500/20 text-green-400">Pic de base</Badge>
-                                  ) : peak.mz === currentSpectrum.molecular_weight ? (
+                                  ) : peak.mz === decimalToNumber(currentSpectrum.molecular_weight) ? (
                                     <Badge variant="outline">Ion moléculaire [M]+</Badge>
                                   ) : peak.intensity >= 50 ? (
                                     <Badge variant="secondary">Fragment majeur</Badge>

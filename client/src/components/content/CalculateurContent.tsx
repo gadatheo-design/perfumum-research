@@ -34,10 +34,13 @@ export default function CalculateurContent() {
     },
     {
       icon: Calculator,
-      title: "Calculateur de Formule",
-      description: "Outil de calcul pour équilibrer vos formules olfactives. Ajustez les pourcentages et vérifiez l'équilibre des notes de tête, cœur et fond.",
+      // Lot E0, 06.12.2026 : la carte s'appelait « Calculateur de Formule » et annonçait un
+      // équilibre des notes de tête, cœur et fond que la page ne fait pas. Elle porte
+      // maintenant le titre de la page et dit ce que la page fait.
+      title: "Calculateur de Proportions",
+      description: "Composez une formule terpénique : choisissez la taille du lot, réglez la part de chaque terpène, ramenez le total à 100 % et voyez le profil olfactif se dessiner. La formule s'enregistre dans le navigateur et s'exporte en CSV.",
       href: "/calculateur",
-      features: ["Équilibre pyramidal", "Ajustement %", "Validation formule"],
+      features: ["Part de chaque terpène", "Profil olfactif en direct", "Export CSV"],
       color: "text-purple-600 dark:text-purple-400",
       bgGradient: "from-purple-500/10 to-violet-500/10"
     },

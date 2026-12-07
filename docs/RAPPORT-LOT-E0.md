@@ -1,6 +1,6 @@
 # Rapport du lot E0 — réparations visibles, sans attendre le plan du site
 
-État au 06.12.2026, ajout du même jour compris (points 3 bis, 3 ter et 4 bis). Branche `claude/ecstatic-thompson-un2jx4`, partie de `main` (`40d35a4e`, le commit qui tourne sur Render). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus. L'organisation du menu n'est pas touchée, hors les cinq entrées mortes. `client/src/App.tsx` n'est touché que pour l'ajout : deux cibles de redirection et quatre routes d'outils.
+État au 06.12.2026, ajout du même jour compris (points 3 bis, 3 ter et 4 bis). **La suite du 06.12 (après la fusion de la pull request #4) est en fin de rapport, section « Suite du 06.12 ».** Branche `claude/ecstatic-thompson-un2jx4`, partie de `main` (`40d35a4e`, le commit qui tourne sur Render). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus. L'organisation du menu n'est pas touchée, hors les cinq entrées mortes. `client/src/App.tsx` n'est touché que pour l'ajout : deux cibles de redirection et quatre routes d'outils.
 
 ## L'essentiel
 
@@ -205,6 +205,8 @@ Chaque test a été vu rouge avant son correctif, en local et sur l'intégration
 
 ## Ce qui reste ouvert
 
+> Suite du 06.12 : les points 1, 4, 5, 6, 7, 8, 13, 15, 16 et 17 ont reçu une décision et sont traités (voir « Suite du 06.12 »). Les points 9 à 12 attendent le plan du site. La liste ci-dessous est laissée telle qu'elle était à la fusion.
+
 Relevé en passant, **non corrigé** (règle 11).
 
 **Demande une décision de ta part**
@@ -287,3 +289,245 @@ SELECT category, COUNT(*) AS n FROM technical_protocols WHERE category IS NOT NU
 ```
 
 Après déploiement, à contrôler à la main sur le site : les 8 pages, console du navigateur ouverte ; le menu (entrée « Tabacs Niche ») ; les visites guidées jusqu'aux étapes « Accords », « Heatmap synergies », éditeur et générateur ; la page Sourcing.
+
+## Suite du 06.12
+
+Après la fusion de la pull request #4. Nouvelle série de commits sur `claude/ecstatic-thompson-un2jx4`, repartie de `main` (`0e0acc58`). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus. `client/src/App.tsx` et `client/src/config/navigationConfig.ts` ne sont pas touchés (la session du lot E y travaille).
+
+### L'essentiel
+
+- **Les 10 adresses relevées par la session du lot E plantaient bien, plus deux.** Avec la fiche d'une landrace (point 5), 12 adresses sont entrées au garde-fou ; toutes échouaient avant correctif, toutes passent maintenant. La treizième panne est une trouvaille du garde-fou : l'onglet « Pyrfume » de la fiche molécule affichait son écran d'erreur.
+- **Les points 5, 6, 7 et 8 sont corrigés**, chacun avec son test poussé d'abord. Pour le point 8, j'ai aussi empêché l'enrichissement de remplacer une valeur déjà enregistrée : dis-moi si tu préfères qu'il la remplace.
+- **`/recipe-network` montre la vraie composition des recettes.** Les deux tables de liaison servent à la fiche recette, qui les réunit ; le graphe fait exactement de même. Je n'ai pas tranché entre elles (voir « Les deux tables de composition »).
+- **Les quatre décisions de présentation sont appliquées** : « Terroir lié » mène à la fiche du terroir, la carte du hub s'appelle « Calculateur de Proportions », le Calculateur de coût dit d'où viennent ses prix, la règle 2 de `CLAUDE.md` dit « partir de `main` ».
+- **`pnpm test` tourne dans l'intégration continue à chaque poussée**, sur une base MySQL jetable.
+- **Deux corrections auraient demandé `App.tsx`** et ne sont pas faites : `/recette/:id` et `/admin/liaison-cigarillos-molecules` sont déclarées hors de la mise en page commune, sans en-tête ni pied de page (voir « Travail en parallèle »).
+
+### Réponses reçues, et ce qu'elles changent
+
+| Requête | Réponse (copie du 14.11, base en ligne identique au 04.12) | Conséquence |
+|---|---|---|
+| 1. `dominant_terpenes` | 14 lignes, toutes des objets « nom → nombre entier » ; 7 noms ; unité inconnue | L'affichage du lot E0 couvre cette forme : « myrcene (45) », sans unité. La fiche d'une landrace l'utilise maintenant aussi. Le garde-fou rend cette forme (une ligne de la base de test la porte le temps du test). L'enrichissement écrit la même forme (point 8). |
+| 2. `landrace_terpene_profiles` | 38 lignes, Basma 4, Latakia 4, Perique 5, aucune valeur absente | La panne reproduite était celle de la production. Rien à changer. |
+| 3. 492 recettes, 7 473 molécules | Même conclusion | Avec la vraie composition, la page ne charge plus ces deux listes entières : le serveur rend l'échantillon. |
+| 4. `technical_protocols` | 11 lignes ; 4 niveaux, 8 catégories | Rien à changer. |
+
+### Décisions appliquées
+
+| Point | Décision | Fait |
+|---|---|---|
+| 1 | `/recipe-network` sur la vraie composition | Oui. Détail ci-dessous. |
+| 4 | « Terroir lié » → `/terroirs/:id` si l'identifiant est connu | Oui. Sinon le nom, sans lien. |
+| 5 | Corriger `/landraces/:slug` | Oui, test d'abord (garde-fou). |
+| 6 | Corriger `recipes.getStats` | Oui, test d'abord. |
+| 7 | Corriger les 17 `<SelectItem value="">` | Oui, test d'abord. 17 entrées, 7 fichiers. |
+| 8 | L'écriture ne produit plus que du JSON, sans toucher aux lignes existantes | Oui, test d'abord. |
+| 13 | `pnpm test` dans l'intégration continue | Oui : workflow « Tests (pnpm test) ». |
+| 15 | Règle 2 : « partir de `main` » | Oui. J'ai gardé « ne rien pousser sur `main`, ne pas fusionner soi-même » et retiré la phrase sur Manus, dépassée. |
+| 16 | Carte du hub alignée sur la page | Oui : « Calculateur de Proportions ». |
+| 17 | Encart du Calculateur de coût | Oui, avec ta phrase. |
+| 9, 10, 11, 12 | Attendent le plan du site | Non touchés. |
+
+Les points 2, 3, 14 et 18 de l'ancienne liste n'ont pas reçu de décision : ils restent ouverts, inchangés.
+
+### Les deux tables de composition
+
+La fiche recette (`recette.getById`, `getRecetteWithRelations` dans `server/db/recettes.ts`) lit **les deux** tables : toutes les lignes de `molecules_recettes`, puis celles de `recette_molecules` dont la molécule n'est pas déjà dans la première. Les deux servent donc. Je n'ai pas tranché : le graphe applique la même règle que la fiche, par la même logique (`shared/recipeNetwork.ts`), et un test vérifie sur la base de test que le graphe et la fiche montrent les mêmes molécules pour chaque recette.
+
+À savoir, sans que j'y aie touché :
+
+- `getMoleculesByRecette` (même fichier) ne lit que `molecules_recettes`. Les écrans qui passent par elle ne voient pas les 406 lignes de `recette_molecules`.
+- Dans `molecules_recettes`, la proportion est un `DECIMAL(5,2)` et le rôle une liste fermée (tête, cœur, fond) ; dans `recette_molecules`, la proportion est un entier et le rôle un texte libre. L'encart ne donne pas d'unité à la proportion de la seconde : tu ne me l'as pas donnée.
+
+Ce que fait la page :
+
+- Le serveur (`recette.getNetwork`) rend au plus 100 nœuds et 200 liens. Les recettes sont prises dans l'ordre de leur identifiant ; une recette entre avec toute sa composition, ou pas du tout ; une recette trop grande pour tenir est passée, les suivantes sont essayées.
+- L'épaisseur du trait suit la proportion enregistrée (trait le plus fin quand elle ne l'est pas). Au survol d'une molécule, « Utilisée dans N recettes » compte toutes les recettes de la base, pas seulement celles du graphe.
+- L'encart est devenu : « **Liens importés de la base.** Chaque lien est une ligne de composition d'une recette, lue dans les tables `molecules_recettes` (N liens) et `recette_molecules` (M liens de plus, pour les couples que la première ne connaît pas), réunies comme sur la fiche de la recette. » Suit le nombre de recettes qui ont une composition, sur le total, et ce que le graphe en montre.
+- Une recette sans composition n'apparaît pas dans le graphe : l'encart donne leur nombre par différence.
+
+### Pannes : avant / après
+
+« Avant » : garde-fou sur `main` (`0e0acc58`), base de test, avant tout correctif. « Après » : même garde-fou, tête de branche.
+
+| Adresse | Avant | Cause | Après |
+|---|---|---|---|
+| `/inventory-dashboard`, `/tableau-inventaire`, `/stock-dashboard` | « toFixed is not a function » | `SUM()` d'une colonne `DECIMAL` reçu en texte | S'ouvre, console vide |
+| `/ms-spectra`, `/spectres-masse`, `/mass-spectrometry` | « Cannot read properties of undefined (reading 'sort') » | `spectrum_data` sans `peaks` (la base de test sème `[]`) | S'ouvre ; « Aucun pic enregistré pour ce spectre. » |
+| `/recette/1` | « proportion.toFixed is not a function » | `proportion` `DECIMAL` reçue en texte, cinq endroits | S'ouvre, console vide |
+| `/galerie`, `/gallery` | « A `<Select.Item />` must have a value prop that is not an empty string » | Trois entrées à valeur vide | S'ouvre, console vide |
+| `/admin/liaison-cigarillos-molecules` | « g.map is not a function » | La première ligne rendue à la place de la liste | S'ouvre ; les trois compteurs, qui affichaient toujours 0, sont justes |
+| `/molecule/1` | Trois réponses 500 de `getPubChemLiterature` ; écran d'erreur dans l'onglet « Pyrfume » | Échec de `fetch` non rattrapé ; hook placé après un retour anticipé | Une réponse 503 typée ; l'onglet Publications dit « PubChem est injoignable pour le moment… » ; l'onglet Pyrfume s'ouvre |
+| `/landraces/slug-1` | Erreur React 31 (objet affiché tel quel) | Colonne JSON affichée telle quelle ; `percentage` `DECIMAL` reçue en texte | S'ouvre, console vide |
+
+**PubChem.** La procédure répond `SERVICE_UNAVAILABLE` (503), comme le géocodage quand Nominatim est injoignable, et non `PRECONDITION_FAILED` : dans le code, ce dernier veut dire « fonction non configurée sur cette installation » et la page affiche alors « service désactivé », ce qui serait faux ici. Sont traités comme « injoignable » : réseau coupé, délai dépassé, et une réponse 5xx ou 429 de PubChem ou de PubMed. Une réponse 404 (molécule sans publication chez PubChem) reste une liste vide. Le navigateur ne redemande plus trois fois.
+
+Le navigateur écrit toujours deux lignes dans sa console pour cette réponse 503 (la réponse elle-même, et le journal des erreurs de requête du client, `client/src/main.tsx`). Le garde-fou admet ces deux lignes-là pour cette page, et exige en échange que la page affiche le message. Je n'ai pas modifié le journal du client : il vaut pour toutes les pages.
+
+### Ce qui est fait, commit par commit
+
+**Les tests d'abord (règle 9), poussés avant tout correctif**
+
+| Commit | Contenu | Résultat avant correctif |
+|---|---|---|
+| `04b6cf2` | 12 adresses ajoutées à `CRASH_PAGES` ; erreur attendue et message exigé pour `/molecule/1` ; une réponse en erreur est nommée par sa procédure | 12 échecs sur 58 |
+| `0b94410` | `server/select-item-vide.test.ts` : aucun `<SelectItem value="">` dans `client/src` | Échec : 17 trouvés |
+| `4a5ca51` | `server/pubchem-injoignable.test.ts` : erreur typée, 404 = liste vide, cas nominal | 4 échecs sur 6 |
+| `6c67c44` | `server/recipe-network.test.ts` réécrit : réunion des deux tables, plafonds, recette entière ou absente, proportion sur le lien | Échec (module absent) |
+| `a20266b` | `server/pages-lot-e0.test.ts` (base de test) : `recipes.getStats`, `cigarilloMoleculeLinks.list` et `.stats`, `getInventoryStats`, `recette.getNetwork` contre la fiche, enrichissement des landraces ; `server/terpene-enrichment-json.test.ts` et `server/valeurs-de-la-base.test.ts` (sans base) | 6 échecs sur 8, plus deux fichiers en échec. MySQL 8 refuse le texte écrit par l'enrichissement (`ER_INVALID_JSON_TEXT`) |
+
+**Pannes**
+
+| Commit | Contenu |
+|---|---|
+| `d6351fc` | `/ms-spectra` : `spectrumPeaks()` (`client/src/lib/msSpectrum.ts`) ; `decimalToNumber` et `formatDecimal` (`client/src/lib/decimal.ts`). Le pic de base n'était jamais signalé (texte comparé à un nombre) : il l'est. |
+| `bf5b82a` | `/inventory-dashboard` : `getInventoryStats` rend des nombres ; la page ne suppose plus le type. |
+| `5729e48` | `/recette/:id` : cinq `.toFixed()` passent par `formatDecimal`. |
+| `d1e74a9` | `/landraces/:slug` (point 5) : `formatTerpeneList` pour la colonne JSON ; pourcentages convertis à l'entrée du radar. |
+| `31307fe` | `recipes.getStats` (point 6) rend des listes. |
+| `064ba7c` | `/admin/liaison-cigarillos-molecules` : `list` rend la liste, `stats` les vrais décomptes. |
+| `74a4087` | `/molecule/:id` : `getPubChemLiterature` répond `SERVICE_UNAVAILABLE` ; la fiche le dit et ne retente pas. |
+| `3e86433` | `/molecule/:id` : l'onglet Pyrfume ne plante plus (ordre des hooks). |
+| `824a4f3` | Point 7 : 17 entrées, 7 fichiers, valeur sentinelle commune (`client/src/lib/selectEmptyValue.ts`). |
+
+**Décisions**
+
+| Commit | Contenu |
+|---|---|
+| `e2f6c20` | `/recipe-network` sur la composition enregistrée : `shared/recipeNetwork.ts`, `getRecipeCompositionNetwork`, `recette.getNetwork`, page et encart. `client/src/lib/recipeNetwork.ts` (liens au hasard) est remplacé. |
+| `7d79e65` | Point 8 : `dominantTerpenesJson()` ; la colonne n'est écrite que si elle est vide. |
+| `1ae489e` | « Terroir lié » → `/terroirs/:id`. |
+| `a8402f6` | Carte du hub : « Calculateur de Proportions ». |
+| `2dbaa5d` | Encart du Calculateur de coût. |
+| `462293d` | `.github/workflows/tests.yml` : `pnpm test` à chaque poussée. |
+| `2c409c9` | Garde-fou : une page déclarée hors de la mise en page commune est vérifiée sur son texte, et notée dans le résumé. |
+| (ce commit) | Ce rapport ; `CLAUDE.md` : règle 2, tableau des lots, quatre notes (DECIMAL, listes déroulantes, source externe injoignable, intégration continue). |
+
+**Point 8, précisément.** L'enrichissement (`landraces.enrichTerpenes`, réservé aux comptes connectés) écrivait « Myrcene (45.0%), … » dans une colonne JSON. Sur MySQL 8, l'écriture est refusée : la mutation échouait donc à la première landrace sans terpènes dont le nom figure dans la table du code, **après** avoir inséré ses lignes dans `landrace_terpenes`. Elle écrit maintenant `{"Myrcene":45,"β-Caryophyllene":18,…}` : les cinq premiers terpènes du profil, en pour cent entiers. Deux choix à valider :
+
+- la colonne n'est écrite que si elle est vide (`AND dominant_terpenes IS NULL`). Avant, une landrace sans ligne dans `landrace_terpenes` mais avec une valeur importée aurait vu cette valeur remplacée par un profil du code, sans archive (règle 7) ;
+- les noms sont ceux de la table du code (« Myrcene », « β-Caryophyllene »), pas ceux des 14 lignes existantes (« myrcene », « caryophyllene »). Je n'ai pas renommé : ce serait interpréter.
+
+### Résultat de chaque vérification
+
+Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes synthétiques (`pnpm test:db:load`), Chromium, site construit par `pnpm build:standalone`.
+
+| Vérification | Résultat |
+|---|---|
+| Garde-fou avant correctif (`04b6cf2`) | 12 échecs, 46 réussites sur 58 : les 12 adresses, et elles seules |
+| `pnpm check` | Vert |
+| `pnpm test` | Vert : 126 fichiers, 1 719 tests réussis, 1 ignoré (122 fichiers et 1 682 tests avant la suite) |
+| `pnpm test:smoke` | Vert : 3 fichiers, 26 tests (19 avant la suite) |
+| `pnpm build:standalone` puis `pnpm test:standalone` | Vert : 58 tests, dont les 20 pages réparées (8 du lot, 12 de la suite), les 2 redirections et les 4 outils |
+| `server/liens-internes.test.ts` | Vert (compris dans `pnpm test`) : le lien « Terroir lié » mène à une route déclarée |
+| Intégration continue sur la tête de branche (`41c1131`, pull request #6) | Verte : types, construction, `pnpm test` (nouveau workflow, première exécution), test de fumée, garde-fou, liens internes, image Docker. « Déployer sur Render » est ignoré hors de `main`, comme prévu |
+
+Captures d'écran du garde-fou relues pour `/admin/liaison-cigarillos-molecules` (compteurs à 3, trois liaisons), `/recipe-network` et `/molecule/1`.
+
+### Ce qui n'a pas pu être vérifié
+
+- **Aucune des 12 adresses n'a été ouverte sur les vraies données.** La base de test a 3 lignes par table. Les requêtes ci-dessous disent si les correctifs couvrent les données réelles.
+- **Le graphe sur 4 732 liens** n'est vérifié que par un test sans base (480 recettes de 9 molécules, de même ordre de grandeur) : plafonds tenus, aucun lien sans nœud. Son aspect avec les vraies proportions n'a pas été vu.
+- **PubChem joignable.** Le réseau de la session et celui du garde-fou sont coupés : le cas nominal n'est couvert que par un test où `fetch` est remplacé. Sur le site, une fiche molécule avec un identifiant PubChem doit montrer ses articles.
+- **Le workflow « Tests (pnpm test) »** n'a tourné que sur cette branche, où il est vert (voir le tableau) ; il n'a pas encore tourné sur `main`.
+- **L'enrichissement sur TiDB.** Le test tourne sur MySQL 8 ; TiDB valide aussi les colonnes JSON, je ne l'ai pas essayé.
+- **Les 14 autres listes déroulantes** (hors `/galerie`) ne sont vérifiées que par le test statique et les types : je n'ai pas ouvert chacune dans Chromium. Plusieurs sont derrière un fichier à importer ou un formulaire.
+
+### Travail en parallèle : ce que je n'ai pas fait
+
+`client/src/App.tsx` et `client/src/config/navigationConfig.ts` ne sont pas modifiés. Deux corrections les auraient demandés :
+
+1. **`/recette/:id` s'affiche sans en-tête ni pied de page une fois la recette chargée.** La route est déclarée par un `<Route>` nu ; la page ne porte son en-tête que pendant le chargement et quand la recette est introuvable. Vu parce que le garde-fou cherchait `<main>`.
+2. **`/admin/liaison-cigarillos-molecules` s'affiche sans en-tête ni pied de page** : `<Route>` nu également, et la page n'en porte pas.
+
+Le garde-fou les vérifie sur leur texte et note `miseEnPageCommune: false` dans son résumé. Les deux relèvent des en-têtes, donc du lot E.
+
+Risque de conflit à la fusion avec le lot E : `CLAUDE.md` (je change la règle 2, trois lignes du tableau des lots, je complète une note et j'en ajoute trois) et `server/standalone-garde-fou.test.ts`, si le lot E y ajoute des pages.
+
+### Ce qui reste ouvert
+
+**Inchangé depuis le rapport du lot E0** : points 2, 3, 9, 10, 11, 12, 14 et 18.
+
+**Relevé pendant cette suite, sans corriger (règle 11)**
+
+19. **La même faute « une ligne prise pour la liste »** existe dans `server/routers/research.ts` (lignes 863 et 880) et `server/routers/smiles-cas-enrichment.ts` (lignes 92 et 173) : le résultat est déjà la liste des lignes, et le code prend encore `[0]`. Je n'ai pas cherché quelles pages en dépendent.
+20. **`landrace_terpenes.percentage` : l'unité n'est pas sûre.** L'enrichissement y écrit une fraction (0.45), la fiche l'affiche suivie de « % » (« 0.5% »). La base de test ne dit pas ce que contiennent les vraies lignes (requête 4).
+21. **Les profils de l'enrichissement sont écrits dans le code, sans source** (`PROFILES`, `REGIONAL`). Ni la fiche ni la liste ne disent que ces terpènes ne sont pas des mesures (règle 8).
+22. **Le tableau d'inventaire additionne les prix de toutes les devises** et affiche le total en « CHF » (requête 3).
+23. **La page des liaisons cigarillos annonce « 32 recettes cigarillos »** en dur dans son texte, à côté du vrai décompte.
+24. **L'infobulle du graphe des recettes écrit le nom de la recette ou de la molécule comme du HTML** (`tooltip.html`). Un nom contenant des balises serait interprété. Déjà vrai avant ; les noms viennent de la base.
+25. **`main.yml` garde son travail « Integration Tests (CI database) »**, qui ne fait rien sans le secret `CI_DATABASE_URL`. Le nouveau workflow le remplace de fait ; je ne l'ai pas retiré.
+26. **Fiche molécule : les 18 onglets se chevauchent sur deux rangées, et le fil d'Ariane est affiché deux fois** (capture du garde-fou, fenêtre de 1 280 points). Présentation, pas panne.
+27. **Les lignes `[API Query Error]` de la console** : toute erreur de requête, même attendue et typée, est écrite par `console.error` (`client/src/main.tsx`). C'est ce qui oblige le garde-fou à une liste d'erreurs attendues.
+
+### Requêtes à rejouer sur une copie de la vraie base
+
+Lecture seule. Elles disent si les correctifs de cette suite couvrent les données réelles.
+
+**1. Forme de `ms_spectra.spectrum_data`** (`/ms-spectra`). Attendu : `OBJECT` avec des pics. Toute autre ligne affichera « Aucun pic enregistré ».
+
+```sql
+SELECT JSON_TYPE(spectrum_data) AS forme,
+       JSON_CONTAINS_PATH(spectrum_data, 'one', '$.peaks') AS a_des_pics,
+       JSON_TYPE(JSON_EXTRACT(spectrum_data, '$.peaks[0].mz')) AS type_du_mz,
+       COUNT(*) AS lignes
+FROM ms_spectra
+GROUP BY forme, a_des_pics, type_du_mz;
+```
+
+**2. Les deux tables de composition** (`/recipe-network`, fiche recette). Dit combien de couples sont communs, l'étendue des proportions de chaque table (donc leur unité), et si une recette est trop grande pour entrer dans le graphe (plus de 99 molécules ou plus de 200 liens).
+
+```sql
+SELECT COUNT(*) AS couples_communs
+FROM recette_molecules rm
+JOIN molecules_recettes mr ON mr.recette_id = rm.recette_id AND mr.molecule_id = rm.molecule_id;
+
+SELECT 'molecules_recettes' AS source, COUNT(*) AS lignes, COUNT(DISTINCT recette_id) AS recettes,
+       MIN(proportion) AS proportion_min, MAX(proportion) AS proportion_max, SUM(proportion IS NULL) AS sans_proportion
+FROM molecules_recettes
+UNION ALL
+SELECT 'recette_molecules', COUNT(*), COUNT(DISTINCT recette_id),
+       MIN(proportion), MAX(proportion), SUM(proportion IS NULL)
+FROM recette_molecules;
+
+SELECT recette_id, COUNT(*) AS molecules
+FROM (SELECT recette_id, molecule_id FROM molecules_recettes
+      UNION
+      SELECT recette_id, molecule_id FROM recette_molecules) composition
+GROUP BY recette_id
+ORDER BY molecules DESC
+LIMIT 5;
+```
+
+**3. Devises de l'inventaire** (`/inventory-dashboard`). Plus d'une ligne : le total « CHF » additionne des devises différentes.
+
+```sql
+SELECT currency, COUNT(*) AS entrees, SUM(price) AS total FROM inventory_entries GROUP BY currency;
+```
+
+**4. Terpènes des landraces** (`/landraces/:slug`, enrichissement). La première dit l'échelle de `percentage` (fraction ou pour cent) ; la seconde, combien de landraces l'enrichissement compléterait, et combien garderaient leur valeur.
+
+```sql
+SELECT COUNT(*) AS lignes, MIN(percentage) AS minimum, MAX(percentage) AS maximum,
+       SUM(percentage IS NULL) AS sans_valeur
+FROM landrace_terpenes;
+
+SELECT COUNT(*) AS landraces,
+       SUM(t.landrace_id IS NULL) AS sans_terpenes,
+       SUM(t.landrace_id IS NULL AND l.dominant_terpenes IS NULL) AS sans_terpenes_ni_dominants,
+       SUM(t.landrace_id IS NULL AND l.dominant_terpenes IS NOT NULL) AS sans_terpenes_mais_dominants
+FROM cannabis_landraces l
+LEFT JOIN (SELECT DISTINCT landrace_id FROM landrace_terpenes) t ON t.landrace_id = l.id;
+```
+
+**5. Liaisons cigarillos** (`/admin/liaison-cigarillos-molecules`, recettes de cigarillos). Les nombres affichés en tête des deux pages doivent correspondre.
+
+```sql
+SELECT COUNT(*) AS liaisons, COUNT(DISTINCT cigarillo_recipe_id) AS recettes, COUNT(DISTINCT molecule_id) AS molecules
+FROM cigarillo_molecule_links;
+SELECT COUNT(*) AS recettes, COUNT(DISTINCT collection) AS collections,
+       SUM(difficulty_level = 'expert') AS expert
+FROM cigarillo_recipes;
+```
+
+Après déploiement, à contrôler à la main sur le site, console du navigateur ouverte : les 12 adresses du tableau ; l'onglet Publications et l'onglet Pyrfume d'une fiche molécule ; `/recipe-network` (l'encart, et une recette comparée à sa fiche) ; la liste « Catégorie » de `/galerie` ; le lien « Terroir lié » d'une fiche matière première ; la carte « Calculateur de Proportions » du hub des outils.

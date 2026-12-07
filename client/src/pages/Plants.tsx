@@ -1,3 +1,4 @@
+import { EMPTY_SELECT_VALUE, fromSelectValue, toSelectValue } from "@/lib/selectEmptyValue";
 import { useState } from "react";
 import { safeJsonParse } from "@/lib/utils";
 import { Link } from "wouter";
@@ -839,14 +840,14 @@ function BotanicalGallery() {
             <div className="space-y-2">
               <Label>Lier à une plante</Label>
               <Select 
-                value={uploadData.plantId} 
-                onValueChange={(v) => setUploadData({ ...uploadData, plantId: v })}
+                value={toSelectValue(uploadData.plantId)}
+                onValueChange={(v) => setUploadData({ ...uploadData, plantId: fromSelectValue(v) })}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Sélectionner une plante (optionnel)" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Aucune</SelectItem>
+                  <SelectItem value={EMPTY_SELECT_VALUE}>Aucune</SelectItem>
                   {plants?.map((plant: any) => (
                     <SelectItem key={plant.id} value={plant.id.toString()}>
                       {plant.latinName} ({plant.commonName})

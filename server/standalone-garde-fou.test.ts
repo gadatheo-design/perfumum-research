@@ -137,7 +137,14 @@ let browser: Browser | null = null;
 let context: BrowserContext | null = null;
 const browserOutbound: Outbound[] = [];
 const pageReports: PageReport[] = [];
-const crashPageReports: Array<{ url: string; onglets: string[]; ecranErreur: string | null; console: string[] }> = [];
+const crashPageReports: Array<{
+  url: string;
+  onglets: string[];
+  ecranErreur: string | null;
+  console: string[];
+  sourceInjoignableDite: boolean;
+  miseEnPageCommune: boolean;
+}> = [];
 const procedureCodes: Record<string, number> = {};
 const procedureFailures: string[] = [];
 
@@ -181,6 +188,9 @@ const KNOWN_PLACES = [
     row: 0,
   },
   { table: "cannabis_landraces", column: "dominant_terpenes", value: JSON.stringify({ "β-Caryophyllène": 0.18, Linalol: 0.15 }), row: 1 },
+  // Suite du 06.12 — la forme relevée sur la copie de la vraie base : un objet
+  // « nom du terpène → nombre entier », dont l'unité n'est pas connue.
+  { table: "cannabis_landraces", column: "dominant_terpenes", value: JSON.stringify({ myrcene: 45, caryophyllene: 20, limonene: 12 }), row: 2 },
 ] as const;
 const restoreStatements: Array<{ sql: string; params: unknown[] }> = [];
 
@@ -636,7 +646,49 @@ const CRASH_PAGES = [
   "/profils-terpeniques", // /terpene-profiles le 16.11 ; elle y redirige depuis l'étape 3 du lot E
   "/reseau-plantes-terroirs",
   "/graphe-relations",
+  // Suite du 06.12 — pannes relevées sur la base de test par la session du lot E,
+  // et la fiche d'une landrace, relevée par le lot E0. Les fiches prennent une
+  // ligne de la base de test (identifiant 1, « slug-1 »).
+  "/inventory-dashboard",
+  "/tableau-inventaire",
+  "/stock-dashboard",
+  "/ms-spectra",
+  "/spectres-masse",
+  "/mass-spectrometry",
+  "/recette/1",
+  "/galerie",
+  "/gallery",
+  "/admin/liaison-cigarillos-molecules",
+  "/molecule/1",
+  "/landraces/slug-1",
 ] as const;
+
+/**
+ * Suite du 06.12 — erreurs attendues, page par page. Le garde-fou coupe le
+ * réseau du serveur : une source externe est donc injoignable, et la
+ * procédure doit le dire par une erreur typée (503 SERVICE_UNAVAILABLE),
+ * jamais par une erreur 500. Le navigateur note la réponse 503 et le client
+ * l'écrit dans la console : ces deux lignes-là, et elles seules, sont
+ * admises. En échange, la page doit dire que la source est injoignable.
+ */
+const EXPECTED_ERRORS: Record<string, { console: RegExp[]; text: string }> = {
+  "/molecule/1": {
+    console: [
+      /^console\.error : Failed to load resource: the server responded with a status of 503 \(Service Unavailable\) — \/api\/trpc\/bibliographySources\.getPubChemLiterature$/,
+      /^console\.error : \[API Query Error\] TRPCClientError: PubChem est injoignable/,
+    ],
+    text: "PubChem est injoignable",
+  },
+};
+
+/** Chemin d'une ressource du site, sans ses arguments (`/api/trpc/a.b,c.d`). */
+function resourcePath(url: string): string {
+  try {
+    return decodeURIComponent(new URL(url).pathname).slice(0, 300);
+  } catch {
+    return url.slice(0, 300);
+  }
+}
 
 /** Exceptions et `console.error` d'une page, au fil de l'eau. */
 function consoleErrorsOf(page: Page): string[] {
@@ -649,7 +701,9 @@ function consoleErrorsOf(page: Page): string[] {
       const source = message.location().url;
       if (source && !source.startsWith(baseUrl)) return;
     }
-    errors.push(`console.error : ${message.text()}`.slice(0, 600));
+    // Une réponse en erreur : dire laquelle, Chromium ne donne que le code.
+    const failed = /^Failed to load resource/.test(message.text()) ? ` — ${resourcePath(message.location().url)}` : "";
+    errors.push(`console.error : ${message.text()}${failed}`.slice(0, 600));
   });
   return errors;
 }
@@ -657,8 +711,16 @@ function consoleErrorsOf(page: Page): string[] {
 /**
  * Ouvre une page et chacun de ses onglets ; rend l'écran d'erreur éventuel
  * et les messages de la console. Le détail part dans `resume.json`.
+ *
+ * Les erreurs attendues d'une page (`EXPECTED_ERRORS`) ne comptent pas ; en
+ * échange, la page doit dire que sa source est injoignable
+ * (`sourceInjoignableDite`, toujours vrai pour une page sans erreur attendue).
  */
-async function openWithEveryTab(page: Page, url: string, prefix: string): Promise<{ ecranErreur: string | null; console: string[] }> {
+async function openWithEveryTab(
+  page: Page,
+  url: string,
+  prefix: string
+): Promise<{ ecranErreur: string | null; console: string[]; sourceInjoignableDite: boolean }> {
   const errors = consoleErrorsOf(page);
   const opened: string[] = [];
   const response = await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
@@ -669,6 +731,8 @@ async function openWithEveryTab(page: Page, url: string, prefix: string): Promis
 
   // Puis chaque onglet de la page : une partie du contenu ne se rend
   // qu'une fois son onglet ouvert.
+  const expected = EXPECTED_ERRORS[url];
+  let said = expected ? (await page.getByText(expected.text).count()) > 0 : true;
   const tabs = await page.getByRole("tab").count();
   for (let index = 0; index < tabs; index++) {
     if ((await page.getByText("An unexpected error occurred.").count()) > 0) break;
@@ -676,6 +740,8 @@ async function openWithEveryTab(page: Page, url: string, prefix: string): Promis
     opened.push((await tab.innerText().catch(() => "")).trim());
     await tab.click({ timeout: 5000 }).catch(() => undefined);
     await page.waitForTimeout(500);
+    // Le message peut n'être rendu que dans son onglet.
+    if (expected && !said) said = (await page.getByText(expected.text).count()) > 0;
   }
 
   if (artefacts) {
@@ -688,20 +754,25 @@ async function openWithEveryTab(page: Page, url: string, prefix: string): Promis
   // première ligne de l'écran d'erreur et les messages de la console.
   const crashed = (await page.getByText("An unexpected error occurred.").count()) > 0;
   const cause = crashed ? ((await page.locator("pre").first().innerText()).split("\n")[0] ?? "") : "";
-  const report = { ecranErreur: crashed ? cause : null, console: errors };
-  crashPageReports.push({ url, onglets: opened, ...report });
+  const unexpected = errors.filter(line => !expected?.console.some(pattern => pattern.test(line)));
+  const report = { ecranErreur: crashed ? cause : null, console: unexpected, sourceInjoignableDite: said };
+  // Certaines routes sont déclarées hors de la mise en page commune (ni
+  // en-tête, ni <main>) : noté dans le résumé, pour le rapport.
+  crashPageReports.push({ url, onglets: opened, ...report, miseEnPageCommune: (await page.locator("main").count()) > 0 });
   return report;
 }
 
-describe("lot E0 : les pages qui plantaient le 16.11 s'ouvrent sans erreur dans la console", () => {
+describe("lot E0 : les pages qui plantaient (16.11, puis 06.12) s'ouvrent sans erreur dans la console", () => {
   it.each(CRASH_PAGES.map(url => ({ url })))(
     "$url",
     async ({ url }) => {
       const page = await context!.newPage();
       try {
-        expect(await openWithEveryTab(page, url, "e0")).toEqual({ ecranErreur: null, console: [] });
-        // La page est bien rendue, dans la mise en page commune.
-        expect((await page.locator("main").first().innerText()).trim().length).toBeGreaterThan(0);
+        expect(await openWithEveryTab(page, url, "e0")).toEqual({ ecranErreur: null, console: [], sourceInjoignableDite: true });
+        // La page est bien rendue : elle a du texte, dans <main> quand il existe.
+        const main = page.locator("main");
+        const rendered = (await main.count()) > 0 ? main.first() : page.locator("#root");
+        expect((await rendered.innerText()).trim().length).toBeGreaterThan(0);
       } finally {
         await page.close();
       }
@@ -726,7 +797,7 @@ describe("lot E : les pages en erreur de procédure le 16.11 s'ouvrent sans erre
     async ({ url }) => {
       const page = await context!.newPage();
       try {
-        expect(await openWithEveryTab(page, url, "e-procedure")).toEqual({ ecranErreur: null, console: [] });
+        expect(await openWithEveryTab(page, url, "e-procedure")).toEqual({ ecranErreur: null, console: [], sourceInjoignableDite: true });
         // La page a rendu son titre.
         expect((await page.locator("h1").first().innerText()).trim().length).toBeGreaterThan(0);
       } finally {
