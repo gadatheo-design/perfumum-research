@@ -1,6 +1,6 @@
 # Rapport du lot E — Navigation
 
-État au 06.12.2026, après les étapes 0, 1, 1 bis, 2, 3 et 4. Pull request en brouillon : #5, « Lot E — Navigation ». Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
+État au 07.12.2026, après les étapes 0, 1, 1 bis, 2, 3 et 4, et après la fusion de `main` (suite du lot E0, pull request #6). Les étapes 5 et 6 se feront sur une nouvelle branche, dans une autre pull request (décision du 07.12). Pull request en brouillon : #5, « Lot E — Navigation ». Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
 
 Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/plan-du-site.tsv`, tel qu'il est versé dans le dépôt.
 
@@ -15,7 +15,7 @@ Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/
 - **L'étape 2 est faite.** Les huit pages qui affichaient « Sign in to continue » s'ouvrent sans session, avec l'en-tête et le pied de page du site. Leurs trois écritures restent, visibles seulement de qui peut s'en servir. Aucun droit d'accès n'a changé côté serveur.
 - **L'étape 3 est faite.** Une seule table de redirections, produite à partir du tableur par `pnpm redirections`, et un seul composant, qui garde le paramètre, la requête et l'ancre et remplace l'entrée d'historique. 85 adresses y sont. `/gammes` et `/outils` servent leur page ; `/dashboard` mène à `/admin`.
 - **L'étape 4 est faite.** Les 51 outils de travail (imports, liaisons, audits, sourcing, inventaire, formulaires) sont servis sous `/admin` ; leurs anciennes adresses y mènent. Le menu public ne mène plus à l'administration que par l'entrée « Administration ». La page `/admin` porte en tête les dix entrées du menu d'administration. Aucun droit d'accès n'a changé : sans session, 93 des 131 pages d'administration affichent encore leurs données, les pages de sourcing en tête. La liste est en annexe, pour le lot D.
-- **À savoir.** Huit pages plantent sur la base de test, hors du périmètre du lot : les cinq déjà relevées, et trois croisées à l'étape 1 bis. Voir « Pannes relevées ».
+- **`main` est fusionné dans la branche** (07.12), avec la suite du lot E0. Un seul conflit, dans le garde-fou. Six des huit pannes relevées sont réparées par cette suite ; il en reste deux, voir « Pannes relevées ».
 
 ## L'état des 481 lignes
 
@@ -289,6 +289,20 @@ Le brief ne demandait que les quatre pages pivots. Je suis allé au-delà pour d
 - `client/src/components/MegaMenu.tsx`, un ancien menu, n'est importé nulle part : l'en-tête utilise `MegaMenuOptimized`, qui lit `navigationConfig.ts`. Le script y a repointé cinq liens, que personne ne voit.
 - Le rapport de l'étape 3 comptait cinq entrées du menu visant une adresse redirigée. C'était faux : il y en avait seize, pour quatorze adresses. Le chiffre corrigé est au point 8.
 
+### Fusion de `main` (07.12)
+
+| Commit | Contenu |
+|---|---|
+| `8b41b5f` | Fusion de `main` (`f87d792`, qui porte la pull request #6, suite du lot E0 : 24 commits). Un conflit, dans `server/standalone-garde-fou.test.ts` : le lot E avait sorti l'ouverture d'une page et de ses onglets dans une fonction, que la suite du lot E0 a enrichie sur place (erreurs attendues d'une source injoignable, page hors de la mise en page commune). La fonction porte les deux. |
+| `b8de715`, `5ab923c`, `7b42326`, puis le commit de ce rapport | Après la fusion : deux pages réparées sortent de la liste des exceptions du balayage ; une étape d'intégration continue devenue redondante est retirée ; `CLAUDE.md` décrit ce que le lot apporte ; ce rapport. |
+
+**Ce que la fusion change pour le lot E.**
+
+- **Les pages réparées.** `/spectres-masse` et `/landraces/:slug` affichent maintenant un en-tête et un pied de page : elles quittent `PAGES_HORS_REGLE`, et le balayage les compte comme les autres. `/recette/:id` ne plante plus, mais s'affiche sans en-tête ni pied de page : sa route n'a pas la mise en page commune. L'exception reste, avec ce qu'on y attend aujourd'hui (aucun des deux) ; elle sera levée au début de l'étape 5, test d'abord, avec `/admin/liaison-cigarillos-molecules` (décision du 07.12).
+- **Les adresses de `CRASH_PAGES`.** La suite du lot E0 y a ajouté douze adresses telles qu'elles étaient le 06.12. Huit redirigent depuis les étapes 3 et 4 (`/inventory-dashboard`, `/tableau-inventaire`, `/stock-dashboard`, `/ms-spectra`, `/mass-spectrometry`, `/galerie`, `/gallery`, `/molecule/1`). Je les ai laissées : le test suit la redirection jusqu'à la page, et vérifie donc aussi que l'ancienne adresse arrive sur une page qui s'ouvre.
+- **`pnpm test` dans l'intégration continue.** La suite du lot E0 ajoute un workflow qui le lance à chaque poussée. L'étape que j'avais ajoutée au travail « Liens internes » pour `server/administration.test.ts` (`a0c63b7`) faisait donc double emploi : je l'ai retirée.
+- **`CLAUDE.md`.** La règle 2 y est déjà corrigée par la suite du lot E0. J'y ai ajouté ce que le lot E apporte et qu'une autre session doit savoir : le plan du site et son test, la table des redirections (l'ancienne note parlait de `SimpleRedirect`, qui n'existe plus), la façon de renommer une page, la règle de l'en-tête et du pied de page, les outils sous `/admin`, les commandes `pnpm redirections` et `analyze-navigation.py`, et l'état du lot.
+
 ## Les six composants qu'aucune adresse n'atteint
 
 Le brief en compte sept. `GenerateurFormules` est de nouveau servi depuis le lot E0 (`/outils/generateur-formules`). Les fichiers des six autres restent en place.
@@ -391,7 +405,20 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 | Balayage sans session des 131 pages d'administration | Fait une fois, à la main, sur le site construit et la base de test, une adresse par page pour le limiteur de débit. Résultat en annexe. Ce n'est pas un test : aucun droit ne change à cette étape, il n'y a rien à faire passer au vert. |
 | Intégration continue | Sur `a0c63b7` : tous les contrôles verts, garde-fou compris. Sur `1e9984d` (les tests seuls) : le garde-fou rouge, comme attendu ; le reste vert, types compris — le test sans navigateur n'était pas encore rejoué par l'intégration continue (voir ci-dessous). |
 
-`pnpm test` n'est pas rejoué par l'intégration continue : son travail « Integration Tests » s'arrête avec un avis quand le secret `CI_DATABASE_URL` n'est pas configuré, ce qui est le cas. Le test de l'étape 4 ne demande ni base ni navigateur ; je l'ai ajouté au travail « Liens internes », à côté du test du plan (commit `a0c63b7`). `server/navigationConfig.test.ts` et le reste de `pnpm test` ne tournent donc que sur un poste.
+Au moment de l'étape 4, `pnpm test` n'était pas rejoué par l'intégration continue : son travail « Integration Tests » s'arrête avec un avis quand le secret `CI_DATABASE_URL` n'est pas configuré, ce qui est le cas. Le test de l'étape 4 ne demande ni base ni navigateur ; je l'ai ajouté au travail « Liens internes », à côté du test du plan (commit `a0c63b7`). `server/navigationConfig.test.ts` et le reste de `pnpm test` ne tournaient donc que sur un poste. Depuis la fusion de `main`, un workflow lance `pnpm test` à chaque poussée, et cette étape ajoutée est retirée (voir « Fusion de `main` »).
+
+### Après la fusion de `main` (07.12)
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` | 129 fichiers, 1 763 tests verts, 1 ignoré. |
+| `pnpm check` | Aucune erreur de type. |
+| `pnpm build:standalone` | Construit sans erreur. |
+| `python3 analyze-navigation.py` | Code 0 ; aucun lien cassé. |
+| `pnpm redirections --verifier` | À jour : 136 redirections. |
+| `pnpm test:standalone` (garde-fou complet) | 116 tests verts sur 116, en 6 minutes 54 : les 104 du lot E et les 12 pages ajoutées par la suite du lot E0. |
+| Balayage des pages gardées, relancé après la mise à jour des exceptions | 8 rubriques vertes : `/spectres-masse` et `/landraces/:slug` comptées comme les autres. |
+| Intégration continue | Sur `7b42326` : les seize contrôles verts, garde-fou et `pnpm test` compris ; deux travaux de déploiement ignorés, comme sur toute branche autre que `main`. |
 
 ## Ce qui n'a pas pu être vérifié
 
@@ -411,30 +438,30 @@ Environnement : MySQL 8.0 dans un conteneur local, schéma du 14.11 et lignes sy
 | 1. Deux en-têtes, deux fils d'Ariane | Étape 1 bis | Faite. Voir « Étape 1 bis ». |
 | 2. `/galerie-botaniques` | Rétablir la route si la page ne fait que lire | Faite : elle ne fait que lire. |
 | 3. `analyze-navigation.py` | Lire le routeur comme le test du plan | Fait. |
-| 4 et 5. Pannes relevées | Confiées à la session « suite du lot E0 » | Je n'y ai pas touché. La liste est ci-dessous, avec trois pannes de plus. |
+| 4 et 5. Pannes relevées | Confiées à la session « suite du lot E0 » | Je n'y ai pas touché. La suite du lot E0 en a réparé six sur huit, et le point 5 (pull request #6, fusionnée). |
 | 6. `/historique-formules` | La ligne reste à trancher | Rien de fait. |
 | 7. `LeafEconomyForm` | À l'étape 4 | Fait à l'étape 4 : le formulaire lit ses deux nouvelles adresses. |
-| 10. `CLAUDE.md` | En fin de lot | Pas encore touché. |
+| 10. `CLAUDE.md` | En fin de lot, après la session « suite du lot E0 » | Fait le 07.12, après la fusion de la #6 et avant celle de la #5, pour que `main` décrive ce qu'il porte. À compléter après les étapes 5 et 6. |
 | 11. Pull request | En brouillon | Ouverte : #5. |
 
-### Pannes relevées, non corrigées (hors périmètre)
+### Pannes relevées (hors périmètre)
 
-**4. Huit pages plantent à l'ouverture, sur la base de test** (écran « An unexpected error occurred. »), rouvertes une à une. Les cinq premières lignes datent de l'étape 1 ; les trois dernières ont été croisées à l'étape 1 bis, en ouvrant les fiches avec un objet qui existe dans la base de test.
+**4. Huit pages plantaient à l'ouverture, sur la base de test** (écran « An unexpected error occurred. »). La suite du lot E0 en a réparé six (pull request #6) ; le garde-fou les ouvre à chaque poussée.
 
-| Adresses | Erreur |
-|---|---|
-| `/admin/inventaire` (était `/inventory-dashboard` ; `/tableau-inventaire` et `/stock-dashboard` y mènent) | `toFixed is not a function` (colonne `DECIMAL` reçue en texte) |
-| `/ms-spectra`, `/spectres-masse`, `/mass-spectrometry` | `Cannot read properties of undefined (reading 'sort')` |
-| `/recette/:id` | `proportion.toFixed is not a function` (même famille) |
-| `/admin/galerie` (était `/galerie` ; `/gallery` y mène) | `<Select.Item />` à valeur vide (un des 17 que la session « suite du lot E0 » traite) |
-| `/admin/liaison-cigarillos-molecules` | `g.map is not a function` |
-| `/landraces/:slug`, quand la fiche existe | `percentage.toFixed is not a function` (colonne `DECIMAL` reçue en texte) |
-| `/storyline/:slug`, quand le fil narratif existe | `JSON.parse` d'une colonne qui ne contient pas du JSON. La valeur de la base de test est synthétique : à confirmer sur la vraie base, mais la lecture n'est pas protégée. |
-| `/admin/san-andres/echantillons/:id/modifier` (était `/san-andres/echantillon/:id/edit`) | `Cannot read properties of null (reading 'includes')` : `climaticAxis` et `usage` sont lues comme du JSON, et la base de test y porte du texte quelconque. À confirmer sur la vraie base (requête 4). |
+| Adresses | Erreur | État au 07.12 |
+|---|---|---|
+| `/admin/inventaire` (était `/inventory-dashboard`) | `toFixed is not a function` (colonne `DECIMAL` reçue en texte) | Réparée |
+| `/spectres-masse` (et `/ms-spectra`, `/mass-spectrometry`, qui y mènent) | `Cannot read properties of undefined (reading 'sort')` | Réparée |
+| `/recette/:id` | `proportion.toFixed is not a function` | Réparée. La fiche s'affiche sans en-tête ni pied de page : à corriger au début de l'étape 5. |
+| `/admin/galerie` (était `/galerie`) | `<Select.Item />` à valeur vide | Réparée |
+| `/admin/liaison-cigarillos-molecules` | `g.map is not a function` | Réparée. Sans en-tête ni pied de page : à corriger au début de l'étape 5. |
+| `/landraces/:slug`, quand la fiche existe | `percentage.toFixed is not a function` | Réparée |
+| `/storyline/:slug`, quand le fil narratif existe | `JSON.parse` d'une colonne qui ne contient pas du JSON. La valeur de la base de test est synthétique : à confirmer sur la vraie base, mais la lecture n'est pas protégée. | **Plante toujours** |
+| `/admin/san-andres/echantillons/:id/modifier` (était `/san-andres/echantillon/:id/edit`) | `Cannot read properties of null (reading 'includes')` : `climaticAxis` et `usage` sont lues comme du JSON, et la base de test y porte du texte quelconque. À confirmer sur la vraie base (requête 4). | **Plante toujours** |
 
-L'inventaire n'est plus au menu public depuis l'étape 4. Le plan garde ces huit pages : quatre dans l'espace public (`/spectres-masse`, `/recette/:id`, `/landraces/:slug`, `/storyline/:slug`), quatre sous `/admin`.
+Les deux pages qui plantent encore sont de la même famille : une colonne de texte lue comme du JSON, sans protection. Aucune session ne les a en charge à ma connaissance.
 
-**5. `/molecule/:id`** : `bibliographySources.getPubChemLiterature` répond par une erreur 500 (« fetch failed ») quand PubChem ne répond pas. La page s'affiche ; la règle de `CLAUDE.md` voudrait une erreur typée.
+**5. `/molecule/:id`** : `bibliographySources.getPubChemLiterature` répondait par une erreur 500 quand PubChem ne répond pas. Réparé par la suite du lot E0 : erreur typée, et la page le dit.
 
 **6. `/historique-formules`** : sans session, `formulas.getHistory` répond 401 et la page reste vide. La ligne est déjà à trancher.
 
@@ -474,7 +501,7 @@ Quinze entrées du menu actuel visent une adresse redirigée, pour treize adress
 
 **9. Le brief compte treize pages publiques à « écritures intégrées » ; le tableur en porte douze** : `/axes-recherche`, `/axes-recherche/:code`, `/landraces`, `/matieres-premieres/:id`, `/molecular-transformations`, `/molecules/:id`, `/plants-legacy`, `/recette/:id`, `/references-v3`, `/storyline/:slug`, `/tps-genes`, `/varietes/:id`. Aucune n'est modifiée.
 
-**10. `CLAUDE.md` n'est pas touché.** La session « suite du lot E0 » le modifie (règle 2, périmée). J'y ajouterai en fin de lot la ligne du lot E et les notes sur le test du plan, pour ne pas créer de conflit maintenant.
+**10. `CLAUDE.md` est à jour pour les étapes 0 à 4** (voir « Fusion de `main` »). Il restera à y porter les étapes 5 et 6.
 
 **11. La pull request en brouillon « Lot E — Navigation » est ouverte : #5.**
 
