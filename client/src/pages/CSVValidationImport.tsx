@@ -1,3 +1,4 @@
+import { EMPTY_SELECT_VALUE, fromSelectValue, toSelectValue } from "@/lib/selectEmptyValue";
 import { useState, useCallback, useMemo } from "react";
 import { useAllMolecules } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
@@ -740,17 +741,17 @@ export default function CSVValidationImport() {
                           <ArrowRight className="h-4 w-4 text-muted-foreground" />
                           <div className="w-1/2">
                             <Select
-                              value={columnMappings[header] || ""}
+                              value={toSelectValue(columnMappings[header])}
                               onValueChange={(value) => setColumnMappings(prev => ({
                                 ...prev,
-                                [header]: value,
+                                [header]: fromSelectValue(value),
                               }))}
                             >
                               <SelectTrigger>
                                 <SelectValue placeholder="Sélectionner un champ" />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="">-- Ignorer --</SelectItem>
+                                <SelectItem value={EMPTY_SELECT_VALUE}>-- Ignorer --</SelectItem>
                                 {fields.map((field) => (
                                   <SelectItem key={field.name} value={field.name}>
                                     <div className="flex items-center gap-2">

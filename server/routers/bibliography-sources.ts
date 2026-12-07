@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -10,6 +11,31 @@ import { getMysqlConnection } from "../db/mysqlPool";
  * `getGbifData`. Les noms sont ceux du SQL — cette requête est écrite à la
  * main, elle ne passe pas par le mappage camelCase de Drizzle.
  */
+/**
+ * PubChem ou PubMed ne répond pas (réseau coupé, délai dépassé, service en
+ * panne ou qui demande de ralentir). Erreur typée, comme le géocodage quand
+ * Nominatim est injoignable : 503 et non 500, et un message que la page
+ * affiche. Le navigateur ne retente pas l'appel.
+ */
+export const PUBCHEM_UNAVAILABLE_MESSAGE =
+  "PubChem est injoignable : les publications de cette molécule ne peuvent pas être lues pour le moment.";
+
+/**
+ * Appelle PubChem ou PubMed et lit la réponse JSON. Rend `null` quand la
+ * source répond qu'elle n'a rien (404 et autres refus de la demande) ; lève
+ * SERVICE_UNAVAILABLE quand elle ne répond pas.
+ */
+async function fetchPubchemJson<T>(url: string, timeoutMs: number): Promise<T | null> {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+    if (res.status >= 500 || res.status === 429) throw new Error(`réponse ${res.status}`);
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch (cause) {
+    throw new TRPCError({ code: "SERVICE_UNAVAILABLE", message: PUBCHEM_UNAVAILABLE_MESSAGE, cause });
+  }
+}
+
 export interface GbifData {
   gbif_id: number | null;
   gbif_occurrence_count: number | null;
@@ -83,17 +109,15 @@ export const bibliographySourcesRouter = router({
       const cid = input.pubchemCid;
       // PubChem PUG REST : récupérer les références bibliographiques
       const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/xrefs/PubMedID/JSON`;
-      const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-      if (!res.ok) return { pmids: [], articles: [] };
-      const json = await res.json() as { InformationList?: { Information?: Array<{ PubMedID?: number[] }> } };
+      const json = await fetchPubchemJson<{ InformationList?: { Information?: Array<{ PubMedID?: number[] }> } }>(url, 8000);
+      if (!json) return { pmids: [], articles: [] };
       const pmids = json.InformationList?.Information?.[0]?.PubMedID?.slice(0, 20) || [];
       if (pmids.length === 0) return { pmids: [], articles: [] };
       // Récupérer les métadonnées PubMed via E-utilities
       const idsStr = pmids.join(',');
       const summaryUrl = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${idsStr}&retmode=json`;
-      const summaryRes = await fetch(summaryUrl, { signal: AbortSignal.timeout(10000) });
-      if (!summaryRes.ok) return { pmids, articles: [] };
-      const summaryJson = await summaryRes.json() as { result?: Record<string, { title?: string; sortfirstauthor?: string; pubdate?: string; fulljournalname?: string; elocationid?: string; articleids?: Array<{ idtype: string; value: string }> }> };
+      const summaryJson = await fetchPubchemJson<{ result?: Record<string, { title?: string; sortfirstauthor?: string; pubdate?: string; fulljournalname?: string; elocationid?: string; articleids?: Array<{ idtype: string; value: string }> }> }>(summaryUrl, 10000);
+      if (!summaryJson) return { pmids, articles: [] };
       const result = summaryJson.result || {};
       const articles = pmids.map(pmid => {
         const r = result[String(pmid)];

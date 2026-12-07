@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
+import { formatDecimal } from "@/lib/decimal";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -228,7 +229,7 @@ export default function InventoryDashboard() {
                 <div>
                   <p className="text-sm text-muted-foreground">Valeur totale</p>
                   <p className="text-2xl font-bold">
-                    {(inventoryStats?.totalValue || 0).toFixed(2)} CHF
+                    {formatDecimal(inventoryStats?.totalValue, 2, "0.00")} CHF
                   </p>
                 </div>
               </div>

@@ -153,7 +153,13 @@ export const rawMaterialsRouter = router({
       .innerJoin(rawMaterials, eq(inventoryEntries.rawMaterialId, rawMaterials.id))
       .orderBy(desc(inventoryEntries.purchaseDate))
       .limit(5);
-    return { totalEntries: totalEntries?.count || 0, totalValue: totalValue?.total || 0, recentEntries };
+    // COUNT() et SUM() d'une colonne DECIMAL arrivent en texte (« 6.00 ») : la
+    // page appelait .toFixed() dessus. La somme d'un inventaire vide vaut 0.
+    return {
+      totalEntries: Number(totalEntries?.count) || 0,
+      totalValue: Number(totalValue?.total) || 0,
+      recentEntries,
+    };
   }),
 
   updateThermalData: protectedProcedure

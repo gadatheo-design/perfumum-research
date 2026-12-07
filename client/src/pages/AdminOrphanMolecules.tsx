@@ -1,3 +1,4 @@
+import { EMPTY_SELECT_VALUE, fromSelectValue, toSelectValue } from "@/lib/selectEmptyValue";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -310,12 +311,12 @@ export default function AdminOrphanMolecules() {
                       <div className="grid gap-4 py-4">
                         <div className="space-y-2">
                           <Label>Famille Olfactive</Label>
-                          <Select value={batchFamily} onValueChange={setBatchFamily}>
+                          <Select value={toSelectValue(batchFamily)} onValueChange={value => setBatchFamily(fromSelectValue(value))}>
                             <SelectTrigger>
                               <SelectValue placeholder="Sélectionner une famille..." />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="">Aucune modification</SelectItem>
+                              <SelectItem value={EMPTY_SELECT_VALUE}>Aucune modification</SelectItem>
                               {FAMILY_SUGGESTIONS.map((f) => (
                                 <SelectItem key={f} value={f}>{f}</SelectItem>
                               ))}
@@ -325,12 +326,12 @@ export default function AdminOrphanMolecules() {
 
                         <div className="space-y-2">
                           <Label>Classe Chimique</Label>
-                          <Select value={batchChemicalClass} onValueChange={setBatchChemicalClass}>
+                          <Select value={toSelectValue(batchChemicalClass)} onValueChange={value => setBatchChemicalClass(fromSelectValue(value))}>
                             <SelectTrigger>
                               <SelectValue placeholder="Sélectionner une classe..." />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="">Aucune modification</SelectItem>
+                              <SelectItem value={EMPTY_SELECT_VALUE}>Aucune modification</SelectItem>
                               {CHEMICAL_CLASSES.map((c) => (
                                 <SelectItem key={c} value={c}>
                                   {c.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}

@@ -8,6 +8,7 @@
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Droplets } from "lucide-react";
+import { decimalToNumber, formatDecimal } from "@/lib/decimal";
 
 interface TerpeneData {
   name: string;
@@ -18,7 +19,8 @@ interface TerpeneData {
 interface TerpeneRadarChartProps {
   terpenes: Array<{
     terpene_name: string;
-    percentage: number;
+    /** Colonne DECIMAL : reçue en texte, parfois absente. */
+    percentage: number | string | null;
   }>;
   title?: string;
   size?: number;
@@ -60,13 +62,17 @@ export function TerpeneRadarChart({ terpenes, title = "Profil Terpénique", size
     if (!terpenes || terpenes.length === 0) return [];
     
     // Normaliser les données et ajouter les couleurs
-    const maxPercentage = Math.max(...terpenes.map(t => t.percentage));
+    // Suite du 06.12 : `percentage` est une colonne DECIMAL, reçue en texte ;
+    // elle peut aussi être absente. Convertie une fois, ici : une valeur
+    // absente reste `null` (point au centre du radar, « — » dans la légende).
+    const rows = terpenes.map(t => ({ name: t.terpene_name, percentage: decimalToNumber(t.percentage) }));
+    const maxPercentage = Math.max(0, ...rows.map(row => row.percentage ?? 0));
     
-    return terpenes.map((t, index) => ({
-      name: t.terpene_name,
+    return rows.map((t, index) => ({
+      name: t.name,
       percentage: t.percentage,
-      normalizedValue: maxPercentage > 0 ? (t.percentage / maxPercentage) * 100 : 0,
-      color: getColorForTerpene(t.terpene_name, index),
+      normalizedValue: maxPercentage > 0 && t.percentage !== null ? (t.percentage / maxPercentage) * 100 : 0,
+      color: getColorForTerpene(t.name, index),
     }));
   }, [terpenes]);
 
@@ -226,7 +232,7 @@ export function TerpeneRadarChart({ terpenes, title = "Profil Terpénique", size
                   {data.name}
                 </span>
                 <span className="text-sm font-medium text-foreground">
-                  {(data.percentage).toFixed(1)}%
+                  {data.percentage === null ? "—" : `${formatDecimal(data.percentage, 1)}%`}
                 </span>
               </div>
             ))}
@@ -236,7 +242,7 @@ export function TerpeneRadarChart({ terpenes, title = "Profil Terpénique", size
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-muted-foreground">Total</span>
                 <span className="text-sm font-bold text-foreground">
-                  {chartData.reduce((sum, d) => sum + d.percentage, 0).toFixed(1)}%
+                  {chartData.reduce((sum, d) => sum + (d.percentage ?? 0), 0).toFixed(1)}%
                 </span>
               </div>
             </div>

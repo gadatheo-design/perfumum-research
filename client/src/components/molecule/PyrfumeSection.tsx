@@ -43,11 +43,10 @@ export function PyrfumeSection({ moleculeId }: { moleculeId: number }) {
   const descriptors = trpc.pyrfume.getDescriptorsForMolecule.useQuery({ moleculeId });
   const ifra = trpc.pyrfume.getIfraForMolecule.useQuery({ moleculeId });
 
-  if (mapping.isLoading) {
-    return <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Chargement des données Pyrfume...</div>;
-  }
-
-  // Préparer les données pour le radar chart
+  // Préparer les données pour le radar chart.
+  // Suite du 06.12 : ce hook passe avant le retour « chargement ». Placé après,
+  // il ne s'exécutait qu'une fois les données arrivées : React comptait un hook
+  // de plus qu'au rendu précédent (erreur 310) et l'onglet plantait.
   const radarData = React.useMemo(() => {
     if (!descriptors.data || descriptors.data.length === 0) return [];
     // Agréger par descripteur (prendre la valeur max si plusieurs sources)
@@ -66,6 +65,10 @@ export function PyrfumeSection({ moleculeId }: { moleculeId: number }) {
         fullMark: 100,
       }));
   }, [descriptors.data]);
+
+  if (mapping.isLoading) {
+    return <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Chargement des données Pyrfume...</div>;
+  }
 
   return (
     <div className="space-y-6">

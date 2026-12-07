@@ -40,7 +40,9 @@ export const cigarilloMoleculeLinksRouter = router({
         ORDER BY cr.name, m.name
       `)) as unknown as [any[]];
 
-      return (result as any[])[0] || [];
+      // `result` est déjà la liste des lignes (db.execute rend [lignes, champs]) :
+      // `[0]` n'en gardait que la première, et la page appelait .map() dessus.
+      return result as any[];
     }),
 
   // Créer une liaison
@@ -96,7 +98,7 @@ export const cigarilloMoleculeLinksRouter = router({
       FROM cigarillo_molecule_links
     `)) as unknown as [any[]];
 
-    const row = ((result as any[])[0] || [])[0] || {};
+    const row = (result as any[])[0] || {};
     return {
       totalLinks: Number(row.total_links || 0),
       recipesWithLinks: Number(row.recipes_with_links || 0),
