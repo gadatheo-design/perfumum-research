@@ -57,7 +57,7 @@ import {
   ongletDe,
   parametres,
 } from "./test-support/plan-du-site";
-import { PAGES_HORS_REGLE, adresseDExemple, defautDe, pagesGardees } from "./test-support/pages-gardees";
+import { PAGES_ADMIN_COMPTEES, PAGES_HORS_REGLE, adresseDExemple, defautDe, pagesGardees } from "./test-support/pages-gardees";
 
 const root = path.resolve(import.meta.dirname, "..");
 const planPath = path.join(root, "docs", "plan-du-site.tsv");
@@ -193,6 +193,16 @@ describe("les pages gardées que le garde-fou ouvre (étape 1 bis)", () => {
       const ligne = parRoute.get(route);
       expect(ligne && estGardee(ligne) && ligne.rubrique !== RUBRIQUE_ADMIN, route).toBe(true);
       expect(exception.raison.length, route).toBeGreaterThan(20);
+    }
+  });
+
+  it("chaque page d'administration comptée comme une page publique est une page gardée de la rubrique admin", () => {
+    expect(PAGES_ADMIN_COMPTEES.size).toBeGreaterThan(0);
+    for (const route of PAGES_ADMIN_COMPTEES) {
+      const ligne = parRoute.get(route);
+      expect(ligne && estGardee(ligne) && ligne.rubrique === RUBRIQUE_ADMIN, route).toBe(true);
+      expect(defautDe({ route, adresse: route, rubrique: RUBRIQUE_ADMIN, admin: true }, { entetes: 0, pieds: 0, filsAriane: 0 }), route).not.toBeNull();
+      expect(defautDe({ route, adresse: route, rubrique: RUBRIQUE_ADMIN, admin: true }, { entetes: 1, pieds: 1, filsAriane: 1 }), route).toBeNull();
     }
   });
 
