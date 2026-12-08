@@ -41,9 +41,10 @@ export async function openExposureProbe(url: string | undefined = process.env.DA
     throw new Error(`Refus : « ${dbName} » n'est pas une base de test (nom en « _test »).`);
   }
 
-  // Connexion à part, hors du pool de l'application : elle ne sert qu'à lire le journal.
-  const pool = createAppPool(url, 1);
-  const monitor: mysql.PoolConnection = await pool.getConnection();
+  // Pool à part, d'une seule connexion, hors du pool de l'application : il
+  // ne sert qu'à lire le journal, et ses propres requêtes en sont écartées
+  // par leur numéro de connexion.
+  const monitor: mysql.Pool = createAppPool(url, 1);
   const [[before]] = (await monitor.query(
     "SELECT @@GLOBAL.general_log AS enabled, @@GLOBAL.log_output AS output, CONNECTION_ID() AS id"
   )) as unknown as [[{ enabled: number; output: string; id: number }]];
@@ -75,8 +76,7 @@ export async function openExposureProbe(url: string | undefined = process.env.DA
         await monitor.query("SET GLOBAL log_output = ?", [before.output]);
         await monitor.query("TRUNCATE TABLE mysql.general_log");
       } finally {
-        monitor.release();
-        await pool.end();
+        await monitor.end();
       }
     },
   };

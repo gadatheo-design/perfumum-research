@@ -146,6 +146,7 @@ export async function startStandaloneSite(): Promise<StandaloneSite> {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ email: adminEmail, password: adminPassword }),
+      signal: AbortSignal.timeout(15_000),
     });
     if (!login.ok) throw new Error(`Connexion administrateur refusée (${login.status}) : ${await login.text()}`);
     const adminCookie = (login.headers.getSetCookie?.() ?? [])
