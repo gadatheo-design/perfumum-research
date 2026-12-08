@@ -62,7 +62,12 @@ export const TABLES_RESERVEES: Record<string, Domaine> = {
  * Lectures d'une table réservée permises à une procédure publique, chacune
  * avec sa raison. Clé : `procédure table`.
  */
-export const LECTURES_PERMISES: Record<string, string> = {};
+export const LECTURES_PERMISES: Record<string, string> = {
+  "plantSamples.getByPlant plant_samples":
+    "la fiche plante publique liste les échantillons de la plante ; les champs de stock sont retirés de la réponse publique (server/_core/publicView.ts)",
+  "plantStatistics.getPlantWithDetails plant_samples":
+    "même liste d'échantillons, dans la fiche plante ; mêmes champs retirés",
+};
 
 /** Champs sensibles, écrits comme dans la base ; comparés sans casse ni « _ ». */
 export const CHAMPS_SENSIBLES: Record<string, Domaine> = {
@@ -94,6 +99,8 @@ export const CHAMPS_SENSIBLES: Record<string, Domaine> = {
   storage_location: "stock et inventaire",
   batch_number: "stock et inventaire",
   supplier_name: "stock et inventaire",
+  stock: "stock et inventaire",
+  price_per_ml: "stock et inventaire",
   // Contributions reçues.
   admin_notes: "contributions reçues",
   reviewed_by: "contributions reçues",
@@ -116,7 +123,22 @@ export const CHAMPS_SENSIBLES: Record<string, Domaine> = {
  * Champs dont le nom est sensible mais que des pages publiques affichent
  * légitimement. Clé : `procédure champ`. Chaque entrée donne sa raison.
  */
-export const CHAMPS_PERMIS: Record<string, string> = {};
+const NOTES_DES_TABACS =
+  "colonne tabacs.internalNotes : malgré son nom, les pages publiques des tabacs l'affichent comme note descriptive ; laissée, à trancher (docs/RAPPORT-LOT-D0.md)";
+
+export const CHAMPS_PERMIS: Record<string, string> = Object.fromEntries(
+  [
+    "tabacs.getById",
+    "tabacs.getSuggestions",
+    "tabacs.list",
+    "tabacs.listByType",
+    "tabacs.listWithTerroir",
+    "tobacco.getVarieties",
+    "tobacco.getVarietiesByType",
+    "tobacco.getVarietiesWithMoleculeCount",
+    "tobacco.getVarietyById",
+  ].map(name => [`${name} internal_notes`, NOTES_DES_TABACS])
+);
 
 const normalize = (name: string) => name.replace(/_/g, "").toLowerCase();
 
