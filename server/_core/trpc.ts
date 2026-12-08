@@ -53,11 +53,20 @@ const requireUser = t.middleware(async opts => {
 
 export const protectedProcedure = t.procedure.meta({ access: "protected" }).use(requireUser);
 
+/**
+ * Réservée à l'administration. Deux refus distincts (lot D0) :
+ *   - sans session : UNAUTHORIZED (401), le même que `protectedProcedure` —
+ *     le client renvoie alors à la connexion ;
+ *   - avec une session sans rôle administrateur : FORBIDDEN (403).
+ */
 export const adminProcedure = t.procedure.meta({ access: "admin" }).use(
   t.middleware(async opts => {
     const { ctx, next } = opts;
 
-    if (!ctx.user || ctx.user.role !== 'admin') {
+    if (!ctx.user) {
+      throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+    }
+    if (ctx.user.role !== 'admin') {
       throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
     }
 
