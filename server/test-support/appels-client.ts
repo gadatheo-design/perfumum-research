@@ -353,7 +353,10 @@ export function readClientCalls(procedureNames: Iterable<string>): ClientCalls {
       const literal = value && ts.isJsxExpression(value) ? value.expression : value;
       // Sans `path` : la page introuvable, servie à toute adresse inconnue.
       const routePath = literal && (ts.isStringLiteral(literal) || ts.isNoSubstitutionTemplateLiteral(literal)) ? literal.text : "*";
-      const roots = routeRoots.get(routePath) ?? new Set<string>();
+      // wouter retient la première route déclarée pour un motif donné : une
+      // seconde déclaration du même motif n'est jamais affichée.
+      if (routeRoots.has(routePath)) return;
+      const roots = new Set<string>();
       const collect = (child: ts.Node) => {
         if (ts.isIdentifier(child)) {
           const fileName = componentFiles.get(child.text);
@@ -365,8 +368,7 @@ export function readClientCalls(procedureNames: Iterable<string>): ClientCalls {
         ts.forEachChild(child, collect);
       };
       collect(node);
-      // wouter retient la première route déclarée pour un motif donné.
-      if (!routeRoots.has(routePath)) routeRoots.set(routePath, roots);
+      routeRoots.set(routePath, roots);
       return;
     }
     ts.forEachChild(node, visitRoutes);
@@ -439,7 +441,9 @@ export type CallerClass = "admin" | "publiques" | "les deux" | "aucune";
 /** « admin » : appelée seulement par des pages d'administration. */
 export function callerClass(callers: Callers | undefined): CallerClass {
   if (!callers) return "aucune";
-  const publique = callers.habillage || callers.pagesPubliques.length > 0;
+  // L'habillage commun est affiché sur toutes les pages, des deux sortes.
+  if (callers.habillage) return "les deux";
+  const publique = callers.pagesPubliques.length > 0;
   const admin = callers.pagesAdmin.length > 0;
   if (publique && admin) return "les deux";
   if (publique) return "publiques";

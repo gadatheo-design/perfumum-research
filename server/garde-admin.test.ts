@@ -5,8 +5,8 @@
  * et ouvre dans Chromium chaque route de `client/src/App.tsx` :
  *
  *   1. sans session, chaque page sous `/admin` mène à la connexion et ne
- *      reçoit aucune donnée : aucun appel au serveur en dehors de ceux que
- *      fait la page de connexion elle-même ;
+ *      reçoit aucune donnée : aucun appel au serveur en dehors de la lecture
+ *      de la session (`auth.me`) et de ceux que fait la page de connexion ;
  *   2. avec une session qui n'est pas administrateur, chaque page sous
  *      `/admin` affiche « Accès réservé », sans autre appel non plus ;
  *   3. avec une session administrateur, la garde laisse passer ;
@@ -34,6 +34,8 @@ import { startStandaloneSite, type StandaloneSite } from "./test-support/site-au
 const root = path.resolve(import.meta.dirname, "..");
 const artefacts = process.env.GARDE_FOU_ARTEFACTS ? path.resolve(process.env.GARDE_FOU_ARTEFACTS) : null;
 const CONCURRENCY = 4;
+/** La garde lit la session : `auth.me` rend le compte du visiteur, ou rien. */
+const SESSION_READ = "auth.me";
 
 /**
  * Pages publiques qui reçoivent déjà un refus sans session, relevées avant
@@ -92,6 +94,16 @@ async function newContext(cookie?: string): Promise<BrowserContext> {
   return context;
 }
 
+function within<T>(ms: number, work: Promise<T>): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  return Promise.race([
+    work,
+    new Promise<T>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`délai de ${ms / 1000} s dépassé`)), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 async function visit(context: BrowserContext, route: string, expectLogin = false): Promise<Visit> {
   const address = exampleAddress(route);
   const page = await context.newPage();
@@ -108,7 +120,8 @@ async function visit(context: BrowserContext, route: string, expectLogin = false
       (async () => {
         let envelopes: TrpcEnvelope[] = [];
         try {
-          const body = (await response.json()) as TrpcEnvelope | TrpcEnvelope[];
+          // Une réponse qui ne se termine pas (appel externe coupé) ne retient pas le test.
+          const body = (await within(5_000, response.json())) as TrpcEnvelope | TrpcEnvelope[];
           envelopes = Array.isArray(body) ? body : [body];
         } catch {
           // Réponse perdue par un changement de page : seul le statut est connu.
@@ -127,10 +140,10 @@ async function visit(context: BrowserContext, route: string, expectLogin = false
     await page.waitForTimeout(300);
     await Promise.all(pending);
     const final = new URL(page.url());
-    const reserved = (await page.locator('[data-testid="acces-reserve"]').count()) > 0;
+    const reserved = (await within(10_000, page.locator('[data-testid="acces-reserve"]').count())) > 0;
     return { route, address, finalAddress: `${final.pathname}${final.search}`, reserved, calls };
   } finally {
-    await page.close().catch(() => undefined);
+    await within(5_000, page.close()).catch(() => undefined);
   }
 }
 
@@ -186,8 +199,9 @@ describe("garde des pages d'administration", () => {
   it(
     "sans session, chaque page /admin mène à la connexion et ne reçoit aucune donnée",
     async () => {
-      // Ce que la page de connexion appelle elle-même : seuls appels permis.
-      const baseline = new Set(Object.keys((await visit(anonymous, "/login")).calls));
+      // Seuls appels permis : la lecture de la session par la garde, et ce
+      // que la page de connexion appelle elle-même.
+      const baseline = new Set([SESSION_READ, ...Object.keys((await visit(anonymous, "/login")).calls)]);
       const visits = await visitAll(anonymous, adminRoutes, true);
       const notRedirected: string[] = [];
       const withData: string[] = [];
@@ -219,7 +233,7 @@ describe("garde des pages d'administration", () => {
   it(
     "avec une session sans rôle administrateur, chaque page /admin affiche « Accès réservé »",
     async () => {
-      const baseline = new Set(Object.keys((await visit(ordinary, "/login")).calls));
+      const baseline = new Set([SESSION_READ, ...Object.keys((await visit(ordinary, "/login")).calls)]);
       const visits = await visitAll(ordinary, adminRoutes);
       const open: string[] = [];
       const withData: string[] = [];

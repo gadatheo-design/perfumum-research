@@ -88,10 +88,12 @@ describe("lecture du client : pages et procédures", () => {
   });
 
   it("reconnaît les formes d'appel du client", () => {
-    // trpc.a.b.useQuery, depuis une page publique et une page d'administration.
+    // trpc.a.b.useQuery dans l'habillage commun (la garde lit la session,
+    // la recherche globale interroge le serveur) : sur toutes les pages.
     expect(callerClass(callers.get("auth.me"))).toBe("les deux");
-    // utils.a.b.invalidate ne compte pas : ce n'est pas un appel.
     expect(callers.get("search.global")?.habillage).toBe(true);
+    // trpc.a.b.useQuery dans une page publique.
+    expect(callerClass(callers.get("molecules.getById"))).toBe("publiques");
     // Adresse écrite en dur : `/api/trpc/importExport.${…}` vaut pour tout le routeur.
     expect(callers.get("importExport.exportMoleculesCSV")?.pagesAdmin.length).toBeGreaterThan(0);
   });
