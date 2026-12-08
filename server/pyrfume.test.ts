@@ -41,7 +41,7 @@ describe("Pyrfume Router", () => {
     const { pyrfumeRouter } = await import("./routers/pyrfume");
     
     // Access the known datasets directly from the procedure
-    const caller = pyrfumeRouter.createCaller({} as any);
+    const caller = pyrfumeRouter.createCaller({ user: { id: 1, role: "admin" } } as any);
     const datasets = await caller.getKnownDatasets();
     
     expect(datasets).toHaveLength(7);
@@ -56,7 +56,7 @@ describe("Pyrfume Router", () => {
 
   it("getKnownDatasets should include key datasets", async () => {
     const { pyrfumeRouter } = await import("./routers/pyrfume");
-    const caller = pyrfumeRouter.createCaller({} as any);
+    const caller = pyrfumeRouter.createCaller({ user: { id: 1, role: "admin" } } as any);
     const datasets = await caller.getKnownDatasets();
     
     const names = datasets.map((d: any) => d.name);
@@ -71,7 +71,7 @@ describe("Pyrfume Router", () => {
 
   it("getStats should return zeros when DB is null", async () => {
     const { pyrfumeRouter } = await import("./routers/pyrfume");
-    const caller = pyrfumeRouter.createCaller({} as any);
+    const caller = pyrfumeRouter.createCaller({ user: { id: 1, role: "admin" } } as any);
     const stats = await caller.getStats();
     
     expect(stats.totalMapped).toBe(0);
@@ -82,7 +82,7 @@ describe("Pyrfume Router", () => {
 
   it("getDescriptorsForMolecule should return empty array when DB is null", async () => {
     const { pyrfumeRouter } = await import("./routers/pyrfume");
-    const caller = pyrfumeRouter.createCaller({} as any);
+    const caller = pyrfumeRouter.createCaller({ user: { id: 1, role: "admin" } } as any);
     const descriptors = await caller.getDescriptorsForMolecule({ moleculeId: 1 });
     
     expect(descriptors).toEqual([]);
@@ -90,7 +90,7 @@ describe("Pyrfume Router", () => {
 
   it("getMappingForMolecule should return null when DB is null", async () => {
     const { pyrfumeRouter } = await import("./routers/pyrfume");
-    const caller = pyrfumeRouter.createCaller({} as any);
+    const caller = pyrfumeRouter.createCaller({ user: { id: 1, role: "admin" } } as any);
     const mapping = await caller.getMappingForMolecule({ moleculeId: 1 });
     
     expect(mapping).toBeNull();

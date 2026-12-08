@@ -4,14 +4,14 @@
  */
 import { z } from "zod";
 import mysql from "mysql2/promise";
-import { publicProcedure, router } from "../_core/trpc";
+import { publicProcedure, router, adminProcedure } from "../_core/trpc";
 import { getMysqlConnection } from "../db/mysqlPool";
 
 export const sparqlQidRouter = router({
   /**
    * Recherche d'entités PERFUMUM avec QID (autocomplete)
    */
-  searchEntitiesWithQid: publicProcedure
+  searchEntitiesWithQid: adminProcedure
     .input(z.object({
       query: z.string().min(1).max(100),
       entityType: z.enum(["all", "molecule", "plant", "family"]).default("all"),
@@ -60,7 +60,7 @@ export const sparqlQidRouter = router({
   /**
    * Catalogue complet des QIDs disponibles dans PERFUMUM
    */
-  getQidCatalog: publicProcedure
+  getQidCatalog: adminProcedure
     .input(z.object({
       entityType: z.enum(["all", "molecule", "plant", "family"]).default("all"),
       limit: z.number().int().min(1).max(200).default(50),

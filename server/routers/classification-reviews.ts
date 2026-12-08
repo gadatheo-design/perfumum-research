@@ -1,17 +1,17 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 
 export const classificationReviewsRouter = router({
   // Obtenir les statistiques des révisions
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     return db.getReviewStats();
   }),
 
   // Lister les révisions en attente
-  getPending: publicProcedure
+  getPending: adminProcedure
     .input(z.object({
       limit: z.number().default(50),
       offset: z.number().default(0),
@@ -23,21 +23,21 @@ export const classificationReviewsRouter = router({
     }),
 
   // Obtenir une révision par ID
-  getById: publicProcedure
+  getById: adminProcedure
     .input(z.number())
     .query(async ({ input }) => {
       return db.getReviewById(input);
     }),
 
   // Approuver une révision
-  approve: protectedProcedure
+  approve: adminProcedure
     .input(z.number())
     .mutation(async ({ input, ctx }) => {
       return db.approveReview(input, ctx.user?.id);
     }),
 
   // Rejeter une révision
-  reject: protectedProcedure
+  reject: adminProcedure
     .input(z.object({
       reviewId: z.number(),
       notes: z.string().optional(),
@@ -47,7 +47,7 @@ export const classificationReviewsRouter = router({
     }),
 
   // Modifier et appliquer une révision
-  modifyAndApply: protectedProcedure
+  modifyAndApply: adminProcedure
     .input(z.object({
       reviewId: z.number(),
       chemicalClass: z.string().optional(),
@@ -69,7 +69,7 @@ export const classificationReviewsRouter = router({
     }),
 
   // Ignorer une révision
-  skip: protectedProcedure
+  skip: adminProcedure
     .input(z.object({
       reviewId: z.number(),
       notes: z.string().optional(),

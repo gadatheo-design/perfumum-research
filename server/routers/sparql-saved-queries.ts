@@ -12,7 +12,7 @@
  *   recordExecution — Enregistrer une exécution (résultats, durée)
  */
 import { z } from "zod";
-import { router, protectedProcedure, publicProcedure } from "../_core/trpc";
+import { router, protectedProcedure, publicProcedure, adminProcedure } from "../_core/trpc";
 import mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
 
@@ -27,7 +27,7 @@ async function getConn() {
 export const sparqlSavedQueriesRouter = router({
 
   // ── Sauvegarder une requête ──────────────────────────────────────────────
-  save: protectedProcedure
+  save: adminProcedure
     .input(z.object({
       title: z.string().min(1).max(255),
       sparqlQuery: z.string().min(1),
@@ -68,7 +68,7 @@ export const sparqlSavedQueriesRouter = router({
     }),
 
   // ── Supprimer une requête ────────────────────────────────────────────────
-  remove: protectedProcedure
+  remove: adminProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input }) => {
       const conn = await getConn();
@@ -81,7 +81,7 @@ export const sparqlSavedQueriesRouter = router({
     }),
 
   // ── Liste paginée avec filtres ───────────────────────────────────────────
-  list: publicProcedure
+  list: adminProcedure
     .input(z.object({
       page: z.number().min(1).default(1),
       pageSize: z.number().min(1).max(50).default(20),
@@ -168,7 +168,7 @@ export const sparqlSavedQueriesRouter = router({
     }),
 
   // ── Mettre à jour titre, notes, tags ────────────────────────────────────
-  updateNotes: protectedProcedure
+  updateNotes: adminProcedure
     .input(z.object({
       id: z.number(),
       title: z.string().min(1).max(255).optional(),
@@ -249,7 +249,7 @@ export const sparqlSavedQueriesRouter = router({
     }),
 
   // ── Statistiques de la bibliothèque ─────────────────────────────────────
-  stats: publicProcedure.query(async () => {
+  stats: adminProcedure.query(async () => {
     const conn = await getConn();
     try {
       const [totalRows] = await conn.query<mysql.RowDataPacket[]>(

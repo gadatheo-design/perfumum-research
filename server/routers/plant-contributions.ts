@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -7,7 +7,7 @@ import { TRPCError } from "@trpc/server";
 
 export const plantContributionsRouter = router({
   // Get contributions for a specific plant
-  getByPlant: publicProcedure
+  getByPlant: adminProcedure
     .input(z.object({
       plantId: z.number(),
       status: z.enum(['pending', 'approved', 'rejected']).optional(),
@@ -63,7 +63,7 @@ export const plantContributionsRouter = router({
     }),
 
   // Get all contributions for admin
-  getAll: protectedProcedure
+  getAll: adminProcedure
     .input(z.object({
       status: z.enum(['pending', 'approved', 'rejected']).optional(),
     }).optional())
@@ -84,7 +84,7 @@ export const plantContributionsRouter = router({
     }),
 
   // Approve a contribution
-  approve: protectedProcedure
+  approve: adminProcedure
     .input(z.object({
       contributionId: z.number(),
       adminNotes: z.string().optional(),
@@ -102,7 +102,7 @@ export const plantContributionsRouter = router({
     }),
 
   // Reject a contribution
-  reject: protectedProcedure
+  reject: adminProcedure
     .input(z.object({
       contributionId: z.number(),
       adminNotes: z.string().optional(),
@@ -120,7 +120,7 @@ export const plantContributionsRouter = router({
     }),
 
   // Get contribution statistics
-  getStats: publicProcedure
+  getStats: adminProcedure
     .query(async () => {
       return db.getContributionStats();
     }),

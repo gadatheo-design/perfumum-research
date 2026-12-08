@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -13,11 +13,11 @@ export const ghostVarietyExtendedRouter = router({
       return db.getGhostVarietyWithRelations(input);
     }),
   // Get molecules for linking
-  getMoleculesForLinking: publicProcedure.query(async () => {
+  getMoleculesForLinking: adminProcedure.query(async () => {
     return db.getMoleculesForGhostVarietyLinking();
   }),
   // Get plants for linking
-  getPlantsForLinking: publicProcedure.query(async () => {
+  getPlantsForLinking: adminProcedure.query(async () => {
     return db.getPlantsForGhostVarietyLinking();
   }),
   // Search molecules for autocomplete

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -8,7 +8,7 @@ export const ghostVarietiesRouter = router({
   list: publicProcedure.query(async () => {
     return db.getAllGhostVarieties();
   }),
-  getById: publicProcedure
+  getById: adminProcedure
     .input(z.number())
     .query(async ({ input }) => {
       return db.getGhostVarietyById(input);
@@ -31,7 +31,7 @@ export const ghostVarietiesRouter = router({
   getStats: publicProcedure.query(async () => {
     return db.getGhostVarietiesStats();
   }),
-  create: protectedProcedure
+  create: adminProcedure
     .input(z.object({
       name: z.string(),
       scientificName: z.string().optional(),

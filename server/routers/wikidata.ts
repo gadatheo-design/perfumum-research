@@ -18,7 +18,7 @@ export const wikidataRouter = router({
   /**
    * Statistiques d'enrichissement Wikidata
    */
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     const conn = await getDb();
     try {
       const [molStats] = await conn.execute<import('mysql2').RowDataPacket[]>(`
@@ -49,7 +49,7 @@ export const wikidataRouter = router({
   /**
    * Rechercher un QID Wikidata pour une molécule (dry-run)
    */
-  searchMolecule: publicProcedure
+  searchMolecule: adminProcedure
     .input(z.object({ name: z.string().min(1) }))
     .query(async ({ input }) => {
       const result = await searchMoleculeQid(input.name);
@@ -63,7 +63,7 @@ export const wikidataRouter = router({
   /**
    * Rechercher un QID Wikidata pour une plante (dry-run)
    */
-  searchPlant: publicProcedure
+  searchPlant: adminProcedure
     .input(z.object({ latinName: z.string().min(1) }))
     .query(async ({ input }) => {
       const result = await searchPlantQid(input.latinName);
@@ -76,7 +76,7 @@ export const wikidataRouter = router({
   /**
    * Assigner manuellement un QID à une molécule
    */
-  setMoleculeQid: protectedProcedure
+  setMoleculeQid: adminProcedure
     .input(z.object({
       moleculeId: z.number(),
       qid: z.string().regex(/^Q\d+$/, 'Format QID invalide (ex: Q193178)'),
@@ -97,7 +97,7 @@ export const wikidataRouter = router({
   /**
    * Assigner manuellement un QID à une plante
    */
-  setPlantQid: protectedProcedure
+  setPlantQid: adminProcedure
     .input(z.object({
       plantId: z.number(),
       qid: z.string().regex(/^Q\d+$/, 'Format QID invalide (ex: Q193178)'),
@@ -255,7 +255,7 @@ export const wikidataRouter = router({
   /**
    * Lister les molécules enrichies avec leur QID
    */
-  listEnrichedMolecules: publicProcedure
+  listEnrichedMolecules: adminProcedure
     .input(z.object({
       page: z.number().default(1),
       limit: z.number().default(50),
@@ -303,7 +303,7 @@ export const wikidataRouter = router({
   /**
    * Lister les plantes enrichies avec leur QID
    */
-  listEnrichedPlants: publicProcedure
+  listEnrichedPlants: adminProcedure
     .input(z.object({
       page: z.number().default(1),
       limit: z.number().default(50),
@@ -419,7 +419,7 @@ export const wikidataRouter = router({
   /**
    * Supprimer le QID d'une molécule (correction manuelle)
    */
-  clearMoleculeQid: protectedProcedure
+  clearMoleculeQid: adminProcedure
     .input(z.object({ moleculeId: z.number() }))
     .mutation(async ({ input }) => {
       const conn = await getDb();
@@ -437,7 +437,7 @@ export const wikidataRouter = router({
   /**
    * Supprimer le QID d'une plante (correction manuelle)
    */
-  clearPlantQid: protectedProcedure
+  clearPlantQid: adminProcedure
     .input(z.object({ plantId: z.number() }))
     .mutation(async ({ input }) => {
       const conn = await getDb();

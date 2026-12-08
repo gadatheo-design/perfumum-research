@@ -270,14 +270,14 @@ export const coconutRouter = router({
   /**
    * Get COCONUT enrichment statistics
    */
-  getEnrichmentStats: publicProcedure.query(async () => {
+  getEnrichmentStats: adminProcedure.query(async () => {
     return db.getCOCONUTEnrichmentStats();
   }),
 
   /**
    * Get molecules that need COCONUT enrichment
    */
-  getUnenriched: publicProcedure
+  getUnenriched: adminProcedure
     .input(z.object({
       limit: z.number().optional().default(50),
     }))

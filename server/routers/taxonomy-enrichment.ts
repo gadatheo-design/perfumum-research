@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 import mysql from "mysql2/promise";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getMysqlConnection } from "../db/mysqlPool";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -187,7 +187,7 @@ export const taxonomyEnrichmentRouter = router({
   /**
    * Statistiques de couverture taxonomique
    */
-  getTaxonomyCoverageStats: publicProcedure
+  getTaxonomyCoverageStats: adminProcedure
     .query(async () => {
       const conn = await getDbConn();
       try {
@@ -220,7 +220,7 @@ export const taxonomyEnrichmentRouter = router({
   /**
    * Liste paginée des plantes sans family
    */
-  getPlantsWithoutFamily: publicProcedure
+  getPlantsWithoutFamily: adminProcedure
     .input(z.object({
       page: z.number().int().min(1).default(1),
       pageSize: z.number().int().min(10).max(100).default(20),
@@ -276,7 +276,7 @@ export const taxonomyEnrichmentRouter = router({
   /**
    * Enrichir une plante spécifique : recherche multi-source
    */
-  enrichPlantTaxonomy: publicProcedure
+  enrichPlantTaxonomy: adminProcedure
     .input(z.object({ plantId: z.number().int() }))
     .query(async ({ input }) => {
       const conn = await getDbConn();
@@ -352,7 +352,7 @@ export const taxonomyEnrichmentRouter = router({
   /**
    * Appliquer la taxonomie à une plante
    */
-  applyTaxonomy: protectedProcedure
+  applyTaxonomy: adminProcedure
     .input(z.object({
       plantId: z.number().int(),
       family: z.string().min(1).max(200),
@@ -391,7 +391,7 @@ export const taxonomyEnrichmentRouter = router({
    * Batch automatique : enrichir toutes les plantes sans family (une par une)
    * Retourne les résultats pour validation avant application
    */
-  runBatchEnrichment: publicProcedure
+  runBatchEnrichment: adminProcedure
     .input(z.object({
       limit: z.number().int().min(1).max(50).default(10),
       offset: z.number().int().min(0).default(0),
@@ -475,7 +475,7 @@ export const taxonomyEnrichmentRouter = router({
   /**
    * Appliquer en lot les résultats du batch (ceux avec autoApply = true)
    */
-  applyBatchTaxonomy: protectedProcedure
+  applyBatchTaxonomy: adminProcedure
     .input(z.object({
       applications: z.array(z.object({
         plantId: z.number().int(),

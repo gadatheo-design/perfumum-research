@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import { rawMaterials, rawMaterialMolecules, molecules, extendedSuppliers, extendedSupplierMaterials, inventoryEntries } from "../../drizzle/schema";
 import { eq, like, desc, asc, sql, and, or } from "drizzle-orm";
@@ -47,7 +47,7 @@ export const rawMaterialsRouter = router({
     return origins.map(o => o.origin).filter(Boolean);
   }),
 
-  getInventory: publicProcedure
+  getInventory: adminProcedure
     .input(z.object({ rawMaterialId: z.number() }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -55,7 +55,7 @@ export const rawMaterialsRouter = router({
       return db.select().from(inventoryEntries).where(eq(inventoryEntries.rawMaterialId, input.rawMaterialId)).orderBy(desc(inventoryEntries.purchaseDate));
     }),
 
-  getAllInventory: publicProcedure
+  getAllInventory: adminProcedure
     .input(z.object({
       limit: z.number().optional().default(50),
       offset: z.number().optional().default(0),
@@ -140,7 +140,7 @@ export const rawMaterialsRouter = router({
       return { success: true };
     }),
 
-  getInventoryStats: publicProcedure.query(async () => {
+  getInventoryStats: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return { totalEntries: 0, totalValue: 0, recentEntries: [] };
     const [totalEntries] = await db.select({ count: sql<number>`COUNT(*)` }).from(inventoryEntries);
@@ -237,7 +237,7 @@ export const rawMaterialsRouter = router({
 });
 
 export const suppliersRouter = router({
-  getAll: publicProcedure
+  getAll: adminProcedure
     .input(z.object({
       search: z.string().optional(),
       country: z.string().optional(),
@@ -260,7 +260,7 @@ export const suppliersRouter = router({
         .limit(input?.limit || 50);
     }),
 
-  getById: publicProcedure
+  getById: adminProcedure
     .input(z.object({ id: z.number() }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -269,7 +269,7 @@ export const suppliersRouter = router({
       return result || null;
     }),
 
-  getMaterials: publicProcedure
+  getMaterials: adminProcedure
     .input(z.object({ supplierId: z.number() }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -277,7 +277,7 @@ export const suppliersRouter = router({
       return db.select().from(extendedSupplierMaterials).where(eq(extendedSupplierMaterials.supplierId, input.supplierId)).orderBy(asc(extendedSupplierMaterials.productName));
     }),
 
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return { total: 0, byCountry: [], byType: [] };
     const [totalCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(extendedSuppliers);

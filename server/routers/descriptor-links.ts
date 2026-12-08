@@ -7,7 +7,7 @@ export const descriptorLinksRouter = router({
   /**
    * Récupérer les plantes associées à un descripteur
    */
-  getPlantsByDescriptor: publicProcedure
+  getPlantsByDescriptor: adminProcedure
     .input(z.object({ descriptorId: z.string() }))
     .query(async ({ input }) => {
       try {
@@ -43,7 +43,7 @@ export const descriptorLinksRouter = router({
   /**
    * Récupérer les molécules associées à un descripteur
    */
-  getMoleculesByDescriptor: publicProcedure
+  getMoleculesByDescriptor: adminProcedure
     .input(z.object({ descriptorId: z.string() }))
     .query(async ({ input }) => {
       try {
@@ -79,7 +79,7 @@ export const descriptorLinksRouter = router({
   /**
    * Ajouter une association plante-descripteur
    */
-  linkPlantToDescriptor: protectedProcedure
+  linkPlantToDescriptor: adminProcedure
     .input(
       z.object({
         descriptorId: z.string(),
@@ -139,7 +139,7 @@ export const descriptorLinksRouter = router({
   /**
    * Ajouter une association molécule-descripteur
    */
-  linkMoleculeToDescriptor: protectedProcedure
+  linkMoleculeToDescriptor: adminProcedure
     .input(
       z.object({
         descriptorId: z.string(),
@@ -200,7 +200,7 @@ export const descriptorLinksRouter = router({
   /**
    * Supprimer une association plante-descripteur
    */
-  unlinkPlantFromDescriptor: protectedProcedure
+  unlinkPlantFromDescriptor: adminProcedure
     .input(z.object({ linkId: z.number() }))
     .mutation(async ({ input, ctx }) => {
       try {
@@ -235,7 +235,7 @@ export const descriptorLinksRouter = router({
   /**
    * Supprimer une association molécule-descripteur
    */
-  unlinkMoleculeFromDescriptor: protectedProcedure
+  unlinkMoleculeFromDescriptor: adminProcedure
     .input(z.object({ linkId: z.number() }))
     .mutation(async ({ input, ctx }) => {
       try {
@@ -296,7 +296,7 @@ export const descriptorLinksRouter = router({
    * La procédure est volontairement en lecture seule : la résolution ou la
    * suppression d’un lien reste une décision éditoriale en administration.
    */
-  getIntegrityReport: protectedProcedure.query(async () => {
+  getIntegrityReport: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) throw new Error("Database connection failed");
 

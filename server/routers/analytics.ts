@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 import { molecules, recettes } from "../../drizzle/schema";
 
 export const analyticsRouter = router({
-  getStatistics: publicProcedure.query(async () => {
+  getStatistics: adminProcedure.query(async () => {
     const molecules = await db.getAllMolecules();
     const recettes = await db.getAllRecettes();
     
@@ -70,7 +70,7 @@ export const analyticsRouter = router({
       return { success: true };
     }),
 
-  getMostViewedMolecules: publicProcedure
+  getMostViewedMolecules: adminProcedure
     .input(z.object({
       days: z.number().default(30),
       limit: z.number().default(10),
@@ -79,7 +79,7 @@ export const analyticsRouter = router({
       return await db.getMostViewedMolecules(input.days, input.limit);
     }),
 
-  getMostViewedRecipes: publicProcedure
+  getMostViewedRecipes: adminProcedure
     .input(z.object({
       days: z.number().default(30),
       limit: z.number().default(10),
@@ -88,7 +88,7 @@ export const analyticsRouter = router({
       return await db.getMostViewedRecipes(input.days, input.limit);
     }),
 
-  getActivityTimeline: publicProcedure
+  getActivityTimeline: adminProcedure
     .input(z.object({
       days: z.number().default(30),
     }))
@@ -96,7 +96,7 @@ export const analyticsRouter = router({
       return await db.getActivityTimeline(input.days);
     }),
 
-  getPopularSearches: publicProcedure
+  getPopularSearches: adminProcedure
     .input(z.object({
       days: z.number().default(30),
       limit: z.number().default(10),
@@ -105,7 +105,7 @@ export const analyticsRouter = router({
       return await db.getPopularSearches(input.days, input.limit);
     }),
 
-  getDashboardStats: publicProcedure
+  getDashboardStats: adminProcedure
     .input(z.object({
       days: z.number().default(30),
     }))

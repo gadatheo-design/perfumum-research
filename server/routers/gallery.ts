@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -63,7 +63,7 @@ export const galleryRouter = router({
       return db.searchSampleImagesByTags(input);
     }),
   
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     return db.getSampleImagesStats();
   }),
 

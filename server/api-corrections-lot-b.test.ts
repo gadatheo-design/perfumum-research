@@ -15,7 +15,26 @@ import { queryRows } from "./db/rawQuery";
 import { appRouter } from "./routers";
 import { main as verifierMain } from "./verifier-tidb";
 
+/** Compte administrateur : plusieurs procédures vérifiées ici sont réservées depuis le lot D0. */
+const ADMIN_USER = {
+  id: 999_001,
+  openId: "test-admin",
+  name: "Administrateur de test",
+  email: "admin@exemple.test",
+  loginMethod: "test",
+  role: "admin" as const,
+  createdAt: new Date("2026-01-01T12:00:00Z"),
+  updatedAt: new Date("2026-01-01T12:00:00Z"),
+  lastSignedIn: new Date("2026-01-01T12:00:00Z"),
+};
+
 const caller = appRouter.createCaller({
+  req: { headers: {} } as TrpcContext["req"],
+  res: {} as TrpcContext["res"],
+  user: ADMIN_USER,
+});
+
+const anonymous = appRouter.createCaller({
   req: { headers: {} } as TrpcContext["req"],
   res: {} as TrpcContext["res"],
   user: null,
@@ -163,9 +182,9 @@ describe("lot B : procédures corrigées", () => {
 
   it("les exports complets sont réservés aux administrateurs", async () => {
     for (const call of [
-      () => caller.export.molecules(),
-      () => caller.importExport.exportMoleculesJSON(),
-      () => caller.importExport.exportPlantesCSV(),
+      () => anonymous.export.molecules(),
+      () => anonymous.importExport.exportMoleculesJSON(),
+      () => anonymous.importExport.exportPlantesCSV(),
     ]) {
       await expect(call()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     }
@@ -215,9 +234,9 @@ describe("lot B : procédures corrigées", () => {
 
   it("les procédures « mes… » sont réservées", async () => {
     for (const call of [
-      () => caller.formulas.getHistory(),
-      () => caller.moleculeNotes.listMine(),
-      () => caller.sharedCollections.listMine(),
+      () => anonymous.formulas.getHistory(),
+      () => anonymous.moleculeNotes.listMine(),
+      () => anonymous.sharedCollections.listMine(),
     ]) {
       const error = await call().then(
         () => null,

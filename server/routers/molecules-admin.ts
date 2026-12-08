@@ -7,7 +7,7 @@
  * - getFullById : détails complets pour l'édition admin
  */
 import { z } from "zod";
-import { protectedProcedure, publicProcedure, router } from "../_core/trpc";
+import { protectedProcedure, publicProcedure, router, adminProcedure } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { invalidateMoleculeCache } from "../cache";
 import mysql from "mysql2/promise";
@@ -22,7 +22,7 @@ export const moleculesAdminRouter = router({
   /**
    * Supprimer une molécule (protégé) — supprime aussi les relations recettes/plantes
    */
-  delete: protectedProcedure
+  delete: adminProcedure
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ input }) => {
       const conn = await getConn();
@@ -56,7 +56,7 @@ export const moleculesAdminRouter = router({
   /**
    * Mettre à jour les champs textuels d'une molécule (protégé)
    */
-  updateFields: protectedProcedure
+  updateFields: adminProcedure
     .input(z.object({
       id: z.number().int(),
       name: z.string().min(1).max(300).optional(),
@@ -111,7 +111,7 @@ export const moleculesAdminRouter = router({
   /**
    * Enrichir depuis Wikidata via QID (récupère CAS, SMILES, IUPAC si manquants)
    */
-  enrichFromWikidata: protectedProcedure
+  enrichFromWikidata: adminProcedure
     .input(z.object({ moleculeId: z.number().int() }))
     .mutation(async ({ input }) => {
       const conn = await getConn();
@@ -171,7 +171,7 @@ export const moleculesAdminRouter = router({
   /**
    * Récupérer les détails complets d'une molécule pour l'édition admin
    */
-  getFullById: publicProcedure
+  getFullById: adminProcedure
     .input(z.object({ id: z.number().int() }))
     .query(async ({ input }) => {
       const conn = await getConn();
@@ -207,7 +207,7 @@ export const moleculesAdminRouter = router({
   /**
    * Vérifier si des tables de relations existent (pour sécuriser la suppression)
    */
-  getDeletionImpact: publicProcedure
+  getDeletionImpact: adminProcedure
     .input(z.object({ id: z.number().int() }))
     .query(async ({ input }) => {
       const conn = await getConn();

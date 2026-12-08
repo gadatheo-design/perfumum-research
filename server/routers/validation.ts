@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -8,22 +8,22 @@ import { TRPCError } from "@trpc/server";
 
 export const validationRouter = router({
   // Get validation statistics
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     return db.getValidationStats();
   }),
 
   // Get pending molecules
-  getPendingMolecules: protectedProcedure.query(async () => {
+  getPendingMolecules: adminProcedure.query(async () => {
     return db.getPendingMolecules();
   }),
 
   // Get pending plants
-  getPendingPlants: protectedProcedure.query(async () => {
+  getPendingPlants: adminProcedure.query(async () => {
     return db.getPendingPlants();
   }),
 
   // Validate a molecule (admin only)
-  validateMolecule: protectedProcedure
+  validateMolecule: adminProcedure
     .input(z.object({ moleculeId: z.number() }))
     .mutation(async ({ input, ctx }) => {
       if (ctx.user.role !== 'admin') {
@@ -33,7 +33,7 @@ export const validationRouter = router({
     }),
 
   // Reject a molecule (admin only)
-  rejectMolecule: protectedProcedure
+  rejectMolecule: adminProcedure
     .input(z.object({ moleculeId: z.number(), reason: z.string().optional() }))
     .mutation(async ({ input, ctx }) => {
       if (ctx.user.role !== 'admin') {
@@ -43,7 +43,7 @@ export const validationRouter = router({
     }),
 
   // Validate a plant (admin only)
-  validatePlant: protectedProcedure
+  validatePlant: adminProcedure
     .input(z.object({ plantId: z.number() }))
     .mutation(async ({ input, ctx }) => {
       if (ctx.user.role !== 'admin') {
@@ -53,7 +53,7 @@ export const validationRouter = router({
     }),
 
   // Reject a plant (admin only)
-  rejectPlant: protectedProcedure
+  rejectPlant: adminProcedure
     .input(z.object({ plantId: z.number(), reason: z.string().optional() }))
     .mutation(async ({ input, ctx }) => {
       if (ctx.user.role !== 'admin') {
@@ -89,7 +89,7 @@ export const validationRouter = router({
     }),
 
   // Send notification to admin about pending contributions
-  notifyAdminPendingContributions: protectedProcedure
+  notifyAdminPendingContributions: adminProcedure
     .mutation(async ({ ctx }) => {
       if (ctx.user.role !== 'admin') {
         throw new TRPCError({ code: 'FORBIDDEN', message: 'Admin access required' });

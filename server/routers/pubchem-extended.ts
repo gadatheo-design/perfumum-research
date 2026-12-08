@@ -101,7 +101,7 @@ export const pubchemExtendedRouter = router({
   /**
    * Statistiques de couverture des colonnes PubChem étendues
    */
-  getCoverageStats: publicProcedure.query(async () => {
+  getCoverageStats: adminProcedure.query(async () => {
     const conn = await getMysqlConnection();
     try {
       const [rows] = await conn.execute<mysql.RowDataPacket[]>(`
@@ -141,7 +141,7 @@ export const pubchemExtendedRouter = router({
   /**
    * Récupère les molécules à enrichir (avec CID mais sans InChI/xlogp)
    */
-  getMoleculesToEnrich: publicProcedure
+  getMoleculesToEnrich: adminProcedure
     .input(z.object({
       mode: z.enum(["missing_inchi", "missing_xlogp", "missing_any", "all_with_cid"]).default("missing_any"),
       limit: z.number().int().min(1).max(500).default(100),

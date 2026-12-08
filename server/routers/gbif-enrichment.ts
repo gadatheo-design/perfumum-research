@@ -154,7 +154,7 @@ export const gbifEnrichmentRouter = router({
   /**
    * Health check — verify GBIF API is accessible
    */
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     try {
       const data = await gbifFetch("/species/match?name=Rosa+damascena");
       return {
@@ -191,7 +191,7 @@ export const gbifEnrichmentRouter = router({
   /**
    * Search species by query string
    */
-  searchSpecies: publicProcedure
+  searchSpecies: adminProcedure
     .input(z.object({
       query: z.string().min(1),
       limit: z.number().min(1).max(50).optional().default(20),

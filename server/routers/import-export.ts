@@ -312,7 +312,7 @@ function parseJSON(content: string): Record<string, any>[] {
 
 export const importExportRouter = router({
   // Lister tous les modèles
-  listTemplates: publicProcedure.query(() => {
+  listTemplates: adminProcedure.query(() => {
     return TEMPLATES.map((t) => ({
       entity: t.entity,
       label: t.label,
@@ -322,7 +322,7 @@ export const importExportRouter = router({
   }),
 
   // Télécharger modèle CSV
-  downloadTemplateCSV: publicProcedure
+  downloadTemplateCSV: adminProcedure
     .input(z.object({ entity: z.string() }))
     .query(({ input }) => {
       const template = TEMPLATES.find((t) => t.entity === input.entity);
@@ -339,7 +339,7 @@ export const importExportRouter = router({
     }),
 
   // Télécharger modèle JSON
-  downloadTemplateJSON: publicProcedure
+  downloadTemplateJSON: adminProcedure
     .input(z.object({ entity: z.string() }))
     .query(({ input }) => {
       const template = TEMPLATES.find((t) => t.entity === input.entity);
@@ -458,7 +458,7 @@ export const importExportRouter = router({
     }),
 
   // Import réel (protégé)
-  importData: protectedProcedure
+  importData: adminProcedure
     .input(
       z.object({
         entity: z.string(),
@@ -584,7 +584,7 @@ export const importExportRouter = router({
   }),
 
   // Liaison molécules-plantes
-  linkMoleculesToPlants: protectedProcedure
+  linkMoleculesToPlants: adminProcedure
     .input(
       z.object({
         data: z.array(
@@ -611,7 +611,7 @@ export const importExportRouter = router({
     }),
 
   // Statistiques
-  getStats: publicProcedure.query(() => {
+  getStats: adminProcedure.query(() => {
     return {
       totalTemplates: TEMPLATES.length,
       templates: TEMPLATES.map((t) => ({

@@ -159,7 +159,7 @@ export const geographicOriginsRouter = router({
   // par seconde. La réponse dit ce qui reste ; l'écran relance avec
   // `afterId` = `nextAfterId`. Ce curseur évite de retenter indéfiniment les
   // mêmes lieux introuvables.
-  geocodeBatch: protectedProcedure
+  geocodeBatch: adminProcedure
     .input(z.object({ afterId: z.number().int().min(0).optional() }).optional())
     .mutation(async ({ input }) => {
       assertGeocodingAvailable();

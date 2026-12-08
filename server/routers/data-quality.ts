@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL, sql } from "drizzle-orm";
 import { molecules, plantMolecules, plants, synergies } from "../../drizzle/schema";
 
 export const dataQualityRouter = router({
-  getMetrics: publicProcedure.query(async () => {
+  getMetrics: adminProcedure.query(async () => {
     const { getDb } = await import("../db");
     const dbInstance = await getDb();
     if (!dbInstance) return null;

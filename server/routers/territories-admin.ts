@@ -12,7 +12,7 @@ export const territoriesAdminRouter = router({
   /**
    * Récupérer tous les terroirs depuis la DB avec statistiques
    */
-  getAllTerritories: publicProcedure.query(async () => {
+  getAllTerritories: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return [];
     const rows = await db.execute(sql`
@@ -179,7 +179,7 @@ export const territoriesAdminRouter = router({
    * Obtenir des suggestions de terroirs depuis l'API GBIF réelle
    * Requêtes dynamiques basées sur les familles botaniques aromatiques
    */
-  getGBIFTerritorySuggestions: publicProcedure.query(async () => {
+  getGBIFTerritorySuggestions: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return [];
 

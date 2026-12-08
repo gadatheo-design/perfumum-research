@@ -85,7 +85,7 @@ LIMIT 10`;
   /**
    * Taxons enfants (sous-espèces, variétés, cultivars)
    */
-  getChildTaxa: publicProcedure
+  getChildTaxa: adminProcedure
     .input(z.object({
       scientificName: z.string().min(2),
       limit: z.number().default(50),
@@ -118,7 +118,7 @@ LIMIT ${input.limit}`;
   /**
    * Hybrides : espèces parentales d'un hybride
    */
-  getHybridParents: publicProcedure
+  getHybridParents: adminProcedure
     .input(z.object({ scientificName: z.string().min(2) }))
     .query(async ({ input }) => {
       const query = `
@@ -146,7 +146,7 @@ LIMIT 10`;
   /**
    * Nombre de chromosomes et ploïdie
    */
-  getChromosomeData: publicProcedure
+  getChromosomeData: adminProcedure
     .input(z.object({ scientificName: z.string().min(2) }))
     .query(async ({ input }) => {
       const query = `
@@ -383,7 +383,7 @@ LIMIT 3`;
   /**
    * Profil phylogénétique complet d'une plante (toutes les données en une requête)
    */
-  getFullPhyloProfile: publicProcedure
+  getFullPhyloProfile: adminProcedure
     .input(z.object({ scientificName: z.string().min(2) }))
     .query(async ({ input }) => {
       const safeName = input.scientificName.replace(/"/g, '\\"');

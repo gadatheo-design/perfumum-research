@@ -1,17 +1,17 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 
 export const adminRouter = router({
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     return await db.getAdminStats();
   }),
-  enrichMoleculeData: protectedProcedure.mutation(async () => {
+  enrichMoleculeData: adminProcedure.mutation(async () => {
     return await db.enrichMoleculeData();
   }),
-  getBundleStats: publicProcedure.query(async () => {
+  getBundleStats: adminProcedure.query(async () => {
     // Lit les fichiers JS du build de production et retourne leurs tailles
     const fs = await import('fs');
     const path = await import('path');

@@ -13,7 +13,7 @@
 
 import { z } from "zod";
 import { readJsonList } from "../db/jsonColumn";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import {
   pyrfumeMoleculeMapping,
@@ -100,7 +100,7 @@ export const pyrfumeRouter = router({
   // STATISTIQUES & COUVERTURE
   // ========================================================================
 
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return { totalMapped: 0, totalDescriptors: 0, datasets: [], coverage: 0 };
 
@@ -121,14 +121,14 @@ export const pyrfumeRouter = router({
   }),
 
   // Obtenir les datasets disponibles
-  getDatasets: publicProcedure.query(async () => {
+  getDatasets: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return [];
     return await db.select().from(pyrfumeDatasets).orderBy(pyrfumeDatasets.name);
   }),
 
   // Obtenir les datasets connus (métadonnées statiques)
-  getKnownDatasets: publicProcedure.query(() => {
+  getKnownDatasets: adminProcedure.query(() => {
     return PYRFUME_KNOWN_DATASETS;
   }),
 
@@ -137,7 +137,7 @@ export const pyrfumeRouter = router({
   // ========================================================================
 
   // Lancer le matching CID entre molécules PERFUMUM et Pyrfume
-  runCidMatching: protectedProcedure.mutation(async () => {
+  runCidMatching: adminProcedure.mutation(async () => {
     const db = await getDb();
     if (!db) throw new Error("Database non disponible");
 
@@ -303,7 +303,7 @@ export const pyrfumeRouter = router({
     }),
 
   // Seed les métadonnées des datasets connus
-  seedDatasets: protectedProcedure.mutation(async () => {
+  seedDatasets: adminProcedure.mutation(async () => {
     const db = await getDb();
     if (!db) throw new Error("Database non disponible");
 
@@ -380,7 +380,7 @@ export const pyrfumeRouter = router({
     }),
 
   // Rechercher des molécules par descripteur olfactif
-  searchByDescriptor: publicProcedure
+  searchByDescriptor: adminProcedure
     .input(z.object({
       descriptor: z.string(),
       dataset: z.string().optional(),
@@ -557,7 +557,7 @@ export const pyrfumeRouter = router({
     }),
 
   // Obtenir les molécules non encore mappées
-  getUnmappedMolecules: publicProcedure
+  getUnmappedMolecules: adminProcedure
     .input(z.object({ limit: z.number().default(50) }))
     .query(async ({ input }) => {
       const db = await getDb();

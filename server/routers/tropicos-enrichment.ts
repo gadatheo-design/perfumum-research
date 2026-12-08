@@ -45,7 +45,7 @@ async function tropicosGet<T>(path: string, params: Record<string, string> = {})
 export const tropicosEnrichmentRouter = router({
 
   /** Search names in Tropicos */
-  searchName: publicProcedure
+  searchName: adminProcedure
     .input(z.object({
       name: z.string().min(1),
       type: z.string().optional(),
@@ -88,7 +88,7 @@ export const tropicosEnrichmentRouter = router({
     }),
 
   /** Get synonyms for a NameId */
-  getSynonyms: publicProcedure
+  getSynonyms: adminProcedure
     .input(z.object({ nameId: z.number() }))
     .query(async ({ input }) => {
       const results = await tropicosGet<Record<string, unknown>[]>(`/${input.nameId}/Synonyms`);
@@ -107,7 +107,7 @@ export const tropicosEnrichmentRouter = router({
     }),
 
   /** Get distribution for a NameId */
-  getDistribution: publicProcedure
+  getDistribution: adminProcedure
     .input(z.object({ nameId: z.number() }))
     .query(async ({ input }) => {
       const results = await tropicosGet<Record<string, unknown>[]>(`/${input.nameId}/DistributionMap`);
@@ -124,7 +124,7 @@ export const tropicosEnrichmentRouter = router({
     }),
 
   /** Get images for a NameId */
-  getImages: publicProcedure
+  getImages: adminProcedure
     .input(z.object({ nameId: z.number(), limit: z.number().optional().default(10) }))
     .query(async ({ input }) => {
       const results = await tropicosGet<Record<string, unknown>[]>(`/${input.nameId}/Images`, {
@@ -145,7 +145,7 @@ export const tropicosEnrichmentRouter = router({
     }),
 
   /** Batch search multiple plant names */
-  batchSearchNames: publicProcedure
+  batchSearchNames: adminProcedure
     .input(z.object({
       names: z.array(z.string().min(1)).min(1).max(20),
       limit: z.number().optional().default(5),
@@ -255,7 +255,7 @@ export const tropicosEnrichmentRouter = router({
     }),
 
   /** API status & coverage info */
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     // Quick ping to check if Tropicos API is responding
     const ping = await tropicosGet<Record<string, unknown>[]>("/Search", { name: "Rosa", pagesize: "1" });
     return {

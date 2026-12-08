@@ -10,10 +10,23 @@ import { withMysqlConnection } from "./db/mysqlPool";
 import { appRouter } from "./routers";
 import { enrichLandraceTerpenes } from "./terpene-enrichment";
 
+/** Compte administrateur : plusieurs procédures vérifiées ici sont réservées depuis le lot D0. */
+const ADMIN_USER = {
+  id: 999_001,
+  openId: "test-admin",
+  name: "Administrateur de test",
+  email: "admin@exemple.test",
+  loginMethod: "test",
+  role: "admin" as const,
+  createdAt: new Date("2026-01-01T12:00:00Z"),
+  updatedAt: new Date("2026-01-01T12:00:00Z"),
+  lastSignedIn: new Date("2026-01-01T12:00:00Z"),
+};
+
 const caller = appRouter.createCaller({
   req: { headers: {} } as TrpcContext["req"],
   res: {} as TrpcContext["res"],
-  user: null,
+  user: ADMIN_USER,
 });
 
 describe("lot E0 : procédures des pages réparées", () => {
