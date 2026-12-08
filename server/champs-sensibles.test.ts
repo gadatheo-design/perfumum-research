@@ -9,6 +9,10 @@
  *   - elle ne lit aucune table réservée (fournisseurs, stock, contributions
  *     reçues, comptes, statistiques de visite, notifications, journaux).
  *
+ * Les lectures à connexion seule sont mesurées de même, appelées par un
+ * compte ordinaire : une session sans rôle administrateur n'ouvre rien de
+ * réservé non plus.
+ *
  * Les deux listes, et leurs exceptions motivées, sont dans
  * server/test-support/champs-sensibles.ts.
  *
@@ -19,12 +23,27 @@
  * Lancement : DATABASE_URL=mysql://…/perfumum_test pnpm test:smoke
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { NETWORK_CUT, publicQueries } from "./test-support/appel-procedures";
+import { NETWORK_CUT, allProcedures, createPublicContext, publicQueries } from "./test-support/appel-procedures";
 import { CHAMPS_PERMIS, LECTURES_PERMISES, TABLES_RESERVEES, CHAMPS_SENSIBLES } from "./test-support/champs-sensibles";
 import { openExposureProbe, type Exposure } from "./test-support/exposition";
 
+/** Une session valide, sans rôle administrateur. */
+const ORDINARY_ACCOUNT = {
+  id: 999_001,
+  openId: "champs-sensibles-compte-ordinaire",
+  name: "Compte ordinaire",
+  email: "compte-ordinaire@exemple.test",
+  loginMethod: "test",
+  role: "user" as const,
+  createdAt: new Date("2026-01-01T12:00:00Z"),
+  updatedAt: new Date("2026-01-01T12:00:00Z"),
+  lastSignedIn: new Date("2026-01-01T12:00:00Z"),
+};
+
 describe("procédures publiques de lecture : aucune donnée réservée", () => {
   const exposures = new Map<string, Exposure>();
+  /** Lectures à connexion seule, appelées par un compte ordinaire. */
+  const loggedIn = new Map<string, Exposure>();
 
   beforeAll(async () => {
     vi.stubGlobal("fetch", async () => {
@@ -33,6 +52,11 @@ describe("procédures publiques de lecture : aucune donnée réservée", () => {
     const probe = await openExposureProbe();
     try {
       for (const name of publicQueries()) exposures.set(name, await probe.measure(name));
+      const ordinary = { ...createPublicContext(), user: ORDINARY_ACCOUNT };
+      for (const procedure of allProcedures()) {
+        if (procedure.type !== "query" || procedure.access !== "protected") continue;
+        loggedIn.set(procedure.name, await probe.measure(procedure.name, ordinary));
+      }
     } finally {
       await probe.close();
     }
@@ -67,6 +91,17 @@ describe("procédures publiques de lecture : aucune donnée réservée", () => {
       if (tables.length) {
         leaks.push(`${name} : ${tables.map(table => `${table} (${TABLES_RESERVEES[table]})`).join(", ")}`);
       }
+    }
+    expect(leaks, `\n${leaks.join("\n")}\n`).toEqual([]);
+  });
+
+  it("aucune lecture à connexion seule ne rend une donnée réservée à un compte ordinaire", () => {
+    expect(loggedIn.size).toBeGreaterThan(0);
+    const leaks: string[] = [];
+    for (const [name, exposure] of loggedIn) {
+      const fields = exposure.champs.filter(field => !(`${name} ${field}` in CHAMPS_PERMIS));
+      const tables = exposure.tables.filter(table => !(`${name} ${table}` in LECTURES_PERMISES));
+      if (fields.length || tables.length) leaks.push(`${name} : ${[...fields, ...tables].join(", ")}`);
     }
     expect(leaks, `\n${leaks.join("\n")}\n`).toEqual([]);
   });

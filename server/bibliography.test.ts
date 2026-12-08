@@ -11,14 +11,14 @@ import type { TrpcContext } from "./_core/context";
  */
 
 // Helper to create a mock context
-function createMockContext(authenticated = false): TrpcContext {
+function createMockContext(authenticated = false, role: "user" | "admin" = "user"): TrpcContext {
   const user = authenticated ? {
     id: 1,
     openId: "test-user",
     email: "test@example.com",
     name: "Test User",
     loginMethod: "manus",
-    role: "user" as const,
+    role,
     createdAt: new Date(),
     updatedAt: new Date(),
     lastSignedIn: new Date(),
@@ -35,6 +35,10 @@ function createMockContext(authenticated = false): TrpcContext {
     } as TrpcContext["res"],
   };
 }
+
+// Lectures réservées à l'administration depuis le lot D0 (graphe et liste des
+// citations, axes liés à une référence) : appelées avec un administrateur.
+const adminCaller = appRouter.createCaller(createMockContext(true, "admin"));
 
 describe("Bibliography Procedures", () => {
   const caller = appRouter.createCaller(createMockContext());
@@ -185,7 +189,7 @@ describe("Reference Citations Procedures", () => {
 
   describe("referenceCitations.list", () => {
     it("should return a list of citations with total count", async () => {
-      const result = await caller.referenceCitations.list({});
+      const result = await adminCaller.referenceCitations.list({});
       
       expect(result).toBeDefined();
       expect(result).toHaveProperty("citations");
@@ -195,7 +199,7 @@ describe("Reference Citations Procedures", () => {
     });
 
     it("should filter by citation type", async () => {
-      const result = await caller.referenceCitations.list({ citationType: "direct" });
+      const result = await adminCaller.referenceCitations.list({ citationType: "direct" });
       
       expect(result).toBeDefined();
       expect(Array.isArray(result.citations)).toBe(true);
@@ -206,7 +210,7 @@ describe("Reference Citations Procedures", () => {
     });
 
     it("should filter by verified status", async () => {
-      const result = await caller.referenceCitations.list({ verified: true });
+      const result = await adminCaller.referenceCitations.list({ verified: true });
       
       expect(result).toBeDefined();
       expect(Array.isArray(result.citations)).toBe(true);
@@ -219,7 +223,7 @@ describe("Reference Citations Procedures", () => {
 
   describe("referenceCitations.getGraph", () => {
     it("should return nodes and links for graph visualization", async () => {
-      const result = await caller.referenceCitations.getGraph({});
+      const result = await adminCaller.referenceCitations.getGraph({});
       
       expect(result).toBeDefined();
       expect(result).toHaveProperty("nodes");
@@ -229,7 +233,7 @@ describe("Reference Citations Procedures", () => {
     });
 
     it("should filter graph by citation type", async () => {
-      const result = await caller.referenceCitations.getGraph({ citationType: "methodological" });
+      const result = await adminCaller.referenceCitations.getGraph({ citationType: "methodological" });
       
       expect(result).toBeDefined();
       expect(Array.isArray(result.nodes)).toBe(true);
@@ -237,7 +241,7 @@ describe("Reference Citations Procedures", () => {
     });
 
     it("should filter graph by minimum weight", async () => {
-      const result = await caller.referenceCitations.getGraph({ minWeight: 3 });
+      const result = await adminCaller.referenceCitations.getGraph({ minWeight: 3 });
       
       expect(result).toBeDefined();
       expect(Array.isArray(result.links)).toBe(true);
@@ -248,7 +252,7 @@ describe("Reference Citations Procedures", () => {
     });
 
     it("should filter graph by verified status", async () => {
-      const result = await caller.referenceCitations.getGraph({ verified: true });
+      const result = await adminCaller.referenceCitations.getGraph({ verified: true });
       
       expect(result).toBeDefined();
       expect(Array.isArray(result.links)).toBe(true);
@@ -257,7 +261,7 @@ describe("Reference Citations Procedures", () => {
 
   describe("referenceCitations.getStats", () => {
     it("should return citation graph statistics", async () => {
-      const result = await caller.referenceCitations.getStats();
+      const result = await adminCaller.referenceCitations.getStats();
       
       expect(result).toBeDefined();
       expect(result).toHaveProperty("totalCitations");
@@ -303,7 +307,7 @@ describe("Bibliography Axis Links Procedures", () => {
   describe("bibliography.getLinkedAxes", () => {
     it("should return linked axes for a bibliography entry", async () => {
       // Test with a non-existent ID should return empty array
-      const result = await caller.bibliography.getLinkedAxes(99999);
+      const result = await adminCaller.bibliography.getLinkedAxes(99999);
       
       expect(result).toBeDefined();
       expect(Array.isArray(result)).toBe(true);

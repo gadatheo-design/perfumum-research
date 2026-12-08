@@ -10,7 +10,7 @@ function createAuthenticatedContext(): TrpcContext {
       id: 1,
       openId: "api-enrichments-test-user",
       name: "Utilisateur de test",
-      role: "user",
+      role: "admin", // procédures réservées à l'administration (lot D0)
     } as TrpcContext["user"],
     req: { protocol: "https", headers: {} } as TrpcContext["req"],
     res: { clearCookie: () => {}, cookie: () => {} } as TrpcContext["res"],

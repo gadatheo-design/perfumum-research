@@ -10,6 +10,9 @@
  *   2. avec une session qui n'est pas administrateur, chaque page sous
  *      `/admin` affiche « Accès réservé », sans autre appel non plus ;
  *   3. avec une session administrateur, la garde laisse passer ;
+ *   3 bis. sans session, une page que le plan du site range « admin » mais
+ *      qui est encore à une adresse publique ne reçoit rien d'une procédure
+ *      réservée (la garde ne la voit pas : c'est le serveur qui protège) ;
  *   4. sans session, aucune page publique ne reçoit de refus (401 ou 403) :
  *      réserver une procédure ne doit rien retirer à une page publique.
  *
@@ -171,6 +174,16 @@ const pages = readClientCalls(allProcedures().map(procedure => procedure.name)).
 );
 const adminRoutes = pages.filter(page => isAdminAddress(page.route)).map(page => page.route).sort();
 const publicRoutes = pages.filter(page => page.classe === "publique").map(page => page.route).sort();
+/** Pages que le plan du site range « admin » mais qui sont encore à une adresse publique. */
+const planAdminRoutes = pages
+  .filter(page => page.classe === "admin" && !isAdminAddress(page.route))
+  .map(page => page.route)
+  .sort();
+const reservedProcedures = new Set(
+  allProcedures()
+    .filter(procedure => procedure.access === "admin")
+    .map(procedure => procedure.name)
+);
 
 beforeAll(async () => {
   site = await startStandaloneSite();
@@ -267,6 +280,40 @@ describe("garde des pages d'administration", () => {
       report.administrateur = { pages: visits.length, bloquees: blocked.length, refus: refused.length };
       expect(blocked, `pages /admin fermées à l'administrateur :${listing(blocked)}`).toEqual([]);
       expect(refused, `procédures refusées à l'administrateur :${listing(refused)}`).toEqual([]);
+    },
+    20 * 60_000
+  );
+});
+
+describe("pages d'administration encore à une adresse publique", () => {
+  it(
+    "sans session, une page rangée « admin » par le plan du site ne reçoit rien d'une procédure réservée",
+    async () => {
+      // La garde ne voit pas ces pages : elles ne sont pas sous /admin. C'est
+      // le serveur qui les protège, le temps que le lot E les y range.
+      const visits = await visitAll(anonymous, planAdminRoutes);
+      const served: string[] = [];
+      let toLogin = 0;
+      let withPublicData = 0;
+      for (const result of visits) {
+        for (const [name, code] of Object.entries(result.calls)) {
+          if (code === "ok" && reservedProcedures.has(name)) served.push(`${result.address} : ${name}`);
+        }
+        if (new URL(result.finalAddress, site.baseUrl).pathname === "/login") toLogin++;
+        else if (Object.entries(result.calls).some(([name, code]) => code === "ok" && name !== SESSION_READ)) withPublicData++;
+      }
+      report.planAdmin = {
+        pages: visits.length,
+        renvoyeesALaConnexion: toLogin,
+        ouvertesAvecDesLecturesPubliques: withPublicData,
+        detail: visits.map(result => ({ route: result.route, arrivee: result.finalAddress, appels: result.calls })),
+      };
+      console.log(
+        `[garde admin] ${visits.length} pages « admin » du plan à une adresse publique, sans session : ` +
+          `${toLogin} renvoyées à la connexion, ${withPublicData} ouvertes avec des lectures publiques seulement, ` +
+          `${served.length} réponses d'une procédure réservée.`
+      );
+      expect(served, `procédures réservées servies sans session :${listing(served)}`).toEqual([]);
     },
     20 * 60_000
   );
