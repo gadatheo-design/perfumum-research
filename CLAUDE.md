@@ -27,7 +27,9 @@ PERFUMUM est hébergé par Manus et doit pouvoir tourner ailleurs : un service w
 | `pnpm test:integration` | Tests qui demandent une base de test peuplée (`DATABASE_URL`). |
 | `pnpm check` | Types. Demande jusqu'à 8 Go de mémoire. |
 | `pnpm build:standalone` | Construction en mode autonome. `pnpm build` : mode Manus. |
-| `pnpm test:standalone` | Garde-fou : démarre le site construit en mode autonome sans variable Manus, appelle chaque procédure de lecture, rend chaque carte dans Chromium ; échoue si une requête part vers Manus. Demande `DATABASE_URL` (base de test), `pnpm build:standalone` et Chromium. |
+| `pnpm test:standalone` | Garde-fou : démarre le site construit en mode autonome sans variable Manus, appelle chaque procédure de lecture, rend chaque carte dans Chromium ; échoue si une requête part vers Manus. Puis la garde de l'administration : chaque page `/admin` sans session, avec un compte ordinaire, avec un administrateur, et chaque page publique sans session. Demande `DATABASE_URL` (base de test), `pnpm build:standalone` et Chromium. |
+| `pnpm test:smoke` | Test de fumée de l'API et champs sensibles, sur la base de test (`DATABASE_URL`, compte `root`). |
+| `pnpm inventaire:procedures` | Réécrit `docs/admin/procedures-publiques.tsv` (base de test). |
 | `docker build --platform linux/amd64 -t perfumum .` | Image de production. |
 
 `server/scripts/` est perdu (jamais versionné, absent de l'espace Manus) : `serve-physical-tests.mjs`, `zenodo-olfactory-pilot.mjs`, `pred-o3-import.mjs`. Leurs commandes `pnpm` ont été retirées ; leur documentation est gardée, annotée. Les deux tests qui lisaient ces fichiers sont ignorés tant qu'ils sont absents. Ne pas réinventer ces scripts sans demande ; détail dans `docs/RAPPORT-LOT-1.md`.
@@ -51,6 +53,8 @@ PERFUMUM est hébergé par Manus et doit pouvoir tourner ailleurs : un service w
 - **Ce que rend la base.** Une colonne `DECIMAL` (et un `SUM()` dessus) arrive en texte : la convertir avant `toFixed`, sans changer une valeur absente en 0 (`decimalToNumber`, `formatDecimal`, `client/src/lib/decimal.ts`). Une colonne JSON arrive déjà décodée, objet ou tableau : ne jamais l'afficher telle quelle (`formatTerpeneList`, `client/src/lib/terpeneList.ts`). `db.execute` rend `[lignes, champs]` : les lignes sont le premier élément, pas le premier élément du premier élément.
 - **Listes déroulantes.** Jamais de `<SelectItem value="">` : Radix le refuse et la page plante. Pour une entrée « Tous » ou « Aucun » : `EMPTY_SELECT_VALUE`, `toSelectValue()` et `fromSelectValue()` (`client/src/lib/selectEmptyValue.ts`) ; `server/select-item-vide.test.ts` veille.
 - **Source externe injoignable.** Une procédure qui interroge une source externe à chaque appel (PubChem, Nominatim) répond `SERVICE_UNAVAILABLE` quand elle ne répond pas, jamais une erreur 500 ; la page le dit (`isSourceUnavailableError`, `client/src/hooks/useServices.ts`) et ne retente pas l'appel. Dans le garde-fou, le réseau du serveur est coupé : la page s'ajoute à `EXPECTED_ERRORS` avec le texte qu'elle doit afficher.
+- **Accès à l'administration.** Tout `/admin/*` passe par une seule garde, `AdminGate` (`client/src/components/AdminGate.tsx`), qui vise le préfixe (`shared/adminAddress.ts`) : une page rangée sous `/admin` n'a rien à déclarer. La garde n'est qu'un confort : c'est le serveur qui protège. Une procédure appelée seulement par des pages d'administration est une `adminProcedure` (401 sans session, 403 sans rôle administrateur) ; `server/acces-reserve.test.ts` le vérifie en lisant le client, et `tools/reserver-procedures.ts` fait le changement à partir d'une liste. Une mutation publique s'ajoute à `MUTATIONS_PUBLIQUES` du même test, avec sa raison.
+- **Données réservées.** Les tables réservées et les champs sensibles sont listés dans `server/test-support/champs-sensibles.ts` : aucune procédure publique ne lit les unes ni ne renvoie les autres (`server/champs-sensibles.test.ts`, avec le test de fumée). Une procédure qui sert à la fois une page publique et l'administration reste publique et retire ces champs de sa réponse hors administration : `publicView()` (`server/_core/publicView.ts`). Inventaire : `pnpm inventaire:procedures` écrit `docs/admin/procedures-publiques.tsv`.
 - **Intégration continue.** `pnpm test` tourne à chaque poussée (workflow « Tests (pnpm test) », base MySQL jetable).
 - **Déploiement automatique.** Le travail « Déployer sur Render » du workflow « Image Docker » ne fait rien sans le secret `RENDER_DEPLOY_HOOK_URL`, ne tourne que sur `main` et attend le garde-fou sur le même commit (`.github/scripts/`, `docs/DEPLOIEMENT.md` étape 9). L'adresse du hook ne s'affiche jamais.
 
@@ -60,7 +64,8 @@ PERFUMUM est hébergé par Manus et doit pouvoir tourner ailleurs : un service w
 |---|---|---|
 | A | Dépendances Manus (cartes, géocodage, modèle de langage, génération d'images) | Fusionné dans `main` (pull request #2). Rapport : `docs/RAPPORT-LOT-A.md`. |
 | B | API | Fusionné dans `main` (pull requests #3, puis #2). Rapport : `docs/RAPPORT-LOT-B.md`. |
-| E0 | Réparations visibles : pages en panne, liens morts, redirections, outils du hub, déploiement automatique | Fusionné dans `main` (pull request #4). Suite du 06.12 : pull request en brouillon vers `main`. Rapport : `docs/RAPPORT-LOT-E0.md`. |
+| E0 | Réparations visibles : pages en panne, liens morts, redirections, outils du hub, déploiement automatique | Fusionné dans `main` (pull requests #4, puis #6 pour la suite du 06.12). Rapport : `docs/RAPPORT-LOT-E0.md`. |
+| D0 | Protéger avant d'ouvrir : garde de `/admin`, procédures réservées, champs sensibles | Pull request en brouillon vers `main`. Rapport : `docs/RAPPORT-LOT-D0.md`. |
 | E | Navigation | Ensuite. |
 | D | Administration | Ensuite, après E. |
 | C | API ouverte | Ensuite, après D. |
