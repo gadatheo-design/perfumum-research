@@ -1234,7 +1234,7 @@ export default function ParcoursOlfactif() {
 // Composant carte de parcours
 function JourneyCard({ journey, featured = false }: { journey: CuratedJourney; featured?: boolean }) {
   return (
-    <Link href={`/parcours/${journey.code}`}>
+    <Link href={`/parcours-olfactif/${journey.code}`}>
       <Card className={`h-full cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all group ${featured ? 'ring-1 ring-yellow-500/30' : ''}`}>
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between">

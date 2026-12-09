@@ -1086,7 +1086,7 @@ const OPENED_PAGES: { url: string; titre: string; horsBalise?: boolean; onglet?:
   { url: "/parcours-olfactif", titre: "Parcours Olfactif" },
   // Le parcours « code-1 » de la base de test est publié ; son nom, « name-1 », est le titre d'une carte,
   // pas une balise de titre.
-  { url: "/parcours/code-1", titre: "name-1", horsBalise: true },
+  { url: "/parcours-olfactif/code-1", titre: "name-1", horsBalise: true },
   { url: "/tabacs-originaux", titre: "Tabacs Originaux" },
 ];
 

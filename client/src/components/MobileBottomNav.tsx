@@ -56,7 +56,7 @@ export function MobileBottomNav() {
     {
       icon: <BookOpen className="h-5 w-5" />,
       label: "Atlas",
-      path: "/storylines",
+      path: "/fils-narratifs",
       activePattern:
         /^\/(storylines|storyline|galerie-olfactive|atlas|civilisations|traditions-olfactives|archives-olfactives|timeline|phylogenetique|genealogy|ghost|leaf-economies|carte-plantes|nicotiana-explorer|classification-phylogenetique|europeana|comparaison-genres)/
     },

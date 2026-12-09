@@ -658,8 +658,8 @@ function Router() {
       <Route path="/admin/wikidata-sync" component={WikidataSync} />
       <Route path="/admin/variety-images" component={VarietyImagesAdmin} />
       <Route path="/admin/variety-genealogy-import" component={VarietyGenealogyImport} />
-      <Route path="/storylines"><WithLayout><Suspense fallback={<PageLoader />}><StorylineIndex /></Suspense></WithLayout></Route>
-      <Route path="/storyline/:slug">{(params) => <WithLayout><Suspense fallback={<PageLoader />}><StorylineDetail /></Suspense></WithLayout>}</Route>
+      <Route path="/fils-narratifs"><WithLayout><Suspense fallback={<PageLoader />}><StorylineIndex /></Suspense></WithLayout></Route>
+      <Route path="/fils-narratifs/:slug">{(params) => <WithLayout><Suspense fallback={<PageLoader />}><StorylineDetail /></Suspense></WithLayout>}</Route>
       <Route path="/galerie-olfactive"><WithLayout><Suspense fallback={<PageLoader />}><GalerieOlfactive /></Suspense></WithLayout></Route>
       <Route path="/atlas"><WithLayout><Suspense fallback={<PageLoader />}><AtlasOlfactif /></Suspense></WithLayout></Route>
       
@@ -1080,7 +1080,7 @@ function Router() {
       <LazyRouteRaw path="/admin/tableau-recherche" component={DashboardRecherche} />
       <LazyRoute path="/admin/statistiques" component={AnalyticsDashboard} />
       <LazyRouteRaw path="/admin/statistiques/avancees" component={AnalyticsDashboardAdvanced} />
-      <LazyRoute path="/mon-dashboard" component={MonDashboard} />
+      <LazyRoute path="/mon-tableau-de-bord" component={MonDashboard} />
       {/* Lot E, 06.12.2026 — seconde déclaration, sans effet (la première affiche OlfactiveStats) :
           <LazyRoute path="/statistiques" component={Statistics} /> */}
       <LazyRouteRaw path="/recherche" component={RechercheAvancee} />
@@ -1109,7 +1109,7 @@ function Router() {
       {/* Lot E, étape 2 (06.12.2026) : la page est publique et ne rend plus DashboardLayout ; sa route lui donne
           l'en-tête et le pied de page du site, comme aux sept autres pages ouvertes à cette étape. */}
       <LazyRoute path="/parcours-olfactif" component={ParcoursOlfactif} />
-      <LazyRoute path="/parcours/:code" component={ParcoursDetail} />
+      <LazyRoute path="/parcours-olfactif/:code" component={ParcoursDetail} />
       <Route path="/bio-mineralis">{() => <WithLayout><BioMineralis /></WithLayout>}</Route>
       <Route path="/admin/duplicates" component={AdminDuplicates} />
       
@@ -1128,7 +1128,7 @@ function Router() {
       <LazyRoute path="/extraction-procedes" component={ExtractionProcesses} />
       
       {/* === ERREURS === */}
-      <Route path="/login" component={Login} />
+      <Route path="/connexion" component={Login} />
 
       {/* Redirections des adresses à paramètre : après toutes les pages (voir en tête du routeur). */}
       {routesDeRedirection("aParametre")}

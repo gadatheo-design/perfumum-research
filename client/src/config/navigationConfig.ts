@@ -108,7 +108,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     trigger: "Atlas",
     description: "Narration, espace & iconographie",
-    featured: { href: "/storylines", label: "Fils narratifs", description: "Entrer dans le récit olfactif" },
+    featured: { href: "/fils-narratifs", label: "Fils narratifs", description: "Entrer dans le récit olfactif" },
     sections: [
       {
         title: "Les 5 portes d'entrée",
@@ -116,7 +116,7 @@ export const NAV_GROUPS: NavGroup[] = [
         items: [
           { href: "/plantes", label: "Plantes — La source matérielle", badge: "od:L12" },
           { href: "/molecules", label: "Molécules — Le stimulus chimique", badge: "od:L1" },
-          { href: "/storylines", label: "Fils narratifs — L'expérience culturelle", badge: "od:L13" },
+          { href: "/fils-narratifs", label: "Fils narratifs — L'expérience culturelle", badge: "od:L13" },
           { href: "/galerie-olfactive", label: "Galerie Olfactive — L'iconographie" },
           { href: "/atlas", label: "Atlas Olfactif — Le smellscape" },
         ],
@@ -124,14 +124,14 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         title: "Fils narratifs",
         icon: "Layers",
-        viewAllHref: "/storylines",
+        viewAllHref: "/fils-narratifs",
         items: [
-          { href: "/storylines", label: "Index des fils narratifs", badge: "HUB" },
-          { href: "/storyline/route-encens", label: "La Route de l'Encens" },
-          { href: "/storyline/tabac-rituel-amerindien", label: "Tabac & Rituel Amérindien" },
-          { href: "/storyline/nardostachys-nard-perdu", label: "Nardostachys — Le Nard Perdu" },
-          { href: "/storyline/burkina-faso-combustion-lente", label: "Burkina Faso — Combustion Lente" },
-          { href: "/storyline/atlas-mnemosyne", label: "Atlas Mnémosyne" },
+          { href: "/fils-narratifs", label: "Index des fils narratifs", badge: "HUB" },
+          { href: "/fils-narratifs/route-encens", label: "La Route de l'Encens" },
+          { href: "/fils-narratifs/tabac-rituel-amerindien", label: "Tabac & Rituel Amérindien" },
+          { href: "/fils-narratifs/nardostachys-nard-perdu", label: "Nardostachys — Le Nard Perdu" },
+          { href: "/fils-narratifs/burkina-faso-combustion-lente", label: "Burkina Faso — Combustion Lente" },
+          { href: "/fils-narratifs/atlas-mnemosyne", label: "Atlas Mnémosyne" },
         ],
       },
       {

@@ -250,7 +250,7 @@ function StorylineCard({ storyline, isSelected, onClick }: {
       <CardContent className="p-4 space-y-2">
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-sm font-semibold leading-tight line-clamp-2">{storyline.title}</h3>
-          <Link href={`/storyline/${storyline.slug}`} onClick={(e) => e.stopPropagation()}>
+          <Link href={`/fils-narratifs/${storyline.slug}`} onClick={(e) => e.stopPropagation()}>
             <ChevronRight className="w-4 h-4 text-muted-foreground hover:text-foreground shrink-0 mt-0.5" />
           </Link>
         </div>
@@ -433,7 +433,7 @@ export default function AtlasOlfactif() {
                 <CardHeader className="pb-2">
                   <div className="flex items-start justify-between">
                     <CardTitle className="text-base">{selectedStoryline.title}</CardTitle>
-                    <Link href={`/storyline/${selectedStoryline.slug}`}>
+                    <Link href={`/fils-narratifs/${selectedStoryline.slug}`}>
                       <button className="flex items-center gap-1 text-xs text-primary hover:underline shrink-0">
                         Lire le fil narratif
                         <ArrowRight className="w-3 h-3" />
@@ -498,7 +498,7 @@ export default function AtlasOlfactif() {
             {[
               { href: "/plantes", icon: <Leaf className="w-5 h-5" />, label: "Plantes", desc: "La source matérielle", color: "text-green-600 dark:text-green-400" },
               { href: "/molecules", icon: <FlaskConical className="w-5 h-5" />, label: "Molécules", desc: "Le stimulus chimique", color: "text-blue-600 dark:text-blue-400" },
-              { href: "/storylines", icon: <BookOpen className="w-5 h-5" />, label: "Fils narratifs", desc: "L'expérience culturelle", color: "text-purple-600 dark:text-purple-400" },
+              { href: "/fils-narratifs", icon: <BookOpen className="w-5 h-5" />, label: "Fils narratifs", desc: "L'expérience culturelle", color: "text-purple-600 dark:text-purple-400" },
               { href: "/galerie-olfactive", icon: <ImageIcon className="w-5 h-5" />, label: "Galerie", desc: "L'iconographie", color: "text-amber-600 dark:text-amber-400" },
               { href: "/atlas", icon: <MapPin className="w-5 h-5" />, label: "Atlas", desc: "Le smellscape", color: "text-rose-600 dark:text-rose-400" },
             ].map((door) => (

@@ -12,8 +12,8 @@ export const getLoginUrl = () => {
   if (!oauthPortalUrl || !appId) {
     const next = window.location.pathname + window.location.search;
     return next && next !== "/"
-      ? `/login?next=${encodeURIComponent(next)}`
-      : "/login";
+      ? `/connexion?next=${encodeURIComponent(next)}`
+      : "/connexion";
   }
 
   const redirectUri = `${window.location.origin}/api/oauth/callback`;

@@ -64,6 +64,7 @@
     {"de":"/landrace-comparator","vers":"/comparateur-landraces"},
     {"de":"/leaf-economies","vers":"/san-andres"},
     {"de":"/linking-dashboard","vers":"/admin/liaisons"},
+    {"de":"/login","vers":"/connexion"},
     {"de":"/mass-spectrometry","vers":"/spectres-masse"},
     {"de":"/matieres-premieres/nouvelle","vers":"/admin/matieres/nouvelle"},
     {"de":"/methode-absorbe","vers":"/methode"},
@@ -73,6 +74,7 @@
     {"de":"/molecule-recette-dragdrop","vers":"/admin/liaisons/molecules-recettes-en-masse"},
     {"de":"/molecule-recette-import-csv","vers":"/admin/imports/molecules-recettes"},
     {"de":"/molecule-recette-linking","vers":"/admin/liaisons/molecules-recettes"},
+    {"de":"/mon-dashboard","vers":"/mon-tableau-de-bord"},
     {"de":"/ms-spectra","vers":"/spectres-masse"},
     {"de":"/outils-formulation","vers":"/outils"},
     {"de":"/outils-hub","vers":"/outils"},
@@ -122,6 +124,7 @@
     {"de":"/spectra-identification","vers":"/identification-spectre"},
     {"de":"/stats-olfactives","vers":"/statistiques"},
     {"de":"/stock-dashboard","vers":"/admin/inventaire"},
+    {"de":"/storylines","vers":"/fils-narratifs"},
     {"de":"/suggest-reference-links","vers":"/admin/liaisons/references-suggestions"},
     {"de":"/tableau-inventaire","vers":"/admin/inventaire"},
     {"de":"/terpene-profiles","vers":"/profils-terpeniques"},
@@ -136,8 +139,10 @@
     {"de":"/final-recipes/:id","vers":"/recettes-finales/:id"},
     {"de":"/ghost-variety/:id/upload-image","vers":"/admin/herbier-des-disparus/:id/image"},
     {"de":"/molecule/:id","vers":"/molecules/:id"},
+    {"de":"/parcours/:code","vers":"/parcours-olfactif/:code"},
     {"de":"/plants/:id","vers":"/plantes/:id"},
     {"de":"/plants/:id/edit","vers":"/admin/plantes/:id/modifier"},
-    {"de":"/san-andres/echantillon/:id/edit","vers":"/admin/san-andres/echantillons/:id/modifier"}
+    {"de":"/san-andres/echantillon/:id/edit","vers":"/admin/san-andres/echantillons/:id/modifier"},
+    {"de":"/storyline/:slug","vers":"/fils-narratifs/:slug"}
   ]
 }

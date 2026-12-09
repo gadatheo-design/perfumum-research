@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
  *
  * Pages : /historic-cigarettes, /molecular-transformations,
  * /perique-compounds, /tabacs-naturels, /tabacs-originaux, /tps-genes,
- * /parcours-olfactif, /parcours/:code.
+ * /parcours-olfactif, /parcours-olfactif/:code (étape 5 : /parcours/:code y mène).
  */
 export function PageOuverte({ children }: { children: ReactNode }) {
   return <div className="container py-4">{children}</div>;

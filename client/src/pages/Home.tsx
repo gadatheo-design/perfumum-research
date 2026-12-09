@@ -176,7 +176,7 @@ export default function Home() {
                   </div>
                 </Link>
                 {/* Porte 3 : Fil narratif */}
-                <Link href="/storylines">
+                <Link href="/fils-narratifs">
                   <div className="group relative flex flex-col items-center text-center p-6 rounded-2xl border border-border/60 bg-card hover:border-amber-500/60 hover:bg-amber-500/5 transition-all duration-300 cursor-pointer h-full">
                     <div className="w-14 h-14 rounded-xl bg-amber-500/10 flex items-center justify-center mb-4 group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-300">
                       <BookOpen className="w-7 h-7 text-amber-600 dark:text-amber-400" />

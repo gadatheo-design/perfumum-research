@@ -195,7 +195,7 @@ function ImageCard({ item, family }: ImageCardProps) {
         </div>
         {/* Liens de navigation narrative */}
         <div className="flex flex-wrap gap-1 pt-1 border-t border-border/50">
-          <Link href="/storylines">
+          <Link href="/fils-narratifs">
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
               <BookOpen className="w-3 h-3" />
               Fils narratifs
@@ -422,7 +422,7 @@ export default function GalerieOlfactive() {
             {[
               { href: "/plantes", icon: <Leaf className="w-5 h-5" />, label: "Plantes", desc: "La source matérielle", color: "text-green-600 dark:text-green-400" },
               { href: "/molecules", icon: <FlaskConical className="w-5 h-5" />, label: "Molécules", desc: "Le stimulus chimique", color: "text-blue-600 dark:text-blue-400" },
-              { href: "/storylines", icon: <BookOpen className="w-5 h-5" />, label: "Fils narratifs", desc: "L'expérience culturelle", color: "text-purple-600 dark:text-purple-400" },
+              { href: "/fils-narratifs", icon: <BookOpen className="w-5 h-5" />, label: "Fils narratifs", desc: "L'expérience culturelle", color: "text-purple-600 dark:text-purple-400" },
               { href: "/galerie-olfactive", icon: <ImageIcon className="w-5 h-5" />, label: "Galerie", desc: "L'iconographie", color: "text-amber-600 dark:text-amber-400" },
               { href: "/atlas", icon: <MapPin className="w-5 h-5" />, label: "Atlas", desc: "Le smellscape", color: "text-rose-600 dark:text-rose-400" },
             ].map((door) => (
