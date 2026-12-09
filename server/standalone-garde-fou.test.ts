@@ -638,7 +638,7 @@ describe("chaque page de carte se rend, sans rien demander à Manus ni à Google
  * resource », sans que la page y soit pour rien.
  */
 const CRASH_PAGES = [
-  "/recipe-network",
+  "/reseau-recettes", // /recipe-network jusqu'à l'étape 5 du lot E
   "/protocoles",
   "/landraces",
   "/heatmap-correlations",
