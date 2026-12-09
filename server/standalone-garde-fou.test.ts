@@ -661,6 +661,12 @@ const CRASH_PAGES = [
   "/admin/liaison-cigarillos-molecules",
   "/molecule/1",
   "/landraces-cannabis/slug-1",
+  // Lot E, étape 7 c — deux pages qui lisaient une colonne de texte comme un
+  // tableau JSON. La base de test y porte un texte quelconque
+  // (« cross_storyline_ids-1 », « climatic_axis-1 ») : la page doit s'ouvrir
+  // quand même. Sur la vraie base du 14.11, aucune valeur n'est fautive.
+  "/fils-narratifs/slug-1",
+  "/admin/san-andres/echantillons/1/modifier",
 ] as const;
 
 /**
