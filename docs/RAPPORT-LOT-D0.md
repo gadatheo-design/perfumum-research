@@ -1,45 +1,44 @@
 # Rapport du lot D0 — protéger avant d'ouvrir
 
-État au 08.12.2026. Branche `claude/ecstatic-thompson-un2jx4`, partie de `main` (`f87d792`, la fusion de la pull request #6). `main` n'a pas bougé pendant le lot : rien à fusionner avant chaque étape. Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus. `client/src/App.tsx` n'est touché que sur une ligne (la garde entoure le routeur) : aucune route ajoutée, déplacée ni retirée.
+État au 09.12.2026. Branche `claude/ecstatic-thompson-un2jx4`, partie de `main` (`f87d792`, la fusion de la pull request #6). Le lot a été écrit le 08.12 sur ce `main` ; le 09.12, `main` a reçu le lot E (étapes 0 à 4, pull request #5, `b21db32`) et a été fusionné dans la branche. **Tous les chiffres « après » de ce rapport sont ceux du 09.12, mesurés après cette fusion** ; quand le chiffre du 08.12 diffère, il est donné à côté. Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus. `client/src/App.tsx` n'est touché que sur une ligne (la garde entoure le routeur) : aucune route ajoutée, déplacée ni retirée.
 
 ## L'essentiel
 
-- **Sous `/admin`, plus rien ne s'ouvre sans session administrateur.** Sur `main`, sans session, 82 des 83 pages sous `/admin` s'ouvraient et 72 recevaient leurs données. Maintenant : 0. Un compte ordinaire voit « Accès réservé » sur les 83. Une seule garde, sur le préfixe.
+- **Sous `/admin`, plus rien ne s'ouvre sans session administrateur.** Le lot E a rangé les 131 pages d'administration sous `/admin` et mesuré que 93 d'entre elles affichaient leurs données sans session. Maintenant : 0 sur 131. Un compte ordinaire voit « Accès réservé » sur les 131. Une seule garde, sur le préfixe : elle a couvert les 48 pages arrivées avec le lot E sans une ligne de plus.
 - **C'est le serveur qui protège.** 395 procédures passent en `adminProcedure` : 243 lectures publiques, 2 mutations publiques, 150 procédures à connexion seule. Une procédure réservée répond 401 sans session, 403 sans rôle administrateur.
-- **Aucune procédure publique ne rend plus de donnée réservée**, à deux exceptions listées, à trancher : la note des tabacs (`internalNotes`, que les pages publiques affichent) et la liste des échantillons de la fiche plante (gardée, sans ses champs de stock).
-- **Aucune page publique ne reçoit de refus** : 326 pages publiques ouvertes sans session, 0 refus. Deux choses changent pour un visiteur : la cloche des notifications ne s'affiche plus que pour un administrateur, et l'onglet « Échantillons » de la fiche plante ne montre plus lot, quantités, emplacement ni prix.
+- **Aucune procédure publique ne rend plus de donnée réservée**, à deux exceptions listées et tranchées le 09.12 : la note des tabacs (`internalNotes`, descriptive, elle reste publique) et la liste des échantillons de la fiche plante (gardée, sans ses champs de stock).
+- **Aucune page publique ne reçoit de refus** : 264 pages publiques ouvertes sans session, 0 refus. Deux choses changent pour un visiteur : la cloche des notifications ne s'affiche plus que pour un administrateur, et l'onglet « Échantillons » de la fiche plante ne montre plus lot, quantités, emplacement ni prix.
 - **Mutations publiques : 3, chacune justifiée.** Les deux autres (SPARQL) sont réservées. **Exports complets** (`importExport.*`, `export.*`) : tous réservés.
-- **Cinq choses à savoir avant de fusionner** (détail dans « Ce qui reste ouvert ») :
-  1. **des contacts de fournisseurs sont écrits en dur dans le client** : 31 courriels et 10 téléphones, dans cinq pages, dont une page publique (`/recette/colombie/:id`). Le serveur n'y peut rien : ils sont dans le code envoyé au navigateur. Non corrigé, à trancher avant de retirer la porte ;
-  2. les 60 pages que le plan du site range « admin » sont encore à une adresse publique, le temps que le lot E les déplace. Sans session, 36 d'entre elles appellent une procédure maintenant réservée : le visiteur est renvoyé à la connexion après huit secondes environ. « Sourcing », au menu public, en fait partie. Les 24 autres ne reçoivent que des lectures publiques du catalogue, ou n'appellent rien ;
-  3. en mode Manus, un compte ordinaire qui utilisait une page d'administration perd cet accès : c'est voulu, mais à vérifier sur la liste des comptes (requête 1) ;
-  4. 366 lectures publiques que personne n'appelle restent publiques : elles ne rendent aucun champ sensible, mais ce sont autant de portes pour le lot C ;
-  5. la page des chercheurs ne rend aucun courriel seulement parce qu'un défaut lui fait rendre une liste vide. Le test l'attrapera le jour où le défaut sera corrigé.
+- **Deux correctifs de plus, demandés le 09.12, tests poussés d'abord** : après la connexion, `next` ne mène qu'à un chemin du même site ; `analytics.trackEvent` n'écrit plus qu'un `metadata` de 2 Ko au plus.
+- **Ce qui reste ouvert est attribué** (section « Ce qui reste ouvert ») : les contacts de fournisseurs écrits en dur dans le client vont au lot V, et le site reste derrière la porte d'accès d'ici là ; les 366 lectures publiques sans appelant vont au lot C ; le nom de la colonne des notes de tabacs, au lot D.
 
 ## Avant / après
 
-« Avant » : `main` (`f87d792`). « Après » : sommet de la branche. Site construit en mode autonome, base de test rechargée, Chromium.
+Site construit en mode autonome, base de test rechargée, Chromium. Trois états :
+
+- **avant** : `main` du 08.12 (`f87d792`), sans ce lot ;
+- **08.12** : ce lot seul, sur ce `main` (`d9d3dff`) ;
+- **09.12** : sommet de la branche, après la fusion du lot E.
 
 ### Pages
 
-| | Avant | Après |
-|---|---|---|
-| Pages sous `/admin` (routes de `App.tsx`) | 83 | 83 |
-| … ouvertes sans session (pas de renvoi à la connexion) | 82 | 0 |
-| … qui reçoivent des données sans session | 72 | 0 |
-| … ouvertes à un compte ordinaire (sans « Accès réservé ») | 83 | 0 |
-| … fermées à un administrateur | 0 | 0 |
-| Pages publiques ouvertes sans session | 326 | 326 |
-| … qui reçoivent un refus (401 ou 403) | 1 (`/historique-formules`, historique personnel) | 1, la même, laissée et listée |
-| Pages rangées « admin » par le plan du site, encore à une adresse publique | 60 | 60 |
-| … qui reçoivent, sans session, une réponse d'une procédure réservée | non mesuré : leurs procédures étaient publiques | 0 |
-| … qui reçoivent un refus, puis renvoient à la connexion (≈ 8 s) | non mesuré | 36 |
-| … qui ne lisent que des procédures publiques (catalogue) | — | 13 |
-| … qui n'appellent rien à l'ouverture | — | 11 |
+| | Avant | 08.12 | 09.12 |
+|---|---|---|---|
+| Pages sous `/admin` (routes de `App.tsx`) | 83 | 83 | 131 |
+| … ouvertes sans session (pas de renvoi à la connexion) | 82 | 0 | 0 |
+| … qui reçoivent des données sans session | 72 | 0 | 0 |
+| … ouvertes à un compte ordinaire (sans « Accès réservé ») | 83 | 0 | 0 |
+| … fermées à un administrateur | 0 | 0 | 0 |
+| Pages rangées « admin » par le plan du site, encore à une adresse publique | 60 | 60 | 0 |
+| … qui reçoivent un refus, puis renvoient à la connexion (≈ 8 s) | non mesuré | 36 | — |
+| Pages publiques ouvertes sans session | 326 | 326 | 264 |
+| … qui reçoivent un refus (401 ou 403) | 1 (`/historique-formules`, historique personnel) | 1, la même | 1, la même, laissée et listée |
 
-Le brief cite la mesure du lot E : 93 pages lisibles sur 131. Elle est prise sur la branche du lot E, qui range déjà ces pages sous `/admin` ; `docs/RAPPORT-LOT-E.md` n'est pas dans `main`. Sur `main`, 83 pages sont sous `/admin` et 60 autres sont rangées « admin » par `docs/plan-du-site.tsv` : 143 au total. Mes chiffres portent sur ce qui existe dans `main`.
+Le lot E, de son côté, a ouvert sans session les 131 pages de la rubrique « admin » après les avoir rangées sous `/admin` (`docs/RAPPORT-LOT-E.md`, annexe, relevé du 06.12) : **93 affichaient leurs données**. Sur le même périmètre, la garde en laisse 0. Le nombre de pages baisse (471 pages hors redirections le 08.12, 397 le 09.12) parce que le lot E a remplacé les doublons par des redirections.
 
 ### Procédures
+
+Ces chiffres sont les mêmes le 08.12 et le 09.12 : le lot E ne change aucune procédure.
 
 | | Avant | Après |
 |---|---|---|
@@ -55,12 +54,12 @@ Le brief cite la mesure du lot E : 93 pages lisibles sur 131. Elle est prise sur
 
 Lectures publiques, selon les pages qui les appellent (`docs/admin/procedures-publiques.tsv`) :
 
-| Appelée par | Avant | Après |
-|---|---|---|
-| des pages publiques seulement | 293 | 291 |
-| des pages publiques et des pages d'administration | 56 | 52 |
-| des pages d'administration seulement | 223 | 0 |
-| aucune page | 384 | 370 |
+| Appelée par | Avant | 08.12 | 09.12 |
+|---|---|---|---|
+| des pages publiques seulement | 293 | 291 | 292 |
+| des pages publiques et des pages d'administration | 56 | 52 | 51 |
+| des pages d'administration seulement | 223 | 0 | 0 |
+| aucune page | 384 | 370 | 370 |
 
 ### Champs sensibles
 
@@ -81,15 +80,15 @@ Lectures à connexion seule : les 13 qui restent sont appelées de même, par un
 
 | Qui | Ce qui change |
 |---|---|
-| Visiteur sans session | `/admin/*` : renvoi à la connexion. La cloche des notifications n'est plus affichée. Fiche plante, onglet « Échantillons » : plus de lot, de quantités, d'emplacement, de conditions de stockage, de prix ni de fournisseur. 36 pages d'administration encore à une adresse publique le renvoient à la connexion (liste dans « Ce qui reste ouvert », point 2). |
+| Visiteur sans session | `/admin/*` : renvoi à la connexion. La cloche des notifications n'est plus affichée. Fiche plante, onglet « Échantillons » : plus de lot, de quantités, d'emplacement, de conditions de stockage, de prix ni de fournisseur. |
 | Compte ordinaire (mode Manus seulement : en mode autonome, la seule connexion est celle de l'administrateur) | `/admin/*` : page « Accès réservé ». Les 150 procédures à connexion seule des pages d'administration lui répondent 403 : imports, enrichissements, validations, éditions faites depuis l'administration. |
 | Administrateur | Rien. La réponse des procédures mixtes est entière pour lui. |
 
 ## Les décisions prises
 
-1. **Ce qu'est une page d'administration.** Une page sous `/admin`, ou une page que `docs/plan-du-site.tsv` range dans la rubrique « admin ». La garde du navigateur ne vise que le préfixe, comme demandé. Le classement des procédures compte aussi les 60 pages du plan : sans cela, leurs procédures (fournisseurs, stock, journaux) seraient restées publiques jusqu'à la fusion du lot E.
+1. **Ce qu'est une page d'administration.** Une page sous `/admin`, ou une page que `docs/plan-du-site.tsv` range dans la rubrique « admin ». La garde du navigateur ne vise que le préfixe, comme demandé. Le classement des procédures comptait aussi les 60 pages que le plan rangeait « admin » à une adresse publique : sans cela, leurs procédures (fournisseurs, stock, journaux) seraient restées publiques jusqu'à la fusion du lot E. Depuis cette fusion, les deux définitions désignent les mêmes 131 pages.
 2. **Connexion seule ne suffit pas.** Une procédure à connexion seule (`protectedProcedure`) appelée seulement par des pages d'administration devient `adminProcedure`, lecture ou écriture : 150 procédures. En mode Manus, toute personne qui se connecte au portail obtient un compte ordinaire.
-3. **Lectures que personne n'appelle.** Réservées seulement si elles rendaient un champ sensible ou lisaient une table réservée : 15. Les autres restent publiques : 370, dont 366 ne rendent rien de réservé et 4 rendent la note des tabacs (points ouverts 4 et 5).
+3. **Lectures que personne n'appelle.** Réservées seulement si elles rendaient un champ sensible ou lisaient une table réservée : 15. Les autres restent publiques : 370, dont 366 ne rendent rien de réservé et 4 rendent la note des tabacs (points 4 et 5 de « Ce qui reste ouvert »).
 4. **Procédures mixtes.** Gardées publiques ; la réponse perd ses champs réservés hors administration (`publicView`, `server/_core/publicView.ts`). Deux procédures : `plantSamples.getByPlant`, `plantStatistics.getPlantWithDetails`.
 5. **Notifications.** `notifications.list` était appelée par la cloche, sur des pages publiques. Les notifications sont dans la liste des données sensibles du brief : la procédure est réservée et la cloche ne s'affiche plus que pour un administrateur.
 6. **Tables ajoutées de mon chef aux tables réservées** : `gestion_agenda`, `gestion_budget`, `gestion_mentorat`. Aucune procédure publique ne les lit ; elles sont là pour que cela reste vrai.
@@ -102,7 +101,7 @@ Le relevé du 29.11 en comptait 5.
 | Mutation | Décision | Raison |
 |---|---|---|
 | `auth.logout` | Publique | Efface le cookie de session de celui qui l'appelle. Rien d'autre n'est écrit. |
-| `analytics.trackEvent` | Publique | Compte une consultation (fiche vue, recherche) depuis les pages publiques : c'est le visiteur anonyme qu'elle compte. Écrit une ligne dans `analytics_events`. Voir « hors périmètre », point 3. |
+| `analytics.trackEvent` | Publique | Compte une consultation (fiche vue, recherche) depuis les pages publiques : c'est le visiteur anonyme qu'elle compte. Écrit une ligne dans `analytics_events`, bornée depuis le 09.12 : `metadata` de 2 Ko au plus, objet ou texte ; `entityType` de 50 caractères ; `entityId` entier. |
 | `formulation.calculateDilution` | Publique | Calcul pur, sans lecture ni écriture en base ; mutation par sa forme seulement. |
 | `sparql.europeanaQuery` | **Réservée** | Appelée par trois pages d'administration seulement ; envoie une requête libre à Europeana. |
 | `sparql.internalQuery` | **Réservée** | Mêmes pages ; exécute une requête libre et écrit dans un cache. |
@@ -127,56 +126,81 @@ Les 17 procédures `importExport.*` et `export.*` sont réservées. Avant : les 
 | `05c4405` | **Étape 4.** Procédures mixtes : `publicView`, fiche plante ; 4 dernières procédures réservées ; listes d'exceptions. | `pnpm test:smoke` : 4 fichiers, 30 tests verts. `server/public-view.test.ts` : 3/3. |
 | `468520d` | Inventaire d'après ; nouvelle valeur « exception listée ». | 713 lectures publiques, 0 « à réserver », 0 « à nettoyer ». |
 | `325d53a` | Tests d'intégration alignés sur les nouveaux refus (4 fichiers, 15 tests) ; garde-fou : mesure des 60 pages du plan encore à une adresse publique. | Intégration : mêmes 134 échecs que `main`, aucun nouveau. `garde-admin` : 6 tests verts ; `champs-sensibles` : 5 tests verts. |
-| ce commit | Ce rapport, `CLAUDE.md`. | — |
+| `d9d3dff` | Ce rapport (version du 08.12), `CLAUDE.md`. | Intégration continue : tous les contrôles verts. |
+| `f264ecc` | **09.12.** Fusion de `main` (lot E, étapes 0 à 4). Deux conflits, `package.json` et `CLAUDE.md`, résolus en gardant les deux côtés. | `pnpm test` : 131 fichiers verts sur l'arbre fusionné, sans rien retoucher. |
+| `5089a10` | Deux tests, avant leurs correctifs : `server/login-next.test.ts`, `server/analytics-track-event.test.ts`. La règle de `next` sort de `Login.tsx` sans changer (`shared/safeNextPath.ts`) pour être testée. | Rouges comme attendu : 3 tests sur `next`, 13 sur `trackEvent`. Poussé rouge, voulu (règle 9). |
+| `34daa09` | `next` ne mène qu'à un chemin du même site : adresse absolue, « // », barre inverse, caractères de contrôle et espaces sont refusés ; l'adresse est résolue comme le fait le navigateur et doit rester sur le site. | `login-next` : 8/8. |
+| `1a8a104` | `analytics.trackEvent` : `metadata` objet ou texte de 2 Ko au plus (en octets), `entityType` de 50 caractères, `entityId` entier dans sa colonne ; le reste est refusé avant toute écriture. | `analytics-track-event` : 21/21, dont les six formes d'appel du site, inchangées. |
+| `066a1b5` | Garde-fou : connexion par le formulaire, dans Chromium, avec cinq valeurs de `next`. | `garde-admin` : 7 tests verts. |
+| `ff295a1` | Inventaire rejoué après la fusion. | 713 lectures publiques ; 397 pages, 131 d'administration, toutes sous `/admin`. |
+| ce commit | Ce rapport mis à jour : chiffres du 09.12, réponses de Cowork, décisions. | — |
 
 ## Résultat de chaque vérification
 
-Au sommet de la branche, dans cet environnement (MySQL 8 en conteneur, base de test rechargée, Chromium).
+Au sommet de la branche, le 09.12, après la fusion du lot E, dans cet environnement (MySQL 8 en conteneur, base de test rechargée, Chromium).
 
 | Vérification | Résultat |
 |---|---|
-| `pnpm test` | 128 fichiers, 1 735 tests verts, 1 ignoré (comme sur `main`). |
+| `pnpm test` | 133 fichiers, 1 808 tests verts, 1 ignoré (comme sur `main`). |
 | `pnpm check` | Aucune erreur. |
 | `pnpm build:standalone` | Construit. |
 | `pnpm build` (mode Manus) | Construit. |
 | `pnpm test:smoke` (fumée, corrections du lot B, pages du lot E0, champs sensibles) | 4 fichiers, 31 tests verts : 713 lectures publiques appelées, aucune erreur serveur, aucun champ sensible, aucune table réservée hors exceptions. |
-| `pnpm test:standalone` (garde-fou autonome, puis garde de l'administration) | 2 fichiers, 64 tests verts. Garde : 83 pages `/admin`, 0 ouverte sans session, 0 sans « Accès réservé » pour un compte ordinaire, 0 fermée à l'administrateur ; 60 pages du plan, 0 réponse d'une procédure réservée ; 326 pages publiques, 0 refus. |
-| `pnpm test:integration` (hors les suites ci-dessus) | 134 échecs sur 610, **les mêmes que sur `main`** : ces tests attendent les données réelles (« au moins 30 sources »). Aucun échec nouveau ; les 15 tests que les nouveaux refus cassaient sont alignés. |
+| `pnpm test:standalone` (garde-fou autonome, puis garde de l'administration) | 2 fichiers, 123 tests verts. Garde : 131 pages `/admin`, 0 ouverte sans session, 0 qui reçoit des données, 0 sans « Accès réservé » pour un compte ordinaire, 0 fermée à l'administrateur ; 0 page d'administration à une adresse publique ; 264 pages publiques, 0 refus ; connexion par le formulaire, `next` reste sur le site. |
+| `pnpm test:integration` (hors les suites ci-dessus) | 134 échecs sur 610, **les mêmes que sur `main`** (`b21db32`) : ces tests attendent les données réelles (« au moins 30 sources »). Aucun échec nouveau ; les 15 tests que les nouveaux refus cassaient sont alignés. |
 | `pnpm inventaire:procedures` | Rejoué : 713 lectures publiques, 9 + 2 exceptions listées. |
+| Intégration continue, version du 08.12 (`d9d3dff`) | Tous les contrôles verts, vérifiés aussi par Cowork. |
 
 ## Ce qui n'a pas pu être vérifié
 
 1. **Le mode Manus, dans un navigateur.** La garde passe par `useAuth` et `getLoginUrl()`, communs aux deux modes, et `pnpm build` construit. Mais le renvoi au portail Manus et le retour après connexion ne se testent pas sans service Manus. Le garde-fou ne tourne qu'en mode autonome.
 2. **Les données réelles.** La mesure d'exposition se fait sur la base de test. Une procédure qui ne rend un champ sensible que pour certaines lignes (un JSON libre, par exemple) n'est pas vue. D'où les requêtes ci-dessous.
 3. **Les arguments.** Chaque procédure est appelée avec un argument minimal. 5 lectures publiques répondent « ligne introuvable », 10 dépendent d'une source externe coupée, 1 n'a reçu aucun argument valide : leur réponse n'a pas été lue. Elles sont marquées dans la colonne `mesure` de l'inventaire.
-4. **Les 131 pages du lot E.** Le lot E n'est pas dans `main`. La garde vise le préfixe et le test relit `App.tsx` à chaque lancement : les pages qu'il rangera sous `/admin` seront gardées et vérifiées sans rien changer. À confirmer en relançant `pnpm test:standalone` après sa fusion.
+4. ~~Les 131 pages du lot E.~~ **Vérifié le 09.12.** Le lot E est fusionné dans la branche ; `pnpm test:standalone` a relu `App.tsx` et ouvert les 131 pages sous `/admin` avec les trois visiteurs, sans qu'une ligne de la garde ni du test ait changé.
 5. **L'appel écrit en dur.** La lecture du client reconnaît `trpc.a.b.useQuery`, `utils.a.b`, et les adresses `/api/trpc/…` écrites en dur. Un appel construit autrement lui échapperait ; je n'en ai pas trouvé.
 
 ## Ce qui reste ouvert
 
-1. **Contacts de fournisseurs écrits en dur dans le client.** Courriels : `RecetteColombie.tsx` (17), `SourcingFrance.tsx` (4), `SourcingInde.tsx` (4), `SourcingMadagascar.tsx` (4), `SourcingColombie.tsx` (2). Téléphones : `SourcingFrance.tsx` (4), `SourcingInde.tsx` (4), `SourcingColombie.tsx` (2). Les quatre pages de sourcing sont rangées « admin » par le plan ; `/recette/colombie/:id` est une page publique, et elle affiche le contact de ses fournisseurs. Ces données ne passent par aucune procédure : elles sont dans le code du site, que tout navigateur télécharge, même pour une page gardée. Je n'y ai pas touché : les retirer d'une page publique lui ôte ce qu'elle affiche (règle du lot), et les déplacer en base est une modification de données (règle 7). Deux voies : les mettre en base derrière une procédure réservée (script dans `deploy/`), ou décider qu'ils sont publics. **À trancher avant de retirer la porte d'accès.**
-2. **Les 60 pages du plan encore à une adresse publique.** La garde ne les voit pas ; le serveur les protège. Sans session, 36 reçoivent un refus et finissent à la connexion, environ huit secondes après l'ouverture (le client retente trois fois avant d'abandonner) : `/analytics/advanced`, `/batch-import`, `/bibliographie-globale`, `/conformite-ifra`, `/contributor/links`, `/coverage-goal`, `/enrichissement`, `/enrichment`, `/galerie`, `/galerie/import`, `/gallery`, `/ghost-variety/:id/upload-image`, `/ghost-variety/new`, `/h2-linking`, `/inventory-dashboard`, `/linking-dashboard`, `/molecule-recette-audit`, `/molecule-recette-dragdrop`, `/outils/enrichissement-pubchem`, `/plant-molecule-linking`, `/plant-terroir-audit`, `/plant-terroir-dragdrop`, `/plant-terroir-import-csv`, `/plants/:id/edit`, `/reference-entity-link-manager`, `/sources/pyrfume`, `/sourcing-hub`, les sept pages `/sourcing/<pays ou filière>`, `/stock-dashboard`, `/tableau-inventaire`. `/sourcing-hub` est au menu public (`MegaMenu.tsx`) : le plan le dit déjà (« sous /admin, décidé le 6.12 ; au menu public aujourd'hui »). Avec un compte ordinaire, ces pages s'ouvrent et leurs procédures réservées répondent 403 (déduit du serveur, non mesuré dans un navigateur). Tout cela disparaît quand le lot E range ces pages sous `/admin` : la garde les prend alors en charge. Si ce lot est fusionné avant le lot E, c'est l'état intermédiaire à accepter. Le garde-fou relève ces pages à chaque lancement.
-3. **Comptes ordinaires en mode Manus.** Un compte au rôle `user` qui se servait d'une page d'administration reçoit maintenant « Accès réservé ». Si un collaborateur est dans ce cas, il lui faut le rôle `admin` (requête 1). Il n'existe que deux rôles : pas de rôle intermédiaire « contributeur ».
-4. **366 lectures publiques sans appelant.** Elles ne rendent aucun champ sensible sur la base de test. Les réserver toutes aurait pu casser un usage que la lecture du client ne voit pas (un script, un lien direct). À trancher par le lot C : ouvrir ce qui doit l'être, réserver le reste. Liste : `appelee_par = aucune` et `acces = publique` dans l'inventaire.
-5. **`tabacs.internalNotes`.** Neuf procédures publiques la rendent et les pages des tabacs l'affichent. Si ce sont des notes descriptives, renommer la colonne un jour ; si ce sont des notes internes, les retirer de la réponse publique (`publicView`, une ligne par procédure). Requête 3.
-6. **Chercheurs.** `research.getResearchers` fait `SELECT * FROM researchers`, qui contient une colonne `email`. Elle ne rend aujourd'hui qu'une liste vide, par un défaut connu (elle prend la première ligne pour la liste : `CLAUDE.md`, « Ce que rend la base »). Le jour où ce défaut sera corrigé, `server/champs-sensibles.test.ts` échouera : il faudra alors décider si le courriel d'un chercheur est public. Non corrigé : hors périmètre.
-7. **Fiche plante.** L'onglet « Échantillons » garde identifiant, partie de la plante, état, année, qualité. Si même l'existence d'un échantillon est réservée, il faut retirer l'onglet des pages publiques : décision d'affichage, pas prise ici.
+Chaque point porte la décision du 09.12.
 
-## Relevé hors périmètre, non corrigé
+1. **Contacts de fournisseurs écrits en dur dans le client.** Courriels : `RecetteColombie.tsx` (17), `SourcingFrance.tsx` (4), `SourcingInde.tsx` (4), `SourcingMadagascar.tsx` (4), `SourcingColombie.tsx` (2). Téléphones : `SourcingFrance.tsx` (4), `SourcingInde.tsx` (4), `SourcingColombie.tsx` (2). Les pages de sourcing sont maintenant sous `/admin` ; `/recette/colombie/:id` est une page publique, et elle affiche le contact de ses fournisseurs. Ces données ne passent par aucune procédure : elles sont dans le code du site, que tout navigateur télécharge, même pour une page gardée. **Décision : pas dans ce lot.** Le lot V (« dire vrai ») les sortira du code et les rangera en base derrière une procédure réservée, avec un script de `deploy/` (`--liste` puis `--appliquer`) ; il retirera aussi les « partenaires » sans source des pages Sourcing. **Le site reste derrière la porte d'accès d'ici là.**
+2. **Les pages d'administration encore à une adresse publique.** Elles étaient 60 le 08.12 ; 36 renvoyaient le visiteur à la connexion après huit secondes environ. **Réglé le 09.12 par la fusion du lot E** : il n'en reste aucune, les 131 pages d'administration sont sous `/admin` et passent par la garde. Le garde-fou continue de relever ce cas à chaque lancement : une page que le plan rangerait « admin » sans la déplacer y paraîtrait.
+3. **Comptes ordinaires en mode Manus.** Un compte au rôle `user` reçoit « Accès réservé » sous `/admin`. **Décision : rien à faire.** La copie de la vraie base compte 2 comptes `admin` et 6 comptes `user` ; sur Render, en mode autonome, seul l'administrateur local se connecte.
+4. **366 lectures publiques sans appelant.** Elles ne rendent aucun champ sensible sur la base de test. **Décision : au lot C**, qui ouvrira ce qui doit l'être et réservera le reste. Liste : `appelee_par = aucune` et `acces = publique` dans l'inventaire.
+5. **`tabacs.internalNotes`.** Neuf procédures publiques la rendent et les pages des tabacs l'affichent. **Décision : publique.** Sur la vraie base, 25 tabacs sur 38 ont une note, et elles sont descriptives. Les neuf exceptions restent dans `CHAMPS_PERMIS` ; le changement de nom de la colonne ira au lot D.
+6. **Chercheurs.** `research.getResearchers` fait `SELECT * FROM researchers`, qui contient une colonne `email`. Elle ne rend aujourd'hui qu'une liste vide, par un défaut connu (elle prend la première ligne pour la liste : `CLAUDE.md`, « Ce que rend la base »). **Décision : rien à faire aujourd'hui.** La vraie base compte 11 chercheurs et aucun courriel ; le jour où le défaut sera corrigé, `server/champs-sensibles.test.ts` échouera et il faudra trancher.
+7. **Fiche plante.** L'onglet « Échantillons » garde identifiant, partie de la plante, état, année, qualité. **Décision : laissé tel quel.** `plant_samples` est vide sur la vraie base : l'onglet ne montre rien.
 
-1. **`Login.tsx`** accepte tout `next` qui commence par `/` : `//exemple.test` y passe, donc un renvoi vers un autre site après connexion.
+## Relevé hors périmètre
+
+Relevés en chemin. Deux ont été corrigés le 09.12, à la demande ; les autres ne le sont pas.
+
+1. ~~`Login.tsx` accepte tout `next` qui commence par `/` : `//exemple.test` y passe, donc un renvoi vers un autre site après connexion.~~ **Corrigé le 09.12** (`34daa09`, test `server/login-next.test.ts`, et dans Chromium par le garde-fou).
 2. **Écritures à connexion seule sur des pages publiques** : 185 mutations restent ouvertes à tout compte connecté : une page publique les appelle (`rawMaterials.update`, `researchAxes.delete`, par exemple), ou aucune page. En mode autonome, seul l'administrateur se connecte ; en mode Manus, tout compte du portail. À revoir avec le lot D.
-3. **`analytics.trackEvent`** accepte un champ `metadata` sans forme ni taille (`z.unknown()`, corps jusqu'à 50 Mo) : un visiteur peut remplir `analytics_events`.
+3. ~~`analytics.trackEvent` accepte un champ `metadata` sans forme ni taille (`z.unknown()`, corps jusqu'à 50 Mo) : un visiteur peut remplir `analytics_events`.~~ **Corrigé le 09.12** (`1a8a104`, test `server/analytics-track-event.test.ts`). Reste vrai : chaque appel écrit une ligne ; c'est le limiteur de débit (300 appels par quart d'heure et par adresse) qui borne leur nombre, et la limite de 50 Mo du corps de requête vaut toujours pour tout le serveur.
 4. **Procédures publiques qui déclenchent un appel sortant** à chaque appel (`bibliography.searchEuropePMC`, `searchOpenAlex`, etc.) : à borner avant l'ouverture, avec le lot C.
 5. **Appels du client à des procédures qui n'existent pas** : `ExportBibliographique.tsx:44` (`bibliography.generateBulkCitations`), `ImportCSV.tsx:21-22` (`importMolecules`, `importPlants`).
-6. **Routes déclarées deux fois** dans `App.tsx` : `/inventaire` et `/ifra`. Seule la première sert ; `Inventaire` et `IFRACompliance` sont inatteignables à ces adresses.
+6. ~~Routes déclarées deux fois dans `App.tsx` : `/inventaire` et `/ifra`.~~ Réglé par le lot E, qui a mis en commentaire la seconde déclaration de chacune.
 7. **`ExtractionMethodsAdmin.tsx`** n'a pas de route.
 8. **Deux lectures à connexion seule échouent** sur la base de test avec une erreur serveur : `extractionMethodsAdmin.getStats` (requête refusée) et `varietyGenealogyImport.getHistory`. Le test de fumée ne couvre que les lectures publiques ; elles n'ont pas d'appelant dans le client.
-9. **`pnpm test:integration`** : 134 tests échouent sur la base de test, sur `main` comme ici ; aucun workflow ne les lance.
+9. **`pnpm test:integration`** : 134 tests échouent sur la base de test, sur `main` comme ici, parce qu'ils attendent les données réelles.
 
 ## Requêtes à rejouer sur une copie de la vraie base
 
 Lecture seule. Aucune ne rend un courriel ni un téléphone. Rejouées sur la base de test : elles s'exécutent toutes.
+
+**Rejouées par Cowork sur la copie de la vraie base, le 09.12** (lecture seule) :
+
+| Requête | Réponse | Conséquence |
+|---|---|---|
+| 1. Comptes | 2 comptes `admin` (1 local, celui de Render ; 1 Google, de l'époque Manus) ; 6 comptes `user` (courriel 2, Google 3, Apple 1) | Sur Render, seul l'administrateur local se connecte : aucun compte ne perd un accès dont il se servait. |
+| 2. Fournisseurs | `extended_suppliers` : 26 lignes, 0 courriel, 0 téléphone, 11 personnes de contact. `verified_suppliers` : 0 ligne | Les 11 personnes de contact sont derrière des procédures réservées. Les courriels et téléphones de fournisseurs ne sont pas en base : ils sont dans le code du client (point ouvert 1). |
+| 3. Note des tabacs | 25 notes sur 38, descriptives (« Tabac oriental bulgare de haute qualité. Profil floral et miellé… ») | Elles restent publiques. |
+| 4. Échantillons | `plant_samples` : 0 ligne | L'onglet « Échantillons » ne montre rien ; laissé tel quel. |
+| 5. Chercheurs | 11 lignes, 0 courriel | Rien à protéger aujourd'hui ; le test veille. |
+| 6. Notifications et contributions | 4 notifications ; 0 contribution de plante, 0 de molécule | Les 4 notifications ne sont plus lisibles que par un administrateur. |
+
+Les requêtes d'origine, pour les rejouer plus tard :
 
 ```sql
 -- 1. Qui peut entrer dans l'administration, et qui n'y entre plus.
