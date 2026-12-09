@@ -1510,8 +1510,12 @@ describe("lot E, étape 6 : le menu et les pages de rubrique", () => {
     }
   }, 90_000);
 
-  it("l'en-tête : sept groupes sur une ligne ; le titre d'un groupe mène à sa page de rubrique, ses entrées sont celles du plan", async () => {
+  /** Les titres courts de la barre de l'en-tête (lot E, étape 7) ; le titre complet reste en tête de chaque panneau. */
+  const TITRES_COURTS = ["Découvrir", "Plantes", "Molécules", "Matières", "Traditions", "Relations", "Projet"];
+
+  it.each([1024, 1280])("l'en-tête à %i px : sept groupes sur une ligne, sans défilement ; chaque panneau dans la fenêtre, sous son titre complet, avec les entrées du plan", async largeur => {
     const page = await context!.newPage();
+    await page.setViewportSize({ width: largeur, height: 900 });
     const errors = consoleErrorsOf(page);
     try {
       await openAndSettle(page, "/glossaire");
@@ -1520,7 +1524,9 @@ describe("lot E, étape 6 : le menu et les pages de rubrique", () => {
         const boutons = [...nav.querySelectorAll(":scope > div > button")];
         const cadres = boutons.map(bouton => bouton.getBoundingClientRect());
         return {
+          // La barre affiche le titre court ; le nom du bouton, pour un lecteur d'écran, reste le titre complet.
           groupes: boutons.map(bouton => (bouton.textContent ?? "").trim()),
+          noms: boutons.map(bouton => bouton.getAttribute("aria-label")),
           // Les sept titres tiennent sur une ligne, dans la fenêtre, sans se chevaucher.
           uneLigne: new Set(cadres.map(cadre => Math.round(cadre.top))).size === 1,
           dansLaFenetre: cadres.every(cadre => cadre.left >= 0 && cadre.right <= window.innerWidth),
@@ -1528,7 +1534,10 @@ describe("lot E, étape 6 : le menu et les pages de rubrique", () => {
           sansDefilement: document.documentElement.scrollWidth <= window.innerWidth,
         };
       });
-      expect(barre).toEqual({ groupes: [...RUBRIQUES_PUBLIQUES], uneLigne: true, dansLaFenetre: true, sansChevauchement: true, sansDefilement: true });
+      expect(barre).toEqual({ groupes: TITRES_COURTS, noms: [...RUBRIQUES_PUBLIQUES], uneLigne: true, dansLaFenetre: true, sansChevauchement: true, sansDefilement: true });
+      // À cette largeur, le menu de l'en-tête remplace le menu mobile : ni bouton « Ouvrir le menu », ni barre du bas.
+      expect(await page.getByRole("button", { name: "Ouvrir le menu" }).isVisible()).toBe(false);
+      expect(await page.locator('nav[aria-label="Navigation mobile"]').isVisible()).toBe(false);
 
       for (const nom of RUBRIQUES_PUBLIQUES) {
         await menu.getByRole("button", { name: nom, exact: true }).hover();
@@ -1539,12 +1548,15 @@ describe("lot E, étape 6 : le menu et les pages de rubrique", () => {
           const cadre = element.getBoundingClientRect();
           return {
             titre: element.querySelector("a[data-titre-de-groupe]")?.getAttribute("href") ?? null,
+            titreComplet: (element.querySelector("a[data-titre-de-groupe]")?.textContent ?? "").trim(),
             entrees: [...element.querySelectorAll("a[data-entree-de-menu]")].map(lien => ({ adresse: lien.getAttribute("href"), titre: (lien.textContent ?? "").trim() })),
             dansLaFenetre: cadre.left >= 0 && cadre.right <= window.innerWidth,
           };
         });
         const attendu = plan.lignes.filter(ligne => ligne.rubrique === nom && ligne.sort === "menu").map(ligne => ({ adresse: ligne.adresseCanonique, titre: ligne.titre }));
-        expect({ ...vu, entrees: trier(vu.entrees) }, nom).toEqual({ titre: `/rubriques/${slug(nom)}`, entrees: trier(attendu), dansLaFenetre: true });
+        expect({ ...vu, entrees: trier(vu.entrees) }, nom).toEqual({ titre: `/rubriques/${slug(nom)}`, titreComplet: nom, entrees: trier(attendu), dansLaFenetre: true });
+        // Un panneau ouvert ne fait pas défiler la page de côté.
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), nom).toBe(true);
       }
 
       // Le titre du dernier groupe ouvert mène à sa page.
