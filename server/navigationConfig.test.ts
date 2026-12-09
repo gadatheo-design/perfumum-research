@@ -99,11 +99,11 @@ describe("navigationConfig.ts — intégrité structurelle", () => {
   });
 
   // Lot E, étape 1 : l'entrée visait /traditions-olfactives, sans route, et le
-  // lot E0 l'avait mise en commentaire. La page existe, à /civilisations ;
-  // elle prendra l'adresse /traditions-olfactives à l'étape 5.
+  // lot E0 l'avait mise en commentaire. La page existait, à /civilisations ;
+  // l'étape 5 lui donne l'adresse /traditions-olfactives.
   it("l'entrée « Traditions olfactives » mène à la page des civilisations", () => {
     const entree = getAllNavItems().find(item => /^traditions olfactives$/i.test(item.label));
-    expect(entree?.href).toBe("/civilisations");
+    expect(entree?.href).toBe("/traditions-olfactives");
   });
 
   it("Header.tsx référence navigationConfig", () => {

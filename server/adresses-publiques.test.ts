@@ -26,7 +26,7 @@ import { firstRouteFor, routesDuSite } from "./test-support/client-routes";
 import { estGardee, estRenommee, lirePlan, motif, RUBRIQUES_PUBLIQUES } from "./test-support/plan-du-site";
 
 /** Les rubriques faites, dans l'ordre du brief (Découvrir, Traditions et patrimoine, Molécules, Relations, Projet et sources, Matières et formules, Plantes et terroirs). */
-export const RUBRIQUES_RENOMMEES: string[] = ["Découvrir"];
+export const RUBRIQUES_RENOMMEES: string[] = ["Découvrir", "Traditions et patrimoine"];
 
 /** Le nombre d'adresses renommées par rubrique, tel que le brief le donne. */
 const ATTENDU: Record<string, number> = {

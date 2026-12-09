@@ -95,8 +95,8 @@ const MAP_PAGES: MapPage[] = [
   },
   { file: "pages/CarteInteractiveTerroirs.tsx", url: "/carte-interactive-terroirs" },
   { file: "pages/CartePlantesGPS.tsx", url: "/carte-plantes-gps" },
-  // Lot E, étape 3 : /admin/europeana-map redirige vers /europeana-map, où la même carte est servie.
-  { file: "pages/admin/EuropeanaMap.tsx", url: "/europeana-map" },
+  // Lot E, étapes 3 et 5 : /admin/europeana-map et /europeana-map redirigent vers /carte-europeana, où la carte est servie.
+  { file: "pages/admin/EuropeanaMap.tsx", url: "/carte-europeana" },
   { file: "pages/CarteOrigines.tsx", url: "/outils/carte-origines" },
   // Lot E, étape 4 : la page de sourcing est servie sous /admin ; /sourcing-hub y redirige.
   { file: "pages/SourcingHub.tsx", url: "/admin/sourcing", reveal: { role: "button", name: /carte/i } },
@@ -930,7 +930,7 @@ const ONE_HEADER_PAGES: Array<{ url: string; filsAriane?: number }> = [
   // Aucun en-tête le 06.12.
   { url: "/resines-encens" },
   { url: "/plantes/par-molecule" },
-  { url: "/europeana-map" },
+  { url: "/carte-europeana" },
   { url: "/ghost-variety/1" },
 ];
 
@@ -1078,7 +1078,7 @@ describe("lot E, étape 1 bis : chaque page gardée, un en-tête, un pied de pag
  * présents pour l'administrateur.
  */
 const OPENED_PAGES: { url: string; titre: string; horsBalise?: boolean; onglet?: RegExp; ecritures?: string[] }[] = [
-  { url: "/historic-cigarettes", titre: "Cigarettes Historiques" },
+  { url: "/cigarettes-historiques", titre: "Cigarettes Historiques" },
   { url: "/molecular-transformations", titre: "Transformations Moléculaires", ecritures: ["Ajouter une transformation"] },
   { url: "/perique-compounds", titre: "Composés du Perique" },
   { url: "/tabacs-naturels", titre: "Tabacs Naturels" },
