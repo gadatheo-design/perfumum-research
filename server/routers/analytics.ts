@@ -5,6 +5,31 @@ import * as db from "../db";
 import { SQL } from "drizzle-orm";
 import { molecules, recettes } from "../../drizzle/schema";
 
+/** Taille maximale de `metadata` d'un événement, en octets une fois écrit en JSON. */
+export const TRACK_EVENT_METADATA_MAX_BYTES = 2048;
+
+/**
+ * `metadata` d'un événement : un objet, ou le texte que certaines pages
+ * envoient déjà (un objet écrit en JSON), de 2 Ko au plus. Ni tableau, ni
+ * nombre, ni booléen.
+ */
+const trackEventMetadata = z
+  .union([z.string(), z.record(z.string(), z.unknown())])
+  .optional()
+  .refine(
+    value => {
+      if (value === undefined) return true;
+      try {
+        const written = typeof value === "string" ? value : JSON.stringify(value);
+        return Buffer.byteLength(written, "utf8") <= TRACK_EVENT_METADATA_MAX_BYTES;
+      } catch {
+        // Valeur qui ne s'écrit pas en JSON.
+        return false;
+      }
+    },
+    { message: `metadata : ${TRACK_EVENT_METADATA_MAX_BYTES} octets au plus` }
+  );
+
 export const analyticsRouter = router({
   getStatistics: adminProcedure.query(async () => {
     const molecules = await db.getAllMolecules();
@@ -52,12 +77,16 @@ export const analyticsRouter = router({
   }),
   
   // public-write: justifié — beacon analytics anonyme, fonctionne avec ou sans utilisateur connecté, écrit uniquement dans analytics_events
+  // Mutation publique : un visiteur sans session l'appelle. Ce qu'elle écrit
+  // dans analytics_events est borné (lot D0) ; le reste est refusé.
   trackEvent: publicProcedure
     .input(z.object({
       eventType: z.enum(['molecule_view', 'recipe_view', 'terpene_view', 'pdf_export', 'favorite_add', 'favorite_remove', 'search_query']),
-      entityType: z.string().optional(),
-      entityId: z.number().optional(),
-      metadata: z.unknown().optional(),
+      // Colonne entity_type : varchar(50).
+      entityType: z.string().max(50).optional(),
+      // Colonne entity_id : int.
+      entityId: z.number().int().min(0).max(2_147_483_647).optional(),
+      metadata: trackEventMetadata,
     }))
     .mutation(async ({ input, ctx }) => {
       await db.trackEvent(
