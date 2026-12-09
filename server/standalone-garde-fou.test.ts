@@ -97,16 +97,16 @@ const MAP_PAGES: MapPage[] = [
   { file: "pages/CartePlantesGPS.tsx", url: "/carte-plantes-gps" },
   // Lot E, étapes 3 et 5 : /admin/europeana-map et /europeana-map redirigent vers /carte-europeana, où la carte est servie.
   { file: "pages/admin/EuropeanaMap.tsx", url: "/carte-europeana" },
-  { file: "pages/CarteOrigines.tsx", url: "/outils/carte-origines" },
+  { file: "pages/CarteOrigines.tsx", url: "/carte-origines-molecules" }, // /outils/carte-origines jusqu'à l'étape 5 du lot E
   // Lot E, étape 4 : la page de sourcing est servie sous /admin ; /sourcing-hub y redirige.
   { file: "pages/SourcingHub.tsx", url: "/admin/sourcing", reveal: { role: "button", name: /carte/i } },
   { file: "pages/CarteTerroirsPlantes.tsx", url: "/carte-terroirs-plantes" },
   { file: "pages/PatrimoineMenace.tsx", url: "/patrimoine-menace", reveal: { role: "button", name: /afficher la carte/i }, minShapes: 5 },
-  { file: "pages/GhostVarietiesExplorer.tsx", url: "/ghost-varieties-explorer", reveal: { role: "button", name: /vue carte/i }, popup: false },
+  { file: "pages/GhostVarietiesExplorer.tsx", url: "/herbier-des-disparus", reveal: { role: "button", name: /vue carte/i }, popup: false },
   // Lot E, étape 1 : cette entrée ouvrait /terroirs, qui affichait l'Atlas des plantes (PlantsHub) et
   // sa carte (CarteContent, ligne suivante) : TerroirsMap n'était pas rendue. Seule la page Terroirs
-  // la monte, à /terroirs-legacy. Un clic sur un marqueur y ouvre une fiche de la page.
-  { file: "components/TerroirsMap.tsx", url: "/terroirs-legacy", reveal: { role: "tab", name: /carte/i }, popup: false },
+  // la monte, à /anciennes/terroirs (/terroirs-legacy jusqu'à l'étape 5). Un clic sur un marqueur y ouvre une fiche de la page.
+  { file: "components/TerroirsMap.tsx", url: "/anciennes/terroirs", reveal: { role: "tab", name: /carte/i }, popup: false },
   { file: "components/content/CarteContent.tsx", url: "/plantes?tab=carte", reveal: { role: "tab", name: /carte/i } },
   { file: "components/TerroirMapLeaflet.tsx", url: "/carte-terroirs", popup: false },
 ];
@@ -640,7 +640,7 @@ describe("chaque page de carte se rend, sans rien demander à Manus ni à Google
 const CRASH_PAGES = [
   "/reseau-recettes", // /recipe-network jusqu'à l'étape 5 du lot E
   "/protocoles",
-  "/landraces",
+  "/landraces-cannabis", // /landraces jusqu'à l'étape 5
   "/heatmap-correlations",
   "/reseau-axes",
   "/profils-terpeniques", // /terpene-profiles le 16.11 ; elle y redirige depuis l'étape 3 du lot E
@@ -660,7 +660,7 @@ const CRASH_PAGES = [
   "/gallery",
   "/admin/liaison-cigarillos-molecules",
   "/molecule/1",
-  "/landraces/slug-1",
+  "/landraces-cannabis/slug-1",
 ] as const;
 
 /**
@@ -931,7 +931,7 @@ const ONE_HEADER_PAGES: Array<{ url: string; filsAriane?: number }> = [
   { url: "/resines-encens" },
   { url: "/plantes/par-molecule" },
   { url: "/carte-europeana" },
-  { url: "/ghost-variety/1" },
+  { url: "/herbier-des-disparus/1" }, // /ghost-variety/1 jusqu'à l'étape 5
 ];
 
 describe("lot E, étape 1 : un en-tête et un pied de page, ni plus ni moins", () => {
