@@ -1,6 +1,6 @@
 # Rapport du lot E — Navigation
 
-État au 09.12.2026, après les étapes 0 à 6 : le lot est fait. Les étapes 0 à 4 sont dans la pull request #5, « Lot E — Navigation », avec la fusion de `main` (suite du lot E0, pull request #6). Les étapes 5 et 6 vont dans une autre pull request, « Lot E — étapes 5 et 6 », sur la branche `claude/lot-e-etapes-5-6-179682310322819` (décision du 07.12) : la pull request #8. Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
+État au 09.12.2026, après les étapes 0 à 6 : le lot est fait. Les étapes 0 à 4 sont dans `main` : la pull request #5, « Lot E — Navigation », a été fusionnée le 09.12 (`b21db32`). Les étapes 5 et 6 vont dans une autre pull request, « Lot E — étapes 5 et 6 », sur la branche `claude/lot-e-etapes-5-6-179682310322819` (décision du 07.12) : la pull request #8. Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
 
 Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/plan-du-site.tsv`, tel qu'il est versé dans le dépôt.
 
@@ -312,7 +312,7 @@ Le brief ne demandait que les quatre pages pivots. Je suis allé au-delà pour d
 
 ### Étape 5
 
-Faite le 09.12, sur la branche `claude/lot-e-etapes-5-6-179682310322819`. Deux consignes du 07.12 n'ont pas pu être suivies à la lettre, parce que la pull request #5 n'était pas encore fusionnée au moment du travail. La branche ne part pas de `main` mais de la tête de la #5 (`d59f730`), dont l'étape 5 dépend : la nouvelle pull request, basée sur `main`, montre donc aussi les étapes 0 à 4 tant que la #5 n'est pas fusionnée, et se réduit aux étapes 5 et 6 dès qu'elle l'est. Et l'étape a été poussée en une fois, à la fin, plutôt qu'après chaque rubrique : je ne voulais pas ajouter de commits à la #5, déjà vérifiée. `main` n'a pas bougé pendant l'étape (`f87d792`) : il n'y avait rien à fusionner avant chaque rubrique.
+Faite le 09.12, sur la branche `claude/lot-e-etapes-5-6-179682310322819`. Deux consignes du 07.12 n'ont pas pu être suivies à la lettre, parce que la pull request #5 n'était pas encore fusionnée au moment du travail. La branche ne part pas de `main` mais de la tête de la #5 (`d59f730`), dont l'étape 5 dépend : la nouvelle pull request, basée sur `main`, montrait donc aussi les étapes 0 à 4 tant que la #5 n'était pas fusionnée. Elle l'a été le 09.12, et `main` est fusionné dans la branche (`81e7581`) : la pull request ne montre plus que les étapes 5 et 6. Et l'étape a été poussée en une fois, à la fin, plutôt qu'après chaque rubrique : je ne voulais pas ajouter de commits à la #5, déjà vérifiée. `main` n'a pas bougé pendant l'étape (`f87d792`) : il n'y avait rien à fusionner avant chaque rubrique.
 
 **Le test d'abord, pour chaque rubrique.** `server/adresses-publiques.test.ts` porte la liste des rubriques faites (`RUBRIQUES_RENOMMEES`). Une rubrique y entre dans un premier commit : le test échoue sur ses adresses. Le commit suivant la renomme. Il y a donc deux commits par rubrique, le test puis le renommage. Pour chaque rubrique faite, le test vérifie que chaque page est servie à son adresse canonique, que l'ancienne y mène en un saut, qu'aucune adresse écrite en dur dans le client ne vise encore l'ancienne, qu'aucune page ne lit encore son ancienne adresse (`useRoute`), et que la barre mobile allume encore un onglet pour une page qui en allumait un.
 
@@ -662,7 +662,7 @@ Quinze entrées du menu d'avant l'étape 6 visaient une adresse redirigée, pour
 
 **10. `CLAUDE.md` est à jour pour les étapes 0 à 6** : la commande `pnpm rubriques`, le menu et les pages de rubrique, la feuille `mobile-touch.css`, le tableau des lots.
 
-**11. Pull requests.** #5, « Lot E — Navigation » : étapes 0 à 4, passée de brouillon à prête le 09.12, contrôles verts sur `d59f730`, en attente de fusion. #8, « Lot E — étapes 5 et 6 » : ouverte en brouillon le 09.12 sur la branche `claude/lot-e-etapes-5-6-179682310322819`, empilée sur la #5 ; contrôles verts sur `8aee31b` (étape 5). `main` y sera fusionné dès que la #5 l'est.
+**11. Pull requests.** #5, « Lot E — Navigation » : étapes 0 à 4, passée de brouillon à prête le 09.12, contrôles verts sur `d59f730`, fusionnée dans `main` le 09.12 (`b21db32`). #8, « Lot E — étapes 5 et 6 » : ouverte en brouillon le 09.12 sur la branche `claude/lot-e-etapes-5-6-179682310322819`, empilée sur la #5 ; contrôles verts sur `8aee31b` (étape 5). `main` y est fusionné depuis la fusion de la #5 (`81e7581`, sans changement de contenu ni conflit) : la #8 ne montre plus que les étapes 5 et 6.
 
 ### Après l'étape 6
 
