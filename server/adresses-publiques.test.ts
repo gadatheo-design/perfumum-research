@@ -12,8 +12,10 @@
  *     encore l'ancienne adresse (tools/repointer-liens.ts n'a plus rien à
  *     réécrire, ni rien à signaler) ;
  *   - une page qui lit sa propre adresse (`useRoute`) lit la nouvelle ;
- *   - la barre de navigation mobile, qui reconnaît ses onglets au début de
- *     l'adresse, allume encore un onglet pour une page qui en allumait un.
+ *   - la barre de navigation mobile allume le bon onglet. Depuis l'étape 7,
+ *     elle a quatre onglets (Accueil, Découvrir, Rechercher, Menu) et ne
+ *     reconnaît plus une page au début de son adresse : « Découvrir »
+ *     s'allume sur les pages que le tableur range dans cette rubrique.
  *
  * Une rubrique s'ajoute à `RUBRIQUES_RENOMMEES` avant son renommage : le test
  * échoue, le renommage le rend vert (règle 9 de CLAUDE.md). Le garde-fou
@@ -57,9 +59,13 @@ function fichiersDe(dossier: string): string[] {
   });
 }
 
-/** Les motifs d'adresse des onglets de la barre mobile (`activePattern`), lus dans le source. */
-const ongletsMobiles = [...fs.readFileSync(path.join(client, "components", "MobileBottomNav.tsx"), "utf8").matchAll(/activePattern:\s*\/(\^.*)\/,?\s*$/gm)].map(([, motifOnglet]) => new RegExp(motifOnglet ?? ""));
-const ongletsAllumes = (adresse: string) => ongletsMobiles.flatMap((motifOnglet, rang) => (motifOnglet.test(adresse) ? [rang] : []));
+/** La barre mobile : ses onglets et la règle qui en allume un (`client/src/lib/barreMobile.ts`). */
+type BarreMobile = {
+  ONGLETS_MOBILES: readonly { cle: string; libelle: string; adresse?: string }[];
+  ongletAllume(adresse: string): string | null;
+};
+// Chemin calculé : le module naît avec le correctif, et « pnpm check » ne doit pas le chercher avant.
+const barreMobile = (): Promise<BarreMobile> => import(/* @vite-ignore */ ["..", "client", "src", "lib", "barreMobile"].join("/"));
 
 describe("lot E, étape 5 : le plan", () => {
   it("69 adresses publiques à renommer, réparties comme le brief le dit", () => {
@@ -120,14 +126,6 @@ describe.each(RUBRIQUES_RENOMMEES)("lot E, étape 5 : les adresses de « %s »",
     expect(laisses.map(({ fichier, ligne, texte }) => `${fichier}:${ligne} ${texte}`)).toEqual([]);
   });
 
-  it("barre mobile : une page qui allumait un onglet en allume encore un", () => {
-    expect(ongletsMobiles).toHaveLength(5);
-    const defauts = pages
-      .filter(ligne => ongletsAllumes(adresseDExemple(ligne.route)).length > 0 && ongletsAllumes(adresseDExemple(ligne.adresseCanonique)).length === 0)
-      .map(ligne => `${ligne.adresseCanonique} n'allume plus d'onglet (${ligne.route} allumait le n° ${ongletsAllumes(adresseDExemple(ligne.route)).join(", ")})`);
-    expect(defauts).toEqual([]);
-  });
-
   it("aucune page ne lit encore son ancienne adresse (useRoute)", () => {
     const anciennes = new Map(pages.map(ligne => [motif(ligne.route), ligne]));
     const defauts: string[] = [];
@@ -139,5 +137,55 @@ describe.each(RUBRIQUES_RENOMMEES)("lot E, étape 5 : les adresses de « %s »",
       }
     }
     expect(defauts).toEqual([]);
+  });
+});
+
+/**
+ * Lot E, étape 7 : la barre du bas, sur téléphone. Elle reconnaissait ses cinq
+ * onglets au début de l'adresse ; chaque page renommée devait donc « allumer
+ * encore un onglet ». Elle a maintenant quatre onglets et suit le tableur.
+ */
+describe("lot E, étape 7 : la barre mobile", () => {
+  it("quatre onglets, Accueil · Découvrir · Rechercher · Menu", async () => {
+    const { ONGLETS_MOBILES } = await barreMobile();
+    expect(ONGLETS_MOBILES.map(({ cle, libelle, adresse }) => ({ cle, libelle, adresse }))).toEqual([
+      { cle: "accueil", libelle: "Accueil", adresse: "/" },
+      { cle: "decouvrir", libelle: "Découvrir", adresse: "/rubriques/decouvrir" },
+      // Ces deux onglets ne mènent nulle part : ils ouvrent la recherche globale et le menu mobile.
+      { cle: "rechercher", libelle: "Rechercher", adresse: undefined },
+      { cle: "menu", libelle: "Menu", adresse: undefined },
+    ]);
+  });
+
+  it("« Découvrir » s'allume sur les pages de sa rubrique, d'après le tableur, et sur elles seules", async () => {
+    const { ongletAllume } = await barreMobile();
+    const gardees = lignes.filter(estGardee);
+    expect(gardees.filter(ligne => ligne.rubrique === "Découvrir").length).toBeGreaterThan(10);
+    const defauts = gardees.flatMap(ligne => {
+      const adresse = adresseDExemple(ligne.adresseCanonique);
+      const attendu = adresse === "/" ? "accueil" : ligne.rubrique === "Découvrir" ? "decouvrir" : null;
+      const vu = ongletAllume(adresse);
+      return vu === attendu ? [] : [`${adresse} (${ligne.rubrique}) allume « ${vu} », attendu « ${attendu} »`];
+    });
+    expect(defauts).toEqual([]);
+
+    // La page de la rubrique elle-même, et pas celle d'une autre.
+    expect(ongletAllume("/rubriques/decouvrir")).toBe("decouvrir");
+    expect(ongletAllume("/rubriques/molecules")).toBeNull();
+    // La requête et l'ancre ne comptent pas ; une adresse que le plan ne garde pas n'allume rien.
+    expect(ongletAllume("/glossaire?q=musc#m")).toBe("decouvrir");
+    expect(ongletAllume("/?visite=1")).toBe("accueil");
+    expect(ongletAllume("/adresse-inconnue")).toBeNull();
+    expect(ongletAllume("/storylines")).toBeNull();
+  });
+
+  it("le composant suit cette règle, sans motif d'adresse écrit à la main", () => {
+    const source = fs.readFileSync(path.join(client, "components", "MobileBottomNav.tsx"), "utf8");
+    expect(source).not.toMatch(/activePattern/);
+    expect(source).toMatch(/ONGLETS_MOBILES/);
+    expect(source).toMatch(/ongletAllume\(/);
+    // « Rechercher » ouvre la recherche globale telle qu'elle est ; « Menu », le menu mobile des sept rubriques.
+    expect(source).toMatch(/open-global-search/);
+    expect(source).toMatch(/<MobileMenu\b/);
   });
 });

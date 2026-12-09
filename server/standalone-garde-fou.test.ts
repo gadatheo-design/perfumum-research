@@ -1742,6 +1742,81 @@ describe("lot E, étape 7 : la feuille tactile (mobile-touch.css)", () => {
   }, 90_000);
 });
 
+describe("lot E, étape 7 : la barre du bas, sur téléphone", () => {
+  const barre = 'nav[aria-label="Navigation mobile"]';
+  const allumes = (page: Page) =>
+    page.evaluate(selecteur => [...document.querySelectorAll(`${selecteur} [data-onglet]`)].filter(onglet => onglet.getAttribute("aria-current") === "page").map(onglet => onglet.getAttribute("data-onglet")), barre);
+
+  it("quatre onglets ; « Découvrir » mène à sa rubrique et s'allume sur ses pages, « Rechercher » et « Menu » ouvrent la recherche et le menu", async () => {
+    const telephone = await browser!.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "fr-FR" });
+    await telephone.route("**/*", route => {
+      const url = new URL(route.request().url());
+      return url.origin === baseUrl || url.protocol === "data:" || url.protocol === "blob:" ? route.continue() : route.abort("blockedbyclient");
+    });
+    const page = await telephone.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      // Une page d'une autre rubrique : quatre onglets sur une ligne, dans la fenêtre, aucun allumé.
+      await openAndSettle(page, "/molecules");
+      const vu = await page.evaluate(selecteur => {
+        const onglets = [...document.querySelectorAll(`${selecteur} [data-onglet]`)];
+        const cadres = onglets.map(onglet => onglet.getBoundingClientRect());
+        return {
+          onglets: onglets.map(onglet => ({ cle: onglet.getAttribute("data-onglet"), libelle: (onglet.textContent ?? "").trim(), adresse: onglet.getAttribute("href") })),
+          // Chaque onglet est une cible d'au moins 44 px, dans la fenêtre, sans chevaucher son voisin.
+          cibles: cadres.every(cadre => cadre.width >= 44 && cadre.height >= 44),
+          dansLaFenetre: cadres.every(cadre => cadre.left >= 0 && cadre.right <= window.innerWidth),
+          sansChevauchement: cadres.every((cadre, rang) => rang === 0 || cadre.left >= (cadres[rang - 1]?.right ?? 0) - 1),
+        };
+      }, barre);
+      expect(vu).toEqual({
+        onglets: [
+          { cle: "accueil", libelle: "Accueil", adresse: "/" },
+          { cle: "decouvrir", libelle: "Découvrir", adresse: "/rubriques/decouvrir" },
+          { cle: "rechercher", libelle: "Rechercher", adresse: null },
+          { cle: "menu", libelle: "Menu", adresse: null },
+        ],
+        cibles: true,
+        dansLaFenetre: true,
+        sansChevauchement: true,
+      });
+      expect(await allumes(page)).toEqual([]);
+
+      // « Découvrir » mène à la page de la rubrique, et s'y allume.
+      await page.locator(`${barre} [data-onglet="decouvrir"]`).click();
+      await page.waitForURL(`${baseUrl}/rubriques/decouvrir`, { timeout: 10_000 });
+      await expect.poll(() => allumes(page), { timeout: 5_000 }).toEqual(["decouvrir"]);
+
+      // Une page que le tableur range dans « Découvrir », puis l'accueil.
+      await openAndSettle(page, "/glossaire");
+      expect(await allumes(page)).toEqual(["decouvrir"]);
+      await openAndSettle(page, "/");
+      expect(await allumes(page)).toEqual(["accueil"]);
+
+      // « Rechercher » ouvre la recherche globale, telle qu'elle est.
+      await page.locator(`${barre} [data-onglet="rechercher"]`).click();
+      const recherche = page.getByRole("dialog", { name: "Recherche globale PERFUMUM" });
+      await recherche.waitFor({ state: "visible", timeout: 5_000 });
+      expect(await recherche.getByPlaceholder(/Molécules, plantes/).isVisible()).toBe(true);
+      await page.keyboard.press("Escape");
+      await recherche.waitFor({ state: "hidden", timeout: 5_000 });
+
+      // « Menu » ouvre le menu mobile : les sept rubriques du plan.
+      await page.locator(`${barre} [data-onglet="menu"]`).click();
+      const menu = page.getByRole("dialog", { name: "Menu de navigation" });
+      await menu.waitFor({ state: "visible", timeout: 5_000 });
+      const texte = (await menu.textContent()) ?? "";
+      expect(RUBRIQUES_PUBLIQUES.filter(nom => !texte.includes(nom))).toEqual([]);
+      await menu.getByRole("button", { name: "Fermer le menu" }).click();
+      await menu.waitFor({ state: "hidden", timeout: 5_000 });
+
+      expect(errors).toEqual([]);
+    } finally {
+      await telephone.close();
+    }
+  }, 120_000);
+});
+
 describe("bilan des requêtes sortantes", () => {
   it("aucune vers un domaine contenant manus, forge ou butterfly-effect", () => {
     const all = [...serverOutbound(), ...browserOutbound];
