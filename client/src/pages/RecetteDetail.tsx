@@ -1379,7 +1379,7 @@ export default function RecetteDetail() {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
               {(linkedTerpProfiles as any[]).map((profile: TerpProfile) => (
-                <Link key={profile.id} href={`/terp-profiles/${profile.profileId}`}>
+                <Link key={profile.id} href="/san-andres/profils-terpeniques">
                   <Card className="hover:shadow-md transition-shadow cursor-pointer border-sky-200 hover:border-sky-400 h-full">
                     <CardContent className="p-3 md:p-4">
                       <div className="flex items-start justify-between gap-2 mb-2">

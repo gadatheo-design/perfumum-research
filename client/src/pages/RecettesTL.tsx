@@ -556,7 +556,7 @@ export default function RecettesTL() {
                   {relatedProfiles.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {relatedProfiles.map((profile: any) => (
-                        <Link key={profile.id} href={`/terp-profiles/${profile.profileId}`}>
+                        <Link key={profile.id} href="/san-andres/profils-terpeniques">
                           <Card className="hover:shadow-md transition-shadow cursor-pointer">
                             <CardContent className="p-4">
                               <div className="flex justify-between items-start">

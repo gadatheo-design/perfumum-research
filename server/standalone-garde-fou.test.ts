@@ -1579,6 +1579,8 @@ describe("lot E, étape 7 : les liens morts relevés à l'étape 5", () => {
     const errors = consoleErrorsOf(page);
     try {
       await openAndSettle(page, "/gammes/colombie");
+      // Les recettes sont dans le second onglet de la page.
+      await page.getByRole("tab", { name: /Recettes/ }).click();
       await page.locator("[data-recette-colombie]").first().click();
       await page.waitForURL(`${baseUrl}/gammes/colombie/recette/colombie-i`, { timeout: 10_000 });
       await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
