@@ -1412,6 +1412,144 @@ describe("lot E, étape 4 : les outils de travail sous /admin", () => {
   }, 90_000);
 });
 
+/**
+ * Lot E, étape 6 : le menu et les pages de rubrique.
+ *
+ * Le menu de l'en-tête a sept groupes, un par rubrique publique du plan ; le
+ * titre de chaque groupe mène à sa page de rubrique. La page de rubrique
+ * (`/rubriques/<nom>`) liste, groupées par niveau de lecture, les lignes
+ * « menu » et « rubrique » du plan pour cette rubrique : on compare ici ce
+ * que Chromium affiche à ce que dit le tableur, pas à un fichier produit.
+ * L'accueil porte un bloc de sept liens vers ces pages.
+ */
+describe("lot E, étape 6 : le menu et les pages de rubrique", () => {
+  const plan = lirePlan(fs.readFileSync(path.join(root, "docs", "plan-du-site.tsv"), "utf8"));
+  const slug = (nom: string) =>
+    nom
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-");
+  const NIVEAUX_DE_LECTURE = ["découverte", "approfondissement", "données", "sources"];
+  const listees = (rubrique: string) => plan.lignes.filter(ligne => ligne.rubrique === rubrique && (ligne.sort === "menu" || ligne.sort === "rubrique"));
+  const trier = <T extends { adresse: string | null }>(pages: T[]) => [...pages].sort((a, b) => String(a.adresse).localeCompare(String(b.adresse)));
+
+  it.each(RUBRIQUES_PUBLIQUES.map(nom => ({ nom, url: `/rubriques/${slug(nom)}` })))(
+    "$url liste les pages de « $nom », par niveau, sous un en-tête et un pied de page",
+    async ({ nom, url }) => {
+      const attendu = NIVEAUX_DE_LECTURE.map(niveau => ({
+        niveau,
+        pages: trier(listees(nom).filter(ligne => ligne.niveau === niveau).map(ligne => ({ adresse: ligne.adresseCanonique, titre: ligne.titre }))),
+      })).filter(groupe => groupe.pages.length > 0);
+      expect(attendu.flatMap(groupe => groupe.pages).length).toBe(listees(nom).length);
+
+      const page = await context!.newPage();
+      const errors = consoleErrorsOf(page);
+      try {
+        await openAndSettle(page, url);
+        const vu = await page.evaluate(() => ({
+          titre: (document.querySelector("main h1, h1")?.textContent ?? "").trim(),
+          introduction: (document.querySelector("[data-introduction-de-rubrique]")?.textContent ?? "").trim().length > 20,
+          groupes: [...document.querySelectorAll("section[data-niveau]")].map(section => ({
+            niveau: section.getAttribute("data-niveau"),
+            pages: [...section.querySelectorAll("a[data-page-de-rubrique]")].map(lien => ({
+              adresse: lien.getAttribute("href"),
+              titre: (lien.querySelector("[data-titre]")?.textContent ?? "").trim(),
+            })),
+          })),
+        }));
+        const compte = await page.evaluate(compter);
+        expect({ ...vu, groupes: vu.groupes.map(groupe => ({ ...groupe, pages: trier(groupe.pages) })), compte, console: errors }).toEqual({
+          titre: nom,
+          introduction: true,
+          groupes: attendu,
+          compte: { entetes: 1, pieds: 1, filsAriane: 1 },
+          console: [],
+        });
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+
+  it("une rubrique inconnue le dit, et propose les sept rubriques", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/rubriques/inconnue");
+      const vu = await page.evaluate(() => ({
+        message: document.querySelector("[data-rubrique-introuvable]") !== null,
+        liens: [...document.querySelectorAll("[data-rubrique-introuvable] a[href^='/rubriques/']")].map(lien => lien.getAttribute("href")),
+      }));
+      expect({ ...vu, console: errors }).toEqual({ message: true, liens: RUBRIQUES_PUBLIQUES.map(nom => `/rubriques/${slug(nom)}`), console: [] });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("l'accueil porte sept liens vers les pages de rubrique, dans l'ordre du menu", async () => {
+    const page = await context!.newPage();
+    try {
+      await openAndSettle(page, "/");
+      const liens = await page.evaluate(() =>
+        [...document.querySelectorAll('nav[aria-label="Les sept rubriques"] a[href]')].map(lien => ({
+          adresse: lien.getAttribute("href"),
+          titre: (lien.querySelector("[data-titre]")?.textContent ?? "").trim(),
+        }))
+      );
+      expect(liens).toEqual(RUBRIQUES_PUBLIQUES.map(nom => ({ adresse: `/rubriques/${slug(nom)}`, titre: nom })));
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("l'en-tête : sept groupes sur une ligne ; le titre d'un groupe mène à sa page de rubrique, ses entrées sont celles du plan", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/glossaire");
+      const menu = page.locator('[data-site-header] nav[aria-label="Menu principal"]');
+      const barre = await menu.evaluate(nav => {
+        const boutons = [...nav.querySelectorAll(":scope > div > button")];
+        const cadres = boutons.map(bouton => bouton.getBoundingClientRect());
+        return {
+          groupes: boutons.map(bouton => (bouton.textContent ?? "").trim()),
+          // Les sept titres tiennent sur une ligne, dans la fenêtre, sans se chevaucher.
+          uneLigne: new Set(cadres.map(cadre => Math.round(cadre.top))).size === 1,
+          dansLaFenetre: cadres.every(cadre => cadre.left >= 0 && cadre.right <= window.innerWidth),
+          sansChevauchement: cadres.every((cadre, rang) => rang === 0 || cadre.left >= (cadres[rang - 1]?.right ?? 0) - 1),
+          sansDefilement: document.documentElement.scrollWidth <= window.innerWidth,
+        };
+      });
+      expect(barre).toEqual({ groupes: [...RUBRIQUES_PUBLIQUES], uneLigne: true, dansLaFenetre: true, sansChevauchement: true, sansDefilement: true });
+
+      for (const nom of RUBRIQUES_PUBLIQUES) {
+        await menu.getByRole("button", { name: nom, exact: true }).hover();
+        const panneau = menu.locator("[data-panneau-de-groupe]");
+        await panneau.waitFor({ state: "visible", timeout: 5_000 });
+        const vu = await panneau.evaluate(element => {
+          const cadre = element.getBoundingClientRect();
+          return {
+            titre: element.querySelector("a[data-titre-de-groupe]")?.getAttribute("href") ?? null,
+            entrees: [...element.querySelectorAll("a[data-entree-de-menu]")].map(lien => ({ adresse: lien.getAttribute("href"), titre: (lien.textContent ?? "").trim() })),
+            dansLaFenetre: cadre.left >= 0 && cadre.right <= window.innerWidth,
+          };
+        });
+        const attendu = plan.lignes.filter(ligne => ligne.rubrique === nom && ligne.sort === "menu").map(ligne => ({ adresse: ligne.adresseCanonique, titre: ligne.titre }));
+        expect({ ...vu, entrees: trier(vu.entrees) }, nom).toEqual({ titre: `/rubriques/${slug(nom)}`, entrees: trier(attendu), dansLaFenetre: true });
+      }
+
+      // Le titre du dernier groupe ouvert mène à sa page.
+      await menu.locator("a[data-titre-de-groupe]").click();
+      await page.waitForURL(`${baseUrl}/rubriques/projet-et-sources`, { timeout: 10_000 });
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 120_000);
+});
+
 describe("bilan des requêtes sortantes", () => {
   it("aucune vers un domaine contenant manus, forge ou butterfly-effect", () => {
     const all = [...serverOutbound(), ...browserOutbound];

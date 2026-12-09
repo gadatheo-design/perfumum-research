@@ -229,8 +229,10 @@ describe("le code, ligne par ligne, contre le plan", () => {
     expect(routes.filter(route => route.component === undefined && route.redirectTo === undefined).map(route => route.path)).toEqual([]);
   });
 
-  it("chaque route du site a sa ligne dans le plan", () => {
-    const prevues = new Set<string>();
+  // Étape 6 : la page de rubrique n'est pas une ligne du plan, elle en est l'affichage
+  // (un composant, servi à /rubriques/:nom, qui liste les lignes d'une rubrique).
+  it("chaque route du site a sa ligne dans le plan, sauf la page de rubrique, qui l'affiche", () => {
+    const prevues = new Set<string>([motif("/rubriques/:nom")]);
     for (const ligne of lignes) {
       prevues.add(motif(ligne.route));
       // Une page gardée peut déjà être servie à son adresse canonique.
