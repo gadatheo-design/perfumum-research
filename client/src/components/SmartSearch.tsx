@@ -543,7 +543,7 @@ export function SmartSearch({
       // Navigation par défaut
       const routes: Record<string, string> = {
         molecule: `/molecules/${result.id}`,
-        recette: `/recettes/${result.id}`,
+        recette: `/recette/${result.id}`,
         glossaire: `/glossaire#${result.id}`,
         plante: `/plantes/${result.id}`,
         accord: `/accords/${result.id}`,

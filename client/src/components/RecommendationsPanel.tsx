@@ -64,7 +64,7 @@ function RecommendationCard({
 }) {
   const href = item.type === "molecule" 
     ? `/molecules/${item.id}` 
-    : `/recettes/${item.id}`;
+    : `/recette/${item.id}`;
 
   const scoreColor = item.score >= 80 
     ? "text-green-600 bg-green-100 dark:bg-green-900/30" 

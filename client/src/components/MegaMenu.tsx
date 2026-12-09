@@ -554,7 +554,7 @@ export function MegaMenu() {
   // Featured card dynamique pour Données : dernière recette modifiée
   const donneesFeatured: MenuItem = featuredData?.latestRecette ? {
     label: featuredData.latestRecette.name,
-    path: `/recettes/${featuredData.latestRecette.id}`,
+    path: `/recette/${featuredData.latestRecette.id}`,
     icon: <FlaskConical className="h-5 w-5" />,
     description: `Dernière recette modifiée — ${featuredData.latestRecette.category}`,
     badge: "RÉCENT",

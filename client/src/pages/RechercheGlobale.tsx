@@ -69,7 +69,7 @@ const typeColors: Record<string, string> = {
 // Link paths mapping
 const typePaths: Record<string, (id: number) => string> = {
   molecule: (id) => `/molecules/${id}`,
-  recette: (id) => `/recettes/${id}`,
+  recette: (id) => `/recette/${id}`,
   plant: (id) => `/plants/${id}`,
   accord: (id) => `/accords`,
   terpProfile: (id) => `/terp-profiles/${id}`,

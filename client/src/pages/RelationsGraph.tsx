@@ -218,7 +218,7 @@ export default function RelationsGraph() {
           label: recette.name,
           type: "recette",
           category: recette.category,
-          url: `/recettes/${recette.id}`,
+          url: `/recette/${recette.id}`,
           metadata: {
             "Catégorie": recette.category,
             "Famille olfactive": recette.olfactiveFamily,

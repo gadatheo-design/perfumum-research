@@ -2115,7 +2115,7 @@ export default function MoleculeDetail() {
                   id: r.id,
                   label: r.name,
                   sublabel: r.category || undefined,
-                  href: `/recettes/${r.id}`,
+                  href: `/recette/${r.id}`,
                   type: "recette" as const,
                 })),
                 viewAllHref: "/recettes",

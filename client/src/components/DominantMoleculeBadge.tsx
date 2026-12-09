@@ -294,7 +294,7 @@ export function DominantMoleculeBadge({
               ) : recettesWithMolecule && recettesWithMolecule.length > 0 ? (
                 <div className="space-y-1.5">
                   {recettesWithMolecule.map((recette: any) => (
-                    <Link key={recette.id} href={`/recettes/${recette.id}`}>
+                    <Link key={recette.id} href={`/recette/${recette.id}`}>
                       <div
                         className="flex items-center justify-between p-2 rounded-md hover:bg-muted/60 cursor-pointer transition-colors group"
                         onClick={() => setOpen(false)}

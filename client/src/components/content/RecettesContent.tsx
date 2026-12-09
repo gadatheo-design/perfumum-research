@@ -316,7 +316,7 @@ export function RecettesContent() {
               isSelected={selectedForComparison.includes(recette.id)}
               onToggleSelection={() => toggleComparison(recette.id)}
               isFavorite={isFavorite(String(recette.id))}
-              onFavorite={(id) => toggleFavorite({ href: `/recettes/${id}`, title: recette.name || 'Recette', id: String(id) })}
+              onFavorite={(id) => toggleFavorite({ href: `/recette/${id}`, title: recette.name || 'Recette', id: String(id) })}
             />
           ))}
         </div>

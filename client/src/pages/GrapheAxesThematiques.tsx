@@ -256,7 +256,7 @@ export default function GrapheAxesThematiques() {
               window.location.href = `/molecules/${id}`;
               break;
             case 'recette':
-              window.location.href = `/recettes/${id}`;
+              window.location.href = `/recette/${id}`;
               break;
             case 'prototype':
               window.location.href = `/gammes`;
