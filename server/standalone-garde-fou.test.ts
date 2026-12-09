@@ -585,7 +585,14 @@ describe("chaque page de carte se rend, sans rien demander à Manus ni à Google
           .locator(".leaflet-marker-pane .leaflet-marker-icon:not(.marker-cluster), .leaflet-overlay-pane path.leaflet-interactive")
           .first();
         if ((await firstMarker.count()) > 0) {
-          await firstMarker.click({ force: true, timeout: 5000 }).catch(() => undefined);
+          // Un marqueur HTML (`htmlMarker`) est une boîte de taille nulle : ce que le visiteur voit et
+          // clique est son contenu. Jusqu'à l'étape 7 du lot E, mobile-touch.css donnait à cette boîte
+          // 44 px de côté, à la souris aussi : le clic du test tombait dans ce carré invisible, à côté
+          // de la pastille. Il vise maintenant ce qui est affiché.
+          const boite = await firstMarker.boundingBox();
+          const contenu = firstMarker.locator("> *").first();
+          const cible = boite && boite.width > 0 && boite.height > 0 ? firstMarker : (await contenu.count()) > 0 ? contenu : firstMarker;
+          await cible.click({ force: true, timeout: 5000 }).catch(() => undefined);
           await page.waitForTimeout(400);
           popup = (await page.locator(".leaflet-popup").count()) > 0;
         }
