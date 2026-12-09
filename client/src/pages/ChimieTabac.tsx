@@ -548,7 +548,7 @@ export default function ChimieTabac() {
           {
             title: "Familles chimiques",
             description: "11 familles olfactives",
-            href: "/chemical-families",
+            href: "/familles-chimiques",
             badge: "11",
           },
           {

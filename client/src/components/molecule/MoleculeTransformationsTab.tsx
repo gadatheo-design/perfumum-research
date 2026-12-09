@@ -184,7 +184,7 @@ export function MoleculeTransformationsTab({
                             Explorez toutes les transformations en cascade de cette molécule
                           </p>
                         </div>
-                        <Link href={`/molecular-transformations?molecule=${encodeURIComponent(molecule?.name ?? '')}&mode=cascade`}>
+                        <Link href={`/transformations-moleculaires?molecule=${encodeURIComponent(molecule?.name ?? '')}&mode=cascade`}>
                           <Button variant="outline" className="border-amber-500 text-amber-700 hover:bg-amber-100 dark:hover:bg-amber-900">
                             <GitBranch className="h-4 w-4 mr-2" />
                             Voir la cascade
@@ -198,7 +198,7 @@ export function MoleculeTransformationsTab({
                     <Flame className="h-12 w-12 mx-auto mb-3 opacity-50" />
                     <p>Aucune transformation moléculaire documentée pour cette molécule.</p>
                     <p className="text-sm mt-2">Les transformations (pyrolyse, oxydation, etc.) seront ajoutées progressivement.</p>
-                    <Link href="/molecular-transformations">
+                    <Link href="/transformations-moleculaires">
                       <Button variant="outline" className="mt-4">
                         <Flame className="h-4 w-4 mr-2" />
                         Explorer toutes les transformations
@@ -213,7 +213,7 @@ export function MoleculeTransformationsTab({
                 <p className="text-sm text-muted-foreground">
                   Explorez toutes les transformations moléculaires documentées dans notre base de données.
                 </p>
-                <Link href="/molecular-transformations">
+                <Link href="/transformations-moleculaires">
                   <Button variant="outline" className="mt-2">
                     <Flame className="h-4 w-4 mr-2" />
                     Voir toutes les transformations

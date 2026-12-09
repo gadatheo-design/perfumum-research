@@ -167,7 +167,7 @@ export function Tabacotheque() {
                 </CardContent>
               </Card>
             </Link>
-            <Link href="/perique-compounds">
+            <Link href="/composes-perique">
               <Card className="cursor-pointer hover:shadow-lg transition-all hover:border-amber-400 group">
                 <CardContent className="pt-6">
                   <div className="flex items-center gap-4">
@@ -183,7 +183,7 @@ export function Tabacotheque() {
                 </CardContent>
               </Card>
             </Link>
-            <Link href="/tps-genes">
+            <Link href="/genes-tps">
               <Card className="cursor-pointer hover:shadow-lg transition-all hover:border-amber-400 group">
                 <CardContent className="pt-6">
                   <div className="flex items-center gap-4">

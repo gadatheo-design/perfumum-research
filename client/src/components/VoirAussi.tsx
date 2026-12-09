@@ -128,7 +128,7 @@ export const suggestionsMolecules: VoirAussiItem[] = [
   {
     title: "Familles chimiques",
     description: "Explorer les molécules par famille chimique",
-    href: "/chemical-families",
+    href: "/familles-chimiques",
     badge: "176",
   },
   {

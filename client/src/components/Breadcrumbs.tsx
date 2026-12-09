@@ -57,7 +57,9 @@ const labelMap: Record<string, string> = {
   // Molécules
   "familles": "Familles",
   "list": "Liste",
+  "liste": "Liste",
   "chemical-families": "Familles Chimiques",
+  "familles-chimiques": "Familles Chimiques",
   "terpene": "Terpène",
   
   // Recettes & Accords

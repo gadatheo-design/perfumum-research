@@ -688,7 +688,7 @@ function Router() {
       
       {/* === TABACOTHÈQUE === */}
       <LazyRoute path="/tabacotheque" component={Tabacotheque} />
-      <LazyRoute path="/perique-compounds" component={PeriqueCompounds} />
+      <LazyRoute path="/composes-perique" component={PeriqueCompounds} />
       <LazyRoute path="/cigarettes-historiques" component={HistoricCigarettes} />
       <LazyRoute path="/tobacco-landraces" component={TobaccoLandraces} />
       <LazyRoute path="/tobacco-landrace/:name" component={TobaccoLandraceDetail} />
@@ -782,7 +782,7 @@ function Router() {
       {/* Lot E, 06.12.2026 : ces deux pages portent déjà leur en-tête et leur pied de page ; sous LazyRoute
           (WithLayout), elles les affichaient deux fois. Même correction, plus bas, pour /recettes,
           /graphe-relations, /outils-hub et /reseau-axes. */}
-      <LazyRouteRaw path="/molecules-hub" component={MoleculesHub} />
+      <LazyRouteRaw path="/hub-molecules" component={MoleculesHub} />
       <LazyRouteRaw path="/molecules" component={Molecules} />
       <LazyRoute path="/recherche-molecule" component={MoleculeSearch} />
       {/* Lazy-loaded detail pages */}
@@ -797,8 +797,8 @@ function Router() {
       <LazyRouteRaw path="/terpene/:id" component={TerpeneDetail} />
       {/* Anciennes routes redirigées vers MoleculesHub */}
       <LazyRouteRaw path="/familles" component={Familles} />
-      <LazyRouteRaw path="/familles/list" component={FamillesList} />
-      <LazyRouteRaw path="/chemical-families" component={ChemicalFamilies} />
+      <LazyRouteRaw path="/familles/liste" component={FamillesList} />
+      <LazyRouteRaw path="/familles-chimiques" component={ChemicalFamilies} />
       
       {/* === RECETTES === */}
       <LazyRouteRaw path="/recettes" component={RecettesHub} />{/* Lot E : porte son en-tête (voir /molecules) */}
@@ -837,7 +837,7 @@ function Router() {
       <LazyRouteRaw path="/graphe-relations" component={RelationsGraph} />{/* Lot E : porte son en-tête (voir /molecules) */}
       <LazyRoute path="/suggestions-synergies" component={SuggestionsSynergies} />
       <LazyRouteRaw path="/synergies-heatmap" component={SynergiesHeatmap} />
-      <LazyRouteRaw path="/synergies-graph-visualization" component={SynergiesGraphVisualization} />
+      <LazyRouteRaw path="/synergies/graphe" component={SynergiesGraphVisualization} />
       <Route path="/correlations">{() => <WithLayout><CorrelationsParfumTabacCannabis /></WithLayout>}</Route>
       <LazyRoute path="/parfums" component={ParfumsEmblematiques} />
       <LazyRoute path="/muscs" component={MuscsComparatif} />
@@ -938,9 +938,9 @@ function Router() {
       <LazyRouteRaw path="/patrimoine-et-conservation" component={HeritageConservation} />
       <LazyRouteRaw path="/admin/liaisons/h2-plantes-menacees" component={H2LinkingInterface} />
       <LazyRouteRaw path="/admin/liaisons/h3-traditions" component={H3LinkingInterface} />
-      <LazyRouteRaw path="/genomics-explorer" component={GenomicsExplorer} />
-      <LazyRoute path="/tps-genes" component={TpsGenesExplorer} />
-      <LazyRoute path="/molecular-transformations" component={MolecularTransformations} />
+      <LazyRouteRaw path="/explorateur-genomique" component={GenomicsExplorer} />
+      <LazyRoute path="/genes-tps" component={TpsGenesExplorer} />
+      <LazyRoute path="/transformations-moleculaires" component={MolecularTransformations} />
       <LazyRouteRaw path="/axes-recherche" component={AxesRecherche} />
       <Route path="/axes-recherche/:code">
         {(params) => (

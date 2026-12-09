@@ -13,7 +13,6 @@
 /associations	/associations-resines-tabacs n'est pas encore servie (aucune route) ; affiche Associations au lieu de rediriger vers /associations-resines-tabacs
 /bibliographie-hub	/references-par-axe n'est pas encore servie (aucune route) ; affiche Bibliographie au lieu de rediriger vers /references-par-axe
 /cannabis-landraces	la cible /landraces-cannabis n'affiche pas de page (aucune route) ; redirige vers /landraces, pas vers /landraces-cannabis
-/chemical-families	/familles-chimiques n'est pas encore servie (aucune route) ; affiche ChemicalFamilies au lieu de rediriger vers /familles-chimiques
 /claims-and-proofs	/affirmations-et-preuves n'est pas encore servie (aucune route) ; affiche ClaimsAndProofs au lieu de rediriger vers /affirmations-et-preuves
 /colombie	/gammes/colombie n'est pas encore servie (aucune route) ; affiche ColombieLine au lieu de rediriger vers /gammes/colombie
 /comparaison	/comparaison-avancee n'est pas encore servie (aucune route) ; affiche ComparaisonAvancee au lieu de rediriger vers /comparaison-avancee
@@ -24,15 +23,11 @@
 /compare-terpenes	/comparateur-terpenes n'est pas encore servie (aucune route) ; affiche CompareTerpenes au lieu de rediriger vers /comparateur-terpenes
 /enhanced-radar	/profils-radar-enrichis n'est pas encore servie (aucune route) ; affiche EnhancedRadarDemo au lieu de rediriger vers /profils-radar-enrichis
 /experimental-accords	/accords-experimentaux n'est pas encore servie (aucune route) ; affiche ExperimentalAccords au lieu de rediriger vers /accords-experimentaux
-/familles/list	/familles/liste n'est pas encore servie (aucune route) ; affiche FamillesList au lieu de rediriger vers /familles/liste
-/genomics-explorer	/explorateur-genomique n'est pas encore servie (aucune route) ; affiche GenomicsExplorer au lieu de rediriger vers /explorateur-genomique
 /ghost-varieties-explorer	/herbier-des-disparus n'est pas encore servie (aucune route) ; affiche GhostVarietiesExplorer au lieu de rediriger vers /herbier-des-disparus
 /ghost-variety/:id	/herbier-des-disparus/:id n'est pas encore servie (aucune route) ; affiche GhostVarietyDetail au lieu de rediriger vers /herbier-des-disparus/:id
 /historique-formules	/outils/historique-formules n'est pas encore servie (aucune route) ; affiche HistoriqueFormules au lieu de rediriger vers /outils/historique-formules
 /landraces	/landraces-cannabis n'est pas encore servie (aucune route) ; affiche CannabisLandraces au lieu de rediriger vers /landraces-cannabis
 /landraces/:slug	/landraces-cannabis/:slug n'est pas encore servie (aucune route) ; affiche LandraceDetail au lieu de rediriger vers /landraces-cannabis/:slug
-/molecular-transformations	/transformations-moleculaires n'est pas encore servie (aucune route) ; affiche MolecularTransformations au lieu de rediriger vers /transformations-moleculaires
-/molecules-hub	/hub-molecules n'est pas encore servie (aucune route) ; affiche MoleculesHub au lieu de rediriger vers /hub-molecules
 /nicotiana-explorer	/nicotiana n'est pas encore servie (aucune route) ; affiche NicotianaExplorer au lieu de rediriger vers /nicotiana
 /nicotiana-phylogeny	/nicotiana/phylogenie n'est pas encore servie (aucune route) ; affiche NicotianaPhylogeny au lieu de rediriger vers /nicotiana/phylogenie
 /nicotiana-species/:speciesId	/nicotiana/especes/:id n'est pas encore servie (aucune route) ; affiche NicotianaSpeciesDetail au lieu de rediriger vers /nicotiana/especes/:id
@@ -40,7 +35,6 @@
 /outils/carte-origines	/carte-origines-molecules n'est pas encore servie (aucune route) ; affiche CarteOrigines au lieu de rediriger vers /carte-origines-molecules
 /outils/export-bibliographique	/bibliographie/export n'est pas encore servie (aucune route) ; affiche ExportBibliographique au lieu de rediriger vers /bibliographie/export
 /outils/visualisations-correlation	/visualisations-correlation n'est pas encore servie (aucune route) ; affiche VisualisationsCorrelation au lieu de rediriger vers /visualisations-correlation
-/perique-compounds	/composes-perique n'est pas encore servie (aucune route) ; affiche PeriqueCompounds au lieu de rediriger vers /composes-perique
 /plants-legacy	/anciennes/plantes n'est pas encore servie (aucune route) ; affiche Plants au lieu de rediriger vers /anciennes/plantes
 /projet/timeline	/projet/chronologie n'est pas encore servie (aucune route) ; affiche TimelinePerfumum au lieu de rediriger vers /projet/chronologie
 /raw-materials/:id	/matieres-premieres/:id/dossier n'est pas encore servie (aucune route) ; affiche RawMaterialDetail au lieu de rediriger vers /matieres-premieres/:id/dossier
@@ -53,7 +47,6 @@
 /references-v3	/references n'est pas encore servie (aucune route) ; affiche ReferencesV3 au lieu de rediriger vers /references
 /resine-cbd/:id	/programmes-recherche/resines-cbd/:id n'est pas encore servie (aucune route) ; affiche RecetteCBDDetail au lieu de rediriger vers /programmes-recherche/resines-cbd/:id
 /sankey-flow	/flux-recettes n'est pas encore servie (aucune route) ; affiche SankeyFlow au lieu de rediriger vers /flux-recettes
-/synergies-graph-visualization	/synergies/graphe n'est pas encore servie (aucune route) ; affiche SynergiesGraphVisualization au lieu de rediriger vers /synergies/graphe
 /terp-profiles	/san-andres/profils-terpeniques n'est pas encore servie (aucune route) ; affiche TerpProfiles au lieu de rediriger vers /san-andres/profils-terpeniques
 /terp-profiles/compare	/san-andres/profils-terpeniques/comparaison n'est pas encore servie (aucune route) ; affiche TerpProfilesCompare au lieu de rediriger vers /san-andres/profils-terpeniques/comparaison
 /terroirs-legacy	/anciennes/terroirs n'est pas encore servie (aucune route) ; affiche Terroirs au lieu de rediriger vers /anciennes/terroirs
@@ -64,6 +57,5 @@
 /timeline/interactive	/feuille-de-route n'est pas encore servie (aucune route) ; affiche TimelineInteractive au lieu de rediriger vers /feuille-de-route
 /tobacco-landrace/:name	/landraces-tabac/:name n'est pas encore servie (aucune route) ; affiche TobaccoLandraceDetail au lieu de rediriger vers /landraces-tabac/:name
 /tobacco-landraces	/landraces-tabac n'est pas encore servie (aucune route) ; affiche TobaccoLandraces au lieu de rediriger vers /landraces-tabac
-/tps-genes	/genes-tps n'est pas encore servie (aucune route) ; affiche TpsGenesExplorer au lieu de rediriger vers /genes-tps
 /varietes-legacy	/anciennes/varietes n'est pas encore servie (aucune route) ; affiche PlantVarieties au lieu de rediriger vers /anciennes/varietes
 /variety-genealogy/:genus	/genealogie-varietes/:genus n'est pas encore servie (aucune route) ; affiche VarietyGenealogyPage au lieu de rediriger vers /genealogie-varietes/:genus

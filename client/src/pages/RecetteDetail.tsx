@@ -1430,7 +1430,7 @@ export default function RecetteDetail() {
           <CardContent className="pt-0">
             {/* Bouton vers le graphe */}
             <div className="mb-4">
-              <Link href="/molecular-transformations?mode=cascade">
+              <Link href="/transformations-moleculaires?mode=cascade">
                 <Button variant="outline" size="sm" className="gap-2">
                   <Network className="h-4 w-4" />
                   Voir le graphe des transformations
@@ -1667,13 +1667,13 @@ function TransformationCard({ transformation }: { transformation: Transformation
     <div className="bg-white dark:bg-gray-900 p-3 rounded-lg border shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 flex-1 min-w-0">
-          <Link href={`/molecular-transformations?molecule=${encodeURIComponent(transformation.source_molecule_name ?? '')}&mode=cascade`}>
+          <Link href={`/transformations-moleculaires?molecule=${encodeURIComponent(transformation.source_molecule_name ?? '')}&mode=cascade`}>
             <Badge variant="outline" className="cursor-pointer hover:bg-green-50 dark:hover:bg-green-950/50 transition-colors">
               {transformation.source_molecule_name}
             </Badge>
           </Link>
           <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
-          <Link href={`/molecular-transformations?molecule=${encodeURIComponent(transformation.product_molecule_name ?? '')}&mode=cascade`}>
+          <Link href={`/transformations-moleculaires?molecule=${encodeURIComponent(transformation.product_molecule_name ?? '')}&mode=cascade`}>
             <Badge variant="outline" className="cursor-pointer hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors">
               {transformation.product_molecule_name}
             </Badge>

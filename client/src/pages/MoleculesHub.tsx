@@ -19,7 +19,7 @@ const ChemicalFamilyGraphContent = lazy(() => import("./ChemicalFamilyGraph"));
  * This page consolidates the following routes:
  * - /molecules → Liste des molécules
  * - /familles → Familles olfactives
- * - /chemical-families → Familles chimiques
+ * - /familles-chimiques (/chemical-families jusqu'à l'étape 5 du lot E) → Familles chimiques
  * - /chemical-family-graph → Graphe des familles chimiques
  * 
  * Legacy routes are automatically redirected here with the appropriate tab.

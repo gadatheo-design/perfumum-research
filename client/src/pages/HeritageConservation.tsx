@@ -650,7 +650,7 @@ export default function HeritageConservation() {
             </Card>
           </Link>
           
-          <Link href="/genomics-explorer">
+          <Link href="/explorateur-genomique">
             <Card className="bg-slate-900/50 border-slate-700 hover:border-purple-600 transition-colors cursor-pointer group">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">
