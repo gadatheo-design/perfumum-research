@@ -17,7 +17,8 @@
  *   3. aucune adresse redirigée n'est citée dans un texte plus long ni dans
  *      un fichier JSON.
  *
- * Les exceptions sont dans `EXCEPTIONS`, chacune avec sa raison ; le test
+ * Les exceptions sont dans `EXCEPTIONS` (server/test-support/liens-rediriges.ts),
+ * chacune avec sa raison ; le test
  * échoue si l'une d'elles ne sert plus. Les pages renommées, rubrique par
  * rubrique, sont déjà gardées par server/adresses-publiques.test.ts, et les
  * outils passés sous /admin par server/administration.test.ts.
@@ -28,6 +29,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { repointer } from "../tools/repointer-liens";
 import { firstRouteFor, routesDuSite, type DeclaredRoute } from "./test-support/client-routes";
+import { EXCEPTIONS } from "./test-support/liens-rediriges";
 import { estRedirigee, lirePlan, motif } from "./test-support/plan-du-site";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -35,26 +37,6 @@ const client = path.join(root, "client", "src");
 const { lignes } = lirePlan(fs.readFileSync(path.join(root, "docs", "plan-du-site.tsv"), "utf8"));
 const routes = routesDuSite(root);
 const redirigees = new Set(lignes.filter(estRedirigee).map(ligne => motif(ligne.route)));
-
-/**
- * Ce que le test laisse passer. `adresse` absente : tout le fichier.
- * Une exception qui ne sert plus fait échouer le test.
- */
-export const EXCEPTIONS: { fichier: string; adresse?: string; raison: string }[] = [
-  {
-    fichier: "client/src/config/redirections.json",
-    raison: "la table des redirections elle-même : elle nomme chaque adresse quittée, par construction",
-  },
-  {
-    fichier: "client/src/pages/Journal.tsx",
-    adresse: "/compare-molecules-advanced",
-    raison: "texte daté du journal (01.12.2025) : il dit à quelle adresse la page a été créée ce jour-là ; ce n'est pas un lien",
-  },
-  {
-    fichier: "client/src/components/DynamicBreadcrumb.tsx",
-    raison: "table du fil d'Ariane, écrite à la main : elle est refaite à partir du tableur au point d de l'étape 7, et cette exception part avec elle",
-  },
-];
 
 const servies = new Set<string>();
 function excusee(fichier: string, adresse: string): boolean {

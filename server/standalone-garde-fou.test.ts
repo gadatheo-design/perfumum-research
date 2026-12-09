@@ -1601,6 +1601,83 @@ describe("lot E, étape 7 : les liens morts relevés à l'étape 5", () => {
   }, 90_000);
 });
 
+describe("lot E, étape 7 : le fil d'Ariane de l'en-tête suit le plan", () => {
+  const plan = lirePlan(fs.readFileSync(path.join(root, "docs", "plan-du-site.tsv"), "utf8"));
+  const slug = (nom: string) =>
+    nom
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-");
+  const ligneDe = (adresse: string) => {
+    const ligne = plan.lignes.find(candidate => candidate.adresseCanonique === adresse && ["menu", "rubrique", "hors-menu"].includes(candidate.sort));
+    if (!ligne) throw new Error(`${adresse} n'est pas une page gardée du plan`);
+    return ligne;
+  };
+  /** Les segments du fil de l'en-tête, après « Accueil » : libellé et lien (le dernier n'en a pas). */
+  const filDeLEntete = (page: Page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("[data-fil-ariane-entete] [data-segment]")].map(segment => ({
+        libelle: (segment.textContent ?? "").trim(),
+        lien: segment.getAttribute("href"),
+      }))
+    );
+
+  it.each(["/molecules", "/statistiques", "/plantes/par-molecule", "/comparaison-avancee", "/san-andres"])(
+    "%s : Accueil › sa rubrique › son titre",
+    async adresse => {
+      const ligne = ligneDe(adresse);
+      const page = await context!.newPage();
+      const errors = consoleErrorsOf(page);
+      try {
+        await openAndSettle(page, adresse);
+        expect({ fil: await filDeLEntete(page), console: errors }).toEqual({
+          fil: [
+            { libelle: ligne.rubrique, lien: `/rubriques/${slug(ligne.rubrique)}` },
+            { libelle: ligne.titre, lien: null },
+          ],
+          console: [],
+        });
+        // Le lien de la rubrique mène à sa page.
+        await page.locator("[data-fil-ariane-entete] a[data-segment]").click();
+        await page.waitForURL(`${baseUrl}/rubriques/${slug(ligne.rubrique)}`, { timeout: 10_000 });
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+
+  it("une page de rubrique : son nom, seul", async () => {
+    const page = await context!.newPage();
+    try {
+      await openAndSettle(page, "/rubriques/relations");
+      expect(await filDeLEntete(page)).toEqual([{ libelle: "Relations", lien: null }]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("une fiche dont le fil porte le nom de l'objet garde ce nom : l'en-tête masque le sien", async () => {
+    const page = await context!.newPage();
+    try {
+      await openAndSettle(page, "/varietes/1");
+      const vu = await page.evaluate(() => ({
+        filDeLEntete: document.querySelector("[data-fil-ariane-entete]") !== null,
+        filDeLaPage: (document.querySelector('nav[aria-label="Fil d\'Ariane"]')?.textContent ?? "").trim(),
+      }));
+      const compte = await page.evaluate(compter);
+      expect(vu.filDeLEntete).toBe(false);
+      expect(compte.filsAriane).toBe(1);
+      // Le nom vient de la base de test, pas du plan (« Fiche variété »).
+      expect(vu.filDeLaPage.length).toBeGreaterThan(0);
+      expect(vu.filDeLaPage).not.toContain(ligneDe("/varietes/:id").titre);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+});
+
 describe("bilan des requêtes sortantes", () => {
   it("aucune vers un domaine contenant manus, forge ou butterfly-effect", () => {
     const all = [...serverOutbound(), ...browserOutbound];
