@@ -14,7 +14,8 @@
  *      qui est encore à une adresse publique ne reçoit rien d'une procédure
  *      réservée (la garde ne la voit pas : c'est le serveur qui protège) ;
  *   4. sans session, aucune page publique ne reçoit de refus (401 ou 403) :
- *      réserver une procédure ne doit rien retirer à une page publique.
+ *      réserver une procédure ne doit rien retirer à une page publique ;
+ *   5. après la connexion, le paramètre `next` ne mène qu'à une page du site.
  *
  * Les routes sont lues dans `App.tsx` à chaque lancement : une page ajoutée
  * ou déplacée sous `/admin` est gardée, et vérifiée, sans toucher à ce test.
@@ -282,6 +283,45 @@ describe("garde des pages d'administration", () => {
       expect(refused, `procédures refusées à l'administrateur :${listing(refused)}`).toEqual([]);
     },
     20 * 60_000
+  );
+});
+
+describe("page de connexion", () => {
+  /** Se connecte par le formulaire de `/login?next=…` ; rend l'adresse d'arrivée. */
+  async function loginThrough(next: string): Promise<URL> {
+    const context = await newContext();
+    const page = await context.newPage();
+    try {
+      const n = ++visitCount;
+      await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${(n >> 16) & 255}.${(n >> 8) & 255}.${n & 255}` });
+      await page.goto(`${site.baseUrl}/login?next=${encodeURIComponent(next)}`, { waitUntil: "domcontentloaded" });
+      await page.fill("#email", site.adminEmail);
+      await page.fill("#password", site.adminPassword);
+      await page.click('button[type="submit"]');
+      // La page se recharge à l'adresse choisie ; une adresse hors du site
+      // serait coupée par le test et laisserait une page d'erreur.
+      await page.waitForURL(url => url.pathname !== "/login", { timeout: 20_000, waitUntil: "commit" }).catch(() => undefined);
+      await page.waitForTimeout(500);
+      return new URL(page.url());
+    } finally {
+      await within(5_000, context.close()).catch(() => undefined);
+    }
+  }
+
+  it(
+    "après la connexion, next ramène à la page demandée du site, jamais ailleurs",
+    async () => {
+      const kept = await loginThrough("/admin/services?vue=test");
+      expect(kept.origin).toBe(site.baseUrl);
+      expect(`${kept.pathname}${kept.search}`).toBe("/admin/services?vue=test");
+
+      for (const next of ["//exemple.test/admin", "/\\exemple.test", "https://exemple.test/", "/\t/exemple.test"]) {
+        const arrival = await loginThrough(next);
+        expect(arrival.origin, JSON.stringify(next)).toBe(site.baseUrl);
+        expect(arrival.pathname, JSON.stringify(next)).toBe("/");
+      }
+    },
+    3 * 60_000
   );
 });
 

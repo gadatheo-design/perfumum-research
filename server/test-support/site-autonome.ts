@@ -41,6 +41,9 @@ export type StandaloneSite = {
   baseUrl: string;
   /** `nom=valeur` du cookie de session administrateur. */
   adminCookie: string;
+  /** Identifiants de l'administrateur local, tirés au hasard à chaque lancement : pour passer par le formulaire. */
+  adminEmail: string;
+  adminPassword: string;
   /** `nom=valeur` du cookie d'une session valide sans rôle administrateur. */
   ordinaryCookie: string;
   /** Fin de la sortie du serveur, pour un message d'échec. */
@@ -167,7 +170,7 @@ export async function startStandaloneSite(): Promise<StandaloneSite> {
       .setExpirationTime(Math.floor(Date.now() / 1000) + 3600)
       .sign(new TextEncoder().encode(jwtSecret));
 
-    return { baseUrl, adminCookie, ordinaryCookie: `${COOKIE_NAME}=${token}`, output: () => output.slice(-4000), stop };
+    return { baseUrl, adminCookie, adminEmail, adminPassword, ordinaryCookie: `${COOKIE_NAME}=${token}`, output: () => output.slice(-4000), stop };
   } catch (error) {
     await stop();
     throw error;
