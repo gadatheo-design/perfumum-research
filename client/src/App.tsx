@@ -29,6 +29,7 @@ import NotFound from "@/pages/NotFound";
 import Login from "@/pages/Login";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { AdminGate } from "./components/AdminGate";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
 import { GoogleAnalytics } from "./components/GoogleAnalytics";
@@ -1163,7 +1164,10 @@ function App() {
             <GuidedNavigationBar />
             <TourSelector />
             <PageTransition>
-              <Router />
+              {/* Tout /admin/* exige une session administrateur (lot D0). */}
+              <AdminGate>
+                <Router />
+              </AdminGate>
             </PageTransition>
             <GuidedNavigationWidget />
             <MobileBottomNav />

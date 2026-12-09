@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 
 export const pubchemBatchRouter = router({
   // Enrichir une seule molécule
-  enrichMolecule: protectedProcedure
+  enrichMolecule: adminProcedure
     .input(z.object({
       moleculeId: z.number(),
     }))
@@ -50,7 +50,7 @@ export const pubchemBatchRouter = router({
     }),
   
   // Enrichir plusieurs molécules en lot
-  enrichBatch: protectedProcedure
+  enrichBatch: adminProcedure
     .input(z.object({
       moleculeIds: z.array(z.number()),
     }))
@@ -122,7 +122,7 @@ export const pubchemBatchRouter = router({
     }),
   
   // Obtenir les molécules à enrichir
-  getMoleculesToEnrich: publicProcedure
+  getMoleculesToEnrich: adminProcedure
     .input(z.object({
       limit: z.number().default(50),
       offset: z.number().default(0),
@@ -142,7 +142,7 @@ export const pubchemBatchRouter = router({
     }),
   
   // Statistiques d'enrichissement
-  getEnrichmentStats: publicProcedure.query(async () => {
+  getEnrichmentStats: adminProcedure.query(async () => {
     const allMolecules = await db.getAllMolecules();
     
     // Helper pour parser les références (peut être string JSON ou tableau)
@@ -179,7 +179,7 @@ export const pubchemBatchRouter = router({
   }),
   
   // Mode batch automatique - obtenir toutes les molécules à enrichir
-  getAllMoleculesToEnrich: publicProcedure.query(async () => {
+  getAllMoleculesToEnrich: adminProcedure.query(async () => {
     const allMolecules = await db.getAllMolecules();
     
     // Helper pour parser les références (peut être string JSON ou tableau)
@@ -215,7 +215,7 @@ export const pubchemBatchRouter = router({
   }),
   
   // Mode batch automatique - enrichir un lot avec progression
-  enrichBatchAuto: protectedProcedure
+  enrichBatchAuto: adminProcedure
     .input(z.object({
       batchSize: z.number().min(1).max(20).default(10),
       startIndex: z.number().min(0).default(0),

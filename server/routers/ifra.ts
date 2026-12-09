@@ -32,7 +32,7 @@ export const ifraRouter = router({
   /**
    * Get IFRA database statistics
    */
-  getStats: publicProcedure.query(() => {
+  getStats: adminProcedure.query(() => {
     return getIFRAStats();
   }),
 
@@ -105,7 +105,7 @@ export const ifraRouter = router({
   /**
    * Get molecules by IFRA status
    */
-  getMoleculesByStatus: publicProcedure
+  getMoleculesByStatus: adminProcedure
     .input(z.object({
       status: z.enum(['not_regulated', 'banned', 'restricted', 'specification_required']),
       limit: z.number().optional().default(50),

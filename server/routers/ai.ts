@@ -307,7 +307,7 @@ Réponds avec un JSON contenant:
      * Récupère les molécules sans classe chimique avec leurs plantes sources
      * pour enrichir le contexte de classification IA
      */
-    getUnclassifiedMoleculesWithPlants: publicProcedure
+    getUnclassifiedMoleculesWithPlants: adminProcedure
       .input(z.object({
         limit: z.number().min(1).max(500).default(100),
         offset: z.number().min(0).default(0),
@@ -354,7 +354,7 @@ Réponds avec un JSON contenant:
      * Classification en masse améliorée avec contexte botanique enrichi
      * Utilise les données des plantes sources pour améliorer la précision
      */
-    classifyMoleculesBatchEnhanced: protectedProcedure
+    classifyMoleculesBatchEnhanced: adminProcedure
       .input(z.object({
         moleculeIds: z.array(z.number()).min(1).max(50),
         autoApply: z.boolean().default(false), // Si true, applique automatiquement les classifications
@@ -571,7 +571,7 @@ Familles olfactives disponibles:
      * Classification automatique de toutes les molécules sans classe chimique
      * Traite par lots avec progression
      */
-    classifyAllUnclassified: protectedProcedure
+    classifyAllUnclassified: adminProcedure
       .input(z.object({
         batchSize: z.number().min(5).max(50).default(20),
         autoApply: z.boolean().default(false),
@@ -749,7 +749,7 @@ Familles olfactives disponibles:
     /**
      * Statistiques sur les molécules non classifiées
      */
-    getUnclassifiedStats: publicProcedure.query(async () => {
+    getUnclassifiedStats: adminProcedure.query(async () => {
       const { total: noChemicalClass } = await db.getOrphanMoleculesList('no_chemical_class', 1, 0);
       const { total: noFamily } = await db.getOrphanMoleculesList('no_family', 1, 0);
       const { total: noOlfactiveProfile } = await db.getOrphanMoleculesList('no_olfactive_profile', 1, 0);

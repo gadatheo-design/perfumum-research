@@ -8,7 +8,7 @@
  * - Alimenter la table bibliography_cross_citations
  */
 import { z } from "zod";
-import { router, publicProcedure, protectedProcedure } from "../_core/trpc";
+import { router, publicProcedure, protectedProcedure, adminProcedure } from "../_core/trpc";
 import mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
 import { sqlInt } from "../db/sqlInt";
@@ -298,7 +298,7 @@ export const crossrefRouter = router({
   /**
    * Statistiques globales du réseau de citations
    */
-  getCitationStats: publicProcedure.query(async () => {
+  getCitationStats: adminProcedure.query(async () => {
     const conn = await getDb();
     try {
       const [total] = await conn.execute<mysql.RowDataPacket[]>(
@@ -332,7 +332,7 @@ export const crossrefRouter = router({
   /**
    * Enrichissement en lot : récupérer les citations pour toutes les références avec DOI
    */
-  batchFetchCitations: protectedProcedure
+  batchFetchCitations: adminProcedure
     .input(z.object({
       limit: z.number().min(1).max(50).default(10),
       skipAlreadyFetched: z.boolean().default(true),

@@ -3,7 +3,7 @@
  * Axe 1.4 — Rapport 7 PERFUMUM
  */
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import * as db from "../db";
 
 // Mapping des types v3 → bibliography_entries
@@ -28,7 +28,7 @@ export const v3MigrationRouter = router({
    * Statistiques de migration : combien de v3_references sont déjà migrées,
    * combien restent à migrer, combien sont des doublons.
    */
-  getMigrationStats: publicProcedure.query(async () => {
+  getMigrationStats: adminProcedure.query(async () => {
     const dbConn = await db.getDb();
     if (!dbConn) return { total: 0, migrated: 0, toMigrate: 0, duplicates: 0, deprecated: 0 };
     const { sql } = await import("drizzle-orm");
@@ -89,7 +89,7 @@ export const v3MigrationRouter = router({
   /**
    * Prévisualiser les entrées qui seraient migrées (sans les insérer).
    */
-  previewMigration: publicProcedure
+  previewMigration: adminProcedure
     .input(z.object({ limit: z.number().min(1).max(50).default(10) }))
     .query(async ({ input }) => {
       const dbConn = await db.getDb();
@@ -115,7 +115,7 @@ export const v3MigrationRouter = router({
    * Exécuter la migration : copier les entrées uniques de v3_references
    * vers bibliography_entries, puis marquer v3_references comme dépréciée.
    */
-  runMigration: protectedProcedure
+  runMigration: adminProcedure
     .input(z.object({
       dryRun: z.boolean().default(false),
       batchSize: z.number().min(1).max(500).default(100),

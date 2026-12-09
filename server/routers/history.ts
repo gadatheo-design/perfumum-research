@@ -6,7 +6,7 @@ import { SQL } from "drizzle-orm";
 
 export const historyRouter = router({
   // Récupérer l'historique d'une entité
-  getByEntity: publicProcedure
+  getByEntity: adminProcedure
     .input(z.object({
       entityType: z.enum(["molecule", "recette", "accord", "famille", "matiere"]),
       entityId: z.number(),
@@ -17,7 +17,7 @@ export const historyRouter = router({
     }),
 
   // Récupérer tout l'historique récent
-  getRecent: publicProcedure
+  getRecent: adminProcedure
     .input(z.object({
       limit: z.number().optional().default(100),
     }))

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -32,19 +32,19 @@ export const chemicalFamiliesRouter = router({
       return await db.getMoleculesByChemicalFamilyId(input.familyId);
     }),
   // Récupérer les familles chimiques d'une molécule
-  getForMolecule: publicProcedure
+  getForMolecule: adminProcedure
     .input(z.object({ moleculeId: z.number() }))
     .query(async ({ input }) => {
       return await db.getChemicalFamiliesForMolecule(input.moleculeId);
     }),
   // Lier une molécule à une famille
-  linkMolecule: protectedProcedure
+  linkMolecule: adminProcedure
     .input(z.object({ moleculeId: z.number(), chemicalFamilyId: z.number() }))
     .mutation(async ({ input }) => {
       return await db.linkMoleculeToChemicalFamily(input.moleculeId, input.chemicalFamilyId);
     }),
   // Supprimer la liaison molécule-famille
-  unlinkMolecule: protectedProcedure
+  unlinkMolecule: adminProcedure
     .input(z.object({ moleculeId: z.number(), chemicalFamilyId: z.number() }))
     .mutation(async ({ input }) => {
       return await db.unlinkMoleculeFromChemicalFamily(input.moleculeId, input.chemicalFamilyId);

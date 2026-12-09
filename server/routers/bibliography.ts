@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { outboundSignal } from "../_core/outbound";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { assertLlmAvailable } from "../_core/aiAvailability";
 import { TRPCError } from "@trpc/server";
 import * as db from "../db";
@@ -44,7 +44,7 @@ export const bibliographyRouter = router({
       }),
     
     // Créer une nouvelle référence
-    create: protectedProcedure
+    create: adminProcedure
       .input(z.object({
         entryKey: z.string(),
         entryType: z.enum(['article', 'book', 'inbook', 'incollection', 'inproceedings', 'conference', 'thesis', 'mastersthesis', 'phdthesis', 'techreport', 'manual', 'unpublished', 'misc', 'online', 'patent', 'standard', 'dataset', 'software']).default('article'),
@@ -87,7 +87,7 @@ export const bibliographyRouter = router({
       }),
     
     // Mettre à jour une référence
-    update: protectedProcedure
+    update: adminProcedure
       .input(z.object({
         id: z.number(),
         entryKey: z.string().optional(),
@@ -123,7 +123,7 @@ export const bibliographyRouter = router({
       }),
     
     // Supprimer une référence
-    delete: protectedProcedure
+    delete: adminProcedure
       .input(z.number())
       .mutation(async ({ input }) => {
         return db.deleteBibliographyEntry(input);
@@ -135,7 +135,7 @@ export const bibliographyRouter = router({
     }),
     
     // Import en masse (BibTeX)
-    importBibTeX: protectedProcedure
+    importBibTeX: adminProcedure
       .input(z.string())
       .mutation(async ({ input, ctx }) => {
         const entries = db.parseBibTeX(input);
@@ -151,7 +151,7 @@ export const bibliographyRouter = router({
       }),
     
     // Import en masse (CSV)
-    importCSV: protectedProcedure
+    importCSV: adminProcedure
       .input(z.string())
       .mutation(async ({ input, ctx }) => {
         const entries = db.parseCSVBibliography(input);
@@ -179,7 +179,7 @@ export const bibliographyRouter = router({
       }),
     
     // Export APA
-    exportAPA: publicProcedure
+    exportAPA: adminProcedure
       .input(z.number())
       .query(async ({ input }) => {
         const entry = await db.getBibliographyEntryById(input);
@@ -219,7 +219,7 @@ export const bibliographyRouter = router({
       }),
     
     // Obtenir les axes liés à une référence
-    getLinkedAxes: publicProcedure
+    getLinkedAxes: adminProcedure
       .input(z.number())
       .query(async ({ input }) => {
         return db.getAxesByBibliography(input);
@@ -564,7 +564,7 @@ export const bibliographyRouter = router({
       }),
 
     // ─── Références liées à une recette ─────────────────────────────────────────
-    getByRecette: publicProcedure
+    getByRecette: adminProcedure
       .input(z.object({ recetteId: z.number() }))
       .query(async ({ input }) => {
         const dbConn = await db.getDb();
@@ -616,7 +616,7 @@ export const bibliographyRouter = router({
       }),
 
     // ─── Lier une référence à une recette ────────────────────────────────────────
-    linkToRecette: protectedProcedure
+    linkToRecette: adminProcedure
       .input(z.object({
         bibliographyId: z.number(),
         recetteId: z.number(),
@@ -636,7 +636,7 @@ export const bibliographyRouter = router({
       }),
 
     // ─── Lier une référence à un terroir ─────────────────────────────────────────
-    linkToTerroir: protectedProcedure
+    linkToTerroir: adminProcedure
       .input(z.object({
         bibliographyId: z.number(),
         terroirId: z.number(),
@@ -656,7 +656,7 @@ export const bibliographyRouter = router({
       }),
 
     // ─── Lier une référence à une plante (entity_link) ───────────────────────────
-    linkToPlant: protectedProcedure
+    linkToPlant: adminProcedure
       .input(z.object({
         bibliographyId: z.number(),
         plantId: z.number(),
@@ -676,7 +676,7 @@ export const bibliographyRouter = router({
       }),
 
     // ─── Lier une référence à une molécule (entity_link) ─────────────────────────
-    linkToMolecule: protectedProcedure
+    linkToMolecule: adminProcedure
       .input(z.object({
         bibliographyId: z.number(),
         moleculeId: z.number(),
@@ -696,7 +696,7 @@ export const bibliographyRouter = router({
       }),
 
     // ─── Recherche Semantic Scholar (API gratuite) ────────────────────────────────
-    searchSemanticScholar: publicProcedure
+    searchSemanticScholar: adminProcedure
       .input(z.object({ query: z.string(), limit: z.number().optional() }))
       .query(async ({ input }) => {
         const q = encodeURIComponent(input.query.trim());
@@ -721,7 +721,7 @@ export const bibliographyRouter = router({
       }),
 
     // ─── Recherche Europe PMC (accès libre) ──────────────────────────────────────
-    searchEuropePMC: publicProcedure
+    searchEuropePMC: adminProcedure
       .input(z.object({ query: z.string(), limit: z.number().optional() }))
       .query(async ({ input }) => {
         const q = encodeURIComponent(input.query.trim());
@@ -940,7 +940,7 @@ export const bibliographyRouter = router({
 
     // ─── Statistiques des liaisons bibliographiques ───────────────────────────────
     // ─── Recherche rapide pour l'autocomplete EntityAutocomplete ────────────────────────────
-    search: publicProcedure
+    search: adminProcedure
       .input(z.object({
         query: z.string().min(2),
         limit: z.number().optional().default(10),
@@ -963,7 +963,7 @@ export const bibliographyRouter = router({
         return Array.isArray(result) ? result[0] as Record<string, unknown>[] : [];
       }),
 
-    getLinkStats: publicProcedure.query(async () => {
+    getLinkStats: adminProcedure.query(async () => {
         const dbConn = await db.getDb();
         if (!dbConn) return { total: 0, byType: {} };
         const { sql } = await import('drizzle-orm');

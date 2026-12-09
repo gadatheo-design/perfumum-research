@@ -53,7 +53,7 @@ export const powoKewRouter = router({
   /**
    * Recherche par nom scientifique
    */
-  searchByName: publicProcedure
+  searchByName: adminProcedure
     .input(z.object({
       name: z.string().min(2),
       limit: z.number().default(10),
@@ -354,7 +354,7 @@ export const powoKewRouter = router({
   /**
    * Statut de l'API POWO
    */
-  getStatus: publicProcedure.query(async () => {
+  getStatus: adminProcedure.query(async () => {
     const data = await powoGet("/search", { q: "Nicotiana tabacum", size: "1" });
     return {
       status: data?.results?.length ? "online" : "offline",

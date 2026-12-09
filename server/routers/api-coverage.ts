@@ -5,7 +5,7 @@
  * avec un score de complétude et des filtres.
  */
 
-import { router, publicProcedure } from "../_core/trpc";
+import { router, publicProcedure, adminProcedure } from "../_core/trpc";
 import { z } from "zod";
 import { getDb } from "../db";
 import { plants } from "../../drizzle/schema";
@@ -17,7 +17,7 @@ export const apiCoverageRouter = router({
    * Retourne le rapport de couverture global pour toutes les plantes.
    * Chaque plante a un score de complétude basé sur les IDs disponibles.
    */
-  getGlobalCoverage: publicProcedure
+  getGlobalCoverage: adminProcedure
     .input(z.object({
       filter: z.enum(["all", "missing_gbif", "missing_powo", "missing_ncbi", "missing_wikidata", "missing_itis", "incomplete", "complete"]).default("all"),
       genus: z.string().optional(),
@@ -140,7 +140,7 @@ export const apiCoverageRouter = router({
   /**
    * Retourne la liste des genres avec leur taux de couverture.
    */
-  getGenraCoverage: publicProcedure.query(async () => {
+  getGenraCoverage: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return [];
 

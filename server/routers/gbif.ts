@@ -141,7 +141,7 @@ export const gbifRouter = router({
   /**
    * Statistiques de couverture GBIF pour le dashboard
    */
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) throw new Error("DB non disponible");
 
@@ -167,7 +167,7 @@ export const gbifRouter = router({
   /**
    * Liste des plantes à enrichir (sans données GBIF)
    */
-  getPlantsToEnrich: publicProcedure
+  getPlantsToEnrich: adminProcedure
     .input(z.object({
       limit: z.number().default(9999), // 9999 = toutes les plantes
       onlyMissing: z.boolean().default(false), // false = afficher toutes par défaut

@@ -6,7 +6,7 @@
  */
 
 import { z } from "zod";
-import { router, protectedProcedure, publicProcedure } from "../_core/trpc";
+import { router, protectedProcedure, publicProcedure, adminProcedure } from "../_core/trpc";
 import * as dbModule from "../db";
 import { molecules as molTable, plants as plantTable, recettes as recTable, families as famTable, bibliographyEntries as bibTable } from "../../drizzle/schema";
 import { like, and, or } from "drizzle-orm";
@@ -92,7 +92,7 @@ export const sparqlRouter = router({
   /**
    * Œuvres d'art Europeana/musées pour une molécule
    */
-  artworksForMolecule: publicProcedure
+  artworksForMolecule: adminProcedure
     .input(
       z.object({
         moleculeId: z.number().int().positive(),
@@ -188,7 +188,7 @@ export const sparqlRouter = router({
   /**
    * Œuvres d'art pour un batch de molécules (vue globale NOSE)
    */
-  artworksBatch: publicProcedure
+  artworksBatch: adminProcedure
     .input(
       z.object({
         limit: z.number().int().min(1).max(100).default(50),
@@ -223,7 +223,7 @@ export const sparqlRouter = router({
   /**
    * Requête SPARQL libre (mode expert)
    */
-  freeQuery: protectedProcedure
+  freeQuery: adminProcedure
     .input(
       z.object({
         sparql: z.string().min(10).max(5000),
@@ -237,7 +237,7 @@ export const sparqlRouter = router({
   /**
    * Statistiques NOSE globales
    */
-  noseStats: publicProcedure.query(async () => {
+  noseStats: adminProcedure.query(async () => {
     const conn = await getDb();
     try {
       // Molécules avec QID Wikidata
@@ -283,7 +283,7 @@ export const sparqlRouter = router({
   /**
    * Templates de requêtes SPARQL prédéfinies
    */
-  queryTemplates: publicProcedure.query(() => {
+  queryTemplates: adminProcedure.query(() => {
     return [
       {
         id: "artworks_molecule",
@@ -739,7 +739,7 @@ LIMIT 30`,
    * Préfixes disponibles : edm:, dc:, dcterms:, skos:, ore:, foaf:
    */
   // public-write: justifié — proxy en lecture seule vers l'endpoint SPARQL Europeana pour la page publique SparqlExplorer, n'écrit aucune donnée PERFUMUM
-  europeanaQuery: publicProcedure
+  europeanaQuery: adminProcedure
     .input(
       z.object({
         sparql: z.string().min(10).max(5000),
@@ -806,7 +806,7 @@ LIMIT 30`,
    * Supporte : perfumum:Molecule, perfumum:Plant, perfumum:Recipe, perfumum:OlfactiveFamily, perfumum:BibliographyEntry
    */
   // public-write: justifié — traduction SPARQL->SQL en lecture seule (cache interne), n'écrit aucune donnée de contenu PERFUMUM
-  internalQuery: publicProcedure
+  internalQuery: adminProcedure
     .input(z.object({
       query: z.string().min(1).max(5000),
       useCache: z.boolean().default(true),
@@ -920,7 +920,7 @@ LIMIT 30`,
   /**
    * Axe 2.5 — Statistiques du cache SPARQL DB
    */
-  getCacheStats: publicProcedure.query(async () => {
+  getCacheStats: adminProcedure.query(async () => {
     try {
       const conn = await getMysqlConnection();
       try {
@@ -953,7 +953,7 @@ LIMIT 30`,
   /**
    * Axe 2.5 — Vider le cache SPARQL DB (entrées expirées ou tout)
    */
-  clearSparqlCache: protectedProcedure
+  clearSparqlCache: adminProcedure
     .input(z.object({ expiredOnly: z.boolean().default(true) }))
     .mutation(async ({ input }) => {
       try {
@@ -979,7 +979,7 @@ LIMIT 30`,
       }
     }),
 
-  europeanaTemplates: publicProcedure.query(() => {
+  europeanaTemplates: adminProcedure.query(() => {
     return [
       {
         id: "edm_plant_search",
@@ -1059,7 +1059,7 @@ LIMIT 15`,
    * Axe 2.2 — Requête fédérée PERFUMUM ↔ Wikidata
    * Enrichit les données PERFUMUM avec des informations Wikidata via SERVICE SPARQL
    */
-  federatedWikidata: publicProcedure
+  federatedWikidata: adminProcedure
     .input(z.object({
       entityType: z.enum(["molecule", "plant", "family"]),
       entityId: z.number().int().positive(),
@@ -1471,7 +1471,7 @@ LIMIT 15`,
    * Axe 2.2 — Requête fédérée PERFUMUM ↔ OpenAlex
    * Enrichit les données PERFUMUM avec les publications OpenAlex par entité
    */
-  federatedOpenAlex: publicProcedure
+  federatedOpenAlex: adminProcedure
     .input(z.object({
       entityType: z.enum(["molecule", "plant", "family"]),
       entityId: z.number().int().positive(),
@@ -1539,7 +1539,7 @@ LIMIT 15`,
    * Axe 2.2 — Requête fédérée libre : PERFUMUM + Wikidata en parallèle
    * Pour une molécule ou plante, retourne les données PERFUMUM + enrichissement Wikidata
    */
-  federatedEnrich: publicProcedure
+  federatedEnrich: adminProcedure
     .input(z.object({
       entityType: z.enum(["molecule", "plant"]),
       entityId: z.number().int().positive(),
@@ -1589,7 +1589,7 @@ LIMIT 15`,
    * Propriétés chimiques complètes d'une molécule via Wikidata
    * Retourne formule, CAS, SMILES, InChI, usages, sources naturelles
    */
-  moleculeWikidataInfo: publicProcedure
+  moleculeWikidataInfo: adminProcedure
     .input(z.object({
       moleculeId: z.number().int().positive(),
     }))
@@ -1630,7 +1630,7 @@ LIMIT 15`,
   /**
    * Publications pour une molécule avec fallback OpenAlex si Wikidata retourne 0 résultats
    */
-  papersForMoleculeWithFallback: publicProcedure
+  papersForMoleculeWithFallback: adminProcedure
     .input(z.object({
       moleculeId: z.number().int().positive(),
       limit: z.number().int().min(1).max(50).default(20),

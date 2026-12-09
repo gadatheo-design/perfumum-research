@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -33,7 +33,7 @@ export const plantTerroirsRouter = router({
   }),
   
   // Récupérer les terroirs d'une plante
-  getByPlant: publicProcedure
+  getByPlant: adminProcedure
     .input(z.number())
     .query(async ({ input }) => {
       return db.getPlantTerroirs(input);
@@ -47,7 +47,7 @@ export const plantTerroirsRouter = router({
     }),
   
   // Ajouter une relation plante-terroir
-  create: protectedProcedure
+  create: adminProcedure
     .input(z.object({
       plantId: z.number(),
       terroirId: z.number(),
@@ -62,7 +62,7 @@ export const plantTerroirsRouter = router({
     }),
   
   // Supprimer une relation plante-terroir
-  delete: protectedProcedure
+  delete: adminProcedure
     .input(z.object({
       plantId: z.number(),
       terroirId: z.number(),
@@ -97,22 +97,22 @@ export const plantTerroirsRouter = router({
   }),
   
   // Audit des liaisons existantes
-  getAuditStats: publicProcedure.query(async () => {
+  getAuditStats: adminProcedure.query(async () => {
     return db.getPlantTerroirAuditStats();
   }),
   
   // Toutes les relations avec noms
-  getAllWithNames: publicProcedure.query(async () => {
+  getAllWithNames: adminProcedure.query(async () => {
     return db.getAllPlantTerroirRelationsWithNames();
   }),
   
   // Suggestions de liaisons basées sur les origines
-  getSuggestions: publicProcedure.query(async () => {
+  getSuggestions: adminProcedure.query(async () => {
     return db.suggestPlantTerroirLinks();
   }),
   
   // Import en masse depuis CSV
-  bulkImport: protectedProcedure
+  bulkImport: adminProcedure
     .input(z.array(z.object({
       plantId: z.number().optional(),
       plantName: z.string().optional(),
@@ -129,7 +129,7 @@ export const plantTerroirsRouter = router({
     }),
   
   // Création de liaisons multiples (drag-drop)
-  createMultiple: protectedProcedure
+  createMultiple: adminProcedure
     .input(z.array(z.object({
       plantId: z.number(),
       terroirId: z.number(),

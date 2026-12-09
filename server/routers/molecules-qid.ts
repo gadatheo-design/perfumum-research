@@ -6,7 +6,7 @@
 import { z } from "zod";
 import { validateQidsByCas } from "../wikidata-qid-validation";
 import mysql from "mysql2/promise";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getMysqlConnection } from "../db/mysqlPool";
 import { OUTBOUND_USER_AGENT } from "../_core/env";
 
@@ -120,7 +120,7 @@ export const moleculesQidRouter = router({
   /**
    * Liste paginée des molécules sans wikidata_qid
    */
-  getMoleculesWithoutQid: publicProcedure
+  getMoleculesWithoutQid: adminProcedure
     .input(z.object({
       page: z.number().int().min(1).default(1),
       pageSize: z.number().int().min(10).max(200).default(50),
@@ -176,7 +176,7 @@ export const moleculesQidRouter = router({
   /**
    * Recherche de candidats QID Wikidata pour une molécule donnée
    */
-  searchMoleculeQidWikidata: publicProcedure
+  searchMoleculeQidWikidata: adminProcedure
     .input(z.object({
       moleculeId: z.number().int().positive(),
       overrideName: z.string().optional(), // Permet de tester un nom alternatif
@@ -215,7 +215,7 @@ export const moleculesQidRouter = router({
   /**
    * Applique un QID Wikidata à une molécule
    */
-  applyMoleculeQid: protectedProcedure
+  applyMoleculeQid: adminProcedure
     .input(z.object({
       moleculeId: z.number().int().positive(),
       qid: z.string().regex(/^Q\d+$/, "Format QID invalide (ex: Q12345)"),
@@ -251,7 +251,7 @@ export const moleculesQidRouter = router({
   /**
    * Applique un lot de QIDs en une seule requête (batch)
    */
-  applyBatchQid: protectedProcedure
+  applyBatchQid: adminProcedure
     .input(z.object({
       assignments: z.array(z.object({
         moleculeId: z.number().int().positive(),
@@ -368,7 +368,7 @@ export const moleculesQidRouter = router({
    * Validation en batch : vérifie les QIDs de N molécules avec CAS via SPARQL Wikidata.
    * Requêtes regroupées (VALUES), 100 identifiants par requête.
    */
-  batchValidateQids: publicProcedure
+  batchValidateQids: adminProcedure
     .input(z.object({
       limit: z.number().int().min(1).max(200).default(50),
       onlyWithQid: z.boolean().default(true),
@@ -421,7 +421,7 @@ export const moleculesQidRouter = router({
   /**
    * Statistiques globales sur la couverture QID des molécules
    */
-  getQidCoverageStats: publicProcedure.query(async () => {
+  getQidCoverageStats: adminProcedure.query(async () => {
     const conn = await getMysqlConnection();
     try {
       const [rows] = await conn.execute<mysql.RowDataPacket[]>(`

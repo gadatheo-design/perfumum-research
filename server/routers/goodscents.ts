@@ -11,7 +11,7 @@
  * - Import par batch avec progression
  */
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import {
   pyrfumeOlfactoryDescriptors,
@@ -51,7 +51,7 @@ export const goodscentsRouter = router({
   // --------------------------------------------------------------------------
   // Statistiques de couverture
   // --------------------------------------------------------------------------
-  getCoverageStats: publicProcedure.query(async () => {
+  getCoverageStats: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return { totalMolecules: 0, covered: 0, coveragePercent: 0, totalDescriptors: 0 };
 
@@ -83,7 +83,7 @@ export const goodscentsRouter = router({
   // --------------------------------------------------------------------------
   // Import depuis le JSON pré-traité (endpoint admin)
   // --------------------------------------------------------------------------
-  importBatch: protectedProcedure
+  importBatch: adminProcedure
     .input(
       z.object({
         entries: z.array(
@@ -283,7 +283,7 @@ export const goodscentsRouter = router({
   // --------------------------------------------------------------------------
   // Top descripteurs GoodScents dans la base PERFUMUM
   // --------------------------------------------------------------------------
-  getTopDescriptors: publicProcedure
+  getTopDescriptors: adminProcedure
     .input(z.object({ limit: z.number().default(50) }))
     .query(async ({ input }) => {
       const db = await getDb();

@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { pageInput, toPage, sliceToPage } from "../_core/pagination";
 import { getPlantMoleculeLinksPage } from "../db/molecules-plant-sources";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL, exists } from "drizzle-orm";
 
 export const contributorRouter = router({
-  findMoleculeDuplicates: publicProcedure
+  findMoleculeDuplicates: adminProcedure
     .input(z.object({
       name: z.string().optional(),
       casNumber: z.string().optional(),
@@ -18,7 +18,7 @@ export const contributorRouter = router({
     }),
   
   // Détection de doublons pour les plantes
-  findPlantDuplicates: publicProcedure
+  findPlantDuplicates: adminProcedure
     .input(z.object({
       name: z.string().optional(),
       latinName: z.string().optional(),
@@ -28,7 +28,7 @@ export const contributorRouter = router({
     }),
   
   // Auto-complétion molécules
-  searchMolecules: publicProcedure
+  searchMolecules: adminProcedure
     .input(z.object({
       query: z.string(),
       limit: z.number().default(10),
@@ -48,12 +48,12 @@ export const contributorRouter = router({
     }),
   
   // Statistiques des liaisons plante-molécule
-  getPlantMoleculeStats: publicProcedure.query(async () => {
+  getPlantMoleculeStats: adminProcedure.query(async () => {
     return db.getPlantMoleculeLinksStats();
   }),
   
   // Vérifier si une liaison existe
-  checkLinkExists: publicProcedure
+  checkLinkExists: adminProcedure
     .input(z.object({
       plantId: z.number(),
       moleculeId: z.number(),
@@ -63,7 +63,7 @@ export const contributorRouter = router({
     }),
   
   // Créer une liaison plante-molécule
-  createPlantMoleculeLink: protectedProcedure
+  createPlantMoleculeLink: adminProcedure
     .input(z.object({
       plantId: z.number(),
       moleculeId: z.number(),
@@ -84,7 +84,7 @@ export const contributorRouter = router({
     }),
   
   // Supprimer une liaison plante-molécule
-  deletePlantMoleculeLink: protectedProcedure
+  deletePlantMoleculeLink: adminProcedure
     .input(z.object({
       plantId: z.number(),
       moleculeId: z.number(),
@@ -95,21 +95,21 @@ export const contributorRouter = router({
     }),
   
   // Récupérer les plantes orphelines (sans liaisons)
-  getOrphanPlants: publicProcedure
+  getOrphanPlants: adminProcedure
     .input(z.object({ limit: z.number().default(50) }))
     .query(async ({ input }) => {
       return db.getOrphanPlants(input.limit);
     }),
   
   // Récupérer les molécules orphelines (sans liaisons)
-  getOrphanMolecules: publicProcedure
+  getOrphanMolecules: adminProcedure
     .input(z.object({ limit: z.number().default(50) }))
     .query(async ({ input }) => {
       return db.getOrphanMolecules(input.limit);
     }),
   
   // Récupérer toutes les liaisons avec détails
-  getAllPlantMoleculeLinks: publicProcedure
+  getAllPlantMoleculeLinks: adminProcedure
     // limit et offset étaient déclarés mais ignorés : toute la table partait.
     .input(z.object(pageInput))
     .query(async ({ input }) => {
@@ -118,7 +118,7 @@ export const contributorRouter = router({
     }),
   
   // Statistiques d'enrichissement PubChem
-  getEnrichmentStats: publicProcedure.query(async () => {
+  getEnrichmentStats: adminProcedure.query(async () => {
     return db.getMoleculeEnrichmentStats();
   }),
   

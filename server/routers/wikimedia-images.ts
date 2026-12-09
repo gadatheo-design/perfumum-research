@@ -59,7 +59,7 @@ async function fetchWikimediaImage(latinName: string): Promise<string | null> {
 
 export const wikimediaImagesRouter = router({
   // Statistiques plantes avec/sans image
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return { total: 0, withImage: 0, withoutImage: 0, withLatinName: 0 };
     const [result] = await db.execute(sql`

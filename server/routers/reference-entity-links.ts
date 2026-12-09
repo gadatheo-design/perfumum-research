@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -24,7 +24,7 @@ export const referenceEntityLinksRouter = router({
     }),
   
   // Obtenir les liaisons pour une référence
-  getForReference: publicProcedure
+  getForReference: adminProcedure
     .input(z.number())
     .query(async ({ input }) => {
       return db.getLinksForReference(input);
@@ -41,7 +41,7 @@ export const referenceEntityLinksRouter = router({
     }),
   
   // Mettre à jour une liaison
-  update: protectedProcedure
+  update: adminProcedure
     .input(z.object({
       id: z.number(),
       linkType: z.enum(['documents', 'mentions', 'analyzes', 'conserves', 'reconstructs', 'sources', 'validates', 'contextualizes']).optional(),
@@ -55,28 +55,28 @@ export const referenceEntityLinksRouter = router({
     }),
   
   // Supprimer une liaison
-  delete: protectedProcedure
+  delete: adminProcedure
     .input(z.number())
     .mutation(async ({ input }) => {
       return db.deleteReferenceEntityLink(input);
     }),
   
   // Obtenir les statistiques
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     return db.getReferenceEntityLinkStats();
   }),
 
   // Liste complète des liaisons, avec la référence jointe.
   // Manquait au routeur : la page de gestion appelait `getStats` faute de
   // mieux, et plantait en tentant de filtrer un objet de statistiques.
-  getAll: publicProcedure
+  getAll: adminProcedure
     .input(z.object({ limit: z.number().min(1).max(2000).default(500) }).optional())
     .query(async ({ input }) => {
       return db.getAllReferenceEntityLinks(input?.limit ?? 500);
     }),
   
   // Bulk import from CSV
-  bulkImportFromCSV: protectedProcedure
+  bulkImportFromCSV: adminProcedure
     .input(z.array(z.object({
       referenceId: z.number(),
       entityType: z.enum(['leaf_economy', 'molecule', 'recette', 'plant', 'prototype', 'tradition', 'terroir', 'supplier']),
@@ -91,7 +91,7 @@ export const referenceEntityLinksRouter = router({
     }),
   
   // Suggest links based on keywords
-  suggestLinks: publicProcedure
+  suggestLinks: adminProcedure
     .input(z.object({
       referenceId: z.number().optional(),
       entityType: z.enum(['leaf_economy', 'molecule', 'recette', 'plant', 'prototype', 'tradition', 'terroir', 'supplier']).optional(),
@@ -103,7 +103,7 @@ export const referenceEntityLinksRouter = router({
     }),
   
   // Apply suggested links in bulk
-  applySuggestions: protectedProcedure
+  applySuggestions: adminProcedure
     .input(z.array(z.object({
       referenceId: z.number(),
       entityType: z.enum(['leaf_economy', 'molecule', 'recette', 'plant', 'prototype', 'tradition', 'terroir', 'supplier']),

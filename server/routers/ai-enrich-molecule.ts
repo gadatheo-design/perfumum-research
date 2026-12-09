@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { assertLlmAvailable } from "../_core/aiAvailability";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -68,7 +68,7 @@ Réponds UNIQUEMENT avec le JSON, sans texte supplémentaire.`;
       return { molecule: mol, enriched };
     }),
 
-  enrich: protectedProcedure
+  enrich: adminProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input }) => {
       assertLlmAvailable();

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { safeNextPath } from "@shared/safeNextPath";
 
 /**
  * Page de connexion du mode standalone.
@@ -50,7 +51,7 @@ export default function Login() {
       // Rechargement complet plutôt que navigation cliente : le cookie vient
       // d'être posé et tous les caches de requêtes doivent repartir de zéro.
       const next = new URLSearchParams(window.location.search).get("next");
-      window.location.href = next && next.startsWith("/") ? next : "/";
+      window.location.href = safeNextPath(next);
     } catch {
       setError("Serveur injoignable. Réessayez.");
       setPending(false);

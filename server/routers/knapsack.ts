@@ -4,7 +4,7 @@
  * Format retourné: C_ID | CAS | Nom | Formule | Masse | Espèce
  */
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import { plants, molecules, plantMolecules } from "../../drizzle/schema";
 import { eq, and, isNull, or, sql } from "drizzle-orm";
@@ -136,7 +136,7 @@ async function findMoleculeInDb(
 export const knapsackRouter = router({
   
   // Statistiques globales
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     const db = await getDb();
     
     if (!db) throw new Error("Base de données indisponible");
@@ -307,7 +307,7 @@ export const knapsackRouter = router({
     }),
   
   // Enrichissement batch de toutes les plantes
-  enrichBatch: protectedProcedure
+  enrichBatch: adminProcedure
     .input(z.object({
       limit: z.number().min(1).max(100).default(20),
       offset: z.number().default(0),

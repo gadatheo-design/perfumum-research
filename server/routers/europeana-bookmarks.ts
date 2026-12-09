@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getMysqlConnection } from "../db/mysqlPool";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import { europeanaBookmarks } from "../../drizzle/schema";
 import { eq, desc, and, isNull, isNotNull, like, or, sql } from "drizzle-orm";
@@ -34,7 +34,7 @@ export const europeanaBookmarksRouter = router({
   /**
    * Vérifier si un item Europeana est déjà sauvegardé
    */
-  isBookmarked: publicProcedure
+  isBookmarked: adminProcedure
     .input(z.object({ europeanaId: z.string() }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -53,7 +53,7 @@ export const europeanaBookmarksRouter = router({
   /**
    * Sauvegarder un item Europeana
    */
-  save: protectedProcedure
+  save: adminProcedure
     .input(bookmarkInputSchema)
     .mutation(async ({ input }) => {
       const db = await getDb();
@@ -107,7 +107,7 @@ export const europeanaBookmarksRouter = router({
   /**
    * Supprimer un bookmark
    */
-  remove: protectedProcedure
+  remove: adminProcedure
     .input(z.object({ europeanaId: z.string() }))
     .mutation(async ({ input }) => {
       const db = await getDb();
@@ -121,7 +121,7 @@ export const europeanaBookmarksRouter = router({
   /**
    * Lister les bookmarks avec pagination et filtres
    */
-  list: publicProcedure
+  list: adminProcedure
     .input(
       z.object({
         page: z.number().int().min(1).default(1),
@@ -200,7 +200,7 @@ export const europeanaBookmarksRouter = router({
   /**
    * Statistiques des bookmarks
    */
-  stats: publicProcedure.query(async () => {
+  stats: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return { total: 0, byTheme: [], withPlant: 0, withMolecule: 0 };
 

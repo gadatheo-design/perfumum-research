@@ -65,7 +65,7 @@ describe('Molecule Origins API', () => {
           isPrimaryOrigin: 0,
           qualityRating: 3,
         })
-      ).rejects.toThrow('required permission');
+      ).rejects.toMatchObject({ code: 'UNAUTHORIZED' }); // 401 sans session (lot D0)
     });
 
     it('should add a new molecule-origin association', async () => {

@@ -17,7 +17,7 @@
 
 import { z } from "zod";
 import { sql } from "drizzle-orm";
-import { router, publicProcedure, protectedProcedure } from "../_core/trpc";
+import { router, publicProcedure, protectedProcedure, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import {
   searchEuropeanaThematic,
@@ -58,7 +58,7 @@ export const europeanaRouter = router({
   /**
    * Recherche thématique PERFUMUM avec pagination curseur, IIIF et facettes
    */
-  thematicSearch: publicProcedure
+  thematicSearch: adminProcedure
     .input(
       z.object({
         theme: z.enum(ALL_THEMES as [string, ...string[]]),
@@ -307,7 +307,7 @@ export const europeanaRouter = router({
    * IIIF Full-Text Search — recherche dans le texte OCR des manuscrits numérisés
    * Retourne les citations historiques primaires avec contexte et lien vers la page
    */
-  iiifFullTextSearch: publicProcedure
+  iiifFullTextSearch: adminProcedure
     .input(
       z.object({
         query: z.string().min(2).max(200),
@@ -338,7 +338,7 @@ export const europeanaRouter = router({
    * Statistiques Europeana — état de l'intégration PERFUMUM
    * Inclut la couverture QID, les thèmes disponibles et les capacités Sprint 1
    */
-  stats: publicProcedure.query(async () => {
+  stats: adminProcedure.query(async () => {
     const apiKey = process.env.EUROPEANA_API_KEY;
     const conn = await getDbConn();
     try {
@@ -405,7 +405,7 @@ export const europeanaRouter = router({
    * via l'Entity API Europeana (resolveEntity avec URI Wikidata).
    * Retourne les candidats avec score de confiance (high/medium/low).
    */
-  enrichPlantQidBatch: publicProcedure
+  enrichPlantQidBatch: adminProcedure
     .input(
       z.object({
         offset: z.number().int().min(0).default(0),
@@ -539,7 +539,7 @@ export const europeanaRouter = router({
    * Retourne les tags sémantiques, transcriptions et descriptions
    * déposés par les contributeurs Europeana sur un item spécifique.
    */
-  getAnnotations: publicProcedure
+  getAnnotations: adminProcedure
     .input(
       z.object({
         recordId: z.string().min(5),
@@ -565,7 +565,7 @@ export const europeanaRouter = router({
    * Sprint 3.3 — Annotation API : recherche d'annotations par terme
    * Permet de trouver tous les items Europeana taggés avec un terme botanique.
    */
-  searchAnnotations: publicProcedure
+  searchAnnotations: adminProcedure
     .input(
       z.object({
         query: z.string().min(2).max(200),
@@ -589,7 +589,7 @@ export const europeanaRouter = router({
     }),
 
   // ── Sauvegarde des QID Wikidata résolus en base de données ─────────────────
-  saveQidBatch: protectedProcedure
+  saveQidBatch: adminProcedure
     .input(
       z.object({
         items: z.array(

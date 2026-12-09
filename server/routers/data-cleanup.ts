@@ -1,7 +1,7 @@
 /**
  * Router tRPC pour le nettoyage et l'enrichissement des données
  */
-import { router, publicProcedure, protectedProcedure } from "../_core/trpc";
+import { router, publicProcedure, protectedProcedure, adminProcedure } from "../_core/trpc";
 import { z } from "zod";
 import { 
   analyzeDuplicates, 
@@ -58,7 +58,7 @@ async function deleteAllMoleculeFKs(db: Awaited<ReturnType<typeof getDb>>, molId
 
 export const dataCleanupRouter = router({
   // Analyser les doublons
-  analyzeDuplicates: publicProcedure.query(async () => {
+  analyzeDuplicates: adminProcedure.query(async () => {
     return await analyzeDuplicates();
   }),
   
@@ -73,17 +73,17 @@ export const dataCleanupRouter = router({
   }),
   
   // Exécuter la fusion des doublons
-  executeMergeDuplicates: protectedProcedure.mutation(async () => {
+  executeMergeDuplicates: adminProcedure.mutation(async () => {
     return await mergeDuplicates(false);
   }),
   
   // Prévisualiser l'enrichissement des formules
-  previewEnrichFormulas: publicProcedure.query(async () => {
+  previewEnrichFormulas: adminProcedure.query(async () => {
     return await enrichWithFormulas(true);
   }),
   
   // Exécuter l'enrichissement des formules
-  executeEnrichFormulas: protectedProcedure.mutation(async () => {
+  executeEnrichFormulas: adminProcedure.mutation(async () => {
     return await enrichWithFormulas(false);
   }),
   
@@ -216,33 +216,33 @@ export const dataCleanupRouter = router({
     }),
   
   // Analyse des liaisons entre entités
-  analyzeLinkCoverage: publicProcedure.query(async () => {
+  analyzeLinkCoverage: adminProcedure.query(async () => {
     return await analyzeLinkCoverage();
   }),
   
   // Obtenir les molécules sans liaison avec des recettes
-  getMoleculesWithoutRecettes: publicProcedure
+  getMoleculesWithoutRecettes: adminProcedure
     .input(z.object({ limit: z.number().optional().default(50) }).optional())
     .query(async ({ input }) => {
       return await getMoleculesWithoutRecettes(input?.limit || 50);
     }),
   
   // Obtenir les molécules sans liaison avec des plantes
-  getMoleculesWithoutPlants: publicProcedure
+  getMoleculesWithoutPlants: adminProcedure
     .input(z.object({ limit: z.number().optional().default(50) }).optional())
     .query(async ({ input }) => {
       return await getMoleculesWithoutPlants(input?.limit || 50);
     }),
   
   // Obtenir les plantes sans molécules associées
-  getPlantsWithoutMolecules: publicProcedure
+  getPlantsWithoutMolecules: adminProcedure
     .input(z.object({ limit: z.number().optional().default(50) }).optional())
     .query(async ({ input }) => {
       return await getPlantsWithoutMolecules(input?.limit || 50);
     }),
 
   // Identifier les molécules mal classées (matières premières dans la table molecules)
-  getMisclassifiedMolecules: publicProcedure.query(async () => {
+  getMisclassifiedMolecules: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return [];
 
@@ -282,7 +282,7 @@ export const dataCleanupRouter = router({
   }),
 
   // Reclassifier une molécule vers raw_materials
-  reclassifyToRawMaterial: protectedProcedure
+  reclassifyToRawMaterial: adminProcedure
     .input(z.object({
       moleculeId: z.number(),
       category: z.enum([
@@ -352,7 +352,7 @@ export const dataCleanupRouter = router({
     }),
 
   // Reclassifier toutes les molécules mal classées en lot
-  reclassifyAllBatch: protectedProcedure
+  reclassifyAllBatch: adminProcedure
     .mutation(async () => {
       const db = await getDb();
       if (!db) return { success: false as const, error: "DB non disponible", processed: 0, errors: [] };
@@ -443,7 +443,7 @@ export const dataCleanupRouter = router({
     }),
 
   // Supprimer une molécule mal classée (doublon ou entrée invalide)
-  deleteMisclassified: protectedProcedure
+  deleteMisclassified: adminProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input }) => {
       const db = await getDb();

@@ -18,7 +18,7 @@ export const plantsRouter = router({
         CACHE_TTL.MEDIUM
       );
     }),
-    getById: publicProcedure
+    getById: adminProcedure
       .input(z.number())
       .query(async ({ input }) => {
         return await withCache(
@@ -323,7 +323,7 @@ export const plantsRouter = router({
         }));
       }),
     // ---- Enrichissement IA par lot ----
-    getBatchEnrichStats: publicProcedure.query(async () => {
+    getBatchEnrichStats: adminProcedure.query(async () => {
       const db2 = await db.getDb();
       const [rows] = await (db2 as unknown as { execute: (q: unknown) => Promise<[Record<string, unknown>[], unknown]> }).execute(
         `SELECT
@@ -342,7 +342,7 @@ export const plantsRouter = router({
       };
     }),
 
-    getForBatchEnrich: publicProcedure
+    getForBatchEnrich: adminProcedure
       .input(z.object({
         filter: z.enum(['all', 'missingDescription', 'missingOlfactiveProfile', 'missingTherapeutic']).default('missingDescription'),
         limit: z.number().default(50),

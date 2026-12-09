@@ -11,7 +11,7 @@ import { z } from "zod";
 import { outboundSignal } from "../_core/outbound";
 import { readJsonList } from "../db/jsonColumn";
 import mysql from "mysql2/promise";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getMysqlConnection } from "../db/mysqlPool";
 import { OUTBOUND_USER_AGENT } from "../_core/env";
 
@@ -73,7 +73,7 @@ function wikidataVal(binding: any, key: string): string {
 export const cinemaSmellscapesRouter = router({
 
   // ── SPARQL: Recherche de films par thème olfactif ──────────────────────────
-  searchFilmsByOlfactoryTheme: publicProcedure
+  searchFilmsByOlfactoryTheme: adminProcedure
     .input(z.object({
       theme: z.string().min(1), // ex: "parfum", "fleur", "terre", "fumée"
       limit: z.number().int().min(1).max(50).default(20),
@@ -107,7 +107,7 @@ LIMIT ${limitVal}`;
     }),
 
   // ── SPARQL: Films d'un réalisateur avec contexte olfactif potentiel ─────────
-  searchFilmsByDirector: publicProcedure
+  searchFilmsByDirector: adminProcedure
     .input(z.object({
       directorName: z.string().min(1),
       limit: z.number().int().min(1).max(30).default(15),
@@ -143,7 +143,7 @@ LIMIT ${limitVal}`;
     }),
 
   // ── SPARQL: Films tournés dans un lieu spécifique ──────────────────────────
-  searchFilmsByLocation: publicProcedure
+  searchFilmsByLocation: adminProcedure
     .input(z.object({
       locationName: z.string().min(1),
       limit: z.number().int().min(1).max(30).default(15),
@@ -211,7 +211,7 @@ LIMIT ${limitVal}`;
     }),
 
   // ── SPARQL: Détail complet d'un film par QID ──────────────────────────────
-  getFilmDetails: publicProcedure
+  getFilmDetails: adminProcedure
     .input(z.object({ qid: z.string().regex(/^Q\d+$/) }))
     .query(async ({ input }) => {
       const sparql = `
@@ -254,7 +254,7 @@ LIMIT 30`;
     }),
 
   // ── SPARQL: Requêtes thématiques pré-construites ──────────────────────────
-  getPrebuiltQueries: publicProcedure.query(() => {
+  getPrebuiltQueries: adminProcedure.query(() => {
     return [
       {
         id: "tarkovsky_films",
@@ -374,7 +374,7 @@ LIMIT 30`;
   }),
 
   // ── SPARQL: Exécuter une requête libre ────────────────────────────────────
-  executeFreeSparql: publicProcedure
+  executeFreeSparql: adminProcedure
     .input(z.object({ sparql: z.string().min(10) }))
     .query(async ({ input }) => {
       const bindings = await queryWikidata(input.sparql);
@@ -387,7 +387,7 @@ LIMIT 30`;
     }),
 
   // ── CRUD: Enregistrer un smellscape ──────────────────────────────────────
-  save: protectedProcedure
+  save: adminProcedure
     .input(CinemaSmellscapeInput)
     .mutation(async ({ input }) => {
       const conn = await getConn();
@@ -429,7 +429,7 @@ LIMIT 30`;
     }),
 
   // ── CRUD: Lister tous les smellscapes ────────────────────────────────────
-  list: publicProcedure
+  list: adminProcedure
     .input(z.object({
       search: z.string().optional(),
       smellType: SmellTypeEnum.optional(),
@@ -502,7 +502,7 @@ LIMIT 30`;
     }),
 
   // ── CRUD: Supprimer un smellscape ────────────────────────────────────────
-  remove: protectedProcedure
+  remove: adminProcedure
     .input(z.number().int())
     .mutation(async ({ input }) => {
       const conn = await getConn();
@@ -513,7 +513,7 @@ LIMIT 30`;
     }),
 
   // ── CRUD: Mettre à jour les notes ────────────────────────────────────────
-  updateNotes: protectedProcedure
+  updateNotes: adminProcedure
     .input(z.object({
       id: z.number().int(),
       researchNotes: z.string(),
@@ -545,7 +545,7 @@ LIMIT 30`;
     }),
 
   // ── Stats ─────────────────────────────────────────────────────────────────
-  stats: publicProcedure.query(async () => {
+  stats: adminProcedure.query(async () => {
     const conn = await getConn();
     try {
     const [rows] = await conn.execute<mysql.RowDataPacket[]>(`

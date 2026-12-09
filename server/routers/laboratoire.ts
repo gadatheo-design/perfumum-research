@@ -12,7 +12,7 @@ import { eq, like, desc, asc, sql, and, or, isNotNull, SQL } from "drizzle-orm";
  */
 export const laboratoireRouter = router({
   // === CRUD via db helpers ===
-  list: publicProcedure.query(async () => {
+  list: adminProcedure.query(async () => {
     return await dbHelpers.getAllMatieres();
   }),
 
@@ -82,7 +82,7 @@ export const laboratoireRouter = router({
     }),
 
   // === Requêtes directes ===
-  getById: publicProcedure
+  getById: adminProcedure
     .input(z.object({ id: z.number() }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -112,7 +112,7 @@ export const laboratoireRouter = router({
     };
   }),
 
-  getFiltered: publicProcedure
+  getFiltered: adminProcedure
     .input(z.object({
       type: z.string().optional(),
       search: z.string().optional(),

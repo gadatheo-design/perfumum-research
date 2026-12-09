@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import { sql } from "drizzle-orm";
 
 export const predO3Router = router({
-  getDescriptors: publicProcedure
+  getDescriptors: adminProcedure
     .input(
       z.object({
         limit: z.number().default(100),
@@ -43,7 +43,7 @@ export const predO3Router = router({
       }
     }),
 
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     try {
       const db = await getDb();
       if (!db) return { total: 0, categories: 0, totalFrequency: 0, maxFrequency: 0, minFrequency: 0 };

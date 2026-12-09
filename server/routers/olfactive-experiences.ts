@@ -5,7 +5,7 @@
  */
 
 import { z } from "zod";
-import { router, publicProcedure, protectedProcedure } from "../_core/trpc";
+import { router, publicProcedure, protectedProcedure, adminProcedure } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
 import mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
@@ -44,7 +44,7 @@ export const olfactiveExperiencesRouter = router({
   /**
    * Lister les expériences avec filtres
    */
-  list: publicProcedure
+  list: adminProcedure
     .input(z.object({
       plantId: z.number().optional(),
       moleculeId: z.number().optional(),
@@ -149,7 +149,7 @@ export const olfactiveExperiencesRouter = router({
   /**
    * Statistiques globales
    */
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     const conn = await getDb();
     try {
       const [total] = await conn.execute<mysql.RowDataPacket[]>("SELECT COUNT(*) as n FROM olfactive_experiences");
@@ -185,7 +185,7 @@ export const olfactiveExperiencesRouter = router({
   /**
    * Créer une expérience
    */
-  create: protectedProcedure
+  create: adminProcedure
     .input(ExperienceInput)
     .mutation(async ({ input, ctx }) => {
       if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });

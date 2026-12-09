@@ -28,6 +28,7 @@ function createAuthenticatedTestContext(): TrpcContext {
 
 describe("descriptorLinks : contrat du schéma relationnel", () => {
   const caller = appRouter.createCaller(createPublicTestContext());
+  // Administrateur : les lectures de ce routeur sont réservées depuis le lot D0.
   const authenticatedCaller = appRouter.createCaller(createAuthenticatedTestContext());
   const unknownDescriptorId = "__integrity_probe_without_side_effect__";
   let errorSpy: ReturnType<typeof vi.spyOn> | undefined;
@@ -39,7 +40,7 @@ describe("descriptorLinks : contrat du schéma relationnel", () => {
 
   it("lit les associations plantes en utilisant les colonnes snake_case de la base", async () => {
     errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const links = await caller.descriptorLinks.getPlantsByDescriptor({
+    const links = await authenticatedCaller.descriptorLinks.getPlantsByDescriptor({
       descriptorId: unknownDescriptorId,
     });
 
@@ -50,8 +51,8 @@ describe("descriptorLinks : contrat du schéma relationnel", () => {
   it("lit les associations molécules et leurs occurrences sans écrire de donnée", async () => {
     errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const [links, occurrences] = await Promise.all([
-      caller.descriptorLinks.getMoleculesByDescriptor({ descriptorId: unknownDescriptorId }),
-      caller.descriptorLinks.getDescriptorOccurrences({ descriptorId: unknownDescriptorId }),
+      authenticatedCaller.descriptorLinks.getMoleculesByDescriptor({ descriptorId: unknownDescriptorId }),
+      authenticatedCaller.descriptorLinks.getDescriptorOccurrences({ descriptorId: unknownDescriptorId }),
     ]);
 
     expect(links).toEqual([]);
@@ -71,7 +72,7 @@ describe("descriptorLinks : contrat du schéma relationnel", () => {
 
   it("refuse une cible absente avant toute insertion de lien orphelin", async () => {
     errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    const descriptors = await caller.predO3.getDescriptors({ limit: 1, offset: 0 });
+    const descriptors = await authenticatedCaller.predO3.getDescriptors({ limit: 1, offset: 0 });
     expect(descriptors.length).toBeGreaterThan(0);
 
     const descriptorId = descriptors[0].descriptor_id;
@@ -94,10 +95,10 @@ describe("descriptorLinks : contrat du schéma relationnel", () => {
   it("réserve la réassociation des liens orphelins aux administrateurs", async () => {
     await expect(
       caller.descriptorLinks.reassignOrphanPlantLink({ linkId: -1, targetPlantId: 1 })
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     await expect(
       caller.descriptorLinks.reassignOrphanMoleculeLink({ linkId: -1, targetMoleculeId: 1 })
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
 
   it("refuse la réassociation d’un lien qui n’est pas orphelin", async () => {

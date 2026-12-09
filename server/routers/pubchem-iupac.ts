@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 
 // Pool de connexions partagé — évite d'ouvrir/fermer une connexion par molécule
 let _pool: import('mysql2/promise').Pool | null = null;
@@ -13,7 +13,7 @@ async function getPool() {
 }
 
 export const pubchemIupacRouter = router({
-  getIupacStats: publicProcedure.query(async () => {
+  getIupacStats: adminProcedure.query(async () => {
     const pool = await getPool();
     const [rows] = await pool.query(`
       SELECT
@@ -31,7 +31,7 @@ export const pubchemIupacRouter = router({
       hasIupac: Number(r.hasIupac),
     };
   }),
-  getMissingIupac: publicProcedure
+  getMissingIupac: adminProcedure
     .input(z.object({
       mode: z.enum(['hasCas', 'noCas', 'all']).default('hasCas'),
       // Augmenté à 5000 pour permettre les grands lots
@@ -52,7 +52,7 @@ export const pubchemIupacRouter = router({
         total: Number((countRows as Record<string, unknown>[])[0]?.total ?? 0),
       };
     }),
-  fetchAndUpdateIupac: protectedProcedure
+  fetchAndUpdateIupac: adminProcedure
     .input(z.object({
       moleculeId: z.number(),
       casNumber: z.string().optional(),
@@ -101,7 +101,7 @@ export const pubchemIupacRouter = router({
 
   // Procédure batch côté serveur pour les très grands lots (>100)
   // Traite tout côté serveur sans timeouts réseau côté client
-  fetchBatchServer: protectedProcedure
+  fetchBatchServer: adminProcedure
     .input(z.object({
       mode: z.enum(['hasCas', 'noCas', 'all']).default('hasCas'),
       limit: z.number().min(1).max(5000).default(100),

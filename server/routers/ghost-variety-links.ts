@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -169,7 +169,7 @@ export const ghostVarietyLinksRouter = router({
         return db.setGhostVarietyPrimaryImage(input.ghostVarietyId, input.imageId);
       }),
     // Upload image to S3 and create record
-    upload: protectedProcedure
+    upload: adminProcedure
       .input(z.object({
         ghostVarietyId: z.number(),
         imageData: z.string(), // Base64 encoded image data

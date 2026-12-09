@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -7,12 +7,12 @@ import { plants, rawMaterials, terroirs } from "../../drizzle/schema";
 import { TRPCError } from "@trpc/server";
 
 export const completudeRouter = router({
-  globalStats: protectedProcedure
+  globalStats: adminProcedure
     .query(async ({ ctx }) => {
       if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
       return db.getCompletudeGlobalStats();
     }),
-  rawMaterials: protectedProcedure
+  rawMaterials: adminProcedure
     .input(z.object({
       limit: z.number().min(1).max(200).default(50),
       offset: z.number().min(0).default(0),
@@ -25,7 +25,7 @@ export const completudeRouter = router({
       if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
       return db.getCompletudeRawMaterials(input);
     }),
-  plants: protectedProcedure
+  plants: adminProcedure
     .input(z.object({
       limit: z.number().min(1).max(500).default(50),
       offset: z.number().min(0).default(0),
@@ -37,7 +37,7 @@ export const completudeRouter = router({
       if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
       return db.getCompletudePlants(input);
     }),
-  terroirs: protectedProcedure
+  terroirs: adminProcedure
     .input(z.object({
       limit: z.number().min(1).max(200).default(50),
       offset: z.number().min(0).default(0),

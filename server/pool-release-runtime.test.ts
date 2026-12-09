@@ -83,7 +83,8 @@ describe("pool : connexions rendues après une erreur", () => {
     const molecules = await import("./db/molecules");
     const contributions = await import("./db/plants-contributions");
     const { appRouter } = await import("./routers");
-    const caller = appRouter.createCaller({ req: {} as never, res: {} as never, user: null } as never);
+    // sparql.getCacheStats est réservée à l'administration (lot D0).
+    const caller = appRouter.createCaller({ req: {} as never, res: {} as never, user: { id: 1, role: "admin" } } as never);
 
     const calls: Array<() => Promise<unknown>> = [
       () => importExport.searchPlantsForGcms("rose"),

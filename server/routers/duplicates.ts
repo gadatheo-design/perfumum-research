@@ -370,21 +370,21 @@ export const duplicatesRouter = router({
   /**
    * Analyser les doublons de molécules
    */
-  analyzeMolecules: publicProcedure.query(async () => {
+  analyzeMolecules: adminProcedure.query(async () => {
     return await analyzeMoleculeDuplicates();
   }),
 
   /**
    * Analyser les doublons de plantes
    */
-  analyzePlants: publicProcedure.query(async () => {
+  analyzePlants: adminProcedure.query(async () => {
     return await analyzePlantDuplicates();
   }),
 
   /**
    * Obtenir les détails d'un groupe de doublons de molécules
    */
-  getMoleculeDuplicateDetails: publicProcedure
+  getMoleculeDuplicateDetails: adminProcedure
     .input(
       z.object({
         type: z.enum(["name", "cas", "smiles"]),
@@ -411,7 +411,7 @@ export const duplicatesRouter = router({
   /**
    * Obtenir les détails d'un groupe de doublons de plantes
    */
-  getPlantDuplicateDetails: publicProcedure
+  getPlantDuplicateDetails: adminProcedure
     .input(
       z.object({
         type: z.enum(["scientific", "common"]),

@@ -104,7 +104,7 @@ export const lotusRouter = router({
   /**
    * Statistiques LOTUS pour le dashboard
    */
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) throw new Error("DB non disponible");
 
