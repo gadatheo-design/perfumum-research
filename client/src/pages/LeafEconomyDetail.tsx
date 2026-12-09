@@ -732,7 +732,7 @@ export default function LeafEconomyDetail() {
                       <p className="text-muted-foreground mb-4">
                         Cet échantillon n'a pas encore de photos associées.
                       </p>
-                      <Link href="/galerie">
+                      <Link href="/admin/galerie">
                         <Button variant="outline" size="sm">
                           <Camera className="h-4 w-4 mr-2" />
                           Ajouter des photos
@@ -746,7 +746,7 @@ export default function LeafEconomyDetail() {
                     <p className="text-sm text-muted-foreground">
                       {sampleImages?.length} photo{sampleImages?.length > 1 ? "s" : ""}
                     </p>
-                    <Link href={`/galerie?leafEconomyId=${sample?.id}`}>
+                    <Link href={`/admin/galerie?leafEconomyId=${sample?.id}`}>
                       <Button variant="outline" size="sm">
                         Voir dans la galerie
                       </Button>
@@ -755,7 +755,7 @@ export default function LeafEconomyDetail() {
                 )}
               </DialogContent>
             </Dialog>
-            <Link href={`/san-andres/echantillon/${sample?.id}/edit`}>
+            <Link href={`/admin/san-andres/echantillons/${sample?.id}/modifier`}>
               <Button>
                 <Edit className="h-4 w-4 mr-2" />
                 Modifier

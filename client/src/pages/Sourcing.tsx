@@ -48,7 +48,7 @@ const regions = [
     ],
     molecules: ["Lippia Origanoides", "Turnera Diffusa", "Café Geisha", "Cacao Colombien", "Palo Santo"],
     color: "bg-emerald-500",
-    link: "/sourcing/colombie"
+    link: "/admin/sourcing/colombie"
   },
   {
     id: "france",
@@ -80,7 +80,7 @@ const regions = [
     ],
     molecules: ["Rose de Mai", "Jasmin Grasse", "Lavande", "Immortelle", "Pin Maritime"],
     color: "bg-blue-500",
-    link: "/sourcing/france"
+    link: "/admin/sourcing/france"
   },
   {
     id: "uk",
@@ -138,7 +138,7 @@ const regions = [
     ],
     molecules: ["Galaxolide", "Calone", "Vanilline", "Coumarine"],
     color: "bg-indigo-500",
-    link: "/sourcing/north-america"
+    link: "/admin/sourcing/amerique-du-nord"
   },
   {
     id: "suisse",
@@ -233,7 +233,7 @@ const regions = [
     ],
     molecules: ["Santal Mysore", "Mitti Attar", "Spikenard", "Jasmin Sambac"],
     color: "bg-orange-500",
-    link: "/sourcing/inde"
+    link: "/admin/sourcing/inde"
   },
   {
     id: "madagascar",
@@ -258,7 +258,7 @@ const regions = [
     ],
     molecules: ["Vanille Bourbon", "Ylang-Ylang", "Girofle", "Ravintsara"],
     color: "bg-pink-500",
-    link: "/sourcing/madagascar"
+    link: "/admin/sourcing/madagascar"
   },
   {
     id: "japon",

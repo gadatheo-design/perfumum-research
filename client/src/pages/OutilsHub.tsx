@@ -46,7 +46,7 @@ export default function OutilsHub() {
     setActiveTab(value);
     const newParams = new URLSearchParams(searchString);
     newParams.set("tab", value);
-    setLocation(`/outils-hub?${newParams.toString()}`, { replace: true });
+    setLocation(`/outils?${newParams.toString()}`, { replace: true });
   };
 
   const tabs = [

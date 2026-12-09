@@ -31,3 +31,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Liens internes
         run: pnpm exec vitest run server/liens-internes.test.ts
+      # Lot E — le plan du site (docs/plan-du-site.tsv) rejoué contre le routeur.
+      - name: Plan du site
+        run: pnpm exec vitest run server/plan-du-site.test.ts

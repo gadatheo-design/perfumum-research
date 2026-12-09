@@ -26,7 +26,7 @@ const ChemicalFamilyGraphContent = lazy(() => import("./ChemicalFamilyGraph"));
  */
 export default function MoleculesHub() {
   const searchString = useSearch();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const searchParams = new URLSearchParams(searchString);
   
   // Get tab from URL or default to "liste"
@@ -38,7 +38,9 @@ export default function MoleculesHub() {
     setActiveTab(value);
     const newParams = new URLSearchParams(searchString);
     newParams.set("tab", value);
-    setLocation(`/molecules?${newParams.toString()}`, { replace: true });
+    // Lot E, 06.12.2026 : la page écrivait /molecules?tab=…, l'adresse d'une autre page (Molecules) ;
+    // un clic sur un onglet faisait donc quitter celle-ci. Elle garde l'adresse où elle est servie.
+    setLocation(`${location}?${newParams.toString()}`, { replace: true });
   };
 
   const tabs = [

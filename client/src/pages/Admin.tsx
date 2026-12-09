@@ -43,6 +43,7 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { ADMIN_MENU } from "@/config/adminMenu";
 
 export default function Admin() {
   // Charger les statistiques
@@ -186,7 +187,7 @@ export default function Admin() {
       title: "Molécule ↔ Recette (P0)",
       description: "Interface améliorée avec statistiques de couverture",
       icon: BarChart3,
-      href: "/molecule-recette-linking",
+      href: "/admin/liaisons/molecules-recettes",
       color: "text-emerald-600",
       bgColor: "bg-emerald-50",
     },
@@ -194,7 +195,7 @@ export default function Admin() {
       title: "Plante ↔ Terroir (P0)",
       description: "Associer plantes et terroirs d'origine",
       icon: Leaf,
-      href: "/plant-terroir-linking",
+      href: "/admin/liaisons/plantes-terroirs",
       color: "text-green-600",
       bgColor: "bg-green-50",
     },
@@ -442,7 +443,7 @@ export default function Admin() {
       title: "Méthodes d'Extraction",
       description: "Gérer les méthodes d'extraction (distillation, CO₂ supercritique, enfleurage…) : créer, modifier, supprimer. Interface de délégation pour collaborateurs.",
       icon: FlaskConical,
-      href: "/admin/extraction-methods",
+      href: "/methodes-extraction",
       color: "text-emerald-600",
       bgColor: "bg-emerald-50",
     },
@@ -599,11 +600,11 @@ export default function Admin() {
     { category: "Bibliographie & Liaisons", title: "Enrichissement Bibliographique", description: "Lier les références bibliographiques aux molécules, plantes, recettes et terroirs.", icon: FileSearch, href: "/admin/bibliographic-enrichment", color: "text-rose-600", bgColor: "bg-rose-50" },
     { category: "Bibliographie & Liaisons", title: "Liaison Plantes de Niche", description: "Associer les plantes de niche (rares, endémiques) à leurs molécules et terroirs.", icon: Leaf, href: "/admin/niche-plant-linking", color: "text-green-600", bgColor: "bg-green-50" },
     // Imports
-    { category: "Imports", title: "Import par Lot", description: "Importer des données en masse depuis des fichiers structurés (JSON, CSV).", icon: FileInput, href: "/batch-import", color: "text-cyan-600", bgColor: "bg-cyan-50" },
-    { category: "Imports", title: "Import Références en Masse", description: "Importer des références bibliographiques en masse depuis BibTeX, RIS ou CSV.", icon: FileStack, href: "/bulk-import-references", color: "text-indigo-600", bgColor: "bg-indigo-50" },
-    { category: "Imports", title: "Validation & Import CSV", description: "Valider la structure d'un fichier CSV avant import avec rapport d'erreurs détaillé.", icon: CheckSquare, href: "/csv-validation-import", color: "text-emerald-600", bgColor: "bg-emerald-50" },
+    { category: "Imports", title: "Import par Lot", description: "Importer des données en masse depuis des fichiers structurés (JSON, CSV).", icon: FileInput, href: "/admin/galerie/import", color: "text-cyan-600", bgColor: "bg-cyan-50" },
+    { category: "Imports", title: "Import Références en Masse", description: "Importer des références bibliographiques en masse depuis BibTeX, RIS ou CSV.", icon: FileStack, href: "/admin/imports/liaisons-references", color: "text-indigo-600", bgColor: "bg-indigo-50" },
+    { category: "Imports", title: "Validation & Import CSV", description: "Valider la structure d'un fichier CSV avant import avec rapport d'erreurs détaillé.", icon: CheckSquare, href: "/admin/imports/csv-validation", color: "text-emerald-600", bgColor: "bg-emerald-50" },
     // Europeana & IUCN
-    { category: "Europeana & IUCN", title: "Carte Europeana", description: "Visualiser les œuvres Europeana liées aux plantes et molécules sur une carte interactive.", icon: Map, href: "/admin/europeana-map", color: "text-blue-600", bgColor: "bg-blue-50" },
+    { category: "Europeana & IUCN", title: "Carte Europeana", description: "Visualiser les œuvres Europeana liées aux plantes et molécules sur une carte interactive.", icon: Map, href: "/europeana-map", color: "text-blue-600", bgColor: "bg-blue-50" },
     { category: "Europeana & IUCN", title: "Europeana QID — Batch", description: "Enrichir en masse les entités PERFUMUM avec les identifiants Europeana QID.", icon: Globe, href: "/admin/europeana-qid-batch", color: "text-blue-700", bgColor: "bg-blue-50" },
     { category: "Europeana & IUCN", title: "IUCN — Enrichissement", description: "Récupérer les statuts de conservation IUCN (EN, VU, CR, EX) pour les plantes PERFUMUM.", icon: Shield, href: "/admin/iucn-enrichment", color: "text-red-600", bgColor: "bg-red-50" },
     // Enrichissement COCONUT
@@ -635,6 +636,29 @@ export default function Admin() {
                 Interface de gestion des données PERFUMUM
               </p>
             </div>
+          </div>
+        </section>
+
+        {/* Menu d'administration (lot E, étape 4) : les dix entrées du plan du site, avant tout le reste. */}
+        <section className="py-8 border-y bg-background">
+          <div className="container">
+            <nav aria-label="Menu d'administration" data-testid="menu-administration" className="max-w-5xl mx-auto">
+              <ul className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                {ADMIN_MENU.map(entree => (
+                  <li key={entree.href}>
+                    <Link
+                      href={entree.href}
+                      aria-current={entree.href === "/admin" ? "page" : undefined}
+                      className={`flex h-full w-full items-center justify-center rounded-md border px-3 py-2 text-center text-sm font-medium transition-colors hover:bg-muted ${
+                        entree.href === "/admin" ? "border-primary text-primary" : ""
+                      }`}
+                    >
+                      {entree.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
         </section>
 
@@ -968,7 +992,7 @@ export default function Admin() {
                     Nouvelle Molécule
                   </Button>
                 </Link>
-                <Link href="/accords">
+                <Link href="/recettes?tab=accords">
                   <Button className="w-full btn-enhanced" size="lg" variant="outline">
                     <Plus className="w-5 h-5 mr-2" />
                     Gérer les Accords

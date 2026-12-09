@@ -5,6 +5,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "fs";
 import { resolve } from "path";
+import { getAllNavItems } from "../client/src/config/navigationConfig";
 
 // Lire le fichier navigationConfig.ts comme texte pour valider sa structure
 const configPath = resolve(__dirname, "../client/src/config/navigationConfig.ts");
@@ -52,8 +53,11 @@ describe("navigationConfig.ts — intégrité structurelle", () => {
     expect(configContent).toContain("/chemotypes");
   });
 
-  it("contient les sections Sourcing", () => {
-    expect(configContent).toContain("/sourcing-hub");
+  // Lot E, étape 4 : les pages de sourcing portent des données de fournisseurs (prix, contacts) ;
+  // elles sont passées sous /admin et ne sont plus au menu public (server/administration.test.ts).
+  it("ne contient plus les sections Sourcing", () => {
+    const adresses = getAllNavItems().map(item => item.href);
+    expect(adresses.filter(href => /sourcing/.test(href))).toEqual([]);
   });
 
   it("contient les sections Réseaux & Graphes", () => {
@@ -72,8 +76,12 @@ describe("navigationConfig.ts — intégrité structurelle", () => {
     expect(configContent).toContain("/ms-spectra");
   });
 
-  it("contient le Tableau de complétude dans Projet", () => {
-    expect(configContent).toContain("/admin/completude");
+  // Lot E, étape 4 : le tableau de complétude est au menu d'administration (client/src/config/adminMenu.ts).
+  // Du côté public, seul le tableau de bord reste, dans Projet.
+  it("ne garde de l'administration que le tableau de bord, dans Projet", () => {
+    const admin = getAllNavItems().filter(item => item.href === "/admin" || item.href.startsWith("/admin/"));
+    expect(admin.map(item => item.href)).toEqual(["/admin"]);
+    expect(admin[0]?.group).toBe("Projet");
   });
 
   it("les URLs de méthode ABSORBE sont correctes (pas /methodologie/echelle ni /methodologie/gcms)", () => {
@@ -88,6 +96,14 @@ describe("navigationConfig.ts — intégrité structurelle", () => {
   it("l'export bibliographique pointe vers /outils/export-bibliographique", () => {
     expect(configContent).toContain("/outils/export-bibliographique");
     expect(configContent).not.toContain('href: "/export-bibliographique"');
+  });
+
+  // Lot E, étape 1 : l'entrée visait /traditions-olfactives, sans route, et le
+  // lot E0 l'avait mise en commentaire. La page existe, à /civilisations ;
+  // elle prendra l'adresse /traditions-olfactives à l'étape 5.
+  it("l'entrée « Traditions olfactives » mène à la page des civilisations", () => {
+    const entree = getAllNavItems().find(item => /^traditions olfactives$/i.test(item.label));
+    expect(entree?.href).toBe("/civilisations");
   });
 
   it("Header.tsx référence navigationConfig", () => {

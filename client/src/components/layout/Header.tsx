@@ -23,7 +23,7 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@/contexts/ThemeContext";
 import { DynamicBreadcrumb } from "@/components/DynamicBreadcrumb";
-import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
+import { useBreadcrumb, useEnteteDuSite } from "@/contexts/BreadcrumbContext";
 
 import { cn } from "@/lib/utils";
 
@@ -99,7 +99,9 @@ function PerfumumLogo() {
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
-  const { segments: breadcrumbSegments } = useBreadcrumb();
+  const { segments: breadcrumbSegments, filsDePage } = useBreadcrumb();
+  // Lot E, étape 1 bis : un seul fil d'Ariane par page (voir contexts/BreadcrumbContext.tsx).
+  useEnteteDuSite();
   const [scrolled, setScrolled] = useState(false);
 
   // Détection du scroll pour effet d'ombre dynamique
@@ -116,6 +118,7 @@ export function Header() {
   return (
     <>
     <header
+      data-site-header
       className={cn(
         "sticky top-0 z-50 w-full border-b transition-all duration-300",
         scrolled
@@ -185,12 +188,14 @@ export function Header() {
       </div>
     </header>
 
-    {/* Breadcrumb sous le header */}
+    {/* Breadcrumb sous le header. Masqué quand le fil de la page porte un nom que celui-ci n'a pas (lot E, étape 1 bis). */}
+    {filsDePage === 0 && (
     <div className="sticky top-14 lg:top-[68px] z-40 border-b border-border/40 bg-background/95 backdrop-blur-md">
       <div className="container py-1.5 px-4 lg:px-6">
-        <DynamicBreadcrumb segments={breadcrumbSegments ?? undefined} />
+        <DynamicBreadcrumb delEntete segments={breadcrumbSegments ?? undefined} />
       </div>
     </div>
+    )}
 
     {/* Mobile Menu */}
     <MobileMenu

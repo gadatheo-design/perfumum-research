@@ -3,7 +3,8 @@ import { useState, useMemo, useCallback } from "react";
 import { useAllMolecules, useAllPlantMoleculeLinks } from "@/hooks/useAllPages";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
-import DashboardLayout from "@/components/DashboardLayout";
+// Lot E, étape 2 (06.12.2026) : la page est publique. Elle rendait DashboardLayout, qui exige une session.
+import { PageOuverte } from "@/components/PageOuverte";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -346,7 +347,7 @@ export default function ParcoursOlfactif() {
 
   if (isLoading) {
     return (
-      <DashboardLayout>
+      <PageOuverte>
         <div className="space-y-6">
           <Skeleton className="h-10 w-96" />
           <div className="grid grid-cols-4 gap-4">
@@ -356,12 +357,12 @@ export default function ParcoursOlfactif() {
           </div>
           <Skeleton className="h-[600px]" />
         </div>
-      </DashboardLayout>
+      </PageOuverte>
     );
   }
 
   return (
-    <DashboardLayout>
+    <PageOuverte>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -857,7 +858,7 @@ export default function ParcoursOlfactif() {
                                 ) : (
                                   <>
                                     Ce terroir n'a pas encore de plantes associées.
-                                    <Link href="/plant-terroir-linking" className="underline ml-1">
+                                    <Link href="/admin/liaisons/plantes-terroirs" className="underline ml-1">
                                       Ajouter des liaisons
                                     </Link>
                                   </>
@@ -932,7 +933,7 @@ export default function ParcoursOlfactif() {
                                 ) : (
                                   <>
                                     Cette plante n'a pas encore de molécules associées.
-                                    <Link href="/plant-molecule-linking" className="underline ml-1">
+                                    <Link href="/admin/liaisons/plantes-molecules" className="underline ml-1">
                                       Ajouter des liaisons
                                     </Link>
                                   </>
@@ -1226,7 +1227,7 @@ export default function ParcoursOlfactif() {
           </CardContent>
         </Card>
       </div>
-    </DashboardLayout>
+    </PageOuverte>
   );
 }
 

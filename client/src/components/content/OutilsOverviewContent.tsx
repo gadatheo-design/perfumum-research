@@ -83,7 +83,7 @@ export default function OutilsOverviewContent() {
       icon: Beaker,
       title: "Enrichissement PubChem",
       description: "Enrichir automatiquement les molécules avec les données scientifiques depuis PubChem",
-      href: "/outils/enrichissement-pubchem",
+      href: "/admin/enrichissements/pubchem-fiches",
       status: "Actif",
       color: "text-emerald-600 dark:text-emerald-400",
       bgColor: "bg-emerald-50 dark:bg-emerald-950/40",

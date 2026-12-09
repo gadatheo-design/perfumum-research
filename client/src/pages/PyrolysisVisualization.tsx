@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import * as d3 from "d3";
+import { FilDeLaPage } from "@/components/FilDeLaPage";
 
 // Données des transformations pyrolytiques
 const pyrolysisData = {
@@ -549,13 +550,14 @@ export default function PyrolysisVisualization() {
     <div className="container py-8 space-y-8">
       {/* En-tête */}
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        {/* Lot E, 06.12.2026 : un seul fil d'Ariane par page (voir components/FilDeLaPage.tsx). */}
+        <FilDeLaPage className="flex items-center gap-2 text-sm text-muted-foreground">
           <Link href="/" className="hover:text-foreground">Accueil</Link>
           <ChevronRight className="h-4 w-4" />
           <Link href="/recherche-scientifique" className="hover:text-foreground">Recherche</Link>
           <ChevronRight className="h-4 w-4" />
           <span className="text-foreground">Transformations Pyrolytiques</span>
-        </div>
+        </FilDeLaPage>
         
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-3">

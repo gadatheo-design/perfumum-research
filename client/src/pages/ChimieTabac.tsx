@@ -520,7 +520,7 @@ export default function ChimieTabac() {
                 Résines CBD
               </Button>
             </Link>
-            <Link href="/fournisseurs">
+            <Link href="/admin/sourcing/fournisseurs">
               <Button variant="outline" className="btn-enhanced">
                 <Beaker className="h-4 w-4 mr-2" />
                 Fournisseurs

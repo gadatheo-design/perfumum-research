@@ -12,6 +12,7 @@ import {
   FlaskConical,
   AlertTriangle
 } from "lucide-react";
+import { FilDeLaPage } from "@/components/FilDeLaPage";
 
 // Les 8 recettes radicales (R-11 à R-18)
 const recettesRadicales = [
@@ -148,13 +149,14 @@ export default function RecettesLeafEconomies() {
       {/* Header */}
       <div className="bg-emerald-900 text-white py-12 px-4">
         <div className="container max-w-6xl">
-          <div className="flex items-center gap-2 text-emerald-300 text-sm mb-4">
+          {/* Lot E, 06.12.2026 : un seul fil d'Ariane par page (voir components/FilDeLaPage.tsx). */}
+          <FilDeLaPage className="flex items-center gap-2 text-emerald-300 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
             <ChevronRight className="h-4 w-4" />
             <Link href="/leaf-economies" className="hover:text-white transition-colors">San Andrés</Link>
             <ChevronRight className="h-4 w-4" />
             <span>Recettes radicales</span>
-          </div>
+          </FilDeLaPage>
           <h1 className="text-4xl font-bold mb-4 flex items-center gap-3">
             <FlaskConical className="h-10 w-10" />
             Recettes radicales

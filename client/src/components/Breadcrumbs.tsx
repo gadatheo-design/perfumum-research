@@ -1,4 +1,5 @@
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useParams } from "wouter";
+import { useBreadcrumb, useFilDePage } from "@/contexts/BreadcrumbContext";
 import { ChevronRight, Home, MoreHorizontal } from "lucide-react";
 import { useState, useMemo } from "react";
 import {
@@ -224,6 +225,18 @@ interface BreadcrumbsProps {
 
 export function Breadcrumbs({ currentLabel, customItems, maxItems }: BreadcrumbsProps = {}) {
   const [location] = useLocation();
+
+  // Lot E, étape 1 bis (06.12.2026) — un seul fil d'Ariane par page, celui de l'en-tête du site.
+  // Ce composant, posé dans plus de deux cents pages, le répétait. Il ne s'affiche plus que dans deux cas :
+  //   - la page n'a pas l'en-tête du site (il est alors son seul fil d'Ariane) ;
+  //   - la page est une fiche (route à paramètre) et donne ici le nom de l'objet (`currentLabel` ou
+  //     `customItems`), que l'en-tête n'a pas reçu : ce fil reste, et l'en-tête masque le sien.
+  // Voir contexts/BreadcrumbContext.tsx.
+  const { entetes, segments: nomsDonnesALEntete } = useBreadcrumb();
+  const surUneFiche = Object.keys(useParams() ?? {}).length > 0;
+  const porteUnNom = surUneFiche && !nomsDonnesALEntete && (Boolean(currentLabel) || Boolean(customItems?.length));
+  const cedeALEntete = entetes > 0 && !porteUnNom;
+  useFilDePage(entetes > 0 && porteUnNom);
   
   // Parse location into breadcrumb segments
   const segments = location.split("/").filter(Boolean);
@@ -278,6 +291,9 @@ export function Breadcrumbs({ currentLabel, customItems, maxItems }: Breadcrumbs
     };
   }, [items, shouldCollapse]);
   
+  // Après tous les hooks : l'en-tête se déclare juste après le premier rendu.
+  if (cedeALEntete) return null;
+
   // Render a single breadcrumb item
   const renderItem = (item: { label: string; path?: string }, isLast: boolean, key: string | number) => (
     <li key={key} className="flex items-center gap-1.5 sm:gap-2 min-w-0">

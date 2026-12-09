@@ -321,7 +321,7 @@ Rose;Grasse, France;Rose de mai;1800;100 tonnes;AOC;`;
           <div className="container">
             <div className="max-w-4xl mx-auto">
               <div className="flex items-center gap-4 mb-6">
-                <Link href="/plant-terroir-linking">
+                <Link href="/admin/liaisons/plantes-terroirs">
                   <Button variant="ghost" size="sm">
                     <ArrowLeft className="h-4 w-4 mr-2" />
                     Retour Liaisons
@@ -678,7 +678,7 @@ Rose;Grasse, France;Rose de mai;1800;100 tonnes;AOC;`;
                           <Upload className="h-4 w-4 mr-2" />
                           Nouvel import
                         </Button>
-                        <Link href="/plant-terroir-audit">
+                        <Link href="/admin/audits/plantes-terroirs">
                           <Button>
                             Voir l'audit
                           </Button>

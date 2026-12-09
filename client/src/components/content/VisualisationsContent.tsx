@@ -45,7 +45,7 @@ export default function VisualisationsContent() {
       icon: BarChart3,
       title: "Dashboard Statistiques",
       description: "Vue d'ensemble analytique de la base de données : distribution des familles, top molécules, évolution des recettes dans le temps.",
-      href: "/dashboard",
+      href: "/admin",
       features: ["Graphiques interactifs", "Métriques clés", "Tendances"],
       color: "text-amber-600 dark:text-amber-400",
       bgGradient: "from-amber-500/10 to-yellow-500/10"

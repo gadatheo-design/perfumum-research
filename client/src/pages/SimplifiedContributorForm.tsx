@@ -788,7 +788,7 @@ export default function SimplifiedContributorForm() {
                       </div>
                     </a>
                     <a
-                      href="/contributor"
+                      href="/admin/contributions/ajouter"
                       className="flex items-center gap-2 p-3 rounded-lg border hover:bg-muted transition-colors"
                     >
                       <Info className="h-4 w-4 text-muted-foreground" />

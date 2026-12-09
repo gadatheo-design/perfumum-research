@@ -400,7 +400,7 @@ export default function ColombieLine() {
         <div className="mt-16 rounded-lg bg-white dark:bg-slate-800 p-8 shadow-sm">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Fournisseurs partenaires</h2>
-            <Link href="/sourcing/colombie">
+            <Link href="/admin/sourcing/colombie">
               <Button variant="outline" className="btn-enhanced flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
                 Découvrir le Sourcing

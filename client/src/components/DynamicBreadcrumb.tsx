@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { ChevronRight, Home } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
+import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +19,8 @@ interface BreadcrumbSegment {
 interface DynamicBreadcrumbProps {
   segments?: BreadcrumbSegment[];
   className?: string;
+  /** Vrai pour le fil que l'en-tête du site affiche lui-même (lot E, étape 1 bis). */
+  delEntete?: boolean;
 }
 
 // Configuration complète des routes avec leurs labels et parents
@@ -46,12 +49,12 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/gammes": { label: "Gammes" },
   "/colombie": { label: "Ligne Colombie", parent: "/gammes" },
   "/corpus-burkina": { label: "Corpus Burkina Faso", parent: "/axes-recherche" },
-  "/sourcing": { label: "Sourcing" },
-  "/sourcing/colombie": { label: "Colombie", parent: "/sourcing" },
-  "/sourcing/france": { label: "France", parent: "/sourcing" },
-  "/sourcing/inde": { label: "Inde", parent: "/sourcing" },
-  "/sourcing/madagascar": { label: "Madagascar", parent: "/sourcing" },
-  "/sourcing/north-america": { label: "Amérique du Nord", parent: "/sourcing" },
+  "/admin/sourcing/reseau": { label: "Sourcing" },
+  "/admin/sourcing/colombie": { label: "Colombie", parent: "/admin/sourcing/reseau" },
+  "/admin/sourcing/france": { label: "France", parent: "/admin/sourcing/reseau" },
+  "/admin/sourcing/inde": { label: "Inde", parent: "/admin/sourcing/reseau" },
+  "/admin/sourcing/madagascar": { label: "Madagascar", parent: "/admin/sourcing/reseau" },
+  "/admin/sourcing/amerique-du-nord": { label: "Amérique du Nord", parent: "/admin/sourcing/reseau" },
   "/gammes/petrichor": { label: "Petrichor", parent: "/gammes" },
   "/gammes/volcanique": { label: "Volcanique", parent: "/gammes" },
   "/gammes/glaciaire": { label: "Glaciaire", parent: "/gammes" },
@@ -157,7 +160,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/projets": { label: "Projets" },
   "/terrains": { label: "Terrains" },
   "/bibliographie": { label: "Bibliographie" },
-  "/gestion": { label: "Gestion" },
+  "/admin/gestion": { label: "Gestion" },
   
   // Leaf Economies
   "/leaf-economies": { label: "Leaf Economies" },
@@ -202,13 +205,13 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   // Tabacs
   "/tabacs-resines": { label: "Tabacs & Résines" },
   "/associations": { label: "Associations" },
-  "/fournisseurs": { label: "Fournisseurs" },
+  "/admin/sourcing/fournisseurs": { label: "Fournisseurs" },
   "/calculateur-cout": { label: "Calculateur de Coût" },
   
   // Dashboards
   "/dashboard": { label: "Dashboard" },
   "/dashboard-recherche": { label: "Dashboard Recherche" },
-  "/analytics": { label: "Analytics" },
+  "/admin/statistiques": { label: "Analytics" },
   "/mon-dashboard": { label: "Mon Dashboard" },
   "/statistics": { label: "Statistiques" },
   "/recherche": { label: "Recherche" },
@@ -288,17 +291,17 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/admin/synergies": { label: "Synergies (Admin)", parent: "/admin" },
 
   // ── LIAISON TECHNIQUES (hors /admin) ──────────────────────────────────────────
-  "/molecule-recette-audit": { label: "Audit Molécule-Recette", parent: "/admin" },
-  "/molecule-recette-dragdrop": { label: "Liaison Molécule-Recette (Drag & Drop)", parent: "/admin" },
-  "/molecule-recette-import-csv": { label: "Import CSV Molécule-Recette", parent: "/admin" },
-  "/molecule-recette-linking": { label: "Liaison Molécule-Recette", parent: "/admin" },
-  "/plant-molecule-audit": { label: "Audit Plante-Molécule", parent: "/admin" },
-  "/plant-molecule-linking": { label: "Liaison Plante-Molécule", parent: "/admin" },
-  "/plant-terroir-audit": { label: "Audit Plante-Terroir", parent: "/admin" },
-  "/plant-terroir-dragdrop": { label: "Liaison Plante-Terroir (Drag & Drop)", parent: "/admin" },
-  "/plant-terroir-import-csv": { label: "Import CSV Plante-Terroir", parent: "/admin" },
-  "/plant-terroir-linking": { label: "Liaison Plante-Terroir", parent: "/admin" },
-  "/galerie/import": { label: "Import Galerie", parent: "/galerie" },
+  "/admin/audits/molecules-recettes": { label: "Audit Molécule-Recette", parent: "/admin" },
+  "/admin/liaisons/molecules-recettes-en-masse": { label: "Liaison Molécule-Recette (Drag & Drop)", parent: "/admin" },
+  "/admin/imports/molecules-recettes": { label: "Import CSV Molécule-Recette", parent: "/admin" },
+  "/admin/liaisons/molecules-recettes": { label: "Liaison Molécule-Recette", parent: "/admin" },
+  "/admin/audits/plantes-molecules": { label: "Audit Plante-Molécule", parent: "/admin" },
+  "/admin/liaisons/plantes-molecules": { label: "Liaison Plante-Molécule", parent: "/admin" },
+  "/admin/audits/plantes-terroirs": { label: "Audit Plante-Terroir", parent: "/admin" },
+  "/admin/liaisons/plantes-terroirs-en-masse": { label: "Liaison Plante-Terroir (Drag & Drop)", parent: "/admin" },
+  "/admin/imports/plantes-terroirs": { label: "Import CSV Plante-Terroir", parent: "/admin" },
+  "/admin/liaisons/plantes-terroirs": { label: "Liaison Plante-Terroir", parent: "/admin" },
+  "/admin/galerie/import": { label: "Import Galerie", parent: "/admin/galerie" },
 
   // ── ABSORBE-X ────────────────────────────────────────────────────────────
   "/absorbe-x": { label: "ABSORBE-X" },
@@ -335,7 +338,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/research-data": { label: "Données de Recherche", parent: "/recherche-scientifique" },
   "/research-graph": { label: "Graphe de Recherche", parent: "/recherche-scientifique" },
   "/claims-and-proofs": { label: "Claims & Preuves", parent: "/recherche-scientifique" },
-  "/coverage-goal": { label: "Objectifs de Couverture", parent: "/recherche-scientifique" },
+  "/admin/liaisons/objectif-couverture": { label: "Objectifs de Couverture", parent: "/recherche-scientifique" },
 
   // ── VISUALISATIONS & GRAPHES ──────────────────────────────────────────────
   "/visualisations": { label: "Visualisations" },
@@ -394,9 +397,9 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/historic-cigarettes": { label: "Cigarettes Historiques", parent: "/tabacotheque" },
   "/cigarillo-recipes": { label: "Recettes Cigarillos", parent: "/recettes" },
   "/recettes-cigarillos": { label: "Recettes Cigarillos", parent: "/recettes" },
-  "/sourcing/cannabis": { label: "Sourcing Cannabis", parent: "/sourcing" },
-  "/sourcing/tabac": { label: "Sourcing Tabac", parent: "/sourcing" },
-  "/sourcing-hub": { label: "Hub Sourcing", parent: "/sourcing" },
+  "/admin/sourcing/cannabis": { label: "Sourcing Cannabis", parent: "/admin/sourcing/reseau" },
+  "/admin/sourcing/tabac": { label: "Sourcing Tabac", parent: "/admin/sourcing/reseau" },
+  "/admin/sourcing": { label: "Hub Sourcing", parent: "/admin/sourcing/reseau" },
 
   // ── SAN ANDRES ────────────────────────────────────────────────────────────
   "/san-andres": { label: "San Andrés", parent: "/leaf-economies" },
@@ -449,7 +452,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/outil-formulation": { label: "Outil Formulation", parent: "/outils" },
   "/outils-hub": { label: "Hub Outils", parent: "/outils" },
   "/outils/carte-origines": { label: "Carte des Origines", parent: "/outils" },
-  "/outils/enrichissement-pubchem": { label: "Enrichissement PubChem", parent: "/outils" },
+  "/admin/enrichissements/pubchem-fiches": { label: "Enrichissement PubChem", parent: "/outils" },
   "/outils/export-bibliographique": { label: "Export Bibliographique", parent: "/outils" },
   "/outils/generateur-formules": { label: "Générateur de Formules", parent: "/outils" },
   "/outils/visualisations-correlation": { label: "Visualisations Corrélation", parent: "/outils" },
@@ -461,14 +464,14 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/recherche-profil-moleculaire": { label: "Profil Moléculaire", parent: "/recherche-avancee" },
 
   // ── BIBLIOGRAPHIE & RÉFÉRENCES ────────────────────────────────────────────
-  "/bibliographie-globale": { label: "Bibliographie Globale", parent: "/bibliographie" },
+  "/admin/bibliographie": { label: "Bibliographie Globale", parent: "/bibliographie" },
   "/bibliographie-hub": { label: "Hub Bibliographie", parent: "/bibliographie" },
-  "/bulk-import-references": { label: "Import Références", parent: "/bibliographie" },
-  "/csv-validation-import": { label: "Import CSV", parent: "/bibliographie" },
+  "/admin/imports/liaisons-references": { label: "Import Références", parent: "/bibliographie" },
+  "/admin/imports/csv-validation": { label: "Import CSV", parent: "/bibliographie" },
 
   // ── INVENTAIRE & STOCKS ───────────────────────────────────────────────────
   "/inventory": { label: "Inventaire", parent: "/inventaire" },
-  "/inventory-dashboard": { label: "Dashboard Inventaire", parent: "/inventaire" },
+  "/admin/inventaire": { label: "Dashboard Inventaire", parent: "/inventaire" },
   "/tableau-inventaire": { label: "Tableau Inventaire", parent: "/inventaire" },
   "/stock-dashboard": { label: "Dashboard Stocks", parent: "/inventaire" },
   "/matieres-premieres": { label: "Matières Premières", parent: "/raw-materials" },
@@ -497,21 +500,21 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   // ── STATISTIQUES & ANALYTICS ──────────────────────────────────────────────
   "/statistiques": { label: "Statistiques", parent: "/dashboard" },
   "/stats-olfactives": { label: "Stats Olfactives", parent: "/dashboard" },
-  "/analytics/advanced": { label: "Analytics Avancé", parent: "/analytics" },
-  "/dashboard/recherche": { label: "Dashboard Recherche", parent: "/dashboard" },
+  "/admin/statistiques/avancees": { label: "Analytics Avancé", parent: "/admin/statistiques" },
+  "/admin/tableau-recherche": { label: "Dashboard Recherche", parent: "/dashboard" },
   "/mes-favoris": { label: "Mes Favoris", parent: "/favoris" },
-  "/linking-dashboard": { label: "Dashboard Liaisons", parent: "/admin" },
-  "/h2-linking": { label: "Liaison H2", parent: "/admin" },
-  "/h3-linking": { label: "Liaison H3", parent: "/admin" },
-  "/enrichissement": { label: "Enrichissement", parent: "/admin" },
+  "/admin/liaisons": { label: "Dashboard Liaisons", parent: "/admin" },
+  "/admin/liaisons/h2-plantes-menacees": { label: "Liaison H2", parent: "/admin" },
+  "/admin/liaisons/h3-traditions": { label: "Liaison H3", parent: "/admin" },
+  "/admin/enrichissements": { label: "Enrichissement", parent: "/admin" },
   "/enrichment": { label: "Enrichissement", parent: "/admin" },
 
   // ── AUTRES ───────────────────────────────────────────────────────────────
-  "/galerie": { label: "Galerie", parent: "/galerie-botaniques" },
+  "/admin/galerie": { label: "Galerie", parent: "/galerie-botaniques" },
   "/gammes-hub": { label: "Hub Gammes", parent: "/gammes" },
   "/reglementation-ifra": { label: "Réglementation IFRA", parent: "/ifra" },
-  "/conformite-ifra": { label: "Conformité IFRA", parent: "/ifra" },
-  "/contributor": { label: "Contribuer", parent: "/contribuer" },
+  "/admin/enrichissements/ifra": { label: "Conformité IFRA", parent: "/ifra" },
+  "/admin/contributions/ajouter": { label: "Contribuer", parent: "/contribuer" },
   "/molecule-plant-relations": { label: "Relations Molécule-Plante", parent: "/plants" },
   "/relations-molecule-plante": { label: "Relations Molécule-Plante", parent: "/plants" },
   "/familles/list": { label: "Liste des Familles", parent: "/familles" },
@@ -663,11 +666,18 @@ function ScrollProgressBar() {
   );
 }
 
-export function DynamicBreadcrumb({ segments, className = "" }: DynamicBreadcrumbProps) {
+export function DynamicBreadcrumb({ segments, className = "", delEntete = false }: DynamicBreadcrumbProps) {
   const [location] = useLocation();
+  // Lot E, étape 1 bis : un seul fil d'Ariane par page. Posé dans une page, ce composant répète celui de
+  // l'en-tête : il ne s'affiche que si la page n'a pas l'en-tête du site (voir contexts/BreadcrumbContext.tsx).
+  const { entetes } = useBreadcrumb();
 
   // Si segments n'est pas fourni, générer automatiquement depuis l'URL
   const breadcrumbSegments = segments || buildBreadcrumbChain(location);
+
+  if (!delEntete && entetes > 0) {
+    return null;
+  }
 
   // Ne pas afficher sur la page d'accueil
   if (location === "/" && !segments) {

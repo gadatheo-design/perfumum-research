@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import { useEffect } from "react";
-import DashboardLayout from "@/components/DashboardLayout";
+// Lot E, étape 2 (06.12.2026) : la page est publique. Elle rendait DashboardLayout, qui exige une session.
+import { PageOuverte } from "@/components/PageOuverte";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Flame, ArrowRight, Thermometer, FlaskConical, Plus, Search, BarChart3 } from "lucide-react";
 import TransformationChainGraph from "@/components/TransformationChainGraph";
 
@@ -103,6 +105,9 @@ export default function MolecularTransformations() {
   // Fetch type distribution
   const { data: distributionData } = trpc.research.getTransformationTypesDistribution.useQuery();
 
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+
   // Create mutation
   const createMutation = trpc.research.createMolecularTransformation.useMutation({
     onSuccess: () => {
@@ -132,7 +137,7 @@ export default function MolecularTransformations() {
   const stats = Array.isArray(rawStats) ? rawStats[0] : rawStats;
 
   return (
-    <DashboardLayout>
+    <PageOuverte>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -145,6 +150,9 @@ export default function MolecularTransformations() {
               Documentation des transformations par pyrolyse, oxydation et autres processus thermiques
             </p>
           </div>
+          {/* Lot E, étape 2 : l'ajout est réservé à l'administrateur (research.createMolecularTransformation) ;
+              son bouton ne s'affiche qu'à lui. Le serveur le vérifie de toute façon. */}
+          {isAdmin && (
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button className="gap-2">
@@ -311,6 +319,7 @@ export default function MolecularTransformations() {
               </div>
             </DialogContent>
           </Dialog>
+          )}
         </div>
 
         {/* Stats Cards */}
@@ -513,7 +522,7 @@ export default function MolecularTransformations() {
           </TabsContent>
         </Tabs>
       </div>
-    </DashboardLayout>
+    </PageOuverte>
   );
 }
 

@@ -411,7 +411,8 @@ export default function Molecules() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      <Breadcrumbs />
+      {/* Lot E, 06.12.2026 : l'en-tête affiche déjà le fil d'Ariane (DynamicBreadcrumb) ; celui-ci le répétait.
+      <Breadcrumbs /> */}
       
       <main className="flex-1">
         {/* Hero */}
