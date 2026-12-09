@@ -11,8 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { ArrowLeft, FlaskConical, Beaker, Download, Clock, DollarSign, Flame, Droplets, CheckCircle2, AlertCircle, TestTube, FileText, FileJson, Zap, ArrowRight, Thermometer, Network, Plus, Trash2 } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { exportRecipePDF } from "@/lib/exportPDF";
 import { exportRecetteToMarkdown, exportRecetteToJSON } from "@/lib/recetteExportUtils";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -359,11 +357,10 @@ export default function RecetteDetail() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
+      // L'en-tête et le pied de page viennent de la route (App.tsx) : les rendre ici les doublait pendant le chargement.
+      <div className="flex flex-col">
         <Breadcrumbs />
         <RecetteDetailSkeleton />
-        <Footer />
       </div>
     );
   }

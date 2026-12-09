@@ -621,7 +621,7 @@ function Router() {
       <Route path="/admin/molecule-manager" component={MoleculeManager} />
       <Route path="/admin/plant-molecules" component={AdminPlantMolecules} />
       <Route path="/admin/synergies" component={AdminSynergies} />
-      <Route path="/admin/liaison-cigarillos-molecules" component={CigarilloMoleculeLinking} />
+      <LazyRoute path="/admin/liaison-cigarillos-molecules" component={CigarilloMoleculeLinking} />{/* Lot E, étape 5 : en-tête et pied de page, comme /recette/:id */}
       <Route path="/admin/pubchem-batch" component={PubChemBatch} />
       <Route path="/admin/chebi-batch" component={ChEBIBatch} />
       <Route path="/admin/goodscents-import" component={GoodScentsImport} />
@@ -802,13 +802,9 @@ function Router() {
       {/* === RECETTES === */}
       <LazyRouteRaw path="/recettes" component={RecettesHub} />{/* Lot E : porte son en-tête (voir /molecules) */}
       <LazyRouteRaw path="/recettes-tl" component={RecettesTL} />
-      <Route path="/recette/:id">
-        {(params) => (
-          <Suspense fallback={<PageLoader />}>
-            <RecetteDetail />
-          </Suspense>
-        )}
-      </Route>
+      {/* Lot E, étape 5 (07.12.2026) : la fiche, réparée par la suite du lot E0, s'affichait sans en-tête
+          ni pied de page ; la route lui donne la mise en page commune. */}
+      <LazyRoute path="/recette/:id" component={RecetteDetail} />
       {/* /accords et /formules-reference ouvrent leur onglet de /recettes (table des redirections).
           Lot E0, 06.12.2026 : elles visaient /recettes-hub, qui n'a pas de route. */}
       <LazyRouteRaw path="/accords-legacy" component={Accords} />
