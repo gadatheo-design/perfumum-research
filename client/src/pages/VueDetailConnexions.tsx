@@ -724,7 +724,7 @@ export default function VueDetailConnexions() {
                         </HoverScale>
                       </Link>
                       
-                      <Link href="/sankey-flow">
+                      <Link href="/flux-recettes">
                         <HoverScale scale={1.02}>
                           <Card className="h-full border-border/50 hover:border-primary/40 cursor-pointer transition-all">
                             <CardContent className="p-6 text-center">

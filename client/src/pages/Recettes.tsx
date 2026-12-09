@@ -770,7 +770,7 @@ export default function Recettes() {
         }}
         onCompare={() => {
           const ids = selectedForComparison.join(',');
-          setLocation(`/compare-recettes?ids=${ids}`);
+          setLocation(`/comparaison-recettes?ids=${ids}`);
         }}
       />
     </div>

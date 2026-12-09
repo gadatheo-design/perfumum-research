@@ -65,8 +65,8 @@ function getPageTitle(path: string): string {
   if (path === "/resines-cbd") return "Résines CBD";
   if (path === "/graphe-molecules-recettes") return "Graphe Molécules-Recettes";
   if (path === "/matrice-synergies") return "Matrice Synergies";
-  if (path === "/compare-terpenes") return "Comparaison Terpènes";
-  if (path === "/compare-radar") return "Comparaison Radar";
+  if (path === "/comparateur-terpenes") return "Comparaison Terpènes";
+  if (path === "/comparaison-radar") return "Comparaison Radar";
   if (path === "/galerie-botaniques") return "Galerie Botaniques";
   if (path === "/admin") return "Administration";
   if (path === "/admin/import-export") return "Import/Export CSV";

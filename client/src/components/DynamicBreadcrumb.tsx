@@ -90,19 +90,19 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/protocoles-maturation": { label: "Protocoles de Maturation" },
   
   // Comparaison & Visualisation
-  "/compare": { label: "Comparer" },
+  "/comparaison-molecules-simple": { label: "Comparer" },
   "/heatmap-correlations": { label: "Heatmap Radar", parent: "/analyses" },
   "/analyses": { label: "Analyses de Corrélation" },
   "/correlations": { label: "Corrélations Parfum-Tabac-Cannabis" },
-  "/recipe-network": { label: "Réseau de Recettes", parent: "/recettes" },
+  "/reseau-recettes": { label: "Réseau de Recettes", parent: "/recettes" },
   "/timeline-recettes": { label: "Timeline Recettes", parent: "/recettes" },
   "/recettes-leaf-economies": { label: "Recettes Leaf Economies", parent: "/leaf-economies" },
-  "/compare-molecules-advanced": { label: "Comparaison Avancée", parent: "/molecules" },
+  "/comparaison-molecules-avancee": { label: "Comparaison Avancée", parent: "/molecules" },
   "/synergies/graphe": { label: "Graphe Synergies", parent: "/synergies" },
-  "/enhanced-radar": { label: "Radar Avancé", parent: "/analyses" },
-  "/compare-terpenes": { label: "Comparaison Terpènes", parent: "/molecules" },
-  "/compare-radar": { label: "Comparaison Radar", parent: "/molecules" },
-  "/compare-recettes": { label: "Comparaison Recettes", parent: "/recettes" },
+  "/profils-radar-enrichis": { label: "Radar Avancé", parent: "/analyses" },
+  "/comparateur-terpenes": { label: "Comparaison Terpènes", parent: "/molecules" },
+  "/comparaison-radar": { label: "Comparaison Radar", parent: "/molecules" },
+  "/comparaison-recettes": { label: "Comparaison Recettes", parent: "/recettes" },
   "/compare-molecules": { label: "Comparaison Molécules", parent: "/molecules" },
   "/compare-plants": { label: "Comparaison Plantes", parent: "/plants" },
   "/comparateur-avance": { label: "Comparateur Avancé" },
@@ -111,8 +111,10 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/synergies": { label: "Synergies" },
   "/suggestions-synergies": { label: "Suggestions Synergies" },
   "/synergies-heatmap": { label: "Heatmap Synergies" },
-  "/reseau-recettes": { label: "Réseau Recettes" },
-  "/sankey-flow": { label: "Sankey Flow" },
+  // Lot E, étape 5 (09.12.2026) : /recipe-network est devenue /reseau-recettes, décrite plus haut avec son parent.
+  // Cette entrée, écrite pour une adresse alors sans route, ferait doublon.
+  // "/reseau-recettes": { label: "Réseau Recettes" },
+  "/flux-recettes": { label: "Sankey Flow" },
   
   // Outils
   "/outils": { label: "Outils" },
@@ -446,10 +448,10 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/analyses-pedologiques": { label: "Analyses Pédologiques", parent: "/terroirs" },
 
   // ── COMPARAISON & OUTILS ──────────────────────────────────────────────────
-  "/comparaison": { label: "Comparaison", parent: "/compare" },
-  "/comparaison-extractions": { label: "Comparaison Extractions", parent: "/compare" },
-  "/comparaison-molecules": { label: "Comparaison Molécules", parent: "/compare" },
-  "/comparaison-plantes": { label: "Comparaison Plantes", parent: "/compare" },
+  "/comparaison-avancee": { label: "Comparaison", parent: "/comparaison-molecules-simple" },
+  "/comparaison-extractions": { label: "Comparaison Extractions", parent: "/comparaison-molecules-simple" },
+  "/comparaison-molecules": { label: "Comparaison Molécules", parent: "/comparaison-molecules-simple" },
+  "/comparaison-plantes": { label: "Comparaison Plantes", parent: "/comparaison-molecules-simple" },
   "/compare-spectra": { label: "Comparaison Spectres", parent: "/gcms-hub" },
   "/outil-formulation": { label: "Outil Formulation", parent: "/outils" },
   "/outils-hub": { label: "Hub Outils", parent: "/outils" },
@@ -457,7 +459,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/admin/enrichissements/pubchem-fiches": { label: "Enrichissement PubChem", parent: "/outils" },
   "/outils/export-bibliographique": { label: "Export Bibliographique", parent: "/outils" },
   "/outils/generateur-formules": { label: "Générateur de Formules", parent: "/outils" },
-  "/outils/visualisations-correlation": { label: "Visualisations Corrélation", parent: "/outils" },
+  "/visualisations-correlation": { label: "Visualisations Corrélation", parent: "/outils" },
   "/formules-reference": { label: "Formules de Référence", parent: "/outils" },
   "/recherche-compose": { label: "Recherche Composé", parent: "/recherche-avancee" },
   "/recherche-croisee": { label: "Recherche Croisée", parent: "/recherche-avancee" },

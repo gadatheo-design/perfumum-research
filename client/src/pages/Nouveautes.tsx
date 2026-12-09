@@ -251,7 +251,7 @@ const updates: Update[] = [
       { text: "Graphe D3.js molécules-recettes", link: "/graphe-molecules-recettes" },
       { text: "Radars olfactifs hexagonaux", link: "/molecules" },
       { text: "Matrice des synergies", link: "/matrice-synergies" },
-      { text: "Comparateur radar", link: "/compare-radar" },
+      { text: "Comparateur radar", link: "/comparaison-radar" },
     ],
   },
   {

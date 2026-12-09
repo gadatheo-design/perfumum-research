@@ -9,7 +9,7 @@ export default function VisualisationsContent() {
       icon: Radar,
       title: "Compare-Radar",
       description: "Superposition de profils olfactifs pour comparer jusqu'à 4 molécules sur 6 axes perceptifs. Visualisez les différences et similitudes en un coup d'œil.",
-      href: "/compare-radar",
+      href: "/comparaison-radar",
       features: ["Jusqu'à 4 molécules", "6 axes perceptifs", "Export image"],
       color: "text-purple-600 dark:text-purple-400",
       bgGradient: "from-purple-500/10 to-violet-500/10"
@@ -54,7 +54,7 @@ export default function VisualisationsContent() {
       icon: Radar,
       title: "Sankey Flow",
       description: "Diagramme de flux Sankey pour visualiser les relations quantitatives entre familles olfactives, molécules et recettes.",
-      href: "/sankey-flow",
+      href: "/flux-recettes",
       features: ["Flux quantitatifs", "Relations multiples", "Vue d'ensemble"],
       color: "text-indigo-600 dark:text-indigo-400",
       bgGradient: "from-indigo-500/10 to-purple-500/10"

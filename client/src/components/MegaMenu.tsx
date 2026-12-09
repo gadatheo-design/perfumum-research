@@ -708,7 +708,7 @@ export function MegaMenu() {
         },
         {
           label: "Graphe Réseau",
-          path: "/recipe-network",
+          path: "/reseau-recettes",
           icon: <GitBranch className="h-4 w-4" />,
           description: "Connexions moléculaires",
         },
@@ -721,7 +721,7 @@ export function MegaMenu() {
         },
         {
           label: "Diagramme Sankey",
-          path: "/sankey-flow",
+          path: "/flux-recettes",
           icon: <Waves className="h-4 w-4" />,
           description: "Flux catégories → recettes",
         },

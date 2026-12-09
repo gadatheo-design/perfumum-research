@@ -79,7 +79,7 @@ export default function OutilsFormulation() {
       id: "comparateur",
       title: "Comparateur Radar",
       description: "Comparez visuellement les profils olfactifs de plusieurs formules",
-      path: "/compare-radar",
+      path: "/comparaison-radar",
       icon: <BarChart3 className="w-6 h-6" />,
       color: "blue",
       features: [
@@ -94,7 +94,7 @@ export default function OutilsFormulation() {
       id: "comparateur-terpenes",
       title: "Comparateur de Terpènes",
       description: "Analysez et comparez les propriétés de 2 à 4 terpènes côte à côte",
-      path: "/compare-terpenes",
+      path: "/comparateur-terpenes",
       icon: <Beaker className="w-6 h-6" />,
       color: "pink",
       features: [

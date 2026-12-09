@@ -212,9 +212,9 @@ export const NAV_GROUPS: NavGroup[] = [
         items: [
           { href: "/visualisations", label: "Hub Visualisations", badge: "HUB" },
           { href: "/reseau-liaisons", label: "Réseau de Liaisons" },
-          { href: "/recipe-network", label: "Graphe Réseau" },
+          { href: "/reseau-recettes", label: "Graphe Réseau" },
           { href: "/correlations", label: "Corrélations" },
-          { href: "/sankey-flow", label: "Diagramme Sankey" },
+          { href: "/flux-recettes", label: "Diagramme Sankey" },
           { href: "/synergies-heatmap", label: "Synergies Heatmap" },
           { href: "/stats-olfactives", label: "Statistiques Olfactives" },
         ],

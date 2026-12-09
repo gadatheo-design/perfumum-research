@@ -67,7 +67,7 @@ export function MobileBottomNav() {
       label: "Biblio.",
       path: "/axes-recherche",
       activePattern:
-        /^\/(axes-recherche|bibliographie|visualisations|reseau|recipe-network|correlations|sankey|synergies-heatmap|stats|recherche|parfums|muscs|enrichissement|percepts|absorbe|methodologie|methodes|gcms|ms-spectra|visualisation|compound-search|claims|smiles|molecules-disparues)/
+        /^\/(axes-recherche|bibliographie|visualisations|reseau|recipe-network|correlations|sankey|flux-recettes|synergies-heatmap|stats|recherche|parfums|muscs|enrichissement|percepts|absorbe|methodologie|methodes|gcms|ms-spectra|visualisation|compound-search|claims|smiles|molecules-disparues)/
     },
     {
       icon: <FolderOpen className="h-5 w-5" />,

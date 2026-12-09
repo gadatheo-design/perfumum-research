@@ -403,7 +403,7 @@ export default function SystemePerfumum() {
               <div className="text-sm text-muted-foreground">199 entrées</div>
             </Link>
 
-            <Link href="/compare-radar" className="bg-card p-4 rounded-lg border border-border hover:border-primary transition-colors">
+            <Link href="/comparaison-radar" className="bg-card p-4 rounded-lg border border-border hover:border-primary transition-colors">
               <Beaker className="h-5 w-5 text-primary mb-2" />
               <div className="font-semibold mb-1">Compare Radar</div>
               <div className="text-sm text-muted-foreground">Outil analytique</div>

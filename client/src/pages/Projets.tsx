@@ -58,7 +58,7 @@ export default function Projets() {
                   Chaque terrain de recherche applique la <Link href="/methodologie/absorbe" className="text-primary hover:underline">méthodologie ABSORBE</Link> (Air, Lieu, Odeur, Fumé, Son, Image, Texte) pour documenter l'identité olfactive d'un territoire. Ces études de cas alimentent les <Link href="/gammes" className="text-primary hover:underline">5 gammes olfactives</Link> de Perfumum et servent de base à la création d'accords expérimentaux.
                 </p>
                 <p className="text-muted-foreground">
-                  Les molécules identifiées sur le terrain sont ensuite analysées via <Link href="/compare-radar" className="text-primary hover:underline">profils radar</Link> et intégrées dans la <Link href="/molecules" className="text-primary hover:underline">base de données moléculaire</Link> de Perfumum.
+                  Les molécules identifiées sur le terrain sont ensuite analysées via <Link href="/comparaison-radar" className="text-primary hover:underline">profils radar</Link> et intégrées dans la <Link href="/molecules" className="text-primary hover:underline">base de données moléculaire</Link> de Perfumum.
                 </p>
               </div>
             </div>

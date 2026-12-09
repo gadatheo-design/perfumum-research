@@ -46,7 +46,7 @@ export default function TerpeneDetail() {
     }
     
     // Rediriger vers la page de comparaison
-    setLocation("/compare-terpenes");
+    setLocation("/comparateur-terpenes");
   };
   
   // Récupérer les recettes contenant ce terpène

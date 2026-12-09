@@ -188,7 +188,7 @@ export const RESEARCHER_TOUR: TourConfig = {
       title: 'Flux Sankey',
       shortTitle: 'Sankey',
       description: 'Visualiser les flux entre familles olfactives',
-      path: '/sankey-flow',
+      path: '/flux-recettes',
       icon: '📊',
       category: 'recherche',
     },

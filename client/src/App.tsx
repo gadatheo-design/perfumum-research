@@ -822,11 +822,11 @@ function Router() {
       <LazyRouteRaw path="/comparateur" component={ComparateurHub} />
       <LazyRouteRaw path="/admin/imports" component={ImportsHub} />
       <LazyRoute path="/admin/enrichissements/pyrfume" component={PyrfumeIntegration} />
-      <LazyRouteRaw path="/compare" component={Compare} />
-      <LazyRouteRaw path="/compare-terpenes" component={CompareTerpenes} />
-      <LazyRouteRaw path="/compare-radar" component={CompareRadar} />
-      <LazyRouteRaw path="/compare-recettes" component={CompareRecettes} />
-      <Route path="/compare-molecules-advanced">{() => <WithLayout><CompareMoleculesAdvanced /></WithLayout>}</Route>
+      <LazyRouteRaw path="/comparaison-molecules-simple" component={Compare} />
+      <LazyRouteRaw path="/comparateur-terpenes" component={CompareTerpenes} />
+      <LazyRouteRaw path="/comparaison-radar" component={CompareRadar} />
+      <LazyRouteRaw path="/comparaison-recettes" component={CompareRecettes} />
+      <Route path="/comparaison-molecules-avancee">{() => <WithLayout><CompareMoleculesAdvanced /></WithLayout>}</Route>
       <LazyRouteRaw path="/comparaison-molecules" component={ComparaisonMolecules} />
       <LazyRoute path="/comparaison-plantes" component={ComparePlants} />
       <LazyRouteRaw path="/comparateur-avance" component={ComparateurAvance} />
@@ -841,9 +841,9 @@ function Router() {
       <Route path="/correlations">{() => <WithLayout><CorrelationsParfumTabacCannabis /></WithLayout>}</Route>
       <LazyRoute path="/parfums" component={ParfumsEmblematiques} />
       <LazyRoute path="/muscs" component={MuscsComparatif} />
-      <Route path="/recipe-network">{() => <WithLayout><RecipeNetworkPage /></WithLayout>}</Route>
-      <LazyRouteRaw path="/sankey-flow" component={SankeyFlow} />
-      <LazyRouteRaw path="/enhanced-radar" component={EnhancedRadarDemo} />
+      <Route path="/reseau-recettes">{() => <WithLayout><RecipeNetworkPage /></WithLayout>}</Route>
+      <LazyRouteRaw path="/flux-recettes" component={SankeyFlow} />
+      <LazyRouteRaw path="/profils-radar-enrichis" component={EnhancedRadarDemo} />
       
       {/* === OUTILS === */}
       {/* Lot E, étape 3 (06.12.2026) : la page des outils est servie à /outils ; /outils-hub et
@@ -870,7 +870,7 @@ function Router() {
       <LazyRouteRaw path="/outils/carte-origines" component={CarteOrigines} />
       <LazyRouteRaw path="/carte-terroirs-recherche" component={CarteTerroirsRecherche} />
       <LazyRouteRaw path="/carte-plantes-gps" component={CartePlantesGPS} />
-      <LazyRouteRaw path="/outils/visualisations-correlation" component={VisualisationsCorrelation} />
+      <LazyRouteRaw path="/visualisations-correlation" component={VisualisationsCorrelation} />
       <LazyRoute path="/outils/export-bibliographique" component={ExportBibliographique} />
       
       {/* === RECHERCHE SCIENTIFIQUE === */}
@@ -977,7 +977,7 @@ function Router() {
       <LazyRouteRaw path="/timeline/bibliographie" component={TimelineBibliographie} />
       {/* Lot E, 06.12.2026 — seconde déclaration, sans effet (la première redirige vers /recettes?tab=formules) :
           <LazyRoute path="/formules-reference" component={FormulesReference} /> */}
-      <LazyRouteRaw path="/comparaison" component={ComparaisonAvancee} />
+      <LazyRouteRaw path="/comparaison-avancee" component={ComparaisonAvancee} />
       {/* Lot E, 06.12.2026 : route rétablie, comme le demande docs/plan-du-site.tsv. Elle était en commentaire
           depuis que la galerie avait été reprise dans un onglet de l'ancienne page Plantes ; or /plants affiche
           aujourd'hui l'Atlas des plantes, qui n'a pas cet onglet, et l'adresse menait à la page introuvable.

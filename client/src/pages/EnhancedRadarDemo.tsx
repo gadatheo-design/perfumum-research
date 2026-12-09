@@ -334,7 +334,7 @@ export default function EnhancedRadarDemo() {
               Autres visualisations
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Link href="/compare-radar">
+              <Link href="/comparaison-radar">
                 <div className="block p-4 bg-background rounded-lg border hover:border-violet-500/50 transition-colors cursor-pointer">
                   <div className="font-medium flex items-center gap-2">
                     <ArrowRight className="w-4 h-4 text-violet-600" />
@@ -352,7 +352,7 @@ export default function EnhancedRadarDemo() {
                   <div className="text-sm text-muted-foreground">Relations molécules-recettes</div>
                 </div>
               </Link>
-              <Link href="/sankey-flow">
+              <Link href="/flux-recettes">
                 <div className="block p-4 bg-background rounded-lg border hover:border-violet-500/50 transition-colors cursor-pointer">
                   <div className="font-medium flex items-center gap-2">
                     <ArrowRight className="w-4 h-4 text-violet-600" />

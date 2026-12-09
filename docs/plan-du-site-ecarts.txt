@@ -15,13 +15,6 @@
 /cannabis-landraces	la cible /landraces-cannabis n'affiche pas de page (aucune route) ; redirige vers /landraces, pas vers /landraces-cannabis
 /claims-and-proofs	/affirmations-et-preuves n'est pas encore servie (aucune route) ; affiche ClaimsAndProofs au lieu de rediriger vers /affirmations-et-preuves
 /colombie	/gammes/colombie n'est pas encore servie (aucune route) ; affiche ColombieLine au lieu de rediriger vers /gammes/colombie
-/comparaison	/comparaison-avancee n'est pas encore servie (aucune route) ; affiche ComparaisonAvancee au lieu de rediriger vers /comparaison-avancee
-/compare	/comparaison-molecules-simple n'est pas encore servie (aucune route) ; affiche Compare au lieu de rediriger vers /comparaison-molecules-simple
-/compare-molecules-advanced	/comparaison-molecules-avancee n'est pas encore servie (aucune route) ; affiche CompareMoleculesAdvanced au lieu de rediriger vers /comparaison-molecules-avancee
-/compare-radar	/comparaison-radar n'est pas encore servie (aucune route) ; affiche CompareRadar au lieu de rediriger vers /comparaison-radar
-/compare-recettes	/comparaison-recettes n'est pas encore servie (aucune route) ; affiche CompareRecettes au lieu de rediriger vers /comparaison-recettes
-/compare-terpenes	/comparateur-terpenes n'est pas encore servie (aucune route) ; affiche CompareTerpenes au lieu de rediriger vers /comparateur-terpenes
-/enhanced-radar	/profils-radar-enrichis n'est pas encore servie (aucune route) ; affiche EnhancedRadarDemo au lieu de rediriger vers /profils-radar-enrichis
 /experimental-accords	/accords-experimentaux n'est pas encore servie (aucune route) ; affiche ExperimentalAccords au lieu de rediriger vers /accords-experimentaux
 /ghost-varieties-explorer	/herbier-des-disparus n'est pas encore servie (aucune route) ; affiche GhostVarietiesExplorer au lieu de rediriger vers /herbier-des-disparus
 /ghost-variety/:id	/herbier-des-disparus/:id n'est pas encore servie (aucune route) ; affiche GhostVarietyDetail au lieu de rediriger vers /herbier-des-disparus/:id
@@ -34,7 +27,6 @@
 /outil-formulation	/outils/formulation-par-synergies n'est pas encore servie (aucune route) ; affiche OutilFormulation au lieu de rediriger vers /outils/formulation-par-synergies
 /outils/carte-origines	/carte-origines-molecules n'est pas encore servie (aucune route) ; affiche CarteOrigines au lieu de rediriger vers /carte-origines-molecules
 /outils/export-bibliographique	/bibliographie/export n'est pas encore servie (aucune route) ; affiche ExportBibliographique au lieu de rediriger vers /bibliographie/export
-/outils/visualisations-correlation	/visualisations-correlation n'est pas encore servie (aucune route) ; affiche VisualisationsCorrelation au lieu de rediriger vers /visualisations-correlation
 /plants-legacy	/anciennes/plantes n'est pas encore servie (aucune route) ; affiche Plants au lieu de rediriger vers /anciennes/plantes
 /projet/timeline	/projet/chronologie n'est pas encore servie (aucune route) ; affiche TimelinePerfumum au lieu de rediriger vers /projet/chronologie
 /raw-materials/:id	/matieres-premieres/:id/dossier n'est pas encore servie (aucune route) ; affiche RawMaterialDetail au lieu de rediriger vers /matieres-premieres/:id/dossier
@@ -42,11 +34,9 @@
 /recettes-leaf-economies	/recettes-radicales n'est pas encore servie (aucune route) ; affiche RecettesLeafEconomies au lieu de rediriger vers /recettes-radicales
 /recettes-tl	/recettes-tagetes-lucida n'est pas encore servie (aucune route) ; affiche RecettesTL au lieu de rediriger vers /recettes-tagetes-lucida
 /recettes/:slug	/recettes-cigarillos/:slug n'est pas encore servie (aucune route) ; affiche RecipeDetail au lieu de rediriger vers /recettes-cigarillos/:slug
-/recipe-network	/reseau-recettes n'est pas encore servie (aucune route) ; affiche RecipeNetworkPage au lieu de rediriger vers /reseau-recettes
 /references-graph	/graphe-references n'est pas encore servie (aucune route) ; affiche ReferencesGraph au lieu de rediriger vers /graphe-references
 /references-v3	/references n'est pas encore servie (aucune route) ; affiche ReferencesV3 au lieu de rediriger vers /references
 /resine-cbd/:id	/programmes-recherche/resines-cbd/:id n'est pas encore servie (aucune route) ; affiche RecetteCBDDetail au lieu de rediriger vers /programmes-recherche/resines-cbd/:id
-/sankey-flow	/flux-recettes n'est pas encore servie (aucune route) ; affiche SankeyFlow au lieu de rediriger vers /flux-recettes
 /terp-profiles	/san-andres/profils-terpeniques n'est pas encore servie (aucune route) ; affiche TerpProfiles au lieu de rediriger vers /san-andres/profils-terpeniques
 /terp-profiles/compare	/san-andres/profils-terpeniques/comparaison n'est pas encore servie (aucune route) ; affiche TerpProfilesCompare au lieu de rediriger vers /san-andres/profils-terpeniques/comparaison
 /terroirs-legacy	/anciennes/terroirs n'est pas encore servie (aucune route) ; affiche Terroirs au lieu de rediriger vers /anciennes/terroirs

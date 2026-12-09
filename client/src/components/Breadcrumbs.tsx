@@ -76,6 +76,12 @@ const labelMap: Record<string, string> = {
   "compare-terpenes": "Comparer Terpènes",
   "compare-radar": "Comparer Radar",
   "compare-molecules-advanced": "Comparaison Avancée",
+  // Lot E, étape 5 : les mêmes pages, à leur nouvelle adresse.
+  "comparaison-molecules-simple": "Comparer",
+  "comparateur-terpenes": "Comparer Terpènes",
+  "comparaison-radar": "Comparer Radar",
+  "comparaison-molecules-avancee": "Comparaison Avancée",
+  "comparaison-avancee": "Comparaison",
   "chimie": "Chimie",
   "comparaison": "Comparaison",
   "matrice-synergies": "Matrice Synergies",

@@ -182,7 +182,7 @@ export function RecettesContent() {
 
   const goToComparison = () => {
     if (selectedForComparison.length >= 2) {
-      setLocation(`/compare-recettes?ids=${selectedForComparison.join(",")}`);
+      setLocation(`/comparaison-recettes?ids=${selectedForComparison.join(",")}`);
     }
   };
 

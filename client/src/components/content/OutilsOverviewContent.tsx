@@ -13,7 +13,7 @@ export default function OutilsOverviewContent() {
       icon: Radar,
       title: "Compare-Radar",
       description: "Superposition de profils olfactifs pour comparer jusqu'à 4 molécules sur 6 axes perceptifs",
-      href: "/compare-radar",
+      href: "/comparaison-radar",
       status: "Actif",
       color: "text-purple-600 dark:text-purple-400",
       bgColor: "bg-purple-50 dark:bg-purple-950/40",

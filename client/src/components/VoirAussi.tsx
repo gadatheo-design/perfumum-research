@@ -134,7 +134,7 @@ export const suggestionsMolecules: VoirAussiItem[] = [
   {
     title: "Comparer molécules",
     description: "Outil de comparaison avancé",
-    href: "/compare-molecules-advanced",
+    href: "/comparaison-molecules-avancee",
   },
   {
     title: "Matrice synergies",

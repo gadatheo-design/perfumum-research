@@ -618,7 +618,7 @@ export default function Home() {
                     <Link href="/synergies-heatmap" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → Heatmap Synergies
                     </Link>
-                    <Link href="/sankey-flow" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
+                    <Link href="/flux-recettes" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → Diagramme Sankey
                     </Link>
                   </CardContent>

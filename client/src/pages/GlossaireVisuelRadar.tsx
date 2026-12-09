@@ -230,7 +230,7 @@ export default function GlossaireVisuelRadar() {
                 <div className="border-l-4 border-primary pl-6 py-2">
                   <h3 className="text-xl font-semibold mb-2">2. Calculer la similarité</h3>
                   <p className="text-muted-foreground">
-                    La distance euclidienne entre deux profils radar indique leur similarité olfactive. Une distance inférieure à 30 suggère une synergie potentielle. Utilisez le <Link href="/compare-radar" className="text-primary hover:underline">Comparateur Radar</Link> pour calculer automatiquement.
+                    La distance euclidienne entre deux profils radar indique leur similarité olfactive. Une distance inférieure à 30 suggère une synergie potentielle. Utilisez le <Link href="/comparaison-radar" className="text-primary hover:underline">Comparateur Radar</Link> pour calculer automatiquement.
                   </p>
                 </div>
 
@@ -250,7 +250,7 @@ export default function GlossaireVisuelRadar() {
               </div>
 
               <div className="mt-8 flex flex-wrap gap-4">
-                <Link href="/compare-radar">
+                <Link href="/comparaison-radar">
                   <button className="btn-enhanced px-6 py-3 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors">
                     Comparer des profils radar
                   </button>
