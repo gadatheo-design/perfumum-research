@@ -126,6 +126,7 @@ const labelMap: Record<string, string> = {
   
   // Civilisations & Traditions
   "civilisations": "Traditions Olfactives",
+  "traditions-olfactives": "Traditions Olfactives",
   "civilisation": "Tradition",
   "installations": "Installations",
   
