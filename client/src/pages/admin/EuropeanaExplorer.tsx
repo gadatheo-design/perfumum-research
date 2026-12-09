@@ -259,7 +259,7 @@ function AnnotationSheet({
               <h3 className="text-sm font-semibold mb-2">Liens PERFUMUM</h3>
               <div className="flex flex-wrap gap-2">
                 {item.relatedPlantName && item.relatedPlantId && (
-                  <a href={`/plants/${item.relatedPlantId}`}>
+                  <a href={`/plantes/${item.relatedPlantId}`}>
                     <Badge variant="outline" className="gap-1 cursor-pointer hover:bg-green-50">
                       <Leaf className="h-3 w-3 text-green-600" />
                       {item.relatedPlantName}
@@ -411,7 +411,7 @@ function EuropeanaCard({ item }: { item: EuropeanaItem }) {
         {/* Liens croisés PERFUMUM */}
         <div className="flex flex-wrap gap-1 pt-1">
           {item.relatedPlantName && item.relatedPlantId ? (
-            <Link href={`/plants/${item.relatedPlantId}`}>
+            <Link href={`/plantes/${item.relatedPlantId}`}>
               <Badge variant="outline" className="text-xs cursor-pointer hover:bg-green-50 dark:hover:bg-green-950 hover:border-green-400">
                 <Leaf className="h-2.5 w-2.5 mr-1 text-green-600" />
                 {item.relatedPlantName}
@@ -1813,7 +1813,7 @@ function LibraryTab() {
                       </Link>
                     )}
                     {bookmark.linkedMoleculeId && (
-                      <Link href={`/molecule/${bookmark.linkedMoleculeId}`}>
+                      <Link href={`/molecules/${bookmark.linkedMoleculeId}`}>
                         <Button variant="ghost" size="icon" className="h-5 w-5" title="Voir la molécule liée">
                           <FlaskConical className="h-2.5 w-2.5 text-violet-600" />
                         </Button>

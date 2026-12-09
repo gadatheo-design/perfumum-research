@@ -264,25 +264,25 @@ export default function MSSpectraViewer() {
                 <CardTitle className="text-lg">Outils connexes</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
-                <Link href="/compare-spectra">
+                <Link href="/comparaison-spectres">
                   <Button variant="outline" size="sm" className="w-full justify-start">
                     <Scale className="h-4 w-4 mr-2" />
                     Comparer des spectres
                   </Button>
                 </Link>
-                <Link href="/identify-spectrum">
+                <Link href="/identification-spectre">
                   <Button variant="outline" size="sm" className="w-full justify-start">
                     <Zap className="h-4 w-4 mr-2" />
                     Identifier un spectre
                   </Button>
                 </Link>
-                <Link href="/gcms-chromatograms">
+                <Link href="/chromatogrammes-gcms">
                   <Button variant="outline" size="sm" className="w-full justify-start">
                     <Activity className="h-4 w-4 mr-2" />
                     Chromatogrammes GC-MS
                   </Button>
                 </Link>
-                <Link href="/search-compound">
+                <Link href="/recherche-compose">
                   <Button variant="outline" size="sm" className="w-full justify-start">
                     <Beaker className="h-4 w-4 mr-2" />
                     Recherche par composé

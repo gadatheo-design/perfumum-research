@@ -402,7 +402,7 @@ export default function CorpusBurkinaFaso() {
                 Carte des terroirs
               </button>
             </Link>
-            <Link href="/gammes/mossi">
+            <Link href="/gammes?tab=mossi">
               <button className="px-4 py-2 rounded-lg bg-[#2a1e0e]/60 border border-[#5a3e1e]/40 text-[#c4a882] hover:border-[#D2691E]/60 text-sm transition-colors">
                 Gammes Mossi
               </button>

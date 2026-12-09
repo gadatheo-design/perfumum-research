@@ -26,7 +26,7 @@ export function linkifyMoleculeNames(
       return (
         <span key={index}>
           <Link 
-            href={`/molecule/${matchedMolecule.id}`}
+            href={`/molecules/${matchedMolecule.id}`}
             className="text-primary hover:underline hover:text-primary/80 transition-colors font-medium"
           >
             {part}

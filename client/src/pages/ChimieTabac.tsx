@@ -514,7 +514,7 @@ export default function ChimieTabac() {
                 Toutes les molécules
               </Button>
             </Link>
-            <Link href="/resines-cbd">
+            <Link href="/programmes-recherche/resines-cbd">
               <Button variant="outline" className="btn-enhanced">
                 <Leaf className="h-4 w-4 mr-2" />
                 Résines CBD

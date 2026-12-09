@@ -800,7 +800,7 @@ export default function GhostVarietyDetail() {
                         </div>
                         <div className="flex items-center gap-2">
                           <Button variant="ghost" size="sm" asChild>
-                            <Link href={`/molecule/${link.moleculeId}`}>
+                            <Link href={`/molecules/${link.moleculeId}`}>
                               <ExternalLink className="h-4 w-4" />
                             </Link>
                           </Button>

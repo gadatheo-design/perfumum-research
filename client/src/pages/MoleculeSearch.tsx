@@ -143,7 +143,7 @@ export default function MoleculeSearch() {
           {plantResults && plantResults?.length > 0 && (
             <div className="space-y-2">
               {plantResults?.map((item) => (
-                <Link key={item.plant.id} href={`/plants/${item.plant.id}`}>
+                <Link key={item.plant.id} href={`/plantes/${item.plant.id}`}>
                   <Card className="cursor-pointer transition-all hover:border-green-500">
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between">

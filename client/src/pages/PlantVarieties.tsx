@@ -226,7 +226,7 @@ function VarietyCard({ variety, plant }: { variety: any; plant: any }) {
         )}
 
         <div className="pt-2 flex justify-end">
-          <Link href={`/plants/${variety.plantId}`}>
+          <Link href={`/plantes/${variety.plantId}`}>
             <Button variant="ghost" size="sm" className="text-xs">
               Voir la plante
               <ChevronRight className="w-3 h-3 ml-1" />
@@ -325,7 +325,7 @@ export default function PlantVarieties() {
       <main className="container py-8">
         {/* Back Navigation */}
         <div className="mb-6">
-          <Link href="/plants">
+          <Link href="/plantes">
             <Button variant="ghost" size="sm" className="gap-2">
               <ArrowLeft className="w-4 h-4" />
               Retour aux plantes
@@ -352,7 +352,7 @@ export default function PlantVarieties() {
                 Carte des origines
               </Button>
             </Link>
-            <Link href="/plantes-varietes/new">
+            <Link href="/admin/varietes/nouvelle">
               <Button className="gap-2">
                 <Plus className="w-4 h-4" />
                 Nouvelle variété

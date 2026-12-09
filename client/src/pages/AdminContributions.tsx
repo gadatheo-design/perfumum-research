@@ -379,7 +379,7 @@ export default function AdminContributions() {
                           <p className="font-medium">
                             {contribution.molecule_name || `Molécule #${contribution.molecule_id}`}
                             {contribution.molecule_id && (
-                              <Link href={`/molecule/${contribution.molecule_id}`} className="ml-2 text-primary hover:underline text-xs">
+                              <Link href={`/molecules/${contribution.molecule_id}`} className="ml-2 text-primary hover:underline text-xs">
                                 → voir la fiche
                               </Link>
                             )}

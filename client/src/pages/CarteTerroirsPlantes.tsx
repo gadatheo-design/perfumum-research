@@ -318,7 +318,7 @@ export default function CarteTerroirsPlantes() {
               </div>
               
               <div className="flex gap-2">
-                <Link href="/terroirs">
+                <Link href="/plantes?tab=terroirs">
                   <Button variant="outline" size="sm">
                     <List className="h-4 w-4 mr-2" />
                     Liste des terroirs
@@ -543,7 +543,7 @@ export default function CarteTerroirsPlantes() {
                               <ScrollArea className="h-[200px]">
                                 <div className="space-y-2">
                                   {terroirPlants?.map((pt: any) => (
-                                    <Link key={pt.id} href={`/plants/${pt.plantId}`}>
+                                    <Link key={pt.id} href={`/plantes/${pt.plantId}`}>
                                       <div className="p-2 rounded-lg border hover:bg-accent/50 transition-colors cursor-pointer">
                                         <div className="flex items-center justify-between">
                                           <div>

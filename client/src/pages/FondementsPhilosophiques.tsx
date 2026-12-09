@@ -425,7 +425,7 @@ export default function FondementsPhilosophiques() {
               <h3 className="font-semibold mb-2">Méthode ABSORBE</h3>
               <p className="text-sm text-muted-foreground">Protocoles de captation et d'analyse atmosphérique</p>
             </Link>
-            <Link href="/gammes/petrichor" className="block p-6 rounded-lg bg-card hover:bg-accent/50 transition-colors border border-border">
+            <Link href="/gammes?tab=petrichor" className="block p-6 rounded-lg bg-card hover:bg-accent/50 transition-colors border border-border">
               <h3 className="font-semibold mb-2">Gamme Pétrichor</h3>
               <p className="text-sm text-muted-foreground">7 sous-familles d'accords pétrichor</p>
             </Link>
@@ -463,7 +463,7 @@ export default function FondementsPhilosophiques() {
           <div>
             <h3 className="text-xl font-bold mb-4">Applications Olfactives</h3>
             <div className="grid md:grid-cols-3 gap-4">
-              <Link href="/gammes/volcanique" className="block p-5 rounded-lg bg-card hover:bg-accent/50 transition-colors border border-border">
+              <Link href="/gammes?tab=volcanique" className="block p-5 rounded-lg bg-card hover:bg-accent/50 transition-colors border border-border">
                 <h4 className="font-semibold mb-2">Gamme Volcanique</h4>
                 <p className="text-sm text-muted-foreground">Matière minérale et transformation par le feu</p>
               </Link>

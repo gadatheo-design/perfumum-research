@@ -94,7 +94,7 @@ function PerfumeCard({ perfume }: { perfume: PerfumeGroup }) {
             })
             .slice(0, expanded ? undefined : 4)
             .map((mol) => (
-              <Link key={mol.moleculeId} href={`/molecule/${mol.moleculeId}`}>
+              <Link key={mol.moleculeId} href={`/molecules/${mol.moleculeId}`}>
                 <Badge
                   variant="outline"
                   className={`cursor-pointer hover:opacity-80 transition-opacity text-xs ${ROLE_COLORS[mol.role] || "bg-gray-100 text-gray-700"}`}

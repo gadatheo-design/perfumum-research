@@ -244,7 +244,7 @@ export default function GammeSignatures() {
                 Toutes les gammes
                 <ArrowRight className="h-4 w-4" />
               </Link>
-            <Link href="/resines-cbd" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted transition-colors">
+            <Link href="/programmes-recherche/resines-cbd" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border hover:bg-muted transition-colors">
                 Résines CBD
                 <ArrowRight className="h-4 w-4" />
               </Link>

@@ -225,7 +225,7 @@ export function getRecetteQuickLinks(recetteId: number): QuickLink[] {
     },
     {
       label: "Toutes les recettes",
-      path: "/resines-cbd",
+      path: "/programmes-recherche/resines-cbd",
       icon: <BarChart3 className="h-4 w-4" />,
     },
   ];

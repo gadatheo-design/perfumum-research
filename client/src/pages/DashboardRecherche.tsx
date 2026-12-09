@@ -206,7 +206,7 @@ export default function DashboardRecherche() {
                       const molecule = favorite.molecule;
                       if (!molecule) return null;
                       return (
-                        <Link key={favorite.id} href={`/molecule/${molecule.id}`}>
+                        <Link key={favorite.id} href={`/molecules/${molecule.id}`}>
                           <div className="p-3 rounded-lg border border-border hover:bg-accent transition-colors cursor-pointer">
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex-1">

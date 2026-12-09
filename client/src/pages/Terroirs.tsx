@@ -580,7 +580,7 @@ export default function Terroirs() {
         <div className="container py-8 max-w-7xl">
           {/* Actions rapides */}
           <div className="flex flex-wrap gap-3 mb-6">
-            <Link href="/plants">
+            <Link href="/plantes">
               <Button variant="outline" className="gap-2">
                 <Leaf className="h-4 w-4" />
                 Voir les plantes

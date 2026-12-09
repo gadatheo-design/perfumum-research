@@ -106,11 +106,11 @@ export default function AnalysisHub() {
             Accès Rapides
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <QuickAccessCard href="/gcms-chromatograms" icon={BarChart3} title="Chromatogrammes GC-MS" description="Visualiser et analyser les profils chromatographiques" color="bg-emerald-500/20 text-emerald-400" />
-            <QuickAccessCard href="/ms-spectra" icon={Atom} title="Spectres de Masse" description="Explorer la bibliothèque de spectres MS" color="bg-violet-500/20 text-violet-400" badge="67 spectres" />
-            <QuickAccessCard href="/compare-spectra" icon={Layers} title="Comparer des Spectres" description="Superposer jusqu'à 3 spectres pour analyse" color="bg-pink-500/20 text-pink-400" />
-            <QuickAccessCard href="/identify-spectrum" icon={Target} title="Identifier un Spectre" description="Identifier un composé inconnu" color="bg-amber-500/20 text-amber-400" badge="Import fichiers" />
-            <QuickAccessCard href="/search-compound" icon={Search} title="Recherche par Composé" description="Trouver les landraces par composé" color="bg-cyan-500/20 text-cyan-400" />
+            <QuickAccessCard href="/chromatogrammes-gcms" icon={BarChart3} title="Chromatogrammes GC-MS" description="Visualiser et analyser les profils chromatographiques" color="bg-emerald-500/20 text-emerald-400" />
+            <QuickAccessCard href="/spectres-masse" icon={Atom} title="Spectres de Masse" description="Explorer la bibliothèque de spectres MS" color="bg-violet-500/20 text-violet-400" badge="67 spectres" />
+            <QuickAccessCard href="/comparaison-spectres" icon={Layers} title="Comparer des Spectres" description="Superposer jusqu'à 3 spectres pour analyse" color="bg-pink-500/20 text-pink-400" />
+            <QuickAccessCard href="/identification-spectre" icon={Target} title="Identifier un Spectre" description="Identifier un composé inconnu" color="bg-amber-500/20 text-amber-400" badge="Import fichiers" />
+            <QuickAccessCard href="/recherche-compose" icon={Search} title="Recherche par Composé" description="Trouver les landraces par composé" color="bg-cyan-500/20 text-cyan-400" />
             <QuickAccessCard href="/landraces-tabac" icon={Beaker} title="Fiches Landraces" description="Fiches détaillées avec chromatographie" color="bg-indigo-500/20 text-indigo-400" />
           </div>
         </div>
@@ -140,7 +140,7 @@ export default function AnalysisHub() {
                 ))}
                 {recentCompounds.length === 0 && <div className="text-center py-8 text-muted-foreground">Chargement...</div>}
               </div>
-              <Link href="/ms-spectra"><Button variant="outline" className="w-full mt-4">Voir tous les spectres<ChevronRight className="h-4 w-4 ml-2" /></Button></Link>
+              <Link href="/spectres-masse"><Button variant="outline" className="w-full mt-4">Voir tous les spectres<ChevronRight className="h-4 w-4 ml-2" /></Button></Link>
             </CardContent>
           </Card>
           

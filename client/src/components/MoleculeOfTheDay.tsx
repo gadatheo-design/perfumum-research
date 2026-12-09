@@ -41,7 +41,7 @@ export function MoleculeOfTheDay() {
     : null;
 
   return (
-    <Link href={`/molecule/${molecule.id}`}>
+    <Link href={`/molecules/${molecule.id}`}>
       <Card className="brutal-border hover:shadow-xl hover:scale-[1.02] transition-all duration-300 cursor-pointer animate-fadeInUp group">
         <CardHeader>
           <div className="flex items-center justify-between">

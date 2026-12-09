@@ -306,8 +306,8 @@ export default function GammesGlaciaire() {
         {/* Voir aussi */}
         <VoirAussi 
           items={[
-            { title: "Gamme Pétrichor", description: "Terre humide et minéral", href: "/gammes/petrichor", badge: "60 variations" },
-            { title: "Gamme BioLab", description: "Biotechnologie olfactive", href: "/gammes/biolab", badge: "En développement" },
+            { title: "Gamme Pétrichor", description: "Terre humide et minéral", href: "/gammes?tab=petrichor", badge: "60 variations" },
+            { title: "Gamme BioLab", description: "Biotechnologie olfactive", href: "/gammes?tab=bio-lab", badge: "En développement" },
             { title: "Protocoles maturation", description: "Temps de cure pour résines fraîches", href: "/protocoles-maturation" },
             { title: "Toutes les molécules", description: "Base de données complète", href: "/molecules", badge: "176" },
           ]} 

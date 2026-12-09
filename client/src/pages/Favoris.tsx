@@ -317,7 +317,7 @@ export default function Favoris() {
                     const molecule = favorite.molecule;
                     if (!molecule) return null;
                     return (
-                      <Link key={favorite.id} href={`/molecule/${molecule.id}`}>
+                      <Link key={favorite.id} href={`/molecules/${molecule.id}`}>
                         <Card className={`hover:shadow-lg hover:scale-[1.02] transition-all duration-300 cursor-pointer h-full ${
                           selectedMolecules.includes(molecule.id) ? 'ring-2 ring-primary' : ''
                         }`}>

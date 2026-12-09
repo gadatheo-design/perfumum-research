@@ -282,12 +282,12 @@ function MSSpectraTab({ peaks, landraceName }: { peaks: any[]; landraceName: str
               {msSpectra?.length || 0} spectres de référence dans la base de données
             </p>
             <div className="flex gap-2">
-              <Link href="/ms-spectra">
+              <Link href="/spectres-masse">
                 <Button variant="outline" size="sm">
                   Tous les spectres
                 </Button>
               </Link>
-              <Link href="/compare-spectra">
+              <Link href="/comparaison-spectres">
                 <Button variant="outline" size="sm">
                   <Layers className="h-4 w-4 mr-1" />
                   Comparer
@@ -574,7 +574,7 @@ export default function TobaccoLandraceDetail() {
                   <div className="text-center py-8 text-muted-foreground">
                     <Beaker className="h-12 w-12 mx-auto mb-3 opacity-50" />
                     <p>Aucun profil terpénique disponible pour cette landrace.</p>
-                    <Link href="/terpene-profiles">
+                    <Link href="/profils-terpeniques">
                       <Button variant="link" className="mt-2">
                         Voir tous les profils terpéniques
                         <ChevronRight className="h-4 w-4 ml-1" />
@@ -692,7 +692,7 @@ export default function TobaccoLandraceDetail() {
                   <p className="text-muted-foreground max-w-md mx-auto">
                     Les données de chromatographie GC-MS ne sont pas encore disponibles pour cette landrace.
                   </p>
-                  <Link href="/gcms-chromatograms">
+                  <Link href="/chromatogrammes-gcms">
                     <Button variant="link" className="mt-4">
                       Voir tous les chromatogrammes
                       <ChevronRight className="h-4 w-4 ml-1" />

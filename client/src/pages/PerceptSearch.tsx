@@ -129,7 +129,7 @@ export default function PerceptSearch() {
       <Breadcrumbs
         customItems={[
           { label: "Accueil", path: "/" },
-          { label: "Analyse", path: "/analysis-hub" },
+          { label: "Analyse", path: "/hub-analyse" },
           { label: "Recherche par Percept" },
         ]}
       />
@@ -314,7 +314,7 @@ export default function PerceptSearch() {
                 {moleculesWithPercepts?.map(mol => (
                   <div key={mol.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-accent/50">
                     <div>
-                      <Link href={`/molecule/${mol.id}`}>
+                      <Link href={`/molecules/${mol.id}`}>
                         <span className="font-medium hover:underline cursor-pointer">{mol.name}</span>
                       </Link>
                       <div className="flex flex-wrap gap-1 mt-1">
@@ -328,7 +328,7 @@ export default function PerceptSearch() {
                         )}
                       </div>
                     </div>
-                    <Link href={`/molecule/${mol.id}`}>
+                    <Link href={`/molecules/${mol.id}`}>
                       <Button variant="ghost" size="sm">
                         <ArrowRight className="w-4 h-4" />
                       </Button>

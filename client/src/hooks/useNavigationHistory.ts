@@ -61,8 +61,8 @@ export function useNavigationHistory() {
 // Helper pour obtenir le titre de la page depuis le path
 function getPageTitle(path: string): string {
   if (path === "/") return "Accueil";
-  if (path === "/terpenes") return "Terpènes";
-  if (path === "/resines-cbd") return "Résines CBD";
+  if (path === "/profils-terpeniques") return "Terpènes";
+  if (path === "/programmes-recherche/resines-cbd") return "Résines CBD";
   if (path === "/graphe-molecules-recettes") return "Graphe Molécules-Recettes";
   if (path === "/matrice-synergies") return "Matrice Synergies";
   if (path === "/comparateur-terpenes") return "Comparaison Terpènes";
@@ -72,7 +72,7 @@ function getPageTitle(path: string): string {
   if (path === "/admin/import-export") return "Import/Export CSV";
   if (path.startsWith("/terpene/")) return "Détail Terpène";
   if (path.startsWith("/recette/")) return "Détail Recette";
-  if (path.startsWith("/molecule/")) return "Détail Molécule";
+  if (path.startsWith("/molecules/")) return "Détail Molécule";
   if (path.startsWith("/traditions-olfactives/")) return "Détail Tradition Olfactive";
   
   // Fallback : capitaliser le path

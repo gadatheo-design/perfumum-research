@@ -1211,7 +1211,7 @@ export default function RechercheAvancee() {
                   >
                     {filteredPlants.slice(0, 15).map(plant => (
                       <motion.div key={plant.id} variants={itemVariants}>
-                        <Link href={`/plants/${plant.id}`}>
+                        <Link href={`/plantes/${plant.id}`}>
                           <Card className="h-full border-border/50 hover:border-green-400/40 dark:hover:border-green-600/40 hover:shadow-lg hover:shadow-green-500/5 transition-all duration-300 cursor-pointer group overflow-hidden">
                             <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                             <CardHeader className="pb-2 relative">

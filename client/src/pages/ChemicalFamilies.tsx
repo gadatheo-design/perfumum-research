@@ -475,7 +475,7 @@ export function ChemicalFamilies() {
                         </h3>
                         <div className="grid grid-cols-1 gap-3">
                           {molecules?.map((molecule) => (
-                            <Link key={molecule.id} href={`/molecule/${molecule.id}`}>
+                            <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                               <Card className="shadow-sm hover:shadow-md hover:scale-[1.005] transition-all cursor-pointer">
                                 <CardHeader className="pb-2">
                                   <div className="flex items-start justify-between gap-4">

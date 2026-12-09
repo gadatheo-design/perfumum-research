@@ -195,7 +195,7 @@ export default function AdminPlantsIndex() {
                 </p>
               </div>
             </div>
-            <Link href="/admin/plants/new">
+            <Link href="/admin/plants-manage">
               <Button className="btn-enhanced">
                 <Plus className="h-4 w-4 mr-2" />
                 Nouvelle plante

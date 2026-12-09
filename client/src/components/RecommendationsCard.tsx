@@ -83,7 +83,7 @@ export function RecommendationsCard({ type, recommendations, isLoading }: Recomm
           {recommendations.map((rec, index) => {
             const isRecette = 'recette' in rec;
             const item = isRecette ? rec.recette : rec.molecule;
-            const href = isRecette ? `/recette/${item.id}` : `/molecule/${item.id}`;
+            const href = isRecette ? `/recette/${item.id}` : `/molecules/${item.id}`;
             const description = isRecette
               ? (rec.recette.description || `${rec.recette.moleculeCount} molécules`)
               : (rec.molecule.olfactiveProfile || rec.molecule.family || 'Aucun profil');

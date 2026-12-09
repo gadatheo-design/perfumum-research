@@ -332,7 +332,7 @@ export default function RecetteDetail() {
         position: { x: 700, y: 250 + yOffset },
         data: {
           label: (
-            <Link href={`/molecule/${molecule.id}`}>
+            <Link href={`/molecules/${molecule.id}`}>
               <div className="text-center p-5 bg-purple-100 rounded-lg border-2 border-purple-400 cursor-pointer hover:bg-purple-200 transition shadow-md hover:shadow-lg">
                 <div className="font-semibold text-base">{molecule.name}</div>
                 <div className="text-sm text-gray-500 font-mono">{molecule.chemicalFormula}</div>
@@ -557,7 +557,7 @@ export default function RecetteDetail() {
                 </h3>
                 <div className="flex flex-wrap gap-1.5">
                   {molecules.slice(0, 12).map((m: RecipeMolecule) => (
-                    <Link key={m.id} href={`/molecule/${m.id}`}>
+                    <Link key={m.id} href={`/molecules/${m.id}`}>
                       <Badge
                         variant="outline"
                         className="text-xs cursor-pointer hover:bg-purple-50 dark:hover:bg-purple-950/30 transition-colors"
@@ -798,7 +798,7 @@ export default function RecetteDetail() {
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {molecules.filter((m: RecipeMolecule) => m.role === 'tête').map((molecule: RecipeMolecule) => (
-                      <Link key={molecule.id} href={`/molecule/${molecule.id}`}>
+                      <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                         <Badge variant="outline" className="cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/50 transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
                           {molecule.proportion && (
@@ -820,7 +820,7 @@ export default function RecetteDetail() {
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {molecules.filter((m: RecipeMolecule) => m.role === 'cœur').map((molecule: RecipeMolecule) => (
-                      <Link key={molecule.id} href={`/molecule/${molecule.id}`}>
+                      <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                         <Badge variant="outline" className="cursor-pointer hover:bg-pink-100 dark:hover:bg-pink-900/50 transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
                           {molecule.proportion && (
@@ -842,7 +842,7 @@ export default function RecetteDetail() {
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {molecules.filter((m: RecipeMolecule) => m.role === 'fond').map((molecule: RecipeMolecule) => (
-                      <Link key={molecule.id} href={`/molecule/${molecule.id}`}>
+                      <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                         <Badge variant="outline" className="cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
                           {molecule.proportion && (
@@ -864,7 +864,7 @@ export default function RecetteDetail() {
                   </h4>
                   <div className="flex flex-wrap gap-2">
                     {molecules.filter((m: RecipeMolecule) => !m.role).map((molecule: RecipeMolecule) => (
-                      <Link key={molecule.id} href={`/molecule/${molecule.id}`}>
+                      <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                         <Badge variant="outline" className="cursor-pointer hover:bg-muted transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
                           {molecule.proportion && (
@@ -883,7 +883,7 @@ export default function RecetteDetail() {
               <h4 className="text-sm font-semibold text-muted-foreground mb-4">Détails des molécules</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {molecules.map((molecule: RecipeMolecule) => (
-                  <Link key={molecule.id} href={`/molecule/${molecule.id}`}>
+                  <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                     <Card className="shadow-sm hover:shadow-md hover:scale-[1.01] transition-all cursor-pointer h-full">
                       <CardHeader className="pb-2">
                         <div className="flex items-start justify-between">
@@ -1352,7 +1352,7 @@ export default function RecetteDetail() {
                       <div className="text-lg font-bold text-amber-600">{formule.similarityScore}%</div>
                     </div>
                     <Button variant="outline" size="sm" asChild>
-                      <a href="/formules-reference">
+                      <a href="/recettes?tab=formules">
                         Voir la formule
                       </a>
                     </Button>

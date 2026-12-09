@@ -302,13 +302,13 @@ export function MoleculesContent() {
             >
               <CardHeader className="pb-2">
                 <div className="flex items-start justify-between">
-                  <Link href={`/molecule/${molecule.id}`}>
+                  <Link href={`/molecules/${molecule.id}`}>
                     <CardTitle className="text-lg hover:text-primary transition-colors">
                       {molecule.name}
                     </CardTitle>
                   </Link>
                   <div className="flex items-center gap-1">
-                    <FavoriteButton page={{ id: String(molecule.id), title: molecule.name, href: `/molecule/${molecule.id}` }} size="sm" />
+                    <FavoriteButton page={{ id: String(molecule.id), title: molecule.name, href: `/molecules/${molecule.id}` }} size="sm" />
                     <Button
                       variant="ghost"
                       size="icon"

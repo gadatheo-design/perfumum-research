@@ -100,8 +100,8 @@ const ENTITY_ICONS: Record<string, string> = {
 };
 
 const ENTITY_LINKS: Record<string, (id: number) => string> = {
-  plant: (id) => `/plants/${id}`,
-  molecule: (id) => `/molecule/${id}`,
+  plant: (id) => `/plantes/${id}`,
+  molecule: (id) => `/molecules/${id}`,
   recipe: (id) => `/recette/${id}`,
 };
 

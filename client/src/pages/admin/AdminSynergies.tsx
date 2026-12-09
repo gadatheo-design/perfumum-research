@@ -221,11 +221,11 @@ export default function AdminSynergies() {
                         <div className="flex items-center gap-2 flex-wrap mb-1">
                           <TypeBadge type={s.type} />
                           <span className="font-medium text-sm">
-                            <Link href={`/molecule/${s.molecule1Id}`} className="text-primary hover:underline">
+                            <Link href={`/molecules/${s.molecule1Id}`} className="text-primary hover:underline">
                               {s.molecule1Name || `Molécule #${s.molecule1Id}`}
                             </Link>
                             <span className="text-muted-foreground mx-2">↔</span>
-                            <Link href={`/molecule/${s.molecule2Id}`} className="text-primary hover:underline">
+                            <Link href={`/molecules/${s.molecule2Id}`} className="text-primary hover:underline">
                               {s.molecule2Name || `Molécule #${s.molecule2Id}`}
                             </Link>
                           </span>

@@ -22,7 +22,7 @@ export default function PhylogeneticsHub() {
       description: 'Généalogie du Cannabis avec landraces, hybrides modernes et lignées de sélection',
       varieties: '25+',
       icon: Flower2,
-      href: '/cannabis-landraces',
+      href: '/landraces-cannabis',
       color: 'from-green-50 to-emerald-50',
       borderColor: 'border-green-200',
     },

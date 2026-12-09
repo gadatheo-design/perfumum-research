@@ -415,7 +415,7 @@ export default function SystemePerfumum() {
               <div className="text-sm text-muted-foreground">10 régions</div>
             </Link>
 
-            <Link href="/leaf-economies" className="bg-card p-4 rounded-lg border border-border hover:border-primary transition-colors">
+            <Link href="/san-andres" className="bg-card p-4 rounded-lg border border-border hover:border-primary transition-colors">
               <Beaker className="h-5 w-5 text-emerald-500 mb-2" />
               <div className="font-semibold mb-1">San Andrés</div>
               <div className="text-sm text-muted-foreground">Leaf Economies</div>

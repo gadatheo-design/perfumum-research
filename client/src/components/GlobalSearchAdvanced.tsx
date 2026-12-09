@@ -78,7 +78,7 @@ const TYPE_COLORS: Record<ResultType, string> = {
 };
 
 const TYPE_PATHS: Record<string, (id: number) => string> = {
-  molecule: (id) => `/molecule/${id}`,
+  molecule: (id) => `/molecules/${id}`,
   plant: (id) => `/plant/${id}`,
   plantVariety: (id) => `/plant/${id}`,
   recette: (id) => `/recette/${id}`,

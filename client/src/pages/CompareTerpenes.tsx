@@ -72,7 +72,7 @@ export default function CompareTerpenes() {
             </p>
           </div>
           
-          <Link href="/resines-cbd">
+          <Link href="/programmes-recherche/resines-cbd">
             <Button variant="outline">Retour aux Résines CBD</Button>
           </Link>
         </div>

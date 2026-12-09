@@ -126,11 +126,11 @@ export default function SuggestionsSynergies() {
                 <div className="space-y-1">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <span className="text-primary font-bold">#{index + 1}</span>
-                    <Link href={`/molecule/${suggestion.molecule1Id}`} className="hover:underline">
+                    <Link href={`/molecules/${suggestion.molecule1Id}`} className="hover:underline">
                       {suggestion.molecule1Name}
                     </Link>
                     <span className="text-muted-foreground">+</span>
-                    <Link href={`/molecule/${suggestion.molecule2Id}`} className="hover:underline">
+                    <Link href={`/molecules/${suggestion.molecule2Id}`} className="hover:underline">
                       {suggestion.molecule2Name}
                     </Link>
                   </CardTitle>

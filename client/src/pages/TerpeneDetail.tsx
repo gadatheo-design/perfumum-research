@@ -101,8 +101,8 @@ export default function TerpeneDetail() {
           <Breadcrumbs 
             currentLabel={molecule.name}
             customItems={[
-              { label: "Résines CBD", path: "/resines-cbd" },
-              { label: "Terpènes", path: "/terpenes" },
+              { label: "Résines CBD", path: "/programmes-recherche/resines-cbd" },
+              { label: "Terpènes", path: "/profils-terpeniques" },
               { label: molecule.name }
             ]}
           />
@@ -436,7 +436,7 @@ export default function TerpeneDetail() {
           {
             label: "Utilisé dans",
             value: `${recettesData?.length || 0} recettes`,
-            path: "/resines-cbd",
+            path: "/programmes-recherche/resines-cbd",
           },
           {
             label: "Famille",

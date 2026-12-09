@@ -359,7 +359,7 @@ export default function AdminMoleculesIndex() {
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex items-center justify-end gap-1">
-                              <Link href={`/molecule/${molecule.id}`}>
+                              <Link href={`/molecules/${molecule.id}`}>
                                 <Button variant="ghost" size="sm" title="Voir la fiche">
                                   <Eye className="h-4 w-4" />
                                 </Button>

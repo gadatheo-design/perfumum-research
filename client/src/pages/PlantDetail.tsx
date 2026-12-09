@@ -175,8 +175,8 @@ export default function PlantDetail() {
   // Breadcrumb dynamique — DOIT être appelé avant tout early return
   useBreadcrumbSegments(
     plantDetails ? [
-      { label: "Plantes", path: "/plants" },
-      { label: plantDetails?.name, path: `/plants/${plantId}` },
+      { label: "Plantes", path: "/plantes" },
+      { label: plantDetails?.name, path: `/plantes/${plantId}` },
     ] : null,
     [plantDetails?.name, plantId]
   );

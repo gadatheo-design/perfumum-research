@@ -352,7 +352,7 @@ export default function SpectraIdentification() {
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Link href="/" className="hover:text-primary">Accueil</Link>
             <span>/</span>
-            <Link href="/ms-spectra" className="hover:text-primary">Spectres MS</Link>
+            <Link href="/spectres-masse" className="hover:text-primary">Spectres MS</Link>
             <span>/</span>
             <span className="text-foreground">Identification</span>
           </div>
@@ -691,12 +691,12 @@ export default function SpectraIdentification() {
                     
                     {/* Lien vers le spectre */}
                     <div className="mt-3 flex gap-2">
-                      <Link href={`/ms-spectra?compound=${encodeURIComponent(result.compound_name)}`}>
+                      <Link href={`/spectres-masse?compound=${encodeURIComponent(result.compound_name)}`}>
                         <Button variant="outline" size="sm">
                           Voir le spectre de référence
                         </Button>
                       </Link>
-                      <Link href={`/compare-spectra`}>
+                      <Link href={`/comparaison-spectres`}>
                         <Button variant="outline" size="sm">
                           Comparer
                         </Button>
@@ -753,7 +753,7 @@ export default function SpectraIdentification() {
                 )}
               </span>
               <div className="flex gap-2">
-                <Link href="/ms-spectra" className="text-primary hover:underline">
+                <Link href="/spectres-masse" className="text-primary hover:underline">
                   Voir tous les spectres →
                 </Link>
               </div>
@@ -768,19 +768,19 @@ export default function SpectraIdentification() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <Link href="/compare-spectra">
+              <Link href="/comparaison-spectres">
                 <Button variant="outline" className="w-full justify-start">
                   <BarChart3 className="h-4 w-4 mr-2" />
                   Comparer des spectres
                 </Button>
               </Link>
-              <Link href="/gcms-chromatograms">
+              <Link href="/chromatogrammes-gcms">
                 <Button variant="outline" className="w-full justify-start">
                   <Target className="h-4 w-4 mr-2" />
                   Chromatogrammes GC-MS
                 </Button>
               </Link>
-              <Link href="/search-compound">
+              <Link href="/recherche-compose">
                 <Button variant="outline" className="w-full justify-start">
                   <Search className="h-4 w-4 mr-2" />
                   Recherche par composé

@@ -383,7 +383,7 @@ export default function MoleculeRecetteAudit() {
                                   {m.casNumber || "-"}
                                 </TableCell>
                                 <TableCell className="text-right">
-                                  <Link href={`/molecule/${m.id}`}>
+                                  <Link href={`/molecules/${m.id}`}>
                                     <Button variant="ghost" size="sm">
                                       <ExternalLink className="h-4 w-4" />
                                     </Button>

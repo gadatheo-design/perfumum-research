@@ -394,13 +394,13 @@ export default function GenealogyGraph() {
           <Breadcrumbs
             customItems={[
               { label: "Accueil", path: "/" },
-              { label: "Variétés", path: "/varietes" },
+              { label: "Variétés", path: "/plantes?tab=varietes" },
               { label: "Arbre Généalogique" },
             ]}
           />
           <div className="flex items-center justify-between mt-4">
             <div className="flex items-center gap-4">
-              <Link href="/varietes">
+              <Link href="/plantes?tab=varietes">
                 <Button variant="ghost" size="sm">
                   <ArrowLeft className="h-4 w-4 mr-2" />
                   Retour

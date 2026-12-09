@@ -522,7 +522,7 @@ export default function ChemicalFamilyGraph() {
                           </>
                         )}
                         {hoveredNode.type === "molecule" && (
-                          <Link href={`/molecule/${hoveredNode.id.replace("molecule-", "")}`}>
+                          <Link href={`/molecules/${hoveredNode.id.replace("molecule-", "")}`}>
                             <Button variant="link" size="sm" className="p-0 h-auto">
                               Voir la fiche →
                             </Button>

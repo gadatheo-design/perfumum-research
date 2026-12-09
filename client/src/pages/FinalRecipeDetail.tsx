@@ -99,7 +99,7 @@ export default function FinalRecipeDetail() {
             <p className="text-muted-foreground">
               La recette finale n°{id} n'existe pas ou a été supprimée.
             </p>
-            <Link href="/final-recipes">
+            <Link href="/recettes-finales">
               <Button variant="outline" className="gap-2">
                 <ArrowLeft className="h-4 w-4" />
                 Retour aux recettes finales
@@ -125,7 +125,7 @@ export default function FinalRecipeDetail() {
         {/* ── Hero ── */}
         <section className="py-10 bg-gradient-to-br from-background via-muted/20 to-background border-b">
           <div className="container max-w-4xl">
-            <Link href="/final-recipes">
+            <Link href="/recettes-finales">
               <Button variant="ghost" size="sm" className="gap-2 mb-6 -ml-2 text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="h-4 w-4" />
                 Recettes finales
@@ -287,7 +287,7 @@ export default function FinalRecipeDetail() {
 
             {/* Navigation */}
             <div className="flex justify-between pt-4">
-              <Link href="/final-recipes">
+              <Link href="/recettes-finales">
                 <Button variant="outline" className="gap-2">
                   <ArrowLeft className="h-4 w-4" />
                   Toutes les recettes finales

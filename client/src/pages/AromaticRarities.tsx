@@ -158,7 +158,7 @@ export default function AromaticRarities() {
           customItems={[
             { label: 'Accueil', path: '/' },
             { label: 'Recherche', path: '/recherche' },
-            { label: 'Matières Premières Rares', path: '/aromatic-rarities' },
+            { label: 'Matières Premières Rares', path: '/matieres-premieres-rares' },
           ]}
         />
 
