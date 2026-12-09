@@ -71,7 +71,7 @@ describe("navigationConfig.ts — intégrité structurelle", () => {
   });
 
   it("contient la Tabacothèque avancée", () => {
-    expect(configContent).toContain("/tps-genes");
+    expect(configContent).toContain("/genes-tps"); // /tps-genes jusqu'à l'étape 5 du lot E
     expect(configContent).toContain("/gcms-chromatograms");
     expect(configContent).toContain("/ms-spectra");
   });

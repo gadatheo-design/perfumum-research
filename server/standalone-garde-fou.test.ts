@@ -922,7 +922,7 @@ describe("lot E0, ajout : chaque outil affiche sa page, à son adresse", () => {
 const ONE_HEADER_PAGES: Array<{ url: string; filsAriane?: number }> = [
   // Deux en-têtes le 06.12.
   { url: "/molecules", filsAriane: 1 },
-  { url: "/molecules-hub" },
+  { url: "/hub-molecules" }, // /molecules-hub jusqu'à l'étape 5
   { url: "/recettes" },
   { url: "/outils" }, // /outils-hub jusqu'à l'étape 3
   { url: "/reseau-axes" },
@@ -1079,10 +1079,10 @@ describe("lot E, étape 1 bis : chaque page gardée, un en-tête, un pied de pag
  */
 const OPENED_PAGES: { url: string; titre: string; horsBalise?: boolean; onglet?: RegExp; ecritures?: string[] }[] = [
   { url: "/cigarettes-historiques", titre: "Cigarettes Historiques" },
-  { url: "/molecular-transformations", titre: "Transformations Moléculaires", ecritures: ["Ajouter une transformation"] },
-  { url: "/perique-compounds", titre: "Composés du Perique" },
+  { url: "/transformations-moleculaires", titre: "Transformations Moléculaires", ecritures: ["Ajouter une transformation"] },
+  { url: "/composes-perique", titre: "Composés du Perique" },
   { url: "/tabacs-naturels", titre: "Tabacs Naturels" },
-  { url: "/tps-genes", titre: "Gènes TPS du Tabac", onglet: /liaisons molécules/i, ecritures: ["Auto-liaison"] },
+  { url: "/genes-tps", titre: "Gènes TPS du Tabac", onglet: /liaisons molécules/i, ecritures: ["Auto-liaison"] },
   { url: "/parcours-olfactif", titre: "Parcours Olfactif" },
   // Le parcours « code-1 » de la base de test est publié ; son nom, « name-1 », est le titre d'une carte,
   // pas une balise de titre.
@@ -1181,11 +1181,12 @@ describe("lot E, étape 2 : les huit pages à gabarit de connexion s'ouvrent san
 /**
  * Lot E, étape 1 — une page à onglets écrit sa propre adresse quand on change
  * d'onglet. MoleculesHub, servie à /molecules-hub, écrivait /molecules?tab=… :
- * un clic sur un onglet faisait quitter la page.
+ * un clic sur un onglet faisait quitter la page. Étape 5 : la page est servie
+ * à /hub-molecules.
  */
 // Étape 3 : les pages des gammes et des outils sont servies à /gammes et à /outils (et non plus à
 // /gammes-hub et /outils-hub), et écrivent cette adresse.
-const TABBED_PAGES = ["/molecules-hub", "/plantes", "/recettes", "/gammes", "/outils"] as const;
+const TABBED_PAGES = ["/hub-molecules", "/plantes", "/recettes", "/gammes", "/outils"] as const;
 
 describe("lot E, étape 1 : changer d'onglet ne fait pas quitter la page", () => {
   it.each(TABBED_PAGES.map(url => ({ url })))(
