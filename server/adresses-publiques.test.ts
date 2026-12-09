@@ -11,7 +11,9 @@
  *   - dans tout le code du client, aucune adresse écrite en dur ne vise
  *     encore l'ancienne adresse (tools/repointer-liens.ts n'a plus rien à
  *     réécrire, ni rien à signaler) ;
- *   - une page qui lit sa propre adresse (`useRoute`) lit la nouvelle.
+ *   - une page qui lit sa propre adresse (`useRoute`) lit la nouvelle ;
+ *   - la barre de navigation mobile, qui reconnaît ses onglets au début de
+ *     l'adresse, allume encore un onglet pour une page qui en allumait un.
  *
  * Une rubrique s'ajoute à `RUBRIQUES_RENOMMEES` avant son renommage : le test
  * échoue, le renommage le rend vert (règle 9 de CLAUDE.md). Le garde-fou
@@ -23,6 +25,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { repointer } from "../tools/repointer-liens";
 import { firstRouteFor, routesDuSite } from "./test-support/client-routes";
+import { adresseDExemple } from "./test-support/pages-gardees";
 import { estGardee, estRenommee, lirePlan, motif, RUBRIQUES_PUBLIQUES } from "./test-support/plan-du-site";
 
 /** Les rubriques faites, dans l'ordre du brief (Découvrir, Traditions et patrimoine, Molécules, Relations, Projet et sources, Matières et formules, Plantes et terroirs). */
@@ -53,6 +56,10 @@ function fichiersDe(dossier: string): string[] {
     return /\.tsx?$/.test(entree.name) ? [chemin] : [];
   });
 }
+
+/** Les motifs d'adresse des onglets de la barre mobile (`activePattern`), lus dans le source. */
+const ongletsMobiles = [...fs.readFileSync(path.join(client, "components", "MobileBottomNav.tsx"), "utf8").matchAll(/activePattern:\s*\/(\^.*)\/,?\s*$/gm)].map(([, motifOnglet]) => new RegExp(motifOnglet ?? ""));
+const ongletsAllumes = (adresse: string) => ongletsMobiles.flatMap((motifOnglet, rang) => (motifOnglet.test(adresse) ? [rang] : []));
 
 describe("lot E, étape 5 : le plan", () => {
   it("69 adresses publiques à renommer, réparties comme le brief le dit", () => {
@@ -90,6 +97,14 @@ describe.each(RUBRIQUES_RENOMMEES)("lot E, étape 5 : les adresses de « %s »",
     const { remplacements, laisses } = repointer(root, rubrique);
     expect(remplacements.map(({ fichier, ligne, avant, apres }) => `${fichier}:${ligne} ${avant} → ${apres}`)).toEqual([]);
     expect(laisses.map(({ fichier, ligne, texte }) => `${fichier}:${ligne} ${texte}`)).toEqual([]);
+  });
+
+  it("barre mobile : une page qui allumait un onglet en allume encore un", () => {
+    expect(ongletsMobiles).toHaveLength(5);
+    const defauts = pages
+      .filter(ligne => ongletsAllumes(adresseDExemple(ligne.route)).length > 0 && ongletsAllumes(adresseDExemple(ligne.adresseCanonique)).length === 0)
+      .map(ligne => `${ligne.adresseCanonique} n'allume plus d'onglet (${ligne.route} allumait le n° ${ongletsAllumes(adresseDExemple(ligne.route)).join(", ")})`);
+    expect(defauts).toEqual([]);
   });
 
   it("aucune page ne lit encore son ancienne adresse (useRoute)", () => {
