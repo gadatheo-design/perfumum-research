@@ -28,16 +28,10 @@
  * Lancement : DATABASE_URL=mysql://…/perfumum_test pnpm test:smoke
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { TRPCError } from "@trpc/server";
 import fs from "node:fs";
 import path from "node:path";
 import mysql from "mysql2/promise";
-import type { TrpcContext } from "./_core/context";
-import type { ProcedureMeta } from "./_core/trpc";
-import { appRouter } from "./routers";
-
-const NETWORK_CUT = "réseau coupé pour le test de fumée";
-const CALL_TIMEOUT_MS = 20_000;
+import { NETWORK_CUT, callProcedure, publicQueries } from "./test-support/appel-procedures";
 
 /**
  * Erreurs MySQL qui signalent une requête refusée ou abîmée. Tout ce que le
@@ -51,93 +45,6 @@ const IGNORED_SQL_ERRORS = new Set<number>([
   // Connexions coupées ou refermées : bruit de réseau, pas une requête fautive.
   1158, 1159, 1160, 1161, 1152, 1184,
 ]);
-
-type Outcome =
-  | { kind: "ok" }
-  | { kind: "absent" }
-  | { kind: "argument" }
-  | { kind: "externe"; detail: string }
-  | { kind: "echec"; detail: string };
-
-type ProcedureDef = { type: string; meta?: ProcedureMeta };
-
-function publicQueries(): string[] {
-  const procedures = (appRouter as unknown as {
-    _def: { procedures: Record<string, { _def: ProcedureDef }> };
-  })._def.procedures;
-  return Object.entries(procedures)
-    .filter(([, p]) => p._def.type === "query" && !p._def.meta?.access)
-    .map(([name]) => name)
-    .sort();
-}
-
-type ZodLike = {
-  def?: Record<string, unknown> & { type?: string };
-  safeParse(value: unknown): { success: boolean };
-};
-
-const STRING_CANDIDATES = ["a", "name-1", "Q1001", "2026-01-01", "https://exemple.test/a", "a@exemple.test", "aaaaaaaaaa"];
-
-/**
- * Plus petit argument valide pour un schéma zod : champs obligatoires
- * seulement, identifiant 1 (la base de test a une ligne 1 dans chaque table),
- * première valeur d'un enum, chaîne courte.
- */
-function minimalValue(schema: ZodLike | undefined, text: string): unknown {
-  const def = schema?.def;
-  switch (def?.type) {
-    case "number":
-    case "int":
-    case "bigint":
-      return 1;
-    case "string":
-      return text;
-    case "boolean":
-      return false;
-    case "date":
-      return new Date("2026-01-01T12:00:00Z");
-    case "enum":
-      return Object.values(def.entries as Record<string, unknown>)[0];
-    case "literal":
-      return (def.values as unknown[])[0];
-    case "array":
-      return [minimalValue(def.element as ZodLike, text)];
-    case "object":
-      return Object.fromEntries(
-        Object.entries(def.shape as Record<string, ZodLike>)
-          .map(([key, child]) => [key, minimalValue(child, text)] as const)
-          .filter(([, value]) => value !== undefined)
-      );
-    case "nullable":
-    case "readonly":
-    case "nonoptional":
-      return minimalValue(def.innerType as ZodLike, text);
-    case "pipe":
-      return minimalValue(def.in as ZodLike, text);
-    case "union":
-      return minimalValue((def.options as ZodLike[])[0], text);
-    case "record":
-      return {};
-    default:
-      // optional, default, any, unknown… : rien à fournir.
-      return undefined;
-  }
-}
-
-/** Argument minimal accepté par la validation de la procédure, s'il en existe un. */
-function synthesizeInput(name: string): { found: boolean; input?: unknown } {
-  const procedures = (appRouter as unknown as {
-    _def: { procedures: Record<string, { _def: { inputs?: ZodLike[] } }> };
-  })._def.procedures;
-  const schema = procedures[name]._def.inputs?.[0];
-  // Quelques procédures valident par une fonction, pas par un schéma zod.
-  if (!schema || typeof schema.safeParse !== "function") return { found: false };
-  for (const text of STRING_CANDIDATES) {
-    const input = minimalValue(schema, text);
-    if (schema.safeParse(input).success) return { found: true, input };
-  }
-  return { found: false };
-}
 
 /**
  * Procédures que le client appelle en lecture, hors écrans d'administration :
@@ -162,95 +69,6 @@ function calledFromPublicPages(): Set<string> {
   };
   visit(root);
   return found;
-}
-
-function errorChain(error: unknown): string {
-  const parts: string[] = [];
-  let current: unknown = error;
-  for (let depth = 0; current && depth < 5; depth++) {
-    const e = current as { message?: string; code?: string; cause?: unknown };
-    parts.push([e.code, e.message].filter(Boolean).join(" "));
-    current = e.cause;
-  }
-  // Drizzle répète la requête à chaque niveau : une ligne, bornée, suffit.
-  const text = [...new Set(parts)].join(" ← ").replace(/\s+/g, " ");
-  return text.length > 500 ? `${text.slice(0, 200)} … ${text.slice(-300)}` : text;
-}
-
-function createPublicContext(): TrpcContext {
-  return {
-    req: {
-      protocol: "https",
-      headers: {},
-      cookies: {},
-      query: {},
-      ip: "127.0.0.1",
-      get: () => undefined,
-      socket: { remoteAddress: "127.0.0.1" },
-    } as unknown as TrpcContext["req"],
-    res: {
-      cookie: () => undefined,
-      clearCookie: () => undefined,
-      setHeader: () => undefined,
-    } as unknown as TrpcContext["res"],
-    user: null,
-  };
-}
-
-async function callProcedure(name: string): Promise<Outcome & { withArgument: boolean }> {
-  const caller = appRouter.createCaller(createPublicContext());
-  const fn = name
-    .split(".")
-    .reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], caller) as (
-    input?: unknown
-  ) => Promise<unknown>;
-
-  const attempt = async (input: unknown): Promise<Outcome> => {
-    let timer: NodeJS.Timeout | undefined;
-    try {
-      await Promise.race([
-        fn(input),
-        new Promise((_, reject) => {
-          timer = setTimeout(
-            () => reject(new Error(`délai de ${CALL_TIMEOUT_MS / 1000} s dépassé`)),
-            CALL_TIMEOUT_MS
-          );
-        }),
-      ]);
-      return { kind: "ok" };
-    } catch (error) {
-      const chain = errorChain(error);
-      if (error instanceof TRPCError) {
-        if (error.code === "BAD_REQUEST") return { kind: "argument" };
-        // Ligne demandée absente : une réponse normale à un argument inventé.
-        if (error.code === "NOT_FOUND") return { kind: "absent" };
-        if (error.code === "UNAUTHORIZED" || error.code === "FORBIDDEN") {
-          return {
-            kind: "echec",
-            detail: `déclarée publique, mais exige une connexion (${error.code})`,
-          };
-        }
-      }
-      if (chain.includes(NETWORK_CUT)) return { kind: "externe", detail: chain };
-      return { kind: "echec", detail: chain };
-    } finally {
-      clearTimeout(timer);
-    }
-  };
-
-  const bare = await attempt(undefined);
-  if (bare.kind !== "argument") return { ...bare, withArgument: false };
-  const empty = await attempt({});
-  if (empty.kind !== "argument") return { ...empty, withArgument: false };
-  const synthesized = synthesizeInput(name);
-  if (synthesized.found) return { ...(await attempt(synthesized.input)), withArgument: true };
-  // Validation par une fonction : on ne peut pas lire ce qu'elle attend.
-  // Essai des formes les plus courantes (identifiant, chaîne, objet à id).
-  for (const guess of [1, "a", { id: 1 }]) {
-    const outcome = await attempt(guess);
-    if (outcome.kind !== "argument") return { ...outcome, withArgument: true };
-  }
-  return { kind: "argument", withArgument: false };
 }
 
 describe("API : procédures publiques de lecture, sans argument", () => {

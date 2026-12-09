@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 
 export const notificationsRouter = router({
   // Lister les notifications
-  list: publicProcedure
+  list: adminProcedure
     .input(z.object({
       unreadOnly: z.boolean().default(false),
       type: z.string().optional(),
@@ -18,20 +18,20 @@ export const notificationsRouter = router({
     }),
 
   // Marquer une notification comme lue
-  markAsRead: protectedProcedure
+  markAsRead: adminProcedure
     .input(z.number())
     .mutation(async ({ input, ctx }) => {
       return db.markNotificationAsRead(input, ctx.user?.id);
     }),
 
   // Marquer toutes les notifications comme lues
-  markAllAsRead: protectedProcedure
+  markAllAsRead: adminProcedure
     .mutation(async ({ ctx }) => {
       return db.markAllNotificationsAsRead(ctx.user?.id);
     }),
 
   // Supprimer une notification
-  delete: protectedProcedure
+  delete: adminProcedure
     .input(z.number())
     .mutation(async ({ input }) => {
       return db.deleteNotification(input);

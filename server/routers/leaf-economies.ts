@@ -124,7 +124,7 @@ export const leafEconomiesRouter = router({
       return { success: true };
     }),
   // Upload d'image botanique pour LeafEconomy
-  uploadImage: protectedProcedure
+  uploadImage: adminProcedure
     .input(z.object({
       leafEconomyId: z.number(),
       imageData: z.string(), // Base64 encoded image data

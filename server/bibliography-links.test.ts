@@ -45,7 +45,7 @@ function createPublicContext(): TrpcContext {
 
 describe("bibliography.getLinkedAxes", () => {
   it("returns linked axes for a bibliography entry", async () => {
-    const ctx = createPublicContext();
+    const ctx = createAuthContext(); // procédure réservée à l'administration (lot D0)
     const caller = appRouter.createCaller(ctx);
 
     // Get first bibliography entry
@@ -68,7 +68,7 @@ describe("bibliography.getLinkedAxes", () => {
   });
 
   it("returns empty array for non-existent bibliography", async () => {
-    const ctx = createPublicContext();
+    const ctx = createAuthContext(); // procédure réservée à l'administration (lot D0)
     const caller = appRouter.createCaller(ctx);
 
     const linkedAxes = await caller.bibliography.getLinkedAxes(999999);
@@ -181,7 +181,7 @@ describe("referenceCitations", () => {
   });
 
   it("lists citations for a bibliography entry", async () => {
-    const ctx = createPublicContext();
+    const ctx = createAuthContext(); // procédure réservée à l'administration (lot D0)
     const caller = appRouter.createCaller(ctx);
 
     if (!testBibId1) {
@@ -274,7 +274,7 @@ describe("referenceCitations", () => {
 
 describe("referenceCitations.getGraph", () => {
   it("returns graph data with nodes and links", async () => {
-    const ctx = createPublicContext();
+    const ctx = createAuthContext(); // procédure réservée à l'administration (lot D0)
     const caller = appRouter.createCaller(ctx);
 
     const result = await caller.referenceCitations.getGraph({});
@@ -301,7 +301,7 @@ describe("referenceCitations.getGraph", () => {
   });
 
   it("filters graph by citation type", async () => {
-    const ctx = createPublicContext();
+    const ctx = createAuthContext(); // procédure réservée à l'administration (lot D0)
     const caller = appRouter.createCaller(ctx);
 
     const result = await caller.referenceCitations.getGraph({

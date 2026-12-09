@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 
 export const referenceCitationsRouter = router({
   // Lister toutes les citations avec filtres
-  list: publicProcedure
+  list: adminProcedure
     .input(z.object({
       citingId: z.number().optional(),
       citedId: z.number().optional(),
@@ -28,7 +28,7 @@ export const referenceCitationsRouter = router({
     }),
   
   // Obtenir le graphe complet des citations pour visualisation
-  getGraph: publicProcedure
+  getGraph: adminProcedure
     .input(z.object({
       citationType: z.string().optional(),
       researchDomain: z.string().optional(),
@@ -54,7 +54,7 @@ export const referenceCitationsRouter = router({
     }),
   
   // Créer une nouvelle citation
-  create: protectedProcedure
+  create: adminProcedure
     .input(z.object({
       citingId: z.number(),
       citedId: z.number(),
@@ -87,21 +87,21 @@ export const referenceCitationsRouter = router({
     }),
   
   // Supprimer une citation
-  delete: protectedProcedure
+  delete: adminProcedure
     .input(z.number())
     .mutation(async ({ input }) => {
       return db.deleteReferenceCitation(input);
     }),
   
   // Vérifier une citation
-  verify: protectedProcedure
+  verify: adminProcedure
     .input(z.number())
     .mutation(async ({ input, ctx }) => {
       return db.verifyReferenceCitation(input, ctx.user?.id);
     }),
   
   // Statistiques du graphe de citations
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     return db.getCitationGraphStats();
   }),
 })

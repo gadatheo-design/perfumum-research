@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getMysqlConnection, withMysqlConnection } from "../db/mysqlPool";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -44,7 +44,7 @@ export const rawMaterialsInlineRouter = router({
     .query(async ({ input }) => {
       return db.getRawMaterialDetail(input);
     }),
-  create: protectedProcedure
+  create: adminProcedure
     .input(z.object({
       materialId: z.string().min(1),
       name: z.string().min(1),
@@ -175,7 +175,7 @@ export const rawMaterialsInlineRouter = router({
     }),
 
   // ---- Enrichissement IA par lot ----
-  getBatchEnrichStats: publicProcedure.query(async () => {
+  getBatchEnrichStats: adminProcedure.query(async () => {
     const [rows] = await withMysqlConnection(conn => conn.query(
       `SELECT COUNT(*) as total, SUM(CASE WHEN (notes IS NULL OR notes = '') THEN 1 ELSE 0 END) as missingDescription, SUM(CASE WHEN (olfactive_profile IS NULL OR olfactive_profile = '') THEN 1 ELSE 0 END) as missingOlfactiveNotes, SUM(CASE WHEN (usage_notes IS NULL OR usage_notes = '') THEN 1 ELSE 0 END) as missingUsages FROM raw_materials`
     ));
@@ -188,7 +188,7 @@ export const rawMaterialsInlineRouter = router({
     };
   }),
 
-  getForBatchEnrich: publicProcedure
+  getForBatchEnrich: adminProcedure
     .input(z.object({
       filter: z.enum(['all', 'missingDescription', 'missingOlfactiveNotes', 'missingUsages']).default('missingDescription'),
       limit: z.number().default(50),
@@ -215,7 +215,7 @@ export const rawMaterialsInlineRouter = router({
         await conn.end();
       }
     }),
-  getThermalMatrix: publicProcedure.query(async () => {
+  getThermalMatrix: adminProcedure.query(async () => {
     const [rows] = await withMysqlConnection(conn => conn.query(
       `SELECT id, name, material_id,
         thermal_tri, thermal_sai, thermal_hpi,

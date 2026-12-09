@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import { sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
@@ -145,7 +145,7 @@ export const storylinesRouter = router({
     }),
 
   // Créer un fil narratif (protégé)
-  create: protectedProcedure
+  create: adminProcedure
     .input(z.object({
       title: z.string().min(3).max(255),
       slug: z.string().min(3).max(255).regex(/^[a-z0-9-]+$/),
@@ -233,7 +233,7 @@ export const storylinesRouter = router({
     }),
 
   // Supprimer un fil narratif (protégé)
-  delete: protectedProcedure
+  delete: adminProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input }) => {
       const db = await requireDb();
@@ -394,7 +394,7 @@ export const storylinesRouter = router({
     }),
 
   // Stats globales
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     const db = await requireDb();
     const [total] = await db.execute(sql`SELECT COUNT(*) as n FROM storylines`);
     const [active] = await db.execute(sql`SELECT COUNT(*) as n FROM storylines WHERE status = 'active'`);

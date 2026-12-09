@@ -44,7 +44,7 @@ export const smilesEnrichmentRouter = router({
   // ===== Feature 4.6 : Enrichissement SMILES via PubChem =====
 
   // Statistiques globales SMILES en base
-  getSmilesStats: publicProcedure.query(async () => {
+  getSmilesStats: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return { total: 0, withSmiles: 0, withPubChem: 0, withCas: 0, recoverableViaCid: 0, recoverableViaCas: 0 };
     const [result] = await db.execute(sql`

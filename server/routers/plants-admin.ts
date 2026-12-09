@@ -10,7 +10,7 @@
  */
 
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
 import mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
@@ -108,7 +108,7 @@ async function fetchWikidataForPlant(qid: string) {
 export const plantsAdminRouter = router({
 
   // ── getFullById ──────────────────────────────────────────────────────────
-  getFullById: publicProcedure
+  getFullById: adminProcedure
     .input(z.object({ id: z.number().int() }))
     .query(async ({ input }) => {
       const conn = await getConn();
@@ -130,7 +130,7 @@ export const plantsAdminRouter = router({
     }),
 
   // ── getDeletionImpact ────────────────────────────────────────────────────
-  getDeletionImpact: publicProcedure
+  getDeletionImpact: adminProcedure
     .input(z.object({ id: z.number().int() }))
     .query(async ({ input }) => {
       const conn = await getConn();
@@ -163,7 +163,7 @@ export const plantsAdminRouter = router({
     }),
 
   // ── delete ───────────────────────────────────────────────────────────────
-  delete: protectedProcedure
+  delete: adminProcedure
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ input }) => {
       const conn = await getConn();
@@ -196,7 +196,7 @@ export const plantsAdminRouter = router({
     }),
 
   // ── updateFields ─────────────────────────────────────────────────────────
-  updateFields: protectedProcedure
+  updateFields: adminProcedure
     .input(updateFieldsSchema)
     .mutation(async ({ input }) => {
       const { id, ...fields } = input;
@@ -215,7 +215,7 @@ export const plantsAdminRouter = router({
     }),
 
   // ── enrichFromGBIF ───────────────────────────────────────────────────────
-  enrichFromGBIF: protectedProcedure
+  enrichFromGBIF: adminProcedure
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ input }) => {
       const conn = await getConn();
@@ -279,7 +279,7 @@ export const plantsAdminRouter = router({
     }),
 
   // ── enrichFromWikidata ───────────────────────────────────────────────────
-  enrichFromWikidata: protectedProcedure
+  enrichFromWikidata: adminProcedure
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ input }) => {
       const conn = await getConn();
@@ -333,7 +333,7 @@ export const plantsAdminRouter = router({
     }),
 
   // ── getCoverageStats ─────────────────────────────────────────────────────
-  getCoverageStats: publicProcedure.query(async () => {
+  getCoverageStats: adminProcedure.query(async () => {
     const conn = await getConn();
     try {
       const [[total]] = await conn.query<mysql.RowDataPacket[]>("SELECT COUNT(*) as cnt FROM plants");
@@ -358,7 +358,7 @@ export const plantsAdminRouter = router({
   }),
 
   // ── listPaginated ────────────────────────────────────────────────────────
-  listPaginated: publicProcedure
+  listPaginated: adminProcedure
     .input(z.object({
       page: z.number().int().min(1).default(1),
       pageSize: z.number().int().min(10).max(100).default(25),

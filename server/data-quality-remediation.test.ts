@@ -31,14 +31,14 @@ async function productionCounts() {
 describe("file de remédiation de qualité", () => {
   it("réserve le scan et la lecture des cas aux administrateurs", async () => {
     const anonymous = appRouter.createCaller(createContext(null));
-    await expect(anonymous.dataQualityRemediation.getDashboard()).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(anonymous.dataQualityRemediation.getLiveOrphanAudit()).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(anonymous.dataQualityRemediation.previewSourcedOlfactoryProfiles()).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(anonymous.dataQualityRemediation.previewSourcedPlantMoleculeRelations()).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(anonymous.dataQualityRemediation.previewBibliographyNormalization()).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(anonymous.dataQualityRemediation.scan()).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(anonymous.dataQualityRemediation.previewIntermediateConfidenceCas()).rejects.toMatchObject({ code: "FORBIDDEN" });
-    await expect(anonymous.dataQualityRemediation.exportCasEvidence()).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(anonymous.dataQualityRemediation.getDashboard()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(anonymous.dataQualityRemediation.getLiveOrphanAudit()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(anonymous.dataQualityRemediation.previewSourcedOlfactoryProfiles()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(anonymous.dataQualityRemediation.previewSourcedPlantMoleculeRelations()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(anonymous.dataQualityRemediation.previewBibliographyNormalization()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(anonymous.dataQualityRemediation.scan()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(anonymous.dataQualityRemediation.previewIntermediateConfidenceCas()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(anonymous.dataQualityRemediation.exportCasEvidence()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
 
   it("produit une file idempotente sans altérer les données scientifiques de production", async () => {

@@ -8,7 +8,7 @@
 
 import { z } from "zod";
 import { outboundSignal, OUTBOUND_LONG_TIMEOUT_MS } from "../_core/outbound";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { getDb } from "../db";
 import { varietyImages, plants, terroirs } from "../../drizzle/schema";
@@ -44,7 +44,7 @@ async function requireDb() {
 export const varietyImagesRouter = router({
 
   // ── Search plants for autocomplete (used in upload form) ──────────────────
-  searchPlants: publicProcedure
+  searchPlants: adminProcedure
     .input(z.object({
       query: z.string().min(1).max(100),
       limit: z.number().min(1).max(50).default(20),
@@ -71,7 +71,7 @@ export const varietyImagesRouter = router({
     }),
 
   // ── Search terroirs for autocomplete (used in upload form & filter) ────────
-  searchTerroirs: publicProcedure
+  searchTerroirs: adminProcedure
     .input(z.object({
       query: z.string().optional(),
       limit: z.number().min(1).max(100).default(50),
@@ -109,7 +109,7 @@ export const varietyImagesRouter = router({
     }),
 
   // ── Get all terroirs that have at least one image ─────────────────────────
-  getTerroirsWithImages: publicProcedure.query(async () => {
+  getTerroirsWithImages: adminProcedure.query(async () => {
     const db = await requireDb();
     const imgs = await db
       .select({ terroirId: varietyImages.terroirId, terroirName: varietyImages.terroirName })
@@ -210,7 +210,7 @@ export const varietyImagesRouter = router({
     }),
 
   // ── Get all (admin gallery) ───────────────────────────────────────────────
-  getAll: publicProcedure
+  getAll: adminProcedure
     .input(z.object({
       genus: z.string().optional(),
       species: z.string().optional(),
@@ -281,7 +281,7 @@ export const varietyImagesRouter = router({
     }),
 
   // ── Verify ────────────────────────────────────────────────────────────────
-  verify: protectedProcedure
+  verify: adminProcedure
     .input(z.object({ id: z.number(), isVerified: z.boolean() }))
     .mutation(async ({ ctx, input }) => {
       if (ctx.user.role !== "admin") {
@@ -404,7 +404,7 @@ export const varietyImagesRouter = router({
     }),
 
   // ── Update plant link ────────────────────────────────────────────────────────
-  updateImagePlant: protectedProcedure
+  updateImagePlant: adminProcedure
     .input(z.object({
       imageId: z.number(),
       plantId: z.number().nullable(),
@@ -424,7 +424,7 @@ export const varietyImagesRouter = router({
     }),
 
   // ── Bulk link images to plant ────────────────────────────────────────────────
-  bulkLinkPlants: protectedProcedure
+  bulkLinkPlants: adminProcedure
     .input(z.object({
       imageIds: z.array(z.number()).min(1),
       plantId: z.number(),
@@ -493,7 +493,7 @@ export const varietyImagesRouter = router({
     }),
 
   // ── Import image from iNaturalist ────────────────────────────────────────
-  importInatImage: protectedProcedure
+  importInatImage: adminProcedure
     .input(z.object({
       inatPhotoUrl: z.string().url(),
       inatObservationId: z.number(),
@@ -574,7 +574,7 @@ export const varietyImagesRouter = router({
     }),
 
   // ── Stats ─────────────────────────────────────────────────────────────────
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     const db = await requireDb();
     const allImages = await db.select().from(varietyImages);
     const byGenus: Record<string, number> = {};

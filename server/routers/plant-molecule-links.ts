@@ -74,7 +74,7 @@ export const plantMoleculeLinksRouter = router({
       const { plantId, moleculeId, ...data } = input;
       return db.updatePlantMoleculeLink(plantId, moleculeId, data);
     }),
-  getByPlantWithDetails: publicProcedure
+  getByPlantWithDetails: adminProcedure
     .input(z.object({ plantId: z.number() }))
     .query(async ({ input }) => {
       return db.getPlantMoleculesWithPercentages(input.plantId);

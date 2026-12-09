@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, router } from "../_core/trpc";
+import { publicProcedure, router, adminProcedure } from "../_core/trpc";
 
 /**
  * Données Pred-O3 brutes avec associations plante-descripteur-molécule
@@ -119,14 +119,14 @@ export const predO3AssociationsRouter = router({
   /**
    * Récupérer toutes les associations Pred-O3
    */
-  getAllAssociations: publicProcedure.query(() => {
+  getAllAssociations: adminProcedure.query(() => {
     return PRED_O3_ASSOCIATIONS;
   }),
 
   /**
    * Récupérer les associations pour un descripteur spécifique
    */
-  getAssociationsByDescriptor: publicProcedure
+  getAssociationsByDescriptor: adminProcedure
     .input(z.object({ descriptorId: z.string() }))
     .query(({ input }) => {
       const association = PRED_O3_ASSOCIATIONS.find((a) => a.descriptorId === input.descriptorId);
@@ -154,7 +154,7 @@ export const predO3AssociationsRouter = router({
   /**
    * Récupérer les statistiques des associations
    */
-  getAssociationStats: publicProcedure.query(() => {
+  getAssociationStats: adminProcedure.query(() => {
     const stats = {
       totalDescriptors: PRED_O3_ASSOCIATIONS.length,
       totalAssociations: 0,
@@ -180,7 +180,7 @@ export const predO3AssociationsRouter = router({
   /**
    * Rechercher une plante dans les associations Pred-O3
    */
-  searchPlantInAssociations: publicProcedure
+  searchPlantInAssociations: adminProcedure
     .input(z.object({ query: z.string() }))
     .query(({ input }) => {
       const term = input.query.toLowerCase();
@@ -208,7 +208,7 @@ export const predO3AssociationsRouter = router({
   /**
    * Rechercher une molécule dans les associations Pred-O3
    */
-  searchMoleculeInAssociations: publicProcedure
+  searchMoleculeInAssociations: adminProcedure
     .input(z.object({ query: z.string() }))
     .query(({ input }) => {
       const term = input.query.toLowerCase();

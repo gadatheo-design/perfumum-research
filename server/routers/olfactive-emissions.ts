@@ -5,7 +5,7 @@
  */
 
 import { z } from "zod";
-import { router, publicProcedure, protectedProcedure } from "../_core/trpc";
+import { router, publicProcedure, protectedProcedure, adminProcedure } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
 import mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
@@ -198,7 +198,7 @@ export const olfactiveEmissionsRouter = router({
   /**
    * Statistiques globales des émissions (pour la page NOSE/admin)
    */
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     const conn = await getDb();
     try {
       const [total] = await conn.execute<mysql.RowDataPacket[]>(
@@ -254,7 +254,7 @@ export const olfactiveEmissionsRouter = router({
   /**
    * Créer une émission manuellement (admin)
    */
-  create: protectedProcedure
+  create: adminProcedure
     .input(z.object({
       plantId: z.number().optional(),
       moleculeId: z.number().optional(),
@@ -322,7 +322,7 @@ export const olfactiveEmissionsRouter = router({
       }
     }),
 
-  importFromCsv: protectedProcedure
+  importFromCsv: adminProcedure
     .input(z.object({
       rows: z.array(z.object({
         plant_id: z.string().optional(),

@@ -1,4 +1,4 @@
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import { getDb } from "../db";
@@ -137,7 +137,7 @@ export const moleculeManagerRouter = router({
   }),
 
   // Get category distribution
-  getCategoryDistribution: publicProcedure.query(async () => {
+  getCategoryDistribution: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) throw new Error("Database not available");
     
@@ -155,7 +155,7 @@ export const moleculeManagerRouter = router({
   }),
 
   // Get global stats for the manager dashboard
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return { totalMolecules: 0, totalPlants: 0, totalLinks: 0, orphanMolecules: 0, orphanPlants: 0, plantCoverage: 0, moleculeCoverage: 0, duplicateGroups: 0, duplicateMolecules: 0 };
 
@@ -206,7 +206,7 @@ export const moleculeManagerRouter = router({
   }),
 
   // Get duplicate molecule groups (same name, different IDs)
-  getDuplicateGroups: publicProcedure.query(async () => {
+  getDuplicateGroups: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return [];
 
@@ -268,7 +268,7 @@ export const moleculeManagerRouter = router({
   }),
 
   // Merge duplicate molecules
-  mergeDuplicates: protectedProcedure
+  mergeDuplicates: adminProcedure
     .input(z.object({
       keepId: z.number(),
       removeIds: z.array(z.number()),
@@ -299,7 +299,7 @@ export const moleculeManagerRouter = router({
     }),
 
   // Merge all duplicates at once
-  mergeAllDuplicates: protectedProcedure
+  mergeAllDuplicates: adminProcedure
     .input(z.object({ dryRun: z.boolean().default(true) }))
     .mutation(async ({ input }) => {
       const db = await getDb();
@@ -361,7 +361,7 @@ export const moleculeManagerRouter = router({
     }),
 
   // Get plant-molecule relations with pagination
-  getPlantMoleculeRelations: publicProcedure
+  getPlantMoleculeRelations: adminProcedure
     .input(z.object({ page: z.number().default(1), pageSize: z.number().default(20) }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -405,7 +405,7 @@ export const moleculeManagerRouter = router({
     }),
 
   // Add a plant-molecule relation
-  addPlantMoleculeRelation: protectedProcedure
+  addPlantMoleculeRelation: adminProcedure
     .input(z.object({
       plantId: z.number(),
       moleculeId: z.number(),
@@ -425,7 +425,7 @@ export const moleculeManagerRouter = router({
     }),
 
   // Remove a plant-molecule relation
-  removePlantMoleculeRelation: protectedProcedure
+  removePlantMoleculeRelation: adminProcedure
     .input(z.object({ plantId: z.number(), moleculeId: z.number() }))
     .mutation(async ({ input }) => {
       const db = await getDb();
@@ -440,7 +440,7 @@ export const moleculeManagerRouter = router({
     }),
 
   // Get data quality stats
-  getDataQualityStats: publicProcedure.query(async () => {
+  getDataQualityStats: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return { totalPlants: 0, coveragePercent: 0, plantsWithCompositions: 0, plantsWithoutLatinName: 0, duplicatePlantGroups: 0, malformedNames: 0, malformedLatinNames: 0, totalMolecules: 0, totalLinks: 0 };
 
@@ -483,7 +483,7 @@ export const moleculeManagerRouter = router({
   }),
 
   // Get malformed plants (missing critical fields)
-  getMalformedPlants: publicProcedure.query(async () => {
+  getMalformedPlants: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return [];
 

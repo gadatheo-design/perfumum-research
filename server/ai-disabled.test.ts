@@ -117,7 +117,7 @@ describe("modèle de langage désactivé", () => {
   it("la connexion reste exigée avant tout : UNAUTHORIZED sans utilisateur", async () => {
     process.env.LLM_PROVIDER = "disabled";
     const error = await errorOf(call("ai.classifyMolecule", { name: "linalol" }, { ...adminContext(), user: null }));
-    expect(["UNAUTHORIZED", "FORBIDDEN"]).toContain(error.code);
+    expect(error.code).toBe("UNAUTHORIZED");
   });
 
   it("chaque appel à invokeLLM est précédé de la garde, et figure dans la liste testée", () => {

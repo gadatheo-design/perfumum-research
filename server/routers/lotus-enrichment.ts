@@ -133,7 +133,7 @@ export const lotusEnrichmentRouter = router({
   /**
    * Health check — verify Wikidata SPARQL is accessible for LOTUS queries
    */
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     // Un seul essai, 8 s au plus, résultat gardé 5 minutes : ce contrôle
     // interrogeait Wikidata à chaque affichage, avec 25 s de délai et jusqu'à
     // cinq essais (plus de deux minutes dans le pire cas).
@@ -462,7 +462,7 @@ export const lotusEnrichmentRouter = router({
    * List all species of a genus present in PERFUMUM DB
    * Returns species with their plant IDs and current molecule count
    */
-  getGenusSpecies: publicProcedure
+  getGenusSpecies: adminProcedure
     .input(z.object({ genus: z.string().min(1) }))
     .query(async ({ input }) => {
       const db = await getDb();

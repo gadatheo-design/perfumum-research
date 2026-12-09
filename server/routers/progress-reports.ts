@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 
 export const progressReportsRouter = router({
   // Créer un snapshot de l'état actuel
-  createSnapshot: protectedProcedure
+  createSnapshot: adminProcedure
     .input(z.object({
       notes: z.string().optional(),
     }).optional())
@@ -15,12 +15,12 @@ export const progressReportsRouter = router({
     }),
 
   // Obtenir le dernier snapshot
-  getLatest: publicProcedure.query(async () => {
+  getLatest: adminProcedure.query(async () => {
     return db.getLatestSnapshot();
   }),
 
   // Lister les snapshots
-  listSnapshots: publicProcedure
+  listSnapshots: adminProcedure
     .input(z.object({
       limit: z.number().default(100),
       offset: z.number().default(0),
@@ -32,7 +32,7 @@ export const progressReportsRouter = router({
     }),
 
   // Obtenir le rapport de progression complet
-  getReport: publicProcedure
+  getReport: adminProcedure
     .input(z.object({
       startDate: z.date().optional(),
       endDate: z.date().optional(),

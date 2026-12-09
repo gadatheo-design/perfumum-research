@@ -1,28 +1,28 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 import { getAllExtendedSuppliers, getExtendedSupplierById } from "../db/plants";
 
 export const extendedSuppliersRouter = router({
-  getAll: publicProcedure.query(async () => {
+  getAll: adminProcedure.query(async () => {
     return getAllExtendedSuppliers();
   }),
-  getById: publicProcedure
+  getById: adminProcedure
     .input(z.object({ id: z.number() }))
     .query(async ({ input }) => {
       return getExtendedSupplierById(input.id);
     }),
-  getTabacSuppliers: publicProcedure.query(async () => {
+  getTabacSuppliers: adminProcedure.query(async () => {
     const all = await getAllExtendedSuppliers();
     return all.filter((s: Record<string,unknown>) => String(s.supplierId ?? '').startsWith('TABAC'));
   }),
-  getCannabisSuppliers: publicProcedure.query(async () => {
+  getCannabisSuppliers: adminProcedure.query(async () => {
     const all = await getAllExtendedSuppliers();
     return all.filter((s: Record<string,unknown>) => String(s.supplierId ?? '').startsWith('CANNA'));
   }),
-  getByCategory: publicProcedure
+  getByCategory: adminProcedure
     .input(z.object({ category: z.enum(['tabac', 'cannabis', 'parfum', 'botanique', 'all']) }))
     .query(async ({ input }) => {
       const all = await getAllExtendedSuppliers();
@@ -32,7 +32,7 @@ export const extendedSuppliersRouter = router({
       if (input.category === 'botanique') return all.filter((s: Record<string,unknown>) => String(s.supplierId ?? '').startsWith('BOTA'));
       return all;
     }),
-  getByCountry: publicProcedure
+  getByCountry: adminProcedure
     .input(z.object({ country: z.string() }))
     .query(async ({ input }) => {
       const all = await getAllExtendedSuppliers();

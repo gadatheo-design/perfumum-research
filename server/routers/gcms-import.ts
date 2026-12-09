@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
@@ -9,7 +9,7 @@ import { TRPCError } from "@trpc/server";
 export const gcmsImportRouter = router({
 
   // Rechercher une plante par nom pour l'import GC-MS
-  searchPlant: protectedProcedure
+  searchPlant: adminProcedure
     .input(z.object({ query: z.string().min(1) }))
     .query(async ({ input, ctx }) => {
       if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
@@ -17,7 +17,7 @@ export const gcmsImportRouter = router({
     }),
 
   // Rechercher une molécule existante par nom
-  searchMolecule: protectedProcedure
+  searchMolecule: adminProcedure
     .input(z.object({ query: z.string().min(1) }))
     .query(async ({ input, ctx }) => {
       if (ctx.user.role !== 'admin') throw new TRPCError({ code: 'FORBIDDEN' });
@@ -25,7 +25,7 @@ export const gcmsImportRouter = router({
     }),
 
   // Prévisualiser un import (dry-run) sans écrire en base
-  preview: protectedProcedure
+  preview: adminProcedure
     .input(z.object({
       plantId: z.number(),
       molecules: z.array(z.object({
@@ -47,7 +47,7 @@ export const gcmsImportRouter = router({
     }),
 
   // Importer un lot de molécules GC-MS pour une plante
-  importBatch: protectedProcedure
+  importBatch: adminProcedure
     .input(z.object({
       plantId: z.number(),
       molecules: z.array(z.object({
@@ -70,7 +70,7 @@ export const gcmsImportRouter = router({
     }),
 
   // Importer depuis un CSV parsé côté client
-  importFromCsv: protectedProcedure
+  importFromCsv: adminProcedure
     .input(z.object({
       rows: z.array(z.object({
         plantName: z.string(),

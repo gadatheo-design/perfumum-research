@@ -269,7 +269,7 @@ export const moleculesRouter = router({
         return await db.linkMoleculesToRecette(input.recetteId, input.molecules);
       }),
     
-    getByRecette: publicProcedure
+    getByRecette: adminProcedure
       .input(z.object({
         recetteId: z.number(),
       }))
@@ -304,17 +304,17 @@ export const moleculesRouter = router({
     }),
     
     // Toutes les relations avec noms
-    getAllRecetteRelationsWithNames: publicProcedure.query(async () => {
+    getAllRecetteRelationsWithNames: adminProcedure.query(async () => {
       return db.getAllMoleculeRecetteRelationsWithNames();
     }),
     
     // Suggestions de liaisons
-    getRecetteSuggestions: publicProcedure.query(async () => {
+    getRecetteSuggestions: adminProcedure.query(async () => {
       return db.suggestMoleculeRecetteLinks();
     }),
     
     // Import en masse depuis CSV
-    bulkImportRecettes: protectedProcedure
+    bulkImportRecettes: adminProcedure
       .input(z.array(z.object({
         moleculeId: z.number().optional(),
         moleculeName: z.string().optional(),
@@ -329,7 +329,7 @@ export const moleculesRouter = router({
       }),
     
     // Création de liaisons multiples (drag-drop)
-    createMultipleRecettes: protectedProcedure
+    createMultipleRecettes: adminProcedure
       .input(z.array(z.object({
         moleculeId: z.number(),
         recetteId: z.number(),
@@ -394,33 +394,33 @@ export const moleculesRouter = router({
       }),
     
     // Statistiques d'enrichissement PubChem
-    getEnrichmentStats: publicProcedure.query(async () => {
+    getEnrichmentStats: adminProcedure.query(async () => {
       return await db.getPubChemEnrichmentStats();
     }),
     
     // Molécules non enrichies
-    getUnenriched: publicProcedure
+    getUnenriched: adminProcedure
       .input(z.object({ limit: z.number().optional().default(50) }))
       .query(async ({ input }) => {
         return await db.getUnenrichedMolecules(input.limit);
       }),
     
     // Enrichissement ChEBI (alternative à PubChem)
-    enrichFromChEBI: protectedProcedure
+    enrichFromChEBI: adminProcedure
       .input(z.object({ moleculeId: z.number() }))
       .mutation(async ({ input }) => {
         return await db.enrichMoleculeFromChEBIWithTranslation(input.moleculeId);
       }),
     
     // Molécules non enrichies pour ChEBI
-    getUnenrichedForChEBI: publicProcedure
+    getUnenrichedForChEBI: adminProcedure
       .input(z.object({ limit: z.number().int().min(1).max(1000).optional().default(50) }))
       .query(async ({ input }) => {
         return await db.getUnenrichedMoleculesForChEBI(input.limit);
       }),
     
     // Enrichissement PubChem batch côté serveur (grands lots ≥200 — évite les timeouts client)
-    enrichBatchPubChemServer: protectedProcedure
+    enrichBatchPubChemServer: adminProcedure
       .input(z.object({
         limit: z.number().min(1).max(5000).default(200),
         delayMs: z.number().min(0).max(5000).default(1200),
@@ -446,7 +446,7 @@ export const moleculesRouter = router({
       }),
 
     // Enrichissement ChEBI batch côté serveur (grands lots ≥200 — évite les timeouts client)
-    enrichBatchChEBIServer: protectedProcedure
+    enrichBatchChEBIServer: adminProcedure
       .input(z.object({
         limit: z.number().min(1).max(5000).default(200),
         delayMs: z.number().min(0).max(5000).default(1000),
@@ -530,7 +530,7 @@ export const moleculesRouter = router({
       }),
 
     // ---- Enrichissement IA par lot ----
-    getBatchEnrichStats: publicProcedure.query(async () => {
+    getBatchEnrichStats: adminProcedure.query(async () => {
       const db2 = await db.getDb();
       const [rows] = await (db2 as unknown as { execute: (q: unknown) => Promise<[Record<string, unknown>[], unknown]> }).execute(
         `SELECT COUNT(*) as total, SUM(CASE WHEN (iupac_name IS NULL OR iupac_name = '') THEN 1 ELSE 0 END) as missingIupac, SUM(CASE WHEN (olfactiveProfile IS NULL OR olfactiveProfile = '') THEN 1 ELSE 0 END) as missingOlfactive, SUM(CASE WHEN (therapeuticProperties IS NULL OR therapeuticProperties = '') THEN 1 ELSE 0 END) as missingTherapeutic, SUM(CASE WHEN (family IS NULL OR family = '') THEN 1 ELSE 0 END) as missingFamily FROM molecules`
@@ -539,7 +539,7 @@ export const moleculesRouter = router({
       return { total: Number(row.total), missingIupac: Number(row.missingIupac), missingOlfactive: Number(row.missingOlfactive), missingTherapeutic: Number(row.missingTherapeutic), missingFamily: Number(row.missingFamily) };
     }),
 
-    getForBatchEnrich: publicProcedure.input(z.object({ filter: z.enum(["missingIupac","missingOlfactive","missingTherapeutic","missingFamily","all"]), limit: z.number().min(1).max(50).default(10), offset: z.number().min(0).default(0) })).query(async ({ input }) => {
+    getForBatchEnrich: adminProcedure.input(z.object({ filter: z.enum(["missingIupac","missingOlfactive","missingTherapeutic","missingFamily","all"]), limit: z.number().min(1).max(50).default(10), offset: z.number().min(0).default(0) })).query(async ({ input }) => {
       const db2 = await db.getDb();
       let where = '1=1';
       if (input.filter === 'missingIupac') where = "(iupac_name IS NULL OR iupac_name = '')";

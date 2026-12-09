@@ -474,7 +474,7 @@ export const wikidataKgRouter = router({
   /**
    * Statistiques de couverture KG
    */
-  getKGCoverageStats: publicProcedure.query(async () => {
+  getKGCoverageStats: adminProcedure.query(async () => {
     const conn = await getMysqlConnection();
     try {
       const [rows] = await conn.execute<mysql.RowDataPacket[]>(`

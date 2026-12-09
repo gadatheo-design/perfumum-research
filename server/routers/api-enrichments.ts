@@ -2,7 +2,7 @@
  * api-enrichments.ts — Routeur tRPC pour la gestion des identifiants API des plantes
  * Utilise getDb() + SQL brut (table api_enrichments existe en DB mais pas dans le schema Drizzle)
  */
-import { router, protectedProcedure } from "../_core/trpc";
+import { router, protectedProcedure, adminProcedure } from "../_core/trpc";
 import { outboundSignal } from "../_core/outbound";
 import { z } from "zod";
 import { getDb } from "../db";
@@ -11,7 +11,7 @@ import { TRPCError } from "@trpc/server";
 
 export const apiEnrichmentsRouter = router({
 
-  searchPlants: protectedProcedure
+  searchPlants: adminProcedure
     .input(z.object({ query: z.string().min(2) }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -23,7 +23,7 @@ export const apiEnrichmentsRouter = router({
       return (rows || []) as { id: number; name: string; latinName: string; family: string }[];
     }),
 
-  getEnrichments: protectedProcedure
+  getEnrichments: adminProcedure
     .input(z.object({ plant_id: z.number() }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -38,7 +38,7 @@ export const apiEnrichmentsRouter = router({
       }[];
     }),
 
-  saveEnrichment: protectedProcedure
+  saveEnrichment: adminProcedure
     .input(z.object({
       plant_id: z.number(),
       api_type: z.enum(["gbif", "powo", "ncbi", "wikidata", "itis"]),
@@ -60,7 +60,7 @@ export const apiEnrichmentsRouter = router({
       return { success: true };
     }),
 
-  removeEnrichment: protectedProcedure
+  removeEnrichment: adminProcedure
     .input(z.object({
       plant_id: z.number(),
       api_type: z.enum(["gbif", "powo", "ncbi", "wikidata", "itis"]),
@@ -74,7 +74,7 @@ export const apiEnrichmentsRouter = router({
       return { success: true };
     }),
 
-  autoEnrich: protectedProcedure
+  autoEnrich: adminProcedure
     .input(z.object({ plant_id: z.number() }))
     .mutation(async ({ input }) => {
       const db = await getDb();

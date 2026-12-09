@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -47,7 +48,11 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const utils = trpc.useUtils();
 
-  const { data, isLoading } = trpc.notifications.list.useQuery({ limit: 20 });
+  // Les notifications sont réservées à l'administration (lot D0) : la cloche
+  // ne s'affiche, et n'interroge le serveur, que pour un compte administrateur.
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+  const { data, isLoading } = trpc.notifications.list.useQuery({ limit: 20 }, { enabled: isAdmin });
 
   const markAsReadMutation = trpc.notifications.markAsRead.useMutation({
     onSuccess: () => {
@@ -97,6 +102,8 @@ export function NotificationBell() {
         return null;
     }
   };
+
+  if (!isAdmin) return null;
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>

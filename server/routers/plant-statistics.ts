@@ -1,19 +1,22 @@
 import { z } from "zod";
-import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 import { ifraRestrictions, molecules } from "../../drizzle/schema";
+import { PLANT_SAMPLE_STOCK_FIELDS, publicView } from "../_core/publicView";
 import { getPlantStatistics, getPlantWithFullDetails, searchPlantsByMolecule, searchPlantsByTerroir } from "../db/plants";
 
 export const plantStatisticsRouter = router({
-  getOverview: publicProcedure.query(async () => {
+  getOverview: adminProcedure.query(async () => {
     return getPlantStatistics();
   }),
   getPlantWithDetails: publicProcedure
     .input(z.object({ plantId: z.number() }))
-    .query(async ({ input }) => {
-      return getPlantWithFullDetails(input.plantId);
+    .query(async ({ input, ctx }) => {
+      // Même règle que plantSamples.getByPlant : les échantillons de la fiche
+      // perdent leurs champs de stock hors administration.
+      return publicView(ctx.user, await getPlantWithFullDetails(input.plantId), PLANT_SAMPLE_STOCK_FIELDS);
     }),
   searchByMolecule: publicProcedure
     .input(z.object({ moleculeName: z.string() }))
@@ -25,7 +28,7 @@ export const plantStatisticsRouter = router({
     .query(async ({ input }) => {
       return searchPlantsByTerroir(input.terroirId);
     }),
-  search: publicProcedure
+  search: adminProcedure
     .input(z.object({ query: z.string().min(1) }))
     .query(async ({ input }) => {
       const allPlants = await db.getAllPlants();

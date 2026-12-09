@@ -55,7 +55,7 @@ export const batchImportRouter = router({
       };
     }),
 
-  getCsvTemplate: publicProcedure.query(() => {
+  getCsvTemplate: adminProcedure.query(() => {
     return {
       headers: ['filename', 'title', 'description', 'category', 'leaf_economy_id', 'plant_id', 'tags', 'location', 'captured_at'],
       categories: ['echantillon', 'extraction', 'analyse', 'terrain', 'equipement', 'autre'],
@@ -74,7 +74,7 @@ export const batchImportRouter = router({
     };
   }),
 
-  validateCsv: protectedProcedure
+  validateCsv: adminProcedure
     .input(z.object({ csvContent: z.string() }))
     .mutation(async ({ input }) => {
       const lines = input.csvContent.split('\n').filter(line => line.trim());
@@ -140,7 +140,7 @@ export const batchImportRouter = router({
       };
     }),
 
-  importZip: protectedProcedure
+  importZip: adminProcedure
     .input(z.object({
       zipData: z.string(), // Base64 encoded ZIP
       csvContent: z.string(),

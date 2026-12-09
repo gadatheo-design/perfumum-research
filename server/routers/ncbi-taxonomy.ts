@@ -117,7 +117,7 @@ export const ncbiTaxonomyRouter = router({
   /**
    * Recherche taxonomique NCBI par nom scientifique
    */
-  searchByName: publicProcedure
+  searchByName: adminProcedure
     .input(z.object({
       name: z.string().min(2),
       limit: z.number().default(5),
@@ -156,7 +156,7 @@ export const ncbiTaxonomyRouter = router({
   /**
    * Lignée phylogénétique complète (de la racine jusqu'à l'espèce)
    */
-  getLineage: publicProcedure
+  getLineage: adminProcedure
     .input(z.object({ scientificName: z.string().min(2) }))
     .query(async ({ input }) => {
       const ids = await ncbiEsearch(`${input.scientificName}[Scientific Name]`);
@@ -309,7 +309,7 @@ export const ncbiTaxonomyRouter = router({
   /**
    * Statut de l'API NCBI
    */
-  getStatus: publicProcedure.query(async () => {
+  getStatus: adminProcedure.query(async () => {
     const ids = await ncbiEsearch("Nicotiana tabacum[Scientific Name]");
     return {
       status: ids.length > 0 ? "online" : "offline",

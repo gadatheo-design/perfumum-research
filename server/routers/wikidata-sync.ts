@@ -143,7 +143,7 @@ export const wikidataSyncRouter = router({
   /**
    * Health check — lightweight query to verify SPARQL endpoint availability
    */
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     try {
       // Minimal query: just ask for 1 species-rank taxon
       const query = `SELECT ?item WHERE { ?item wdt:P31 wd:Q16521 . } LIMIT 1`;

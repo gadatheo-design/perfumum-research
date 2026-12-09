@@ -6,7 +6,7 @@
  */
 
 import { z } from "zod";
-import { publicProcedure, router } from "../_core/trpc";
+import { publicProcedure, router, adminProcedure } from "../_core/trpc";
 
 export const coconutEnrichmentRouter = router({
   searchCompound: publicProcedure
@@ -67,7 +67,7 @@ export const coconutEnrichmentRouter = router({
       };
     }),
 
-  getStats: publicProcedure.query(async () => {
+  getStats: adminProcedure.query(async () => {
     return {
       success: true,
       status: 'ok',

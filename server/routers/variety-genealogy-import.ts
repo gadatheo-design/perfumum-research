@@ -7,7 +7,7 @@
  */
 
 import { z } from "zod";
-import { protectedProcedure, router } from "../_core/trpc";
+import { protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -181,7 +181,7 @@ export const varietyGenealogyImportRouter = router({
    * Preview CSV import (dry-run mode)
    * Returns validation results without modifying database
    */
-  preview: protectedProcedure
+  preview: adminProcedure
     .input(ImportRequestSchema)
     .mutation(async ({ ctx, input }) => {
       try {
@@ -279,7 +279,7 @@ export const varietyGenealogyImportRouter = router({
   /**
    * Validate CSV format and content
    */
-  validate: protectedProcedure
+  validate: adminProcedure
     .input(z.object({ csvData: z.string() }))
     .mutation(async ({ ctx, input }) => {
       try {
@@ -332,7 +332,7 @@ export const varietyGenealogyImportRouter = router({
   /**
    * Get CSV template with example data
    */
-  getTemplate: protectedProcedure.query(() => {
+  getTemplate: adminProcedure.query(() => {
     const template = `name,species,genus,parentName,relationType,year,origin,description,conservationStatus,notes
 Basma,tabacum,Nicotiana,,,,Turkey,Traditional Turkish tobacco,VU,Aromatic variety
 Samsun,tabacum,Nicotiana,Basma,hybrid,1950,Turkey,Hybrid of Basma and Oriental,LC,High nicotine content

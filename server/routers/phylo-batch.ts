@@ -137,7 +137,7 @@ export const phyloBatchRouter = router({
   /**
    * Liste les genres botaniques distincts présents en base
    */
-  getGenera: publicProcedure
+  getGenera: adminProcedure
     .input(z.object({ search: z.string().optional() }))
     .query(async ({ input }) => {
       const db = await getDb();
@@ -168,7 +168,7 @@ export const phyloBatchRouter = router({
   /**
    * Rapport de couverture des cross-IDs pour un genre donné
    */
-  getCoverageReport: publicProcedure
+  getCoverageReport: adminProcedure
     .input(z.object({ genus: z.string().min(2) }))
     .query(async ({ input }) => {
       const db = await getDb();

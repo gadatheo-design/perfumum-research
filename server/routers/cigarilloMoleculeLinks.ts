@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { router, protectedProcedure, publicProcedure } from "../_core/trpc";
+import { router, protectedProcedure, publicProcedure, adminProcedure } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
 import { getDb } from "../db";
 import { sql } from "drizzle-orm";
 
 export const cigarilloMoleculeLinksRouter = router({
   // Lister toutes les liaisons avec détails recette + molécule
-  list: publicProcedure
+  list: adminProcedure
     .input(z.object({
       cigarilloRecipeId: z.number().optional(),
       moleculeId: z.number().optional(),
@@ -46,7 +46,7 @@ export const cigarilloMoleculeLinksRouter = router({
     }),
 
   // Créer une liaison
-  create: protectedProcedure
+  create: adminProcedure
     .input(z.object({
       cigarilloRecipeId: z.number(),
       moleculeId: z.number(),
@@ -75,7 +75,7 @@ export const cigarilloMoleculeLinksRouter = router({
     }),
 
   // Supprimer une liaison
-  delete: protectedProcedure
+  delete: adminProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input, ctx }) => {
       if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
@@ -86,7 +86,7 @@ export const cigarilloMoleculeLinksRouter = router({
     }),
 
   // Statistiques
-  stats: publicProcedure.query(async () => {
+  stats: adminProcedure.query(async () => {
     const db = await getDb();
     if (!db) return { totalLinks: 0, recipesWithLinks: 0, moleculesLinked: 0 };
 
