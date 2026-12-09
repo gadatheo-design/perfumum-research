@@ -1551,6 +1551,48 @@ describe("lot E, étape 6 : le menu et les pages de rubrique", () => {
   }, 120_000);
 });
 
+describe("lot E, étape 7 : les liens morts relevés à l'étape 5", () => {
+  it("la comparaison simple affiche les molécules de sa sélection (?ids=…)", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/comparaison-molecules-simple?ids=1,2");
+      await page.waitForFunction(() => !(document.body.textContent ?? "").includes("Chargement"), undefined, { timeout: 20_000 }).catch(() => undefined);
+      const vu = await page.evaluate(() => ({
+        adresse: `${location.pathname}${location.search}`,
+        sansSelection: (document.body.textContent ?? "").includes("Aucune molécule sélectionnée"),
+        titre: (document.querySelector("main h1, h1")?.textContent ?? "").trim(),
+      }));
+      expect({ ...vu, console: errors }).toEqual({
+        adresse: "/comparaison-molecules-simple?ids=1,2",
+        sansSelection: false,
+        titre: expect.stringMatching(/\S/),
+        console: [],
+      });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("gamme Colombie : le bouton d'une recette mène à sa fiche, qui s'affiche", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/gammes/colombie");
+      await page.locator("[data-recette-colombie]").first().click();
+      await page.waitForURL(`${baseUrl}/gammes/colombie/recette/colombie-i`, { timeout: 10_000 });
+      await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
+      const vu = await page.evaluate(() => ({
+        introuvable: (document.body.textContent ?? "").includes("Recette non trouvée"),
+        titre: (document.querySelector("h1")?.textContent ?? "").trim(),
+      }));
+      expect({ ...vu, console: errors }).toEqual({ introuvable: false, titre: expect.stringContaining("Colombie I"), console: [] });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+});
+
 describe("bilan des requêtes sortantes", () => {
   it("aucune vers un domaine contenant manus, forge ou butterfly-effect", () => {
     const all = [...serverOutbound(), ...browserOutbound];
