@@ -40,6 +40,10 @@ const artefacts = process.env.GARDE_FOU_ARTEFACTS ? path.resolve(process.env.GAR
 const CONCURRENCY = 4;
 /** La garde lit la session : `auth.me` rend le compte du visiteur, ou rien. */
 const SESSION_READ = "auth.me";
+/** La page de connexion du mode autonome (lot E, étape 5 : `/login` jusque-là). */
+const CONNEXION = "/connexion";
+/** Son ancienne adresse, qui y mène par la table des redirections. */
+const ANCIENNE_CONNEXION = "/login";
 
 /**
  * Pages publiques qui reçoivent déjà un refus sans session, relevées avant
@@ -47,7 +51,8 @@ const SESSION_READ = "auth.me";
  * donne sa raison. Le test échoue si une entrée ne sert plus.
  */
 const REFUS_CONNUS: Record<string, string> = {
-  "/historique-formules formulas.getHistory":
+  // /historique-formules jusqu'à l'étape 5 du lot E.
+  "/outils/historique-formules formulas.getHistory":
     "historique personnel des formules enregistrées : la page demande une connexion, avant le lot comme après",
 };
 
@@ -139,7 +144,7 @@ async function visit(context: BrowserContext, route: string, expectLogin = false
   });
   try {
     await page.goto(`${site.baseUrl}${address}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
-    if (expectLogin) await page.waitForURL(url => url.pathname === "/login", { timeout: 8_000 }).catch(() => undefined);
+    if (expectLogin) await page.waitForURL(url => url.pathname === CONNEXION, { timeout: 8_000 }).catch(() => undefined);
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
     await page.waitForTimeout(300);
     await Promise.all(pending);
@@ -215,13 +220,13 @@ describe("garde des pages d'administration", () => {
     async () => {
       // Seuls appels permis : la lecture de la session par la garde, et ce
       // que la page de connexion appelle elle-même.
-      const baseline = new Set([SESSION_READ, ...Object.keys((await visit(anonymous, "/login")).calls)]);
+      const baseline = new Set([SESSION_READ, ...Object.keys((await visit(anonymous, CONNEXION)).calls)]);
       const visits = await visitAll(anonymous, adminRoutes, true);
       const notRedirected: string[] = [];
       const withData: string[] = [];
       for (const result of visits) {
         const final = new URL(result.finalAddress, site.baseUrl);
-        if (final.pathname !== "/login" || final.searchParams.get("next") !== result.address) {
+        if (final.pathname !== CONNEXION || final.searchParams.get("next") !== result.address) {
           notRedirected.push(`${result.address} → ${result.finalAddress}`);
         }
         const extra = Object.entries(result.calls).filter(([name]) => !baseline.has(name));
@@ -247,7 +252,7 @@ describe("garde des pages d'administration", () => {
   it(
     "avec une session sans rôle administrateur, chaque page /admin affiche « Accès réservé »",
     async () => {
-      const baseline = new Set([SESSION_READ, ...Object.keys((await visit(ordinary, "/login")).calls)]);
+      const baseline = new Set([SESSION_READ, ...Object.keys((await visit(ordinary, CONNEXION)).calls)]);
       const visits = await visitAll(ordinary, adminRoutes);
       const open: string[] = [];
       const withData: string[] = [];
@@ -271,7 +276,7 @@ describe("garde des pages d'administration", () => {
     async () => {
       const visits = await visitAll(admin, adminRoutes);
       const blocked = visits
-        .filter(result => result.reserved || new URL(result.finalAddress, site.baseUrl).pathname === "/login")
+        .filter(result => result.reserved || new URL(result.finalAddress, site.baseUrl).pathname === CONNEXION)
         .map(result => `${result.address} → ${result.finalAddress}`);
       const refused = visits.flatMap(result =>
         Object.entries(result.calls)
@@ -287,20 +292,26 @@ describe("garde des pages d'administration", () => {
 });
 
 describe("page de connexion", () => {
-  /** Se connecte par le formulaire de `/login?next=…` ; rend l'adresse d'arrivée. */
-  async function loginThrough(next: string): Promise<URL> {
+  /**
+   * Se connecte par le formulaire de `/connexion?next=…` ; rend l'adresse d'arrivée.
+   * `depuis` : l'adresse ouverte, pour passer par l'ancienne (`/login?next=…`).
+   */
+  async function loginThrough(next: string, depuis: string = CONNEXION): Promise<URL> {
     const context = await newContext();
     const page = await context.newPage();
     try {
       const n = ++visitCount;
       await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${(n >> 16) & 255}.${(n >> 8) & 255}.${n & 255}` });
-      await page.goto(`${site.baseUrl}/login?next=${encodeURIComponent(next)}`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${site.baseUrl}${depuis}?next=${encodeURIComponent(next)}`, { waitUntil: "domcontentloaded" });
+      // Quelle que soit l'adresse ouverte, le formulaire est celui de /connexion, et next y est intact.
+      await page.waitForURL(url => url.pathname === CONNEXION, { timeout: 10_000 });
+      expect(new URL(page.url()).searchParams.get("next"), `next à ${CONNEXION}, ouvert par ${depuis}`).toBe(next);
       await page.fill("#email", site.adminEmail);
       await page.fill("#password", site.adminPassword);
       await page.click('button[type="submit"]');
       // La page se recharge à l'adresse choisie ; une adresse hors du site
       // serait coupée par le test et laisserait une page d'erreur.
-      await page.waitForURL(url => url.pathname !== "/login", { timeout: 20_000, waitUntil: "commit" }).catch(() => undefined);
+      await page.waitForURL(url => url.pathname !== CONNEXION, { timeout: 20_000, waitUntil: "commit" }).catch(() => undefined);
       await page.waitForTimeout(500);
       return new URL(page.url());
     } finally {
@@ -323,6 +334,23 @@ describe("page de connexion", () => {
     },
     3 * 60_000
   );
+
+  // Lot E, étape 5 : /login est devenue /connexion. Un lien ou un favori vers
+  // l'ancienne adresse doit arriver au même formulaire sans perdre next.
+  it(
+    "l'ancienne adresse /login?next=… mène à /connexion?next=…, et la connexion ramène à la page demandée",
+    async () => {
+      const kept = await loginThrough("/admin/services?vue=test", ANCIENNE_CONNEXION);
+      expect(kept.origin).toBe(site.baseUrl);
+      expect(`${kept.pathname}${kept.search}`).toBe("/admin/services?vue=test");
+
+      // Une valeur hors du site reste refusée après la redirection.
+      const refused = await loginThrough("//exemple.test/admin", ANCIENNE_CONNEXION);
+      expect(refused.origin).toBe(site.baseUrl);
+      expect(refused.pathname).toBe("/");
+    },
+    3 * 60_000
+  );
 });
 
 describe("pages d'administration encore à une adresse publique", () => {
@@ -339,7 +367,7 @@ describe("pages d'administration encore à une adresse publique", () => {
         for (const [name, code] of Object.entries(result.calls)) {
           if (code === "ok" && reservedProcedures.has(name)) served.push(`${result.address} : ${name}`);
         }
-        if (new URL(result.finalAddress, site.baseUrl).pathname === "/login") toLogin++;
+        if (new URL(result.finalAddress, site.baseUrl).pathname === CONNEXION) toLogin++;
         else if (Object.entries(result.calls).some(([name, code]) => code === "ok" && name !== SESSION_READ)) withPublicData++;
       }
       report.planAdmin = {
@@ -373,7 +401,7 @@ describe("pages publiques", () => {
           if (!(`${result.route} ${name}` in REFUS_CONNUS)) refused.push(`${result.address} : ${name} (${code})`);
         }
         const knownRefusal = Object.keys(REFUS_CONNUS).some(key => key.startsWith(`${result.route} `));
-        if (result.route !== "/login" && !knownRefusal && new URL(result.finalAddress, site.baseUrl).pathname === "/login") {
+        if (result.route !== CONNEXION && result.route !== ANCIENNE_CONNEXION && !knownRefusal && new URL(result.finalAddress, site.baseUrl).pathname === CONNEXION) {
           refused.push(`${result.address} : renvoyée à la connexion`);
         }
       }
@@ -384,5 +412,33 @@ describe("pages publiques", () => {
       expect(stale, "entrées de REFUS_CONNUS qui ne servent plus").toEqual([]);
     },
     30 * 60_000
+  );
+
+  // Le balayage ci-dessus n'ouvre la route /rubriques/:nom qu'à une adresse
+  // d'exemple, qui n'est pas une rubrique. Les sept pages de rubrique et
+  // l'accueil sont les portes du menu (lot E, étape 6) : chacune s'ouvre ici
+  // à sa vraie adresse.
+  it(
+    "sans session, l'accueil et les sept pages de rubrique s'ouvrent sans aucun refus",
+    async () => {
+      const rubriques = (
+        JSON.parse(fs.readFileSync(path.join(root, "client/src/config/rubriques.json"), "utf8")) as {
+          rubriques: { slug: string }[];
+        }
+      ).rubriques.map(rubrique => `/rubriques/${rubrique.slug}`);
+      expect(rubriques).toHaveLength(7);
+      const visits = await visitAll(anonymous, ["/", ...rubriques]);
+      const refused: string[] = [];
+      for (const result of visits) {
+        for (const [name, code] of Object.entries(result.calls)) {
+          if (code === "UNAUTHORIZED" || code === "FORBIDDEN") refused.push(`${result.address} : ${name} (${code})`);
+        }
+        if (result.finalAddress !== result.address) refused.push(`${result.address} : arrivée à ${result.finalAddress}`);
+        if (result.reserved) refused.push(`${result.address} : « Accès réservé »`);
+      }
+      report.portesDuMenu = { pages: visits.map(result => result.address), refus: refused };
+      expect(refused, `refus à l'accueil ou sur une page de rubrique, sans session :${listing(refused)}`).toEqual([]);
+    },
+    5 * 60_000
   );
 });

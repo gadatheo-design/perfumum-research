@@ -1,7 +1,7 @@
 /**
  * Après la connexion, on ne quitte pas le site (lot D0, correctif du 09.12).
  *
- * `/login?next=…` ramène le visiteur à la page qu'il demandait. Le paramètre
+ * `/connexion?next=…` (`/login` jusqu'à l'étape 5 du lot E) ramène le visiteur à la page qu'il demandait. Le paramètre
  * vient de l'adresse : n'importe qui peut l'écrire dans un lien. Il ne doit
  * donc mener qu'à un chemin du même site ; tout le reste ramène à l'accueil.
  */
@@ -14,7 +14,7 @@ const SITE = "https://perfumum.exemple.test";
 
 /** Où le navigateur irait vraiment, depuis une page du site. */
 function destination(next: string | null): URL {
-  return new URL(safeNextPath(next), `${SITE}/login`);
+  return new URL(safeNextPath(next), `${SITE}/connexion`);
 }
 
 describe("paramètre next de la page de connexion", () => {
