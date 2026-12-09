@@ -415,6 +415,21 @@ Quinze lignes « à trancher » ont le sort « rubrique » : elles sont listées
 
 **Tests modifiés.** `server/navigationConfig.test.ts` est réécrit ; ses anciennes assertions (les quatre groupes, des adresses citées une à une) sont remplacées par la comparaison au tableur. Deux seuils baissent, parce que le menu compte 74 adresses au lieu d'une centaine : `server/administration.test.ts` (plus de 90, maintenant plus de 70) et `server/liens-internes.test.ts` (au moins 100, maintenant au moins 70). `server/plan-du-site.test.ts` admet `/rubriques/:nom` sans ligne.
 
+### Fusion de `main` (09.12, lot D0)
+
+| Commit | Contenu |
+|---|---|
+| `6ee41d4` | Fusion de `main` (`4425d09`, qui porte la pull request #7, lot D0). Deux conflits, réglés en gardant les deux côtés : `package.json` (la commande `rubriques` du lot E ; `inventaire:procedures` et les suites ajoutées à `test:smoke` et `test:standalone` par le lot D0) et `CLAUDE.md` (commandes et notes des deux lots ; au tableau des lots, D0 fusionné). `client/src/App.tsx` s'est fusionné seul. |
+| `b8b7dff` | Le test de la garde suit l'étape 5 : voir ci-dessous. Aucun droit d'accès ni aucune procédure modifiés. |
+
+**Ce que la fusion change pour le lot E.**
+
+- **La garde passe par `/connexion`.** `AdminGate` renvoie le visiteur sans session par `getLoginUrl()`, que l'étape 5 avait déjà fait pointer sur `/connexion?next=…` : le code fusionné était juste sans retouche. Le test du lot D0, lui, était écrit pour `/login` (attente de l'adresse d'arrivée, pages de référence, formulaire de connexion) : je l'ai fait passer par `/connexion`. Je ne l'ai pas lancé avant de le corriger ; il aurait échoué à la lecture (il attend `/login` comme adresse d'arrivée, et la garde arrive à `/connexion`).
+- **`next` survit à l'ancienne adresse.** Un test de plus dans `server/garde-admin.test.ts` : `/login?next=/admin/services?vue=test` arrive à `/connexion` avec le même `next`, la connexion par le formulaire ramène à `/admin/services?vue=test`, et `/login?next=//exemple.test/admin` ramène à l'accueil du site.
+- **Une clé de `REFUS_CONNUS` renommée.** `/historique-formules formulas.getHistory` devient `/outils/historique-formules formulas.getHistory` : la page a changé d'adresse à l'étape 5, sa raison ne change pas.
+- **L'accueil et les sept pages de rubrique, sans session.** Le balayage du lot D0 ouvre chaque route à une adresse d'exemple : `/rubriques/:nom` y devient `/rubriques/nom-1`, qui n'est pas une rubrique. Un test de plus ouvre `/` et les sept adresses de `rubriques.json` sans session : aucun refus (401 ou 403), aucun renvoi à la connexion, pas d'écran « Accès réservé ».
+- **Commentaires.** `AdminGate.tsx`, `shared/safeNextPath.ts` et `server/login-next.test.ts` disaient `/login?next=…` : ils disent `/connexion`.
+
 ## Les six composants qu'aucune adresse n'atteint
 
 Le brief en compte sept. `GenerateurFormules` est de nouveau servi depuis le lot E0 (`/outils/generateur-formules`). Les fichiers des six autres restent en place.
@@ -573,10 +588,34 @@ J'ai regardé les captures : l'en-tête à 1280 et 1440 px avec un panneau ouver
 
 **Intégration continue.** Le commit de test `76c4ee7` est poussé seul, avant l'étape (règle 9) : le contrôle « pnpm test » y est rouge, comme attendu, et le contrôle des types vert. La poussée de l'étape a interrompu son garde-fou, encore en cours. Le résultat sur la tête de la branche se lit dans la pull request #8.
 
+### Après la fusion du lot D0 (09.12)
+
+Sur `b8b7dff`, base de test, poste de la session.
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` | vert : 135 fichiers, 1 847 tests, 1 ignoré |
+| `pnpm check` | vert |
+| `pnpm build:standalone` | vert |
+| `pnpm redirections --verifier`, `pnpm rubriques --verifier` | à jour : 205 redirections ; 7 rubriques, 197 pages listées |
+| `python3 analyze-navigation.py` | code 0, aucun lien cassé |
+| `pnpm test:standalone`, en entier | vert : 135 tests sur 135 — 126 du garde-fou, 9 de la garde de l'administration |
+
+Ce que la garde de l'administration a compté :
+
+- sans session : 131 pages `/admin`, toutes renvoyées à `/connexion?next=<adresse>`, aucune n'a reçu de donnée ;
+- compte ordinaire : 131 pages `/admin`, toutes sur l'écran « Accès réservé » ;
+- administrateur : la garde laisse passer les 131 ;
+- aucune page « admin » du plan n'est encore à une adresse publique ;
+- 265 pages publiques ouvertes sans session : aucun refus, en dehors de celui déjà connu (`/outils/historique-formules`, historique personnel) ;
+- connexion par le formulaire, cinq valeurs de `next` : `/admin/services?vue=test` y ramène, les quatre valeurs hors du site ramènent à l'accueil ;
+- par l'ancienne adresse `/login?next=…` : même formulaire, même `next`, même arrivée ;
+- l'accueil et les sept pages de rubrique, sans session : aucun refus.
+
 ## Ce qui n'a pas pu être vérifié
 
 - **La vraie base.** Tout est vérifié sur la base de test. Les cinq pages en erreur de procédure s'y ouvrent ; je ne sais pas ce qu'elles font sur les données réelles. Requêtes en fin de rapport.
-- **Les pages sans session, une à une.** Le garde-fou travaille connecté en administrateur, sauf pour les huit pages de l'étape 2. Le balayage sans session a été fait une fois, à la main, à trois pages de front : il a déclenché le limiteur de débit sur 117 pages. Les comptes d'en-têtes n'en dépendent pas ; les erreurs de procédure relevées sans session, si.
+- **Les pages sans session, une à une.** *Réglé par le lot D0 (09.12) : sa garde ouvre chaque page sans session, une adresse de visiteur par page ; 265 pages publiques, aucun refus.* Avant lui : le garde-fou travaille connecté en administrateur, sauf pour les huit pages de l'étape 2. Le balayage sans session a été fait une fois, à la main, à trois pages de front : il a déclenché le limiteur de débit sur 117 pages. Les comptes d'en-têtes n'en dépendent pas ; les erreurs de procédure relevées sans session, si.
 - **Les 205 redirections, au-delà de l'adresse d'arrivée.** Le garde-fou vérifie que chacune arrive à la bonne adresse, et le test du plan que cette adresse sert une page. Il ne rouvre pas la page d'arrivée pour chaque ligne ; les pages gardées sont ouvertes par le balayage de l'étape 1 bis.
 - **Les droits, sur la vraie base et au-delà de l'ouverture.** Le relevé sans session de l'étape 4 dit ce qui répond à l'ouverture de chaque page d'administration, sur la base de test. Il ne dit rien des onglets, des boutons ni des écritures : je n'en ai appelé aucune.
 - **Le formulaire d'échantillon en modification.** Il plante sur la base de test (panne déjà relevée) ; je n'ai pas pu voir son titre « Modifier … » à la nouvelle adresse. Le garde-fou vérifie qu'il s'y reconnaît en modification, pas qu'il s'affiche.
@@ -662,7 +701,7 @@ Quinze entrées du menu d'avant l'étape 6 visaient une adresse redirigée, pour
 
 **10. `CLAUDE.md` est à jour pour les étapes 0 à 6** : la commande `pnpm rubriques`, le menu et les pages de rubrique, la feuille `mobile-touch.css`, le tableau des lots.
 
-**11. Pull requests.** #5, « Lot E — Navigation » : étapes 0 à 4, passée de brouillon à prête le 09.12, contrôles verts sur `d59f730`, fusionnée dans `main` le 09.12 (`b21db32`). #8, « Lot E — étapes 5 et 6 » : ouverte en brouillon le 09.12 sur la branche `claude/lot-e-etapes-5-6-179682310322819`, empilée sur la #5 ; contrôles verts sur `8aee31b` (étape 5). `main` y est fusionné depuis la fusion de la #5 (`81e7581`, sans changement de contenu ni conflit) : la #8 ne montre plus que les étapes 5 et 6.
+**11. Pull requests.** #5, « Lot E — Navigation » : étapes 0 à 4, passée de brouillon à prête le 09.12, contrôles verts sur `d59f730`, fusionnée dans `main` le 09.12 (`b21db32`). #8, « Lot E — étapes 5 et 6 » : ouverte en brouillon le 09.12 sur la branche `claude/lot-e-etapes-5-6-179682310322819`, empilée sur la #5 ; contrôles verts sur `8aee31b` (étape 5). `main` y est fusionné depuis la fusion de la #5 (`81e7581`, sans changement de contenu ni conflit) : la #8 ne montre plus que les étapes 5 et 6. `main` y est fusionné une seconde fois après le lot D0 (`6ee41d4`, deux conflits réglés en gardant les deux côtés), et la #8 passe de brouillon à prête le 09.12.
 
 ### Après l'étape 6
 
