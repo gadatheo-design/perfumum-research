@@ -168,7 +168,7 @@ export default function ReferenceLinkNetwork() {
         <Breadcrumbs
           customItems={[
             { label: 'Accueil', path: '/' },
-            { label: 'Références', path: '/references-v3' },
+            { label: 'Références', path: '/references' },
             { label: 'Réseau de liaisons' }
           ]}
         />

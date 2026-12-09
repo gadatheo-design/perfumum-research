@@ -110,7 +110,7 @@ export function ResearchNews() {
 
         <div className="pt-2 border-t border-border">
           <Button variant="outline" size="sm" className="w-full group" asChild>
-            <Link href="/timeline">
+            <Link href="/calendrier-recherche">
               Voir toutes les archives
               <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
             </Link>

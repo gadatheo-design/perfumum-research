@@ -206,7 +206,7 @@ export const RESEARCHER_TOUR: TourConfig = {
       title: 'Références Scientifiques',
       shortTitle: 'Références',
       description: 'Bibliographie et sources de recherche',
-      path: '/references-v3',
+      path: '/references',
       icon: '📚',
       category: 'recherche',
     },

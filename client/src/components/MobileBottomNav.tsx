@@ -60,14 +60,14 @@ export function MobileBottomNav() {
       label: "Atlas",
       path: "/fils-narratifs",
       activePattern:
-        /^\/(storylines|storyline|fils-narratifs|galerie-olfactive|atlas|civilisations|traditions-olfactives|carte-europeana|archives-olfactives|timeline|phylogenetique|genealogy|ghost|leaf-economies|carte-plantes|nicotiana-explorer|classification-phylogenetique|europeana|comparaison-genres)/
+        /^\/(storylines|storyline|fils-narratifs|galerie-olfactive|atlas|civilisations|traditions-olfactives|carte-europeana|archives-olfactives|timeline|calendrier-recherche|feuille-de-route|phylogenetique|genealogy|ghost|leaf-economies|carte-plantes|nicotiana-explorer|classification-phylogenetique|europeana|comparaison-genres)/
     },
     {
       icon: <Library className="h-5 w-5" />,
       label: "Biblio.",
       path: "/axes-recherche",
       activePattern:
-        /^\/(axes-recherche|bibliographie|visualisations|reseau|recipe-network|correlations|sankey|flux-recettes|synergies-heatmap|stats|recherche|parfums|muscs|enrichissement|percepts|absorbe|methodologie|methodes|gcms|ms-spectra|visualisation|compound-search|claims|smiles|molecules-disparues)/
+        /^\/(axes-recherche|bibliographie|references-par-axe|affirmations-et-preuves|visualisations|reseau|recipe-network|correlations|sankey|flux-recettes|synergies-heatmap|stats|recherche|parfums|muscs|enrichissement|percepts|absorbe|methodologie|methodes|gcms|ms-spectra|visualisation|compound-search|claims|smiles|molecules-disparues)/
     },
     {
       icon: <FolderOpen className="h-5 w-5" />,

@@ -206,7 +206,7 @@ export default function GrapheMoleculesRecettes() {
           // Déjà focusé, naviguer vers la page
           if (d.type === "recette") {
             const recetteId = d.id.replace("recette-", "");
-            setLocation(`/resine-cbd/${recetteId}`);
+            setLocation(`/programmes-recherche/resines-cbd/${recetteId}`);
           } else {
             const molId = d.id.replace("mol-", "");
             setLocation(`/terpene/${molId}`);

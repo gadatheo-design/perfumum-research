@@ -140,7 +140,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Frise Bibliographique",
       description: "Frise chronologique D3.js multi-sources (PERFUMUM + OpenAlex + Wikidata) par décennie avec zoom, filtres et export SVG",
-      path: "/timeline/bibliographie",
+      path: "/bibliographie/frise",
       icon: <CalendarRange className="h-6 w-6" />,
       tags: ["D3.js", "Timeline", "OpenAlex", "Wikidata"],
       isFeatured: true,
@@ -280,7 +280,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Timeline PERFUMUM",
       description: "Chronologie du projet PERFUMUM",
-      path: "/projet/timeline",
+      path: "/projet/chronologie",
       icon: <Clock className="h-6 w-6" />,
       tags: ["Timeline", "Projet", "Histoire"],
       isFeatured: true
@@ -288,14 +288,14 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Timeline Interactive",
       description: "Timeline interactive avec filtres et zoom",
-      path: "/timeline/interactive",
+      path: "/feuille-de-route",
       icon: <Clock className="h-6 w-6" />,
       tags: ["Timeline", "Interactif", "Filtres"]
     },
     {
       title: "Frise Bibliographique",
       description: "Frise D3.js multi-sources (PERFUMUM + OpenAlex + Wikidata) par décennie avec zoom et export SVG",
-      path: "/timeline/bibliographie",
+      path: "/bibliographie/frise",
       icon: <CalendarRange className="h-6 w-6" />,
       tags: ["D3.js", "Bibliographie", "Multi-sources"],
       isNew: true

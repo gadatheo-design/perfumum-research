@@ -99,6 +99,13 @@ const labelMap: Record<string, string> = {
   "dilution": "Dilution",
   "analyses": "Analyses",
   "absorbe-scale": "Échelle ABSORBE",
+  // Lot E, étape 5 : les mêmes pages, à leur nouvelle adresse (titres de docs/plan-du-site.tsv).
+  "echelle-absorbe-8-axes": "Échelle ABSORBE à 8 axes",
+  "export": "Export bibliographique",
+  "frise": "Frise bibliographique",
+  "chronologie": "Chronologie du projet",
+  "calendrier-recherche": "Calendrier de recherche",
+  "feuille-de-route": "Feuille de route",
   
   // Recherche Scientifique
   "recherche-scientifique": "Recherche Scientifique",

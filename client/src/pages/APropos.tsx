@@ -266,7 +266,7 @@ export default function APropos() {
               </div>
               
               <div className="mt-8 text-center">
-                <a href="/timeline" className="inline-flex items-center gap-2 px-6 py-3 bg-muted text-foreground rounded-xl hover:bg-muted/80 transition-colors font-medium">
+                <a href="/calendrier-recherche" className="inline-flex items-center gap-2 px-6 py-3 bg-muted text-foreground rounded-xl hover:bg-muted/80 transition-colors font-medium">
                   Voir la timeline complète →
                 </a>
               </div>

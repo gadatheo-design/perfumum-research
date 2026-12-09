@@ -826,7 +826,7 @@ export function MegaMenu() {
         },
         {
           label: "Export bibliographique",
-          path: "/outils/export-bibliographique",
+          path: "/bibliographie/export",
           icon: <Download className="h-4 w-4" />,
           description: "BibTeX, RIS, EndNote",
         },
@@ -876,7 +876,7 @@ export function MegaMenu() {
         },
         {
           label: "Timeline",
-          path: "/timeline",
+          path: "/calendrier-recherche",
           icon: <Clock className="h-4 w-4" />,
           description: "Chronologie de la recherche",
         },

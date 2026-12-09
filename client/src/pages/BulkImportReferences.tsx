@@ -149,7 +149,7 @@ export default function BulkImportReferences() {
   return (
     <div className="min-h-screen bg-background">
       <div className="container py-8">
-        <Breadcrumbs customItems={[{ label: 'Accueil', path: '/' }, { label: 'Références', path: '/references-v3' }, { label: 'Importation en masse' }]} />
+        <Breadcrumbs customItems={[{ label: 'Accueil', path: '/' }, { label: 'Références', path: '/references' }, { label: 'Importation en masse' }]} />
 
         <div className="mt-8 space-y-6">
           <div>

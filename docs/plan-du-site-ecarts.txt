@@ -7,13 +7,10 @@
 # La liste ne fait que diminuer ; elle est vide à la fin du lot E. Pour la
 # mettre à jour après un changement d'adresse :
 #   PLAN_DU_SITE_ECARTS=ecrire pnpm exec vitest run server/plan-du-site.test.ts
-/absorbe-scale	/methodologie/echelle-absorbe-8-axes n'est pas encore servie (aucune route) ; affiche AbsorbeScale au lieu de rediriger vers /methodologie/echelle-absorbe-8-axes
 /accords-legacy	/anciennes/accords n'est pas encore servie (aucune route) ; affiche Accords au lieu de rediriger vers /anciennes/accords
 /aromatic-rarities/:id	/matieres-premieres-rares/:id n'est pas encore servie (aucune route) ; affiche AromaticRarityDetailPage au lieu de rediriger vers /matieres-premieres-rares/:id
 /associations	/associations-resines-tabacs n'est pas encore servie (aucune route) ; affiche Associations au lieu de rediriger vers /associations-resines-tabacs
-/bibliographie-hub	/references-par-axe n'est pas encore servie (aucune route) ; affiche Bibliographie au lieu de rediriger vers /references-par-axe
 /cannabis-landraces	la cible /landraces-cannabis n'affiche pas de page (aucune route) ; redirige vers /landraces, pas vers /landraces-cannabis
-/claims-and-proofs	/affirmations-et-preuves n'est pas encore servie (aucune route) ; affiche ClaimsAndProofs au lieu de rediriger vers /affirmations-et-preuves
 /colombie	/gammes/colombie n'est pas encore servie (aucune route) ; affiche ColombieLine au lieu de rediriger vers /gammes/colombie
 /experimental-accords	/accords-experimentaux n'est pas encore servie (aucune route) ; affiche ExperimentalAccords au lieu de rediriger vers /accords-experimentaux
 /ghost-varieties-explorer	/herbier-des-disparus n'est pas encore servie (aucune route) ; affiche GhostVarietiesExplorer au lieu de rediriger vers /herbier-des-disparus
@@ -26,25 +23,17 @@
 /nicotiana-species/:speciesId	/nicotiana/especes/:id n'est pas encore servie (aucune route) ; affiche NicotianaSpeciesDetail au lieu de rediriger vers /nicotiana/especes/:id
 /outil-formulation	/outils/formulation-par-synergies n'est pas encore servie (aucune route) ; affiche OutilFormulation au lieu de rediriger vers /outils/formulation-par-synergies
 /outils/carte-origines	/carte-origines-molecules n'est pas encore servie (aucune route) ; affiche CarteOrigines au lieu de rediriger vers /carte-origines-molecules
-/outils/export-bibliographique	/bibliographie/export n'est pas encore servie (aucune route) ; affiche ExportBibliographique au lieu de rediriger vers /bibliographie/export
 /plants-legacy	/anciennes/plantes n'est pas encore servie (aucune route) ; affiche Plants au lieu de rediriger vers /anciennes/plantes
-/projet/timeline	/projet/chronologie n'est pas encore servie (aucune route) ; affiche TimelinePerfumum au lieu de rediriger vers /projet/chronologie
 /raw-materials/:id	/matieres-premieres/:id/dossier n'est pas encore servie (aucune route) ; affiche RawMaterialDetail au lieu de rediriger vers /matieres-premieres/:id/dossier
 /recette/colombie/:id	/gammes/colombie/recette/:id n'est pas encore servie (aucune route) ; affiche RecetteColombie au lieu de rediriger vers /gammes/colombie/recette/:id
 /recettes-leaf-economies	/recettes-radicales n'est pas encore servie (aucune route) ; affiche RecettesLeafEconomies au lieu de rediriger vers /recettes-radicales
 /recettes-tl	/recettes-tagetes-lucida n'est pas encore servie (aucune route) ; affiche RecettesTL au lieu de rediriger vers /recettes-tagetes-lucida
 /recettes/:slug	/recettes-cigarillos/:slug n'est pas encore servie (aucune route) ; affiche RecipeDetail au lieu de rediriger vers /recettes-cigarillos/:slug
-/references-graph	/graphe-references n'est pas encore servie (aucune route) ; affiche ReferencesGraph au lieu de rediriger vers /graphe-references
-/references-v3	/references n'est pas encore servie (aucune route) ; affiche ReferencesV3 au lieu de rediriger vers /references
-/resine-cbd/:id	/programmes-recherche/resines-cbd/:id n'est pas encore servie (aucune route) ; affiche RecetteCBDDetail au lieu de rediriger vers /programmes-recherche/resines-cbd/:id
 /terp-profiles	/san-andres/profils-terpeniques n'est pas encore servie (aucune route) ; affiche TerpProfiles au lieu de rediriger vers /san-andres/profils-terpeniques
 /terp-profiles/compare	/san-andres/profils-terpeniques/comparaison n'est pas encore servie (aucune route) ; affiche TerpProfilesCompare au lieu de rediriger vers /san-andres/profils-terpeniques/comparaison
 /terroirs-legacy	/anciennes/terroirs n'est pas encore servie (aucune route) ; affiche Terroirs au lieu de rediriger vers /anciennes/terroirs
-/timeline	/calendrier-recherche n'est pas encore servie (aucune route) ; affiche Timeline au lieu de rediriger vers /calendrier-recherche
 /timeline-botanique	/chronologie-botanique n'est pas encore servie (aucune route) ; affiche TimelineBotanique au lieu de rediriger vers /chronologie-botanique
 /timeline-recettes	/evolution-recettes n'est pas encore servie (aucune route) ; affiche RecipeTimeline au lieu de rediriger vers /evolution-recettes
-/timeline/bibliographie	/bibliographie/frise n'est pas encore servie (aucune route) ; affiche TimelineBibliographie au lieu de rediriger vers /bibliographie/frise
-/timeline/interactive	/feuille-de-route n'est pas encore servie (aucune route) ; affiche TimelineInteractive au lieu de rediriger vers /feuille-de-route
 /tobacco-landrace/:name	/landraces-tabac/:name n'est pas encore servie (aucune route) ; affiche TobaccoLandraceDetail au lieu de rediriger vers /landraces-tabac/:name
 /tobacco-landraces	/landraces-tabac n'est pas encore servie (aucune route) ; affiche TobaccoLandraces au lieu de rediriger vers /landraces-tabac
 /varietes-legacy	/anciennes/varietes n'est pas encore servie (aucune route) ; affiche PlantVarieties au lieu de rediriger vers /anciennes/varietes

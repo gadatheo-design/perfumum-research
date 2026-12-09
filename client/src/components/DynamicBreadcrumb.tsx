@@ -187,10 +187,10 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/glossaire": { label: "Glossaire" },
   "/glossaire-visuel-radar": { label: "Glossaire Visuel Radar" },
   "/contribuer": { label: "Contribuer" },
-  "/timeline": { label: "Timeline" },
-  "/timeline/bibliographie": { label: "Frise Bibliographique", parent: "/timeline" },
-  "/timeline/interactive": { label: "Timeline Interactive", parent: "/timeline" },
-  "/projet/timeline": { label: "Timeline du Projet" },
+  "/calendrier-recherche": { label: "Timeline" },
+  "/bibliographie/frise": { label: "Frise Bibliographique", parent: "/calendrier-recherche" },
+  "/feuille-de-route": { label: "Timeline Interactive", parent: "/calendrier-recherche" },
+  "/projet/chronologie": { label: "Timeline du Projet" },
   "/galerie-botaniques": { label: "Galerie Botaniques" },
   "/galerie-olfactive": { label: "Galerie Olfactive", parent: "/fils-narratifs" },
   "/atlas": { label: "Atlas Olfactif", parent: "/fils-narratifs" },
@@ -308,7 +308,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
 
   // ── ABSORBE-X ────────────────────────────────────────────────────────────
   "/absorbe-x": { label: "ABSORBE-X" },
-  "/absorbe-scale": { label: "Échelle ABSORBE", parent: "/absorbe-x" },
+  "/methodologie/echelle-absorbe-8-axes": { label: "Échelle ABSORBE", parent: "/absorbe-x" },
   "/absorbe-x/guide-laboratoire": { label: "Guide Laboratoire", parent: "/absorbe-x" },
   "/absorbe-x/manifeste": { label: "Manifeste", parent: "/absorbe-x" },
   "/absorbe-x/neuro-olfaction": { label: "Neuro-Olfaction", parent: "/absorbe-x" },
@@ -340,7 +340,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/axes-thematiques": { label: "Axes Thématiques", parent: "/programmes-recherche" },
   "/research-data": { label: "Données de Recherche", parent: "/recherche-scientifique" },
   "/research-graph": { label: "Graphe de Recherche", parent: "/recherche-scientifique" },
-  "/claims-and-proofs": { label: "Claims & Preuves", parent: "/recherche-scientifique" },
+  "/affirmations-et-preuves": { label: "Claims & Preuves", parent: "/recherche-scientifique" },
   "/admin/liaisons/objectif-couverture": { label: "Objectifs de Couverture", parent: "/recherche-scientifique" },
 
   // ── VISUALISATIONS & GRAPHES ──────────────────────────────────────────────
@@ -457,7 +457,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/outils-hub": { label: "Hub Outils", parent: "/outils" },
   "/outils/carte-origines": { label: "Carte des Origines", parent: "/outils" },
   "/admin/enrichissements/pubchem-fiches": { label: "Enrichissement PubChem", parent: "/outils" },
-  "/outils/export-bibliographique": { label: "Export Bibliographique", parent: "/outils" },
+  "/bibliographie/export": { label: "Export Bibliographique", parent: "/outils" },
   "/outils/generateur-formules": { label: "Générateur de Formules", parent: "/outils" },
   "/visualisations-correlation": { label: "Visualisations Corrélation", parent: "/outils" },
   "/formules-reference": { label: "Formules de Référence", parent: "/outils" },
@@ -469,7 +469,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
 
   // ── BIBLIOGRAPHIE & RÉFÉRENCES ────────────────────────────────────────────
   "/admin/bibliographie": { label: "Bibliographie Globale", parent: "/bibliographie" },
-  "/bibliographie-hub": { label: "Hub Bibliographie", parent: "/bibliographie" },
+  "/references-par-axe": { label: "Hub Bibliographie", parent: "/bibliographie" },
   "/admin/imports/liaisons-references": { label: "Import Références", parent: "/bibliographie" },
   "/admin/imports/csv-validation": { label: "Import CSV", parent: "/bibliographie" },
 

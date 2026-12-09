@@ -100,7 +100,7 @@ export default function SuggestReferenceLinks() {
         <Breadcrumbs
           customItems={[
             { label: 'Accueil', path: '/' },
-            { label: 'Références', path: '/references-v3' },
+            { label: 'Références', path: '/references' },
             { label: 'Suggestions automatiques' }
           ]}
         />

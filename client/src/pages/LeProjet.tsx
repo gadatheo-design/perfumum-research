@@ -350,7 +350,7 @@ export default function LeProjet() {
                     Laboratoire
                   </Button>
                 </Link>
-                <Link href="/absorbe-scale">
+                <Link href="/methodologie/echelle-absorbe-8-axes">
                   <Button size="lg" variant="outline" className="gap-2">
                     <Sparkles className="h-4 w-4" />
                     Échelle ABSORBE

@@ -199,7 +199,7 @@ export const NAV_GROUPS: NavGroup[] = [
         items: [
           { href: "/axes-recherche", label: "Vue d'ensemble", badge: "11 axes" },
           { href: "/bibliographie", label: "Bibliographie" },
-          { href: "/outils/export-bibliographique", label: "Export bibliographique" },
+          { href: "/bibliographie/export", label: "Export bibliographique" },
           { href: "/explorer-par-odeur", label: "Explorer par Odeur" },
           { href: "/percepts", label: "Recherche par Percept" },
           { href: "/absorbe-x", label: "ABSORBE X — Dashboard" },
@@ -232,7 +232,7 @@ export const NAV_GROUPS: NavGroup[] = [
           // Retiré du menu public le 06.12.2026 (lot E, étape 4) : outil de travail, servi sous /admin
           // et atteint depuis la page /admin. Ancienne adresse : /enrichissement
           // { href: "/admin/enrichissements", label: "Enrichissement PubChem" },
-          { href: "/claims-and-proofs", label: "Claims & Preuves" },
+          { href: "/affirmations-et-preuves", label: "Claims & Preuves" },
         ],
       },
     ],
@@ -261,7 +261,7 @@ export const NAV_GROUPS: NavGroup[] = [
         items: [
           { href: "/a-propos", label: "À propos" },
           { href: "/contribuer", label: "Contribuer" },
-          { href: "/projet/timeline", label: "Timeline du Projet" },
+          { href: "/projet/chronologie", label: "Timeline du Projet" },
           // Retirés du menu public le 06.12.2026 (lot E, étape 4) : pages d'administration, atteintes
           // depuis la page /admin, qui porte en tête le menu d'administration.
           // { href: "/admin/completude", label: "Tableau de complétude", badge: "ADMIN" },
