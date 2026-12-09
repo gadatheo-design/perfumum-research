@@ -1604,12 +1604,16 @@ select:focus {
 
 /* Améliorer espacement tactile mobile */
 @media (max-width: 768px) {
-  /* Boutons tactiles minimum 44px */
-  button, 
-  a[role="button"],
-  .btn-enhanced {
-    min-height: 44px;
-    padding: 0.75rem 1.25rem;
+  /* Boutons tactiles minimum 44px.
+     Dans la couche « components », comme mobile-touch.css (lot E, étape 7) :
+     une classe utilitaire de Tailwind l'emporte. */
+  @layer components {
+    button,
+    a[role="button"],
+    .btn-enhanced {
+      min-height: 44px;
+      padding: 0.75rem 1.25rem;
+    }
   }
 
   /* Optimiser taille police mobile */
@@ -1758,10 +1762,13 @@ select:focus {
     padding-right: 0.75rem;
   }
 
-  button,
-  .btn-enhanced {
-    padding: 0.625rem 1rem;
-    font-size: 0.875rem;
+  /* Dans la couche « components », comme mobile-touch.css (lot E, étape 7). */
+  @layer components {
+    button,
+    .btn-enhanced {
+      padding: 0.625rem 1rem;
+      font-size: 0.875rem;
+    }
   }
 }
 
@@ -2251,24 +2258,29 @@ a:hover {
 
 /* Touch targets optimisés (minimum 44x44px iOS, 48x48px Android) */
 @media (hover: none) and (pointer: coarse) {
-  /* Tous les éléments interactifs */
-  button,
-  [role="button"],
-  a[href],
-  input[type="button"],
-  input[type="submit"],
-  input[type="reset"],
-  select {
-    min-height: 48px;
-    min-width: 48px;
-    padding: 0.75rem 1rem;
-  }
-  
-  /* Checkboxes et radios plus grands */
-  input[type="checkbox"],
-  input[type="radio"] {
-    min-height: 28px;
-    min-width: 28px;
+  /* Tous les éléments interactifs.
+     Dans la couche « components », comme mobile-touch.css (lot E, étape 7) :
+     une classe utilitaire de Tailwind l'emporte, et mobile-touch.css, chargée
+     ensuite dans la même couche, garde le dernier mot à précision égale. */
+  @layer components {
+    button,
+    [role="button"],
+    a[href],
+    input[type="button"],
+    input[type="submit"],
+    input[type="reset"],
+    select {
+      min-height: 48px;
+      min-width: 48px;
+      padding: 0.75rem 1rem;
+    }
+
+    /* Checkboxes et radios plus grands */
+    input[type="checkbox"],
+    input[type="radio"] {
+      min-height: 28px;
+      min-width: 28px;
+    }
   }
   
   /* Espacement augmenté sur mobile */

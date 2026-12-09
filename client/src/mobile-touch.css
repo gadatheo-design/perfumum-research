@@ -1,253 +1,281 @@
 /* ============================================
    PERFUMUM — Mobile Touch Optimizations
-   ============================================ */
+   ============================================
 
-/* Touch Targets - iOS & Android Guidelines
-   Minimum 44x44px (iOS) / 48x48px (Android) */
+   Depuis le lot E (étape 7) :
 
-/* Buttons */
-button,
-.btn,
-[role="button"] {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0.75rem 1.25rem;
-}
+   - toute la feuille est dans la couche « components » : une classe
+     utilitaire de Tailwind (couche « utilities ») l'emporte toujours ;
+   - ce qui agrandit ou réarrange un élément pour le doigt ne vaut que sur
+     un écran tactile, `@media (pointer: coarse)` ;
+   - seules valent pour tous les écrans les deux règles d'accessibilité de
+     la fin : le contour de l'élément atteint au clavier, et « réduire les
+     animations ».
 
-/* Icon buttons */
-button:has(svg:only-child),
-.icon-button {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+   `server/mobile-touch.test.ts` et le garde-fou veillent. */
 
-/* Links */
-a {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
+@layer components {
+  @media (pointer: coarse) {
+    /* Touch Targets - iOS & Android Guidelines
+       Minimum 44x44px (iOS) / 48x48px (Android) */
 
-/* Checkboxes & Radio buttons */
-input[type="checkbox"],
-input[type="radio"] {
-  min-width: 24px;
-  min-height: 24px;
-  cursor: pointer;
-}
+    /* Buttons */
+    button,
+    .btn,
+    [role="button"] {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.75rem 1.25rem;
+    }
 
-/* Labels for checkboxes (expand touch area) */
-label:has(input[type="checkbox"]),
-label:has(input[type="radio"]) {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
-  padding: 0.5rem;
-}
+    /* `.flex` (index.css, même couche) remet `min-height` et `min-width` à zéro, et une
+       classe l'emporte sur une balise : sans cette règle, un bouton qui porte la classe
+       `flex` perdrait ses 44 px. Une classe `min-h-*` de Tailwind l'emporte toujours. */
+    button.flex,
+    .btn.flex,
+    [role="button"].flex {
+      min-height: 44px;
+      min-width: 44px;
+    }
 
-/* Slider thumbs */
-input[type="range"]::-webkit-slider-thumb {
-  width: 24px;
-  height: 24px;
-  cursor: pointer;
-}
+    /* Icon buttons */
+    button:has(svg:only-child),
+    .icon-button {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-input[type="range"]::-moz-range-thumb {
-  width: 24px;
-  height: 24px;
-  cursor: pointer;
-}
+    /* Links */
+    a {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
 
-/* ============================================
-   Swipe Gestures Support
-   ============================================ */
+    /* Checkboxes & Radio buttons */
+    input[type="checkbox"],
+    input[type="radio"] {
+      min-width: 24px;
+      min-height: 24px;
+      cursor: pointer;
+    }
 
-.swipeable {
-  touch-action: pan-y;
-  user-select: none;
-  position: relative;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
+    /* Labels for checkboxes (expand touch area) */
+    label:has(input[type="checkbox"]),
+    label:has(input[type="radio"]) {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      padding: 0.5rem;
+    }
 
-.swipeable.swiping {
-  transition: none;
-}
+    /* Slider thumbs */
+    input[type="range"]::-webkit-slider-thumb {
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+    }
 
-.swipeable.swipe-left {
-  transform: translateX(-80px);
-}
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+    }
 
-.swipeable.swipe-right {
-  transform: translateX(80px);
-}
+    /* ============================================
+       Swipe Gestures Support
+       ============================================ */
 
-/* Swipe action buttons (revealed on swipe) */
-.swipe-actions {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0 1rem;
-}
+    .swipeable {
+      touch-action: pan-y;
+      user-select: none;
+      position: relative;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
 
-.swipe-actions-left {
-  left: 0;
-  transform: translateX(-100%);
-}
+    .swipeable.swiping {
+      transition: none;
+    }
 
-.swipe-actions-right {
-  right: 0;
-  transform: translateX(100%);
-}
+    .swipeable.swipe-left {
+      transform: translateX(-80px);
+    }
 
-.swipe-action-btn {
-  min-width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 1.5rem;
-  transition: transform 0.2s;
-}
+    .swipeable.swipe-right {
+      transform: translateX(80px);
+    }
 
-.swipe-action-btn:active {
-  transform: scale(0.9);
-}
+    /* Swipe action buttons (revealed on swipe) */
+    .swipe-actions {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 1rem;
+    }
 
-.swipe-action-favorite {
-  background: oklch(0.65 0.2 330); /* Pink */
-}
+    .swipe-actions-left {
+      left: 0;
+      transform: translateX(-100%);
+    }
 
-.swipe-action-compare {
-  background: oklch(0.55 0.25 270); /* Purple */
-}
+    .swipe-actions-right {
+      right: 0;
+      transform: translateX(100%);
+    }
 
-/* ============================================
-   Pull-to-Refresh
-   ============================================ */
+    .swipe-action-btn {
+      min-width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+      transition: transform 0.2s;
+    }
 
-.pull-to-refresh-container {
-  position: relative;
-  overflow: hidden;
-}
+    .swipe-action-btn:active {
+      transform: scale(0.9);
+    }
 
-.pull-to-refresh-indicator {
-  position: absolute;
-  top: -60px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
+    .swipe-action-favorite {
+      background: oklch(0.65 0.2 330); /* Pink */
+    }
 
-.pull-to-refresh-indicator.pulling {
-  top: 10px;
-}
+    .swipe-action-compare {
+      background: oklch(0.55 0.25 270); /* Purple */
+    }
 
-.pull-to-refresh-indicator.refreshing {
-  top: 10px;
-  animation: spin 1s linear infinite;
-}
+    /* ============================================
+       Pull-to-Refresh
+       ============================================ */
 
-@keyframes spin {
-  from {
-    transform: translateX(-50%) rotate(0deg);
+    .pull-to-refresh-container {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pull-to-refresh-indicator {
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .pull-to-refresh-indicator.pulling {
+      top: 10px;
+    }
+
+    .pull-to-refresh-indicator.refreshing {
+      top: 10px;
+      animation: pull-to-refresh-spin 1s linear infinite;
+    }
+
+    /* Nommée à part : « spin » est l'animation de Tailwind (`animate-spin`),
+       que cette feuille remplaçait par la sienne, décalée de 50 %. */
+    @keyframes pull-to-refresh-spin {
+      from {
+        transform: translateX(-50%) rotate(0deg);
+      }
+      to {
+        transform: translateX(-50%) rotate(360deg);
+      }
+    }
+
+    /* ============================================
+       iOS Specific
+       ============================================ */
+
+    /* Prevent zoom on input focus (iOS) */
+    input,
+    select,
+    textarea {
+      font-size: 16px; /* Minimum to prevent zoom */
+    }
+
+    /* Remove tap highlight */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Safe area insets (iPhone X+) */
+    @supports (padding: env(safe-area-inset-bottom)) {
+      body {
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+
+      .floating-compare-bar {
+        bottom: calc(1rem + env(safe-area-inset-bottom));
+      }
+    }
+
+    /* ============================================
+       Android Specific
+       ============================================ */
+
+    /* Smooth scrolling */
+    * {
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ============================================
+       Responsive Spacing
+       ============================================ */
+
+    @media (max-width: 640px) {
+      /* Increase padding on mobile */
+      .container {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+
+      /* More vertical spacing between cards */
+      .grid {
+        gap: 1.5rem;
+      }
+
+      /* Larger touch targets for primary actions */
+      .primary-action {
+        min-height: 52px;
+        font-size: 1.125rem;
+      }
+    }
   }
-  to {
-    transform: translateX(-50%) rotate(360deg);
-  }
-}
 
-/* ============================================
-   iOS Specific
-   ============================================ */
+  /* ============================================
+     Accessibility
+     ============================================ */
 
-/* Prevent zoom on input focus (iOS) */
-input,
-select,
-textarea {
-  font-size: 16px; /* Minimum to prevent zoom */
-}
-
-/* Remove tap highlight */
-* {
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Safe area insets (iPhone X+) */
-@supports (padding: env(safe-area-inset-bottom)) {
-  body {
-    padding-bottom: env(safe-area-inset-bottom);
+  /* Focus visible for keyboard navigation */
+  *:focus-visible {
+    outline: 2px solid oklch(0.55 0.25 270);
+    outline-offset: 2px;
   }
 
-  .floating-compare-bar {
-    bottom: calc(1rem + env(safe-area-inset-bottom));
-  }
-}
-
-/* ============================================
-   Android Specific
-   ============================================ */
-
-/* Smooth scrolling */
-* {
-  -webkit-overflow-scrolling: touch;
-}
-
-/* ============================================
-   Responsive Spacing
-   ============================================ */
-
-@media (max-width: 640px) {
-  /* Increase padding on mobile */
-  .container {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
-
-  /* More vertical spacing between cards */
-  .grid {
-    gap: 1.5rem;
-  }
-
-  /* Larger touch targets for primary actions */
-  .primary-action {
-    min-height: 52px;
-    font-size: 1.125rem;
-  }
-}
-
-/* ============================================
-   Accessibility
-   ============================================ */
-
-/* Focus visible for keyboard navigation */
-*:focus-visible {
-  outline: 2px solid oklch(0.55 0.25 270);
-  outline-offset: 2px;
-}
-
-/* Reduce motion for users who prefer it */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  /* Reduce motion for users who prefer it */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
