@@ -565,10 +565,10 @@ function Router() {
       {/* === PAGES PRINCIPALES === */}
       <Route path="/" component={Home} />
       <Route path="/systeme">{() => <WithLayout><SystemePerfumum /></WithLayout>}</Route>
-      <Route path="/nicotiana-explorer">{() => <WithLayout><Suspense fallback={<PageLoader />}><NicotianaExplorer /></Suspense></WithLayout>}</Route>
-      <Route path="/variety-genealogy/:genus">{() => <WithLayout><Suspense fallback={<PageLoader />}><VarietyGenealogyPage /></Suspense></WithLayout>}</Route>
-      <Route path="/nicotiana-phylogeny">{() => <WithLayout><Suspense fallback={<PageLoader />}><NicotianaPhylogeny /></Suspense></WithLayout>}</Route>
-      <Route path="/nicotiana-species/:speciesId">{() => <WithLayout><Suspense fallback={<PageLoader />}><NicotianaSpeciesDetail /></Suspense></WithLayout>}</Route>
+      <Route path="/nicotiana">{() => <WithLayout><Suspense fallback={<PageLoader />}><NicotianaExplorer /></Suspense></WithLayout>}</Route>
+      <Route path="/genealogie-varietes/:genus">{() => <WithLayout><Suspense fallback={<PageLoader />}><VarietyGenealogyPage /></Suspense></WithLayout>}</Route>
+      <Route path="/nicotiana/phylogenie">{() => <WithLayout><Suspense fallback={<PageLoader />}><NicotianaPhylogeny /></Suspense></WithLayout>}</Route>
+      <Route path="/nicotiana/especes/:speciesId">{() => <WithLayout><Suspense fallback={<PageLoader />}><NicotianaSpeciesDetail /></Suspense></WithLayout>}</Route>
       {/* === ADMINISTRATION === */}
       <Route path="/admin" component={Admin} />
       <Route path="/admin/liaison-recettes-molecules" component={LiaisonRecettesMolecules} />
@@ -690,8 +690,8 @@ function Router() {
       <LazyRoute path="/tabacotheque" component={Tabacotheque} />
       <LazyRoute path="/composes-perique" component={PeriqueCompounds} />
       <LazyRoute path="/cigarettes-historiques" component={HistoricCigarettes} />
-      <LazyRoute path="/tobacco-landraces" component={TobaccoLandraces} />
-      <LazyRoute path="/tobacco-landrace/:name" component={TobaccoLandraceDetail} />
+      <LazyRoute path="/landraces-tabac" component={TobaccoLandraces} />
+      <LazyRoute path="/landraces-tabac/:name" component={TobaccoLandraceDetail} />
       <Route path="/tabac/:id">
         {(params) => (
           <Suspense fallback={<PageLoader />}>
@@ -724,8 +724,8 @@ function Router() {
       <LazyRoute path="/protocoles/:slug" component={ProtocolDetail} />
       
       {/* === LANDRACES CANNABIS === */}
-      <LazyRoute path="/landraces" component={CannabisLandraces} />
-      <LazyRoute path="/landraces/:slug" component={LandraceDetail} />
+      <LazyRoute path="/landraces-cannabis" component={CannabisLandraces} />
+      <LazyRoute path="/landraces-cannabis/:slug" component={LandraceDetail} />
       
       {/* === OSMOTHÈQUE === */}
       <LazyRoute path="/osmotheque" component={OsmothequeMolecules} />
@@ -867,7 +867,7 @@ function Router() {
       <Route path="/analyses">{() => <WithLayout><CorrelationAnalysis /></WithLayout>}</Route>
       <LazyRoute path="/methodologie/echelle-absorbe-8-axes" component={AbsorbeScale} />
       <LazyRoute path="/admin/enrichissements/pubchem-fiches" component={EnrichissementPubChem} />
-      <LazyRouteRaw path="/outils/carte-origines" component={CarteOrigines} />
+      <LazyRouteRaw path="/carte-origines-molecules" component={CarteOrigines} />
       <LazyRouteRaw path="/carte-terroirs-recherche" component={CarteTerroirsRecherche} />
       <LazyRouteRaw path="/carte-plantes-gps" component={CartePlantesGPS} />
       <LazyRouteRaw path="/visualisations-correlation" component={VisualisationsCorrelation} />
@@ -997,24 +997,24 @@ function Router() {
       <LazyRoute path="/admin/san-andres/echantillons/nouveau" component={LeafEconomyForm} />
       <LazyRoute path="/san-andres/echantillon/:id" component={LeafEconomyDetail} />
       <LazyRoute path="/admin/san-andres/echantillons/:id/modifier" component={LeafEconomyForm} />
-      <LazyRoute path="/timeline-botanique" component={TimelineBotanique} />
+      <LazyRoute path="/chronologie-botanique" component={TimelineBotanique} />
       <LazyRoute path="/botanique-critique" component={BotaniqueCritique} />
       <LazyRoute path="/varietes-fantomes" component={VarietesFantomes} />
-      <LazyRoute path="/ghost-varieties-explorer" component={GhostVarietiesExplorer} />
+      <LazyRoute path="/herbier-des-disparus" component={GhostVarietiesExplorer} />
       <LazyRoute path="/admin/herbier-des-disparus/nouvelle" component={GhostVarietyForm} />
       {/* Lot E, 06.12.2026 : la fiche s'affichait sans l'en-tête ni le pied de page du site (route sans WithLayout). */}
-      <LazyRoute path="/ghost-variety/:id" component={GhostVarietyDetail} />
+      <LazyRoute path="/herbier-des-disparus/:id" component={GhostVarietyDetail} />
       <LazyRoute path="/admin/herbier-des-disparus/:id/image" component={GhostVarietyImageUpload} />
       <Route path="/recettes-radicales">{() => <WithLayout><RecettesLeafEconomies /></WithLayout>}</Route>
-      <LazyRouteRaw path="/terp-profiles" component={TerpProfiles} />
-      <LazyRouteRaw path="/terp-profiles/compare" component={TerpProfilesCompare} />
+      <LazyRouteRaw path="/san-andres/profils-terpeniques" component={TerpProfiles} />
+      <LazyRouteRaw path="/san-andres/profils-terpeniques/comparaison" component={TerpProfilesCompare} />
       <LazyRouteRaw path="/plantes" component={PlantsHub} />
-      <LazyRouteRaw path="/plants-legacy" component={Plants} />
+      <LazyRouteRaw path="/anciennes/plantes" component={Plants} />
       {/* Lot E, 06.12.2026 : PlantsHub ne lit l'onglet que dans ?tab= ; servie à /varietes ou à /terroirs,
           elle s'ouvrait sur l'onglet Plantes. Ces deux adresses redirigent vers /plantes, onglet ouvert
           (depuis l'étape 3, par la table des redirections).
           Ancienne déclaration : <LazyRoute path="/varietes" component={PlantsHub} /> */}
-      <LazyRouteRaw path="/varietes-legacy" component={PlantVarieties} />
+      <LazyRouteRaw path="/anciennes/varietes" component={PlantVarieties} />
       <LazyRouteRaw path="/admin/varietes/nouvelle" component={VarietyForm} />
       <LazyRouteRaw path="/varietes/:id" component={VarietyDetail} />
       <LazyRoute path="/arbre-genealogique" component={GenealogyGraph} />
@@ -1044,7 +1044,7 @@ function Router() {
       <LazyRouteRaw path="/recettes-finales/:id" component={FinalRecipeDetail} />
       {/* Lot E, 06.12.2026 : voir /varietes plus haut.
           Ancienne déclaration : <LazyRoute path="/terroirs" component={PlantsHub} /> */}
-      <LazyRouteRaw path="/terroirs-legacy" component={Terroirs} />
+      <LazyRouteRaw path="/anciennes/terroirs" component={Terroirs} />
       <LazyRouteRaw path="/terroirs/:id" component={TerroirDetail} />
       {/* Lot E, 06.12.2026 — seconde déclaration, sans effet (la première affiche Chemotypes) :
           <LazyRoute path="/chemotypes" component={ChemotypesExplorer} /> */}

@@ -111,7 +111,7 @@ export default function AnalysisHub() {
             <QuickAccessCard href="/compare-spectra" icon={Layers} title="Comparer des Spectres" description="Superposer jusqu'à 3 spectres pour analyse" color="bg-pink-500/20 text-pink-400" />
             <QuickAccessCard href="/identify-spectrum" icon={Target} title="Identifier un Spectre" description="Identifier un composé inconnu" color="bg-amber-500/20 text-amber-400" badge="Import fichiers" />
             <QuickAccessCard href="/search-compound" icon={Search} title="Recherche par Composé" description="Trouver les landraces par composé" color="bg-cyan-500/20 text-cyan-400" />
-            <QuickAccessCard href="/tobacco-landraces" icon={Beaker} title="Fiches Landraces" description="Fiches détaillées avec chromatographie" color="bg-indigo-500/20 text-indigo-400" />
+            <QuickAccessCard href="/landraces-tabac" icon={Beaker} title="Fiches Landraces" description="Fiches détaillées avec chromatographie" color="bg-indigo-500/20 text-indigo-400" />
           </div>
         </div>
         

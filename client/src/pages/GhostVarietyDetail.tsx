@@ -318,7 +318,7 @@ export default function GhostVarietyDetail() {
             <h2 className="text-xl font-semibold mb-2">Variété non trouvée</h2>
             <p className="text-muted-foreground mb-4">Cette variété fantôme n'existe pas ou a été supprimée.</p>
             <Button asChild>
-              <Link href="/ghost-varieties-explorer">Retour à l'explorateur</Link>
+              <Link href="/herbier-des-disparus">Retour à l'explorateur</Link>
             </Button>
           </CardContent>
         </Card>
@@ -337,7 +337,7 @@ export default function GhostVarietyDetail() {
           <FilDeLaPage porteUnNom className="flex items-center gap-2 text-slate-400 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
             <ChevronRight className="h-4 w-4" />
-            <Link href="/ghost-varieties-explorer" className="hover:text-white transition-colors">Variétés fantômes</Link>
+            <Link href="/herbier-des-disparus" className="hover:text-white transition-colors">Variétés fantômes</Link>
             <ChevronRight className="h-4 w-4" />
             <span className="text-white">{variety.name}</span>
           </FilDeLaPage>
@@ -387,7 +387,7 @@ export default function GhostVarietyDetail() {
               </div>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" asChild className="bg-white/10 hover:bg-white/20 border-white/30">
-                  <Link href="/ghost-varieties-explorer">
+                  <Link href="/herbier-des-disparus">
                     <ChevronLeft className="h-4 w-4 mr-1" />
                     Retour
                   </Link>

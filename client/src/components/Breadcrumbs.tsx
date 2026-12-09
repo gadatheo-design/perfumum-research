@@ -169,10 +169,12 @@ const labelMap: Record<string, string> = {
   "leaf-economies": "Leaf Economies",
   "echantillon": "Échantillon",
   "terp-profiles": "TerpProfiles",
+  "profils-terpeniques": "TerpProfiles",
   "formules": "Formules",
   "recettes-finales": "Recettes Finales",
   "botanique-critique": "Botanique Critique",
   "timeline-botanique": "Timeline Botanique",
+  "chronologie-botanique": "Chronologie botanique",
   "varietes-fantomes": "Variétés Fantômes",
   "recettes-radicales": "Recettes Radicales",
   

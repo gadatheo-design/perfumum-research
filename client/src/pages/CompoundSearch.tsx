@@ -285,7 +285,7 @@ export default function CompoundSearch() {
                                 {landrace.peaks.length} composé(s) trouvé(s)
                               </CardDescription>
                             </div>
-                            <Link href={`/tobacco-landrace/${encodeURIComponent(landrace.name)}`}>
+                            <Link href={`/landraces-tabac/${encodeURIComponent(landrace.name)}`}>
                               <Button variant="ghost" size="sm">
                                 <ChevronRight className="h-4 w-4" />
                               </Button>
@@ -350,7 +350,7 @@ export default function CompoundSearch() {
                               </div>
                               <div className="flex flex-wrap gap-1 mt-2">
                                 {compound.landraces.slice(0, 5).map((l: string) => (
-                                  <Link key={l} href={`/tobacco-landrace/${encodeURIComponent(l)}`}>
+                                  <Link key={l} href={`/landraces-tabac/${encodeURIComponent(l)}`}>
                                     <Badge variant="secondary" className="text-xs cursor-pointer hover:bg-secondary/80">
                                       {l}
                                     </Badge>
@@ -402,7 +402,7 @@ export default function CompoundSearch() {
                                 {peak.cas_number}
                               </td>
                               <td className="py-3 px-4">
-                                <Link href={`/tobacco-landrace/${encodeURIComponent(peak.landrace_name)}`}>
+                                <Link href={`/landraces-tabac/${encodeURIComponent(peak.landrace_name)}`}>
                                   <Badge variant="secondary" className="cursor-pointer hover:bg-secondary/80">
                                     {peak.landrace_name}
                                   </Badge>

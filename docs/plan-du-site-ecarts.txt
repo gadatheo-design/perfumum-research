@@ -7,21 +7,3 @@
 # La liste ne fait que diminuer ; elle est vide à la fin du lot E. Pour la
 # mettre à jour après un changement d'adresse :
 #   PLAN_DU_SITE_ECARTS=ecrire pnpm exec vitest run server/plan-du-site.test.ts
-/cannabis-landraces	la cible /landraces-cannabis n'affiche pas de page (aucune route) ; redirige vers /landraces, pas vers /landraces-cannabis
-/ghost-varieties-explorer	/herbier-des-disparus n'est pas encore servie (aucune route) ; affiche GhostVarietiesExplorer au lieu de rediriger vers /herbier-des-disparus
-/ghost-variety/:id	/herbier-des-disparus/:id n'est pas encore servie (aucune route) ; affiche GhostVarietyDetail au lieu de rediriger vers /herbier-des-disparus/:id
-/landraces	/landraces-cannabis n'est pas encore servie (aucune route) ; affiche CannabisLandraces au lieu de rediriger vers /landraces-cannabis
-/landraces/:slug	/landraces-cannabis/:slug n'est pas encore servie (aucune route) ; affiche LandraceDetail au lieu de rediriger vers /landraces-cannabis/:slug
-/nicotiana-explorer	/nicotiana n'est pas encore servie (aucune route) ; affiche NicotianaExplorer au lieu de rediriger vers /nicotiana
-/nicotiana-phylogeny	/nicotiana/phylogenie n'est pas encore servie (aucune route) ; affiche NicotianaPhylogeny au lieu de rediriger vers /nicotiana/phylogenie
-/nicotiana-species/:speciesId	/nicotiana/especes/:id n'est pas encore servie (aucune route) ; affiche NicotianaSpeciesDetail au lieu de rediriger vers /nicotiana/especes/:id
-/outils/carte-origines	/carte-origines-molecules n'est pas encore servie (aucune route) ; affiche CarteOrigines au lieu de rediriger vers /carte-origines-molecules
-/plants-legacy	/anciennes/plantes n'est pas encore servie (aucune route) ; affiche Plants au lieu de rediriger vers /anciennes/plantes
-/terp-profiles	/san-andres/profils-terpeniques n'est pas encore servie (aucune route) ; affiche TerpProfiles au lieu de rediriger vers /san-andres/profils-terpeniques
-/terp-profiles/compare	/san-andres/profils-terpeniques/comparaison n'est pas encore servie (aucune route) ; affiche TerpProfilesCompare au lieu de rediriger vers /san-andres/profils-terpeniques/comparaison
-/terroirs-legacy	/anciennes/terroirs n'est pas encore servie (aucune route) ; affiche Terroirs au lieu de rediriger vers /anciennes/terroirs
-/timeline-botanique	/chronologie-botanique n'est pas encore servie (aucune route) ; affiche TimelineBotanique au lieu de rediriger vers /chronologie-botanique
-/tobacco-landrace/:name	/landraces-tabac/:name n'est pas encore servie (aucune route) ; affiche TobaccoLandraceDetail au lieu de rediriger vers /landraces-tabac/:name
-/tobacco-landraces	/landraces-tabac n'est pas encore servie (aucune route) ; affiche TobaccoLandraces au lieu de rediriger vers /landraces-tabac
-/varietes-legacy	/anciennes/varietes n'est pas encore servie (aucune route) ; affiche PlantVarieties au lieu de rediriger vers /anciennes/varietes
-/variety-genealogy/:genus	/genealogie-varietes/:genus n'est pas encore servie (aucune route) ; affiche VarietyGenealogyPage au lieu de rediriger vers /genealogie-varietes/:genus

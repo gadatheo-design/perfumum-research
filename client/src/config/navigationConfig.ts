@@ -72,7 +72,7 @@ export const NAV_GROUPS: NavGroup[] = [
           // et atteint depuis la page /admin. Ancienne adresse : /imports
           // { href: "/admin/imports", label: "Hub Imports", badge: "HUB" },
           { href: "/synergies", label: "Synergies Moléculaires" },
-          { href: "/terp-profiles", label: "Profils Terpéniques" },
+          { href: "/san-andres/profils-terpeniques", label: "Profils Terpéniques" },
           { href: "/ifra", label: "Conformité IFRA" },
           { href: "/smiles", label: "Structures SMILES" },
           // Retiré du menu public le 06.12.2026 (lot E, étape 4) : outil de travail, servi sous /admin
@@ -95,7 +95,7 @@ export const NAV_GROUPS: NavGroup[] = [
           { href: "/tabacs-naturels", label: "Tabacs Naturels" },
           { href: "/cigarettes-historiques", label: "Cigarettes Historiques" },
           { href: "/recettes-cigarillos", label: "Recettes Cigarillos" },
-          { href: "/landraces", label: "Landraces Cannabis" },
+          { href: "/landraces-cannabis", label: "Landraces Cannabis" },
           { href: "/chemotypes", label: "Chémotypes" },
           { href: "/composes-perique", label: "Composés du Perique" },
           { href: "/transformations-moleculaires", label: "Transformations Moléculaires" },
@@ -160,11 +160,11 @@ export const NAV_GROUPS: NavGroup[] = [
         viewAllHref: "/phylogenetique",
         items: [
           { href: "/phylogenetique", label: "Classification Phylogénétique", badge: "HUB" },
-          { href: "/nicotiana-explorer", label: "Explorateur Nicotiana" },
+          { href: "/nicotiana", label: "Explorateur Nicotiana" },
           { href: "/genealogy", label: "Arbre Généalogique" },
-          { href: "/ghost-varieties-explorer", label: "Herbier des Disparus" },
+          { href: "/herbier-des-disparus", label: "Herbier des Disparus" },
           { href: "/leaf-economies", label: "Leaf Economies" },
-          { href: "/timeline-botanique", label: "Timeline botanique" },
+          { href: "/chronologie-botanique", label: "Timeline botanique" },
           { href: "/molecules-disparues", label: "Molécules Disparues & IFRA" },
           // Retiré le 06.12.2026 (lot E0), aucune route ; /phylogenetique est déjà la première entrée de cette section :
           // { href: "/classification-phylogenetique", label: "Classification Détaillée" },

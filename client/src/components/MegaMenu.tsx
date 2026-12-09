@@ -446,7 +446,7 @@ export function MegaMenu() {
         },
         {
           label: "Herbier des Disparus",
-          path: "/ghost-varieties-explorer",
+          path: "/herbier-des-disparus",
           icon: <Skull className="h-4 w-4" />,
           description: "Variétés éteintes & menacées",
           badge: "NEW",
@@ -606,13 +606,13 @@ export function MegaMenu() {
         },
         {
           label: "Profils Terpéniques",
-          path: "/terp-profiles",
+          path: "/san-andres/profils-terpeniques",
           icon: <BarChart3 className="h-4 w-4" />,
           description: "Références analytiques",
         },
         {
           label: "Comparaison Profils",
-          path: "/terp-profiles/compare",
+          path: "/san-andres/profils-terpeniques/comparaison",
           icon: <Layers className="h-4 w-4" />,
           description: "Radar comparatif",
         },
@@ -751,7 +751,7 @@ export function MegaMenu() {
         },
         {
           label: "Timeline botanique",
-          path: "/timeline-botanique",
+          path: "/chronologie-botanique",
           icon: <Clock className="h-4 w-4" />,
           description: "Chronologie T0–T4",
         },

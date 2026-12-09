@@ -282,7 +282,7 @@ export default function TerpProfilesCompare() {
       <main className="flex-1 container py-8">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
-          <Link href="/terp-profiles">
+          <Link href="/san-andres/profils-terpeniques">
             <Button variant="ghost" size="icon">
               <ArrowLeft className="w-5 h-5" />
             </Button>

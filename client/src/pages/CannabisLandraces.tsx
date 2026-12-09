@@ -181,7 +181,7 @@ export default function CannabisLandraces() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {data?.landraces.map((landrace: any) => (
-            <Link key={landrace.id} href={`/landraces/${landrace.slug}`}>
+            <Link key={landrace.id} href={`/landraces-cannabis/${landrace.slug}`}>
               <Card className="bg-card/50 border-border/50 hover:border-primary/50 transition-all cursor-pointer h-full">
                 <CardHeader>
                   <div className="flex items-center gap-2">

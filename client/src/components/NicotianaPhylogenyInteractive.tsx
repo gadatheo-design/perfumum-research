@@ -49,7 +49,7 @@ export function NicotianaPhylogenyInteractive() {
 
   const handleSpeciesClick = (speciesId: string) => {
     setSelectedSpecies(speciesId);
-    navigate(`/nicotiana-species/${speciesId}`);
+    navigate(`/nicotiana/especes/${speciesId}`);
   };
 
   const sections = Object.keys(speciesBySection).sort();

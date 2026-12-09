@@ -348,7 +348,7 @@ export default function VarietesFantomes() {
               </CardContent>
             </Card>
           </Link>
-          <Link href="/timeline-botanique">
+          <Link href="/chronologie-botanique">
             <Card className="hover:shadow-lg transition-shadow cursor-pointer">
               <CardContent className="p-4 flex items-center gap-3">
                 <Clock className="h-5 w-5 text-emerald-600" />

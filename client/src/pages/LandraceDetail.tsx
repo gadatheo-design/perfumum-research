@@ -71,7 +71,7 @@ export default function LandraceDetail() {
     return (
       <div className="container py-8">
         <p className="text-muted-foreground">Landrace non trouvée</p>
-        <Link href="/landraces">
+        <Link href="/landraces-cannabis">
           <Button variant="outline" className="mt-4">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Retour aux landraces
@@ -85,7 +85,7 @@ export default function LandraceDetail() {
 
   return (
     <div className="container py-8">
-      <Link href="/landraces">
+      <Link href="/landraces-cannabis">
         <Button variant="ghost" className="mb-6">
           <ArrowLeft className="h-4 w-4 mr-2" />
           Retour aux landraces

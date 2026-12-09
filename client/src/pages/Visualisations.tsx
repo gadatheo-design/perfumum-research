@@ -195,7 +195,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Carte Origines",
       description: "Origines géographiques des matières premières",
-      path: "/outils/carte-origines",
+      path: "/carte-origines-molecules",
       icon: <Globe className="h-6 w-6" />,
       tags: ["Google Maps", "Origines", "Sourcing"]
     },
@@ -271,7 +271,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Comparaison Terpènes",
       description: "Profils terpéniques comparés en radar",
-      path: "/terp-profiles/compare",
+      path: "/san-andres/profils-terpeniques/comparaison",
       icon: <Radar className="h-6 w-6" />,
       tags: ["Radar", "Terpènes", "Comparaison"]
     }
@@ -303,7 +303,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Timeline Botanique",
       description: "Chronologie des découvertes botaniques",
-      path: "/timeline-botanique",
+      path: "/chronologie-botanique",
       icon: <Leaf className="h-6 w-6" />,
       tags: ["Timeline", "Botanique", "Découvertes"]
     },

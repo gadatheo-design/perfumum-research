@@ -72,7 +72,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/terp-profiles" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+                <Link href="/san-andres/profils-terpeniques" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
                   TerpProfiles
                 </Link>
               </li>

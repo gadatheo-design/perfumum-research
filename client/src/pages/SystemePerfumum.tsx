@@ -421,7 +421,7 @@ export default function SystemePerfumum() {
               <div className="text-sm text-muted-foreground">Leaf Economies</div>
             </Link>
 
-            <Link href="/terp-profiles" className="bg-card p-4 rounded-lg border border-border hover:border-primary transition-colors">
+            <Link href="/san-andres/profils-terpeniques" className="bg-card p-4 rounded-lg border border-border hover:border-primary transition-colors">
               <Network className="h-5 w-5 text-blue-500 mb-2" />
               <div className="font-semibold mb-1">TerpProfiles</div>
               <div className="text-sm text-muted-foreground">Fiches analytiques</div>

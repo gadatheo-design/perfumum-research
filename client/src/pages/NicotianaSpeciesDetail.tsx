@@ -10,7 +10,7 @@ import { nicotianaPhylogeny } from '@/lib/nicotianaPhylogeny';
 import { NicotianaGCMSProfile } from '@/components/NicotianaGCMSProfile';
 
 export default function NicotianaSpeciesDetail() {
-  const [, params] = useRoute('/nicotiana-species/:speciesId');
+  const [, params] = useRoute('/nicotiana/especes/:speciesId');
   const speciesId = params?.speciesId;
 
   const species = useMemo(() => {

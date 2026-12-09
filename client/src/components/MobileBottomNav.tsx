@@ -53,14 +53,14 @@ export function MobileBottomNav() {
       label: "Atelier",
       path: "/plantes",
       activePattern:
-        /^\/(plantes|plant|molecules|molecule|recettes|recette|gammes|tabacotheque|tabac|terroirs|osmotheque|synergies|ifra|sourcing|smiles|matieres|final-recipes|calculateur|terpenes|terpene|conservation|inventory|analysis-hub|landraces|chemotypes|perique|tps-genes|molecular-transform|protocoles|aromatic|alternatives|hub-molecules|composes-perique|genes-tps|transformations-moleculaires)/
+        /^\/(plantes|plant|molecules|molecule|recettes|recette|gammes|tabacotheque|tabac|terroirs|osmotheque|synergies|ifra|sourcing|smiles|matieres|final-recipes|calculateur|terpenes|terpene|conservation|inventory|analysis-hub|landraces|chemotypes|perique|tps-genes|molecular-transform|protocoles|aromatic|alternatives|hub-molecules|composes-perique|genes-tps|transformations-moleculaires|anciennes\/plantes|anciennes\/terroirs)/
     },
     {
       icon: <BookOpen className="h-5 w-5" />,
       label: "Atlas",
       path: "/fils-narratifs",
       activePattern:
-        /^\/(storylines|storyline|fils-narratifs|galerie-olfactive|atlas|civilisations|traditions-olfactives|carte-europeana|archives-olfactives|timeline|calendrier-recherche|feuille-de-route|evolution-recettes|phylogenetique|genealogy|ghost|leaf-economies|carte-plantes|nicotiana-explorer|classification-phylogenetique|europeana|comparaison-genres)/
+        /^\/(storylines|storyline|fils-narratifs|galerie-olfactive|atlas|civilisations|traditions-olfactives|carte-europeana|archives-olfactives|timeline|calendrier-recherche|feuille-de-route|evolution-recettes|herbier-des-disparus|nicotiana|chronologie-botanique|phylogenetique|genealogy|ghost|leaf-economies|carte-plantes|nicotiana-explorer|classification-phylogenetique|europeana|comparaison-genres)/
     },
     {
       icon: <Library className="h-5 w-5" />,

@@ -18,7 +18,7 @@ export default function VisualisationsContent() {
       icon: MapPin,
       title: "Carte des Origines",
       description: "Carte géographique interactive des terroirs de production des ingrédients parfumés à travers le monde. Explorez les origines de vos matières premières.",
-      href: "/outils/carte-origines",
+      href: "/carte-origines-molecules",
       features: ["Carte interactive", "Filtres par région", "Données terroirs"],
       color: "text-rose-600 dark:text-rose-400",
       bgGradient: "from-rose-500/10 to-pink-500/10"

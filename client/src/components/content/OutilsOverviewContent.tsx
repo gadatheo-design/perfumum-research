@@ -93,7 +93,7 @@ export default function OutilsOverviewContent() {
       icon: MapPin,
       title: "Carte des Origines",
       description: "Carte géographique interactive des terroirs de production des ingrédients parfumés",
-      href: "/outils/carte-origines",
+      href: "/carte-origines-molecules",
       status: "Actif",
       color: "text-rose-600 dark:text-rose-400",
       bgColor: "bg-rose-50 dark:bg-rose-950/40",

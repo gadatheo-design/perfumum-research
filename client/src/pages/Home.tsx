@@ -705,17 +705,17 @@ export default function Home() {
                     <CardDescription>14 variétés ancestrales</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <Link href="/landraces" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
+                    <Link href="/landraces-cannabis" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → Hindu Kush, Ketama
                     </Link>
-                    <Link href="/landraces" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
+                    <Link href="/landraces-cannabis" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → Thai Stick, Durban Poison
                     </Link>
-                    <Link href="/landraces" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
+                    <Link href="/landraces-cannabis" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → Profils terpéniques détaillés
                     </Link>
                     <Button variant="outline" size="sm" className="w-full mt-2 group-hover:border-green-600" asChild>
-                      <Link href="/landraces">
+                      <Link href="/landraces-cannabis">
                         Explorer <ArrowRight className="h-3 w-3 ml-2" />
                       </Link>
                     </Button>

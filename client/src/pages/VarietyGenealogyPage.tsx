@@ -31,7 +31,7 @@ const genealogies = {
 // ── Page principale ──────────────────────────────────────────────────────────
 
 export function VarietyGenealogyPage() {
-  const [, params] = useRoute('/variety-genealogy/:genus');
+  const [, params] = useRoute('/genealogie-varietes/:genus');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTab, setSelectedTab] = useState('graph');
 

@@ -102,7 +102,7 @@ const comparators: ComparatorEntry[] = [
     title: "Comparaison Profils Terpéniques",
     description: "Radar comparatif des profils terpéniques issus de la base analytique.",
     icon: Waves,
-    href: "/terp-profiles/compare",
+    href: "/san-andres/profils-terpeniques/comparaison",
     color: "text-teal-600",
     bgColor: "bg-teal-50",
   },

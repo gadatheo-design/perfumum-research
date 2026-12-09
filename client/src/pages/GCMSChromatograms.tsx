@@ -236,7 +236,7 @@ export default function GCMSChromatograms() {
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Link href="/" className="hover:text-primary">Accueil</Link>
             <span>/</span>
-            <Link href="/tobacco-landraces" className="hover:text-primary">Landraces</Link>
+            <Link href="/landraces-tabac" className="hover:text-primary">Landraces</Link>
             <span>/</span>
             <span className="text-foreground">Chromatogrammes GC-MS</span>
           </div>
