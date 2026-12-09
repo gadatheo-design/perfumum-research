@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { safeJsonParse } from "@/lib/utils";
+import { safeJsonArray } from "@/lib/utils";
 import { useState, useEffect, useCallback } from "react";
 import { useRoute, useLocation, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -156,16 +156,9 @@ export default function LeafEconomyForm() {
 
   useEffect(() => {
     if (existingSample && !isNew) {
-      const axes = existingSample?.climaticAxis 
-        ? (typeof existingSample?.climaticAxis === 'string' 
-            ? safeJsonParse(existingSample?.climaticAxis, null) 
-            : existingSample?.climaticAxis)
-        : [];
-      const usages = existingSample?.usage 
-        ? (typeof existingSample?.usage === 'string' 
-            ? safeJsonParse(existingSample?.usage, null) 
-            : existingSample?.usage)
-        : [];
+      // Deux colonnes de texte qui portent une liste JSON, ou rien : toujours un tableau.
+      const axes = safeJsonArray<string>(existingSample?.climaticAxis);
+      const usages = safeJsonArray<string>(existingSample?.usage);
 
       setFormData({
         sampleId: existingSample?.sampleId || "",
