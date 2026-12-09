@@ -1678,6 +1678,70 @@ describe("lot E, étape 7 : le fil d'Ariane de l'en-tête suit le plan", () => {
   }, 90_000);
 });
 
+describe("lot E, étape 7 : la feuille tactile (mobile-touch.css)", () => {
+  /** Pose des éléments nus dans la page et lit le style que le site leur donne. */
+  const sondes = () => {
+    const poser = (html: string) => {
+      const boite = document.createElement("div");
+      boite.innerHTML = html;
+      document.body.append(boite);
+      return boite.firstElementChild as HTMLElement;
+    };
+    const style = (element: HTMLElement) => getComputedStyle(element);
+    const bouton = style(poser("<button>Sonde</button>"));
+    const lien = style(poser('<a href="#sonde">Sonde</a>'));
+    // Les classes utilitaires de Tailwind, sur les éléments que la feuille vise.
+    const boutonCache = style(poser('<button class="hidden"><svg width="10" height="10"></svg></button>'));
+    const boutonSansMarge = style(poser('<button class="p-0 min-h-0">Sonde</button>'));
+    const lienEnBloc = style(poser('<a href="#sonde" class="block">Sonde</a>'));
+    return {
+      tactile: matchMedia("(pointer: coarse)").matches,
+      // La marge de la feuille est écrite en rem (1,25 rem), et le site réduit le rem sur un petit écran.
+      margeDeLaFeuille: `${1.25 * parseFloat(getComputedStyle(document.documentElement).fontSize)}px`,
+      bouton: { hauteurMinimale: bouton.minHeight, margeInterieure: bouton.paddingLeft },
+      lien: lien.display,
+      boutonCache: boutonCache.display,
+      boutonSansMarge: { hauteurMinimale: boutonSansMarge.minHeight, margeInterieure: boutonSansMarge.paddingLeft },
+      lienEnBloc: lienEnBloc.display,
+    };
+  };
+
+  it("à la souris, elle n'impose rien : ni 44 px, ni marge, ni lien en « inline-flex »", async () => {
+    const page = await context!.newPage();
+    try {
+      await openAndSettle(page, "/rubriques/molecules");
+      const vu = await page.evaluate(sondes);
+      expect(vu.tactile).toBe(false);
+      expect(vu.bouton.hauteurMinimale).not.toBe("44px");
+      expect(vu.bouton.margeInterieure).not.toBe(vu.margeDeLaFeuille);
+      expect(vu.lien).toBe("inline");
+      expect(vu.boutonCache).toBe("none");
+      expect(vu.lienEnBloc).toBe("block");
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("au doigt, les cibles gardent 44 px, et une classe Tailwind l'emporte", async () => {
+    const telephone = await browser!.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "fr-FR" });
+    const page = await telephone.newPage();
+    try {
+      await openAndSettle(page, "/rubriques/molecules");
+      const vu = await page.evaluate(sondes);
+      // Le test ne passe pas à vide : Chromium se dit bien tactile.
+      expect(vu.tactile).toBe(true);
+      expect(vu.bouton).toEqual({ hauteurMinimale: "44px", margeInterieure: vu.margeDeLaFeuille });
+      expect(vu.lien).toBe("inline-flex");
+      // La couche : `hidden`, `p-0`, `min-h-0` et `block` l'emportent sur la feuille.
+      expect(vu.boutonCache).toBe("none");
+      expect(vu.boutonSansMarge).toEqual({ hauteurMinimale: "0px", margeInterieure: "0px" });
+      expect(vu.lienEnBloc).toBe("block");
+    } finally {
+      await telephone.close();
+    }
+  }, 90_000);
+});
+
 describe("bilan des requêtes sortantes", () => {
   it("aucune vers un domaine contenant manus, forge ou butterfly-effect", () => {
     const all = [...serverOutbound(), ...browserOutbound];
