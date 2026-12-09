@@ -152,7 +152,7 @@ export default function MoleculeOriginsAdmin() {
             <h1 className="text-3xl font-bold">Origines Géographiques des Molécules</h1>
           </div>
           <p className="text-muted-foreground">
-            Associez des molécules à leurs origines géographiques (pays, région). Pour lier des <strong>plantes à des terroirs</strong>, utilisez la page <a href="/plant-terroir-linking" className="underline text-primary">Plante ↔ Terroir</a>.
+            Associez des molécules à leurs origines géographiques (pays, région). Pour lier des <strong>plantes à des terroirs</strong>, utilisez la page <a href="/admin/liaisons/plantes-terroirs" className="underline text-primary">Plante ↔ Terroir</a>.
           </p>
         </div>
 

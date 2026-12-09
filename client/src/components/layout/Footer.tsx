@@ -2,7 +2,7 @@ import { Link } from "wouter";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-muted/20 py-12 mt-auto">
+    <footer data-site-footer className="border-t border-border bg-muted/20 py-12 mt-auto">
       <div className="container">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8 max-w-4xl mx-auto">
           {/* Section Données */}

@@ -103,7 +103,7 @@ export default function MoleculeRecetteAudit() {
           <div className="container">
             <div className="max-w-4xl mx-auto">
               <div className="flex items-center gap-4 mb-6">
-                <Link href="/molecule-recette-linking">
+                <Link href="/admin/liaisons/molecules-recettes">
                   <Button variant="ghost" size="sm">
                     <ArrowLeft className="h-4 w-4 mr-2" />
                     Retour Liaisons
@@ -124,13 +124,13 @@ export default function MoleculeRecetteAudit() {
 
               {/* Liens vers les outils */}
               <div className="flex flex-wrap gap-3 mt-6">
-                <Link href="/molecule-recette-dragdrop">
+                <Link href="/admin/liaisons/molecules-recettes-en-masse">
                   <Button variant="outline" size="sm" className="gap-2">
                     <Target className="h-4 w-4" />
                     Création en masse (Drag & Drop)
                   </Button>
                 </Link>
-                <Link href="/molecule-recette-import-csv">
+                <Link href="/admin/imports/molecules-recettes">
                   <Button variant="outline" size="sm" className="gap-2">
                     <TrendingUp className="h-4 w-4" />
                     Import CSV

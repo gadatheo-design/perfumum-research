@@ -71,7 +71,7 @@ export function MobileBottomNav() {
       icon: <FolderOpen className="h-5 w-5" />,
       label: "Projet",
       path: "/a-propos",
-      activePattern: /^\/(a-propos|contribuer|admin|glossaire|manifeste|outils-hub|prototypes|projet)/,
+      activePattern: /^\/(a-propos|contribuer|admin|glossaire|manifeste|outils-hub|outils$|prototypes|projet)/,
     },
   ];
 

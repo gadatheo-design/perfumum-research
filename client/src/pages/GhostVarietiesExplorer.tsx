@@ -29,6 +29,7 @@ import {
   Plus
 } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { FilDeLaPage } from "@/components/FilDeLaPage";
 
 // Couleurs par type de variété
 const VARIETY_TYPE_COLORS: Record<string, string> = {
@@ -179,13 +180,14 @@ export default function GhostVarietiesExplorer() {
       {/* Header */}
       <div className="bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 text-white py-12 px-4">
         <div className="container max-w-6xl">
-          <div className="flex items-center gap-2 text-slate-400 text-sm mb-4">
+          {/* Lot E, 06.12.2026 : un seul fil d'Ariane par page (voir components/FilDeLaPage.tsx). */}
+          <FilDeLaPage className="flex items-center gap-2 text-slate-400 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
             <ChevronRight className="h-4 w-4" />
             <Link href="/axes-recherche" className="hover:text-white transition-colors">Axes de recherche</Link>
             <ChevronRight className="h-4 w-4" />
             <span>Variétés fantômes</span>
-          </div>
+          </FilDeLaPage>
           <div className="flex items-start justify-between">
             <div>
               <h1 className="text-4xl font-bold mb-4 flex items-center gap-3">
@@ -197,7 +199,7 @@ export default function GhostVarietiesExplorer() {
                 pour la parfumerie et l'étude olfactive.
               </p>
               <Button asChild className="mt-4 bg-white/10 hover:bg-white/20 border-white/30">
-                <Link href="/ghost-variety/new">
+                <Link href="/admin/herbier-des-disparus/nouvelle">
                   <Plus className="h-4 w-4 mr-2" />
                   Ajouter une variété
                 </Link>

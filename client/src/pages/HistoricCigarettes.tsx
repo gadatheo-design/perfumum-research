@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
-import DashboardLayout from "@/components/DashboardLayout";
+// Lot E, étape 2 (06.12.2026) : la page est publique. Elle rendait DashboardLayout, qui exige une session.
+import { PageOuverte } from "@/components/PageOuverte";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -103,7 +104,7 @@ export default function HistoricCigarettes() {
 
   if (error) {
     return (
-      <DashboardLayout>
+      <PageOuverte>
         <div className="p-6">
           <Card className="border-destructive">
             <CardContent className="p-6">
@@ -111,12 +112,12 @@ export default function HistoricCigarettes() {
             </CardContent>
           </Card>
         </div>
-      </DashboardLayout>
+      </PageOuverte>
     );
   }
 
   return (
-    <DashboardLayout>
+    <PageOuverte>
       <div className="p-6 space-y-6">
         <div className="flex flex-col gap-4">
           <div>
@@ -286,6 +287,6 @@ export default function HistoricCigarettes() {
           </>
         )}
       </div>
-    </DashboardLayout>
+    </PageOuverte>
   );
 }

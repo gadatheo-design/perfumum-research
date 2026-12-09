@@ -27,7 +27,7 @@ export default function FormulationContent() {
       icon: Beaker,
       title: "Enrichissement PubChem",
       description: "Enrichir automatiquement les molécules avec les données scientifiques depuis PubChem : numéro CAS, nom IUPAC, masse moléculaire, structure.",
-      href: "/outils/enrichissement-pubchem",
+      href: "/admin/enrichissements/pubchem-fiches",
       features: ["Données PubChem", "CAS automatique", "Structure moléculaire"],
       color: "text-emerald-600 dark:text-emerald-400",
       bgGradient: "from-emerald-500/10 to-teal-500/10"

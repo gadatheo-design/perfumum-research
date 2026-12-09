@@ -131,7 +131,7 @@ export default function PlantTerroirAudit() {
           <div className="container">
             <div className="max-w-4xl mx-auto">
               <div className="flex items-center gap-4 mb-6">
-                <Link href="/plant-terroir-linking">
+                <Link href="/admin/liaisons/plantes-terroirs">
                   <Button variant="ghost" size="sm">
                     <ArrowLeft className="h-4 w-4 mr-2" />
                     Retour Liaisons
@@ -400,7 +400,7 @@ export default function PlantTerroirAudit() {
                                       {plant.category}
                                     </Badge>
                                   </div>
-                                  <Link href={`/plant-terroir-linking?plantId=${plant.id}`}>
+                                  <Link href={`/admin/liaisons/plantes-terroirs?plantId=${plant.id}`}>
                                     <Button size="sm" variant="outline">
                                       <Link2 className="h-4 w-4 mr-1" />
                                       Lier
@@ -445,7 +445,7 @@ export default function PlantTerroirAudit() {
                                       </Badge>
                                     )}
                                   </div>
-                                  <Link href={`/plant-terroir-linking?terroirId=${terroir.id}`}>
+                                  <Link href={`/admin/liaisons/plantes-terroirs?terroirId=${terroir.id}`}>
                                     <Button size="sm" variant="outline">
                                       <Link2 className="h-4 w-4 mr-1" />
                                       Lier
@@ -655,7 +655,7 @@ export default function PlantTerroirAudit() {
                                       <Badge variant="outline">{plant.category || '-'}</Badge>
                                     </TableCell>
                                     <TableCell className="text-right">
-                                      <Link href={`/plant-terroir-linking?plantId=${plant.id}`}>
+                                      <Link href={`/admin/liaisons/plantes-terroirs?plantId=${plant.id}`}>
                                         <Button size="sm" variant="ghost">
                                           <ExternalLink className="h-4 w-4" />
                                         </Button>
@@ -712,7 +712,7 @@ export default function PlantTerroirAudit() {
                                       <Badge variant="outline">{terroir.country || '-'}</Badge>
                                     </TableCell>
                                     <TableCell className="text-right">
-                                      <Link href={`/plant-terroir-linking?terroirId=${terroir.id}`}>
+                                      <Link href={`/admin/liaisons/plantes-terroirs?terroirId=${terroir.id}`}>
                                         <Button size="sm" variant="ghost">
                                           <ExternalLink className="h-4 w-4" />
                                         </Button>

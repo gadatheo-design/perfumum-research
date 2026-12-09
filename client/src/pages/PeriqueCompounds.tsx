@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
-import DashboardLayout from "@/components/DashboardLayout";
+// Lot E, étape 2 (06.12.2026) : la page est publique. Elle rendait DashboardLayout, qui exige une session.
+import { PageOuverte } from "@/components/PageOuverte";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -91,16 +92,16 @@ export default function PeriqueCompounds() {
 
   if (isLoading) {
     return (
-      <DashboardLayout>
+      <PageOuverte>
         <div className="flex items-center justify-center h-64">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-600"></div>
         </div>
-      </DashboardLayout>
+      </PageOuverte>
     );
   }
 
   return (
-    <DashboardLayout>
+    <PageOuverte>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col gap-4">
@@ -410,6 +411,6 @@ export default function PeriqueCompounds() {
           </TabsContent>
         </Tabs>
       </div>
-    </DashboardLayout>
+    </PageOuverte>
   );
 }

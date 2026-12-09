@@ -9,8 +9,9 @@
  *   2. appelle les procédures qui passaient par Manus : géocodage,
  *      notification, modèle de langage ;
  *   3. rend chaque page de carte dans un vrai navigateur (Chromium) ;
- *   4. ouvre les pages qui plantaient à l'essai du 16.11.2026 (lot E0) :
- *      aucune erreur dans la console du navigateur.
+ *   4. ouvre les pages qui plantaient à l'essai du 16.11.2026 (lot E0) et
+ *      celles qui y étaient en erreur de procédure (lot E) : aucune erreur
+ *      dans la console du navigateur.
  *
  * Toute requête sortante est interceptée — côté serveur par
  * server/test-support/outbound-recorder.mjs (au niveau des connexions),
@@ -45,6 +46,9 @@ import { classifyTrpcPath } from "./_core/rateLimiter";
 import { closeAllPools, withMysqlConnection } from "./db/mysqlPool";
 import { appRouter } from "./routers";
 import { AI_PROCEDURES } from "./test-support/ai-procedures";
+import { firstRouteFor, readRedirectTable, routesDuSite } from "./test-support/client-routes";
+import { adresseDExemple, defautDe, pagesGardees, type Compte, type PageGardee } from "./test-support/pages-gardees";
+import { estGardee, lirePlan, motif, RUBRIQUES_PUBLIQUES, RUBRIQUE_ADMIN, type LignePlan } from "./test-support/plan-du-site";
 
 const root = path.resolve(import.meta.dirname, "..");
 const dist = path.join(root, "dist");
@@ -91,13 +95,18 @@ const MAP_PAGES: MapPage[] = [
   },
   { file: "pages/CarteInteractiveTerroirs.tsx", url: "/carte-interactive-terroirs" },
   { file: "pages/CartePlantesGPS.tsx", url: "/carte-plantes-gps" },
-  { file: "pages/admin/EuropeanaMap.tsx", url: "/admin/europeana-map" },
+  // Lot E, étape 3 : /admin/europeana-map redirige vers /europeana-map, où la même carte est servie.
+  { file: "pages/admin/EuropeanaMap.tsx", url: "/europeana-map" },
   { file: "pages/CarteOrigines.tsx", url: "/outils/carte-origines" },
-  { file: "pages/SourcingHub.tsx", url: "/sourcing-hub", reveal: { role: "button", name: /carte/i } },
+  // Lot E, étape 4 : la page de sourcing est servie sous /admin ; /sourcing-hub y redirige.
+  { file: "pages/SourcingHub.tsx", url: "/admin/sourcing", reveal: { role: "button", name: /carte/i } },
   { file: "pages/CarteTerroirsPlantes.tsx", url: "/carte-terroirs-plantes" },
   { file: "pages/PatrimoineMenace.tsx", url: "/patrimoine-menace", reveal: { role: "button", name: /afficher la carte/i }, minShapes: 5 },
   { file: "pages/GhostVarietiesExplorer.tsx", url: "/ghost-varieties-explorer", reveal: { role: "button", name: /vue carte/i }, popup: false },
-  { file: "components/TerroirsMap.tsx", url: "/terroirs", reveal: { role: "tab", name: /carte/i } },
+  // Lot E, étape 1 : cette entrée ouvrait /terroirs, qui affichait l'Atlas des plantes (PlantsHub) et
+  // sa carte (CarteContent, ligne suivante) : TerroirsMap n'était pas rendue. Seule la page Terroirs
+  // la monte, à /terroirs-legacy. Un clic sur un marqueur y ouvre une fiche de la page.
+  { file: "components/TerroirsMap.tsx", url: "/terroirs-legacy", reveal: { role: "tab", name: /carte/i }, popup: false },
   { file: "components/content/CarteContent.tsx", url: "/plantes?tab=carte", reveal: { role: "tab", name: /carte/i } },
   { file: "components/TerroirMapLeaflet.tsx", url: "/carte-terroirs", popup: false },
 ];
@@ -334,6 +343,12 @@ beforeAll(async () => {
     ADMIN_EMAIL,
     ADMIN_PASSWORD_HASH: hashPassword(ADMIN_PASSWORD),
     LOG_LEVEL: "warn",
+    // Comme sur Render (docs/DEPLOIEMENT.md) : un proxy de confiance. Le
+    // balayage des pages gardées (lot E, étape 1 bis) donne à chaque page sa
+    // propre adresse dans X-Forwarded-For, pour que 400 pages ouvertes à la
+    // suite ne se heurtent pas au limiteur de débit. Les autres tests
+    // n'envoient pas cet en-tête : leur adresse reste celle de la machine.
+    TRUST_PROXY: "1",
     NODE_OPTIONS: `--import=${path.join(root, "server", "test-support", "outbound-recorder.mjs")}`,
     GARDE_FOU_OUTBOUND_LOG: outboundLog,
   };
@@ -628,7 +643,7 @@ const CRASH_PAGES = [
   "/landraces",
   "/heatmap-correlations",
   "/reseau-axes",
-  "/terpene-profiles",
+  "/profils-terpeniques", // /terpene-profiles le 16.11 ; elle y redirige depuis l'étape 3 du lot E
   "/reseau-plantes-terroirs",
   "/graphe-relations",
   // Suite du 06.12 — pannes relevées sur la base de test par la session du lot E,
@@ -693,56 +708,98 @@ function consoleErrorsOf(page: Page): string[] {
   return errors;
 }
 
+/**
+ * Ouvre une page et chacun de ses onglets ; rend l'écran d'erreur éventuel
+ * et les messages de la console. Le détail part dans `resume.json`.
+ *
+ * Les erreurs attendues d'une page (`EXPECTED_ERRORS`) ne comptent pas ; en
+ * échange, la page doit dire que sa source est injoignable
+ * (`sourceInjoignableDite`, toujours vrai pour une page sans erreur attendue).
+ */
+async function openWithEveryTab(
+  page: Page,
+  url: string,
+  prefix: string
+): Promise<{ ecranErreur: string | null; console: string[]; sourceInjoignableDite: boolean }> {
+  const errors = consoleErrorsOf(page);
+  const opened: string[] = [];
+  const response = await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
+  expect(response?.status()).toBe(200);
+  // Laisse arriver le code de la page et ses données.
+  await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
+  await page.waitForTimeout(1500);
+
+  // Puis chaque onglet de la page : une partie du contenu ne se rend
+  // qu'une fois son onglet ouvert.
+  const expected = EXPECTED_ERRORS[url];
+  let said = expected ? (await page.getByText(expected.text).count()) > 0 : true;
+  const tabs = await page.getByRole("tab").count();
+  for (let index = 0; index < tabs; index++) {
+    if ((await page.getByText("An unexpected error occurred.").count()) > 0) break;
+    const tab = page.getByRole("tab").nth(index);
+    opened.push((await tab.innerText().catch(() => "")).trim());
+    await tab.click({ timeout: 5000 }).catch(() => undefined);
+    await page.waitForTimeout(500);
+    // Le message peut n'être rendu que dans son onglet.
+    if (expected && !said) said = (await page.getByText(expected.text).count()) > 0;
+  }
+
+  if (artefacts) {
+    fs.mkdirSync(artefacts, { recursive: true });
+    const name = url.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
+    await page.screenshot({ path: path.join(artefacts, `${prefix}-${name}.png`) });
+  }
+
+  // Une seule comparaison, pour que l'échec donne la cause : la
+  // première ligne de l'écran d'erreur et les messages de la console.
+  const crashed = (await page.getByText("An unexpected error occurred.").count()) > 0;
+  const cause = crashed ? ((await page.locator("pre").first().innerText()).split("\n")[0] ?? "") : "";
+  const unexpected = errors.filter(line => !expected?.console.some(pattern => pattern.test(line)));
+  const report = { ecranErreur: crashed ? cause : null, console: unexpected, sourceInjoignableDite: said };
+  // Certaines routes sont déclarées hors de la mise en page commune (ni
+  // en-tête, ni <main>) : noté dans le résumé, pour le rapport.
+  crashPageReports.push({ url, onglets: opened, ...report, miseEnPageCommune: (await page.locator("main").count()) > 0 });
+  return report;
+}
+
 describe("lot E0 : les pages qui plantaient (16.11, puis 06.12) s'ouvrent sans erreur dans la console", () => {
   it.each(CRASH_PAGES.map(url => ({ url })))(
     "$url",
     async ({ url }) => {
       const page = await context!.newPage();
-      const errors = consoleErrorsOf(page);
-      const opened: string[] = [];
       try {
-        const response = await page.goto(`${baseUrl}${url}`, { waitUntil: "domcontentloaded" });
-        expect(response?.status()).toBe(200);
-        // Laisse arriver le code de la page et ses données.
-        await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
-        await page.waitForTimeout(1500);
-
-        // Puis chaque onglet de la page : une partie du contenu ne se rend
-        // qu'une fois son onglet ouvert.
-        const expected = EXPECTED_ERRORS[url];
-        let said = expected ? (await page.getByText(expected.text).count()) > 0 : true;
-        const tabs = await page.getByRole("tab").count();
-        for (let index = 0; index < tabs; index++) {
-          if ((await page.getByText("An unexpected error occurred.").count()) > 0) break;
-          const tab = page.getByRole("tab").nth(index);
-          opened.push((await tab.innerText().catch(() => "")).trim());
-          await tab.click({ timeout: 5000 }).catch(() => undefined);
-          await page.waitForTimeout(500);
-          // Le message peut n'être rendu que dans son onglet.
-          if (expected && !said) said = (await page.getByText(expected.text).count()) > 0;
-        }
-
-        if (artefacts) {
-          fs.mkdirSync(artefacts, { recursive: true });
-          const name = url.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "");
-          await page.screenshot({ path: path.join(artefacts, `e0-${name}.png`) });
-        }
-
-        // Une seule comparaison, pour que l'échec donne la cause : la
-        // première ligne de l'écran d'erreur et les messages de la console.
-        const crashed = (await page.getByText("An unexpected error occurred.").count()) > 0;
-        const cause = crashed ? ((await page.locator("pre").first().innerText()).split("\n")[0] ?? "") : "";
-        const unexpected = errors.filter(line => !expected?.console.some(pattern => pattern.test(line)));
-        const report = { ecranErreur: crashed ? cause : null, console: unexpected, sourceInjoignableDite: said };
-        // Certaines routes sont déclarées hors de la mise en page commune (ni
-        // en-tête, ni <main>) : noté dans le résumé, pour le rapport.
-        const main = page.locator("main");
-        const inLayout = (await main.count()) > 0;
-        crashPageReports.push({ url, onglets: opened, ...report, miseEnPageCommune: inLayout });
-        expect(report).toEqual({ ecranErreur: null, console: [], sourceInjoignableDite: true });
+        expect(await openWithEveryTab(page, url, "e0")).toEqual({ ecranErreur: null, console: [], sourceInjoignableDite: true });
         // La page est bien rendue : elle a du texte, dans <main> quand il existe.
-        const rendered = inLayout ? main.first() : page.locator("#root");
+        const main = page.locator("main");
+        const rendered = (await main.count()) > 0 ? main.first() : page.locator("#root");
         expect((await rendered.innerText()).trim().length).toBeGreaterThan(0);
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+});
+
+/**
+ * Lot E, étape 0 — les cinq pages notées « erreur de procédure » à l'essai
+ * du 16.11.2026, que personne n'avait rouvertes depuis le lot B. Une
+ * procédure qui échoue se voit dans la console (« Failed to load resource »
+ * sur une adresse du site) : la page doit s'ouvrir, onglets compris, sans
+ * aucun message. Sur la base de test, connecté en administrateur.
+ */
+// /structures : la page était ouverte à /smiles le 16.11 ; /smiles y redirige depuis l'étape 3.
+const PROCEDURE_PAGES = ["/admin/data-quality", "/conservation", "/graphe-familles-chimiques", "/reseau", "/structures"] as const;
+
+describe("lot E : les pages en erreur de procédure le 16.11 s'ouvrent sans erreur dans la console", () => {
+  it.each(PROCEDURE_PAGES.map(url => ({ url })))(
+    "$url",
+    async ({ url }) => {
+      const page = await context!.newPage();
+      try {
+        expect(await openWithEveryTab(page, url, "e-procedure")).toEqual({ ecranErreur: null, console: [], sourceInjoignableDite: true });
+        // La page a rendu son titre.
+        expect((await page.locator("h1").first().innerText()).trim().length).toBeGreaterThan(0);
       } finally {
         await page.close();
       }
@@ -765,6 +822,18 @@ describe("lot E0 : les pages qui plantaient (16.11, puis 06.12) s'ouvrent sans e
 const REDIRECTED_TO_TAB = [
   { url: "/accords", path: "/recettes", tab: "accords", label: "Accords" },
   { url: "/formules-reference", path: "/recettes", tab: "formules", label: "Formules" },
+  // Lot E, étape 1 : ces deux adresses affichaient l'Atlas des plantes sur son premier onglet.
+  { url: "/terroirs", path: "/plantes", tab: "terroirs", label: "Terroirs" },
+  { url: "/varietes", path: "/plantes", tab: "varietes", label: "Variétés" },
+  // Lot E, étape 3 : la page des gammes est servie à /gammes, celle des outils à /outils. Les cinq
+  // adresses de gamme ouvrent leur onglet ; l'ancienne adresse d'un hub garde l'onglet demandé.
+  { url: "/gammes/petrichor", path: "/gammes", tab: "petrichor", label: "Pétrichor" },
+  { url: "/gammes/volcanique", path: "/gammes", tab: "volcanique", label: "Volcanique" },
+  { url: "/gammes/glaciaire", path: "/gammes", tab: "glaciaire", label: "Glaciaire" },
+  { url: "/gammes/biolab", path: "/gammes", tab: "bio-lab", label: "Bio-Lab" },
+  { url: "/gammes/mossi", path: "/gammes", tab: "mossi", label: "Mossi" },
+  { url: "/gammes-hub?tab=volcanique", path: "/gammes", tab: "volcanique", label: "Volcanique" },
+  { url: "/outils-hub?tab=calculateurs", path: "/outils", tab: "calculateurs", label: "Calculateurs" },
 ] as const;
 
 const TOOL_PAGES = [
@@ -786,7 +855,7 @@ async function openAndSettle(page: Page, url: string): Promise<void> {
   }
 }
 
-describe("lot E0, ajout : une redirection arrive sur une page, onglet ouvert", () => {
+describe("lots E0 et E : une redirection arrive sur une page, onglet ouvert", () => {
   it.each(REDIRECTED_TO_TAB)(
     "$url",
     async ({ url, path: expectedPath, tab, label }) => {
@@ -836,6 +905,510 @@ describe("lot E0, ajout : chaque outil affiche sa page, à son adresse", () => {
     },
     90_000
   );
+});
+
+/**
+ * Lot E, étape 1 — l'en-tête et le pied de page du site, une fois chacun.
+ *
+ * Une page qui porte déjà son en-tête et que le routeur habille encore
+ * (`LazyRoute`, `WithLayout`) les affiche deux fois ; une page qui n'en porte
+ * pas et que le routeur n'habille pas n'en affiche aucun. Les adresses
+ * ci-dessous sont celles que le brief du lot E et le rapport du lot E0
+ * nomment ; le défaut touche d'autres pages (docs/RAPPORT-LOT-E.md).
+ *
+ * `filsAriane` : sur la page Molécules, un seul fil d'Ariane, celui de
+ * l'en-tête.
+ */
+const ONE_HEADER_PAGES: Array<{ url: string; filsAriane?: number }> = [
+  // Deux en-têtes le 06.12.
+  { url: "/molecules", filsAriane: 1 },
+  { url: "/molecules-hub" },
+  { url: "/recettes" },
+  { url: "/outils" }, // /outils-hub jusqu'à l'étape 3
+  { url: "/reseau-axes" },
+  { url: "/graphe-relations" },
+  // Aucun en-tête le 06.12.
+  { url: "/resines-encens" },
+  { url: "/plantes/par-molecule" },
+  { url: "/europeana-map" },
+  { url: "/ghost-variety/1" },
+];
+
+describe("lot E, étape 1 : un en-tête et un pied de page, ni plus ni moins", () => {
+  it.each(ONE_HEADER_PAGES)(
+    "$url",
+    async ({ url, filsAriane }) => {
+      const page = await context!.newPage();
+      const errors = consoleErrorsOf(page);
+      try {
+        await openAndSettle(page, url);
+        const seen = await page.evaluate(() => ({
+          // L'en-tête et le pied de page du site portent un repère ; une page peut avoir d'autres <header> et <footer>.
+          entetes: document.querySelectorAll("[data-site-header]").length,
+          pieds: document.querySelectorAll("[data-site-footer]").length,
+          // Le fil d'Ariane de l'en-tête et celui que la page ajoute commencent tous deux par un lien vers l'accueil.
+          // (La barre de navigation mobile, fixée en bas de l'écran, aussi : elle ne compte pas.)
+          filsAriane: [...document.querySelectorAll("nav")].filter(
+            nav => !nav.closest("header") && !nav.closest("footer") && !nav.classList.contains("fixed") && nav.querySelector('a[href="/"]')
+          ).length,
+        }));
+        expect({
+          adresse: new URL(page.url()).pathname,
+          entetes: seen.entetes,
+          pieds: seen.pieds,
+          ...(filsAriane === undefined ? {} : { filsAriane: seen.filsAriane }),
+          ecranErreur: (await page.getByText("An unexpected error occurred.").count()) > 0,
+          console: errors,
+        }).toEqual({
+          adresse: url,
+          entetes: 1,
+          pieds: 1,
+          ...(filsAriane === undefined ? {} : { filsAriane }),
+          ecranErreur: false,
+          console: [],
+        });
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+});
+
+/**
+ * Lot E, étape 1 bis — chaque page gardée du plan du site affiche l'en-tête
+ * du site une fois, son pied de page une fois, et un seul fil d'Ariane.
+ *
+ * Le défaut : la page porte son en-tête, et la route l'habille encore
+ * (`LazyRoute`, `WithLayout`) ; ou la page ajoute son fil d'Ariane à celui de
+ * l'en-tête. Le test ouvre chaque ligne gardée de docs/plan-du-site.tsv, à
+ * l'adresse où elle est servie aujourd'hui. Une page d'administration peut
+ * n'avoir ni en-tête ni pied de page du site (sa coquille relève du lot D) :
+ * on y vérifie seulement qu'aucun n'est en double. Les exceptions, avec leur
+ * raison, sont dans server/test-support/pages-gardees.ts.
+ */
+function compter(): Compte {
+  const hors = (element: Element) => element.closest("[data-site-header], [data-site-footer]") !== null;
+  const fils = new Set<Element>();
+  for (const lien of document.querySelectorAll('a[href="/"]')) {
+    if (hors(lien)) continue;
+    const nav = lien.closest("nav");
+    if (nav) {
+      // La barre de navigation mobile, fixée en bas de l'écran, mène aussi à l'accueil.
+      if (!nav.classList.contains("fixed") && !hors(nav)) fils.add(nav);
+      continue;
+    }
+    // Un fil écrit à la main dans la page : un lien vers l'accueil, puis des chevrons.
+    const boite = lien.parentElement?.closest("div, ol, ul");
+    if (boite && (boite.textContent ?? "").length < 200 && boite.querySelector('svg[class*="chevron-right"]')) fils.add(boite);
+  }
+  return {
+    entetes: document.querySelectorAll("[data-site-header]").length,
+    pieds: document.querySelectorAll("[data-site-footer]").length,
+    filsAriane: fils.size,
+  };
+}
+
+async function compterSur(pageGardee: PageGardee, numero: number): Promise<string | null> {
+  if (pageGardee.exception && !pageGardee.exception.attendu) return null;
+  const page = await context!.newPage();
+  try {
+    // Une adresse par page, pour le limiteur de débit (TRUST_PROXY, plus haut).
+    await page.setExtraHTTPHeaders({ "X-Forwarded-For": `10.77.${(numero >> 8) & 255}.${numero & 255}` });
+    const response = await page.goto(`${baseUrl}${pageGardee.adresse}`, { waitUntil: "domcontentloaded" });
+    if (response?.status() !== 200) return `${pageGardee.adresse} : réponse ${response?.status()}`;
+    await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => undefined);
+    await page.waitForTimeout(500);
+    // La page est ouverte là où elle est servie : l'adresse ne doit pas changer (aucune redirection).
+    const arrivee = new URL(page.url()).pathname;
+    if (arrivee !== pageGardee.adresse) return `${pageGardee.adresse} : l'adresse devient ${arrivee}`;
+    const defaut = defautDe(pageGardee, await page.evaluate(compter));
+    return defaut === null ? null : `${pageGardee.adresse} : ${defaut}`;
+  } finally {
+    await page.close();
+  }
+}
+
+describe("lot E, étape 1 bis : chaque page gardée, un en-tête, un pied de page, un fil d'Ariane", () => {
+  const plan = lirePlan(fs.readFileSync(path.join(root, "docs", "plan-du-site.tsv"), "utf8"));
+  // Chaque page s'ouvre à l'adresse où elle est servie : son adresse canonique si App.tsx l'y sert déjà
+  // (les outils passés sous /admin à l'étape 4), sa route actuelle sinon.
+  const routesDuRouteur = routesDuSite(root);
+  const adresseServie = (ligne: LignePlan) => {
+    const route = firstRouteFor(ligne.adresseCanonique, routesDuRouteur);
+    return route && route.redirectTo === undefined && motif(route.path) === motif(ligne.adresseCanonique) ? ligne.adresseCanonique : ligne.route;
+  };
+  const toutes = pagesGardees(plan.lignes, adresseServie);
+
+  it.each([...RUBRIQUES_PUBLIQUES, RUBRIQUE_ADMIN])(
+    "%s",
+    async rubrique => {
+      const pages = toutes.filter(page => page.rubrique === rubrique);
+      expect(pages.length).toBeGreaterThan(0);
+      const defauts: string[] = [];
+      // Cinq pages de front : un balayage de 400 pages tient en quelques minutes.
+      let suivante = 0;
+      const ouvrir = async () => {
+        for (;;) {
+          const index = suivante++;
+          const pageGardee = pages[index];
+          if (!pageGardee) return;
+          const defaut = await compterSur(pageGardee, toutes.indexOf(pageGardee));
+          if (defaut) defauts.push(defaut);
+        }
+      };
+      await Promise.all(Array.from({ length: 5 }, ouvrir));
+      expect(defauts.sort()).toEqual([]);
+    },
+    900_000
+  );
+});
+
+/**
+ * Lot E, étape 2 — huit pages publiques rendaient `DashboardLayout`, qui
+ * affiche « Sign in to continue » à qui n'est pas connecté, alors que leurs
+ * procédures de lecture sont publiques. Elles s'ouvrent maintenant sans
+ * session, avec l'en-tête et le pied de page du site.
+ *
+ * Trois écritures restent sur deux de ces pages ; le serveur les protège
+ * (`research.createMolecularTransformation` et
+ * `research.deleteTpsGeneMoleculeLink` : administrateur ;
+ * `research.autoLinkTpsGenesToMolecules` : session). Leurs boutons ne
+ * s'affichent qu'à une session qui peut s'en servir : absents sans session,
+ * présents pour l'administrateur.
+ */
+const OPENED_PAGES: { url: string; titre: string; horsBalise?: boolean; onglet?: RegExp; ecritures?: string[] }[] = [
+  { url: "/historic-cigarettes", titre: "Cigarettes Historiques" },
+  { url: "/molecular-transformations", titre: "Transformations Moléculaires", ecritures: ["Ajouter une transformation"] },
+  { url: "/perique-compounds", titre: "Composés du Perique" },
+  { url: "/tabacs-naturels", titre: "Tabacs Naturels" },
+  { url: "/tps-genes", titre: "Gènes TPS du Tabac", onglet: /liaisons molécules/i, ecritures: ["Auto-liaison"] },
+  { url: "/parcours-olfactif", titre: "Parcours Olfactif" },
+  // Le parcours « code-1 » de la base de test est publié ; son nom, « name-1 », est le titre d'une carte,
+  // pas une balise de titre.
+  { url: "/parcours/code-1", titre: "name-1", horsBalise: true },
+  { url: "/tabacs-originaux", titre: "Tabacs Originaux" },
+];
+
+describe("lot E, étape 2 : les huit pages à gabarit de connexion s'ouvrent sans session", () => {
+  let anonyme: BrowserContext | undefined;
+
+  beforeAll(async () => {
+    // Un visiteur : aucun cookie de session. Comme pour le contexte connecté, rien ne sort.
+    anonyme = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
+    await anonyme.route("**/*", async route => {
+      const url = new URL(route.request().url());
+      if (url.origin === baseUrl || url.protocol === "data:" || url.protocol === "blob:") return route.continue();
+      browserOutbound.push({ via: "navigateur", host: url.hostname, url: `${url.origin}${url.pathname}` });
+      return route.abort("blockedbyclient");
+    });
+  });
+
+  afterAll(async () => {
+    await anonyme?.close();
+  });
+
+  async function voir(qui: BrowserContext, entry: (typeof OPENED_PAGES)[number]) {
+    const page = await qui.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      const response = await page.goto(`${baseUrl}${entry.url}`, { waitUntil: "domcontentloaded" });
+      expect(response?.status()).toBe(200);
+      await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
+      await page.waitForTimeout(1000);
+      if (entry.onglet) {
+        await page.getByRole("tab", { name: entry.onglet }).click();
+        await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
+        await page.waitForTimeout(500);
+      }
+      const texte = await page.locator("body").innerText();
+      const boutons: Record<string, number> = {};
+      for (const name of entry.ecritures ?? []) boutons[name] = await page.getByRole("button", { name }).count();
+      return {
+        adresse: new URL(page.url()).pathname,
+        connexionDemandee: texte.includes("Sign in to continue"),
+        titre:
+          (await (entry.horsBalise ? page.getByText(entry.titre, { exact: true }) : page.getByRole("heading", { name: entry.titre })).count()) > 0,
+        ...(await page.evaluate(() => ({
+          entetes: document.querySelectorAll("[data-site-header]").length,
+          pieds: document.querySelectorAll("[data-site-footer]").length,
+          // La suppression d'une liaison est une icône sans libellé (corbeille).
+          corbeilles: document.querySelectorAll("button svg.lucide-trash-2, button svg.lucide-trash2").length,
+        }))),
+        boutons,
+        ecranErreur: texte.includes("An unexpected error occurred."),
+        console: errors,
+      };
+    } finally {
+      await page.close();
+    }
+  }
+
+  it.each(OPENED_PAGES)(
+    "$url, sans session : son titre, l'en-tête du site, aucun bouton d'écriture",
+    async entry => {
+      const vu = await voir(anonyme!, entry);
+      expect(vu).toEqual({
+        adresse: entry.url,
+        connexionDemandee: false,
+        titre: true,
+        entetes: 1,
+        pieds: 1,
+        corbeilles: 0,
+        boutons: Object.fromEntries((entry.ecritures ?? []).map(name => [name, 0])),
+        ecranErreur: false,
+        console: [],
+      });
+    },
+    90_000
+  );
+
+  it.each(OPENED_PAGES.filter(entry => entry.ecritures))(
+    "$url, administrateur connecté : les boutons d'écriture sont toujours là",
+    async entry => {
+      const vu = await voir(context!, entry);
+      expect({ adresse: vu.adresse, titre: vu.titre, entetes: vu.entetes, boutons: vu.boutons }).toEqual({
+        adresse: entry.url,
+        titre: true,
+        entetes: 1,
+        boutons: Object.fromEntries((entry.ecritures ?? []).map(name => [name, 1])),
+      });
+    },
+    90_000
+  );
+});
+
+/**
+ * Lot E, étape 1 — une page à onglets écrit sa propre adresse quand on change
+ * d'onglet. MoleculesHub, servie à /molecules-hub, écrivait /molecules?tab=… :
+ * un clic sur un onglet faisait quitter la page.
+ */
+// Étape 3 : les pages des gammes et des outils sont servies à /gammes et à /outils (et non plus à
+// /gammes-hub et /outils-hub), et écrivent cette adresse.
+const TABBED_PAGES = ["/molecules-hub", "/plantes", "/recettes", "/gammes", "/outils"] as const;
+
+describe("lot E, étape 1 : changer d'onglet ne fait pas quitter la page", () => {
+  it.each(TABBED_PAGES.map(url => ({ url })))(
+    "$url",
+    async ({ url }) => {
+      const page = await context!.newPage();
+      const errors = consoleErrorsOf(page);
+      try {
+        await openAndSettle(page, url);
+        const second = page.getByRole("tab").nth(1);
+        const label = (await second.innerText()).trim();
+        await second.click();
+        await page.waitForTimeout(1500);
+        const arrived = new URL(page.url());
+        const selected = await page
+          .locator('[role="tab"][aria-selected="true"]')
+          .first()
+          .innerText({ timeout: 5000 })
+          .catch(() => "(aucun onglet)");
+        expect({
+          adresse: arrived.pathname,
+          ongletDansAdresse: arrived.searchParams.get("tab") !== null,
+          ongletOuvert: selected.trim(),
+          console: errors,
+        }).toEqual({ adresse: url, ongletDansAdresse: true, ongletOuvert: label, console: [] });
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+});
+
+/**
+ * Lot E, étape 3 — les redirections.
+ *
+ * Une seule table (`client/src/config/redirections.json`, produite par
+ * `pnpm redirections`) et un seul composant. Une redirection garde les
+ * paramètres de l'adresse, la chaîne de requête et l'ancre, et remplace
+ * l'entrée d'historique : « Précédent » ramène à la page d'avant.
+ *
+ * Le 06.12.2026, 75 des 85 adresses à rediriger affichaient encore une page à
+ * leur propre adresse.
+ */
+const PARAM_REDIRECTS = [
+  { depuis: "/plants/1?essai=oui&q=a%20b#ancre", arrivee: "/plantes/1?essai=oui&q=a%20b#ancre" },
+  { depuis: "/molecule/1?onglet=plantes#sources", arrivee: "/molecules/1?onglet=plantes#sources" },
+  { depuis: "/final-recipes/1#haut", arrivee: "/recettes-finales/1#haut" },
+] as const;
+
+const adresseDe = (page: Page) => {
+  const url = new URL(page.url());
+  return url.pathname + url.search + url.hash;
+};
+
+describe("lot E, étape 3 : les redirections", () => {
+  const table = readRedirectTable(root);
+  const lignes = [...table.fixes, ...table.aParametre];
+
+  it.each(PARAM_REDIRECTS)(
+    "$depuis, ouverte directement : paramètre, requête et ancre gardés, entrée d'historique remplacée",
+    async ({ depuis, arrivee }) => {
+      const page = await context!.newPage();
+      try {
+        await openAndSettle(page, "/glossaire");
+        await page.goto(`${baseUrl}${depuis}`, { waitUntil: "domcontentloaded" });
+        await page.waitForURL(url => url.pathname === new URL(arrivee, baseUrl).pathname, { timeout: 15_000 }).catch(() => undefined);
+        const arrive = adresseDe(page);
+        await page.goBack({ waitUntil: "domcontentloaded" });
+        expect({ arrivee: arrive, precedent: adresseDe(page) }).toEqual({ arrivee, precedent: "/glossaire" });
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+
+  it.each(PARAM_REDIRECTS)(
+    "$depuis, par un lien du site : même adresse d'arrivée, « Précédent » ramène à la page d'avant",
+    async ({ depuis, arrivee }) => {
+      const page = await context!.newPage();
+      try {
+        await openAndSettle(page, "/glossaire");
+        // Ce que fait un lien du site : une nouvelle entrée d'historique, sans recharger la page.
+        await page.evaluate(adresse => history.pushState(null, "", adresse), depuis);
+        await page.waitForURL(url => url.pathname === new URL(arrivee, baseUrl).pathname, { timeout: 15_000 }).catch(() => undefined);
+        const arrive = adresseDe(page);
+        await page.goBack();
+        await page.waitForTimeout(500);
+        expect({ arrivee: arrive, precedent: adresseDe(page) }).toEqual({ arrivee, precedent: "/glossaire" });
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+
+  it("/dashboard mène à /admin", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/dashboard");
+      expect({
+        adresse: adresseDe(page),
+        ecranErreur: (await page.getByText("An unexpected error occurred.").count()) > 0,
+        console: errors,
+      }).toEqual({ adresse: "/admin", ecranErreur: false, console: [] });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("chaque ligne de la table mène, dans Chromium, à l'adresse que la table donne", async () => {
+    // Les 84 lignes « rediriger » du plan et la ligne « retirer ».
+    expect(lignes.length).toBeGreaterThanOrEqual(85);
+    const ecarts: string[] = [];
+    let suivante = 0;
+    const ouvrir = async () => {
+      for (;;) {
+        const numero = suivante++;
+        const ligne = lignes[numero];
+        if (!ligne) return;
+        const depuis = adresseDExemple(ligne.de);
+        const attendue = adresseDExemple(ligne.vers);
+        const page = await context!.newPage();
+        try {
+          // Une adresse par page, pour le limiteur de débit (TRUST_PROXY, plus haut).
+          await page.setExtraHTTPHeaders({ "X-Forwarded-For": `10.78.${(numero >> 8) & 255}.${numero & 255}` });
+          await page.goto(`${baseUrl}${depuis}`, { waitUntil: "domcontentloaded" });
+          await page.waitForURL(url => url.pathname + url.search === attendue, { timeout: 15_000 }).catch(() => undefined);
+          if (adresseDe(page) !== attendue) ecarts.push(`${depuis} : arrive à ${adresseDe(page)}, pas à ${attendue}`);
+        } finally {
+          await page.close();
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: 5 }, ouvrir));
+    expect(ecarts.sort()).toEqual([]);
+  }, 600_000);
+});
+
+/**
+ * Lot E, étape 4 — les outils de travail sont servis sous /admin.
+ *
+ * Le balayage de l'étape 1 bis ouvre chacun à sa nouvelle adresse, et celui
+ * de l'étape 3 suit chaque ancienne adresse jusqu'à la nouvelle. Restent
+ * deux choses que seul le navigateur montre : le menu d'administration en
+ * tête de la page /admin, et le formulaire d'échantillon de San Andrés, qui
+ * lit sa propre adresse pour savoir s'il crée ou s'il modifie.
+ */
+describe("lot E, étape 4 : les outils de travail sous /admin", () => {
+  it("/admin affiche en tête les dix entrées du menu d'administration", async () => {
+    const plan = lirePlan(fs.readFileSync(path.join(root, "docs", "plan-du-site.tsv"), "utf8"));
+    const attendu = plan.lignes
+      .filter(ligne => estGardee(ligne) && ligne.rubrique === RUBRIQUE_ADMIN && ligne.sort === "menu")
+      .map(ligne => ({ adresse: ligne.adresseCanonique, titre: ligne.titre }));
+    expect(attendu).toHaveLength(10);
+
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/admin");
+      const vu = await page.evaluate(() => {
+        const menu = document.querySelector('nav[aria-label="Menu d\'administration"]');
+        const liens = [...(menu?.querySelectorAll("a[href]") ?? [])];
+        const premierLien = document.querySelector("main a[href]");
+        return {
+          entrees: liens.map(lien => ({ adresse: lien.getAttribute("href"), titre: (lien.textContent ?? "").trim() })),
+          // Le premier lien du contenu de la page est une entrée du menu : rien ne passe avant lui.
+          enTete: premierLien !== null && menu !== null && menu.contains(premierLien),
+          pageCourante: liens.filter(lien => lien.getAttribute("aria-current") === "page").map(lien => lien.getAttribute("href")),
+        };
+      });
+      expect({ ...vu, console: errors }).toEqual({ entrees: attendu, enTete: true, pageCourante: ["/admin"], console: [] });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("le formulaire d'échantillon de San Andrés s'ouvre en création à sa nouvelle adresse, et l'ancienne y mène", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      const vu: Record<string, { adresse: string; creation: boolean }> = {};
+      for (const depart of ["/admin/san-andres/echantillons/nouveau", "/san-andres/echantillon/new"]) {
+        await openAndSettle(page, depart);
+        vu[depart] = {
+          adresse: adresseDe(page),
+          creation: (await page.getByRole("heading", { name: "Nouvel échantillon" }).count()) > 0,
+        };
+      }
+      const arrivee = { adresse: "/admin/san-andres/echantillons/nouveau", creation: true };
+      expect({ vu, console: errors }).toEqual({
+        vu: { "/admin/san-andres/echantillons/nouveau": arrivee, "/san-andres/echantillon/new": arrivee },
+        console: [],
+      });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  // Sur la base de test, le formulaire plante ensuite en modification : `climaticAxis` et `usage` y sont
+  // du texte qui n'est pas du JSON (panne antérieure à l'étape, relevée dans le rapport du lot E, hors
+  // périmètre). Le test ne regarde donc pas ce que la page affiche : il vérifie que le formulaire a lu son
+  // adresse — il ne demande l'échantillon au serveur que s'il s'est reconnu en modification.
+  it("le formulaire d'échantillon se reconnaît en modification à /admin/san-andres/echantillons/:id/modifier", async () => {
+    const page = await context!.newPage();
+    const demandes: string[] = [];
+    page.on("request", request => {
+      const url = new URL(request.url());
+      if (url.pathname.startsWith("/api/trpc/")) demandes.push(...url.pathname.slice("/api/trpc/".length).split(","));
+    });
+    try {
+      await openAndSettle(page, "/san-andres/echantillon/1/edit");
+      expect({
+        adresse: adresseDe(page),
+        echantillonDemande: demandes.includes("leafEconomies.getById"),
+        creation: (await page.getByRole("heading", { name: "Nouvel échantillon" }).count()) > 0,
+      }).toEqual({ adresse: "/admin/san-andres/echantillons/1/modifier", echantillonDemande: true, creation: false });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
 });
 
 describe("bilan des requêtes sortantes", () => {

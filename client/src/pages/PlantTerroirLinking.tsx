@@ -283,19 +283,19 @@ export default function PlantTerroirLinking() {
               
               {/* Liens vers les outils avancés */}
               <div className="flex flex-wrap gap-3 mt-6">
-                <Link href="/plant-terroir-audit">
+                <Link href="/admin/audits/plantes-terroirs">
                   <Button variant="outline" size="sm" className="gap-2">
                     <ClipboardList className="h-4 w-4" />
                     Audit des liaisons
                   </Button>
                 </Link>
-                <Link href="/plant-terroir-dragdrop">
+                <Link href="/admin/liaisons/plantes-terroirs-en-masse">
                   <Button variant="outline" size="sm" className="gap-2">
                     <GripVertical className="h-4 w-4" />
                     Création en masse (Drag & Drop)
                   </Button>
                 </Link>
-                <Link href="/plant-terroir-import-csv">
+                <Link href="/admin/imports/plantes-terroirs">
                   <Button variant="outline" size="sm" className="gap-2">
                     <Upload className="h-4 w-4" />
                     Import CSV

@@ -358,7 +358,7 @@ export default function RawMaterials() {
                 ? "Essayez de modifier vos critères de recherche."
                 : "Commencez par ajouter des matières premières à votre base de données."}
             </p>
-            <Link href="/matieres-premieres/nouvelle">
+            <Link href="/admin/matieres/nouvelle">
               <Button className="gap-2">
                 <Plus className="w-4 h-4" />
                 Ajouter une matière première

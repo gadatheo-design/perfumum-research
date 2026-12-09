@@ -13,6 +13,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import { FilDeLaPage } from "@/components/FilDeLaPage";
 
 export function DegradationTerpenes() {
   // Courbe cinétique Limonène (Pyrolyse)
@@ -45,7 +46,8 @@ export function DegradationTerpenes() {
   return (
     <div className="min-h-screen bg-background">
       {/* Breadcrumbs */}
-      <div className="border-b border-border/40 bg-muted/30">
+      {/* Lot E, 06.12.2026 : un seul fil d'Ariane par page (voir components/FilDeLaPage.tsx). */}
+      <FilDeLaPage className="border-b border-border/40 bg-muted/30">
         <div className="container py-3">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Link href="/" className="hover:text-foreground transition-colors">Accueil</Link>
@@ -55,7 +57,7 @@ export function DegradationTerpenes() {
             <span className="text-foreground font-medium">Degradation-terpenes</span>
           </div>
         </div>
-      </div>
+      </FilDeLaPage>
 
       {/* Hero Section */}
       <div className="border-b border-border/40 bg-gradient-to-br from-orange-500/10 via-background to-background">

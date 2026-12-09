@@ -1,7 +1,8 @@
 import { safeJsonParse } from "@/lib/utils";
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
-import DashboardLayout from "@/components/DashboardLayout";
+// Lot E, étape 2 (06.12.2026) : la page est publique. Elle rendait DashboardLayout, qui exige une session.
+import { PageOuverte } from "@/components/PageOuverte";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -216,7 +217,7 @@ export default function TabacsOriginaux() {
 
   if (error) {
     return (
-      <DashboardLayout>
+      <PageOuverte>
         <div className="p-6">
           <Card className="border-destructive">
             <CardContent className="p-6">
@@ -224,12 +225,12 @@ export default function TabacsOriginaux() {
             </CardContent>
           </Card>
         </div>
-      </DashboardLayout>
+      </PageOuverte>
     );
   }
 
   return (
-    <DashboardLayout>
+    <PageOuverte>
       <div className="p-6 space-y-6">
         {/* En-tête */}
         <div>
@@ -324,6 +325,6 @@ export default function TabacsOriginaux() {
           </>
         )}
       </div>
-    </DashboardLayout>
+    </PageOuverte>
   );
 }

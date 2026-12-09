@@ -168,7 +168,7 @@ export const suggestionsRecettes: VoirAussiItem[] = [
   {
     title: "Fournisseurs",
     description: "12 fournisseurs référencés",
-    href: "/fournisseurs",
+    href: "/admin/sourcing/fournisseurs",
     badge: "12",
   },
 ];

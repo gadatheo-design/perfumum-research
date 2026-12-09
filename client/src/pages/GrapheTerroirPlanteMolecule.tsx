@@ -286,7 +286,7 @@ export default function GrapheTerroirPlanteMolecule() {
             <AlertDescription>
               Le graphe contient peu de connexions terroir-plante ({stats.terroirPlantLinks}).
               Pour enrichir la visualisation, ajoutez des liaisons via la page{" "}
-              <Link href="/plant-terroir-linking" className="underline font-medium">
+              <Link href="/admin/liaisons/plantes-terroirs" className="underline font-medium">
                 Liaison Plantes-Terroirs
               </Link>.
             </AlertDescription>
@@ -327,13 +327,13 @@ export default function GrapheTerroirPlanteMolecule() {
                     Commencez par créer des liaisons dans les pages d'administration.
                   </p>
                   <div className="flex gap-2">
-                    <Link href="/plant-terroir-linking">
+                    <Link href="/admin/liaisons/plantes-terroirs">
                       <Button variant="outline">
                         <MapPin className="h-4 w-4 mr-2" />
                         Lier Plantes-Terroirs
                       </Button>
                     </Link>
-                    <Link href="/plant-molecule-linking">
+                    <Link href="/admin/liaisons/plantes-molecules">
                       <Button variant="outline">
                         <FlaskConical className="h-4 w-4 mr-2" />
                         Lier Plantes-Molécules

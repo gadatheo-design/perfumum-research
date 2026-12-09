@@ -780,7 +780,7 @@ export default function GenomicsExplorer() {
               </Card>
             </Link>
             
-            <Link href="/h2-linking">
+            <Link href="/admin/liaisons/h2-plantes-menacees">
               <Card className="bg-slate-900/50 border-slate-700 hover:border-slate-600 transition-colors cursor-pointer group">
                 <CardContent className="pt-6">
                   <div className="flex items-center gap-4">

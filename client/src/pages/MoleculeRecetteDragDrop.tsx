@@ -189,7 +189,7 @@ export default function MoleculeRecetteDragDrop() {
           <div className="container">
             <div className="max-w-6xl mx-auto">
               <div className="flex items-center gap-4 mb-6">
-                <Link href="/molecule-recette-linking">
+                <Link href="/admin/liaisons/molecules-recettes">
                   <Button variant="ghost" size="sm">
                     <ArrowLeft className="h-4 w-4 mr-2" />
                     Retour Liaisons

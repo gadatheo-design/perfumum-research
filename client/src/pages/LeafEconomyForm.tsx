@@ -23,6 +23,7 @@ import {
   Plus,
   Image as ImageIcon
 } from "lucide-react";
+import { FilDeLaPage } from "@/components/FilDeLaPage";
 
 const climaticAxes = [
   { value: "vent", label: "Vent" },
@@ -102,8 +103,8 @@ const defaultFormData: FormData = {
 };
 
 export default function LeafEconomyForm() {
-  const [, params] = useRoute("/san-andres/echantillon/:id/edit");
-  const [, newParams] = useRoute("/san-andres/echantillon/new");
+  const [, params] = useRoute("/admin/san-andres/echantillons/:id/modifier");
+  const [, newParams] = useRoute("/admin/san-andres/echantillons/nouveau");
   const isNew = newParams !== null;
   const id = params?.id ? parseInt(params.id, 10) : null;
   const [, navigate] = useLocation();
@@ -282,13 +283,14 @@ export default function LeafEconomyForm() {
       {/* Header */}
       <div className="bg-emerald-900 text-white py-12 px-4">
         <div className="container max-w-4xl">
-          <div className="flex items-center gap-2 text-emerald-300 text-sm mb-4">
+          {/* Lot E, 06.12.2026 : un seul fil d'Ariane par page (voir components/FilDeLaPage.tsx). */}
+          <FilDeLaPage className="flex items-center gap-2 text-emerald-300 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
             <ChevronRight className="h-4 w-4" />
             <Link href="/san-andres/leaf-economies" className="hover:text-white transition-colors">Leaf Economies</Link>
             <ChevronRight className="h-4 w-4" />
             <span>{isNew ? "Nouvel échantillon" : "Modifier"}</span>
-          </div>
+          </FilDeLaPage>
           
           <div className="flex items-center gap-3">
             {isNew ? (

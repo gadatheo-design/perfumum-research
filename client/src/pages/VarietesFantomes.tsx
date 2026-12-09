@@ -10,6 +10,7 @@ import {
   Archive,
   Sparkles
 } from "lucide-react";
+import { FilDeLaPage } from "@/components/FilDeLaPage";
 
 export default function VarietesFantomes() {
   return (
@@ -17,13 +18,14 @@ export default function VarietesFantomes() {
       {/* Header */}
       <div className="bg-slate-800 text-white py-12 px-4">
         <div className="container max-w-4xl">
-          <div className="flex items-center gap-2 text-slate-400 text-sm mb-4">
+          {/* Lot E, 06.12.2026 : un seul fil d'Ariane par page (voir components/FilDeLaPage.tsx). */}
+          <FilDeLaPage className="flex items-center gap-2 text-slate-400 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
             <ChevronRight className="h-4 w-4" />
             <Link href="/leaf-economies" className="hover:text-white transition-colors">San Andrés</Link>
             <ChevronRight className="h-4 w-4" />
             <span>Variétés fantômes</span>
-          </div>
+          </FilDeLaPage>
           <h1 className="text-4xl font-bold mb-4 flex items-center gap-3">
             <Ghost className="h-10 w-10" />
             Variétés fantômes

@@ -374,7 +374,7 @@ function TerroirStatistics({ terroirs, plants, plantTerroirs }: {
               <div className="text-center py-8 text-muted-foreground">
                 <Leaf className="h-8 w-8 mx-auto mb-2 opacity-50" />
                 <p>Aucune liaison plante-terroir trouvée</p>
-                <Link href="/plant-terroir-linking">
+                <Link href="/admin/liaisons/plantes-terroirs">
                   <Button variant="link" size="sm" className="mt-2">
                     Créer des liaisons
                   </Button>
@@ -592,7 +592,7 @@ export default function Terroirs() {
                 Carte interactive
               </Button>
             </Link>
-            <Link href="/plant-terroir-linking">
+            <Link href="/admin/liaisons/plantes-terroirs">
               <Button variant="outline" className="gap-2">
                 <Layers className="h-4 w-4" />
                 Liaisons plantes-terroirs

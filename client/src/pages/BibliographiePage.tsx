@@ -674,7 +674,7 @@ export default function BibliographiePage() {
                     {llmRunning ? 'Analyse en cours...' : `Enrichir par IA (offset: ${llmOffset})`}
                   </Button>
                 )}
-                <Link href="/bibliographie-globale">
+                <Link href="/admin/bibliographie">
                   <Button size="sm">
                     Gestion avancée
                     <ChevronRight className="h-4 w-4 ml-1" />
@@ -743,7 +743,7 @@ export default function BibliographiePage() {
                     <div className="text-center py-8 text-muted-foreground">
                       <Library className="h-12 w-12 mx-auto mb-4 opacity-50" />
                       <p>Aucune référence dans la bibliothèque</p>
-                      <Link href="/bibliographie-globale">
+                      <Link href="/admin/bibliographie">
                         <Button variant="link" className="mt-2">
                           Ajouter des références
                         </Button>

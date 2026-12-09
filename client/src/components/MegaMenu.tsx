@@ -420,7 +420,7 @@ export function MegaMenu() {
         },
         {
           label: "Gammes",
-          path: "/gammes-hub",
+          path: "/gammes",
           icon: <Palette className="h-4 w-4" />,
           description: "Collections thématiques",
           badge: "HUB",
@@ -637,7 +637,7 @@ export function MegaMenu() {
         },
         {
           label: "Enrichissement PubChem",
-          path: "/enrichissement",
+          path: "/admin/enrichissements",
           icon: <Database className="h-4 w-4" />,
           description: "Données moléculaires",
           badge: "NEW",
@@ -656,20 +656,20 @@ export function MegaMenu() {
       items: [
         {
           label: "Hub Sourcing",
-          path: "/sourcing-hub",
+          path: "/admin/sourcing",
           icon: <Building2 className="h-4 w-4" />,
           description: "Tous les fournisseurs",
           badge: "NEW",
         },
         {
           label: "Sourcing Tabac",
-          path: "/sourcing/tabac",
+          path: "/admin/sourcing/tabac",
           icon: <Truck className="h-4 w-4" />,
           description: "Fournisseurs spécialisés",
         },
         {
           label: "Sourcing Cannabis",
-          path: "/sourcing/cannabis",
+          path: "/admin/sourcing/cannabis",
           icon: <Package className="h-4 w-4" />,
           description: "Fournisseurs cannabis",
         },
@@ -686,7 +686,7 @@ export function MegaMenu() {
     badge: featuredData.mostLinkedMolecule.family || undefined,
   } : {
     label: "Hub Outils",
-    path: "/outils-hub",
+    path: "/outils",
     icon: <LayoutGrid className="h-5 w-5" />,
     description: "Tous les outils de formulation, analyse et calcul",
     badge: "HUB",
@@ -832,7 +832,7 @@ export function MegaMenu() {
         },
         {
           label: "Pyrfume (Open Data)",
-          path: "/sources/pyrfume",
+          path: "/admin/enrichissements/pyrfume",
           icon: <FlaskConical className="h-4 w-4" />,
           description: "10 300+ mol\u00e9cules \u00b7 60+ datasets olfactifs",
           badge: "NEW",
