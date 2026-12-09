@@ -278,7 +278,7 @@ export default function Reseau() {
       } else if (type === "recette") {
         setLocation(`/recette/${entityId}`);
       } else if (type === "civilisation") {
-        setLocation(`/civilisation/${entityId}`);
+        setLocation(`/traditions-olfactives/${entityId}`);
       } else if (type === "prototype") {
         setLocation(`/prototype/${entityId}`);
       }

@@ -536,7 +536,7 @@ export default function H2LinkingInterface() {
             customItems={[
               { label: "Accueil", path: "/" },
               { label: "Bibliographie", path: "/bibliographie" },
-              { label: "Heritage & Conservation", path: "/heritage-conservation" },
+              { label: "Heritage & Conservation", path: "/patrimoine-et-conservation" },
               { label: "Liaisons H2" },
             ]} 
           />

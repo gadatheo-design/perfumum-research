@@ -151,7 +151,7 @@ export function Tabacotheque() {
 
           {/* Quick Navigation */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-            <Link href="/historic-cigarettes">
+            <Link href="/cigarettes-historiques">
               <Card className="cursor-pointer hover:shadow-lg transition-all hover:border-amber-400 group">
                 <CardContent className="pt-6">
                   <div className="flex items-center gap-4">

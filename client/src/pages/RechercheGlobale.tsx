@@ -74,7 +74,7 @@ const typePaths: Record<string, (id: number) => string> = {
   accord: (id) => `/accords`,
   terpProfile: (id) => `/terp-profiles/${id}`,
   finalRecipe: (id) => `/final-recipes/${id}`,
-  civilisation: (id) => `/civilisations/${id}`,
+  civilisation: (id) => `/traditions-olfactives/${id}`, // lot E, étape 5 : /civilisations/:id n'a jamais eu de route
   prototype: (id) => `/prototypes`,
   glossary: (id) => `/glossaire`,
 };

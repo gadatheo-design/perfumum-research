@@ -759,7 +759,7 @@ export default function GenomicsExplorer() {
 
           {/* Liens vers d'autres sections */}
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Link href="/heritage-conservation">
+            <Link href="/patrimoine-et-conservation">
               <Card className="bg-slate-900/50 border-slate-700 hover:border-slate-600 transition-colors cursor-pointer group">
                 <CardContent className="pt-6">
                   <div className="flex items-center gap-4">

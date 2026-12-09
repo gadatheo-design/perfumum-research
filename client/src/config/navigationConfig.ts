@@ -93,7 +93,7 @@ export const NAV_GROUPS: NavGroup[] = [
           // Lot E0, 06.12.2026 : était "/tabacs-niche", sans route ; la page TabacsNiche est à cette adresse.
           { href: "/programmes-recherche/tabacs-niche", label: "Tabacs Niche" },
           { href: "/tabacs-naturels", label: "Tabacs Naturels" },
-          { href: "/historic-cigarettes", label: "Cigarettes Historiques" },
+          { href: "/cigarettes-historiques", label: "Cigarettes Historiques" },
           { href: "/recettes-cigarillos", label: "Recettes Cigarillos" },
           { href: "/landraces", label: "Landraces Cannabis" },
           { href: "/chemotypes", label: "Chémotypes" },
@@ -143,13 +143,13 @@ export const NAV_GROUPS: NavGroup[] = [
           { href: "/carte-plantes-gps", label: "Carte GPS Plantes" },
           // Retiré le 06.12.2026 (lot E0), aucune route à cette adresse :
           // { href: "/traditions-olfactives", label: "Traditions Olfactives", badge: "HUB" },
-          // Rétabli le 06.12.2026 (lot E, étape 1) : la page existe, à /civilisations. Elle prendra
-          // l'adresse /traditions-olfactives à l'étape 5 (docs/plan-du-site.tsv).
-          { href: "/civilisations", label: "Traditions Olfactives", badge: "HUB" },
+          // Rétabli le 06.12.2026 (lot E, étape 1) : la page existait, à /civilisations. L'étape 5 lui a
+          // donné l'adresse /traditions-olfactives (docs/plan-du-site.tsv).
+          { href: "/traditions-olfactives", label: "Traditions Olfactives", badge: "HUB" },
           { href: "/archives-olfactives", label: "Archives Olfactives" },
           // Retiré le 06.12.2026 (lot E0), aucune route ; plusieurs frises existent, aucune ne correspond sans ambiguïté :
           // { href: "/timeline-civilisations", label: "Timeline des Traditions" },
-          { href: "/europeana-map", label: "Carte Europeana" },
+          { href: "/carte-europeana", label: "Carte Europeana" },
           // Retiré le 06.12.2026 (lot E0), aucune route ni page correspondante :
           // { href: "/comparaison-genres", label: "Comparaison Genres" },
         ],

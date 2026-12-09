@@ -2,7 +2,7 @@
   "_lisezMoi": "Table des redirections du site. Fichier produit par « pnpm redirections » à partir de docs/plan-du-site.tsv et de client/src/App.tsx : ne pas le modifier à la main (tools/redirections.ts).",
   "fixes": [
     {"de":"/accords","vers":"/recettes?tab=accords"},
-    {"de":"/admin/europeana-map","vers":"/europeana-map"},
+    {"de":"/admin/europeana-map","vers":"/carte-europeana"},
     {"de":"/admin/extraction-methods","vers":"/methodes-extraction"},
     {"de":"/admin/plants/new","vers":"/admin/plants-manage"},
     {"de":"/analysis-hub","vers":"/hub-analyse"},
@@ -19,6 +19,7 @@
     {"de":"/carte-origines","vers":"/carte-varietes"},
     {"de":"/chromatograms","vers":"/chromatogrammes-gcms"},
     {"de":"/cigarillo-recipes","vers":"/recettes-cigarillos"},
+    {"de":"/civilisations","vers":"/traditions-olfactives"},
     {"de":"/compare-landraces","vers":"/comparateur-landraces"},
     {"de":"/compare-plants","vers":"/comparaison-plantes"},
     {"de":"/compare-spectra","vers":"/comparaison-spectres"},
@@ -34,6 +35,7 @@
     {"de":"/dashboard/recherche","vers":"/admin/tableau-recherche"},
     {"de":"/enrichissement","vers":"/admin/enrichissements"},
     {"de":"/enrichment","vers":"/admin/enrichissements"},
+    {"de":"/europeana-map","vers":"/carte-europeana"},
     {"de":"/extraction-methods","vers":"/methodes-extraction"},
     {"de":"/final-recipes","vers":"/recettes-finales"},
     {"de":"/formules-reference","vers":"/recettes?tab=formules"},
@@ -56,6 +58,8 @@
     {"de":"/h2-linking","vers":"/admin/liaisons/h2-plantes-menacees"},
     {"de":"/h3-linking","vers":"/admin/liaisons/h3-traditions"},
     {"de":"/he-absolue-co2","vers":"/comparaison-extractions"},
+    {"de":"/heritage-conservation","vers":"/patrimoine-et-conservation"},
+    {"de":"/historic-cigarettes","vers":"/cigarettes-historiques"},
     {"de":"/identify-spectrum","vers":"/identification-spectre"},
     {"de":"/imports","vers":"/admin/imports"},
     {"de":"/inventaire","vers":"/matieres-premieres"},
@@ -136,6 +140,7 @@
     {"de":"/varietes/new","vers":"/admin/varietes/nouvelle"}
   ],
   "aParametre": [
+    {"de":"/civilisation/:id","vers":"/traditions-olfactives/:id"},
     {"de":"/final-recipes/:id","vers":"/recettes-finales/:id"},
     {"de":"/ghost-variety/:id/upload-image","vers":"/admin/herbier-des-disparus/:id/image"},
     {"de":"/molecule/:id","vers":"/molecules/:id"},

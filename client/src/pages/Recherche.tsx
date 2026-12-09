@@ -357,7 +357,7 @@ export default function Recherche() {
                 </h3>
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {filteredResults.civilisations.map((civ: GlobalSearchResult) => (
-                    <Link key={civ.id} href={`/civilisation/${civ.id}`}>
+                    <Link key={civ.id} href={`/traditions-olfactives/${civ.id}`}>
                       <Card className="hover:shadow-md transition-shadow cursor-pointer h-full">
                         <CardHeader className="pb-2">
                           <CardTitle className="text-base">{civ.name}</CardTitle>
@@ -486,7 +486,7 @@ export default function Recherche() {
                 <p className="text-sm text-muted-foreground mb-4">
                   Étude des traditions olfactives à travers les civilisations et leur influence sur la parfumerie contemporaine.
                 </p>
-                <Link href="/civilisations">
+                <Link href="/traditions-olfactives">
                   <Button variant="outline" size="sm" className="gap-2">
                     Explorer <ArrowRight className="h-4 w-4" />
                   </Button>

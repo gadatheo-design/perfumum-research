@@ -644,8 +644,9 @@ function Router() {
       <Route path="/admin/taxonomy-enrichment" component={TaxonomyEnrichment} />
       <Route path="/admin/europeana" component={EuropeanaExplorer} />
       {/* Lot E, 06.12.2026 : à cette adresse publique, la page s'affichait sans l'en-tête ni le pied de page
-          du site. Ancienne déclaration : <Route path="/europeana-map" component={EuropeanaMap} /> */}
-      <LazyRoute path="/europeana-map" component={EuropeanaMap} />
+          du site. Ancienne déclaration : <Route path="/europeana-map" component={EuropeanaMap} />.
+          Étape 5 : la carte est servie à /carte-europeana ; /europeana-map et /admin/europeana-map y mènent. */}
+      <LazyRoute path="/carte-europeana" component={EuropeanaMap} />
       <Route path="/admin/europeana-qid-batch" component={EuropeanaQidBatch} />
       <Route path="/admin/coconut-batch" component={COCONUTBatch} />
       <Route path="/admin/knapsack-batch" component={KNApSAcKBatch} />
@@ -688,7 +689,7 @@ function Router() {
       {/* === TABACOTHÈQUE === */}
       <LazyRoute path="/tabacotheque" component={Tabacotheque} />
       <LazyRoute path="/perique-compounds" component={PeriqueCompounds} />
-      <LazyRoute path="/historic-cigarettes" component={HistoricCigarettes} />
+      <LazyRoute path="/cigarettes-historiques" component={HistoricCigarettes} />
       <LazyRoute path="/tobacco-landraces" component={TobaccoLandraces} />
       <LazyRoute path="/tobacco-landrace/:name" component={TobaccoLandraceDetail} />
       <Route path="/tabac/:id">
@@ -934,7 +935,7 @@ function Router() {
       <LazyRoute path="/admin/liaisons/references-suggestions" component={SuggestReferenceLinks} />
       <LazyRouteRaw path="/visualisations" component={Visualisations} />
       <LazyRouteRaw path="/bibliographie-hub" component={Bibliographie} />
-      <LazyRouteRaw path="/heritage-conservation" component={HeritageConservation} />
+      <LazyRouteRaw path="/patrimoine-et-conservation" component={HeritageConservation} />
       <LazyRouteRaw path="/admin/liaisons/h2-plantes-menacees" component={H2LinkingInterface} />
       <LazyRouteRaw path="/admin/liaisons/h3-traditions" component={H3LinkingInterface} />
       <LazyRouteRaw path="/genomics-explorer" component={GenomicsExplorer} />
@@ -1063,8 +1064,8 @@ function Router() {
       <LazyRouteRaw path="/relations-molecule-plante" component={MoleculePlantRelations} />
       
       {/* === CIVILISATIONS & TRADITIONS === */}
-      <LazyRouteRaw path="/civilisations" component={Civilisations} />
-      <LazyRoute path="/civilisation/:id" component={CivilisationDetail} />
+      <LazyRouteRaw path="/traditions-olfactives" component={Civilisations} />
+      <LazyRoute path="/traditions-olfactives/:id" component={CivilisationDetail} />
       <LazyRouteRaw path="/installations" component={Installations} />
       
       {/* === TABACS & ASSOCIATIONS === */}

@@ -9,14 +9,11 @@
 #   PLAN_DU_SITE_ECARTS=ecrire pnpm exec vitest run server/plan-du-site.test.ts
 /absorbe-scale	/methodologie/echelle-absorbe-8-axes n'est pas encore servie (aucune route) ; affiche AbsorbeScale au lieu de rediriger vers /methodologie/echelle-absorbe-8-axes
 /accords-legacy	/anciennes/accords n'est pas encore servie (aucune route) ; affiche Accords au lieu de rediriger vers /anciennes/accords
-/admin/europeana-map	la cible /carte-europeana n'affiche pas de page (aucune route) ; redirige vers /europeana-map, pas vers /carte-europeana
 /aromatic-rarities/:id	/matieres-premieres-rares/:id n'est pas encore servie (aucune route) ; affiche AromaticRarityDetailPage au lieu de rediriger vers /matieres-premieres-rares/:id
 /associations	/associations-resines-tabacs n'est pas encore servie (aucune route) ; affiche Associations au lieu de rediriger vers /associations-resines-tabacs
 /bibliographie-hub	/references-par-axe n'est pas encore servie (aucune route) ; affiche Bibliographie au lieu de rediriger vers /references-par-axe
 /cannabis-landraces	la cible /landraces-cannabis n'affiche pas de page (aucune route) ; redirige vers /landraces, pas vers /landraces-cannabis
 /chemical-families	/familles-chimiques n'est pas encore servie (aucune route) ; affiche ChemicalFamilies au lieu de rediriger vers /familles-chimiques
-/civilisation/:id	/traditions-olfactives/:id n'est pas encore servie (aucune route) ; affiche CivilisationDetail au lieu de rediriger vers /traditions-olfactives/:id
-/civilisations	/traditions-olfactives n'est pas encore servie (aucune route) ; affiche Civilisations au lieu de rediriger vers /traditions-olfactives
 /claims-and-proofs	/affirmations-et-preuves n'est pas encore servie (aucune route) ; affiche ClaimsAndProofs au lieu de rediriger vers /affirmations-et-preuves
 /colombie	/gammes/colombie n'est pas encore servie (aucune route) ; affiche ColombieLine au lieu de rediriger vers /gammes/colombie
 /comparaison	/comparaison-avancee n'est pas encore servie (aucune route) ; affiche ComparaisonAvancee au lieu de rediriger vers /comparaison-avancee
@@ -26,14 +23,11 @@
 /compare-recettes	/comparaison-recettes n'est pas encore servie (aucune route) ; affiche CompareRecettes au lieu de rediriger vers /comparaison-recettes
 /compare-terpenes	/comparateur-terpenes n'est pas encore servie (aucune route) ; affiche CompareTerpenes au lieu de rediriger vers /comparateur-terpenes
 /enhanced-radar	/profils-radar-enrichis n'est pas encore servie (aucune route) ; affiche EnhancedRadarDemo au lieu de rediriger vers /profils-radar-enrichis
-/europeana-map	/carte-europeana n'est pas encore servie (aucune route) ; affiche EuropeanaMap au lieu de rediriger vers /carte-europeana
 /experimental-accords	/accords-experimentaux n'est pas encore servie (aucune route) ; affiche ExperimentalAccords au lieu de rediriger vers /accords-experimentaux
 /familles/list	/familles/liste n'est pas encore servie (aucune route) ; affiche FamillesList au lieu de rediriger vers /familles/liste
 /genomics-explorer	/explorateur-genomique n'est pas encore servie (aucune route) ; affiche GenomicsExplorer au lieu de rediriger vers /explorateur-genomique
 /ghost-varieties-explorer	/herbier-des-disparus n'est pas encore servie (aucune route) ; affiche GhostVarietiesExplorer au lieu de rediriger vers /herbier-des-disparus
 /ghost-variety/:id	/herbier-des-disparus/:id n'est pas encore servie (aucune route) ; affiche GhostVarietyDetail au lieu de rediriger vers /herbier-des-disparus/:id
-/heritage-conservation	/patrimoine-et-conservation n'est pas encore servie (aucune route) ; affiche HeritageConservation au lieu de rediriger vers /patrimoine-et-conservation
-/historic-cigarettes	/cigarettes-historiques n'est pas encore servie (aucune route) ; affiche HistoricCigarettes au lieu de rediriger vers /cigarettes-historiques
 /historique-formules	/outils/historique-formules n'est pas encore servie (aucune route) ; affiche HistoriqueFormules au lieu de rediriger vers /outils/historique-formules
 /landraces	/landraces-cannabis n'est pas encore servie (aucune route) ; affiche CannabisLandraces au lieu de rediriger vers /landraces-cannabis
 /landraces/:slug	/landraces-cannabis/:slug n'est pas encore servie (aucune route) ; affiche LandraceDetail au lieu de rediriger vers /landraces-cannabis/:slug

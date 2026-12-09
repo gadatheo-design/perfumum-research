@@ -215,7 +215,7 @@ export const RESEARCHER_TOUR: TourConfig = {
       title: 'Patrimoine & Conservation',
       shortTitle: 'Patrimoine',
       description: 'Recherche sur la préservation olfactive',
-      path: '/heritage-conservation',
+      path: '/patrimoine-et-conservation',
       icon: '🏛️',
       category: 'conclusion',
     },

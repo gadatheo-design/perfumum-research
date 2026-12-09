@@ -43,7 +43,7 @@ export default function Etudes() {
       title: "Traditions Olfactives",
       subtitle: "Encens, Rituel, Mémoire",
       description: "Étude des pratiques olfactives traditionnelles à travers 26 traditions culturelles. Documentation des résines sacrées, fumigations rituelles, et parfums ancestraux.",
-      href: "/civilisations",
+      href: "/traditions-olfactives",
       status: "En cours",
       molecules: ["Olibanum", "Myrrhe", "Benjoin"]
     }

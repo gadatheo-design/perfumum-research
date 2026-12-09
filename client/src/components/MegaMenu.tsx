@@ -492,7 +492,7 @@ export function MegaMenu() {
         },
         {
           label: "Cigarettes Historiques",
-          path: "/historic-cigarettes",
+          path: "/cigarettes-historiques",
           icon: <Archive className="h-4 w-4" />,
           description: "Archives olfactives tabac",
         },
@@ -870,7 +870,7 @@ export function MegaMenu() {
         },
         {
           label: "Traditions Olfactives",
-          path: "/civilisations",
+          path: "/traditions-olfactives",
           icon: <Globe className="h-4 w-4" />,
           description: "Héritages olfactifs mondiaux",
         },

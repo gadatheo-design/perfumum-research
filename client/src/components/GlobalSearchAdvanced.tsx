@@ -84,7 +84,7 @@ const TYPE_PATHS: Record<string, (id: number) => string> = {
   recette: (id) => `/recette/${id}`,
   accord: (id) => `/accord/${id}`,
   glossary: (id) => `/glossaire#term-${id}`,
-  civilisation: (id) => `/civilisation/${id}`,
+  civilisation: (id) => `/traditions-olfactives/${id}`,
   finalRecipe: (id) => `/recette-finale/${id}`,
   rawMaterial: (id) => `/matieres-premieres/${id}`,
   terroir: (id) => `/terroirs/${id}`,

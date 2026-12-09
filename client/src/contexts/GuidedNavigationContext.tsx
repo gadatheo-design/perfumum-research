@@ -235,7 +235,7 @@ export const RESEARCHER_STEPS: GuidedStep[] = [
     title: 'Patrimoine & Conservation',
     shortTitle: 'Patrimoine',
     description: 'Recherche sur la préservation olfactive',
-    path: '/heritage-conservation',
+    path: '/patrimoine-et-conservation',
     icon: '🏛️',
     category: 'conclusion',
   },

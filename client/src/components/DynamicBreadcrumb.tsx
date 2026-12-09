@@ -198,7 +198,8 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/ifra": { label: "Réglementation IFRA" },
   
   // Civilisations
-  "/civilisations": { label: "Civilisations" },
+  // Lot E, étape 5 (09.12.2026) : /civilisations est devenue /traditions-olfactives, déjà décrite à la ligne suivante.
+  // "/civilisations": { label: "Civilisations" },
   "/traditions-olfactives": { label: "Traditions Olfactives" },
   "/installations": { label: "Installations" },
   
@@ -394,7 +395,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/perique-compounds": { label: "Composés Périque", parent: "/perique" },
   "/perique-fermentation": { label: "Fermentation Périque", parent: "/perique" },
   "/fermentation-perique": { label: "Fermentation Périque", parent: "/perique" },
-  "/historic-cigarettes": { label: "Cigarettes Historiques", parent: "/tabacotheque" },
+  "/cigarettes-historiques": { label: "Cigarettes Historiques", parent: "/tabacotheque" },
   "/cigarillo-recipes": { label: "Recettes Cigarillos", parent: "/recettes" },
   "/recettes-cigarillos": { label: "Recettes Cigarillos", parent: "/recettes" },
   "/admin/sourcing/cannabis": { label: "Sourcing Cannabis", parent: "/admin/sourcing/reseau" },
@@ -439,7 +440,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/carte-terroirs-recherche": { label: "Carte Terroirs Recherche", parent: "/terroirs" },
   "/carte-interactive-terroirs": { label: "Carte Interactive", parent: "/terroirs" },
   "/carte-plantes-gps": { label: "Carte GPS Plantes", parent: "/plants" },
-  "/europeana-map": { label: "Carte Europeana", parent: "/terroirs" },
+  "/carte-europeana": { label: "Carte Europeana", parent: "/terroirs" },
   "/soil-analysis": { label: "Analyse des Sols", parent: "/terroirs" },
   "/analyses-pedologiques": { label: "Analyses Pédologiques", parent: "/terroirs" },
 
@@ -490,9 +491,9 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/percepts": { label: "Percepts", parent: "/recherche-scientifique" },
 
   // ── PATRIMOINE & CONSERVATION ─────────────────────────────────────────────
-  "/heritage-conservation": { label: "Conservation du Patrimoine", parent: "/civilisations" },
-  "/conservation": { label: "Conservation", parent: "/civilisations" },
-  "/patrimoine-menace": { label: "Patrimoine Menacé", parent: "/civilisations" },
+  "/patrimoine-et-conservation": { label: "Conservation du Patrimoine", parent: "/traditions-olfactives" },
+  "/conservation": { label: "Conservation", parent: "/traditions-olfactives" },
+  "/patrimoine-menace": { label: "Patrimoine Menacé", parent: "/traditions-olfactives" },
   "/archives-olfactives": { label: "Archives Olfactives", parent: "/archives" },
   "/osmotheque": { label: "Osmothèque", parent: "/archives" },
   "/alternatives-durables": { label: "Alternatives Durables", parent: "/recherche-scientifique" },
@@ -534,7 +535,7 @@ const dynamicRoutePatterns: Array<{
   { pattern: /^\/plant\/(\d+)$/, getLabel: () => "Détail Plante", parent: "/plants" },
   { pattern: /^\/plants\/(\d+)$/, getLabel: () => "Détail Plante", parent: "/plants" },
   { pattern: /^\/variety\/(\d+)$/, getLabel: () => "Détail Variété", parent: "/plant-varieties" },
-  { pattern: /^\/civilisation\/(\d+)$/, getLabel: () => "Détail Civilisation", parent: "/civilisations" },
+  { pattern: /^\/traditions-olfactives\/(\d+)$/, getLabel: () => "Détail Civilisation", parent: "/traditions-olfactives" },
   { pattern: /^\/prototypes\/([a-z0-9-]+)$/, getLabel: (m) => `Prototype ${m[1].toUpperCase()}`, parent: "/prototypes" },
   { pattern: /^\/terp-profiles\/(\d+)$/, getLabel: () => "Détail TerpProfile", parent: "/terp-profiles" },
   { pattern: /^\/final-recipes\/(\d+)$/, getLabel: () => "Détail Recette Finale", parent: "/final-recipes" },

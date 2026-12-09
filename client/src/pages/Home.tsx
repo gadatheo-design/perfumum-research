@@ -338,7 +338,7 @@ export default function Home() {
                       <Link href="/gammes/petrichor" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
                         → Pétrichor (terre & pluie)
                       </Link>
-                      <Link href="/civilisations" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
+                      <Link href="/traditions-olfactives" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
                         → Traditions olfactives
                       </Link>
                       <Link href="/recherche/fondements-theoriques" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
@@ -479,7 +479,7 @@ export default function Home() {
                       Pratiques olfactives rituelles. 26 traditions culturelles documentées (encens, tabacs sacrés, onguents).
                     </p>
                     <Button variant="outline" size="sm" className="w-full group-hover:border-solar-mineralis" asChild>
-                      <Link href="/civilisations">
+                      <Link href="/traditions-olfactives">
                         Consulter <ArrowRight className="h-3 w-3 ml-2" />
                       </Link>
                     </Button>

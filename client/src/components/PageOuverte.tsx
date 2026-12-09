@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
  * dans App.tsx) ; cette enveloppe ne garde que la marge que le gabarit
  * mettait autour du contenu. Le contenu des pages ne change pas.
  *
- * Pages : /historic-cigarettes, /molecular-transformations,
+ * Pages : /cigarettes-historiques, /molecular-transformations,
  * /perique-compounds, /tabacs-naturels, /tabacs-originaux, /tps-genes,
  * /parcours-olfactif, /parcours-olfactif/:code (étape 5 : /parcours/:code y mène).
  */

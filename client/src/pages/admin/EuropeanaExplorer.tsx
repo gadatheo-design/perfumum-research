@@ -1236,7 +1236,7 @@ function StatsTab() {
                 <span>Citations manuscrits numérisés</span>
               </div>
             </div>
-            <Link href="/europeana-map">
+            <Link href="/carte-europeana">
               <Button size="sm" className="gap-2 bg-cyan-600 hover:bg-cyan-700 text-white shrink-0">
                 <Map className="h-3.5 w-3.5" />
                 Ouvrir la carte
