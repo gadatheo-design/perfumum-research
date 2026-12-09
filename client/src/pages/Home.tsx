@@ -16,6 +16,7 @@ import { trackPageView } from "@/lib/analytics";
 import { StartGuidedTourButton } from "@/components/GuidedNavigation";
 import { Play } from "lucide-react";
 import { AdvancedSearchFilter } from "@/components/AdvancedSearchFilter";
+import { BlocRubriques } from "@/components/BlocRubriques";
 
 export default function Home() {
   // Récupérer les statistiques dynamiques depuis l'API
@@ -72,6 +73,21 @@ export default function Home() {
                 </Button>
                 <StartGuidedTourButton />
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Les sept rubriques (lot E, étape 6) : un lien vers chaque page de rubrique ── */}
+        <section className="py-10 bg-background border-b border-border/20">
+          <div className="container">
+            <div className="max-w-6xl mx-auto">
+              <div className="mb-6">
+                <h2 className="mb-2 text-foreground">Sept rubriques</h2>
+                <p className="text-muted-foreground text-sm md:text-base">
+                  Tout le site est rangé en sept rubriques. Chacune a sa page, qui liste ce qu'elle contient.
+                </p>
+              </div>
+              <BlocRubriques />
             </div>
           </div>
         </section>

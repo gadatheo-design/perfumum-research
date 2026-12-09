@@ -3,6 +3,7 @@ import { ChevronRight, Home } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
+import { NAV_GROUPS } from "@/config/navigationConfig";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -525,6 +526,11 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/relations-molecule-plante": { label: "Relations Molécule-Plante", parent: "/plants" },
   "/familles/liste": { label: "Liste des Familles", parent: "/familles" },
 };
+
+// Lot E, étape 6 : les sept pages de rubrique prennent le nom de leur rubrique, lu dans le menu.
+for (const groupe of NAV_GROUPS) {
+  routeConfig[groupe.href] = { label: groupe.trigger };
+}
 
 // Patterns dynamiques pour les pages de détail
 const dynamicRoutePatterns: Array<{

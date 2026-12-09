@@ -1526,7 +1526,8 @@ describe("lot E, étape 6 : le menu et les pages de rubrique", () => {
 
       for (const nom of RUBRIQUES_PUBLIQUES) {
         await menu.getByRole("button", { name: nom, exact: true }).hover();
-        const panneau = menu.locator("[data-panneau-de-groupe]");
+        // Un panneau par groupe : celui du groupe quitté reste à l'écran le temps de se refermer.
+        const panneau = menu.locator(`[data-panneau-de-groupe="${nom}"]`);
         await panneau.waitFor({ state: "visible", timeout: 5_000 });
         const vu = await panneau.evaluate(element => {
           const cadre = element.getBoundingClientRect();
@@ -1541,7 +1542,7 @@ describe("lot E, étape 6 : le menu et les pages de rubrique", () => {
       }
 
       // Le titre du dernier groupe ouvert mène à sa page.
-      await menu.locator("a[data-titre-de-groupe]").click();
+      await menu.locator('[data-panneau-de-groupe="Projet et sources"] a[data-titre-de-groupe]').click();
       await page.waitForURL(`${baseUrl}/rubriques/projet-et-sources`, { timeout: 10_000 });
       expect(errors).toEqual([]);
     } finally {

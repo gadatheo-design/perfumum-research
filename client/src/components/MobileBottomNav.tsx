@@ -15,8 +15,13 @@ interface NavItem {
 /**
  * MobileBottomNav
  * Barre de navigation fixe en bas de l'écran (mobile uniquement, < lg).
- * Reflète les 4 groupes de navigationConfig.ts :
- *   Accueil / Atelier / Atlas / Bibliothèque / Projet
+ * Cinq onglets : Accueil / Atelier / Atlas / Bibliothèque / Projet.
+ *
+ * Ce découpage est celui du menu d'avant le 09.12.2026 (quatre groupes). Le menu
+ * a maintenant sept rubriques (lot E, étape 6), qui ne tiennent pas dans cinq
+ * onglets : la barre est laissée telle quelle, ses onglets mènent toujours à une
+ * page servie, et le choix de ses onglets reste à trancher (docs/RAPPORT-LOT-E.md).
+ * Le menu complet s'ouvre par le bouton de l'en-tête.
  */
 export function MobileBottomNav() {
   const [location] = useLocation();
@@ -40,7 +45,7 @@ export function MobileBottomNav() {
   }, [lastScrollY]);
 
   // Lot E, étape 5 : une page renommée garde son onglet — son nouveau préfixe s'ajoute au motif, l'ancien reste
-  // (server/adresses-publiques.test.ts). L'étape 6 réécrit le menu.
+  // (server/adresses-publiques.test.ts).
   const navItems: NavItem[] = [
     {
       icon: <Home className="h-5 w-5" />,

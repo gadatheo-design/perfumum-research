@@ -91,3 +91,21 @@ describe("l'accueil", () => {
     expect(lire("client/src/pages/Home.tsx")).toMatch(/<BlocRubriques\s*\/>/);
   });
 });
+
+// Garde-fou 9 du brief : le menu est dans les scripts du site. Si le service worker les servait
+// depuis son cache, un visiteur garderait l'ancien menu après un déploiement.
+describe("le service worker", () => {
+  it("prend d'abord le réseau pour une page, un script ou une feuille de style : en ligne, il ne sert pas un ancien menu", () => {
+    const source = lire("client/public/sw.js");
+    const debut = source.indexOf("request.mode === 'navigate' ||");
+    expect(debut).toBeGreaterThan(-1);
+    const strategie = source.slice(debut, source.indexOf("isCacheValid(cachedResponse)", debut));
+    expect(strategie).toContain("url.pathname.endsWith('.js')");
+    const reseau = strategie.indexOf("fetch(request)");
+    const cache = strategie.indexOf("caches.match(request)");
+    expect(reseau).toBeGreaterThan(-1);
+    expect(cache).toBeGreaterThan(reseau);
+    // Le cache ne sert qu'en secours, dans le « catch » de l'appel au réseau.
+    expect(strategie.slice(reseau, cache)).toContain(".catch(");
+  });
+});

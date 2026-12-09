@@ -380,6 +380,8 @@ const PatrimoineMenace = React.lazy(() => import('./pages/PatrimoineMenace'));
 const ExplorerParOdeur = React.lazy(() => import('./pages/ExplorerParOdeur'));
 const AlternativesDurables = React.lazy(() => import('./pages/AlternativesDurables'));
 const ArchivesOlfactives = React.lazy(() => import('./pages/ArchivesOlfactives'));
+// Lot E, étape 6 : la page d'une rubrique, un seul composant pour les sept.
+const Rubrique = React.lazy(() => import('./pages/Rubrique'));
 const Glossaire = React.lazy(() => import('./pages/Glossaire').then(m => ({ default: m.Glossaire })));
 const GlossaireVisuelRadar = React.lazy(() => import('./pages/GlossaireVisuelRadar'));
 const Contribuer = React.lazy(() => import('./pages/Contribuer'));
@@ -958,6 +960,8 @@ function Router() {
       <LazyRoute path="/alternatives-durables" component={AlternativesDurables} />
       <LazyRoute path="/archives-olfactives" component={ArchivesOlfactives} />
 
+      {/* Lot E, étape 6 : les sept pages de rubrique, alimentées par le plan du site (pnpm rubriques). */}
+      <LazyRoute path="/rubriques/:nom" component={Rubrique} />
       <LazyRouteRaw path="/glossaire" component={Glossaire} />
       <LazyRouteRaw path="/glossaire-visuel-radar" component={GlossaireVisuelRadar} />
       <LazyRouteRaw path="/contribuer" component={Contribuer} />

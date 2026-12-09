@@ -29,7 +29,7 @@ const routes = routesDuSite(path.resolve(import.meta.dirname, ".."));
 
 /** Fichiers surveillés, et le nombre minimal d'adresses qu'on doit y lire. */
 const SOURCES = [
-  { file: "config/navigationConfig.ts", atLeast: 100 }, // menu
+  { file: "config/navigationConfig.ts", atLeast: 70 }, // menu : 66 entrées, sept pages de rubrique, la porte de l'administration (étape 6)
   { file: "config/guidedTours.ts", atLeast: 20 }, // visites guidées
   { file: "contexts/GuidedNavigationContext.tsx", atLeast: 30 }, // visites guidées
   { file: "pages/Sourcing.tsx", atLeast: 5 }, // régions de sourcing
