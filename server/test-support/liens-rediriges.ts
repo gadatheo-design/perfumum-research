@@ -17,8 +17,4 @@ export const EXCEPTIONS: { fichier: string; adresse?: string; raison: string }[]
     adresse: "/compare-molecules-advanced",
     raison: "texte daté du journal (01.12.2025) : il dit à quelle adresse la page a été créée ce jour-là ; ce n'est pas un lien",
   },
-  {
-    fichier: "client/src/components/DynamicBreadcrumb.tsx",
-    raison: "table du fil d'Ariane, écrite à la main : elle est refaite à partir du tableur au point d de l'étape 7, et cette exception part avec elle",
-  },
 ];
