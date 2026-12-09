@@ -93,8 +93,10 @@ describe("navigationConfig.ts — intégrité structurelle", () => {
     expect(configContent).toContain("/methodologie/gc-ms");
   });
 
-  it("l'export bibliographique pointe vers /outils/export-bibliographique", () => {
-    expect(configContent).toContain("/outils/export-bibliographique");
+  // /outils/export-bibliographique jusqu'à l'étape 5 du lot E.
+  it("l'export bibliographique pointe vers /bibliographie/export", () => {
+    expect(configContent).toContain('href: "/bibliographie/export"');
+    expect(configContent).not.toContain('href: "/outils/export-bibliographique"');
     expect(configContent).not.toContain('href: "/export-bibliographique"');
   });
 
