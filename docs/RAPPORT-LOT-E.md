@@ -1,6 +1,6 @@
 # Rapport du lot E — Navigation
 
-État au 09.12.2026, après les étapes 0 à 6 : le lot est fait. Les étapes 0 à 4 sont dans `main` : la pull request #5, « Lot E — Navigation », a été fusionnée le 09.12 (`b21db32`). Les étapes 5 et 6 vont dans une autre pull request, « Lot E — étapes 5 et 6 », sur la branche `claude/lot-e-etapes-5-6-179682310322819` (décision du 07.12) : la pull request #8. Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
+État au 09.12.2026, après les étapes 0 à 7 : le lot est fait, finitions comprises. L'étape 7 est dans la pull request #9, « Lot E — étape 7, finitions », en brouillon, sur la branche `claude/lot-e-etape-7-179682913521844`, partie de la tête de la #8 ; **son point e (`mobile-touch.css`) change l'aspect du site et est à relire : voir « Étape 7 », e.** Les étapes 0 à 4 sont dans `main` : la pull request #5, « Lot E — Navigation », a été fusionnée le 09.12 (`b21db32`). Les étapes 5 et 6 vont dans une autre pull request, « Lot E — étapes 5 et 6 », sur la branche `claude/lot-e-etapes-5-6-179682310322819` (décision du 07.12) : la pull request #8. Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
 
 Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/plan-du-site.tsv`, tel qu'il est versé dans le dépôt.
 
@@ -17,6 +17,7 @@ Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/
 - **L'étape 4 est faite.** Les 51 outils de travail (imports, liaisons, audits, sourcing, inventaire, formulaires) sont servis sous `/admin` ; leurs anciennes adresses y mènent. Le menu public ne mène plus à l'administration que par l'entrée « Administration ». La page `/admin` porte en tête les dix entrées du menu d'administration. Aucun droit d'accès n'a changé : sans session, 93 des 131 pages d'administration affichent encore leurs données, les pages de sourcing en tête. La liste est en annexe, pour le lot D.
 - **L'étape 5 est faite** (09.12). Les 69 pages publiques renommées sont servies à leur adresse canonique, rubrique par rubrique ; leurs anciennes adresses y mènent en un saut. La table compte 205 redirections. 298 liens internes sont repointés dans le code du client ; dix-neuf liens qui donnaient un identifiant de recette à l'adresse des cigarillos mènent maintenant à la fiche recette. **Les 481 lignes du plan sont conformes : `docs/plan-du-site-ecarts.txt` est vide.** `/recette/:id` et `/admin/liaison-cigarillos-molecules` portent l'en-tête et le pied de page du site. Aucun droit d'accès n'a changé.
 - **L'étape 6 est faite** (09.12). Le menu a sept groupes, un par rubrique du plan, et 66 entrées : exactement les lignes publiques de sort « menu », sous leur adresse canonique et leur titre. Chaque rubrique a sa page, `/rubriques/<nom>`, qui liste ses 197 pages au total (lignes « menu » et « rubrique »), tirées du tableur. L'accueil porte un bloc de sept liens. **Trois choses à savoir** : le menu de l'en-tête s'affiche à partir de 1280 px de large au lieu de 1024 ; la barre du bas, sur téléphone, garde ses cinq onglets d'avant, faute de place pour sept ; l'entrée « Administration » reste, à part. Voir « Étape 6 ».
+- **L'étape 7 est faite** (09.12), dans la pull request #9. Plus aucun lien du client ne passe par une redirection, et un test l'interdit. Les liens morts de l'étape 5 mènent à une page ou sont retirés. Les deux pages qui plantaient encore s'ouvrent. Le fil d'Ariane, la barre du bas (quatre onglets) et l'en-tête (dès 1024 px, titres courts) suivent le tableur. `mobile-touch.css` ne vaut plus que pour les écrans tactiles, dans une couche. **À relire, point e** : sur grand écran, les boutons reprennent leur taille et les pages raccourcissent ; sur téléphone, les marges de côté passent de 22 à 11 px, et dix-huit pages défilent un peu plus de côté (dix ne défilent plus, quarante défilent moins). Voir « Étape 7 ».
 - **`main` est fusionné dans la branche** (07.12), avec la suite du lot E0. Un seul conflit, dans le garde-fou. Six des huit pannes relevées sont réparées par cette suite ; il en reste deux, voir « Pannes relevées ».
 
 ## L'état des 481 lignes
@@ -44,7 +45,7 @@ L'étape 5 a levé les 71 derniers écarts, rubrique par rubrique :
 
 ## Modifications de `docs/plan-du-site.tsv`
 
-Aucune. Les pages de rubrique de l'étape 6 (`/rubriques/:nom`) n'y ont pas de ligne : le test du plan admet cette seule route sans ligne, parce qu'elle affiche le plan. Voir « Ce qui reste ouvert », point 13.
+Aucune, étape 7 comprise. Les pages de rubrique de l'étape 6 (`/rubriques/:nom`) n'y ont pas de ligne : le test du plan admet cette seule route sans ligne, parce qu'elle affiche le plan (exception gardée, décision du 09.12).
 
 ## Suppositions [H] vérifiées
 
@@ -430,6 +431,162 @@ Quinze lignes « à trancher » ont le sort « rubrique » : elles sont listées
 - **L'accueil et les sept pages de rubrique, sans session.** Le balayage du lot D0 ouvre chaque route à une adresse d'exemple : `/rubriques/:nom` y devient `/rubriques/nom-1`, qui n'est pas une rubrique. Un test de plus ouvre `/` et les sept adresses de `rubriques.json` sans session : aucun refus (401 ou 403), aucun renvoi à la connexion, pas d'écran « Accès réservé ».
 - **Commentaires.** `AdminGate.tsx`, `shared/safeNextPath.ts` et `server/login-next.test.ts` disaient `/login?next=…` : ils disent `/connexion`.
 
+### Étape 7, finitions (09.12)
+
+Brief du 09.12, après la relecture de la pull request #8 par Cowork. Branche `claude/lot-e-etape-7-179682913521844`, partie de la tête de la #8 (`18c8b40`) ; pull request #9, « Lot E — étape 7, finitions », en brouillon. Pour chaque point, le test est poussé seul, rouge, avant son correctif (règle 9). `main` n'a pas bougé pendant l'étape (`4425d09`, déjà dans la branche) : chaque « fusion de `main` avant le point » a répondu « déjà à jour ». Aucun droit d'accès, aucune procédure, aucune donnée modifiés ; aucune page ne charge ses données autrement. Le tableur n'est pas modifié.
+
+| Point | Commit de test | Commit du correctif | Contenu |
+|---|---|---|---|
+| a | `3882109` | `f472b96` | Plus aucun lien du client ne passe par une redirection ; identifiants JSON-LD |
+| b | `44c5252` | `e6750dd` | Les liens morts relevés à l'étape 5 |
+| c | `f94cdfb` | `6884a91` | `StorylineDetail` et `LeafEconomyForm` ne plantent plus |
+| d | `73a0d54` | `55b422c` | Le fil d'Ariane de l'en-tête est tiré du tableur |
+| e | `37308aa` | `c32cc1b`, puis `6b39322` | `mobile-touch.css` : écrans tactiles seulement, dans une couche ; le clic du garde-fou sur un marqueur de carte |
+| f | `860983e` | `26f6f50` | La barre du bas : quatre onglets |
+| g | `f0fef9b` | `f2fdf9c` | L'en-tête dès 1024 px, sous des titres courts |
+| h | — | `b573086` | `server/redirections.test.ts` lit la vraie table |
+
+Les points ont été faits dans l'ordre a, b, c, d, h, f, g, puis e : le test du point e est poussé à sa place, son correctif en dernier, après les captures et un balayage de tout le site.
+
+**a. Liens vers une adresse redirigée.** Le relevé de l'étape 5 comptait 468 chaînes ; la réécriture du menu, à l'étape 6, en avait déjà retiré quinze. Il en restait 453, dans 138 fichiers :
+
+- 306 sont repointées par `tools/repointer-liens.ts --rediriger --appliquer` (option nouvelle, qui ouvre les lignes « rediriger ») : `/molecule/<id>` → `/molecules/<id>` (54), `/plants/<id>` → `/plantes/<id>` (37), `/plants` → `/plantes` (31), et 77 autres adresses. Paramètre, requête et ancre sont gardés. Le commit modifie 137 fichiers du client (son message en annonce 135).
+- 147 étaient dans la table du fil d'Ariane, écrite à la main : elles ont disparu au point d, avec la table.
+- À la main, ce que l'outil ne voit pas : `useNavigationHistory.ts` reconnaissait une fiche molécule à `/molecule/` ; il la reconnaît à `/molecules/`.
+
+Le test `server/liens-rediriges.test.ts` interdit maintenant, dans `client/src`, toute adresse écrite en dur qui est une ligne « rediriger » du plan, tout début d'adresse (« /molecule/ ») et toute adresse redirigée citée dans un texte ou un fichier JSON. Ses exceptions sont dans `server/test-support/liens-rediriges.ts` ; il y en a deux, et une exception qui ne sert plus fait échouer le test :
+
+| Fichier | Raison |
+|---|---|
+| `client/src/config/redirections.json` | La table des redirections : elle nomme chaque adresse quittée, par construction |
+| `client/src/pages/Journal.tsx`, `/compare-molecules-advanced` | Texte daté du journal (01.12.2025) : il dit à quelle adresse la page a été créée ce jour-là ; ce n'est pas un lien |
+
+**Identifiants JSON-LD.** `server/wikidata.ts` est le seul générateur du dépôt. L'identifiant d'une fiche sans QID suit l'adresse servie : `/molecules/<id>` (c'était `/molecule/<id>`, qui redirige) et `/plantes/<id>` (c'était `/plant/<id>`, qu'aucune route ne sert). Seule la chaîne change ; la procédure et ses droits restent tels quels. `server/wikidata.test.ts` vérifie que l'identifiant est l'adresse d'une page servie. Relevé, non corrigé : `client/index.html` écrit `og:url` à `https://perfumum.manus.space/`.
+
+**b. Liens morts relevés à l'étape 5.**
+
+| Lien | Ce qui est fait |
+|---|---|
+| `/comparaison-molecules-simple?ids=…` | **Réparé.** `Compare.tsx` lit sa sélection par `useSearch()` de wouter ; `useLocation()` ne rend que le chemin, la page se croyait toujours sans sélection. |
+| `/tobacco-landraces/<id>` (`LandraceComparator`) | **Repointé** vers `/landraces-tabac/<nom>`, la fiche du landrace de tabac, qui lit un nom. |
+| `/terp-profiles/<id>` dans `RecettesTL`, `RecetteDetail`, `RechercheGlobale` (trois fois) | **Repointé** vers `/san-andres/profils-terpeniques`, la liste : c'est la seule page qui montre ces profils. |
+| `/terp-profiles/<id>` dans `TerpProfiles` (« Voir la fiche → ») | **Retiré**, en commentaire daté : il n'existe pas de fiche de profil terpénique, et le lien partait de la liste elle-même. |
+| `/ghost-variety/edit/<id>` (`GhostVarietyDetail`, « Modifier ») | **Retiré**, en commentaire daté : le formulaire des variétés disparues ne sait que créer. |
+| `ColombieLine`, bouton d'une recette | **Appliqué.** Le passage du numéro à la clé se déduit sans ambiguïté : les deux fichiers portent les mêmes huit recettes, même numéro, même nom (« Colombie I » → `colombie-i`). La règle est dans `client/src/lib/colombie.ts` ; le test compare les deux listes. Le bouton mène à `/gammes/colombie/recette/<clé>`. |
+
+`server/liens-morts.test.ts` (8 tests) et deux tests du garde-fou (la sélection s'affiche ; le bouton d'une recette Colombie mène à sa fiche).
+
+**c. Les deux pages qui plantaient.** `safeJsonArray()` (`client/src/lib/utils.ts`) lit la colonne avec `safeJsonParse` et un tableau par défaut, et rend un tableau vide pour toute valeur lisible qui n'est pas un tableau (texte, nombre, objet). `StorylineDetail` s'en sert pour `cross_storyline_ids` (c'était un `JSON.parse` nu), `LeafEconomyForm` pour `climaticAxis` et `usage` (une valeur illisible devenait `null`, puis `null.includes` plantait). C'est une protection, pas une réparation de données : aucune donnée n'est modifiée, et la façon de charger ne change pas. Les deux pages entrent dans `CRASH_PAGES` : le garde-fou les ouvre sur la base de test, où ces colonnes portent un texte quelconque. `/fils-narratifs/:slug` sort des exceptions du balayage des en-têtes : la fiche affiche un en-tête et un pied de page.
+
+**d. Le fil d'Ariane.** `pnpm fil-ariane` (`tools/fil-ariane.ts`) tire `client/src/config/filAriane.json` du tableur : 403 pages — les 396 pages gardées et les sept pages de rubrique —, chacune avec son titre du plan et son parent. `server/fil-ariane.test.ts` refuse un fichier qui n'est plus celui de l'outil.
+
+- Une page publique : Accueil › sa rubrique › son titre. Une page de rubrique : Accueil › son titre.
+- Une page d'administration : Accueil › Tableau de bord › son titre (130 pages ; `/admin` : Accueil › Tableau de bord).
+- Une adresse fixe l'emporte sur une adresse à paramètre (`/plantes/par-molecule` avant `/plantes/:id`).
+- Une adresse que le plan ne garde pas (redirigée le temps du saut, inconnue) n'a pas de fil. L'ancien composant fabriquait un libellé à partir de l'adresse (« Ghost Variety › 1 ») : plus maintenant.
+- La table écrite à la main (500 entrées, 19 motifs, les parents de l'ancien menu, des libellés anglais) est retirée : `DynamicBreadcrumb.tsx` passe de 773 à 155 lignes. Elle se relit par `git show 73a0d54:client/src/components/DynamicBreadcrumb.tsx`.
+- Les treize fiches dont le fil porte le nom de l'objet ne sont pas touchées : le fil de la page s'y affiche, l'en-tête masque le sien. Les trois fiches qui transmettent leur nom à l'en-tête continuent de le faire.
+
+Deux conséquences à connaître. Le fil a toujours trois niveaux : une fiche (`/molecules/1`) a pour parent sa rubrique, pas la liste (`/molecules`) — c'est la règle du brief, appliquée à la lettre. Et le libellé d'une fiche sans nom transmis est le titre du plan, pas son code (`/prototypes/:code` affichait le code).
+
+**h. `server/redirections.test.ts`.** **Réécrit, pas retiré.** Il lit `client/src/config/redirections.json` et les routes de `App.tsx`, pour les mêmes adresses qu'avant : sept redirections (`/gammes-hub` → `/gammes`, `/outils-hub` → `/outils`, cinq gammes devenues des onglets de `/gammes`), huit adresses qui sont des pages, aucune redirection vers un ancien hub, et l'onglet de chaque gamme existe dans `GammesHub.tsx`. L'affirmation fausse (`/gammes` → `/gammes-hub`) est remplacée par son inverse, lu dans la table. Trois adresses que l'ancien test citait n'ont ni route ni ligne du plan : `/gammes/bio-lab`, `/formulation`, `/outils/calculateur`. Le test le constate ; rien n'est corrigé (voir point 20).
+
+**f. La barre du bas, sur téléphone.** Quatre onglets : Accueil · Découvrir · Rechercher · Menu.
+
+- `client/src/lib/barreMobile.ts` porte les onglets et la règle qui en allume un. « Découvrir » mène à `/rubriques/decouvrir` et s'allume sur cette page et sur les quinze pages que le tableur range dans la rubrique, lues dans la table du fil d'Ariane. Plus aucun motif d'adresse n'est écrit dans le composant.
+- « Rechercher » ouvre la recherche globale telle qu'elle est (l'événement `open-global-search`, celui du bouton de l'en-tête).
+- « Menu » ouvre le menu mobile des sept rubriques. La barre monte son propre menu : il s'ouvre aussi sur une page sans en-tête.
+- La barre se cache à 1024 px, comme le bouton du menu mobile.
+
+Le test de l'étape 5 (« une page qui allumait un onglet en allume encore un ») est remplacé par trois tests (`server/adresses-publiques.test.ts`) : les quatre onglets ; « Découvrir » s'allume sur chaque page gardée de la rubrique et sur elles seules, pour les 396 pages gardées ; aucun motif dans le composant. Le garde-fou ouvre la barre sur un téléphone.
+
+À savoir : le tableur range dans « Découvrir » `/connexion`, `/404`, `/favoris`, `/mes-favoris` et `/mon-tableau-de-bord`. L'onglet s'y allume donc aussi. C'est ce que dit le plan ; si ce n'est pas voulu, c'est une ligne du tableur à déplacer (point 21). Les anciens onglets Atelier, Atlas, Biblio. et Projet n'existent plus ; leurs pages restent, au menu.
+
+**g. L'en-tête.** Le menu s'affiche dès 1024 px. Chaque groupe a un titre court (`court`, dans `navigationConfig.ts`), pour la barre seulement : Découvrir, Plantes, Molécules, Matières, Traditions, Relations, Projet. Le bouton garde le titre complet pour nom (`aria-label`) ; le panneau l'affiche en tête, comme avant ; le menu mobile, le bloc de l'accueil et les pages de rubrique gardent le titre complet. La recherche réduite, le séparateur et le bouton du menu mobile basculent au même seuil. Le test de l'en-tête de l'étape 6 tourne à 1024 et à 1280 px : sept groupes sur une ligne, aucun défilement horizontal, chaque panneau dans la fenêtre sous son titre complet, ni bouton de menu mobile ni barre du bas.
+
+**e. `mobile-touch.css`.** Fait en dernier, après les captures et un balayage de tout le site. **Deux écarts à la lettre du brief, et des effets visibles : à relire avant de fusionner.** Le correctif tient en un commit (`c32cc1b`) ; `git revert` le retire sans toucher au reste.
+
+Ce qui change dans le code :
+
+- `client/src/mobile-touch.css` est tout entière dans la couche `components` : une classe de Tailwind (couche `utilities`) l'emporte toujours. Tout ce qui agrandit ou réarrange un élément pour le doigt est sous `@media (pointer: coarse)`. Aucune règle n'est retirée.
+- **Premier écart : deux règles restent pour tous les écrans**, parce qu'elles ne concernent pas le doigt : le contour de l'élément atteint au clavier (`*:focus-visible`) et « réduire les animations » (`prefers-reduced-motion`). Le test les nomme comme seules exceptions.
+- **Second écart : `client/src/index.css` est touché, à trois endroits.** Cette feuille porte, hors de toute couche, trois blocs qui redisent les mêmes tailles de bouton (44 px sous 768 px ; 48 px sur écran tactile ; marges sous 374 px). Sans y toucher, la demande n'aurait rien changé sur un écran tactile : ces blocs auraient continué de l'emporter sur les classes Tailwind. Ils sont passés dans la même couche, sur place, sans rien retirer. Le reste d'`index.css` n'est pas touché (voir point 19).
+- Une règle ajoutée dans la feuille : `button.flex` garde ses 44 px. `index.css` remet `min-height` à zéro pour la classe `.flex`, dans la même couche ; sans cette règle, les onglets et les listes déroulantes tombaient à 10–34 px sur téléphone (mesuré avant de l'ajouter).
+- L'animation `spin` de la feuille est renommée `pull-to-refresh-spin`. Elle portait le même nom que celle de Tailwind et la remplaçait : un indicateur de chargement (`animate-spin`) tournait décalé de la moitié de sa largeur.
+
+Ce que le test vérifie : `server/mobile-touch.test.ts` lit la feuille (une seule couche ; tout sous `pointer: coarse` sauf les deux exceptions ; aucun `!important` hors « réduire les animations » ; les cibles de 44 px gardées ; l'ordre d'import). Le garde-fou pose des éléments dans Chromium. À la souris : un bouton nu n'a ni 44 px ni la marge de la feuille, un lien nu reste `inline`, la classe `hidden` cache un bouton d'icône, la classe `block` tient sur un lien. Au doigt : un bouton nu a 44 px et la marge de la feuille, un lien nu est `inline-flex`, et les classes `hidden`, `p-0 min-h-0` et `block` l'emportent.
+
+**Captures, avant et après.** Dix pages, grand écran (1440 × 900, souris) et téléphone (390 × 844, tactile), base de test. « Avant » : `f2fdf9c`. « Après » : le correctif. Dossier `docs/captures/lot-e-etape-7/`.
+
+| Page | Grand écran, avant | Grand écran, après | Téléphone, avant | Téléphone, après |
+|---|---|---|---|---|
+| Accueil `/` | ![](captures/lot-e-etape-7/accueil-grand-avant.jpg) | ![](captures/lot-e-etape-7/accueil-grand-apres.jpg) | ![](captures/lot-e-etape-7/accueil-telephone-avant.jpg) | ![](captures/lot-e-etape-7/accueil-telephone-apres.jpg) |
+| Rubrique `/rubriques/molecules` | ![](captures/lot-e-etape-7/rubrique-grand-avant.jpg) | ![](captures/lot-e-etape-7/rubrique-grand-apres.jpg) | ![](captures/lot-e-etape-7/rubrique-telephone-avant.jpg) | ![](captures/lot-e-etape-7/rubrique-telephone-apres.jpg) |
+| Molécules `/molecules` | ![](captures/lot-e-etape-7/molecules-grand-avant.jpg) | ![](captures/lot-e-etape-7/molecules-grand-apres.jpg) | ![](captures/lot-e-etape-7/molecules-telephone-avant.jpg) | ![](captures/lot-e-etape-7/molecules-telephone-apres.jpg) |
+| Fiche molécule `/molecules/1` | ![](captures/lot-e-etape-7/fiche-molecule-grand-avant.jpg) | ![](captures/lot-e-etape-7/fiche-molecule-grand-apres.jpg) | ![](captures/lot-e-etape-7/fiche-molecule-telephone-avant.jpg) | ![](captures/lot-e-etape-7/fiche-molecule-telephone-apres.jpg) |
+| Plantes `/plantes` | ![](captures/lot-e-etape-7/plantes-grand-avant.jpg) | ![](captures/lot-e-etape-7/plantes-grand-apres.jpg) | ![](captures/lot-e-etape-7/plantes-telephone-avant.jpg) | ![](captures/lot-e-etape-7/plantes-telephone-apres.jpg) |
+| Fiche plante `/plantes/1` | ![](captures/lot-e-etape-7/fiche-plante-grand-avant.jpg) | ![](captures/lot-e-etape-7/fiche-plante-grand-apres.jpg) | ![](captures/lot-e-etape-7/fiche-plante-telephone-avant.jpg) | ![](captures/lot-e-etape-7/fiche-plante-telephone-apres.jpg) |
+| Recettes `/recettes` | ![](captures/lot-e-etape-7/recettes-grand-avant.jpg) | ![](captures/lot-e-etape-7/recettes-grand-apres.jpg) | ![](captures/lot-e-etape-7/recettes-telephone-avant.jpg) | ![](captures/lot-e-etape-7/recettes-telephone-apres.jpg) |
+| Fiche recette `/recette/1` | ![](captures/lot-e-etape-7/fiche-recette-grand-avant.jpg) | ![](captures/lot-e-etape-7/fiche-recette-grand-apres.jpg) | ![](captures/lot-e-etape-7/fiche-recette-telephone-avant.jpg) | ![](captures/lot-e-etape-7/fiche-recette-telephone-apres.jpg) |
+| Administration `/admin` | ![](captures/lot-e-etape-7/admin-grand-avant.jpg) | ![](captures/lot-e-etape-7/admin-grand-apres.jpg) | ![](captures/lot-e-etape-7/admin-telephone-avant.jpg) | ![](captures/lot-e-etape-7/admin-telephone-apres.jpg) |
+| Connexion `/connexion` | ![](captures/lot-e-etape-7/connexion-grand-avant.jpg) | ![](captures/lot-e-etape-7/connexion-grand-apres.jpg) | ![](captures/lot-e-etape-7/connexion-telephone-avant.jpg) | ![](captures/lot-e-etape-7/connexion-telephone-apres.jpg) |
+
+Ce que j'y vois, et ce que les mesures des mêmes pages disent :
+
+| | Grand écran (souris) | Téléphone (tactile) |
+|---|---|---|
+| Boutons de moins de 44 px de haut, sur les dix pages | 0 avant ; 281 sur 321 après : ils reprennent la taille de leurs classes (36 ou 32 px) | 0 avant, 0 après |
+| Hauteur des pages | 3 à 13 % de moins ; `/connexion` inchangée | 0 à 7 % de moins |
+| En-tête et fil d'Ariane | Plus serrés : le bouton de recherche passe de 46 à 34 px de haut, la ligne du fil d'Ariane de 56 à 32 px | Inchangés |
+| Marges de côté | Inchangées | **Plus étroites : 11 px au lieu de 22** à 390 px (voir ci-dessous) |
+| Onglets d'une fiche | La deuxième rangée ne recouvre plus la première carte | Inchangés |
+
+Aucune des dix pages n'est cassée : rien ne se recouvre de plus, rien ne sort de la fenêtre, aucun bouton ne disparaît.
+
+**Les marges sur téléphone.** C'est l'effet le plus visible, et il n'est pas demandé : il découle de la mise en couche. Sous 640 px, la feuille imposait au conteneur 1,5 rem de marge de côté, et aux grilles 1,5 rem entre deux cartes. `index.css` porte ses propres règles pour `.container` et `.grid`, hors de toute couche : elles l'emportent maintenant. À 390 px, la marge de côté passe de 22 à 11 px et l'écart entre deux cartes de 22 à 15 px. Le texte de l'accueil va presque d'un bord à l'autre : voir les deux captures de l'accueil. Si tu préfères les marges d'avant, il faut le dire dans `index.css` (point 19) ; je n'ai pas choisi à ta place.
+
+**Tout le site, mesuré.** Les 396 pages gardées, ouvertes dans Chromium avant et après, aux deux écrans, une adresse de visiteur par page.
+
+| Mesure | Grand écran, avant → après | Téléphone, avant → après |
+|---|---|---|
+| Pages ouvertes, erreurs d'ouverture | 396, 0 → 396, 0 | 396, 0 → 396, 0 |
+| Boutons de moins de 44 px | 19 → 5 531 (attendu) | 81 → 83 |
+| Onglets qui sortent de leur liste | 488, sur 125 pages → 13, sur 2 pages | 488, sur 125 pages → 488, sur 125 pages |
+| Boutons dont le texte dépasse | 24, sur 18 pages → 13, sur 9 pages | 171, sur 64 pages → 146, sur 59 pages |
+| Pages qui défilent de côté | 0 → 0 | 71 → 64 |
+| Défilement de côté, cumulé | 0 → 0 | 10 057 px → 8 056 px |
+| Hauteur moyenne d'une page | 2 380 px → 2 224 px | 3 888 px → 3 768 px |
+
+Sur grand écran, je n'ai trouvé aucune page dégradée. Les onglets ne sortent plus de leur liste : à 44 px, chacun dépassait une liste de 36 px, sur 125 pages. Les boutons « de moins de 20 px » que le balayage relève après le correctif sont des cases à cocher (16 px), des interrupteurs (18 px) et, sur `/resines-encens`, 55 liens de texte « Conditions & références » : leur taille écrite, que la feuille gonflait à 44 px. Les marqueurs des cartes Leaflet s'affichent comme avant (vu sur `/carte-europeana`) ; les boutons de zoom reprennent la taille de Leaflet.
+
+**Les cartes : le garde-fou a échoué, puis son clic a été corrigé (`6b39322`).** Le premier passage complet du garde-fou sur le point e a donné 145 sur 150 : sur cinq pages de carte, le clic sur le premier marqueur n'ouvrait plus sa fenêtre. Un marqueur HTML (`htmlMarker`) est une boîte de taille nulle, dont le contenu, la pastille, est ce que le visiteur voit. La feuille donnait à cette boîte 44 px de côté, à la souris aussi : un carré invisible, à côté de la pastille, et c'est dans ce carré que le test cliquait. J'ai vérifié avant de toucher au test que rien n'a changé pour le visiteur : dans Chromium, avant et après le point e, sur `/carte-terroirs-recherche`, `/carte-plantes-gps` et `/carte-europeana`, un clic de souris sur la pastille ouvre la fenêtre, et la touche Entrée aussi. Le test clique maintenant le contenu du marqueur quand sa boîte est vide ; il n'est ni ignoré ni assoupli, et les quatorze pages de carte passent. Ce qui change vraiment : à la souris, le carré invisible de 44 px à côté de chaque pastille n'est plus cliquable. Au doigt, tout est comme avant — y compris un défaut que j'ai vu au passage : sur `/carte-terroirs-recherche`, un toucher sur la première pastille n'ouvre pas la fenêtre, avant comme après (non cherché plus loin, point 23).
+
+**Sur téléphone, dix-huit pages défilent un peu plus de côté.** C'est la dégradation que j'ai trouvée ; elle est petite, et je la signale ici plutôt que de la corriger.
+
+- Trois pages se mettent à défiler de côté, de 4 à 7 px : `/admin/molecule-kg-enrichment` (7 px), `/chronologie-botanique` (4 px), `/varietes/1` (4 px).
+- Quinze pages qui défilaient déjà défilent de 1 à 29 px de plus : `/admin/variety-images` (71 → 100), `/arbre-genealogique` (175 → 188), `/admin/molecules` (52 → 64), `/programmes-recherche/resines-cbd` (90 → 102), `/graphe-plante-molecule` (25 → 35), `/admin/sourcing` (18 → 27), `/admin/synergies`, `/laboratoire/matrice-interactive`, `/admin/validation`, `/admin/gbif-enrichment`, `/admin/thermal-matrix`, `/admin/enrichissements`, `/outils/generateur-formules`, `/synergies/graphe`, `/comparateur-terpenes`.
+- Dans l'autre sens : dix pages ne défilent plus de côté (`/structures`, `/hub-molecules`, `/patrimoine-menace`, `/graphe-references-axes`, `/bibliographie`, `/archives-olfactives` et quatre autres), et quarante défilent moins.
+
+La cause, sur les quatre pages que j'ai ouvertes pour la chercher (`/admin/molecule-kg-enrichment`, `/admin/molecules`, `/arbre-genealogique`, `/varietes/1`) : une rangée de boutons qui ne revient pas à la ligne. La règle « bouton d'icône » de la feuille s'appliquait aussi aux boutons « icône et texte » et leur donnait 7,5 px de marge intérieure ; la classe Tailwind du bouton l'emporte maintenant (9 ou 11 px), et chaque bouton gagne 4 à 8 px de large. Sur `/admin/variety-images`, c'est une rangée d'onglets, pour la même raison. Je n'ai pas ouvert les treize autres une à une. C'est ce que demande le brief ; ces rangées débordaient déjà, ou tenaient à 8 px près. Exemple, `/admin/molecule-kg-enrichment` à 390 px :
+
+| Avant | Après |
+|---|---|
+| ![](captures/lot-e-etape-7/debordement-telephone-avant.jpg) | ![](captures/lot-e-etape-7/debordement-telephone-apres.jpg) |
+
+Sur la capture « après », la barre du bas est coupée : dès qu'une page est plus large que l'écran, la barre s'étire à la largeur de la page. C'était déjà le cas sur les 71 pages qui défilaient de côté ; sur `/arbre-genealogique`, l'onglet « Menu » est hors de l'écran, avant comme après (point 22).
+
+Deux autres choses vues sur téléphone :
+
+- `/recherche-croisee` : six boutons de filtre font 37,5 px de haut au lieu de 44. Ils portent la classe `min-h-10` : c'est une classe Tailwind qui l'emporte, comme demandé.
+- Quatre pages sont plus hautes, de 9 à 54 px (`/galerie-botaniques`, `/recherche/fondements-theoriques`, `/admin/gbif-enrichment`, `/explorer-par-odeur`) ; 374 sont plus courtes.
+
+**Une panne plus ancienne, vue en regardant les fiches : non corrigée.** Une liste d'onglets (`TabsList`, `client/src/components/ui/tabs.tsx`) a une hauteur fixe de 36 px. Quand ses onglets tiennent sur plusieurs rangées, les rangées suivantes sortent de la liste. Sur téléphone, seule la première rangée se voit : une rangée sur neuf pour les 18 onglets de `/molecules/1`, une sur quatre pour les 17 onglets de `/plantes/1`. Les autres sont cachées sous la première carte, avant comme après le correctif. Sur grand écran, la deuxième rangée déborde sous la liste. 115 listes d'onglets en grille n'ont pas de hauteur libre. Le remède tient en une ligne (`h-9` → `h-auto min-h-9`) ; je l'ai essayé sans le garder, pour la capture de droite. Il change l'aspect de toutes les pages à onglets : c'est une décision à part (point 18).
+
+| `/molecules/1` à 390 px, avant | Après le point e | Avec le remède, non poussé |
+|---|---|---|
+| ![](captures/lot-e-etape-7/onglets-fiche-molecule-avant.jpg) | ![](captures/lot-e-etape-7/onglets-fiche-molecule-apres.jpg) | ![](captures/lot-e-etape-7/onglets-fiche-molecule-remede.jpg) |
+| `/plantes/1` : ![](captures/lot-e-etape-7/onglets-fiche-plante-avant.jpg) | ![](captures/lot-e-etape-7/onglets-fiche-plante-apres.jpg) | ![](captures/lot-e-etape-7/onglets-fiche-plante-remede.jpg) |
+
 ## Les six composants qu'aucune adresse n'atteint
 
 Le brief en compte sept. `GenerateurFormules` est de nouveau servi depuis le lot E0 (`/outils/generateur-formules`). Les fichiers des six autres restent en place.
@@ -612,6 +769,25 @@ Ce que la garde de l'administration a compté :
 - par l'ancienne adresse `/login?next=…` : même formulaire, même `next`, même arrivée ;
 - l'accueil et les sept pages de rubrique, sans session : aucun refus.
 
+### Après l'étape 7 (09.12)
+
+Sur `6b39322`, base de test, poste de la session.
+
+| Vérification | Résultat |
+|---|---|
+| Chaque commit de test, avant son correctif | rouge, comme attendu : a, 4 tests (deux sur les liens, deux sur JSON-LD) ; b, 8 tests et 2 du garde-fou ; c, 3 tests et les 2 pages de `CRASH_PAGES` ; d, 6 tests et 6 du garde-fou ; e, 3 tests et 2 du garde-fou ; f, les 3 tests de la barre et 1 du garde-fou ; g, les 4 tests des titres courts et l'en-tête à 1024 px |
+| `pnpm test` | vert : 140 fichiers, 1 872 tests, 1 ignoré |
+| `pnpm check` | vert |
+| `pnpm build:standalone` | vert |
+| `pnpm redirections --verifier`, `pnpm rubriques --verifier`, `pnpm fil-ariane --verifier` | à jour : 205 redirections ; 7 rubriques, 197 pages listées ; 403 pages du fil d'Ariane |
+| `python3 analyze-navigation.py` | code 0 |
+| `pnpm test:standalone`, en entier | vert : 150 tests sur 150 — 141 du garde-fou, 9 de la garde de l'administration. Un premier passage a donné 145 sur 150 : cinq pages de carte, voir « Étape 7 », e |
+| Balayage de tout le site, avant et après le point e | 396 pages, deux écrans, aucune erreur d'ouverture ; résultats dans « Étape 7 », e |
+
+Ce que le garde-fou vérifie de plus qu'après l'étape 6 : `/comparaison-molecules-simple?ids=1,2` affiche sa sélection ; le bouton d'une recette Colombie mène à sa fiche ; `/fils-narratifs/slug-1` et `/admin/san-andres/echantillons/1/modifier` s'ouvrent sans erreur dans la console ; le fil d'Ariane de l'en-tête, lu sur cinq pages et une page de rubrique, et le nom de l'objet gardé sur une fiche ; la feuille tactile, à la souris et au doigt ; la barre du bas sur un téléphone (quatre onglets, l'onglet allumé, la recherche, le menu des sept rubriques) ; l'en-tête à 1024 et à 1280 px.
+
+**Intégration continue.** Chaque commit de test est poussé seul : le contrôle « pnpm test » y est rouge, comme attendu, et redevient vert au commit suivant. Le test du point e (`37308aa`) est resté rouge pendant les points h, f et g, poussés avant son correctif : sur `b573086`, `26f6f50` et `f2fdf9c`, « pnpm test » échoue sur ses trois tests et sur eux seuls. Le résultat sur la tête de la branche se lit dans la pull request #9.
+
 ## Ce qui n'a pas pu être vérifié
 
 - **La vraie base.** Tout est vérifié sur la base de test. Les cinq pages en erreur de procédure s'y ouvrent ; je ne sais pas ce qu'elles font sur les données réelles. Requêtes en fin de rapport.
@@ -626,6 +802,11 @@ Ce que la garde de l'administration a compté :
 - **L'étape 5, commit par commit, dans l'intégration continue.** Poussée en une fois : seule la tête de la branche y est rejouée. Chaque rubrique est vérifiée sur le poste.
 - **La barre mobile et les fils d'Ariane, à l'œil.** Le test vérifie les motifs de la barre mobile dans le source ; je n'ai pas ouvert les 69 pages en largeur de téléphone.
 - **Les 19 liens vers une fiche recette.** Le test vérifie l'adresse écrite ; je n'ai pas cliqué chacun des dix-neuf dans un navigateur. La fiche `/recette/1` s'ouvre sans erreur dans le garde-fou.
+- **L'étape 7 sur un vrai téléphone.** « Tactile » veut dire ici Chromium réglé en téléphone (390 × 844, `pointer: coarse`). Je n'ai ouvert ni un vrai téléphone, ni Safari, ni Firefox, ni une tablette, ni un portable à écran tactile — sur ce dernier, la feuille s'applique ou non selon le pointeur que le navigateur déclare.
+- **Le point e, page par page, à l'œil.** J'ai regardé les quarante captures des dix pages et celles de dix autres pages que les mesures désignaient. Les 396 pages sont mesurées, pas regardées : une mesure ne voit pas une page devenue laide.
+- **Les 306 liens repointés, un à un.** Le test vérifie qu'aucun ne vise plus une adresse redirigée, et le test du plan que chaque adresse d'arrivée sert une page. Je ne les ai pas cliqués.
+- **Les deux pages protégées au point c, sur la vraie base.** Cowork n'y a trouvé aucune valeur fautive ; je n'ai vu que la base de test.
+- **Le fil d'Ariane des 403 pages dans un navigateur.** Le test le calcule pour chaque page du plan ; le garde-fou le lit dans Chromium sur six pages.
 
 ## Ce qui reste ouvert
 
@@ -654,22 +835,22 @@ Ce que la garde de l'administration a compté :
 | `/admin/galerie` (était `/galerie`) | `<Select.Item />` à valeur vide | Réparée |
 | `/admin/liaison-cigarillos-molecules` | `g.map is not a function` | Réparée. Sans en-tête ni pied de page : à corriger au début de l'étape 5. |
 | `/landraces/:slug`, quand la fiche existe | `percentage.toFixed is not a function` | Réparée |
-| `/storyline/:slug`, quand le fil narratif existe | `JSON.parse` d'une colonne qui ne contient pas du JSON. La valeur de la base de test est synthétique : à confirmer sur la vraie base, mais la lecture n'est pas protégée. | **Plante toujours** |
-| `/admin/san-andres/echantillons/:id/modifier` (était `/san-andres/echantillon/:id/edit`) | `Cannot read properties of null (reading 'includes')` : `climaticAxis` et `usage` sont lues comme du JSON, et la base de test y porte du texte quelconque. À confirmer sur la vraie base (requête 4). | **Plante toujours** |
+| `/storyline/:slug` (aujourd'hui `/fils-narratifs/:slug`), quand le fil narratif existe | `JSON.parse` d'une colonne qui ne contient pas du JSON. La valeur de la base de test est synthétique : à confirmer sur la vraie base, mais la lecture n'est pas protégée. | Plantait encore le 07.12. *Protégée à l'étape 7, point c.* |
+| `/admin/san-andres/echantillons/:id/modifier` (était `/san-andres/echantillon/:id/edit`) | `Cannot read properties of null (reading 'includes')` : `climaticAxis` et `usage` sont lues comme du JSON, et la base de test y porte du texte quelconque. À confirmer sur la vraie base (requête 4). | Plantait encore le 07.12. *Protégée à l'étape 7, point c.* |
 
-Les deux pages qui plantent encore sont de la même famille : une colonne de texte lue comme du JSON, sans protection. Aucune session ne les a en charge à ma connaissance.
+Les deux dernières étaient de la même famille : une colonne de texte lue comme du JSON, sans protection. *Réglé à l'étape 7, point c* : les huit pages s'ouvrent, et le garde-fou les ouvre à chaque poussée. Sur la copie de la vraie base du 14.11, Cowork n'a trouvé aucune valeur fautive.
 
 **5. `/molecule/:id`** : `bibliographySources.getPubChemLiterature` répondait par une erreur 500 quand PubChem ne répond pas. Réparé par la suite du lot E0 : erreur typée, et la page le dit.
 
 **6. `/historique-formules`** : sans session, `formulas.getHistory` répond 401 et la page reste vide. La ligne est déjà à trancher.
 
-**6 bis. `/compare` ne lit jamais sa sélection.** La page cherche `?ids=…` dans l'adresse que rend `useLocation()` de wouter, qui ne contient pas la chaîne de requête. `/compare?ids=1,2` affiche donc « Aucune molécule sélectionnée », comme `/compare`. Vu en ouvrant la page pour compter son pied de page ; la ligne est à trancher (quel comparateur garder), je n'ai rien corrigé.
+**6 bis. `/compare` ne lit jamais sa sélection.** *Réglé à l'étape 7, point b* (la page est servie à `/comparaison-molecules-simple` depuis l'étape 5). La page cherchait `?ids=…` dans l'adresse que rend `useLocation()` de wouter, qui ne contient pas la chaîne de requête. `/compare?ids=1,2` affichait donc « Aucune molécule sélectionnée », comme `/compare`. La ligne reste à trancher (quel comparateur garder).
 
 ### Pour les étapes suivantes
 
 **7. Dix composants lisent leur propre adresse** (`useRoute`), comme le faisait `LeafEconomyForm`, traité à l'étape 4. *Réglé à l'étape 5* pour les cinq dont la page a changé d'adresse : `AromaticRarityDetailPage`, `NicotianaSpeciesDetail`, `RecetteColombie`, `TobaccoLandraceDetail`, `VarietyGenealogyPage` ; un test veille. Les cinq autres n'ont pas bougé (`LeafEconomyDetail`, `MatierePremierePage`, `OdeurSitueeDetail`, `PrototypeDetail`, `TestExtractionDetail`).
 
-**8. Liens internes vers une adresse redirigée : 468 chaînes dans 139 fichiers, pour 81 adresses**, relevées dans tout `client/src` après l'étape 4 (474 chaînes dans 141 fichiers après l'étape 3), et toujours 468 après l'étape 5 : ce sont les lignes « rediriger » du plan, que l'étape 5 ne touche pas. Aucune ne vise l'ancienne adresse d'un outil passé sous `/admin`, ni, depuis l'étape 5, celle d'une page publique renommée. Ils fonctionnent, par la redirection. Avant l'étape 3, ils étaient 124 dans 41 fichiers : les 75 adresses qui affichaient une page sont devenues des redirections.
+**8. Liens internes vers une adresse redirigée.** *Réglé à l'étape 7, point a : il n'en reste aucun, et un test l'interdit.* État d'avant : **468 chaînes dans 139 fichiers, pour 81 adresses**, relevées dans tout `client/src` après l'étape 4 (474 chaînes dans 141 fichiers après l'étape 3), et toujours 468 après l'étape 5 : ce sont les lignes « rediriger » du plan, que l'étape 5 ne touche pas. Aucune ne vise l'ancienne adresse d'un outil passé sous `/admin`, ni, depuis l'étape 5, celle d'une page publique renommée. Ils fonctionnent, par la redirection. Avant l'étape 3, ils étaient 124 dans 41 fichiers : les 75 adresses qui affichaient une page sont devenues des redirections.
 
 | Adresse redirigée | Fichiers |
 |---|---|
@@ -689,33 +870,47 @@ Le brief ne repointe les liens qu'à l'étape 5, pour les pages renommées ; c'e
 
 Quinze entrées du menu d'avant l'étape 6 visaient une adresse redirigée, pour treize adresses : `/terroirs`, `/aromatic-rarities`, `/final-recipes`, `/analysis-hub` (deux fois), `/smiles`, `/genealogy`, `/leaf-economies`, `/gcms-chromatograms`, `/ms-spectra`, `/compound-search`, `/percepts`, `/stats-olfactives`, `/recherche-avancee` (deux fois). Elles fonctionnaient ; la réécriture du menu, à l'étape 6, les a toutes retirées. Le rapport de l'étape 3 en comptait cinq : c'était faux, il y en avait seize (ces quinze et `/admin/extraction-methods`, repointée à l'étape 4).
 
-**8 bis. Relevé à l'étape 3, hors périmètre, non corrigé.**
+**8 bis. Relevé à l'étape 3, hors périmètre.** Trois des quatre points sont réglés à l'étape 7.
 
-- `server/redirections.test.ts` existait avant le lot. Il ne lit pas le code : il compare des listes écrites dans le test à elles-mêmes. Il affirme encore que `/gammes` redirige vers `/gammes-hub`. Il passe, et ne protège rien. Je ne l'ai pas modifié ; le test réel est dans `server/plan-du-site.test.ts`, `server/table-des-redirections.test.ts` et le garde-fou.
-- `client/src/components/layout/TabsContainer.tsx` exporte deux aides de redirection (`createLegacyRedirect` et un crochet voisin) que rien n'appelle.
-- `server/wikidata.ts` écrit l'identifiant JSON-LD d'une molécule à l'adresse `/molecule/<id>`, qui redirige maintenant vers `/molecules/<id>`.
-- Le fil d'Ariane de l'en-tête donne à `/statistiques` le parent « Dashboard » (`/dashboard`) : ce lien mène maintenant à `/admin`. La table de `DynamicBreadcrumb.tsx` est à revoir à l'étape 6, avec les nouveaux titres.
+- `server/redirections.test.ts` existait avant le lot. Il ne lit pas le code : il compare des listes écrites dans le test à elles-mêmes. Il affirme encore que `/gammes` redirige vers `/gammes-hub`. Il passe, et ne protège rien. *Réglé à l'étape 7, point h : réécrit, il lit la vraie table.*
+- `client/src/components/layout/TabsContainer.tsx` exporte deux aides de redirection (`createLegacyRedirect` et un crochet voisin) que rien n'appelle. **Toujours ouvert.**
+- `server/wikidata.ts` écrivait l'identifiant JSON-LD d'une molécule à l'adresse `/molecule/<id>`, qui redirige vers `/molecules/<id>`. *Réglé à l'étape 7, point a.*
+- Le fil d'Ariane de l'en-tête donne à `/statistiques` le parent « Dashboard » (`/dashboard`) : ce lien menait à `/admin`. *Réglé à l'étape 7, point d : la table est tirée du tableur.*
 - Le service worker (garde-fou 9 du brief) : regardé à l'étape 6, voir « Étape 6 ».
 
 **9. Le brief compte treize pages publiques à « écritures intégrées » ; le tableur en porte douze** : `/axes-recherche`, `/axes-recherche/:code`, `/landraces`, `/matieres-premieres/:id`, `/molecular-transformations`, `/molecules/:id`, `/plants-legacy`, `/recette/:id`, `/references-v3`, `/storyline/:slug`, `/tps-genes`, `/varietes/:id`. Aucune n'est modifiée.
 
-**10. `CLAUDE.md` est à jour pour les étapes 0 à 6** : la commande `pnpm rubriques`, le menu et les pages de rubrique, la feuille `mobile-touch.css`, le tableau des lots.
+**10. `CLAUDE.md` est à jour pour les étapes 0 à 7** : les commandes `pnpm rubriques` et `pnpm fil-ariane`, le menu et les pages de rubrique, les liens sans redirection, le fil d'Ariane, la barre du bas, l'en-tête, la feuille `mobile-touch.css`, le tableau des lots.
 
-**11. Pull requests.** #5, « Lot E — Navigation » : étapes 0 à 4, passée de brouillon à prête le 09.12, contrôles verts sur `d59f730`, fusionnée dans `main` le 09.12 (`b21db32`). #8, « Lot E — étapes 5 et 6 » : ouverte en brouillon le 09.12 sur la branche `claude/lot-e-etapes-5-6-179682310322819`, empilée sur la #5 ; contrôles verts sur `8aee31b` (étape 5). `main` y est fusionné depuis la fusion de la #5 (`81e7581`, sans changement de contenu ni conflit) : la #8 ne montre plus que les étapes 5 et 6. `main` y est fusionné une seconde fois après le lot D0 (`6ee41d4`, deux conflits réglés en gardant les deux côtés), et la #8 passe de brouillon à prête le 09.12.
+**11. Pull requests.** #5, « Lot E — Navigation » : étapes 0 à 4, passée de brouillon à prête le 09.12, contrôles verts sur `d59f730`, fusionnée dans `main` le 09.12 (`b21db32`). #8, « Lot E — étapes 5 et 6 » : ouverte en brouillon le 09.12 sur la branche `claude/lot-e-etapes-5-6-179682310322819`, empilée sur la #5 ; contrôles verts sur `8aee31b` (étape 5). `main` y est fusionné depuis la fusion de la #5 (`81e7581`, sans changement de contenu ni conflit) : la #8 ne montre plus que les étapes 5 et 6. `main` y est fusionné une seconde fois après le lot D0 (`6ee41d4`, deux conflits réglés en gardant les deux côtés), et la #8 passe de brouillon à prête le 09.12 (tête `18c8b40`, contrôles verts). #9, « Lot E — étape 7, finitions » : ouverte en brouillon le 09.12 sur la branche `claude/lot-e-etape-7-179682913521844`, empilée sur la #8 ; elle ne montrera que l'étape 7 une fois la #8 fusionnée.
 
 ### Après l'étape 6
 
-**12. La barre du bas, sur téléphone : quels onglets ?** Elle garde Accueil, Atelier, Atlas, Biblio., Projet. Avec sept rubriques, il faut choisir : par exemple Accueil, trois rubriques et un onglet « Menu » qui ouvre le menu complet ; ou Accueil, Recherche et « Menu ». Je n'ai pas choisi à ta place.
+**12. La barre du bas, sur téléphone : quels onglets ?** *Réglé à l'étape 7, point f : Accueil · Découvrir · Rechercher · Menu (décision du 09.12).* Elle gardait Accueil, Atelier, Atlas, Biblio., Projet. Avec sept rubriques, il faut choisir : par exemple Accueil, trois rubriques et un onglet « Menu » qui ouvre le menu complet ; ou Accueil, Recherche et « Menu ». Je n'ai pas choisi à ta place.
 
-**13. Les pages de rubrique n'ont pas de ligne dans le tableur.** Le plan compte 481 adresses ; `/rubriques/:nom` n'y est pas, et le test l'admet par une exception écrite. Si tu préfères qu'elles y soient, il faut dire à quelle rubrique et à quel sort elles appartiennent ; plusieurs comptes du test changent alors (481 lignes, 396 pages gardées).
+**13. Les pages de rubrique n'ont pas de ligne dans le tableur.** *Décision du 09.12 : on garde l'exception.* Le plan compte 481 adresses ; `/rubriques/:nom` n'y est pas, et le test l'admet par une exception écrite. Si tu préfères qu'elles y soient, il faut dire à quelle rubrique et à quel sort elles appartiennent ; plusieurs comptes du test changent alors (481 lignes, 396 pages gardées).
 
-**14. `client/src/mobile-touch.css`** impose ses marges et ses tailles à tous les boutons et à tous les liens du site, sur grand écran aussi, et annule les classes qui cachent un bouton d'icône. Je ne l'ai corrigé que pour l'en-tête. Le reste du site est à regarder : c'est un sujet d'aspect, hors de ce lot.
+**14. `client/src/mobile-touch.css`.** *Réglé à l'étape 7, point e, avec des effets visibles à relire.* Elle imposait ses marges et ses tailles à tous les boutons et à tous les liens du site, sur grand écran aussi, et annulait les classes qui cachent un bouton d'icône.
 
-**15. Le fil d'Ariane ne suit pas les rubriques.** `DynamicBreadcrumb.tsx` est une table écrite à la main, avec les parents de l'ancien menu et quelques libellés anglais. Faire de la rubrique le parent de chaque page demande de la refaire à partir du tableur : je ne l'ai pas fait sans demande.
+**15. Le fil d'Ariane ne suit pas les rubriques.** *Réglé à l'étape 7, point d.* `DynamicBreadcrumb.tsx` était une table écrite à la main, avec les parents de l'ancien menu et quelques libellés anglais. 
 
-**16. L'accueil mène encore à d'anciennes adresses** (par exemple `/plants`, première des « cinq portes ») : elles redirigent en un saut. C'est le point 8.
+**16. L'accueil menait encore à d'anciennes adresses** (par exemple `/plants`, première des « cinq portes »). *Réglé à l'étape 7, point a.*
 
-**17. Le menu commence à 1280 px.** Si tu veux le garder dès 1024 px, il faut des titres plus courts dans la barre (« Plantes », « Matières », « Traditions », « Projet »), le titre complet restant dans le panneau. C'est une décision de libellé.
+**17. Le menu commence à 1280 px.** *Réglé à l'étape 7, point g : dès 1024 px, sous des titres courts (décision du 09.12).* Si tu voulais le garder dès 1024 px, il faut des titres plus courts dans la barre (« Plantes », « Matières », « Traditions », « Projet »), le titre complet restant dans le panneau.
+
+### Après l'étape 7
+
+**18. Les onglets sur plusieurs rangées sont cachés** (hors périmètre, non corrigé). `TabsList` (`client/src/components/ui/tabs.tsx`) a une hauteur fixe de 36 px ; une liste en grille dont les onglets tiennent sur plusieurs rangées laisse les suivantes sortir, sous le contenu. Sur téléphone, `/molecules/1` ne montre qu'une rangée d'onglets sur neuf, `/plantes/1` une sur quatre ; 125 pages ont au moins un onglet qui sort de sa liste sur téléphone, avant comme après l'étape 7. Remède essayé, non poussé : `h-9` → `h-auto min-h-9`, une ligne, qui change l'aspect de toutes les pages à onglets. Captures dans « Étape 7 », e. **C'est la panne la plus gênante que j'aie vue sur téléphone ; elle demande une décision.**
+
+**19. `client/src/index.css` porte environ 1 700 lignes hors de toute couche**, qui l'emportent sur les classes Tailwind comme le faisait `mobile-touch.css` : marges de `.container` et écarts de `.grid` par largeur d'écran, champs de saisie à 16 px et 44 px, `table { display: block }` sur écran tactile, et d'autres. L'étape 7 n'en a mis en couche que trois blocs, ceux des boutons. Deux suites possibles : les marges de côté sur téléphone (11 px depuis le point e, 22 avant) se règlent là ; et tant que ces règles sont hors couche, une classe Tailwind posée sur un conteneur, une grille ou un champ peut rester sans effet.
+
+**20. Trois adresses sans route ni ligne du plan** : `/gammes/bio-lab`, `/formulation`, `/outils/calculateur`. L'ancien `server/redirections.test.ts` les citait comme servies ; elles affichent la page 404. Le test réécrit le constate. En cherchant les liens morts du point b, j'ai relevé une quarantaine d'autres adresses écrites dans le client qui ne mènent à aucune route (des liens bâtis à partir d'une donnée, pour la plupart) et des images absentes : je ne les ai ni vérifiées une à une ni corrigées. `server/liens-internes.test.ts` ne surveille que le menu, les visites guidées et deux pages.
+
+**21. L'onglet « Découvrir » s'allume sur `/connexion`, `/404`, `/favoris`, `/mes-favoris` et `/mon-tableau-de-bord`** : le tableur range ces pages dans la rubrique « Découvrir ». Si ce n'est pas voulu, c'est le tableur qu'il faut changer, pas la barre.
+
+**22. La barre du bas sort de l'écran sur une page plus large que lui.** Sur téléphone, 64 pages défilent de côté (71 avant le point e) ; la barre s'y étire à la largeur de la page, et l'onglet « Menu », le dernier, peut se trouver hors de l'écran (`/arbre-genealogique`). Le défaut est celui de ces pages, pas de la barre ; il existait avec les cinq onglets. Les trois pages qui défilent de côté depuis le point e et les quinze qui défilent davantage sont listées dans « Étape 7 », e.
+
+**23. Relevés en passant, non corrigés.** `client/index.html` écrit `og:url` à `https://perfumum.manus.space/`. Le fil d'Ariane a toujours trois niveaux : une fiche a pour parent sa rubrique, pas sa liste (règle du brief). `/recherche-croisee` : six boutons de filtre à 37,5 px sur téléphone (`min-h-10`). `/carte-terroirs-recherche`, au doigt : un toucher sur la première pastille n'ouvre pas sa fenêtre (vu une fois, dans Chromium réglé en téléphone, avant comme après le point e ; non cherché plus loin). Sur écran tactile, la boîte de 44 px d'un marqueur de carte est posée à côté de sa pastille, pas centrée dessus.
 
 ## Requêtes à rejouer sur une copie de la vraie base
 
@@ -738,13 +933,21 @@ Lecture seule. Elles disent si les cinq pages en erreur de procédure le 16.11 s
 SELECT COUNT(*) AS plantes FROM plants;
 ```
 
-**4. Le formulaire d'échantillon de San Andrés, en modification** (`/admin/san-andres/echantillons/:id/modifier`). Il plante sur la base de test parce que deux colonnes de texte, lues comme du JSON, n'en contiennent pas. Combien d'échantillons réels sont dans ce cas ? Attendu : 0 sur les deux lignes ; sinon, le formulaire plante pour ces échantillons.
+**4. Le formulaire d'échantillon de San Andrés, en modification** (`/admin/san-andres/echantillons/:id/modifier`). Il plantait sur la base de test parce que deux colonnes de texte, lues comme du JSON, n'en contiennent pas. Combien d'échantillons réels sont dans ce cas ? *Depuis l'étape 7, point c, le formulaire ne plante plus : une valeur illisible est lue comme une liste vide. Relevé de Cowork sur la copie du 14.11 : six listes et cinq NULL pour chaque colonne, aucune valeur fautive.* La requête reste utile après un import : attendu, 0 sur les deux lignes ; sinon, ces échantillons s'affichent sans leurs axes ou leurs usages.
 
 ```sql
 SELECT COUNT(*) AS echantillons,
        SUM(climatic_axis IS NOT NULL AND climatic_axis <> '' AND NOT JSON_VALID(climatic_axis)) AS axes_illisibles,
        SUM(`usage` IS NOT NULL AND `usage` <> '' AND NOT JSON_VALID(`usage`)) AS usages_illisibles
 FROM leaf_economies;
+```
+
+**4 bis. Les fils narratifs croisés** (`/fils-narratifs/:slug`), protégés au même point c. Relevé de Cowork sur la copie du 14.11 : sept NULL et une liste JSON. Après un import, attendu : 0.
+
+```sql
+SELECT COUNT(*) AS fils,
+       SUM(cross_storyline_ids IS NOT NULL AND cross_storyline_ids <> '' AND NOT JSON_VALID(cross_storyline_ids)) AS croisements_illisibles
+FROM storylines;
 ```
 
 **5. Pour le lot D : ce que les pages de sourcing montrent sans session.** Sur le site branché à la copie, sans se connecter, ouvrir `/admin/sourcing` et `/admin/sourcing/tabac`. Sur la base de test, les fournisseurs s'affichent. Combien de lignes, et avec quels contacts, sont ainsi lisibles ?
