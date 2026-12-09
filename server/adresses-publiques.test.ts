@@ -29,7 +29,7 @@ import { adresseDExemple } from "./test-support/pages-gardees";
 import { estGardee, estRenommee, lirePlan, motif, RUBRIQUES_PUBLIQUES } from "./test-support/plan-du-site";
 
 /** Les rubriques faites, dans l'ordre du brief (Découvrir, Traditions et patrimoine, Molécules, Relations, Projet et sources, Matières et formules, Plantes et terroirs). */
-export const RUBRIQUES_RENOMMEES: string[] = ["Découvrir", "Traditions et patrimoine", "Molécules", "Relations", "Projet et sources"];
+export const RUBRIQUES_RENOMMEES: string[] = ["Découvrir", "Traditions et patrimoine", "Molécules", "Relations", "Projet et sources", "Matières et formules"];
 
 /** Le nombre d'adresses renommées par rubrique, tel que le brief le donne. */
 const ATTENDU: Record<string, number> = {
@@ -71,6 +71,27 @@ describe("lot E, étape 5 : le plan", () => {
   it("les rubriques faites sont des rubriques publiques, chacune une fois", () => {
     expect(RUBRIQUES_RENOMMEES.filter(rubrique => !RUBRIQUES_PUBLIQUES.includes(rubrique))).toEqual([]);
     expect(new Set(RUBRIQUES_RENOMMEES).size).toBe(RUBRIQUES_RENOMMEES.length);
+  });
+});
+
+/**
+ * `/recettes/:slug` servait les fiches de cigarillos, et dix-neuf liens du client lui donnaient un
+ * identifiant de recette : ils ouvraient une fiche de cigarillo introuvable. L'adresse redirige vers
+ * `/recettes-cigarillos/:slug` et ne doit pas être réutilisée (brief, étape 5) : une fiche recette
+ * s'écrit `/recette/<id>`, une fiche de cigarillo `/recettes-cigarillos/<slug>`.
+ */
+describe("lot E, étape 5 : /recettes/:slug n'est pas réutilisée", () => {
+  it("aucune adresse /recettes/<…> n'est écrite en dur dans le client", () => {
+    const defauts: string[] = [];
+    for (const fichier of fichiersDe(client)) {
+      if (path.basename(fichier) === "App.tsx" || /\.test\.tsx?$/.test(fichier)) continue;
+      fs.readFileSync(fichier, "utf8")
+        .split("\n")
+        .forEach((texte, rang) => {
+          if (/["'`]\/recettes\/[^"'`]/.test(texte)) defauts.push(`${path.relative(root, fichier)}:${rang + 1} ${texte.trim().slice(0, 100)}`);
+        });
+    }
+    expect(defauts).toEqual([]);
   });
 });
 
