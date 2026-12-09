@@ -1,19 +1,21 @@
 /**
- * Repointe les liens internes vers l'adresse où la page est servie (lot E, étapes 4 et 5).
+ * Repointe les liens internes vers l'adresse où la page est servie (lot E, étapes 4, 5 et 7).
  *
  *   pnpm exec tsx tools/repointer-liens.ts --rubrique admin              liste, n'écrit rien
  *   pnpm exec tsx tools/repointer-liens.ts --rubrique admin --appliquer  écrit
+ *   pnpm exec tsx tools/repointer-liens.ts --rediriger [--appliquer]     les lignes « rediriger » du plan
  *
  * Quand une page change d'adresse, l'ancienne entre dans la table des
  * redirections : tout lien continue de fonctionner. Ce script évite au site
  * de passer par sa propre redirection : il réécrit, dans `client/src`, chaque
  * adresse écrite en dur qui vise l'ancienne adresse d'une page renommée.
  *
- * Il ne touche qu'aux pages renommées de la rubrique demandée (colonne
- * `rubrique` de docs/plan-du-site.tsv), et seulement une fois leur route
- * déplacée dans App.tsx et la table refaite (`pnpm redirections`). Les
- * lignes « rediriger » du plan (`/plants/:id`, `/molecule/:id`…) ne sont pas
- * de son ressort.
+ * Avec `--rubrique`, il ne touche qu'aux pages renommées de la rubrique
+ * demandée (colonne `rubrique` de docs/plan-du-site.tsv), et seulement une
+ * fois leur route déplacée dans App.tsx et la table refaite
+ * (`pnpm redirections`). Avec `--rediriger`, il vise les adresses que le
+ * plan ne fait que rediriger (sort « rediriger » ou « retirer » :
+ * `/plants/:id`, `/molecule/:id`…), toutes rubriques confondues.
  *
  * Ce qu'il réécrit : chaînes et gabarits (`/plants/${id}/edit`), requête et
  * ancre gardées. Les clés d'objet aussi : la table du fil d'Ariane
@@ -28,7 +30,10 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { adresseRedirigee } from "../client/src/lib/redirections";
 import { firstRouteFor, routesDuSite, type DeclaredRoute } from "../server/test-support/client-routes";
-import { estGardee, estRenommee, lirePlan, motif } from "../server/test-support/plan-du-site";
+import { estGardee, estRedirigee, estRenommee, lirePlan, motif } from "../server/test-support/plan-du-site";
+
+/** Ce qu'on repointe : les pages renommées d'une rubrique, ou les adresses que le plan redirige. */
+export type Cible = string | { rediriger: true };
 
 type Remplacement = { fichier: string; ligne: number; debut: number; fin: number; avant: string; apres: string };
 type Laisse = { fichier: string; ligne: number; texte: string; raison: string };
@@ -55,13 +60,14 @@ function fichiersDe(dossier: string): string[] {
   });
 }
 
-export function repointer(root: string, rubrique: string): { remplacements: Remplacement[]; laisses: Laisse[] } {
+export function repointer(root: string, cible: Cible): { remplacements: Remplacement[]; laisses: Laisse[] } {
   const { lignes } = lirePlan(fs.readFileSync(path.join(root, "docs", "plan-du-site.tsv"), "utf8"));
   const routes = routesDuSite(root);
-  /** Anciennes adresses des pages renommées de la rubrique. */
-  const quittees = new Set(lignes.filter(ligne => estGardee(ligne) && estRenommee(ligne) && ligne.rubrique === rubrique).map(ligne => motif(ligne.route)));
+  /** Anciennes adresses des pages renommées de la rubrique, ou adresses que le plan redirige. */
+  const visee = typeof cible === "string" ? (ligne: (typeof lignes)[number]) => estGardee(ligne) && estRenommee(ligne) && ligne.rubrique === cible : estRedirigee;
+  const quittees = new Set(lignes.filter(visee).map(ligne => motif(ligne.route)));
 
-  /** La redirection à suivre pour une adresse, si elle vise une page renommée de la rubrique. */
+  /** La redirection à suivre pour une adresse, si elle vise une des adresses quittées. */
   const redirectionDe = (pathname: string): DeclaredRoute | undefined => {
     const route = firstRouteFor(pathname, routes);
     return route?.fromTable && route.redirectTo !== undefined && quittees.has(motif(route.path)) ? route : undefined;
@@ -120,12 +126,13 @@ function main(): number {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const rang = process.argv.indexOf("--rubrique");
   const rubrique = rang === -1 ? undefined : process.argv[rang + 1];
-  if (!rubrique) {
-    console.error("Usage : tsx tools/repointer-liens.ts --rubrique <rubrique du plan> [--appliquer]");
+  const rediriger = process.argv.includes("--rediriger");
+  if (!rubrique === !rediriger) {
+    console.error("Usage : tsx tools/repointer-liens.ts (--rubrique <rubrique du plan> | --rediriger) [--appliquer]");
     return 1;
   }
   const appliquer = process.argv.includes("--appliquer");
-  const { remplacements, laisses } = repointer(root, rubrique);
+  const { remplacements, laisses } = repointer(root, rediriger ? { rediriger: true } : (rubrique as string));
 
   const parFichier = new Map<string, Remplacement[]>();
   for (const remplacement of remplacements) parFichier.set(remplacement.fichier, [...(parFichier.get(remplacement.fichier) ?? []), remplacement]);
