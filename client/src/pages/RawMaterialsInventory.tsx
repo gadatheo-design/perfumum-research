@@ -223,7 +223,7 @@ export default function RawMaterialsInventory() {
                   )}
                   
                   <div className="pt-2 flex justify-end">
-                    <Link href={`/raw-materials/${material.id}`}>
+                    <Link href={`/matieres-premieres/${material.id}/dossier`}>
                       <Button variant="ghost" size="sm">
                         Voir détails
                         <ExternalLink className="h-4 w-4 ml-1" />

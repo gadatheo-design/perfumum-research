@@ -60,7 +60,7 @@ export function MobileBottomNav() {
       label: "Atlas",
       path: "/fils-narratifs",
       activePattern:
-        /^\/(storylines|storyline|fils-narratifs|galerie-olfactive|atlas|civilisations|traditions-olfactives|carte-europeana|archives-olfactives|timeline|calendrier-recherche|feuille-de-route|phylogenetique|genealogy|ghost|leaf-economies|carte-plantes|nicotiana-explorer|classification-phylogenetique|europeana|comparaison-genres)/
+        /^\/(storylines|storyline|fils-narratifs|galerie-olfactive|atlas|civilisations|traditions-olfactives|carte-europeana|archives-olfactives|timeline|calendrier-recherche|feuille-de-route|evolution-recettes|phylogenetique|genealogy|ghost|leaf-economies|carte-plantes|nicotiana-explorer|classification-phylogenetique|europeana|comparaison-genres)/
     },
     {
       icon: <Library className="h-5 w-5" />,

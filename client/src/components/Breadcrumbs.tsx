@@ -65,6 +65,8 @@ const labelMap: Record<string, string> = {
   // Recettes & Accords
   "accords": "Accords",
   "experimental-accords": "Accords Expérimentaux",
+  "accords-experimentaux": "Accords Expérimentaux",
+  "recettes-cigarillos": "Recettes de cigarillos",
   
   // Résines CBD
   "resines-cbd": "Résines CBD",
@@ -146,6 +148,7 @@ const labelMap: Record<string, string> = {
   // Tabacs & Associations
   "tabacs-resines": "Tabacs & Résines",
   "associations": "Associations",
+  "associations-resines-tabacs": "Associations",
   "fournisseurs": "Fournisseurs",
   
   // Dashboards
@@ -192,6 +195,8 @@ const labelMap: Record<string, string> = {
   "matieres-premieres": "Matières Premières",
   "raw-materials": "Matières Premières",
   "raw-material": "Matière Première",
+  "dossier": "Dossier",
+  "colombie": "Colombie",
   "suppliers": "Fournisseurs",
   "supplier": "Fournisseur",
   "inventory": "Inventaire",

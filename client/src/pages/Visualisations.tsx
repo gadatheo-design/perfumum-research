@@ -310,7 +310,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Timeline Recettes",
       description: "Évolution chronologique des recettes",
-      path: "/timeline-recettes",
+      path: "/evolution-recettes",
       icon: <FlaskConical className="h-6 w-6" />,
       tags: ["Timeline", "Recettes", "Évolution"]
     }

@@ -116,7 +116,7 @@ const updates: Update[] = [
       { text: "Timeline botanique (T0-T4) avec scroll horizontal", link: "/timeline-botanique" },
       { text: "Page Botanique critique avec texte théorique", link: "/botanique-critique" },
       { text: "Variétés fantômes (tabac et cannabis)", link: "/varietes-fantomes" },
-      { text: "Recettes radicales (R-11 à R-18)", link: "/recettes-leaf-economies" },
+      { text: "Recettes radicales (R-11 à R-18)", link: "/recettes-radicales" },
     ],
   },
   {

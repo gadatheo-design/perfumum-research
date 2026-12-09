@@ -301,7 +301,7 @@ export default function GenerateurFormules() {
                             </Button>
                           </>
                         )}
-                        <Link href="/historique-formules">
+                        <Link href="/outils/historique-formules">
                           <Button variant="ghost" size="sm">
                             <History className="w-4 h-4 mr-2" />
                             Historique

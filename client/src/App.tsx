@@ -717,7 +717,7 @@ function Router() {
       
       {/* === RECETTES DE CIGARILLOS === */}
       <LazyRoute path="/recettes-cigarillos" component={CigarilloRecipes} />
-      <Route path="/recettes/:slug">{() => <WithLayout><RecipeDetail /></WithLayout>}</Route>
+      <Route path="/recettes-cigarillos/:slug">{() => <WithLayout><RecipeDetail /></WithLayout>}</Route>
       
       {/* === PROTOCOLES TECHNIQUES === */}
       <LazyRoute path="/protocoles" component={TechnicalProtocols} />
@@ -734,7 +734,7 @@ function Router() {
       <LazyRouteRaw path="/affirmations-et-preuves" component={ClaimsAndProofs} />
       
       {/* === MATIÈRES PREMIÈRES RARES === */}
-      <LazyRoute path="/aromatic-rarities/:id" component={AromaticRarityDetailPage} />
+      <LazyRoute path="/matieres-premieres-rares/:id" component={AromaticRarityDetailPage} />
       <LazyRouteRaw path="/matieres-premieres-rares" component={AromaticRarities} />
 
       {/* === CONSERVATION === */}
@@ -757,9 +757,9 @@ function Router() {
       <LazyRouteRaw path="/gammes/pheromones" component={GammePheromones} />
       <Route path="/gammes/raretes">{() => <WithLayout><GammeRaretes /></WithLayout>}</Route>
       
-      <LazyRoute path="/colombie" component={ColombieLine} />
+      <LazyRoute path="/gammes/colombie" component={ColombieLine} />
       <LazyRoute path="/corpus-burkina" component={CorpusBurkinaFaso} />
-      <Route path="/recette/colombie/:id">{() => <WithLayout><RecetteColombie /></WithLayout>}</Route>
+      <Route path="/gammes/colombie/recette/:id">{() => <WithLayout><RecetteColombie /></WithLayout>}</Route>
       <LazyRoute path="/admin/sourcing/reseau" component={Sourcing} />
       <LazyRoute path="/admin/sourcing/colombie" component={SourcingColombie} />
       <LazyRoute path="/admin/sourcing/france" component={SourcingFrance} />
@@ -802,15 +802,15 @@ function Router() {
       
       {/* === RECETTES === */}
       <LazyRouteRaw path="/recettes" component={RecettesHub} />{/* Lot E : porte son en-tête (voir /molecules) */}
-      <LazyRouteRaw path="/recettes-tl" component={RecettesTL} />
+      <LazyRouteRaw path="/recettes-tagetes-lucida" component={RecettesTL} />
       {/* Lot E, étape 5 (07.12.2026) : la fiche, réparée par la suite du lot E0, s'affichait sans en-tête
           ni pied de page ; la route lui donne la mise en page commune. */}
       <LazyRoute path="/recette/:id" component={RecetteDetail} />
       {/* /accords et /formules-reference ouvrent leur onglet de /recettes (table des redirections).
           Lot E0, 06.12.2026 : elles visaient /recettes-hub, qui n'a pas de route. */}
-      <LazyRouteRaw path="/accords-legacy" component={Accords} />
+      <LazyRouteRaw path="/anciennes/accords" component={Accords} />
       <LazyRouteRaw path="/accords-dedies" component={AccordsDedies} />
-      <LazyRoute path="/experimental-accords" component={ExperimentalAccords} />
+      <LazyRoute path="/accords-experimentaux" component={ExperimentalAccords} />
         <Route path="/recherche-radicale">{() => <WithLayout><RechercheRadicale /></WithLayout>}</Route>
         <Route path="/recherche/fondements-theoriques">{() => <WithLayout><FondementsPhilosophiques /></WithLayout>}</Route>
       
@@ -885,7 +885,7 @@ function Router() {
       <LazyRoute path="/chimie-tabac" component={ChimieTabac} />
       <LazyRoute path="/interactions-tabac-cannabis" component={InteractionsTabacCannabis} />
       <LazyRoute path="/comparaison-terpenes" component={ComparaisonTerpenes} />
-      <LazyRoute path="/outil-formulation" component={OutilFormulation} />
+      <LazyRoute path="/outils/formulation-par-synergies" component={OutilFormulation} />
       
       {/* === PROGRAMMES DE RECHERCHE === */}
       <Route path="/programmes-recherche">{() => <WithLayout><ProgrammesRecherche /></WithLayout>}</Route>
@@ -901,7 +901,7 @@ function Router() {
           elle les affichait deux fois. Ancienne déclaration :
       <Route path="/outils/generateur-formules">{() => <WithLayout><GenerateurFormules /></WithLayout>}</Route> */}
       <LazyRouteRaw path="/outils/generateur-formules" component={GenerateurFormules} />
-      <Route path="/historique-formules">{() => <WithLayout><HistoriqueFormules /></WithLayout>}</Route>
+      <Route path="/outils/historique-formules">{() => <WithLayout><HistoriqueFormules /></WithLayout>}</Route>
       <Route path="/methodologie/echelle-absorbe">{() => <EchelleAbsorbe />}</Route>
       <Route path="/methodologie/pyrolyse">{() => <Pyrolyse />}</Route>
       <Route path="/methodologie/gc-ms">{() => <GCMS />}</Route>
@@ -1005,7 +1005,7 @@ function Router() {
       {/* Lot E, 06.12.2026 : la fiche s'affichait sans l'en-tête ni le pied de page du site (route sans WithLayout). */}
       <LazyRoute path="/ghost-variety/:id" component={GhostVarietyDetail} />
       <LazyRoute path="/admin/herbier-des-disparus/:id/image" component={GhostVarietyImageUpload} />
-      <Route path="/recettes-leaf-economies">{() => <WithLayout><RecettesLeafEconomies /></WithLayout>}</Route>
+      <Route path="/recettes-radicales">{() => <WithLayout><RecettesLeafEconomies /></WithLayout>}</Route>
       <LazyRouteRaw path="/terp-profiles" component={TerpProfiles} />
       <LazyRouteRaw path="/terp-profiles/compare" component={TerpProfilesCompare} />
       <LazyRouteRaw path="/plantes" component={PlantsHub} />
@@ -1060,7 +1060,7 @@ function Router() {
       <LazyRoute path="/matieres-premieres/:id" component={MatierePremierePage} />
       {/* Lot E, 06.12.2026 — seconde déclaration, sans effet (la première affiche RawMaterialsInventory) :
           <LazyRoute path="/raw-materials" component={RawMaterials} /> */}
-      <LazyRouteRaw path="/raw-materials/:id" component={RawMaterialDetail} />
+      <LazyRouteRaw path="/matieres-premieres/:id/dossier" component={RawMaterialDetail} />
       <LazyRouteRaw path="/relations-molecule-plante" component={MoleculePlantRelations} />
       
       {/* === CIVILISATIONS & TRADITIONS === */}
@@ -1072,7 +1072,7 @@ function Router() {
       <Route path="/tabacs-resines">{() => <WithLayout><TabacsResines /></WithLayout>}</Route>
       <LazyRoute path="/tabacs-naturels" component={TabacsNaturels} />
       <LazyRoute path="/tabacs-originaux" component={TabacsOriginaux} />
-      <LazyRouteRaw path="/associations" component={Associations} />
+      <LazyRouteRaw path="/associations-resines-tabacs" component={Associations} />
       <LazyRoute path="/admin/sourcing/fournisseurs" component={Fournisseurs} />
       
       {/* === DASHBOARDS === */}
@@ -1088,7 +1088,7 @@ function Router() {
       <LazyRoute path="/recherche-profil-moleculaire" component={RechercheProfilMoleculaire} />
       {/* Route /recherche-avancee déjà définie ligne 364 avec RechercheAvancee */}
       <LazyRoute path="/recherche-croisee" component={CrossSearch} />
-      <Route path="/timeline-recettes">{() => <WithLayout><RecipeTimeline /></WithLayout>}</Route>
+      <Route path="/evolution-recettes">{() => <WithLayout><RecipeTimeline /></WithLayout>}</Route>
       <Route path="/heatmap-correlations">{() => <WithLayout><RadarCorrelationHeatmap /></WithLayout>}</Route>
       
       {/* === UTILISATEUR === */}

@@ -318,7 +318,7 @@ export default function InventoryDashboard() {
               {lowStockAlerts.length > 0 ? (
                 <div className="space-y-3">
                   {lowStockAlerts.slice(0, 5).map(alert => (
-                    <Link key={alert.id} href={`/raw-materials/${alert.id}`}>
+                    <Link key={alert.id} href={`/matieres-premieres/${alert.id}/dossier`}>
                       <div className="flex items-center justify-between p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20 transition-colors cursor-pointer">
                         <div className="flex items-center gap-2">
                           <AlertCircle className="w-4 h-4 text-amber-500" />
@@ -437,7 +437,7 @@ export default function InventoryDashboard() {
                     {filteredInventory.slice(0, 50).map((entry) => (
                       <TableRow key={entry.id}>
                         <TableCell>
-                          <Link href={`/raw-materials/${entry.rawMaterialId}`}>
+                          <Link href={`/matieres-premieres/${entry.rawMaterialId}/dossier`}>
                             <span className="font-medium hover:text-primary cursor-pointer">
                               {entry.rawMaterial?.name || `Matière #${entry.rawMaterialId}`}
                             </span>
@@ -468,7 +468,7 @@ export default function InventoryDashboard() {
                           </span>
                         </TableCell>
                         <TableCell className="text-right">
-                          <Link href={`/raw-materials/${entry.rawMaterialId}`}>
+                          <Link href={`/matieres-premieres/${entry.rawMaterialId}/dossier`}>
                             <Button variant="ghost" size="sm">
                               <ExternalLink className="w-4 h-4" />
                             </Button>

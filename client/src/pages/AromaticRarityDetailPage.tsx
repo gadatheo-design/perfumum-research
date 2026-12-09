@@ -22,7 +22,7 @@ import { trpc } from '@/lib/trpc';
 import { TabErrorBoundary } from "@/components/TabErrorBoundary";
 
 export default function AromaticRarityDetailPage() {
-  const [match, params] = useRoute('/aromatic-rarities/:id');
+  const [match, params] = useRoute('/matieres-premieres-rares/:id');
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
   const { data: rarityData, isLoading } = trpc.research.getAromaticRarityById.useQuery(

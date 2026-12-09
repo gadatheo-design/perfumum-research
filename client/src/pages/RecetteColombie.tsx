@@ -439,7 +439,7 @@ const recettesData = {
 };
 
 export default function RecetteColombie() {
-  const [, params] = useRoute('/recette/colombie/:id');
+  const [, params] = useRoute('/gammes/colombie/recette/:id');
   const [isFavorite, setIsFavorite] = useState(false);
   
   const recetteId = params?.id as string;

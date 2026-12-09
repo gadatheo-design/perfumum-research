@@ -251,7 +251,7 @@ export const CREATOR_TOUR: TourConfig = {
       // Lot E0, 06.12.2026 : était '/accords', que App.tsx redirige vers /recettes?tab=accords. La visite
       // reconnaît une étape à son adresse sans la requête : elle se croirait à l'étape « Recettes ».
       // La page Accords, elle, est à cette adresse.
-      path: '/accords-legacy',
+      path: '/anciennes/accords',
       icon: '🎵',
       category: 'intro',
     },

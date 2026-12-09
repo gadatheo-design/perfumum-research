@@ -57,7 +57,7 @@ export const NAV_GROUPS: NavGroup[] = [
           { href: "/outils/generateur-formules", label: "Générateur IA" },
           { href: "/calculateur", label: "Calculateur" },
           { href: "/final-recipes", label: "Recettes finales" },
-          { href: "/recettes-tl", label: "Recettes TL" },
+          { href: "/recettes-tagetes-lucida", label: "Recettes TL" },
           { href: "/protocoles", label: "Protocoles Techniques" },
         ],
       },

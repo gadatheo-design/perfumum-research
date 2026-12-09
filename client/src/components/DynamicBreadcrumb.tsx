@@ -47,7 +47,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   
   // Gammes
   "/gammes": { label: "Gammes" },
-  "/colombie": { label: "Ligne Colombie", parent: "/gammes" },
+  "/gammes/colombie": { label: "Ligne Colombie", parent: "/gammes" },
   "/corpus-burkina": { label: "Corpus Burkina Faso", parent: "/axes-recherche" },
   "/admin/sourcing/reseau": { label: "Sourcing" },
   "/admin/sourcing/colombie": { label: "Colombie", parent: "/admin/sourcing/reseau" },
@@ -81,7 +81,9 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/recettes": { label: "Recettes" },
   "/accords": { label: "Accords" },
   "/accords-dedies": { label: "Accords Dédiés" },
-  "/accords-experimentaux": { label: "Accords Expérimentaux" },
+  // Lot E, étape 5 (09.12.2026) : /experimental-accords est devenue /accords-experimentaux, décrite plus bas avec
+  // son parent. Cette entrée, écrite pour une adresse alors sans route, ferait doublon.
+  // "/accords-experimentaux": { label: "Accords Expérimentaux" },
   "/recherche-radicale": { label: "Recherche Radicale" },
   "/fondements-philosophiques": { label: "Fondements Philosophiques" },
   
@@ -95,8 +97,8 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/analyses": { label: "Analyses de Corrélation" },
   "/correlations": { label: "Corrélations Parfum-Tabac-Cannabis" },
   "/reseau-recettes": { label: "Réseau de Recettes", parent: "/recettes" },
-  "/timeline-recettes": { label: "Timeline Recettes", parent: "/recettes" },
-  "/recettes-leaf-economies": { label: "Recettes Leaf Economies", parent: "/leaf-economies" },
+  "/evolution-recettes": { label: "Timeline Recettes", parent: "/recettes" },
+  "/recettes-radicales": { label: "Recettes Leaf Economies", parent: "/leaf-economies" },
   "/comparaison-molecules-avancee": { label: "Comparaison Avancée", parent: "/molecules" },
   "/synergies/graphe": { label: "Graphe Synergies", parent: "/synergies" },
   "/profils-radar-enrichis": { label: "Radar Avancé", parent: "/analyses" },
@@ -147,7 +149,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/methode-absorbe": { label: "Méthode ABSORBE" },
   "/methodologie/absorbe": { label: "Méthodologie ABSORBE" },
   "/methodologie-recherche": { label: "Méthodologie de Recherche" },
-  "/historique-formules": { label: "Historique Formules" },
+  "/outils/historique-formules": { label: "Historique Formules" },
   "/methodologie/echelle-absorbe": { label: "Échelle ABSORBE" },
   "/methodologie/pyrolyse": { label: "Pyrolyse" },
   "/methodologie/gcms": { label: "GC-MS" },
@@ -207,7 +209,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   
   // Tabacs
   "/tabacs-resines": { label: "Tabacs & Résines" },
-  "/associations": { label: "Associations" },
+  "/associations-resines-tabacs": { label: "Associations" },
   "/admin/sourcing/fournisseurs": { label: "Fournisseurs" },
   "/calculateur-cout": { label: "Calculateur de Coût" },
   
@@ -453,7 +455,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/comparaison-molecules": { label: "Comparaison Molécules", parent: "/comparaison-molecules-simple" },
   "/comparaison-plantes": { label: "Comparaison Plantes", parent: "/comparaison-molecules-simple" },
   "/compare-spectra": { label: "Comparaison Spectres", parent: "/gcms-hub" },
-  "/outil-formulation": { label: "Outil Formulation", parent: "/outils" },
+  "/outils/formulation-par-synergies": { label: "Outil Formulation", parent: "/outils" },
   "/outils-hub": { label: "Hub Outils", parent: "/outils" },
   "/outils/carte-origines": { label: "Carte des Origines", parent: "/outils" },
   "/admin/enrichissements/pubchem-fiches": { label: "Enrichissement PubChem", parent: "/outils" },
@@ -485,9 +487,9 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
 
   // ── RECETTES & FORMULATION ────────────────────────────────────────────────
   "/recettes-finales": { label: "Recettes Finales", parent: "/recettes" },
-  "/recettes-tl": { label: "Recettes TL", parent: "/recettes" },
-  "/experimental-accords": { label: "Accords Expérimentaux", parent: "/accords" },
-  "/accords-legacy": { label: "Accords (Archive)", parent: "/accords" },
+  "/recettes-tagetes-lucida": { label: "Recettes TL", parent: "/recettes" },
+  "/accords-experimentaux": { label: "Accords Expérimentaux", parent: "/accords" },
+  "/anciennes/accords": { label: "Accords (Archive)", parent: "/accords" },
   "/parcours-olfactif": { label: "Parcours Olfactif", parent: "/recettes" },
   "/parfums": { label: "Parfums", parent: "/recettes" },
   "/explorer-par-odeur": { label: "Explorer par Odeur", parent: "/recettes" },
@@ -533,7 +535,7 @@ const dynamicRoutePatterns: Array<{
   { pattern: /^\/molecule\/(\d+)$/, getLabel: () => "Détail Molécule", parent: "/molecules" },
   { pattern: /^\/terpene\/(\d+)$/, getLabel: (m) => getTerpeneNameFromId(m[1]), parent: "/terpenes" },
   { pattern: /^\/recette\/(\d+)$/, getLabel: () => "Détail Recette", parent: "/recettes" },
-  { pattern: /^\/recette\/colombie\/(\d+)$/, getLabel: () => "Recette Colombie", parent: "/colombie" },
+  { pattern: /^\/gammes\/colombie\/recette\/([a-z0-9-]+)$/, getLabel: () => "Recette Colombie", parent: "/gammes/colombie" }, // les fiches sont indexées par « colombie-i », pas par un nombre
   { pattern: /^\/recette-cbd\/(\d+)$/, getLabel: () => "Recette CBD", parent: "/resines-cbd" },
   { pattern: /^\/plant\/(\d+)$/, getLabel: () => "Détail Plante", parent: "/plants" },
   { pattern: /^\/plants\/(\d+)$/, getLabel: () => "Détail Plante", parent: "/plants" },
