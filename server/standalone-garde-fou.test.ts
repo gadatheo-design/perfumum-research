@@ -2021,11 +2021,13 @@ describe("lot E, retouches de l'étape 7 : sur téléphone", () => {
 
   it("aucun bouton ne sort de l'écran par la droite sur les pages dont une rangée de boutons ne revenait pas à la ligne", async () => {
     const telephone = await ouvrirUnTelephone({ administrateur: true });
+    // Sans session, la fiche plante porte un bouton de plus, « Contribuer (connexion requise) » : c'est lui qui sortait.
+    const visiteur = await ouvrirUnTelephone();
     const sortis: Record<string, string[]> = {};
     let boutons = 0;
     try {
-      for (const adresse of RANGEES_QUI_REVIENNENT_A_LA_LIGNE) {
-        const page = await telephone.newPage();
+      for (const adresse of [...RANGEES_QUI_REVIENNENT_A_LA_LIGNE, "/plantes/1"]) {
+        const page = await (adresse === "/plantes/1" ? visiteur : telephone).newPage();
         await openAndSettle(page, adresse);
         const vu = await page.evaluate(() => {
           const ecran = document.documentElement.clientWidth;
@@ -2059,6 +2061,7 @@ describe("lot E, retouches de l'étape 7 : sur téléphone", () => {
       expect(sortis).toEqual({});
     } finally {
       await telephone.close();
+      await visiteur.close();
     }
   }, 300_000);
 });
