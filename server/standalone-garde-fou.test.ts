@@ -1950,6 +1950,49 @@ describe("lot E, retouches de l'étape 7 : sur téléphone", () => {
       await telephone.close();
     }
   }, 90_000);
+
+  // Sur une page plus large que l'écran, Chromium ancre un élément fixe à une fenêtre agrandie à la largeur de la
+  // page : la barre du bas s'étirait (« Menu » à 453 px sur /arbre-genealogique, écran de 390 px) et passait sous
+  // le bas de l'écran. L'écran, c'est la fenêtre visuelle : la barre doit y tenir, en largeur et en hauteur.
+  it("/arbre-genealogique : la barre du bas reste sur l'écran, même si la page défile de côté", async () => {
+    const telephone = await ouvrirUnTelephone();
+    const page = await telephone.newPage();
+    const onglets = () =>
+      page.evaluate(() => {
+        const vue = window.visualViewport!;
+        // L'écran, dans les coordonnées de la fenêtre de mise en page (celles de getBoundingClientRect).
+        const ecran = { gauche: vue.offsetLeft, droite: vue.offsetLeft + vue.width, haut: vue.offsetTop, bas: vue.offsetTop + vue.height };
+        const cadres = [...document.querySelectorAll('nav[aria-label="Navigation mobile"] [data-onglet]')].map(onglet => ({ cle: onglet.getAttribute("data-onglet"), cadre: onglet.getBoundingClientRect() }));
+        return {
+          ecran: [Math.round(vue.width), Math.round(vue.height)],
+          pageLarge: window.innerWidth > vue.width * vue.scale + 20,
+          onglets: cadres.map(({ cle }) => cle),
+          horsDeLEcran: cadres
+            // 4 px de tolérance en bas : la case d'un onglet déborde un peu de la barre.
+            .filter(({ cadre }) => cadre.left < ecran.gauche - 1 || cadre.right > ecran.droite + 1 || cadre.top < ecran.haut || cadre.bottom > ecran.bas + 4)
+            .map(({ cle, cadre }) => `${cle} : ${Math.round(cadre.left)}→${Math.round(cadre.right)} × ${Math.round(cadre.top)}→${Math.round(cadre.bottom)}`),
+        };
+      });
+    try {
+      await openAndSettle(page, "/arbre-genealogique");
+      expect(await onglets()).toMatchObject({ ecran: [390, 844], onglets: ["accueil", "decouvrir", "rechercher", "menu"], horsDeLEcran: [] });
+
+      // La même page, rendue deux fois plus large que l'écran : le test ne dépend pas de ce qui la fait défiler.
+      await page.evaluate(() => {
+        const large = document.createElement("div");
+        large.style.cssText = "width: 800px; height: 10px;";
+        (document.querySelector("main") ?? document.body).append(large);
+      });
+      await expect.poll(async () => (await onglets()).pageLarge, { timeout: 5_000 }).toBe(true);
+      await expect.poll(async () => (await onglets()).horsDeLEcran, { timeout: 5_000 }).toEqual([]);
+      expect(await onglets()).toMatchObject({ ecran: [390, 844], pageLarge: true });
+      // « Menu » se touche : il ouvre le menu des sept rubriques.
+      await page.locator('nav[aria-label="Navigation mobile"] [data-onglet="menu"]').click({ timeout: 10_000 });
+      await page.getByRole("dialog", { name: "Menu de navigation" }).waitFor({ state: "visible", timeout: 5_000 });
+    } finally {
+      await telephone.close();
+    }
+  }, 90_000);
 });
 
 describe("bilan des requêtes sortantes", () => {
