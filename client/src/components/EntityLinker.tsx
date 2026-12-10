@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useAllMolecules } from "@/hooks/useAllPages";
+import { useAllMolecules, useAllPlants } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -93,7 +93,7 @@ export function EntityLinker({ referenceId, referenceTitle, onUpdate }: EntityLi
 
   // Search entities based on type
   const { data: molecules } = useAllMolecules({ enabled: selectedEntityType === "molecule" });
-  const { data: plants } = trpc.plants.list.useQuery(undefined, { enabled: selectedEntityType === "plant" });
+  const { data: plants } = useAllPlants({ fields: ["name"], enabled: selectedEntityType === "plant" });
   const { data: recettes } = trpc.recettes.list.useQuery(undefined, { enabled: selectedEntityType === "recette" });
   const { data: terroirsData } = trpc.terroirs.getAll.useQuery(undefined, { enabled: selectedEntityType === "terroir" });
   const { data: prototypes } = trpc.prototypes.list.useQuery(undefined, { enabled: selectedEntityType === "prototype" });

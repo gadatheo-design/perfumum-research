@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAllMolecules } from "@/hooks/useAllPages";
+import { useAllMolecules, useAllPlants } from "@/hooks/useAllPages";
 import { trpc } from '@/lib/trpc';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -81,7 +81,7 @@ export default function ReferenceEntityLinkManager() {
   // `getAll` renvoie la liste des liaisons, avec la référence jointe.
   const { data: links, isLoading: loadingLinks, refetch: refetchLinks } = trpc.referenceEntityLinks.getAll.useQuery();
   const { data: molecules } = useAllMolecules();
-  const { data: plants } = trpc.plants.list.useQuery();
+  const { data: plants } = useAllPlants({ fields: ["name"] });
   
   // Mutations
   const createLinkMutation = trpc.referenceEntityLinks.create.useMutation();

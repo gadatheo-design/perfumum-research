@@ -11,9 +11,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { invalidateMoleculeCache, invalidatePlantCache, invalidateRecetteCache } from "./cache";
 import { closeAllPools, withMysqlConnection } from "./db/mysqlPool";
 import { appRouter } from "./routers";
-import { createPublicContext } from "./test-support/appel-procedures";
+import { createAdminContext, createPublicContext } from "./test-support/appel-procedures";
 
 const caller = appRouter.createCaller(createPublicContext()) as any;
+/** `plants.list` est réservée à l'administration depuis l'étape 5 du lot P. */
+const admin = appRouter.createCaller(createAdminContext()) as any;
 
 /** Noms d'essai, dans l'ordre naturel attendu. Ordre binaire : Benzaldéhyde, zingérone, Éthanol, α-Pinène. */
 const NATUREL = ["essai-tri α-Pinène", "essai-tri Benzaldéhyde", "essai-tri Éthanol", "essai-tri zingérone"];
@@ -83,10 +85,12 @@ describe("ordre naturel des listes publiques", () => {
     expect(renamed(result.recettes.items, "recettes")).toEqual(expected.recettes);
   });
 
-  it("plants.catalogue (page Plantes) et plants.list", async () => {
+  it("plants.catalogue (page Plantes), plants.listPage et plants.list", async () => {
     const page = await caller.plants.catalogue({ search: "essai-tri", limit: 200 });
     expect(renamed(page.items, "plants")).toEqual(expected.plants);
-    expect(renamed(await caller.plants.list(), "plants")).toEqual(expected.plants);
+    const listPage = await caller.plants.listPage({ search: "essai-tri", limit: 500, fields: ["name"] });
+    expect(renamed(listPage.items, "plants")).toEqual(expected.plants);
+    expect(renamed(await admin.plants.list(), "plants")).toEqual(expected.plants);
   });
 
   it("recettes.catalogue, tri par nom dans les deux sens", async () => {

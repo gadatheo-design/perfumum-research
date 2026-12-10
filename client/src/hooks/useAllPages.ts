@@ -1,6 +1,7 @@
 /**
  * Chargement par pages des listes que le serveur ne renvoie plus d'un bloc
- * (lot B, étape 4) : molécules et liaisons plante–molécule.
+ * (lot B, étape 4 ; lot P pour les plantes) : molécules, plantes et liaisons
+ * plante–molécule.
  *
  * Pour les écrans qui ont besoin de l'ensemble (sélecteurs, comparateurs,
  * graphes) : les pages de 1 000 lignes sont demandées l'une après l'autre,
@@ -40,7 +41,12 @@ export type PlantMoleculeLinkField = NonNullable<
   Exclude<Inputs["plantMoleculeLinks"]["listPage"], void>["fields"]
 >[number];
 
+type PlantRow = Complete<Outputs["plants"]["listPage"]["items"][number]>;
+export type PlantField = NonNullable<Exclude<Inputs["plants"]["listPage"], void>["fields"]>[number];
+
 const PAGE_SIZE = ALL_PAGES_SIZE;
+/** Une plante entière pèse près de 2 Ko : le serveur n'en rend pas plus de 500 par page. */
+const PLANT_PAGE_SIZE = 500;
 
 interface AllOptions<K> {
   /** Colonnes voulues. Sans cette option : toutes, sauf les colonnes lourdes des molécules. */
@@ -60,6 +66,26 @@ export function useAllMolecules<K extends MoleculeField = never>(options: AllOpt
       loadAllPages(offset => utils.molecules.listPage.fetch({ limit: PAGE_SIZE, offset, fields })) as Promise<
         ([K] extends [never] ? MoleculeListItem : Pick<MoleculeRow, K | "id">)[]
       >,
+  });
+}
+
+/**
+ * Toutes les plantes, triées par nom (lot P). Remplace `plants.list`, qui
+ * rendait la table entière d'un bloc, 59 colonnes par plante : toujours
+ * préciser `fields`, un sélecteur ne lit que le nom.
+ */
+export function useAllPlants<K extends PlantField = never>(options: AllOptions<K> = {}) {
+  const utils = trpc.useUtils();
+  const fields = options.fields ? ([...options.fields].sort() as PlantField[]) : undefined;
+  return useQuery({
+    queryKey: ["toutes-les-plantes", fields?.join(",") ?? "defaut"],
+    enabled: options.enabled ?? true,
+    staleTime: 5 * 60_000,
+    queryFn: () =>
+      loadAllPages(
+        offset => utils.plants.listPage.fetch({ limit: PLANT_PAGE_SIZE, offset, fields }),
+        PLANT_PAGE_SIZE
+      ) as Promise<([K] extends [never] ? PlantRow : Pick<PlantRow, K | "id">)[]>,
   });
 }
 

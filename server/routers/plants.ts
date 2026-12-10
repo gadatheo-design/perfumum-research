@@ -42,7 +42,7 @@ export const plantsRouter = router({
      * `catalogueConservation`, les autres `listPage`. Elle reste pour
      * l'export de l'administration, et lui est réservée.
      */
-    list: publicProcedure.query(async () => {
+    list: adminProcedure.query(async () => {
       return await withCache(
         CACHE_KEYS.PLANTS_LIST,
         () => db.getAllPlants(),

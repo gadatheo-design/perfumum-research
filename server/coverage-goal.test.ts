@@ -143,7 +143,7 @@ describe("Coverage Goal Features", () => {
 
   describe("plants router", () => {
     it("should list all plants", async () => {
-      const plants = await client.plants.list.query();
+      const plants = (await client.plants.listPage.query({ limit: 500 })).items;
       
       expect(plants).toBeDefined();
       expect(Array.isArray(plants)).toBe(true);

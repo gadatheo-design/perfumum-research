@@ -1,6 +1,6 @@
 import { EMPTY_SELECT_VALUE, fromSelectValue, toSelectValue } from "@/lib/selectEmptyValue";
 import { useState, useCallback, useMemo } from "react";
-import { useAllMolecules } from "@/hooks/useAllPages";
+import { useAllMolecules, useAllPlants } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -219,7 +219,8 @@ export default function CSVValidationImport() {
   const { data: existingMolecules } = useAllMolecules({
     enabled: activeTab === "molecules" && step === "validation",
   });
-  const { data: existingPlants } = trpc.plants.list.useQuery(undefined, {
+  const { data: existingPlants } = useAllPlants({
+    fields: ["name"],
     enabled: activeTab === "plants" && step === "validation",
   });
 
