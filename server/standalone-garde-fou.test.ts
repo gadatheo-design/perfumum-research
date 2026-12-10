@@ -1993,6 +1993,74 @@ describe("lot E, retouches de l'étape 7 : sur téléphone", () => {
       await telephone.close();
     }
   }, 90_000);
+
+  // Les pages que l'étape 7 faisait défiler un peu plus de côté : une rangée de boutons qui ne revenait pas à la
+  // ligne. Le test ne compte pas les pixels (ils dépendent de la police) : il cherche un bouton, un lien ou un
+  // onglet qui sort de l'écran par la droite, hors d'une boîte qui défile et hors d'un élément fixe.
+  const RANGEES_QUI_REVIENNENT_A_LA_LIGNE = [
+    "/admin/molecule-kg-enrichment",
+    "/varietes/1",
+    "/admin/gbif-enrichment",
+    "/admin/molecules",
+    "/admin/synergies",
+    "/admin/thermal-matrix",
+    "/admin/validation",
+    "/arbre-genealogique",
+    "/comparateur-terpenes",
+    "/admin/enrichissements",
+    "/graphe-plante-molecule",
+    "/laboratoire/matrice-interactive",
+    "/outils/generateur-formules",
+    "/programmes-recherche/resines-cbd",
+    "/admin/sourcing",
+    "/synergies/graphe",
+    // Deux pages que les marges retrouvées (1,5 rem) faisaient défiler de côté à leur tour, pour la même raison.
+    "/bibliographie",
+    "/admin/bibliographie",
+  ] as const;
+
+  it("aucun bouton ne sort de l'écran par la droite sur les pages dont une rangée de boutons ne revenait pas à la ligne", async () => {
+    const telephone = await ouvrirUnTelephone({ administrateur: true });
+    const sortis: Record<string, string[]> = {};
+    let boutons = 0;
+    try {
+      for (const adresse of RANGEES_QUI_REVIENNENT_A_LA_LIGNE) {
+        const page = await telephone.newPage();
+        await openAndSettle(page, adresse);
+        const vu = await page.evaluate(() => {
+          const ecran = document.documentElement.clientWidth;
+          const visible = (element: Element) => {
+            const cadre = element.getBoundingClientRect();
+            return cadre.width > 0 && cadre.height > 0;
+          };
+          // Dans une boîte qui défile ou qui coupe, ou dans un élément fixe : ce qui dépasse n'élargit pas la page.
+          const horsDuFlux = (element: Element) => {
+            for (let parent: Element | null = element; parent && parent !== document.body; parent = parent.parentElement) {
+              const style = getComputedStyle(parent);
+              if (style.position === "fixed") return true;
+              if (parent !== element && /auto|scroll|hidden|clip/.test(style.overflowX)) return true;
+            }
+            return false;
+          };
+          const cibles = [...document.querySelectorAll('button, a[href], [role="button"], [role="tab"]')].filter(visible).filter(element => !horsDuFlux(element));
+          return {
+            boutons: cibles.length,
+            sortis: cibles
+              .filter(element => element.getBoundingClientRect().right > ecran + 1)
+              .map(element => `${(element.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 30)} (jusqu'à ${Math.round(element.getBoundingClientRect().right)} px)`),
+          };
+        });
+        boutons += vu.boutons;
+        if (vu.sortis.length > 0) sortis[adresse] = vu.sortis;
+        await page.close();
+      }
+      // Le test ne passe pas à vide : il a bien vu des boutons.
+      expect(boutons).toBeGreaterThan(RANGEES_QUI_REVIENNENT_A_LA_LIGNE.length * 5);
+      expect(sortis).toEqual({});
+    } finally {
+      await telephone.close();
+    }
+  }, 300_000);
 });
 
 describe("bilan des requêtes sortantes", () => {
