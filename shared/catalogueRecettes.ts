@@ -6,6 +6,7 @@
  * les filtrait dans le navigateur. Les conditions sont reprises telles
  * quelles ; seul l'endroit où elles tournent a changé.
  */
+import { comparerNaturel } from "./ordreNaturel";
 import { getGammeFromCategory, type Gamme } from "./gammes";
 
 export const TRIS_RECETTES = ["recent", "name-asc", "name-desc", "intensity-asc", "intensity-desc"] as const;
@@ -46,9 +47,9 @@ export function matchesRecette(recette: RecetteCatalogueRow, filters: RecetteCat
 export function compareRecettes(sort: TriRecettes): (a: RecetteCatalogueRow, b: RecetteCatalogueRow) => number {
   switch (sort) {
     case "name-asc":
-      return (a, b) => (a.name || "").localeCompare(b.name || "", "fr");
+      return (a, b) => comparerNaturel(a.name, b.name) || a.id - b.id;
     case "name-desc":
-      return (a, b) => (b.name || "").localeCompare(a.name || "", "fr");
+      return (a, b) => comparerNaturel(b.name, a.name) || b.id - a.id;
     case "intensity-asc":
       return (a, b) => (a.intensity || 0) - (b.intensity || 0);
     case "intensity-desc":

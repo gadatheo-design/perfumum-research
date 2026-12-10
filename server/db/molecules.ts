@@ -7,6 +7,7 @@
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, getTableColumns, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { getMysqlConnection } from "./mysqlPool";
+import { ordreNaturel } from "./ordreNaturel";
 import { 
   InsertUser, 
   users, 
@@ -414,7 +415,8 @@ export async function getMoleculesPage(
       .select(selection)
       .from(molecules)
       .where(where)
-      .orderBy(asc(molecules.name), asc(molecules.id))
+      // Lot P : ordre alphabétique naturel (collation demandée dans la requête).
+      .orderBy(ordreNaturel(molecules.name), asc(molecules.id))
       .limit(options.limit)
       .offset(options.offset),
     db.select({ total: count() }).from(molecules).where(where),

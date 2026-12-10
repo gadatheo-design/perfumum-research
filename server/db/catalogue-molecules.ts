@@ -21,6 +21,7 @@ import {
   type MoleculeCatalogueFilters,
   type MoleculeCatalogueRow,
 } from "../../shared/catalogueMolecules";
+import { comparerNaturel } from "../../shared/ordreNaturel";
 import { CACHE_TTL, withCache } from "../cache";
 import { getDb } from "../db";
 import { parseMoleculeJsonFields } from "./molecules";
@@ -121,12 +122,16 @@ async function filterRows(): Promise<MoleculeCatalogueRow[]> {
           molecularWeight: molecules.molecularWeight,
         })
         .from(molecules)
-        .orderBy(asc(molecules.name), asc(molecules.id));
-      return rows.map(row => {
-        const parsed = parseMoleculeJsonFields(row as Record<string, unknown>) as unknown as MoleculeCatalogueRow;
-        parsed.flavornetPercepts = percepts(row.flavornetPercepts);
-        return parsed;
-      });
+        .orderBy(asc(molecules.id));
+      // Ordre alphabétique naturel (shared/ordreNaturel.ts) : ni casse ni
+      // accents, nombres lus comme des nombres, « α-pinène » à « alpha ».
+      return rows
+        .map(row => {
+          const parsed = parseMoleculeJsonFields(row as Record<string, unknown>) as unknown as MoleculeCatalogueRow;
+          parsed.flavornetPercepts = percepts(row.flavornetPercepts);
+          return parsed;
+        })
+        .sort((a, b) => comparerNaturel(a.name, b.name) || a.id - b.id);
     },
     CACHE_TTL.SHORT
   );

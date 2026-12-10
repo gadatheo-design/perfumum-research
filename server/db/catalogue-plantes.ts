@@ -23,6 +23,7 @@ import {
   type PlantCatalogueRow,
   type ThreatenedPlantFilters,
 } from "../../shared/cataloguePlantes";
+import { comparerNaturel } from "../../shared/ordreNaturel";
 import { CACHE_TTL, withCache } from "../cache";
 import { getDb } from "../db";
 
@@ -32,14 +33,18 @@ export const PLANT_CATALOGUE_LIMIT_MAX = 200;
 /** Clé du relevé en mémoire ; `invalidatePlantCache` efface tout ce qui commence par « catalogue:plants ». */
 export const PLANT_CATALOGUE_CACHE_KEY = "catalogue:plants";
 
-/** Les colonnes que lisent les filtres, pour toutes les plantes, triées par nom puis identifiant. */
+/**
+ * Les colonnes que lisent les filtres, pour toutes les plantes, rangées par
+ * nom dans l'ordre alphabétique naturel (shared/ordreNaturel.ts), puis par
+ * identifiant.
+ */
 async function filterRows(): Promise<PlantCatalogueRow[]> {
   return withCache(
     PLANT_CATALOGUE_CACHE_KEY,
     async () => {
       const db = await getDb();
       if (!db) return [];
-      return await db
+      const rows = await db
         .select({
           id: plants.id,
           name: plants.name,
@@ -52,7 +57,8 @@ async function filterRows(): Promise<PlantCatalogueRow[]> {
           citesAppendix: plants.citesAppendix,
         })
         .from(plants)
-        .orderBy(asc(plants.name), asc(plants.id));
+        .orderBy(asc(plants.id));
+      return rows.sort((a, b) => comparerNaturel(a.name, b.name) || a.id - b.id);
     },
     CACHE_TTL.SHORT
   );

@@ -25,6 +25,11 @@ export default defineConfig({
   test: {
     environment: "node",
     include: DB_DEPENDENT_TESTS,
+    // Lot P : un fichier à la fois. Plusieurs suites écrivent des valeurs
+    // d'essai dans les mêmes lignes de la base de test, puis les remettent ;
+    // lancées ensemble, l'une enregistre comme « valeur d'origine » l'essai
+    // de l'autre et le laisse dans la base.
+    fileParallelism: false,
     testTimeout: 30000,
     hookTimeout: 30000,
   },

@@ -48,5 +48,8 @@ describe("ordre alphabétique naturel", () => {
     expect(key).toContain("REPLACE(");
     expect(key).toContain("'α', 'alpha'");
     expect(key.endsWith("COLLATE utf8mb4_unicode_ci")).toBe(true);
+    // Sur la colonne aussi : TiDB 8.5.0 oublie la collation écrite seulement à la fin
+    // quand la colonne triée est dans la sélection et que la requête porte un LIMIT.
+    expect(key).toContain("REPLACE(name COLLATE utf8mb4_unicode_ci, ");
   });
 });

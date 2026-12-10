@@ -5,6 +5,7 @@
 
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
+import { ordreNaturel } from "./ordreNaturel";
 import { 
   InsertUser, 
   users, 
@@ -269,7 +270,8 @@ import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiv
 export async function getAllTerroirs() {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(terroirs).orderBy(terroirs.name);
+  // Lot P : ordre alphabétique naturel (collation demandée dans la requête).
+  return db.select().from(terroirs).orderBy(ordreNaturel(terroirs.name), terroirs.id);
 }
 
 export async function getTerroirsByCountry(country: string) {

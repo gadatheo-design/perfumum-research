@@ -6,6 +6,7 @@
 
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
+import { ordreNaturel } from "./ordreNaturel";
 import { 
   InsertUser, 
   users, 
@@ -306,7 +307,8 @@ export { getPlantContributions, getAllPendingContributionsForAdmin, getAllContri
 export async function getAllPlants() {
   const db = await getDb();
   if (!db) return [];
-  return await db.select().from(plants).orderBy(plants.name);
+  // Lot P : ordre alphabétique naturel (collation demandée dans la requête).
+  return await db.select().from(plants).orderBy(ordreNaturel(plants.name), plants.id);
 }
 
 export async function getPlantById(id: number) {

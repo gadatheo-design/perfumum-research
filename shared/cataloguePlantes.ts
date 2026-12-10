@@ -7,6 +7,7 @@
  * navigateur. Les conditions sont reprises telles quelles ; seul l'endroit
  * où elles tournent a changé.
  */
+import { comparerNaturel } from "./ordreNaturel";
 
 /** Ce que les filtres lisent d'une plante. */
 export interface PlantCatalogueRow {
@@ -90,5 +91,5 @@ export function compareThreatened(a: PlantCatalogueRow, b: PlantCatalogueRow): n
   const rankA = (STATUTS_UICN as readonly string[]).indexOf(a.conservationStatus || "");
   const rankB = (STATUTS_UICN as readonly string[]).indexOf(b.conservationStatus || "");
   if (rankA !== rankB) return rankA - rankB;
-  return a.name.localeCompare(b.name, "fr");
+  return comparerNaturel(a.name, b.name) || a.id - b.id;
 }
