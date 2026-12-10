@@ -23,7 +23,6 @@ export const REPONSES_LOURDES_CONNUES: Record<string, string> = {
   "plantsConservation.listThreatened": "étape 3 (Conservation)",
   "sustainableAlternatives.listThreatenedWithAlternatives": "étape 5",
   "recettes.getAllWithMolecules": "étape 5",
-  "recommendations.similarMolecules": "étape 5 : limite non bornée",
 };
 
 /** Pages de liste qui chargent plus de 500 Ko au premier affichage, avec l'étape qui la corrige. */

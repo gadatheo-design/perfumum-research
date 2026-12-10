@@ -190,6 +190,20 @@ if (scale) {
   );
   for (const fk of fks) targets.set(`${fk.t}.${fk.c}`, fk.ref);
 }
+// Base à l'échelle : une mesure (pourcentage, note, axe d'un radar) reste entre
+// 1 et 100, comme dans la vraie base, au lieu de suivre le rang de la ligne.
+// Les colonnes d'un index unique gardent le rang : elles doivent rester distinctes.
+const uniques = new Set();
+if (scale) {
+  const [indexed] = await conn.query(
+    `SELECT table_name AS t, column_name AS c
+       FROM information_schema.statistics
+      WHERE table_schema = ? AND non_unique = 0`,
+    [dbName]
+  );
+  for (const index of indexed) uniques.add(`${index.t}.${index.c}`);
+}
+const MEASURES = ["int", "bigint", "smallint", "mediumint", "decimal", "float", "double"];
 const BY_COLUMN_NAME = [
   [/^(plant|plante)(_id|Id)$/, "plants"],
   [/^molecule\d?(_id|Id)$|^molecule[12]_id$/, "molecules"],
@@ -201,6 +215,9 @@ function scaledValue(col, n) {
       targets.get(`${col.t}.${col.c}`) ?? BY_COLUMN_NAME.find(([pattern]) => pattern.test(col.c))?.[1];
     const rows = target && tables.has(target) ? rowsOf(target) : scale.autres;
     return ((n - 1) % rows) + 1;
+  }
+  if (MEASURES.includes(col.type) && col.c !== "id" && !uniques.has(`${col.t}.${col.c}`)) {
+    return value(col, ((n - 1) % 100) + 1);
   }
   return value(col, n);
 }
