@@ -29,7 +29,7 @@ describe("Favorites System", () => {
     testUserId = mockContext.user!.id;
     
     // Get first molecule ID from database
-    const molecules = (await caller.molecules.listPage({ limit: 1000 })).items;
+    const molecules = (await caller.molecules.listPage({ limit: 500 })).items;
     if (molecules.length === 0) {
       throw new Error("No molecules in database for testing");
     }

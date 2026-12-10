@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { pageInput, toPage, sliceToPage } from "../_core/pagination";
+import { moleculePageInput, toPage, sliceToPage } from "../_core/pagination";
 import { getMoleculesPage, MOLECULE_FIELDS, searchMoleculesByNameOrFormula } from "../db/molecules";
 import {
   CATALOGUE_LIMIT_DEFAULT,
@@ -23,12 +23,12 @@ const etendue = z.tuple([z.number(), z.number()]);
 
 export const moleculesRouter = router({
     // Remplace `list` et `getAll`, qui renvoyaient la table entière (19,6 Mo
-    // au 24.11) : 100 lignes par défaut, 1 000 au plus, recherche côté
+    // au 24.11) : 100 lignes par défaut, 500 au plus (lot P), recherche côté
     // serveur, choix des champs, total. Sans `fields`, les colonnes
     // d'enrichissement volumineuses ne sont pas renvoyées.
     listPage: publicProcedure
       .input(z.object({
-        ...pageInput,
+        ...moleculePageInput,
         search: z.string().trim().max(200).optional(),
         family: z.string().max(200).optional(),
         chemicalClass: z.string().max(100).optional(),

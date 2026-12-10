@@ -74,7 +74,7 @@ describe("ordre naturel des listes publiques", () => {
   });
 
   it("molecules.listPage (listes chargées page par page)", async () => {
-    const page = await caller.molecules.listPage({ search: "essai-tri", limit: 1000 });
+    const page = await caller.molecules.listPage({ search: "essai-tri", limit: 500 });
     expect(renamed(page.items, "molecules")).toEqual(expected.molecules);
   });
 

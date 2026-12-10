@@ -4,7 +4,7 @@
  * plante–molécule.
  *
  * Pour les écrans qui ont besoin de l'ensemble (sélecteurs, comparateurs,
- * graphes) : les pages de 1 000 lignes sont demandées l'une après l'autre,
+ * graphes) : les pages (500 molécules ou plantes, 1 000 liaisons) sont demandées l'une après l'autre,
  * par petits groupes, et réunies. Préciser `fields` dès que l'écran n'utilise
  * que quelques colonnes : c'est ce qui allège vraiment le transfert.
  *
@@ -15,7 +15,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../server/routers";
 import { trpc } from "@/lib/trpc";
-import { ALL_PAGES_SIZE, loadAllPages } from "@shared/loadAllPages";
+import { ALL_PAGES_SIZE, MOLECULE_PAGES_SIZE, loadAllPages } from "@shared/loadAllPages";
 
 type Inputs = inferRouterInputs<AppRouter>;
 type Outputs = inferRouterOutputs<AppRouter>;
@@ -63,7 +63,10 @@ export function useAllMolecules<K extends MoleculeField = never>(options: AllOpt
     enabled: options.enabled ?? true,
     staleTime: 5 * 60_000,
     queryFn: () =>
-      loadAllPages(offset => utils.molecules.listPage.fetch({ limit: PAGE_SIZE, offset, fields })) as Promise<
+      loadAllPages(
+        offset => utils.molecules.listPage.fetch({ limit: MOLECULE_PAGES_SIZE, offset, fields }),
+        MOLECULE_PAGES_SIZE
+      ) as Promise<
         ([K] extends [never] ? MoleculeListItem : Pick<MoleculeRow, K | "id">)[]
       >,
   });

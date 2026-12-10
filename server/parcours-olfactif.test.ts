@@ -48,7 +48,7 @@ beforeAll(async () => {
   plantTerroirs = await caller.plantTerroirs.getAll();
   plants = await everyPage(offset => caller.plants.listPage({ limit: 500, offset }));
   links = (await everyPage(offset => caller.plantMoleculeLinks.listPage({ limit: 1000, offset }))) as typeof links;
-  molecules = await everyPage(offset => caller.molecules.listPage({ limit: 1000, offset }));
+  molecules = await everyPage(offset => caller.molecules.listPage({ limit: 500, offset }));
 }, 120_000);
 
 afterAll(async () => {

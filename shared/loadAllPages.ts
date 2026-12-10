@@ -4,6 +4,12 @@
  * groupes, dans l'ordre, pour ne pas ouvrir des dizaines de requêtes d'un coup.
  */
 export const ALL_PAGES_SIZE = 1000;
+/**
+ * Taille des pages de molécules, et plafond du serveur pour ces pages
+ * (lot P) : une molécule est une ligne large, 1 000 d'entre elles pesaient
+ * 1,89 Mo sur la base à l'échelle.
+ */
+export const MOLECULE_PAGES_SIZE = 500;
 const CONCURRENCY = 4;
 
 export interface PageOf<T> {

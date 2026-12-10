@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { pageInput, toPage, sliceToPage } from "../_core/pagination";
+import { moleculePageInput, pageInput, toPage, sliceToPage } from "../_core/pagination";
 import { getMoleculesPage } from "../db/molecules";
 import { getPlantMoleculeLinksPage } from "../db/molecules-plant-sources";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
@@ -119,7 +119,7 @@ export const parcoursOlfactifRouter = router({
   // Récupérer les molécules avec filtres
   getMoleculesWithFilters: publicProcedure
     .input(z.object({
-      ...pageInput,
+      ...moleculePageInput,
       family: z.string().optional(),
       gamme: z.string().optional(),
       search: z.string().optional(),
