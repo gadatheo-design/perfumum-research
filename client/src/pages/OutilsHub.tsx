@@ -22,7 +22,7 @@ const VisualisationsContent = lazy(() => import("@/components/content/Visualisat
  * - /calculateur → Calculateurs (dilution, coût, IFRA)
  * - /outils/editeur-formulation → Éditeur de formulation
  * - /suggestions-synergies → Suggestions de synergies
- * - /compare-radar → Comparaison radar
+ * - /comparaison-radar (/compare-radar jusqu'à l'étape 5 du lot E) → Comparaison radar
  * 
  * Legacy routes are automatically redirected here with the appropriate tab.
  *

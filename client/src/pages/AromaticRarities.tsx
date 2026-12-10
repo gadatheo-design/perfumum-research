@@ -295,7 +295,7 @@ export default function AromaticRarities() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredMaterials.map((material) => (
-              <a key={material.id} href={`/aromatic-rarities/${material.id}`} className="block">
+              <a key={material.id} href={`/matieres-premieres-rares/${material.id}`} className="block">
                 <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-2">

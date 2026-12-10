@@ -65,15 +65,15 @@ function getPageTitle(path: string): string {
   if (path === "/resines-cbd") return "Résines CBD";
   if (path === "/graphe-molecules-recettes") return "Graphe Molécules-Recettes";
   if (path === "/matrice-synergies") return "Matrice Synergies";
-  if (path === "/compare-terpenes") return "Comparaison Terpènes";
-  if (path === "/compare-radar") return "Comparaison Radar";
+  if (path === "/comparateur-terpenes") return "Comparaison Terpènes";
+  if (path === "/comparaison-radar") return "Comparaison Radar";
   if (path === "/galerie-botaniques") return "Galerie Botaniques";
   if (path === "/admin") return "Administration";
   if (path === "/admin/import-export") return "Import/Export CSV";
   if (path.startsWith("/terpene/")) return "Détail Terpène";
   if (path.startsWith("/recette/")) return "Détail Recette";
   if (path.startsWith("/molecule/")) return "Détail Molécule";
-  if (path.startsWith("/civilisation/")) return "Détail Tradition Olfactive";
+  if (path.startsWith("/traditions-olfactives/")) return "Détail Tradition Olfactive";
   
   // Fallback : capitaliser le path
   return path

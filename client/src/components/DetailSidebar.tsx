@@ -199,7 +199,7 @@ export function getTerpeneQuickLinks(terpeneId: number): QuickLink[] {
     },
     {
       label: "Comparer",
-      path: "/compare-terpenes",
+      path: "/comparateur-terpenes",
       icon: <GitCompare className="h-4 w-4" />,
     },
     {
@@ -209,7 +209,7 @@ export function getTerpeneQuickLinks(terpeneId: number): QuickLink[] {
     },
     {
       label: "Profil radar",
-      path: "/compare-radar",
+      path: "/comparaison-radar",
       icon: <BarChart3 className="h-4 w-4" />,
     },
   ];

@@ -36,7 +36,7 @@ export default function FormulationContent() {
       icon: History,
       title: "Historique des Formules",
       description: "Consultez l'historique de vos formulations sauvegardées. Comparez les versions, restaurez d'anciennes formules et suivez l'évolution de vos créations.",
-      href: "/historique-formules",
+      href: "/outils/historique-formules",
       features: ["Versioning", "Comparaison", "Restauration"],
       color: "text-amber-600 dark:text-amber-400",
       bgGradient: "from-amber-500/10 to-yellow-500/10"

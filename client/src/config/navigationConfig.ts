@@ -1,7 +1,17 @@
 /**
- * navigationConfig.ts — SOURCE UNIQUE DE VÉRITÉ pour la navigation PERFUMUM.
- * Refonte audit 10 avril 2026 : badges nettoyés, entrées manquantes ajoutées,
- * descriptions et featured items par groupe, viewAllHref par section.
+ * navigationConfig.ts — le menu du site, seule source pour l'en-tête et les menus mobiles.
+ *
+ * Réécrit le 09.12.2026 (lot E, étape 6) d'après `docs/plan-du-site.tsv` :
+ *
+ *   - sept groupes, un par rubrique publique, dans l'ordre du plan ;
+ *   - une entrée par ligne publique de sort « menu » : son adresse canonique, et son titre pour libellé ;
+ *   - dans un groupe, une section par niveau de lecture (Découvrir, Approfondir, Données, Sources) ;
+ *   - dans une section, l'ordre du brief (docs/BRIEF-LOT-E-2026-12-06.md, étape 6) ;
+ *   - le titre d'un groupe mène à sa page de rubrique (`href`), qui liste aussi les pages hors du menu.
+ *
+ * `server/navigationConfig.test.ts` compare ce fichier au tableur, dans les deux sens : pour ajouter,
+ * retirer ou renommer une entrée, modifier d'abord le tableur. Le menu d'avant (quatre groupes : Atelier,
+ * Atlas, Bibliothèque, Projet) se relit dans l'historique du dépôt ; ses pages sont toujours servies.
  */
 
 export interface NavItem {
@@ -18,262 +28,280 @@ export interface NavSection {
   items?: NavItem[];
 }
 export interface NavGroup {
+  /** Le nom de la rubrique, tel que le plan l'écrit. */
   trigger: string;
+  /** La page de la rubrique : `/rubriques/<nom>`. */
+  href: string;
+  icon: string;
+  /** La phrase d'introduction de la rubrique (brief, étape 6). */
   description: string;
   featured?: NavItem;
   sections: NavSection[];
 }
 
+/** Les niveaux de lecture du plan, dans l'ordre du menu et des pages de rubrique. */
+export const NIVEAUX_DE_LECTURE = {
+  "découverte": { titre: "Découvrir", icon: "Compass" },
+  "approfondissement": { titre: "Approfondir", icon: "BookOpen" },
+  "données": { titre: "Données", icon: "Database" },
+  "sources": { titre: "Sources", icon: "FileText" },
+} as const;
+
+export type NiveauDeLecture = keyof typeof NIVEAUX_DE_LECTURE;
+
+/**
+ * La seule porte vers l'administration depuis le menu public. Ce n'est pas une ligne publique du plan :
+ * elle s'écrit à part, hors des sept groupes (`server/administration.test.ts` veille à ce qu'elle reste).
+ */
+export const ADMIN_ENTRY: NavItem = { href: "/admin", label: "Administration", badge: "ADMIN" };
+
 export const NAV_GROUPS: NavGroup[] = [
   {
-    trigger: "Atelier",
-    description: "Sources matérielles & formulation",
-    featured: { href: "/outils/editeur-formulation", label: "Éditeur de Formulation", description: "Composer une recette en temps réel" },
+    trigger: "Découvrir",
+    href: "/rubriques/decouvrir",
+    icon: "Compass",
+    description: "Entrer dans PERFUMUM par un récit, une sensation, une image, un lieu ou un parfum connu.",
     sections: [
       {
-        title: "Matières premières",
-        icon: "Leaf",
-        viewAllHref: "/plantes",
+        title: NIVEAUX_DE_LECTURE["découverte"].titre,
+        icon: NIVEAUX_DE_LECTURE["découverte"].icon,
         items: [
-          { href: "/plantes", label: "Plantes & Variétés", badge: "HUB" },
-          { href: "/molecules", label: "Molécules", badge: "HUB" },
-          { href: "/matieres-premieres", label: "Matières Premières" },
-          { href: "/terroirs", label: "Terroirs" },
-          { href: "/osmotheque", label: "Osmothèque" },
-          { href: "/aromatic-rarities", label: "Matières Premières Rares" },
-          { href: "/resines-encens", label: "Résines & Encens — Maturation" },
-          { href: "/extraction-procedes", label: "Procédés d'Extraction & Distillation" },
-          { href: "/conservation", label: "Conservation & Durabilité" },
-        ],
-      },
-      {
-        title: "Formulation",
-        icon: "FlaskConical",
-        viewAllHref: "/recettes",
-        items: [
-          { href: "/recettes", label: "Recettes", badge: "HUB" },
-          { href: "/gammes", label: "Gammes", badge: "HUB" },
-          { href: "/outils/editeur-formulation", label: "Éditeur de Formulation" },
-          { href: "/outils/generateur-formules", label: "Générateur IA" },
-          { href: "/calculateur", label: "Calculateur" },
-          { href: "/final-recipes", label: "Recettes finales" },
-          { href: "/recettes-tl", label: "Recettes TL" },
-          { href: "/protocoles", label: "Protocoles Techniques" },
-        ],
-      },
-      {
-        title: "Analyse & Sourcing",
-        icon: "TestTube",
-        viewAllHref: "/analysis-hub",
-        items: [
-          { href: "/analysis-hub", label: "Hub Analyse", badge: "HUB" },
-          { href: "/comparateur", label: "Hub Comparateur", badge: "HUB" },
-          // Retiré du menu public le 06.12.2026 (lot E, étape 4) : outil de travail, servi sous /admin
-          // et atteint depuis la page /admin. Ancienne adresse : /imports
-          // { href: "/admin/imports", label: "Hub Imports", badge: "HUB" },
-          { href: "/synergies", label: "Synergies Moléculaires" },
-          { href: "/terp-profiles", label: "Profils Terpéniques" },
-          { href: "/ifra", label: "Conformité IFRA" },
-          { href: "/smiles", label: "Structures SMILES" },
-          // Retiré du menu public le 06.12.2026 (lot E, étape 4) : outil de travail, servi sous /admin
-          // et atteint depuis la page /admin. Ancienne adresse : /sourcing-hub
-          // { href: "/admin/sourcing", label: "Hub Sourcing" },
-          { href: "/alternatives-durables", label: "Alternatives durables" },
-          // Retiré du menu public le 06.12.2026 (lot E, étape 4) : outil de travail, servi sous /admin
-          // et atteint depuis la page /admin. Ancienne adresse : /inventory-dashboard
-          // { href: "/admin/inventaire", label: "Tableau de Bord Inventaire" },
-        ],
-      },
-      {
-        title: "Tabacothèque",
-        icon: "Layers",
-        viewAllHref: "/tabacotheque",
-        items: [
-          { href: "/tabacotheque", label: "Vue d'ensemble", badge: "HUB" },
-          // Lot E0, 06.12.2026 : était "/tabacs-niche", sans route ; la page TabacsNiche est à cette adresse.
-          { href: "/programmes-recherche/tabacs-niche", label: "Tabacs Niche" },
-          { href: "/tabacs-naturels", label: "Tabacs Naturels" },
-          { href: "/historic-cigarettes", label: "Cigarettes Historiques" },
-          { href: "/recettes-cigarillos", label: "Recettes Cigarillos" },
-          { href: "/landraces", label: "Landraces Cannabis" },
-          { href: "/chemotypes", label: "Chémotypes" },
-          { href: "/perique-compounds", label: "Composés du Perique" },
-          { href: "/molecular-transformations", label: "Transformations Moléculaires" },
-          { href: "/tps-genes", label: "Gènes TPS" },
-        ],
-      },
-    ],
-  },
-
-  {
-    trigger: "Atlas",
-    description: "Narration, espace & iconographie",
-    featured: { href: "/storylines", label: "Fils narratifs", description: "Entrer dans le récit olfactif" },
-    sections: [
-      {
-        title: "Les 5 portes d'entrée",
-        icon: "BookOpen",
-        items: [
-          { href: "/plantes", label: "Plantes — La source matérielle", badge: "od:L12" },
-          { href: "/molecules", label: "Molécules — Le stimulus chimique", badge: "od:L1" },
-          { href: "/storylines", label: "Fils narratifs — L'expérience culturelle", badge: "od:L13" },
-          { href: "/galerie-olfactive", label: "Galerie Olfactive — L'iconographie" },
-          { href: "/atlas", label: "Atlas Olfactif — Le smellscape" },
-        ],
-      },
-      {
-        title: "Fils narratifs",
-        icon: "Layers",
-        viewAllHref: "/storylines",
-        items: [
-          { href: "/storylines", label: "Index des fils narratifs", badge: "HUB" },
-          { href: "/storyline/route-encens", label: "La Route de l'Encens" },
-          { href: "/storyline/tabac-rituel-amerindien", label: "Tabac & Rituel Amérindien" },
-          { href: "/storyline/nardostachys-nard-perdu", label: "Nardostachys — Le Nard Perdu" },
-          { href: "/storyline/burkina-faso-combustion-lente", label: "Burkina Faso — Combustion Lente" },
-          { href: "/storyline/atlas-mnemosyne", label: "Atlas Mnémosyne" },
-        ],
-      },
-      {
-        title: "Géographie & Patrimoine",
-        icon: "MapPin",
-        viewAllHref: "/atlas",
-        items: [
-          { href: "/atlas", label: "Atlas Géo-Temporel" },
-          { href: "/carte-plantes-gps", label: "Carte GPS Plantes" },
-          // Retiré le 06.12.2026 (lot E0), aucune route à cette adresse :
-          // { href: "/traditions-olfactives", label: "Traditions Olfactives", badge: "HUB" },
-          // Rétabli le 06.12.2026 (lot E, étape 1) : la page existe, à /civilisations. Elle prendra
-          // l'adresse /traditions-olfactives à l'étape 5 (docs/plan-du-site.tsv).
-          { href: "/civilisations", label: "Traditions Olfactives", badge: "HUB" },
-          { href: "/archives-olfactives", label: "Archives Olfactives" },
-          // Retiré le 06.12.2026 (lot E0), aucune route ; plusieurs frises existent, aucune ne correspond sans ambiguïté :
-          // { href: "/timeline-civilisations", label: "Timeline des Traditions" },
-          { href: "/europeana-map", label: "Carte Europeana" },
-          // Retiré le 06.12.2026 (lot E0), aucune route ni page correspondante :
-          // { href: "/comparaison-genres", label: "Comparaison Genres" },
-        ],
-      },
-      {
-        title: "Botanique & Phylogénie",
-        icon: "TreePine",
-        viewAllHref: "/phylogenetique",
-        items: [
-          { href: "/phylogenetique", label: "Classification Phylogénétique", badge: "HUB" },
-          { href: "/nicotiana-explorer", label: "Explorateur Nicotiana" },
-          { href: "/genealogy", label: "Arbre Généalogique" },
-          { href: "/ghost-varieties-explorer", label: "Herbier des Disparus" },
-          { href: "/leaf-economies", label: "Leaf Economies" },
-          { href: "/timeline-botanique", label: "Timeline botanique" },
-          { href: "/molecules-disparues", label: "Molécules Disparues & IFRA" },
-          // Retiré le 06.12.2026 (lot E0), aucune route ; /phylogenetique est déjà la première entrée de cette section :
-          // { href: "/classification-phylogenetique", label: "Classification Détaillée" },
-        ],
-      },
-    ],
-  },
-
-  {
-    trigger: "Bibliothèque",
-    description: "Méthode, recherche & visualisations",
-    featured: { href: "/axes-recherche", label: "11 Axes de Recherche", description: "Vue d'ensemble de la méthodologie" },
-    sections: [
-      {
-        title: "Méthode ABSORBE",
-        icon: "BookOpen",
-        viewAllHref: "/methodologie/absorbe",
-        items: [
-          { href: "/methodologie/absorbe", label: "Présentation" },
-          { href: "/methodologie/echelle-absorbe", label: "Échelle de classification" },
-          { href: "/methodologie/gc-ms", label: "GC-MS & Pyrolyse" },
-          { href: "/methodes-analytiques", label: "Méthodes Analytiques" },
-          { href: "/gcms-chromatograms", label: "Chromatogrammes" },
-          { href: "/ms-spectra", label: "Spectres de Masse" },
-          { href: "/compound-search", label: "Recherche de Composés" },
-        ],
-      },
-      {
-        title: "Axes de Recherche",
-        icon: "Globe",
-        viewAllHref: "/axes-recherche",
-        items: [
-          { href: "/axes-recherche", label: "Vue d'ensemble", badge: "11 axes" },
-          { href: "/bibliographie", label: "Bibliographie" },
-          { href: "/outils/export-bibliographique", label: "Export bibliographique" },
-          { href: "/explorer-par-odeur", label: "Explorer par Odeur" },
-          { href: "/percepts", label: "Recherche par Percept" },
-          { href: "/absorbe-x", label: "ABSORBE X — Dashboard" },
-        ],
-      },
-      {
-        title: "Réseaux & Visualisations",
-        icon: "BarChart3",
-        viewAllHref: "/visualisations",
-        items: [
-          { href: "/visualisations", label: "Hub Visualisations", badge: "HUB" },
-          { href: "/reseau-liaisons", label: "Réseau de Liaisons" },
-          { href: "/recipe-network", label: "Graphe Réseau" },
-          { href: "/correlations", label: "Corrélations" },
-          { href: "/sankey-flow", label: "Diagramme Sankey" },
-          { href: "/synergies-heatmap", label: "Synergies Heatmap" },
-          { href: "/stats-olfactives", label: "Statistiques Olfactives" },
-        ],
-      },
-      {
-        title: "Exploration",
-        icon: "Compass",
-        viewAllHref: "/recherche-avancee",
-        items: [
-          { href: "/recherche-avancee", label: "Recherche avancée" },
-          { href: "/recherche-molecule", label: "Recherche par Molécule" },
-          { href: "/plantes/par-molecule", label: "Plantes par molécule" },
+          { href: "/fils-narratifs", label: "Fils narratifs" },
+          { href: "/explorer-par-odeur", label: "Explorer par odeur" },
+          { href: "/galerie-olfactive", label: "Galerie olfactive" },
+          { href: "/atlas", label: "Atlas olfactif" },
+          { href: "/parcours-olfactif", label: "Parcours olfactifs" },
           { href: "/parfums", label: "Parfums emblématiques" },
-          { href: "/muscs", label: "Muscs — Guide comparatif" },
-          // Retiré du menu public le 06.12.2026 (lot E, étape 4) : outil de travail, servi sous /admin
-          // et atteint depuis la page /admin. Ancienne adresse : /enrichissement
-          // { href: "/admin/enrichissements", label: "Enrichissement PubChem" },
-          { href: "/claims-and-proofs", label: "Claims & Preuves" },
+          { href: "/glossaire", label: "Glossaire" },
         ],
       },
     ],
   },
-
   {
-    trigger: "Projet",
-    description: "Documentation & administration",
-    featured: { href: "/manifeste", label: "Manifeste PERFUMUM", description: "La vision et la méthode" },
+    trigger: "Plantes et terroirs",
+    href: "/rubriques/plantes-et-terroirs",
+    icon: "Leaf",
+    description: "Les plantes aromatiques, leurs variétés, leurs terroirs et leur conservation.",
     sections: [
       {
-        title: "Documentation",
-        icon: "FileText",
+        title: NIVEAUX_DE_LECTURE["découverte"].titre,
+        icon: NIVEAUX_DE_LECTURE["découverte"].icon,
         items: [
-          { href: "/glossaire", label: "Glossaire" },
-          { href: "/manifeste", label: "Manifeste" },
-          { href: "/absorbe-x/manifeste", label: "Manifeste ABSORBE X" },
-          { href: "/absorbe-x/notes-recherche", label: "Notes de Recherche" },
-          { href: "/absorbe-x/guide-laboratoire", label: "Guide de Laboratoire" },
+          { href: "/plantes", label: "Atlas des plantes" },
+          { href: "/carte-plantes-gps", label: "Carte des plantes" },
+        ],
+      },
+      {
+        title: NIVEAUX_DE_LECTURE["approfondissement"].titre,
+        icon: NIVEAUX_DE_LECTURE["approfondissement"].icon,
+        items: [
+          { href: "/tabacotheque", label: "Tabacothèque" },
+          { href: "/landraces-cannabis", label: "Landraces de cannabis" },
+          { href: "/phylogenetique", label: "Classification phylogénétique" },
+          { href: "/arbre-genealogique", label: "Arbre généalogique des variétés" },
+          { href: "/chronologie-botanique", label: "Chronologie botanique" },
+          { href: "/herbier-des-disparus", label: "Herbier des disparus" },
+          { href: "/conservation", label: "Conservation" },
+        ],
+      },
+      {
+        title: NIVEAUX_DE_LECTURE["données"].titre,
+        icon: NIVEAUX_DE_LECTURE["données"].icon,
+        items: [
+          { href: "/plantes/par-molecule", label: "Plantes par molécule" },
+        ],
+      },
+    ],
+  },
+  {
+    trigger: "Molécules",
+    href: "/rubriques/molecules",
+    icon: "Atom",
+    description: "Les molécules odorantes : catalogue, familles, synergies, biosynthèse et analyses.",
+    sections: [
+      {
+        title: NIVEAUX_DE_LECTURE["découverte"].titre,
+        icon: NIVEAUX_DE_LECTURE["découverte"].icon,
+        items: [
+          { href: "/molecules", label: "Atlas des molécules" },
+          { href: "/familles", label: "Familles olfactives" },
+        ],
+      },
+      {
+        title: NIVEAUX_DE_LECTURE["approfondissement"].titre,
+        icon: NIVEAUX_DE_LECTURE["approfondissement"].icon,
+        items: [
+          { href: "/familles-chimiques", label: "Familles chimiques" },
+          { href: "/muscs", label: "Muscs, guide comparatif" },
+          { href: "/chemotypes", label: "Chémotypes" },
+          { href: "/synergies", label: "Synergies moléculaires" },
+          { href: "/voies-biosynthetiques", label: "Voies de biosynthèse" },
+        ],
+      },
+      {
+        title: NIVEAUX_DE_LECTURE["données"].titre,
+        icon: NIVEAUX_DE_LECTURE["données"].icon,
+        items: [
+          { href: "/recherche-percepts", label: "Recherche par percept" },
+          { href: "/structures", label: "Structures moléculaires" },
+          { href: "/hub-analyse", label: "Analyses GC-MS" },
+        ],
+      },
+    ],
+  },
+  {
+    trigger: "Matières et formules",
+    href: "/rubriques/matieres-et-formules",
+    icon: "FlaskConical",
+    description: "Ce qu'on tire des plantes et ce qu'on en compose : matières premières, extraction, recettes, accords et gammes.",
+    sections: [
+      {
+        title: NIVEAUX_DE_LECTURE["découverte"].titre,
+        icon: NIVEAUX_DE_LECTURE["découverte"].icon,
+        items: [
+          { href: "/matieres-premieres", label: "Matières premières" },
+          { href: "/matieres-premieres-rares", label: "Matières premières rares" },
+        ],
+      },
+      {
+        title: NIVEAUX_DE_LECTURE["approfondissement"].titre,
+        icon: NIVEAUX_DE_LECTURE["approfondissement"].icon,
+        items: [
+          { href: "/resines-encens", label: "Résines et encens" },
+          { href: "/extraction-procedes", label: "Procédés d'extraction" },
+          { href: "/recettes", label: "Recettes, accords et formules" },
+          { href: "/gammes", label: "Gammes olfactives" },
           { href: "/prototypes", label: "Prototypes C1–C4" },
         ],
       },
       {
-        title: "Le Projet",
-        icon: "Info",
+        title: NIVEAUX_DE_LECTURE["données"].titre,
+        icon: NIVEAUX_DE_LECTURE["données"].icon,
+        items: [
+          { href: "/recettes-finales", label: "Recettes finales" },
+          { href: "/outils", label: "Outils et calculateurs" },
+          { href: "/ifra", label: "Réglementation IFRA" },
+        ],
+      },
+    ],
+  },
+  {
+    trigger: "Traditions et patrimoine",
+    href: "/rubriques/traditions-et-patrimoine",
+    icon: "Archive",
+    description: "Les usages, les archives et ce qui a disparu ou menace de disparaître.",
+    sections: [
+      {
+        title: NIVEAUX_DE_LECTURE["découverte"].titre,
+        icon: NIVEAUX_DE_LECTURE["découverte"].icon,
+        items: [
+          { href: "/traditions-olfactives", label: "Traditions olfactives" },
+          { href: "/odeurs-situees", label: "Odeurs situées" },
+        ],
+      },
+      {
+        title: NIVEAUX_DE_LECTURE["approfondissement"].titre,
+        icon: NIVEAUX_DE_LECTURE["approfondissement"].icon,
+        items: [
+          { href: "/archives-olfactives", label: "Archives olfactives" },
+          { href: "/osmotheque", label: "Osmothèque" },
+          { href: "/molecules-disparues", label: "Molécules disparues et interdites" },
+          { href: "/cigarettes-historiques", label: "Cigarettes historiques" },
+        ],
+      },
+      {
+        title: NIVEAUX_DE_LECTURE["données"].titre,
+        icon: NIVEAUX_DE_LECTURE["données"].icon,
+        items: [
+          { href: "/archives-terrain", label: "Archives de terrain" },
+          { href: "/carte-europeana", label: "Carte Europeana" },
+        ],
+      },
+      {
+        title: NIVEAUX_DE_LECTURE["sources"].titre,
+        icon: NIVEAUX_DE_LECTURE["sources"].icon,
+        items: [
+          { href: "/patrimoine-et-conservation", label: "Patrimoine et conservation" },
+        ],
+      },
+    ],
+  },
+  {
+    trigger: "Relations",
+    href: "/rubriques/relations",
+    icon: "BarChart3",
+    description: "Chercher, comparer, relier et mesurer à travers les plantes, les molécules, les matières et les recettes.",
+    sections: [
+      {
+        title: NIVEAUX_DE_LECTURE["découverte"].titre,
+        icon: NIVEAUX_DE_LECTURE["découverte"].icon,
+        items: [
+          { href: "/recherche", label: "Recherche" },
+          { href: "/visualisations", label: "Visualisations" },
+        ],
+      },
+      {
+        title: NIVEAUX_DE_LECTURE["approfondissement"].titre,
+        icon: NIVEAUX_DE_LECTURE["approfondissement"].icon,
+        items: [
+          { href: "/comparateur", label: "Comparateur" },
+        ],
+      },
+      {
+        title: NIVEAUX_DE_LECTURE["données"].titre,
+        icon: NIVEAUX_DE_LECTURE["données"].icon,
+        items: [
+          { href: "/graphe-plante-molecule", label: "Graphe plante–molécule" },
+          { href: "/graphe-terroir-plante-molecule", label: "Graphe terroir–plante–molécule" },
+          { href: "/graphe-molecules-recettes", label: "Graphe molécules–recettes" },
+          { href: "/reseau-liaisons", label: "Réseau de liaisons" },
+          { href: "/flux-recettes", label: "Flux des recettes" },
+          { href: "/correlations", label: "Corrélations moléculaires" },
+          { href: "/statistiques", label: "Statistiques olfactives" },
+        ],
+      },
+    ],
+  },
+  {
+    trigger: "Projet et sources",
+    href: "/rubriques/projet-et-sources",
+    icon: "Info",
+    description: "Le projet, sa méthode, la recherche en cours et les sources.",
+    // Seule porte vers l'administration : affichée dans le panneau de ce groupe, à côté de son titre.
+    featured: ADMIN_ENTRY,
+    sections: [
+      {
+        title: NIVEAUX_DE_LECTURE["découverte"].titre,
+        icon: NIVEAUX_DE_LECTURE["découverte"].icon,
         items: [
           { href: "/a-propos", label: "À propos" },
+          { href: "/manifeste", label: "Manifeste" },
           { href: "/contribuer", label: "Contribuer" },
-          { href: "/projet/timeline", label: "Timeline du Projet" },
-          // Retirés du menu public le 06.12.2026 (lot E, étape 4) : pages d'administration, atteintes
-          // depuis la page /admin, qui porte en tête le menu d'administration.
-          // { href: "/admin/completude", label: "Tableau de complétude", badge: "ADMIN" },
-          // { href: "/admin/phylo-enrichment", label: "Enrichissement Phylo", badge: "ADMIN" },
-          // { href: "/admin/bibliographic-enrichment", label: "Enrichissement Bibliographique", badge: "ADMIN" },
-          // { href: "/admin/api-coverage", label: "Couverture APIs", badge: "ADMIN" },
-          // Lot E, étape 4 : cette entrée visait /admin/extraction-methods, qui redirige vers la page
-          // publique des méthodes d'extraction. Elle y mène directement, sans l'étiquette ADMIN.
-          { href: "/methodes-extraction", label: "Procédés d'Extraction" },
-          // Seule porte vers l'administration depuis le menu : gardée jusqu'à la réécriture du menu (étape 6).
-          { href: "/admin", label: "Administration", badge: "ADMIN" },
-          { href: "/outils", label: "Hub Outils", badge: "HUB" },
+        ],
+      },
+      {
+        title: NIVEAUX_DE_LECTURE["approfondissement"].titre,
+        icon: NIVEAUX_DE_LECTURE["approfondissement"].icon,
+        items: [
+          { href: "/methodologie/absorbe", label: "Méthode ABSORBE" },
+          { href: "/methodes-analytiques", label: "Méthodes analytiques" },
+          { href: "/axes-recherche", label: "Axes de recherche" },
+          { href: "/programmes-recherche", label: "Programmes de recherche" },
+        ],
+      },
+      {
+        title: NIVEAUX_DE_LECTURE["données"].titre,
+        icon: NIVEAUX_DE_LECTURE["données"].icon,
+        items: [
+          { href: "/protocoles", label: "Protocoles techniques" },
+        ],
+      },
+      {
+        title: NIVEAUX_DE_LECTURE["sources"].titre,
+        icon: NIVEAUX_DE_LECTURE["sources"].icon,
+        items: [
+          { href: "/affirmations-et-preuves", label: "Affirmations et preuves" },
+          { href: "/bibliographie", label: "Bibliographie" },
         ],
       },
     ],

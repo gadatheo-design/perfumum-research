@@ -57,12 +57,16 @@ const labelMap: Record<string, string> = {
   // Molécules
   "familles": "Familles",
   "list": "Liste",
+  "liste": "Liste",
   "chemical-families": "Familles Chimiques",
+  "familles-chimiques": "Familles Chimiques",
   "terpene": "Terpène",
   
   // Recettes & Accords
   "accords": "Accords",
   "experimental-accords": "Accords Expérimentaux",
+  "accords-experimentaux": "Accords Expérimentaux",
+  "recettes-cigarillos": "Recettes de cigarillos",
   
   // Résines CBD
   "resines-cbd": "Résines CBD",
@@ -74,6 +78,12 @@ const labelMap: Record<string, string> = {
   "compare-terpenes": "Comparer Terpènes",
   "compare-radar": "Comparer Radar",
   "compare-molecules-advanced": "Comparaison Avancée",
+  // Lot E, étape 5 : les mêmes pages, à leur nouvelle adresse.
+  "comparaison-molecules-simple": "Comparer",
+  "comparateur-terpenes": "Comparer Terpènes",
+  "comparaison-radar": "Comparer Radar",
+  "comparaison-molecules-avancee": "Comparaison Avancée",
+  "comparaison-avancee": "Comparaison",
   "chimie": "Chimie",
   "comparaison": "Comparaison",
   "matrice-synergies": "Matrice Synergies",
@@ -91,6 +101,13 @@ const labelMap: Record<string, string> = {
   "dilution": "Dilution",
   "analyses": "Analyses",
   "absorbe-scale": "Échelle ABSORBE",
+  // Lot E, étape 5 : les mêmes pages, à leur nouvelle adresse (titres de docs/plan-du-site.tsv).
+  "echelle-absorbe-8-axes": "Échelle ABSORBE à 8 axes",
+  "export": "Export bibliographique",
+  "frise": "Frise bibliographique",
+  "chronologie": "Chronologie du projet",
+  "calendrier-recherche": "Calendrier de recherche",
+  "feuille-de-route": "Feuille de route",
   
   // Recherche Scientifique
   "recherche-scientifique": "Recherche Scientifique",
@@ -124,12 +141,14 @@ const labelMap: Record<string, string> = {
   
   // Civilisations & Traditions
   "civilisations": "Traditions Olfactives",
+  "traditions-olfactives": "Traditions Olfactives",
   "civilisation": "Tradition",
   "installations": "Installations",
   
   // Tabacs & Associations
   "tabacs-resines": "Tabacs & Résines",
   "associations": "Associations",
+  "associations-resines-tabacs": "Associations",
   "fournisseurs": "Fournisseurs",
   
   // Dashboards
@@ -150,10 +169,12 @@ const labelMap: Record<string, string> = {
   "leaf-economies": "Leaf Economies",
   "echantillon": "Échantillon",
   "terp-profiles": "TerpProfiles",
+  "profils-terpeniques": "TerpProfiles",
   "formules": "Formules",
   "recettes-finales": "Recettes Finales",
   "botanique-critique": "Botanique Critique",
   "timeline-botanique": "Timeline Botanique",
+  "chronologie-botanique": "Chronologie botanique",
   "varietes-fantomes": "Variétés Fantômes",
   "recettes-radicales": "Recettes Radicales",
   
@@ -176,6 +197,8 @@ const labelMap: Record<string, string> = {
   "matieres-premieres": "Matières Premières",
   "raw-materials": "Matières Premières",
   "raw-material": "Matière Première",
+  "dossier": "Dossier",
+  "colombie": "Colombie",
   "suppliers": "Fournisseurs",
   "supplier": "Fournisseur",
   "inventory": "Inventaire",

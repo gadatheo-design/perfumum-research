@@ -39,18 +39,18 @@ function SearchButton() {
     <button
       onClick={openSearch}
       className={cn(
-        "hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg",
+        // Lot E, étape 6 : le menu a sept groupes ; le bouton se réduit à l'icône et au raccourci pour leur laisser la place.
+        "hidden xl:flex items-center gap-2 px-2.5! py-1.5 rounded-lg shrink-0",
         "border border-border/60 bg-muted/40 hover:bg-muted/70",
         "text-muted-foreground hover:text-foreground",
         "transition-all duration-200 text-sm",
-        "min-w-[180px] max-w-[240px]",
         "group"
       )}
       aria-label="Rechercher (Ctrl+K)"
     >
       <Search className="h-3.5 w-3.5 shrink-0 group-hover:text-primary transition-colors" />
-      <span className="flex-1 text-left text-xs">Rechercher…</span>
-      <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono bg-background border border-border/60 text-muted-foreground">
+      <span className="sr-only">Rechercher…</span>
+      <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono bg-background border border-border/60 text-muted-foreground whitespace-nowrap">
         {isMac ? <Command className="h-2.5 w-2.5" /> : "Ctrl"} K
       </kbd>
     </button>
@@ -131,7 +131,7 @@ export function Header() {
         {/* Logo */}
         <PerfumumLogo />
 
-        {/* Desktop Navigation */}
+        {/* Menu de l'en-tête : sept groupes, à partir de 1280 px de large ; en dessous, le menu mobile. */}
         <MegaNav />
 
         {/* Right side: Search + Theme */}
@@ -144,14 +144,15 @@ export function Header() {
             variant="ghost"
             size="icon"
             onClick={openSearch}
-            className="lg:hidden h-9 w-9"
+            // « xl:hidden! » : mobile-touch.css donne « display: flex » à tout bouton d'icône, ce qui l'emportait sur « lg:hidden ».
+            className="xl:hidden! h-9 w-9"
             aria-label="Rechercher"
           >
             <Search className="h-4.5 w-4.5" />
           </Button>
 
           {/* Séparateur vertical — desktop */}
-          <div className="hidden lg:block w-px h-5 bg-border/60" />
+          <div className="hidden xl:block w-px h-5 bg-border/60" />
 
           {/* Theme Toggle */}
           <Button
@@ -179,7 +180,7 @@ export function Header() {
             variant="ghost"
             size="icon"
             onClick={() => setMobileMenuOpen(true)}
-            className="lg:hidden h-9 w-9"
+            className="xl:hidden! h-9 w-9"
             aria-label="Ouvrir le menu"
           >
             <Menu className="h-5 w-5" />

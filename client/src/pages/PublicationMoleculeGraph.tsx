@@ -461,7 +461,7 @@ export default function PublicationMoleculeGraph() {
                 Base de molécules
               </Button>
             </Link>
-            <Link href="/molecular-transformations">
+            <Link href="/transformations-moleculaires">
               <Button variant="outline" size="sm">
                 <Network className="h-4 w-4 mr-1" />
                 Transformations moléculaires

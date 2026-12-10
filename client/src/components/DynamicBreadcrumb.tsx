@@ -3,6 +3,7 @@ import { ChevronRight, Home } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useBreadcrumb } from "@/contexts/BreadcrumbContext";
+import { NAV_GROUPS } from "@/config/navigationConfig";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,7 +48,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   
   // Gammes
   "/gammes": { label: "Gammes" },
-  "/colombie": { label: "Ligne Colombie", parent: "/gammes" },
+  "/gammes/colombie": { label: "Ligne Colombie", parent: "/gammes" },
   "/corpus-burkina": { label: "Corpus Burkina Faso", parent: "/axes-recherche" },
   "/admin/sourcing/reseau": { label: "Sourcing" },
   "/admin/sourcing/colombie": { label: "Colombie", parent: "/admin/sourcing/reseau" },
@@ -81,7 +82,9 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/recettes": { label: "Recettes" },
   "/accords": { label: "Accords" },
   "/accords-dedies": { label: "Accords Dédiés" },
-  "/accords-experimentaux": { label: "Accords Expérimentaux" },
+  // Lot E, étape 5 (09.12.2026) : /experimental-accords est devenue /accords-experimentaux, décrite plus bas avec
+  // son parent. Cette entrée, écrite pour une adresse alors sans route, ferait doublon.
+  // "/accords-experimentaux": { label: "Accords Expérimentaux" },
   "/recherche-radicale": { label: "Recherche Radicale" },
   "/fondements-philosophiques": { label: "Fondements Philosophiques" },
   
@@ -90,19 +93,19 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/protocoles-maturation": { label: "Protocoles de Maturation" },
   
   // Comparaison & Visualisation
-  "/compare": { label: "Comparer" },
+  "/comparaison-molecules-simple": { label: "Comparer" },
   "/heatmap-correlations": { label: "Heatmap Radar", parent: "/analyses" },
   "/analyses": { label: "Analyses de Corrélation" },
   "/correlations": { label: "Corrélations Parfum-Tabac-Cannabis" },
-  "/recipe-network": { label: "Réseau de Recettes", parent: "/recettes" },
-  "/timeline-recettes": { label: "Timeline Recettes", parent: "/recettes" },
-  "/recettes-leaf-economies": { label: "Recettes Leaf Economies", parent: "/leaf-economies" },
-  "/compare-molecules-advanced": { label: "Comparaison Avancée", parent: "/molecules" },
-  "/synergies-graph-visualization": { label: "Graphe Synergies", parent: "/synergies" },
-  "/enhanced-radar": { label: "Radar Avancé", parent: "/analyses" },
-  "/compare-terpenes": { label: "Comparaison Terpènes", parent: "/molecules" },
-  "/compare-radar": { label: "Comparaison Radar", parent: "/molecules" },
-  "/compare-recettes": { label: "Comparaison Recettes", parent: "/recettes" },
+  "/reseau-recettes": { label: "Réseau de Recettes", parent: "/recettes" },
+  "/evolution-recettes": { label: "Timeline Recettes", parent: "/recettes" },
+  "/recettes-radicales": { label: "Recettes Leaf Economies", parent: "/leaf-economies" },
+  "/comparaison-molecules-avancee": { label: "Comparaison Avancée", parent: "/molecules" },
+  "/synergies/graphe": { label: "Graphe Synergies", parent: "/synergies" },
+  "/profils-radar-enrichis": { label: "Radar Avancé", parent: "/analyses" },
+  "/comparateur-terpenes": { label: "Comparaison Terpènes", parent: "/molecules" },
+  "/comparaison-radar": { label: "Comparaison Radar", parent: "/molecules" },
+  "/comparaison-recettes": { label: "Comparaison Recettes", parent: "/recettes" },
   "/compare-molecules": { label: "Comparaison Molécules", parent: "/molecules" },
   "/compare-plants": { label: "Comparaison Plantes", parent: "/plants" },
   "/comparateur-avance": { label: "Comparateur Avancé" },
@@ -111,8 +114,10 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/synergies": { label: "Synergies" },
   "/suggestions-synergies": { label: "Suggestions Synergies" },
   "/synergies-heatmap": { label: "Heatmap Synergies" },
-  "/reseau-recettes": { label: "Réseau Recettes" },
-  "/sankey-flow": { label: "Sankey Flow" },
+  // Lot E, étape 5 (09.12.2026) : /recipe-network est devenue /reseau-recettes, décrite plus haut avec son parent.
+  // Cette entrée, écrite pour une adresse alors sans route, ferait doublon.
+  // "/reseau-recettes": { label: "Réseau Recettes" },
+  "/flux-recettes": { label: "Sankey Flow" },
   
   // Outils
   "/outils": { label: "Outils" },
@@ -145,7 +150,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/methode-absorbe": { label: "Méthode ABSORBE" },
   "/methodologie/absorbe": { label: "Méthodologie ABSORBE" },
   "/methodologie-recherche": { label: "Méthodologie de Recherche" },
-  "/historique-formules": { label: "Historique Formules" },
+  "/outils/historique-formules": { label: "Historique Formules" },
   "/methodologie/echelle-absorbe": { label: "Échelle ABSORBE" },
   "/methodologie/pyrolyse": { label: "Pyrolyse" },
   "/methodologie/gcms": { label: "GC-MS" },
@@ -164,12 +169,12 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   
   // Leaf Economies
   "/leaf-economies": { label: "Leaf Economies" },
-  "/timeline-botanique": { label: "Timeline Botanique" },
+  "/chronologie-botanique": { label: "Timeline Botanique" },
   "/botanique-critique": { label: "Botanique Critique" },
   "/varietes-fantomes": { label: "Variétés Fantômes" },
   // TerpProfiles & Plants
-  "/terp-profiles": { label: "TerpProfiles" },
-  "/terp-profiles/compare": { label: "Comparer", parent: "/terp-profiles" },
+  "/san-andres/profils-terpeniques": { label: "TerpProfiles" },
+  "/san-andres/profils-terpeniques/comparaison": { label: "Comparer", parent: "/san-andres/profils-terpeniques" },
   "/plants": { label: "Plantes" },
   "/plant-varieties": { label: "Variétés de Plantes" },
   "/chemotypes": { label: "Chémotypes" },
@@ -185,26 +190,27 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/glossaire": { label: "Glossaire" },
   "/glossaire-visuel-radar": { label: "Glossaire Visuel Radar" },
   "/contribuer": { label: "Contribuer" },
-  "/timeline": { label: "Timeline" },
-  "/timeline/bibliographie": { label: "Frise Bibliographique", parent: "/timeline" },
-  "/timeline/interactive": { label: "Timeline Interactive", parent: "/timeline" },
-  "/projet/timeline": { label: "Timeline du Projet" },
+  "/calendrier-recherche": { label: "Timeline" },
+  "/bibliographie/frise": { label: "Frise Bibliographique", parent: "/calendrier-recherche" },
+  "/feuille-de-route": { label: "Timeline Interactive", parent: "/calendrier-recherche" },
+  "/projet/chronologie": { label: "Timeline du Projet" },
   "/galerie-botaniques": { label: "Galerie Botaniques" },
-  "/galerie-olfactive": { label: "Galerie Olfactive", parent: "/storylines" },
-  "/atlas": { label: "Atlas Olfactif", parent: "/storylines" },
-  "/storylines": { label: "Fils Narratifs" },
+  "/galerie-olfactive": { label: "Galerie Olfactive", parent: "/fils-narratifs" },
+  "/atlas": { label: "Atlas Olfactif", parent: "/fils-narratifs" },
+  "/fils-narratifs": { label: "Fils Narratifs" },
   "/gallery": { label: "Galerie" },
   "/batch-import": { label: "Import par Lots" },
   "/ifra": { label: "Réglementation IFRA" },
   
   // Civilisations
-  "/civilisations": { label: "Civilisations" },
+  // Lot E, étape 5 (09.12.2026) : /civilisations est devenue /traditions-olfactives, déjà décrite à la ligne suivante.
+  // "/civilisations": { label: "Civilisations" },
   "/traditions-olfactives": { label: "Traditions Olfactives" },
   "/installations": { label: "Installations" },
   
   // Tabacs
   "/tabacs-resines": { label: "Tabacs & Résines" },
-  "/associations": { label: "Associations" },
+  "/associations-resines-tabacs": { label: "Associations" },
   "/admin/sourcing/fournisseurs": { label: "Fournisseurs" },
   "/calculateur-cout": { label: "Calculateur de Coût" },
   
@@ -212,7 +218,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/dashboard": { label: "Dashboard" },
   "/dashboard-recherche": { label: "Dashboard Recherche" },
   "/admin/statistiques": { label: "Analytics" },
-  "/mon-dashboard": { label: "Mon Dashboard" },
+  "/mon-tableau-de-bord": { label: "Mon Dashboard" },
   "/statistics": { label: "Statistiques" },
   "/recherche": { label: "Recherche" },
   
@@ -305,7 +311,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
 
   // ── ABSORBE-X ────────────────────────────────────────────────────────────
   "/absorbe-x": { label: "ABSORBE-X" },
-  "/absorbe-scale": { label: "Échelle ABSORBE", parent: "/absorbe-x" },
+  "/methodologie/echelle-absorbe-8-axes": { label: "Échelle ABSORBE", parent: "/absorbe-x" },
   "/absorbe-x/guide-laboratoire": { label: "Guide Laboratoire", parent: "/absorbe-x" },
   "/absorbe-x/manifeste": { label: "Manifeste", parent: "/absorbe-x" },
   "/absorbe-x/neuro-olfaction": { label: "Neuro-Olfaction", parent: "/absorbe-x" },
@@ -337,7 +343,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/axes-thematiques": { label: "Axes Thématiques", parent: "/programmes-recherche" },
   "/research-data": { label: "Données de Recherche", parent: "/recherche-scientifique" },
   "/research-graph": { label: "Graphe de Recherche", parent: "/recherche-scientifique" },
-  "/claims-and-proofs": { label: "Claims & Preuves", parent: "/recherche-scientifique" },
+  "/affirmations-et-preuves": { label: "Claims & Preuves", parent: "/recherche-scientifique" },
   "/admin/liaisons/objectif-couverture": { label: "Objectifs de Couverture", parent: "/recherche-scientifique" },
 
   // ── VISUALISATIONS & GRAPHES ──────────────────────────────────────────────
@@ -384,17 +390,17 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/tabacotheque": { label: "Tabacothèque" },
   "/tabacs-naturels": { label: "Tabacs Naturels", parent: "/tabacotheque" },
   "/tabacs-originaux": { label: "Tabacs Originaux", parent: "/tabacotheque" },
-  "/tobacco-landraces": { label: "Landraces Tabac", parent: "/tabacotheque" },
+  "/landraces-tabac": { label: "Landraces Tabac", parent: "/tabacotheque" },
   "/cannabis-landraces": { label: "Landraces Cannabis", parent: "/leaf-economies" },
-  "/landraces": { label: "Landraces", parent: "/leaf-economies" },
-  "/comparateur-landraces": { label: "Comparateur Landraces", parent: "/landraces" },
-  "/compare-landraces": { label: "Comparer Landraces", parent: "/landraces" },
-  "/landrace-comparator": { label: "Comparateur Landraces", parent: "/landraces" },
+  "/landraces-cannabis": { label: "Landraces", parent: "/leaf-economies" },
+  "/comparateur-landraces": { label: "Comparateur Landraces", parent: "/landraces-cannabis" },
+  "/compare-landraces": { label: "Comparer Landraces", parent: "/landraces-cannabis" },
+  "/landrace-comparator": { label: "Comparateur Landraces", parent: "/landraces-cannabis" },
   "/perique": { label: "Périque", parent: "/tabacotheque" },
-  "/perique-compounds": { label: "Composés Périque", parent: "/perique" },
+  "/composes-perique": { label: "Composés Périque", parent: "/perique" },
   "/perique-fermentation": { label: "Fermentation Périque", parent: "/perique" },
   "/fermentation-perique": { label: "Fermentation Périque", parent: "/perique" },
-  "/historic-cigarettes": { label: "Cigarettes Historiques", parent: "/tabacotheque" },
+  "/cigarettes-historiques": { label: "Cigarettes Historiques", parent: "/tabacotheque" },
   "/cigarillo-recipes": { label: "Recettes Cigarillos", parent: "/recettes" },
   "/recettes-cigarillos": { label: "Recettes Cigarillos", parent: "/recettes" },
   "/admin/sourcing/cannabis": { label: "Sourcing Cannabis", parent: "/admin/sourcing/reseau" },
@@ -412,23 +418,24 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/varietes": { label: "Variétés", parent: "/plant-varieties" },
   "/genealogy": { label: "Généalogie", parent: "/plant-varieties" },
   "/arbre-genealogique": { label: "Arbre Généalogique", parent: "/genealogy" },
-  "/ghost-varieties-explorer": { label: "Variétés Fantômes", parent: "/varietes-fantomes" },
-  "/genomics-explorer": { label: "Explorateur Génomique", parent: "/plant-varieties" },
+  "/herbier-des-disparus": { label: "Variétés Fantômes", parent: "/varietes-fantomes" },
+  "/explorateur-genomique": { label: "Explorateur Génomique", parent: "/plant-varieties" },
   "/phylogenetic": { label: "Phylogénétique", parent: "/plant-varieties" },
   "/phylogenetique": { label: "Phylogénétique", parent: "/plantes" },
-  "/nicotiana-explorer": { label: "Explorateur Nicotiana", parent: "/phylogenetique" },
+  "/nicotiana": { label: "Explorateur Nicotiana", parent: "/phylogenetique" },
   "/classification-phylogenetique": { label: "Classification Détaillée", parent: "/phylogenetique" },
-  "/tps-genes": { label: "Gènes TPS", parent: "/recherche-scientifique" },
+  "/genes-tps": { label: "Gènes TPS", parent: "/recherche-scientifique" },
   "/tps-pathways": { label: "Voies TPS", parent: "/recherche-scientifique" },
   "/biosynthetic-pathways": { label: "Voies Biosynthetiques", parent: "/recherche-scientifique" },
   "/voies-biosynthetiques": { label: "Voies Biosynthetiques", parent: "/recherche-scientifique" },
   "/profils-terpeniques": { label: "Profils Terpéniques", parent: "/terpenes" },
   "/terpene-profiles": { label: "Profils Terpéniques", parent: "/terpenes" },
-  "/chemical-families": { label: "Familles Chimiques", parent: "/familles-chimiques" },
-  "/molecules-hub": { label: "Hub Molécules", parent: "/molecules" },
+  // Lot E, étape 5 (09.12.2026) : /chemical-families est devenue /familles-chimiques, déjà décrite plus haut.
+  // "/chemical-families": { label: "Familles Chimiques", parent: "/familles-chimiques" },
+  "/hub-molecules": { label: "Hub Molécules", parent: "/molecules" },
   "/molecules-disparues": { label: "Molécules Disparues", parent: "/molecules" },
   "/muscs": { label: "Muscs", parent: "/molecules" },
-  "/molecular-transformations": { label: "Transformations Moléculaires", parent: "/recherche-scientifique" },
+  "/transformations-moleculaires": { label: "Transformations Moléculaires", parent: "/recherche-scientifique" },
   "/transformations-pyrolytiques": { label: "Transformations Pyrolytiques", parent: "/pyrolyse-combustion" },
   "/pyrolyse": { label: "Pyrolyse", parent: "/recherche-scientifique" },
   "/pyrolysis": { label: "Pyrolyse", parent: "/recherche-scientifique" },
@@ -439,23 +446,23 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/carte-terroirs-recherche": { label: "Carte Terroirs Recherche", parent: "/terroirs" },
   "/carte-interactive-terroirs": { label: "Carte Interactive", parent: "/terroirs" },
   "/carte-plantes-gps": { label: "Carte GPS Plantes", parent: "/plants" },
-  "/europeana-map": { label: "Carte Europeana", parent: "/terroirs" },
+  "/carte-europeana": { label: "Carte Europeana", parent: "/terroirs" },
   "/soil-analysis": { label: "Analyse des Sols", parent: "/terroirs" },
   "/analyses-pedologiques": { label: "Analyses Pédologiques", parent: "/terroirs" },
 
   // ── COMPARAISON & OUTILS ──────────────────────────────────────────────────
-  "/comparaison": { label: "Comparaison", parent: "/compare" },
-  "/comparaison-extractions": { label: "Comparaison Extractions", parent: "/compare" },
-  "/comparaison-molecules": { label: "Comparaison Molécules", parent: "/compare" },
-  "/comparaison-plantes": { label: "Comparaison Plantes", parent: "/compare" },
+  "/comparaison-avancee": { label: "Comparaison", parent: "/comparaison-molecules-simple" },
+  "/comparaison-extractions": { label: "Comparaison Extractions", parent: "/comparaison-molecules-simple" },
+  "/comparaison-molecules": { label: "Comparaison Molécules", parent: "/comparaison-molecules-simple" },
+  "/comparaison-plantes": { label: "Comparaison Plantes", parent: "/comparaison-molecules-simple" },
   "/compare-spectra": { label: "Comparaison Spectres", parent: "/gcms-hub" },
-  "/outil-formulation": { label: "Outil Formulation", parent: "/outils" },
+  "/outils/formulation-par-synergies": { label: "Outil Formulation", parent: "/outils" },
   "/outils-hub": { label: "Hub Outils", parent: "/outils" },
-  "/outils/carte-origines": { label: "Carte des Origines", parent: "/outils" },
+  "/carte-origines-molecules": { label: "Carte des Origines", parent: "/outils" },
   "/admin/enrichissements/pubchem-fiches": { label: "Enrichissement PubChem", parent: "/outils" },
-  "/outils/export-bibliographique": { label: "Export Bibliographique", parent: "/outils" },
+  "/bibliographie/export": { label: "Export Bibliographique", parent: "/outils" },
   "/outils/generateur-formules": { label: "Générateur de Formules", parent: "/outils" },
-  "/outils/visualisations-correlation": { label: "Visualisations Corrélation", parent: "/outils" },
+  "/visualisations-correlation": { label: "Visualisations Corrélation", parent: "/outils" },
   "/formules-reference": { label: "Formules de Référence", parent: "/outils" },
   "/recherche-compose": { label: "Recherche Composé", parent: "/recherche-avancee" },
   "/recherche-croisee": { label: "Recherche Croisée", parent: "/recherche-avancee" },
@@ -465,7 +472,7 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
 
   // ── BIBLIOGRAPHIE & RÉFÉRENCES ────────────────────────────────────────────
   "/admin/bibliographie": { label: "Bibliographie Globale", parent: "/bibliographie" },
-  "/bibliographie-hub": { label: "Hub Bibliographie", parent: "/bibliographie" },
+  "/references-par-axe": { label: "Hub Bibliographie", parent: "/bibliographie" },
   "/admin/imports/liaisons-references": { label: "Import Références", parent: "/bibliographie" },
   "/admin/imports/csv-validation": { label: "Import CSV", parent: "/bibliographie" },
 
@@ -481,18 +488,18 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
 
   // ── RECETTES & FORMULATION ────────────────────────────────────────────────
   "/recettes-finales": { label: "Recettes Finales", parent: "/recettes" },
-  "/recettes-tl": { label: "Recettes TL", parent: "/recettes" },
-  "/experimental-accords": { label: "Accords Expérimentaux", parent: "/accords" },
-  "/accords-legacy": { label: "Accords (Archive)", parent: "/accords" },
+  "/recettes-tagetes-lucida": { label: "Recettes TL", parent: "/recettes" },
+  "/accords-experimentaux": { label: "Accords Expérimentaux", parent: "/accords" },
+  "/anciennes/accords": { label: "Accords (Archive)", parent: "/accords" },
   "/parcours-olfactif": { label: "Parcours Olfactif", parent: "/recettes" },
   "/parfums": { label: "Parfums", parent: "/recettes" },
   "/explorer-par-odeur": { label: "Explorer par Odeur", parent: "/recettes" },
   "/percepts": { label: "Percepts", parent: "/recherche-scientifique" },
 
   // ── PATRIMOINE & CONSERVATION ─────────────────────────────────────────────
-  "/heritage-conservation": { label: "Conservation du Patrimoine", parent: "/civilisations" },
-  "/conservation": { label: "Conservation", parent: "/civilisations" },
-  "/patrimoine-menace": { label: "Patrimoine Menacé", parent: "/civilisations" },
+  "/patrimoine-et-conservation": { label: "Conservation du Patrimoine", parent: "/traditions-olfactives" },
+  "/conservation": { label: "Conservation", parent: "/traditions-olfactives" },
+  "/patrimoine-menace": { label: "Patrimoine Menacé", parent: "/traditions-olfactives" },
   "/archives-olfactives": { label: "Archives Olfactives", parent: "/archives" },
   "/osmotheque": { label: "Osmothèque", parent: "/archives" },
   "/alternatives-durables": { label: "Alternatives Durables", parent: "/recherche-scientifique" },
@@ -517,8 +524,13 @@ const routeConfig: Record<string, { label: string; parent?: string }> = {
   "/admin/contributions/ajouter": { label: "Contribuer", parent: "/contribuer" },
   "/molecule-plant-relations": { label: "Relations Molécule-Plante", parent: "/plants" },
   "/relations-molecule-plante": { label: "Relations Molécule-Plante", parent: "/plants" },
-  "/familles/list": { label: "Liste des Familles", parent: "/familles" },
+  "/familles/liste": { label: "Liste des Familles", parent: "/familles" },
 };
+
+// Lot E, étape 6 : les sept pages de rubrique prennent le nom de leur rubrique, lu dans le menu.
+for (const groupe of NAV_GROUPS) {
+  routeConfig[groupe.href] = { label: groupe.trigger };
+}
 
 // Patterns dynamiques pour les pages de détail
 const dynamicRoutePatterns: Array<{
@@ -529,14 +541,14 @@ const dynamicRoutePatterns: Array<{
   { pattern: /^\/molecule\/(\d+)$/, getLabel: () => "Détail Molécule", parent: "/molecules" },
   { pattern: /^\/terpene\/(\d+)$/, getLabel: (m) => getTerpeneNameFromId(m[1]), parent: "/terpenes" },
   { pattern: /^\/recette\/(\d+)$/, getLabel: () => "Détail Recette", parent: "/recettes" },
-  { pattern: /^\/recette\/colombie\/(\d+)$/, getLabel: () => "Recette Colombie", parent: "/colombie" },
+  { pattern: /^\/gammes\/colombie\/recette\/([a-z0-9-]+)$/, getLabel: () => "Recette Colombie", parent: "/gammes/colombie" }, // les fiches sont indexées par « colombie-i », pas par un nombre
   { pattern: /^\/recette-cbd\/(\d+)$/, getLabel: () => "Recette CBD", parent: "/resines-cbd" },
   { pattern: /^\/plant\/(\d+)$/, getLabel: () => "Détail Plante", parent: "/plants" },
   { pattern: /^\/plants\/(\d+)$/, getLabel: () => "Détail Plante", parent: "/plants" },
   { pattern: /^\/variety\/(\d+)$/, getLabel: () => "Détail Variété", parent: "/plant-varieties" },
-  { pattern: /^\/civilisation\/(\d+)$/, getLabel: () => "Détail Civilisation", parent: "/civilisations" },
+  { pattern: /^\/traditions-olfactives\/(\d+)$/, getLabel: () => "Détail Civilisation", parent: "/traditions-olfactives" },
   { pattern: /^\/prototypes\/([a-z0-9-]+)$/, getLabel: (m) => `Prototype ${m[1].toUpperCase()}`, parent: "/prototypes" },
-  { pattern: /^\/terp-profiles\/(\d+)$/, getLabel: () => "Détail TerpProfile", parent: "/terp-profiles" },
+  { pattern: /^\/terp-profiles\/(\d+)$/, getLabel: () => "Détail TerpProfile", parent: "/san-andres/profils-terpeniques" },
   { pattern: /^\/final-recipes\/(\d+)$/, getLabel: () => "Détail Recette Finale", parent: "/final-recipes" },
   { pattern: /^\/leaf-economy\/(\d+)$/, getLabel: () => "Détail Leaf Economy", parent: "/leaf-economies" },
   { pattern: /^\/etude-climatique\/(\d+)$/, getLabel: () => "Étude Climatique", parent: "/etudes-climatiques" },

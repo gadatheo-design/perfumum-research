@@ -134,7 +134,7 @@ export default function CigarilloRecipes() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {data?.recipes.map((recipe: any) => (
-            <Link key={recipe.id} href={`/recettes/${recipe.slug}`}>
+            <Link key={recipe.id} href={`/recettes-cigarillos/${recipe.slug}`}>
               <Card className="bg-card/50 border-border/50 hover:border-primary/50 transition-all cursor-pointer h-full">
                 <CardHeader>
                   <div className="flex items-start justify-between gap-2">

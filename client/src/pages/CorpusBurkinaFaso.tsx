@@ -392,7 +392,7 @@ export default function CorpusBurkinaFaso() {
                 Conservation des espèces menacées
               </button>
             </Link>
-            <Link href="/colombie">
+            <Link href="/gammes/colombie">
               <button className="px-4 py-2 rounded-lg bg-[#2a1e0e]/60 border border-[#5a3e1e]/40 text-[#c4a882] hover:border-[#D2691E]/60 text-sm transition-colors">
                 Axe Colombie — contrepoint humide
               </button>

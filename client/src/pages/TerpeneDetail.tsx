@@ -46,7 +46,7 @@ export default function TerpeneDetail() {
     }
     
     // Rediriger vers la page de comparaison
-    setLocation("/compare-terpenes");
+    setLocation("/comparateur-terpenes");
   };
   
   // Récupérer les recettes contenant ce terpène
@@ -399,7 +399,7 @@ export default function TerpeneDetail() {
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {data.recettes.map((recette: any) => (
-                    <Link key={recette.recetteId} href={`/resine-cbd/${recette.recetteId}`}>
+                    <Link key={recette.recetteId} href={`/programmes-recherche/resines-cbd/${recette.recetteId}`}>
                       <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
                         <CardHeader>
                           <div className="flex items-start justify-between">

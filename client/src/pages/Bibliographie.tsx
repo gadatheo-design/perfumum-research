@@ -132,7 +132,7 @@ const READ_STATUS_CONFIG: Record<string, { label: string; color: string; icon: R
 const RELATED_LINKS = [
   { title: "Graphe Références-Axes", path: "/graphe-references-axes", icon: <Network className="w-4 h-4" />, description: "Visualiser les connexions" },
   { title: "Axes Thématiques", path: "/axes-thematiques", icon: <Layers className="w-4 h-4" />, description: "Explorer les axes" },
-  { title: "Export BibTeX", path: "/outils/export-bibliographique", icon: <FileText className="w-4 h-4" />, description: "Exporter les références" },
+  { title: "Export BibTeX", path: "/bibliographie/export", icon: <FileText className="w-4 h-4" />, description: "Exporter les références" },
   { title: "Recherche Avancée", path: "/recherche-avancee", icon: <Search className="w-4 h-4" />, description: "Recherche multi-critères" },
 ];
 
@@ -374,7 +374,7 @@ function MetaAxisSection({
       
       {references?.length > 6 && (
         <Button variant="outline" className="w-full" asChild>
-          <Link href={`/references-v3?metaAxis=${metaAxis}`}>
+          <Link href={`/references?metaAxis=${metaAxis}`}>
             Voir les {references?.length - 6} autres références
             <ArrowRight className="w-4 h-4 ml-2" />
           </Link>

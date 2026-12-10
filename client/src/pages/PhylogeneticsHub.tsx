@@ -12,7 +12,7 @@ export default function PhylogeneticsHub() {
       description: 'Arbre phylogénétique complet du genre Nicotiana avec 30+ variétés cultivées et sauvages',
       varieties: '30+',
       icon: Leaf,
-      href: '/nicotiana-explorer',
+      href: '/nicotiana',
       color: 'from-amber-50 to-orange-50',
       borderColor: 'border-amber-200',
     },

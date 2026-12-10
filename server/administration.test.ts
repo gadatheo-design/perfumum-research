@@ -79,7 +79,8 @@ describe("lot E, étape 4 : le menu public", () => {
   const menu = hardCodedAddresses("navigationConfig.ts", read("config/navigationConfig.ts"));
 
   it("ne mène à aucun outil d'administration, sauf au tableau de bord", () => {
-    expect(menu.length).toBeGreaterThan(90);
+    // 66 entrées, sept pages de rubrique et la porte de l'administration (étape 6).
+    expect(menu.length).toBeGreaterThan(70);
     const defauts = menu
       .map(({ address, line }) => ({ address, line, outil: outilAffichePar(address) }))
       .filter(({ outil }) => outil !== undefined && outil.adresseCanonique !== TABLEAU_DE_BORD)

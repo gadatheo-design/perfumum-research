@@ -11,9 +11,9 @@ import type { ReactNode } from "react";
  * dans App.tsx) ; cette enveloppe ne garde que la marge que le gabarit
  * mettait autour du contenu. Le contenu des pages ne change pas.
  *
- * Pages : /historic-cigarettes, /molecular-transformations,
- * /perique-compounds, /tabacs-naturels, /tabacs-originaux, /tps-genes,
- * /parcours-olfactif, /parcours/:code.
+ * Pages : /cigarettes-historiques, /transformations-moleculaires,
+ * /composes-perique, /tabacs-naturels, /tabacs-originaux, /genes-tps,
+ * /parcours-olfactif, /parcours-olfactif/:code (étape 5 : /parcours/:code y mène).
  */
 export function PageOuverte({ children }: { children: ReactNode }) {
   return <div className="container py-4">{children}</div>;

@@ -437,7 +437,7 @@ export function SynergiesHeatmap() {
                       <ArrowRight className="w-4 h-4" />
                     </Button>
                   </Link>
-                  <Link href="/sankey-flow">
+                  <Link href="/flux-recettes">
                     <Button variant="outline" className="w-full justify-between">
                       Flux des recettes (Sankey)
                       <ArrowRight className="w-4 h-4" />

@@ -2,11 +2,15 @@
  * MegaMenuOptimized.tsx — Refonte 11 avril 2026
  * Implémentation custom (sans Radix NavigationMenu) pour garantir
  * un fond opaque et un positionnement correct du panneau dropdown.
+ *
+ * Lot E, étape 6 (09.12.2026) : sept groupes, un par rubrique. Le titre du
+ * groupe, en tête de son panneau, mène à la page de la rubrique ; le panneau
+ * se décale pour rester dans la fenêtre, quel que soit le groupe ouvert.
  */
 import React, { useState, useCallback, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, Sparkles, ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   NAV_GROUPS,
@@ -57,17 +61,17 @@ function NavBadge({ badge }: { badge: string }) {
 // ── Item de menu ──────────────────────────────────────────────────────────────
 function MenuItem({ item, isActive, onClick }: { item: NavItem; isActive: boolean; onClick?: () => void }) {
   return (
-    <Link href={item.href} onClick={onClick}>
+    <Link href={item.href} onClick={onClick} data-entree-de-menu className="w-full">
       <div
         className={cn(
-          "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-sm cursor-pointer",
+          "flex w-full items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-sm cursor-pointer",
           "transition-all duration-100 hover:translate-x-0.5",
           isActive
             ? "bg-primary/10 text-primary font-medium"
             : "text-muted-foreground hover:text-foreground hover:bg-muted/60",
         )}
       >
-        <span className="truncate leading-snug">{item.label}</span>
+        <span className="leading-snug">{item.label}</span>
         <div className="flex items-center gap-1 shrink-0">
           {item.badge && <NavBadge badge={item.badge} />}
           {isActive && <span className="w-1.5 h-1.5 rounded-full bg-primary" />}
@@ -113,23 +117,26 @@ function GroupPanel({ group, currentPath, onNavigate }: { group: NavGroup; curre
 
   return (
     <div>
-      {/* Header du panneau */}
-      {(group.description || group.featured) && (
-        <div className="px-5 pt-4 pb-3 border-b border-border/40 flex items-center gap-4">
-          <p className="flex-1 text-xs text-muted-foreground/70 font-medium uppercase tracking-wider">
-            {group.description}
-          </p>
-          {group.featured && (
-            <Link href={group.featured.href} onClick={onNavigate}>
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/8 hover:bg-primary/15 border border-primary/15 transition-colors cursor-pointer group/feat">
-                <Sparkles className="h-3 w-3 text-primary shrink-0" />
-                <span className="text-xs font-medium text-primary whitespace-nowrap">{group.featured.label}</span>
-                <ArrowRight className="h-3 w-3 text-primary opacity-0 group-hover/feat:opacity-100 transition-opacity" />
-              </div>
-            </Link>
-          )}
+      {/* En-tête du panneau : le titre du groupe mène à la page de la rubrique. */}
+      <div className="px-5 pt-4 pb-3 border-b border-border/40 flex items-start gap-4">
+        <div className="flex-1 min-w-0">
+          <Link href={group.href} onClick={onNavigate} data-titre-de-groupe>
+            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground hover:text-primary transition-colors cursor-pointer">
+              {group.trigger}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </Link>
+          <p className="mt-1 text-xs text-muted-foreground leading-snug">{group.description}</p>
         </div>
-      )}
+        {group.featured && (
+          <Link href={group.featured.href} onClick={onNavigate}>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/60 hover:bg-muted border border-border/60 transition-colors cursor-pointer">
+              <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">{group.featured.label}</span>
+              <ArrowRight className="h-3 w-3 text-muted-foreground" />
+            </div>
+          </Link>
+        )}
+      </div>
       {/* Grille des sections */}
       <div className={cn("grid gap-x-6 gap-y-4 p-5", gridCols)}>
         {group.sections.map((section, idx) => (
@@ -144,10 +151,18 @@ function GroupPanel({ group, currentPath, onNavigate }: { group: NavGroup; curre
 export function MegaNav() {
   const [location] = useLocation();
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  // Décalage horizontal du panneau ouvert, pour qu'il reste dans la fenêtre.
+  const [decalage, setDecalage] = useState(0);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const openMenu = useCallback((trigger: string) => {
+  const openMenu = useCallback((trigger: string, ancre?: HTMLElement | null, largeur = 0) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
+    if (ancre) {
+      const MARGE = 16;
+      const gauche = ancre.getBoundingClientRect().left;
+      const depassement = gauche + largeur - (document.documentElement.clientWidth - MARGE);
+      setDecalage(depassement > 0 ? -Math.min(depassement, gauche - MARGE) : 0);
+    }
     setOpenGroup(trigger);
   }, []);
 
@@ -165,42 +180,35 @@ export function MegaNav() {
   }, []);
 
   return (
-    <nav className="hidden lg:flex items-center gap-0 relative">
+    <nav aria-label="Menu principal" className="hidden xl:flex items-center gap-0 relative">
       {NAV_GROUPS.map((group) => {
         const hasActive = group.sections.some((s) =>
           (s.items ?? []).some((item) => item.href === location)
         );
         const isOpen = openGroup === group.trigger;
-        const panelWidth =
-          group.sections.length <= 2 ? "min-w-[480px]" :
-          group.sections.length === 3 ? "min-w-[680px]" :
-          "min-w-[880px]";
+        const panelWidth = group.sections.length <= 2 ? 480 : group.sections.length === 3 ? 680 : 880;
 
         return (
           <div
             key={group.trigger}
             className="relative"
-            onMouseEnter={() => openMenu(group.trigger)}
+            onMouseEnter={(event) => openMenu(group.trigger, event.currentTarget, panelWidth)}
             onMouseLeave={scheduleClose}
           >
             {/* Trigger */}
             <button
               className={cn(
-                "h-9 px-3 text-sm font-medium rounded-md transition-colors flex items-center gap-1",
+                // mobile-touch.css donne à tout bouton 20 px de marge intérieure : sept titres n'y tiennent pas.
+                "h-9 px-2! min-w-0! text-[13px] font-medium rounded-md transition-colors flex items-center gap-1 whitespace-nowrap",
                 "bg-transparent hover:bg-muted/60",
                 isOpen && "bg-muted/60",
                 hasActive ? "text-primary font-semibold" : "text-foreground/80 hover:text-foreground",
               )}
-              onClick={() => isOpen ? closeNow() : openMenu(group.trigger)}
+              aria-expanded={isOpen}
+              onClick={(event) => isOpen ? closeNow() : openMenu(group.trigger, event.currentTarget.parentElement, panelWidth)}
             >
               <span>{group.trigger}</span>
               {hasActive && <span className="w-1.5 h-1.5 rounded-full bg-primary" />}
-              <ChevronDown
-                className={cn(
-                  "h-3 w-3 ml-0.5 transition-transform duration-200",
-                  isOpen && "rotate-180"
-                )}
-              />
             </button>
 
             {/* Panneau dropdown */}
@@ -211,10 +219,11 @@ export function MegaNav() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.97 }}
                   transition={{ duration: 0.15, ease: "easeOut" }}
+                  data-panneau-de-groupe={group.trigger}
+                  style={{ left: decalage, width: panelWidth }}
                   className={cn(
-                    "absolute top-full left-0 mt-1 z-[9999]",
+                    "absolute top-full mt-1 z-[9999]",
                     "rounded-xl overflow-hidden mega-menu-panel",
-                    panelWidth,
                   )}
                   onMouseEnter={cancelClose}
                   onMouseLeave={scheduleClose}

@@ -556,7 +556,7 @@ export default function MatierePremierePage() {
                 <CardContent>
                   <div className="flex flex-wrap gap-2">
                     {material?.recipes.map((r) => (
-                      <Link key={r.id} href={`/recettes/${r.id}`}>
+                      <Link key={r.id} href={`/recette/${r.id}`}>
                         <Badge
                           variant="outline"
                           className="border-zinc-700 text-zinc-300 hover:border-amber-600 hover:text-amber-300 cursor-pointer transition-colors"
@@ -601,7 +601,7 @@ export default function MatierePremierePage() {
                     {directRecettes?.map((r) => (
                       <div key={r.id} className="flex items-center justify-between py-2 border-b border-zinc-800/60 last:border-0">
                         <div className="flex items-center gap-3 min-w-0">
-                          <Link href={`/recettes/${r.recetteId}`}>
+                          <Link href={`/recette/${r.recetteId}`}>
                             <span className="text-amber-400 hover:text-amber-300 text-sm font-medium cursor-pointer truncate">
                               {r.recetteName}
                             </span>
@@ -883,7 +883,7 @@ export default function MatierePremierePage() {
               id: r.id,
               label: r.name,
               sublabel: r.family || r.category || undefined,
-              href: `/recettes/${r.id}`,
+              href: `/recette/${r.id}`,
               type: "recette" as const,
             })),
             viewAllHref: "/recettes",

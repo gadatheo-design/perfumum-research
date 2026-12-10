@@ -16,6 +16,7 @@ import { trackPageView } from "@/lib/analytics";
 import { StartGuidedTourButton } from "@/components/GuidedNavigation";
 import { Play } from "lucide-react";
 import { AdvancedSearchFilter } from "@/components/AdvancedSearchFilter";
+import { BlocRubriques } from "@/components/BlocRubriques";
 
 export default function Home() {
   // Récupérer les statistiques dynamiques depuis l'API
@@ -72,6 +73,21 @@ export default function Home() {
                 </Button>
                 <StartGuidedTourButton />
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Les sept rubriques (lot E, étape 6) : un lien vers chaque page de rubrique ── */}
+        <section className="py-10 bg-background border-b border-border/20">
+          <div className="container">
+            <div className="max-w-6xl mx-auto">
+              <div className="mb-6">
+                <h2 className="mb-2 text-foreground">Sept rubriques</h2>
+                <p className="text-muted-foreground text-sm md:text-base">
+                  Tout le site est rangé en sept rubriques. Chacune a sa page, qui liste ce qu'elle contient.
+                </p>
+              </div>
+              <BlocRubriques />
             </div>
           </div>
         </section>
@@ -176,7 +192,7 @@ export default function Home() {
                   </div>
                 </Link>
                 {/* Porte 3 : Fil narratif */}
-                <Link href="/storylines">
+                <Link href="/fils-narratifs">
                   <div className="group relative flex flex-col items-center text-center p-6 rounded-2xl border border-border/60 bg-card hover:border-amber-500/60 hover:bg-amber-500/5 transition-all duration-300 cursor-pointer h-full">
                     <div className="w-14 h-14 rounded-xl bg-amber-500/10 flex items-center justify-center mb-4 group-hover:bg-amber-500/20 group-hover:scale-110 transition-all duration-300">
                       <BookOpen className="w-7 h-7 text-amber-600 dark:text-amber-400" />
@@ -338,7 +354,7 @@ export default function Home() {
                       <Link href="/gammes/petrichor" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
                         → Pétrichor (terre & pluie)
                       </Link>
-                      <Link href="/civilisations" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
+                      <Link href="/traditions-olfactives" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
                         → Traditions olfactives
                       </Link>
                       <Link href="/recherche/fondements-theoriques" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
@@ -479,7 +495,7 @@ export default function Home() {
                       Pratiques olfactives rituelles. 26 traditions culturelles documentées (encens, tabacs sacrés, onguents).
                     </p>
                     <Button variant="outline" size="sm" className="w-full group-hover:border-solar-mineralis" asChild>
-                      <Link href="/civilisations">
+                      <Link href="/traditions-olfactives">
                         Consulter <ArrowRight className="h-3 w-3 ml-2" />
                       </Link>
                     </Button>
@@ -618,7 +634,7 @@ export default function Home() {
                     <Link href="/synergies-heatmap" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → Heatmap Synergies
                     </Link>
-                    <Link href="/sankey-flow" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
+                    <Link href="/flux-recettes" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → Diagramme Sankey
                     </Link>
                   </CardContent>
@@ -705,17 +721,17 @@ export default function Home() {
                     <CardDescription>14 variétés ancestrales</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <Link href="/landraces" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
+                    <Link href="/landraces-cannabis" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → Hindu Kush, Ketama
                     </Link>
-                    <Link href="/landraces" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
+                    <Link href="/landraces-cannabis" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → Thai Stick, Durban Poison
                     </Link>
-                    <Link href="/landraces" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
+                    <Link href="/landraces-cannabis" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → Profils terpéniques détaillés
                     </Link>
                     <Button variant="outline" size="sm" className="w-full mt-2 group-hover:border-green-600" asChild>
-                      <Link href="/landraces">
+                      <Link href="/landraces-cannabis">
                         Explorer <ArrowRight className="h-3 w-3 ml-2" />
                       </Link>
                     </Button>

@@ -266,7 +266,7 @@ export default function RecettesLeafEconomies() {
 
         {/* Navigation */}
         <div className="mt-8 flex flex-wrap gap-4">
-          <Link href="/timeline-botanique">
+          <Link href="/chronologie-botanique">
             <Card className="hover:shadow-lg transition-shadow cursor-pointer">
               <CardContent className="p-4 flex items-center gap-3">
                 <Wind className="h-5 w-5 text-emerald-600" />

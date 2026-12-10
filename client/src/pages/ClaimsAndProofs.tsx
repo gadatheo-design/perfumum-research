@@ -134,7 +134,7 @@ export default function ClaimsAndProofs() {
         <Breadcrumbs customItems={[
           { label: 'Accueil', path: '/' },
           { label: 'Recherche', path: '/recherche' },
-          { label: 'Claims & Preuves', path: '/claims-and-proofs' }
+          { label: 'Claims & Preuves', path: '/affirmations-et-preuves' }
         ]} />
 
         {/* Header */}

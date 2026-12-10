@@ -834,7 +834,7 @@ export default function PyrolysisVisualization() {
             Voies biosynthétiques
           </Button>
         </Link>
-        <Link href="/tobacco-landraces">
+        <Link href="/landraces-tabac">
           <Button variant="outline" className="gap-2">
             <Leaf className="h-4 w-4" />
             Landraces de tabac

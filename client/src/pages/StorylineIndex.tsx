@@ -161,7 +161,7 @@ function StorylineCard({ storyline, allSlugs }: { storyline: any; allSlugs: stri
             <div className="flex flex-wrap gap-1">
               {connections.map((conn) => (
                 allSlugs.includes(conn.to) ? (
-                  <Link key={conn.to} href={`/storyline/${conn.to}`}>
+                  <Link key={conn.to} href={`/fils-narratifs/${conn.to}`}>
                     <span className="text-xs px-2 py-0.5 rounded-full bg-primary/5 border border-primary/20 text-primary hover:bg-primary/10 transition-colors cursor-pointer">
                       ⟷ {conn.molecule}
                     </span>
@@ -178,7 +178,7 @@ function StorylineCard({ storyline, allSlugs }: { storyline: any; allSlugs: stri
 
         {/* CTA */}
         <div className="mt-4">
-          <Link href={`/storyline/${storyline.slug}`}>
+          <Link href={`/fils-narratifs/${storyline.slug}`}>
             <Button variant="outline" size="sm" className="w-full group/btn">
               <BookOpen className="h-3.5 w-3.5 mr-1.5" />
               Lire le fil narratif
@@ -488,7 +488,7 @@ export default function StorylineIndex() {
               </h3>
               <div className="space-y-1">
                 {storylines.slice(0, 6).map((s: any) => (
-                  <Link key={s.slug} href={`/storyline/${s.slug}`}>
+                  <Link key={s.slug} href={`/fils-narratifs/${s.slug}`}>
                     <div className="flex items-center justify-between py-1.5 px-2 rounded hover:bg-muted transition-colors cursor-pointer group">
                       <span className="text-xs text-foreground group-hover:text-primary transition-colors line-clamp-1">
                         {s.title}

@@ -340,7 +340,7 @@ export default function AdminStorylines() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <Link href={`/storyline/${s.slug}`}>
+                      <Link href={`/fils-narratifs/${s.slug}`}>
                         <Button variant="ghost" size="icon" className="h-8 w-8">
                           <Eye className="h-4 w-4" />
                         </Button>

@@ -48,7 +48,7 @@ const entityConfig: Record<EntityType, {
   },
   recette: {
     icon: FlaskConical,
-    href: (id) => `/recettes/${id}`,
+    href: (id) => `/recette/${id}`,
     color: "text-blue-600 dark:text-blue-400",
     bgColor: "bg-blue-100 dark:bg-blue-900/30"
   },

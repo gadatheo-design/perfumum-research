@@ -18,6 +18,7 @@
     "test:db:load": "node deploy/test-db/load.mjs",
     "inventaire:procedures": "tsx tools/inventaire-procedures.ts",
     "redirections": "tsx tools/redirections.ts",
+    "rubriques": "tsx tools/rubriques.ts",
     "test:smoke": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/api-smoke.test.ts server/api-corrections-lot-b.test.ts server/pages-lot-e0.test.ts server/champs-sensibles.test.ts",
     "test:standalone": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/standalone-garde-fou.test.ts server/garde-admin.test.ts",
     "db:push": "drizzle-kit generate && drizzle-kit migrate",

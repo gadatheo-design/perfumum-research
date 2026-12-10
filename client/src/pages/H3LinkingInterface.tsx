@@ -566,7 +566,7 @@ export default function H3LinkingInterface() {
         <Breadcrumbs 
           customItems={[
             { label: "Accueil", path: "/" },
-            { label: "Heritage & Conservation", path: "/heritage-conservation" },
+            { label: "Heritage & Conservation", path: "/patrimoine-et-conservation" },
             { label: "Liaisons H3 — Traditions" }
           ]}
         />
@@ -737,7 +737,7 @@ export default function H3LinkingInterface() {
                       <div className="text-center py-8">
                         <History className="w-10 h-10 text-slate-600 mx-auto mb-2" />
                         <p className="text-sm text-slate-400">Aucune tradition trouvée</p>
-                        <Link href="/civilisations">
+                        <Link href="/traditions-olfactives">
                           <Button variant="link" size="sm" className="mt-2">
                             Créer une tradition
                           </Button>
@@ -767,7 +767,7 @@ export default function H3LinkingInterface() {
 
         {/* Quick Links */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Link href="/heritage-conservation">
+          <Link href="/patrimoine-et-conservation">
             <Card className="bg-slate-900/50 border-slate-700 hover:border-amber-600 transition-colors cursor-pointer group">
               <CardContent className="pt-6">
                 <div className="flex items-center gap-4">

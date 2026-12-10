@@ -65,7 +65,7 @@ export function LinkedReferences({ entityType, entityId, title = "Références a
         </p>
         <p className="text-xs text-muted-foreground mt-2">
           Les références peuvent être liées depuis la{" "}
-          <Link href="/bibliographie-hub" className="text-primary hover:underline">
+          <Link href="/references-par-axe" className="text-primary hover:underline">
             bibliothèque de références
           </Link>.
         </p>
@@ -162,7 +162,7 @@ export function LinkedReferences({ entityType, entityId, title = "Références a
       {hasMore && (
         <div className="mt-4 pt-4 border-t">
           <Button variant="outline" size="sm" className="w-full" asChild>
-            <Link href="/bibliographie-hub">
+            <Link href="/references-par-axe">
               Voir toutes les références ({links.length})
             </Link>
           </Button>
@@ -172,11 +172,11 @@ export function LinkedReferences({ entityType, entityId, title = "Références a
       <div className="mt-4 pt-4 border-t">
         <p className="text-xs text-muted-foreground">
           💡 Vous pouvez lier de nouvelles références depuis la{" "}
-          <Link href="/bibliographie-hub" className="text-primary hover:underline">
+          <Link href="/references-par-axe" className="text-primary hover:underline">
             bibliothèque de références
           </Link>{" "}
           ou la page{" "}
-          <Link href="/references-v3" className="text-primary hover:underline">
+          <Link href="/references" className="text-primary hover:underline">
             Références V3
           </Link>.
         </p>

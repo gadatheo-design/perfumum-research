@@ -15,8 +15,13 @@ interface NavItem {
 /**
  * MobileBottomNav
  * Barre de navigation fixe en bas de l'écran (mobile uniquement, < lg).
- * Reflète les 4 groupes de navigationConfig.ts :
- *   Accueil / Atelier / Atlas / Bibliothèque / Projet
+ * Cinq onglets : Accueil / Atelier / Atlas / Bibliothèque / Projet.
+ *
+ * Ce découpage est celui du menu d'avant le 09.12.2026 (quatre groupes). Le menu
+ * a maintenant sept rubriques (lot E, étape 6), qui ne tiennent pas dans cinq
+ * onglets : la barre est laissée telle quelle, ses onglets mènent toujours à une
+ * page servie, et le choix de ses onglets reste à trancher (docs/RAPPORT-LOT-E.md).
+ * Le menu complet s'ouvre par le bouton de l'en-tête.
  */
 export function MobileBottomNav() {
   const [location] = useLocation();
@@ -39,6 +44,8 @@ export function MobileBottomNav() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [lastScrollY]);
 
+  // Lot E, étape 5 : une page renommée garde son onglet — son nouveau préfixe s'ajoute au motif, l'ancien reste
+  // (server/adresses-publiques.test.ts).
   const navItems: NavItem[] = [
     {
       icon: <Home className="h-5 w-5" />,
@@ -51,21 +58,21 @@ export function MobileBottomNav() {
       label: "Atelier",
       path: "/plantes",
       activePattern:
-        /^\/(plantes|plant|molecules|molecule|recettes|recette|gammes|tabacotheque|tabac|terroirs|osmotheque|synergies|ifra|sourcing|smiles|matieres|final-recipes|calculateur|terpenes|terpene|conservation|inventory|analysis-hub|landraces|chemotypes|perique|tps-genes|molecular-transform|protocoles|aromatic|alternatives)/
+        /^\/(plantes|plant|molecules|molecule|recettes|recette|gammes|tabacotheque|tabac|terroirs|osmotheque|synergies|ifra|sourcing|smiles|matieres|final-recipes|calculateur|terpenes|terpene|conservation|inventory|analysis-hub|landraces|chemotypes|perique|tps-genes|molecular-transform|protocoles|aromatic|alternatives|hub-molecules|composes-perique|genes-tps|transformations-moleculaires|anciennes\/plantes|anciennes\/terroirs)/
     },
     {
       icon: <BookOpen className="h-5 w-5" />,
       label: "Atlas",
-      path: "/storylines",
+      path: "/fils-narratifs",
       activePattern:
-        /^\/(storylines|storyline|galerie-olfactive|atlas|civilisations|traditions-olfactives|archives-olfactives|timeline|phylogenetique|genealogy|ghost|leaf-economies|carte-plantes|nicotiana-explorer|classification-phylogenetique|europeana|comparaison-genres)/
+        /^\/(storylines|storyline|fils-narratifs|galerie-olfactive|atlas|civilisations|traditions-olfactives|carte-europeana|archives-olfactives|timeline|calendrier-recherche|feuille-de-route|evolution-recettes|herbier-des-disparus|nicotiana|chronologie-botanique|phylogenetique|genealogy|ghost|leaf-economies|carte-plantes|nicotiana-explorer|classification-phylogenetique|europeana|comparaison-genres)/
     },
     {
       icon: <Library className="h-5 w-5" />,
       label: "Biblio.",
       path: "/axes-recherche",
       activePattern:
-        /^\/(axes-recherche|bibliographie|visualisations|reseau|recipe-network|correlations|sankey|synergies-heatmap|stats|recherche|parfums|muscs|enrichissement|percepts|absorbe|methodologie|methodes|gcms|ms-spectra|visualisation|compound-search|claims|smiles|molecules-disparues)/
+        /^\/(axes-recherche|bibliographie|references-par-axe|affirmations-et-preuves|visualisations|reseau|recipe-network|correlations|sankey|flux-recettes|synergies-heatmap|stats|recherche|parfums|muscs|enrichissement|percepts|absorbe|methodologie|methodes|gcms|ms-spectra|visualisation|compound-search|claims|smiles|molecules-disparues)/
     },
     {
       icon: <FolderOpen className="h-5 w-5" />,

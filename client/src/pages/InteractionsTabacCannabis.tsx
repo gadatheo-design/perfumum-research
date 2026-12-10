@@ -533,7 +533,7 @@ export default function InteractionsTabacCannabis() {
             </Card>
           </Link>
           
-          <Link href="/outil-formulation">
+          <Link href="/outils/formulation-par-synergies">
             <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
               <CardContent className="p-6 flex items-center gap-4">
                 <div className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-lg">

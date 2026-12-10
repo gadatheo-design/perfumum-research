@@ -1,8 +1,8 @@
 /**
- * Où aller après la connexion : le paramètre `next` de `/login`.
+ * Où aller après la connexion : le paramètre `next` de `/connexion` (`/login` jusqu'à l'étape 5 du lot E).
  *
  * Le paramètre vient de l'adresse : n'importe qui peut l'écrire dans un lien
- * (`/login?next=//autre-site`). Il n'est suivi que s'il désigne un chemin du
+ * (`/connexion?next=//autre-site`). Il n'est suivi que s'il désigne un chemin du
  * même site ; tout le reste ramène à l'accueil. Sont refusés :
  *   - une adresse absolue (`https://…`, `javascript:…`) ou sans barre initiale ;
  *   - `//…` : une adresse sans protocole, donc un autre site ;

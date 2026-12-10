@@ -604,7 +604,7 @@ export default function Admin() {
     { category: "Imports", title: "Import Références en Masse", description: "Importer des références bibliographiques en masse depuis BibTeX, RIS ou CSV.", icon: FileStack, href: "/admin/imports/liaisons-references", color: "text-indigo-600", bgColor: "bg-indigo-50" },
     { category: "Imports", title: "Validation & Import CSV", description: "Valider la structure d'un fichier CSV avant import avec rapport d'erreurs détaillé.", icon: CheckSquare, href: "/admin/imports/csv-validation", color: "text-emerald-600", bgColor: "bg-emerald-50" },
     // Europeana & IUCN
-    { category: "Europeana & IUCN", title: "Carte Europeana", description: "Visualiser les œuvres Europeana liées aux plantes et molécules sur une carte interactive.", icon: Map, href: "/europeana-map", color: "text-blue-600", bgColor: "bg-blue-50" },
+    { category: "Europeana & IUCN", title: "Carte Europeana", description: "Visualiser les œuvres Europeana liées aux plantes et molécules sur une carte interactive.", icon: Map, href: "/carte-europeana", color: "text-blue-600", bgColor: "bg-blue-50" },
     { category: "Europeana & IUCN", title: "Europeana QID — Batch", description: "Enrichir en masse les entités PERFUMUM avec les identifiants Europeana QID.", icon: Globe, href: "/admin/europeana-qid-batch", color: "text-blue-700", bgColor: "bg-blue-50" },
     { category: "Europeana & IUCN", title: "IUCN — Enrichissement", description: "Récupérer les statuts de conservation IUCN (EN, VU, CR, EX) pour les plantes PERFUMUM.", icon: Shield, href: "/admin/iucn-enrichment", color: "text-red-600", bgColor: "bg-red-50" },
     // Enrichissement COCONUT

@@ -446,7 +446,7 @@ export function MegaMenu() {
         },
         {
           label: "Herbier des Disparus",
-          path: "/ghost-varieties-explorer",
+          path: "/herbier-des-disparus",
           icon: <Skull className="h-4 w-4" />,
           description: "Variétés éteintes & menacées",
           badge: "NEW",
@@ -492,7 +492,7 @@ export function MegaMenu() {
         },
         {
           label: "Cigarettes Historiques",
-          path: "/historic-cigarettes",
+          path: "/cigarettes-historiques",
           icon: <Archive className="h-4 w-4" />,
           description: "Archives olfactives tabac",
         },
@@ -554,7 +554,7 @@ export function MegaMenu() {
   // Featured card dynamique pour Données : dernière recette modifiée
   const donneesFeatured: MenuItem = featuredData?.latestRecette ? {
     label: featuredData.latestRecette.name,
-    path: `/recettes/${featuredData.latestRecette.id}`,
+    path: `/recette/${featuredData.latestRecette.id}`,
     icon: <FlaskConical className="h-5 w-5" />,
     description: `Dernière recette modifiée — ${featuredData.latestRecette.category}`,
     badge: "RÉCENT",
@@ -606,13 +606,13 @@ export function MegaMenu() {
         },
         {
           label: "Profils Terpéniques",
-          path: "/terp-profiles",
+          path: "/san-andres/profils-terpeniques",
           icon: <BarChart3 className="h-4 w-4" />,
           description: "Références analytiques",
         },
         {
           label: "Comparaison Profils",
-          path: "/terp-profiles/compare",
+          path: "/san-andres/profils-terpeniques/comparaison",
           icon: <Layers className="h-4 w-4" />,
           description: "Radar comparatif",
         },
@@ -708,7 +708,7 @@ export function MegaMenu() {
         },
         {
           label: "Graphe Réseau",
-          path: "/recipe-network",
+          path: "/reseau-recettes",
           icon: <GitBranch className="h-4 w-4" />,
           description: "Connexions moléculaires",
         },
@@ -721,7 +721,7 @@ export function MegaMenu() {
         },
         {
           label: "Diagramme Sankey",
-          path: "/sankey-flow",
+          path: "/flux-recettes",
           icon: <Waves className="h-4 w-4" />,
           description: "Flux catégories → recettes",
         },
@@ -751,7 +751,7 @@ export function MegaMenu() {
         },
         {
           label: "Timeline botanique",
-          path: "/timeline-botanique",
+          path: "/chronologie-botanique",
           icon: <Clock className="h-4 w-4" />,
           description: "Chronologie T0–T4",
         },
@@ -826,7 +826,7 @@ export function MegaMenu() {
         },
         {
           label: "Export bibliographique",
-          path: "/outils/export-bibliographique",
+          path: "/bibliographie/export",
           icon: <Download className="h-4 w-4" />,
           description: "BibTeX, RIS, EndNote",
         },
@@ -870,13 +870,13 @@ export function MegaMenu() {
         },
         {
           label: "Traditions Olfactives",
-          path: "/civilisations",
+          path: "/traditions-olfactives",
           icon: <Globe className="h-4 w-4" />,
           description: "Héritages olfactifs mondiaux",
         },
         {
           label: "Timeline",
-          path: "/timeline",
+          path: "/calendrier-recherche",
           icon: <Clock className="h-4 w-4" />,
           description: "Chronologie de la recherche",
         },

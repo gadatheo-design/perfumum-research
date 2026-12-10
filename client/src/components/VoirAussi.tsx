@@ -128,13 +128,13 @@ export const suggestionsMolecules: VoirAussiItem[] = [
   {
     title: "Familles chimiques",
     description: "Explorer les molécules par famille chimique",
-    href: "/chemical-families",
+    href: "/familles-chimiques",
     badge: "176",
   },
   {
     title: "Comparer molécules",
     description: "Outil de comparaison avancé",
-    href: "/compare-molecules-advanced",
+    href: "/comparaison-molecules-avancee",
   },
   {
     title: "Matrice synergies",

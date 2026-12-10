@@ -206,7 +206,7 @@ export default function GrapheMoleculesRecettes() {
           // Déjà focusé, naviguer vers la page
           if (d.type === "recette") {
             const recetteId = d.id.replace("recette-", "");
-            setLocation(`/resine-cbd/${recetteId}`);
+            setLocation(`/programmes-recherche/resines-cbd/${recetteId}`);
           } else {
             const molId = d.id.replace("mol-", "");
             setLocation(`/terpene/${molId}`);
@@ -500,7 +500,7 @@ export default function GrapheMoleculesRecettes() {
             Visualisations connexes
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Link href="/sankey-flow">
+            <Link href="/flux-recettes">
               <div className="block p-4 bg-background rounded-lg border hover:border-purple-500/50 transition-colors cursor-pointer">
                 <div className="font-medium">Sankey Flow</div>
                 <div className="text-sm text-muted-foreground">Flux des familles vers les recettes</div>
@@ -512,7 +512,7 @@ export default function GrapheMoleculesRecettes() {
                 <div className="text-sm text-muted-foreground">Matrice des synergies moléculaires</div>
               </div>
             </Link>
-            <Link href="/compare-radar">
+            <Link href="/comparaison-radar">
               <div className="block p-4 bg-background rounded-lg border hover:border-purple-500/50 transition-colors cursor-pointer">
                 <div className="font-medium">Comparateur Radar</div>
                 <div className="text-sm text-muted-foreground">Comparer les profils olfactifs</div>

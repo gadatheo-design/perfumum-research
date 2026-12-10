@@ -88,7 +88,7 @@ export default function Familles() {
                 Systèmes de classification et d'exploration des qualités sensibles
               </p>
               <div className="flex flex-wrap justify-center gap-4 mt-6">
-                <Link href="/familles/list">
+                <Link href="/familles/liste">
                   <Button size="lg">
                     Voir toutes les familles
                     <ArrowRight className="ml-2 h-4 w-4" />
@@ -226,7 +226,7 @@ export default function Familles() {
                 Vue d'Ensemble
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-center">
-                <Link href="/familles/list">
+                <Link href="/familles/liste">
                   <div className="group cursor-pointer p-4 rounded-lg hover:bg-muted/50 transition-colors">
                     <div className="text-4xl font-bold text-primary mb-2 group-hover:scale-110 transition-transform">6+</div>
                     <div className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">Familles Principales</div>

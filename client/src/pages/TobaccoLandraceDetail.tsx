@@ -327,7 +327,7 @@ const statusColors: Record<string, string> = {
 };
 
 export default function TobaccoLandraceDetail() {
-  const [, params] = useRoute('/tobacco-landrace/:name');
+  const [, params] = useRoute('/landraces-tabac/:name');
   const landraceName = params?.name ? decodeURIComponent(params.name) : '';
   
   // Récupérer les données de la landrace
@@ -352,7 +352,7 @@ export default function TobaccoLandraceDetail() {
     return (
       <div className="min-h-screen bg-background">
         <div className="container py-8">
-          <Link href="/tobacco-landraces">
+          <Link href="/landraces-tabac">
             <Button variant="ghost" className="mb-4">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Retour aux landraces
@@ -377,7 +377,7 @@ export default function TobaccoLandraceDetail() {
       {/* Header */}
       <div className="bg-gradient-to-r from-green-900/20 via-emerald-900/20 to-teal-900/20 border-b">
         <div className="container py-8">
-          <Link href="/tobacco-landraces">
+          <Link href="/landraces-tabac">
             <Button variant="ghost" className="mb-4">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Retour aux landraces

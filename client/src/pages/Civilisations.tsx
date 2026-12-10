@@ -39,7 +39,7 @@ function CivilisationsDatabase() {
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
             {civilisations?.map((civ) => (
-              <Link key={civ.id} href={`/civilisation/${civ.id}`}>
+              <Link key={civ.id} href={`/traditions-olfactives/${civ.id}`}>
                 <Card className="shadow-sm hover:shadow-md hover:scale-[1.01] transition-all cursor-pointer">
                 <CardHeader>
                   <div className="flex items-start justify-between gap-4">

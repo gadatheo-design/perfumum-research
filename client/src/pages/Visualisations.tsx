@@ -114,7 +114,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Réseau de Recettes",
       description: "Réseau des recettes connectées par molécules communes",
-      path: "/recipe-network",
+      path: "/reseau-recettes",
       icon: <Network className="h-6 w-6" />,
       tags: ["D3.js", "Recettes", "Réseau"]
     }
@@ -140,7 +140,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Frise Bibliographique",
       description: "Frise chronologique D3.js multi-sources (PERFUMUM + OpenAlex + Wikidata) par décennie avec zoom, filtres et export SVG",
-      path: "/timeline/bibliographie",
+      path: "/bibliographie/frise",
       icon: <CalendarRange className="h-6 w-6" />,
       tags: ["D3.js", "Timeline", "OpenAlex", "Wikidata"],
       isFeatured: true,
@@ -195,7 +195,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Carte Origines",
       description: "Origines géographiques des matières premières",
-      path: "/outils/carte-origines",
+      path: "/carte-origines-molecules",
       icon: <Globe className="h-6 w-6" />,
       tags: ["Google Maps", "Origines", "Sourcing"]
     },
@@ -218,7 +218,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Sankey Flow",
       description: "Diagramme de flux Sankey montrant les relations entre entités",
-      path: "/sankey-flow",
+      path: "/flux-recettes",
       icon: <TrendingUp className="h-6 w-6" />,
       tags: ["D3.js", "Flux", "Relations"],
       isFeatured: true
@@ -240,7 +240,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Visualisations Corrélation",
       description: "Ensemble de visualisations de corrélations",
-      path: "/outils/visualisations-correlation",
+      path: "/visualisations-correlation",
       icon: <BarChart3 className="h-6 w-6" />,
       tags: ["Charts", "Corrélations", "Analyse"]
     }
@@ -249,7 +249,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Radar Enrichi",
       description: "Radar interactif avec comparaison multi-entités",
-      path: "/enhanced-radar",
+      path: "/profils-radar-enrichis",
       icon: <Radar className="h-6 w-6" />,
       tags: ["Radar", "Comparaison", "Interactif"],
       isFeatured: true
@@ -257,7 +257,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Comparaison Radar",
       description: "Comparer les profils radar de plusieurs entités",
-      path: "/compare-radar",
+      path: "/comparaison-radar",
       icon: <Radar className="h-6 w-6" />,
       tags: ["Radar", "Comparaison", "Multi"]
     },
@@ -271,7 +271,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Comparaison Terpènes",
       description: "Profils terpéniques comparés en radar",
-      path: "/terp-profiles/compare",
+      path: "/san-andres/profils-terpeniques/comparaison",
       icon: <Radar className="h-6 w-6" />,
       tags: ["Radar", "Terpènes", "Comparaison"]
     }
@@ -280,7 +280,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Timeline PERFUMUM",
       description: "Chronologie du projet PERFUMUM",
-      path: "/projet/timeline",
+      path: "/projet/chronologie",
       icon: <Clock className="h-6 w-6" />,
       tags: ["Timeline", "Projet", "Histoire"],
       isFeatured: true
@@ -288,14 +288,14 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Timeline Interactive",
       description: "Timeline interactive avec filtres et zoom",
-      path: "/timeline/interactive",
+      path: "/feuille-de-route",
       icon: <Clock className="h-6 w-6" />,
       tags: ["Timeline", "Interactif", "Filtres"]
     },
     {
       title: "Frise Bibliographique",
       description: "Frise D3.js multi-sources (PERFUMUM + OpenAlex + Wikidata) par décennie avec zoom et export SVG",
-      path: "/timeline/bibliographie",
+      path: "/bibliographie/frise",
       icon: <CalendarRange className="h-6 w-6" />,
       tags: ["D3.js", "Bibliographie", "Multi-sources"],
       isNew: true
@@ -303,14 +303,14 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Timeline Botanique",
       description: "Chronologie des découvertes botaniques",
-      path: "/timeline-botanique",
+      path: "/chronologie-botanique",
       icon: <Leaf className="h-6 w-6" />,
       tags: ["Timeline", "Botanique", "Découvertes"]
     },
     {
       title: "Timeline Recettes",
       description: "Évolution chronologique des recettes",
-      path: "/timeline-recettes",
+      path: "/evolution-recettes",
       icon: <FlaskConical className="h-6 w-6" />,
       tags: ["Timeline", "Recettes", "Évolution"]
     }
@@ -319,7 +319,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Comparaison Molécules",
       description: "Comparer plusieurs molécules côte à côte",
-      path: "/compare",
+      path: "/comparaison-molecules-simple",
       icon: <BarChart3 className="h-6 w-6" />,
       tags: ["Comparaison", "Molécules", "Détaillé"],
       isFeatured: true
@@ -327,21 +327,21 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Comparaison Avancée",
       description: "Comparaison multi-critères avancée",
-      path: "/compare-molecules-advanced",
+      path: "/comparaison-molecules-avancee",
       icon: <BarChart3 className="h-6 w-6" />,
       tags: ["Comparaison", "Avancé", "Multi-critères"]
     },
     {
       title: "Comparaison Terpènes",
       description: "Comparer les profils terpéniques",
-      path: "/compare-terpenes",
+      path: "/comparateur-terpenes",
       icon: <FlaskConical className="h-6 w-6" />,
       tags: ["Comparaison", "Terpènes", "Profils"]
     },
     {
       title: "Comparaison Recettes",
       description: "Comparer plusieurs recettes",
-      path: "/compare-recettes",
+      path: "/comparaison-recettes",
       icon: <Layers className="h-6 w-6" />,
       tags: ["Comparaison", "Recettes", "Analyse"]
     },

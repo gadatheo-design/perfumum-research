@@ -10,7 +10,7 @@ import AccesReserve from "@/pages/AccesReserve";
  *
  * Toute adresse sous `/admin` exige une session administrateur :
  *   - sans session, le visiteur est renvoyé à la connexion — le portail en
- *     mode Manus, `/login?next=…` en mode autonome : c'est `getLoginUrl()`
+ *     mode Manus, `/connexion?next=…` en mode autonome : c'est `getLoginUrl()`
  *     qui choisit, la garde ne connaît pas la plateforme ;
  *   - avec une session sans rôle administrateur, la page « Accès réservé »
  *     s'affiche à la place ;

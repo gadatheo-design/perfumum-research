@@ -11,8 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { ArrowLeft, FlaskConical, Beaker, Download, Clock, DollarSign, Flame, Droplets, CheckCircle2, AlertCircle, TestTube, FileText, FileJson, Zap, ArrowRight, Thermometer, Network, Plus, Trash2 } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
 import { exportRecipePDF } from "@/lib/exportPDF";
 import { exportRecetteToMarkdown, exportRecetteToJSON } from "@/lib/recetteExportUtils";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -359,11 +357,10 @@ export default function RecetteDetail() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
+      // L'en-tête et le pied de page viennent de la route (App.tsx) : les rendre ici les doublait pendant le chargement.
+      <div className="flex flex-col">
         <Breadcrumbs />
         <RecetteDetailSkeleton />
-        <Footer />
       </div>
     );
   }
@@ -1433,7 +1430,7 @@ export default function RecetteDetail() {
           <CardContent className="pt-0">
             {/* Bouton vers le graphe */}
             <div className="mb-4">
-              <Link href="/molecular-transformations?mode=cascade">
+              <Link href="/transformations-moleculaires?mode=cascade">
                 <Button variant="outline" size="sm" className="gap-2">
                   <Network className="h-4 w-4" />
                   Voir le graphe des transformations
@@ -1634,7 +1631,7 @@ export default function RecetteDetail() {
                 id: r.id,
                 label: r.name,
                 sublabel: r.family || undefined,
-                href: `/recettes/${r.id}`,
+                href: `/recette/${r.id}`,
                 type: "recette" as const,
               })),
               viewAllHref: "/recettes",
@@ -1670,13 +1667,13 @@ function TransformationCard({ transformation }: { transformation: Transformation
     <div className="bg-white dark:bg-gray-900 p-3 rounded-lg border shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 flex-1 min-w-0">
-          <Link href={`/molecular-transformations?molecule=${encodeURIComponent(transformation.source_molecule_name ?? '')}&mode=cascade`}>
+          <Link href={`/transformations-moleculaires?molecule=${encodeURIComponent(transformation.source_molecule_name ?? '')}&mode=cascade`}>
             <Badge variant="outline" className="cursor-pointer hover:bg-green-50 dark:hover:bg-green-950/50 transition-colors">
               {transformation.source_molecule_name}
             </Badge>
           </Link>
           <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
-          <Link href={`/molecular-transformations?molecule=${encodeURIComponent(transformation.product_molecule_name ?? '')}&mode=cascade`}>
+          <Link href={`/transformations-moleculaires?molecule=${encodeURIComponent(transformation.product_molecule_name ?? '')}&mode=cascade`}>
             <Badge variant="outline" className="cursor-pointer hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors">
               {transformation.product_molecule_name}
             </Badge>

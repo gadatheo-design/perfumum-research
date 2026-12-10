@@ -1,6 +1,6 @@
 # Rapport du lot E — Navigation
 
-État au 07.12.2026, après les étapes 0, 1, 1 bis, 2, 3 et 4, et après la fusion de `main` (suite du lot E0, pull request #6). Les étapes 5 et 6 se feront sur une nouvelle branche, dans une autre pull request (décision du 07.12). Pull request en brouillon : #5, « Lot E — Navigation ». Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
+État au 09.12.2026, après les étapes 0 à 6 : le lot est fait. Les étapes 0 à 4 sont dans `main` : la pull request #5, « Lot E — Navigation », a été fusionnée le 09.12 (`b21db32`). Les étapes 5 et 6 vont dans une autre pull request, « Lot E — étapes 5 et 6 », sur la branche `claude/lot-e-etapes-5-6-179682310322819` (décision du 07.12) : la pull request #8. Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
 
 Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/plan-du-site.tsv`, tel qu'il est versé dans le dépôt.
 
@@ -15,29 +15,36 @@ Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/
 - **L'étape 2 est faite.** Les huit pages qui affichaient « Sign in to continue » s'ouvrent sans session, avec l'en-tête et le pied de page du site. Leurs trois écritures restent, visibles seulement de qui peut s'en servir. Aucun droit d'accès n'a changé côté serveur.
 - **L'étape 3 est faite.** Une seule table de redirections, produite à partir du tableur par `pnpm redirections`, et un seul composant, qui garde le paramètre, la requête et l'ancre et remplace l'entrée d'historique. 85 adresses y sont. `/gammes` et `/outils` servent leur page ; `/dashboard` mène à `/admin`.
 - **L'étape 4 est faite.** Les 51 outils de travail (imports, liaisons, audits, sourcing, inventaire, formulaires) sont servis sous `/admin` ; leurs anciennes adresses y mènent. Le menu public ne mène plus à l'administration que par l'entrée « Administration ». La page `/admin` porte en tête les dix entrées du menu d'administration. Aucun droit d'accès n'a changé : sans session, 93 des 131 pages d'administration affichent encore leurs données, les pages de sourcing en tête. La liste est en annexe, pour le lot D.
+- **L'étape 5 est faite** (09.12). Les 69 pages publiques renommées sont servies à leur adresse canonique, rubrique par rubrique ; leurs anciennes adresses y mènent en un saut. La table compte 205 redirections. 298 liens internes sont repointés dans le code du client ; dix-neuf liens qui donnaient un identifiant de recette à l'adresse des cigarillos mènent maintenant à la fiche recette. **Les 481 lignes du plan sont conformes : `docs/plan-du-site-ecarts.txt` est vide.** `/recette/:id` et `/admin/liaison-cigarillos-molecules` portent l'en-tête et le pied de page du site. Aucun droit d'accès n'a changé.
+- **L'étape 6 est faite** (09.12). Le menu a sept groupes, un par rubrique du plan, et 66 entrées : exactement les lignes publiques de sort « menu », sous leur adresse canonique et leur titre. Chaque rubrique a sa page, `/rubriques/<nom>`, qui liste ses 197 pages au total (lignes « menu » et « rubrique »), tirées du tableur. L'accueil porte un bloc de sept liens. **Trois choses à savoir** : le menu de l'en-tête s'affiche à partir de 1280 px de large au lieu de 1024 ; la barre du bas, sur téléphone, garde ses cinq onglets d'avant, faute de place pour sept ; l'entrée « Administration » reste, à part. Voir « Étape 6 ».
 - **`main` est fusionné dans la branche** (07.12), avec la suite du lot E0. Un seul conflit, dans le garde-fou. Six des huit pannes relevées sont réparées par cette suite ; il en reste deux, voir « Pannes relevées ».
 
 ## L'état des 481 lignes
 
-| | Après l'étape 2 | Après l'étape 3 | Après l'étape 4 |
-|---|---|---|---|
-| Conformes | 278 | 351 | 410 |
-| En écart | 203 | 130 | 71 |
+| | Après l'étape 2 | Après l'étape 3 | Après l'étape 4 | Après l'étape 5 |
+|---|---|---|---|---|
+| Conformes | 278 | 351 | 410 | 481 |
+| En écart | 203 | 130 | 71 | 0 |
 
-Les lignes conformes sont 327 pages gardées à leur adresse (dont les 51 outils passés sous `/admin` à l'étape 4) et 83 adresses qui redirigent vers leur cible. Au début de l'étape 0, la liste des écarts comptait 206 lignes.
+Les 481 lignes sont conformes : 396 pages gardées, servies à leur adresse canonique (dont les 51 outils passés sous `/admin` à l'étape 4 et les 69 pages publiques renommées à l'étape 5), et 85 adresses qui redirigent vers leur cible. Au début de l'étape 0, la liste des écarts comptait 206 lignes ; `docs/plan-du-site-ecarts.txt` est vide, et le test du plan refuse qu'une ligne y revienne.
 
-| Constat | Lignes | Étape qui le lève |
+L'étape 5 a levé les 71 derniers écarts, rubrique par rubrique :
+
+| Rubrique | Adresses renommées | Écarts après la rubrique |
 |---|---|---|
-| Page renommée : l'adresse canonique n'est pas encore servie, l'ancienne affiche encore sa page | 69 | 5 (les 69 pages publiques) |
-| Adresse redirigée, mais vers l'adresse actuelle de sa cible, qui n'a pas encore son adresse canonique | 2 | 5 (`/admin/europeana-map`, `/cannabis-landraces`) |
-
-Le détail, ligne par ligne, est dans `docs/plan-du-site-ecarts.txt`.
+| Découvrir | 5 | 66 |
+| Traditions et patrimoine | 5 (et `/admin/europeana-map`, qui atteint `/carte-europeana`) | 60 |
+| Molécules | 8 | 52 |
+| Relations | 10 | 42 |
+| Projet et sources | 11 | 31 |
+| Matières et formules | 13 | 18 |
+| Plantes et terroirs | 17 (et `/cannabis-landraces`, qui atteint `/landraces-cannabis`) | 0 |
 
 **Garde-fou 3 du brief.** Avant de rediriger, j'ai comparé, pour chaque ligne « rediriger », le composant servi à l'adresse et celui servi à l'adresse actuelle de la cible. Ils étaient identiques partout, sauf les trois exceptions prévues : `/gammes-hub` et `/outils-hub` (leur page est passée à l'adresse courte) et `/dashboard`. Aucune redirection de l'étape 3 n'a remplacé une page par une autre.
 
 ## Modifications de `docs/plan-du-site.tsv`
 
-Aucune.
+Aucune. Les pages de rubrique de l'étape 6 (`/rubriques/:nom`) n'y ont pas de ligne : le test du plan admet cette seule route sans ligne, parce qu'elle affiche le plan. Voir « Ce qui reste ouvert », point 13.
 
 ## Suppositions [H] vérifiées
 
@@ -303,6 +310,126 @@ Le brief ne demandait que les quatre pages pivots. Je suis allé au-delà pour d
 - **`pnpm test` dans l'intégration continue.** La suite du lot E0 ajoute un workflow qui le lance à chaque poussée. L'étape que j'avais ajoutée au travail « Liens internes » pour `server/administration.test.ts` (`a0c63b7`) faisait donc double emploi : je l'ai retirée.
 - **`CLAUDE.md`.** La règle 2 y est déjà corrigée par la suite du lot E0. J'y ai ajouté ce que le lot E apporte et qu'une autre session doit savoir : le plan du site et son test, la table des redirections (l'ancienne note parlait de `SimpleRedirect`, qui n'existe plus), la façon de renommer une page, la règle de l'en-tête et du pied de page, les outils sous `/admin`, les commandes `pnpm redirections` et `analyze-navigation.py`, et l'état du lot.
 
+### Étape 5
+
+Faite le 09.12, sur la branche `claude/lot-e-etapes-5-6-179682310322819`. Deux consignes du 07.12 n'ont pas pu être suivies à la lettre, parce que la pull request #5 n'était pas encore fusionnée au moment du travail. La branche ne part pas de `main` mais de la tête de la #5 (`d59f730`), dont l'étape 5 dépend : la nouvelle pull request, basée sur `main`, montrait donc aussi les étapes 0 à 4 tant que la #5 n'était pas fusionnée. Elle l'a été le 09.12, et `main` est fusionné dans la branche (`81e7581`) : la pull request ne montre plus que les étapes 5 et 6. Et l'étape a été poussée en une fois, à la fin, plutôt qu'après chaque rubrique : je ne voulais pas ajouter de commits à la #5, déjà vérifiée. `main` n'a pas bougé pendant l'étape (`f87d792`) : il n'y avait rien à fusionner avant chaque rubrique.
+
+**Le test d'abord, pour chaque rubrique.** `server/adresses-publiques.test.ts` porte la liste des rubriques faites (`RUBRIQUES_RENOMMEES`). Une rubrique y entre dans un premier commit : le test échoue sur ses adresses. Le commit suivant la renomme. Il y a donc deux commits par rubrique, le test puis le renommage. Pour chaque rubrique faite, le test vérifie que chaque page est servie à son adresse canonique, que l'ancienne y mène en un saut, qu'aucune adresse écrite en dur dans le client ne vise encore l'ancienne, qu'aucune page ne lit encore son ancienne adresse (`useRoute`), et que la barre mobile allume encore un onglet pour une page qui en allumait un.
+
+| Commit | Contenu |
+|---|---|
+| `f9ff09d` | `/recette/:id` quitte `PAGES_HORS_REGLE` ; la page d'administration est comptée comme une page publique (`PAGES_ADMIN_COMPTEES`). Garde-fou rouge sur les deux, constaté. |
+| `b185509` | Les deux routes passent sous `LazyRoute`, une ligne chacune, comme à l'étape 1 bis. La fiche recette rendait elle-même l'en-tête et le pied de page pendant son chargement seulement : ces deux lignes partent de `RecetteDetail.tsx`, sinon la route les aurait doublés le temps du chargement. C'est la seule modification hors de `App.tsx`. |
+| `c432647` (test), `2d59d57` — Découvrir | `/login` → `/connexion`, `/mon-dashboard` → `/mon-tableau-de-bord`, `/parcours/:code` → `/parcours-olfactif/:code`, `/storyline/:slug` → `/fils-narratifs/:slug`, `/storylines` → `/fils-narratifs`. 29 liens repointés dans 11 fichiers. `getLoginUrl()` (`client/src/const.ts`) nomme la page de connexion par sa nouvelle adresse ; aucun droit ne change. |
+| `fbd66d0` (test), `b7277f5` — Traditions et patrimoine | `/civilisation/:id` → `/traditions-olfactives/:id`, `/civilisations` → `/traditions-olfactives`, `/europeana-map` → `/carte-europeana`, `/heritage-conservation` → `/patrimoine-et-conservation`, `/historic-cigarettes` → `/cigarettes-historiques`. 34 liens dans 19 fichiers. Deux liens de recherche visaient `/civilisations/:id`, adresse sans route : ils mènent à la fiche. |
+| `feef4e6` (test), `b94c76f` — Molécules | `/chemical-families` → `/familles-chimiques`, `/familles/list` → `/familles/liste`, `/genomics-explorer` → `/explorateur-genomique`, `/molecular-transformations` → `/transformations-moleculaires`, `/molecules-hub` → `/hub-molecules`, `/perique-compounds` → `/composes-perique`, `/synergies-graph-visualization` → `/synergies/graphe`, `/tps-genes` → `/genes-tps`. 29 liens dans 11 fichiers. Les visites guidées comparent l'adresse exacte : elles visent `/hub-molecules`. |
+| `1a29aa2` (test), `25fed18` — barre mobile | La barre de navigation mobile reconnaît ses onglets au début de l'adresse (`activePattern`), et le second fil d'Ariane (`Breadcrumbs.tsx`) nomme les segments d'adresse : le repointage ne voit ni l'un ni l'autre. Sept pages des trois premières rubriques n'allumaient plus leur onglet. Le test est ajouté, puis les motifs reçoivent les nouveaux préfixes (les anciens restent). Les rubriques suivantes le font dans leur commit. |
+| `e4dec41` (test), `06389a6` — Relations | `/comparaison` → `/comparaison-avancee`, `/compare` → `/comparaison-molecules-simple`, `/compare-molecules-advanced` → `/comparaison-molecules-avancee`, `/compare-radar` → `/comparaison-radar`, `/compare-recettes` → `/comparaison-recettes`, `/compare-terpenes` → `/comparateur-terpenes`, `/enhanced-radar` → `/profils-radar-enrichis`, `/outils/visualisations-correlation` → `/visualisations-correlation`, `/recipe-network` → `/reseau-recettes`, `/sankey-flow` → `/flux-recettes`. 64 liens dans 28 fichiers. La requête suit : `/compare?ids=…` ouvre `/comparaison-molecules-simple?ids=…`. |
+| `c571b32` (test), `1d7447e` — Projet et sources | `/absorbe-scale` → `/methodologie/echelle-absorbe-8-axes`, `/bibliographie-hub` → `/references-par-axe`, `/claims-and-proofs` → `/affirmations-et-preuves`, `/outils/export-bibliographique` → `/bibliographie/export`, `/projet/timeline` → `/projet/chronologie`, `/references-graph` → `/graphe-references`, `/references-v3` → `/references`, `/resine-cbd/:id` → `/programmes-recherche/resines-cbd/:id`, `/timeline` → `/calendrier-recherche`, `/timeline/bibliographie` → `/bibliographie/frise`, `/timeline/interactive` → `/feuille-de-route`. 38 liens dans 19 fichiers. |
+| `4cd037a` (test) — Matières et formules | La rubrique entre dans la liste. Un test de plus : aucune adresse `/recettes/<…>` ne s'écrit dans le client (voir ci-dessous). |
+| `d8e590e` | Voir « `/recettes/:slug` » ci-dessous. |
+| `ce05005` — Matières et formules | `/accords-legacy` → `/anciennes/accords`, `/aromatic-rarities/:id` → `/matieres-premieres-rares/:id`, `/associations` → `/associations-resines-tabacs`, `/colombie` → `/gammes/colombie`, `/experimental-accords` → `/accords-experimentaux`, `/historique-formules` → `/outils/historique-formules`, `/outil-formulation` → `/outils/formulation-par-synergies`, `/raw-materials/:id` → `/matieres-premieres/:id/dossier`, `/recette/colombie/:id` → `/gammes/colombie/recette/:id`, `/recettes-leaf-economies` → `/recettes-radicales`, `/recettes-tl` → `/recettes-tagetes-lucida`, `/recettes/:slug` → `/recettes-cigarillos/:slug`, `/timeline-recettes` → `/evolution-recettes`. 29 liens dans 17 fichiers. La visite guidée « Accords » vise `/anciennes/accords` (complément du brief). |
+| `a895807` (test), `00a0243` — Plantes et terroirs | `/ghost-varieties-explorer` → `/herbier-des-disparus`, `/ghost-variety/:id` → `/herbier-des-disparus/:id`, `/landraces` → `/landraces-cannabis`, `/landraces/:slug` → `/landraces-cannabis/:slug`, `/nicotiana-explorer` → `/nicotiana`, `/nicotiana-phylogeny` → `/nicotiana/phylogenie`, `/nicotiana-species/:speciesId` → `/nicotiana/especes/:speciesId`, `/outils/carte-origines` → `/carte-origines-molecules`, `/plants-legacy` → `/anciennes/plantes`, `/terp-profiles` → `/san-andres/profils-terpeniques`, `/terp-profiles/compare` → `/san-andres/profils-terpeniques/comparaison`, `/terroirs-legacy` → `/anciennes/terroirs`, `/timeline-botanique` → `/chronologie-botanique`, `/tobacco-landrace/:name` → `/landraces-tabac/:name`, `/tobacco-landraces` → `/landraces-tabac`, `/varietes-legacy` → `/anciennes/varietes`, `/variety-genealogy/:genus` → `/genealogie-varietes/:genus`. 75 liens dans 33 fichiers. Le plan écrit `/nicotiana/especes/:id` ; le code garde le nom que lit le composant, `:speciesId` (brief). |
+
+**Les quatre points du brief, pour chaque rubrique.**
+
+1. *Servir la page à son adresse canonique, verser l'ancienne dans la table.* La route change d'adresse dans `App.tsx`, avec la même enveloppe ; `pnpm redirections` refait la table à partir du plan : 205 lignes (186 fixes, 19 à paramètre), contre 136 après l'étape 4.
+2. *Repointer les redirections de l'étape 3 qui visaient la page.* La table est refaite à partir du plan : chaque redirection vise l'adresse canonique de sa cible, en un saut. `/admin/europeana-map` atteint `/carte-europeana`, `/cannabis-landraces` atteint `/landraces-cannabis` ; le test du plan refuse une chaîne.
+3. *Mettre à jour les liens internes.* `tools/repointer-liens.ts` a réécrit 298 adresses dans le code du client : menu, pied de page, fil d'Ariane de l'en-tête, « Voir aussi », recherche, visites guidées, pages. Il réécrit aussi l'adresse que lit une page avec `useRoute` : cinq pages ont suivi (`AromaticRarityDetailPage`, `RecetteColombie`, `NicotianaSpeciesDetail`, `TobaccoLandraceDetail`, `VarietyGenealogyPage`). Repris à la main, parce qu'une expression régulière ou un nom de segment n'est pas une adresse : deux motifs du fil d'Ariane (fiche de tradition, recette Colombie), le titre de la fiche de tradition dans l'historique de navigation, les motifs de la barre mobile, les libellés du second fil d'Ariane.
+4. *Mettre à jour `MAP_PAGES` et les tests qui citent l'adresse.* Le garde-fou ouvre à leur nouvelle adresse les cartes (`/carte-europeana`, `/carte-origines-molecules`, `/herbier-des-disparus`, `/anciennes/terroirs`), les pages réparées (`/reseau-recettes`, `/landraces-cannabis`, `/landraces-cannabis/slug-1`), les pages de l'étape 2 (`/cigarettes-historiques`, `/transformations-moleculaires`, `/composes-perique`, `/genes-tps`, `/parcours-olfactif/code-1`), la page à onglets `/hub-molecules` et `/herbier-des-disparus/1`. `server/navigationConfig.test.ts` attend `/traditions-olfactives`, `/genes-tps` et `/bibliographie/export`. Le balayage de l'étape 1 bis ouvre de lui-même chaque page gardée à l'adresse où elle est servie.
+
+**Les lignes « à trancher ».** Dix-huit des 69 lignes portent `a_trancher = oui`. Elles sont appliquées telles qu'écrites (garde-fou du brief) ; leurs pages restent servies, aucune n'entre au menu : `/mon-dashboard`, `/molecules-hub`, `/comparaison`, `/compare`, `/compare-molecules-advanced`, `/enhanced-radar`, `/absorbe-scale`, `/bibliographie-hub`, `/references-v3`, `/timeline`, `/timeline/interactive`, `/accords-legacy`, `/historique-formules`, `/outil-formulation`, `/raw-materials/:id`, `/plants-legacy`, `/terroirs-legacy`, `/varietes-legacy`.
+
+**`/recettes/:slug`.** Le brief prévient : l'adresse sert les fiches de cigarillos, pas les recettes ; après le renommage elle redirige et ne doit pas être réutilisée. Vingt gabarits du client écrivaient `/recettes/<…>`. Un seul donnait un slug de cigarillo (la liste des cigarillos). Les dix-neuf autres donnaient un identifiant de recette — résultats de recherche, entités liées, recommandations, fiche matière première, fiche molécule, graphes, favoris des recettes — et ouvraient donc une fiche de cigarillo introuvable. Le repointage les aurait envoyés vers `/recettes-cigarillos/<identifiant de recette>`. Je les ai menés à la fiche recette, `/recette/<id>`, dans un commit à part, avant le renommage ; c'est une réparation de lien mort, comme à l'étape 1, et la seule de l'étape qui change ce qu'un clic ouvre. Un test interdit désormais toute adresse `/recettes/<…>` dans le client. Conséquence à connaître : les favoris de recettes sont gardés dans le navigateur, indexés par adresse ; un favori enregistré avant garde l'ancienne adresse, qui n'ouvrait déjà pas la recette, et son étoile ne s'allume plus dans la liste des recettes. Si tu préfères que ces dix-neuf liens restent comme ils étaient, le commit `d8e590e` se retire seul.
+
+**Quatre doublons dans la table du fil d'Ariane.** `DynamicBreadcrumb.tsx` est indexée par adresse, et décrivait déjà quatre adresses canoniques qui n'avaient pas encore de route : `/traditions-olfactives`, `/familles-chimiques`, `/reseau-recettes`, `/accords-experimentaux`. Une fois l'ancienne clé réécrite, l'objet portait deux fois la même ; `pnpm check` le refuse. Dans chaque cas une des deux entrées est mise en commentaire, avec la date : celle qui décrit la page avec son parent est gardée.
+
+**Relevé pendant l'étape, hors périmètre, non corrigé.**
+
+- `ColombieLine` : le bouton d'une recette de la gamme construit `/recette/colombie-<n>`. Cette adresse tombe sur la fiche recette générale, qui ne trouve rien ; et la fiche Colombie attend une clé comme « colombie-i », pas un nombre. Aucun lien n'atteint donc `/gammes/colombie/recette/:id`. Réparer demande de décider comment on passe du numéro à la clé.
+- Six liens visent une adresse qui n'a jamais eu de page : `/terp-profiles/<id>` (quatre fois : liste des profils, fiche recette, recettes TL, recherche globale), `/tobacco-landraces/<id>` (comparateur de landraces), `/ghost-variety/edit/<id>` (fiche de variété disparue). Il n'existe pas de fiche de profil terpénique.
+- `RechercheGlobale` range d'autres types sous des adresses douteuses (`accord` et `prototype` mènent à la liste, pas à la fiche). Pas regardé au-delà.
+- La table du fil d'Ariane de l'en-tête garde des motifs pour des adresses disparues depuis longtemps (`/plant/<id>`, `/leaf-economy/<id>`, `/raw-material/<id>`, `/terp-profiles/<id>`…) et des libellés anglais (« Mon Dashboard », « Sankey Flow »). Je n'ai touché qu'aux adresses. À revoir à l'étape 6, avec les titres du plan.
+- La barre mobile a cinq onglets, découpés selon l'ancien menu. `/bibliographie/frise` (ex-`/timeline/bibliographie`) y passe de l'onglet « Atlas » à l'onglet « Biblio. », par son nouveau préfixe. L'étape 6 réécrit le menu ; la barre mobile est à reprendre avec lui.
+- Les favoris sont gardés dans le navigateur, indexés par adresse. Un favori posé sur une page renommée garde l'ancienne adresse : il ouvre toujours la page, par la redirection, mais le bouton de favori de la page, à sa nouvelle adresse, ne le reconnaît plus.
+- `client/src/pages/Journal.tsx` cite d'anciennes adresses dans le texte de ses entrées datées. C'est un journal : je ne l'ai pas réécrit.
+
+### Étape 6 (09.12)
+
+| Commit | Contenu |
+|---|---|
+| `76c4ee7` | Test, rouge avant l'étape : le menu contre le plan, les pages de rubrique, le bloc de l'accueil ; l'outil `tools/rubriques.ts` |
+| `8f3663e` | Le menu, l'en-tête, le menu mobile, la page de rubrique, le bloc de l'accueil |
+
+**Le menu.** `navigationConfig.ts` est réécrit d'après le tableur : sept groupes, un par rubrique publique, dans l'ordre du plan ; 66 entrées, une par ligne publique de sort « menu », sous son adresse canonique, avec son titre pour libellé ; dans un groupe, une section par niveau de lecture (Découvrir, Approfondir, Données, Sources) ; dans une section, l'ordre du tableau du brief. Les trois exports sont gardés. `server/navigationConfig.test.ts`, réécrit, compare le menu au tableur dans les deux sens, et vérifie d'abord que le tableau du brief et le tableur disent la même chose (c'est le cas : 66 adresses, les mêmes).
+
+Ce que devient l'ancien menu (quatre groupes, 91 adresses) :
+
+- 82 de ses adresses sont au nouveau menu ou sur une page de rubrique.
+- Cinq menaient droit à un fil narratif (`/fils-narratifs/route-encens`, `tabac-rituel-amerindien`, `nardostachys-nard-perdu`, `burkina-faso-combustion-lente`, `atlas-mnemosyne`). On les atteint par `/fils-narratifs`, première entrée de « Découvrir ».
+- Trois sont « hors-menu » dans le plan : `/absorbe-x/manifeste`, `/absorbe-x/notes-recherche`, `/absorbe-x/guide-laboratoire`. On les atteint par `/absorbe-x`, listée sur la page « Projet et sources ».
+- `/admin` : voir ci-dessous.
+- Les quinze entrées qui visaient une adresse redirigée ont disparu avec la réécriture : le menu ne passe plus par aucune redirection.
+
+L'ancien fichier se relit par `git show 8aee31b:client/src/config/navigationConfig.ts`. Aucune page n'est retirée.
+
+**L'entrée « Administration ».** Le brief veut que chaque adresse du menu soit une ligne publique de sort « menu » ; `CLAUDE.md` veut que le menu public mène à l'administration par l'entrée « Administration », et `server/administration.test.ts` l'exige. `/admin` n'est pas une ligne publique. J'ai gardé l'entrée, écrite à part (`ADMIN_ENTRY`) : elle s'affiche dans le panneau du dernier groupe, à côté de son titre, et à la fin du menu mobile. Le test du menu porte sur les sept groupes, et vérifie que cette entrée est la seule exception.
+
+**L'en-tête.** Sept titres, dont « Traditions et patrimoine » et « Matières et formules », ne tiennent pas là où quatre mots courts tenaient.
+
+- Le menu s'affiche à partir de **1280 px** de large (1024 avant). En dessous, c'est le bouton du menu mobile. Un écran de 1024 à 1279 px perd donc le menu déroulant et gagne le menu mobile.
+- Les titres sont en 13 px, sans chevron. Le bouton de recherche garde son icône et son raccourci, sans le mot « Rechercher… ».
+- Le panneau d'un groupe se décale pour rester dans la fenêtre (les derniers groupes débordaient à droite).
+- Le titre du groupe, en tête de son panneau, mène à la page de la rubrique ; la phrase d'introduction est dessous. Le bouton de la barre, lui, ouvre et ferme le panneau, comme avant.
+
+Mesuré dans Chromium à 390, 1024, 1279, 1280 et 1440 px : les sept titres sur une ligne, aucun défilement horizontal. Le garde-fou le vérifie à 1280 px.
+
+**Une feuille de style qui l'emporte sur les classes.** `client/src/mobile-touch.css` n'est dans aucune couche : ses règles passent avant les classes Tailwind. Tout bouton reçoit 20 px de marge intérieure et 44 px au moins ; tout lien est `inline-flex` ; tout bouton d'icône est `flex`. Deux effets sur l'en-tête : les sept titres prenaient 1 061 px ; et les deux boutons mobiles (loupe, menu), que le code voulait cacher sur grand écran, restaient affichés à côté du menu — je l'ai vu sur ma construction, à 1280 et 1440 px, avant de corriger. Je n'ai pas ouvert le site d'avant l'étape pour le constater, mais la règle y est la même. Les boutons de l'en-tête prennent maintenant des classes prioritaires. La feuille elle-même n'est pas touchée : elle agit sur tout le site (hors périmètre, voir « Ce qui reste ouvert », point 14).
+
+**Le menu mobile.** Un accordéon par rubrique, au lieu d'un par section : le titre mène à la page de la rubrique, le chevron déplie les entrées. « Administration » vient à la fin.
+
+**Les pages de rubrique.** Un seul composant, `Rubrique`, servi à `/rubriques/:nom`, sous l'en-tête et le pied de page du site. Il liste les lignes de sort « menu » et « rubrique » de la rubrique, groupées par niveau de lecture, sous leur titre : les entrées du menu d'abord, dans l'ordre du menu, puis les autres par ordre alphabétique. La phrase d'introduction est celle du brief.
+
+| Page | Pages listées | Dont au menu |
+|---|---|---|
+| `/rubriques/decouvrir` | 8 | 7 |
+| `/rubriques/plantes-et-terroirs` | 31 | 10 |
+| `/rubriques/molecules` | 34 | 10 |
+| `/rubriques/matieres-et-formules` | 30 | 10 |
+| `/rubriques/traditions-et-patrimoine` | 10 | 9 |
+| `/rubriques/relations` | 38 | 10 |
+| `/rubriques/projet-et-sources` | 46 | 10 |
+| Total | 197 | 66 |
+
+Le client ne lit pas le tableur : `pnpm rubriques` (`tools/rubriques.ts`) en tire `client/src/config/rubriques.json`, comme `pnpm redirections` tire la table des redirections. `server/rubriques.test.ts` refuse un fichier qui n'est plus celui que l'outil produit. Les comptes affichés sur la page sont ceux de la liste ; aucun n'est écrit. Une adresse `/rubriques/<autre chose>` affiche « Rubrique introuvable » et les sept liens.
+
+Quinze lignes « à trancher » ont le sort « rubrique » : elles sont listées sur leur page de rubrique, comme le tableur le dit. Aucune n'est au menu.
+
+**L'accueil.** Un bloc « Sept rubriques », après le bandeau du haut : sept liens, avec la phrase de chaque rubrique, tirés du menu. Le reste de la page ne change pas.
+
+**Le fil d'Ariane.** Celui de l'en-tête nomme les sept pages de rubrique (« Accueil > Molécules »). Je n'ai pas refait sa table : une page garde le parent qu'elle avait, pas sa rubrique. Voir point 15.
+
+**La barre du bas, sur téléphone.** Elle a cinq onglets : Accueil, Atelier, Atlas, Biblio., Projet — le découpage de l'ancien menu. Sept rubriques et l'accueil n'y tiennent pas. Je l'ai laissée telle quelle : ses onglets mènent à des pages servies, et le test de l'étape 5 veille toujours sur ses motifs. Ses libellés ne correspondent plus au menu. Le choix des onglets est le tien : voir point 12.
+
+**Le service worker** (garde-fou 9 du brief). Vérifié : pour une page, un script ou une feuille de style, `client/public/sw.js` appelle d'abord le réseau et ne sert son cache que si le réseau ne répond pas, pendant 24 heures au plus. Le menu est dans les scripts : un visiteur en ligne reçoit le nouveau menu dès le déploiement. Je n'ai pas changé le nom du cache : ce changement ferait apparaître à chaque visiteur la fenêtre « Une nouvelle version de PERFUMUM est disponible », sans rien corriger. Un test garde l'ordre réseau puis cache.
+
+**Tests modifiés.** `server/navigationConfig.test.ts` est réécrit ; ses anciennes assertions (les quatre groupes, des adresses citées une à une) sont remplacées par la comparaison au tableur. Deux seuils baissent, parce que le menu compte 74 adresses au lieu d'une centaine : `server/administration.test.ts` (plus de 90, maintenant plus de 70) et `server/liens-internes.test.ts` (au moins 100, maintenant au moins 70). `server/plan-du-site.test.ts` admet `/rubriques/:nom` sans ligne.
+
+### Fusion de `main` (09.12, lot D0)
+
+| Commit | Contenu |
+|---|---|
+| `6ee41d4` | Fusion de `main` (`4425d09`, qui porte la pull request #7, lot D0). Deux conflits, réglés en gardant les deux côtés : `package.json` (la commande `rubriques` du lot E ; `inventaire:procedures` et les suites ajoutées à `test:smoke` et `test:standalone` par le lot D0) et `CLAUDE.md` (commandes et notes des deux lots ; au tableau des lots, D0 fusionné). `client/src/App.tsx` s'est fusionné seul. |
+| `b8b7dff` | Le test de la garde suit l'étape 5 : voir ci-dessous. Aucun droit d'accès ni aucune procédure modifiés. |
+
+**Ce que la fusion change pour le lot E.**
+
+- **La garde passe par `/connexion`.** `AdminGate` renvoie le visiteur sans session par `getLoginUrl()`, que l'étape 5 avait déjà fait pointer sur `/connexion?next=…` : le code fusionné était juste sans retouche. Le test du lot D0, lui, était écrit pour `/login` (attente de l'adresse d'arrivée, pages de référence, formulaire de connexion) : je l'ai fait passer par `/connexion`. Je ne l'ai pas lancé avant de le corriger ; il aurait échoué à la lecture (il attend `/login` comme adresse d'arrivée, et la garde arrive à `/connexion`).
+- **`next` survit à l'ancienne adresse.** Un test de plus dans `server/garde-admin.test.ts` : `/login?next=/admin/services?vue=test` arrive à `/connexion` avec le même `next`, la connexion par le formulaire ramène à `/admin/services?vue=test`, et `/login?next=//exemple.test/admin` ramène à l'accueil du site.
+- **Une clé de `REFUS_CONNUS` renommée.** `/historique-formules formulas.getHistory` devient `/outils/historique-formules formulas.getHistory` : la page a changé d'adresse à l'étape 5, sa raison ne change pas.
+- **L'accueil et les sept pages de rubrique, sans session.** Le balayage du lot D0 ouvre chaque route à une adresse d'exemple : `/rubriques/:nom` y devient `/rubriques/nom-1`, qui n'est pas une rubrique. Un test de plus ouvre `/` et les sept adresses de `rubriques.json` sans session : aucun refus (401 ou 403), aucun renvoi à la connexion, pas d'écran « Accès réservé ».
+- **Commentaires.** `AdminGate.tsx`, `shared/safeNextPath.ts` et `server/login-next.test.ts` disaient `/login?next=…` : ils disent `/connexion`.
+
 ## Les six composants qu'aucune adresse n'atteint
 
 Le brief en compte sept. `GenerateurFormules` est de nouveau servi depuis le lot E0 (`/outils/generateur-formules`). Les fichiers des six autres restent en place.
@@ -420,14 +547,85 @@ Au moment de l'étape 4, `pnpm test` n'était pas rejoué par l'intégration con
 | Balayage des pages gardées, relancé après la mise à jour des exceptions | 8 rubriques vertes : `/spectres-masse` et `/landraces/:slug` comptées comme les autres. |
 | Intégration continue | Sur `7b42326` : les seize contrôles verts, garde-fou et `pnpm test` compris ; deux travaux de déploiement ignorés, comme sur toute branche autre que `main`. |
 
+### Après l'étape 5 (09.12)
+
+Après chaque rubrique, sur l'arbre de la rubrique : `pnpm test`, `pnpm check`, `pnpm build:standalone`, `python3 analyze-navigation.py`, `pnpm redirections --verifier`, puis `pnpm test:standalone` en entier.
+
+| Rubrique | `pnpm test` | Types, construction, audit | Garde-fou complet |
+|---|---|---|---|
+| Les deux pages sans en-tête | 129 fichiers, 1 764 tests | verts | balayage des pages gardées : rouge sur les deux pages avant le correctif (constaté), 9 tests verts après, dont `/recette/1` sans erreur dans la console |
+| Découvrir | 130 fichiers, 1 769 tests | verts | 116 sur 116 |
+| Traditions et patrimoine | 1 772 tests | verts | 116 sur 116 |
+| Molécules | 1 775 tests | verts | 116 sur 116 |
+| Relations | 1 782 tests | verts | 116 sur 116 |
+| Projet et sources | 1 786 tests | verts | 116 sur 116 |
+| Matières et formules | 1 791 tests | verts | 116 sur 116 |
+| Plantes et terroirs | 1 795 tests, 1 ignoré | verts ; table à jour, 205 redirections | 116 sur 116 |
+
+Chaque commit de test a été vu rouge avant son correctif : sur les adresses de la rubrique, et, selon la rubrique, sur le menu attendu, la barre mobile ou les pages qui lisent leur adresse.
+
+`pnpm check` a échoué quatre fois en cours de rubrique, sur une clé en double dans la table du fil d'Ariane (voir « Étape 5 ») ; chaque fois corrigé avant le commit. Aucun commit de renommage n'a été fait sur un arbre rouge.
+
+**Intégration continue.** L'étape a été poussée en une fois (voir « Étape 5 ») : l'intégration continue ne l'a rejouée que sur la tête de la branche, pas commit par commit. Les commits de test, rouges par construction, n'ont donc été vus rouges que sur le poste. Le résultat sur la tête de la branche se lit dans la pull request « Lot E — étapes 5 et 6 ».
+
+### Après l'étape 6 (09.12)
+
+| Vérification | Résultat |
+|---|---|
+| Le commit de test `76c4ee7`, avant l'étape | rouge, comme attendu : 18 tests en échec (14 sur le menu, 4 sur les pages de rubrique et l'accueil) |
+| `pnpm test` | vert : 131 fichiers, 1 802 tests, 1 ignoré |
+| `pnpm check` | vert |
+| `pnpm build:standalone` | vert |
+| `python3 analyze-navigation.py` | code 0 |
+| `pnpm redirections --verifier`, `pnpm rubriques --verifier` | à jour : 205 redirections ; 7 rubriques, 197 pages listées |
+| `pnpm test:standalone`, en entier | vert : 126 tests sur 126, dont les dix de l'étape 6 |
+
+Les dix tests de l'étape 6 dans le garde-fou : chacune des sept pages de rubrique affiche, par niveau, exactement les adresses et les titres du tableur, sous un en-tête, un pied de page et un fil d'Ariane, sans erreur dans la console ; une rubrique inconnue le dit ; l'accueil porte les sept liens dans l'ordre ; à 1280 px, l'en-tête montre sept groupes sur une ligne, chaque panneau reste dans la fenêtre, porte les entrées du plan, et son titre mène à la page de la rubrique.
+
+Un premier passage du garde-fou a donné 125 sur 126 : mon test de l'en-tête voyait deux panneaux à la fois, le temps que celui du groupe quitté se referme. Le test désigne maintenant le panneau par son groupe ; le site n'était pas en cause.
+
+J'ai regardé les captures : l'en-tête à 1280 et 1440 px avec un panneau ouvert, le menu mobile à 390 px, la page « Projet et sources », le bloc de l'accueil.
+
+**Intégration continue.** Le commit de test `76c4ee7` est poussé seul, avant l'étape (règle 9) : le contrôle « pnpm test » y est rouge, comme attendu, et le contrôle des types vert. La poussée de l'étape a interrompu son garde-fou, encore en cours. Le résultat sur la tête de la branche se lit dans la pull request #8.
+
+### Après la fusion du lot D0 (09.12)
+
+Sur `b8b7dff`, base de test, poste de la session.
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` | vert : 135 fichiers, 1 847 tests, 1 ignoré |
+| `pnpm check` | vert |
+| `pnpm build:standalone` | vert |
+| `pnpm redirections --verifier`, `pnpm rubriques --verifier` | à jour : 205 redirections ; 7 rubriques, 197 pages listées |
+| `python3 analyze-navigation.py` | code 0, aucun lien cassé |
+| `pnpm test:standalone`, en entier | vert : 135 tests sur 135 — 126 du garde-fou, 9 de la garde de l'administration |
+
+Ce que la garde de l'administration a compté :
+
+- sans session : 131 pages `/admin`, toutes renvoyées à `/connexion?next=<adresse>`, aucune n'a reçu de donnée ;
+- compte ordinaire : 131 pages `/admin`, toutes sur l'écran « Accès réservé » ;
+- administrateur : la garde laisse passer les 131 ;
+- aucune page « admin » du plan n'est encore à une adresse publique ;
+- 265 pages publiques ouvertes sans session : aucun refus, en dehors de celui déjà connu (`/outils/historique-formules`, historique personnel) ;
+- connexion par le formulaire, cinq valeurs de `next` : `/admin/services?vue=test` y ramène, les quatre valeurs hors du site ramènent à l'accueil ;
+- par l'ancienne adresse `/login?next=…` : même formulaire, même `next`, même arrivée ;
+- l'accueil et les sept pages de rubrique, sans session : aucun refus.
+
 ## Ce qui n'a pas pu être vérifié
 
 - **La vraie base.** Tout est vérifié sur la base de test. Les cinq pages en erreur de procédure s'y ouvrent ; je ne sais pas ce qu'elles font sur les données réelles. Requêtes en fin de rapport.
-- **Les pages sans session, une à une.** Le garde-fou travaille connecté en administrateur, sauf pour les huit pages de l'étape 2. Le balayage sans session a été fait une fois, à la main, à trois pages de front : il a déclenché le limiteur de débit sur 117 pages. Les comptes d'en-têtes n'en dépendent pas ; les erreurs de procédure relevées sans session, si.
-- **Les 136 redirections, au-delà de l'adresse d'arrivée.** Le garde-fou vérifie que chacune arrive à la bonne adresse, et le test du plan que cette adresse sert une page. Il ne rouvre pas la page d'arrivée pour chaque ligne ; les pages gardées sont ouvertes par le balayage de l'étape 1 bis.
+- **Les pages sans session, une à une.** *Réglé par le lot D0 (09.12) : sa garde ouvre chaque page sans session, une adresse de visiteur par page ; 265 pages publiques, aucun refus.* Avant lui : le garde-fou travaille connecté en administrateur, sauf pour les huit pages de l'étape 2. Le balayage sans session a été fait une fois, à la main, à trois pages de front : il a déclenché le limiteur de débit sur 117 pages. Les comptes d'en-têtes n'en dépendent pas ; les erreurs de procédure relevées sans session, si.
+- **Les 205 redirections, au-delà de l'adresse d'arrivée.** Le garde-fou vérifie que chacune arrive à la bonne adresse, et le test du plan que cette adresse sert une page. Il ne rouvre pas la page d'arrivée pour chaque ligne ; les pages gardées sont ouvertes par le balayage de l'étape 1 bis.
 - **Les droits, sur la vraie base et au-delà de l'ouverture.** Le relevé sans session de l'étape 4 dit ce qui répond à l'ouverture de chaque page d'administration, sur la base de test. Il ne dit rien des onglets, des boutons ni des écritures : je n'en ai appelé aucune.
 - **Le formulaire d'échantillon en modification.** Il plante sur la base de test (panne déjà relevée) ; je n'ai pas pu voir son titre « Modifier … » à la nouvelle adresse. Le garde-fou vérifie qu'il s'y reconnaît en modification, pas qu'il s'affiche.
 - **L'aspect.** J'ai regardé les captures des dix pages corrigées, pas jugé leur mise en page au-delà de l'en-tête et du pied de page.
+- **L'étape 6 sur un vrai téléphone et dans un autre navigateur.** Tout est mesuré dans Chromium, à cinq largeurs. Je n'ai ouvert ni Safari ni Firefox, ni un écran tactile.
+- **Le menu au clavier.** Le bouton d'un groupe ouvre son panneau au clic ; je n'ai pas vérifié le parcours à la tabulation ni un lecteur d'écran.
+- **Le service worker après un vrai déploiement.** Sa stratégie est lue dans le source et gardée par un test ; je n'ai pas simulé un visiteur qui revient avec un ancien cache.
+- **L'étape 5, commit par commit, dans l'intégration continue.** Poussée en une fois : seule la tête de la branche y est rejouée. Chaque rubrique est vérifiée sur le poste.
+- **La barre mobile et les fils d'Ariane, à l'œil.** Le test vérifie les motifs de la barre mobile dans le source ; je n'ai pas ouvert les 69 pages en largeur de téléphone.
+- **Les 19 liens vers une fiche recette.** Le test vérifie l'adresse écrite ; je n'ai pas cliqué chacun des dix-neuf dans un navigateur. La fiche `/recette/1` s'ouvre sans erreur dans le garde-fou.
 
 ## Ce qui reste ouvert
 
@@ -469,9 +667,9 @@ Les deux pages qui plantent encore sont de la même famille : une colonne de tex
 
 ### Pour les étapes suivantes
 
-**7. Dix composants lisent leur propre adresse** (`useRoute`), comme le faisait `LeafEconomyForm`, traité à l'étape 4 : `AromaticRarityDetailPage`, `LeafEconomyDetail`, `MatierePremierePage`, `NicotianaSpeciesDetail`, `OdeurSitueeDetail`, `PrototypeDetail`, `RecetteColombie`, `TestExtractionDetail`, `TobaccoLandraceDetail`, `VarietyGenealogyPage`. Si l'étape 5 déplace leur page, l'adresse qu'ils comparent doit suivre, sans quoi la fiche ne trouve plus son objet. `tools/repointer-liens.ts` réécrit ces adresses avec les autres ; le balayage du garde-fou ouvre chaque fiche à sa nouvelle adresse.
+**7. Dix composants lisent leur propre adresse** (`useRoute`), comme le faisait `LeafEconomyForm`, traité à l'étape 4. *Réglé à l'étape 5* pour les cinq dont la page a changé d'adresse : `AromaticRarityDetailPage`, `NicotianaSpeciesDetail`, `RecetteColombie`, `TobaccoLandraceDetail`, `VarietyGenealogyPage` ; un test veille. Les cinq autres n'ont pas bougé (`LeafEconomyDetail`, `MatierePremierePage`, `OdeurSitueeDetail`, `PrototypeDetail`, `TestExtractionDetail`).
 
-**8. Liens internes vers une adresse redirigée : 468 chaînes dans 139 fichiers, pour 81 adresses**, relevées dans tout `client/src` après l'étape 4 (474 chaînes dans 141 fichiers après l'étape 3). Aucune ne vise l'ancienne adresse d'un outil passé sous `/admin`. Ils fonctionnent, par la redirection. Avant l'étape 3, ils étaient 124 dans 41 fichiers : les 75 adresses qui affichaient une page sont devenues des redirections.
+**8. Liens internes vers une adresse redirigée : 468 chaînes dans 139 fichiers, pour 81 adresses**, relevées dans tout `client/src` après l'étape 4 (474 chaînes dans 141 fichiers après l'étape 3), et toujours 468 après l'étape 5 : ce sont les lignes « rediriger » du plan, que l'étape 5 ne touche pas. Aucune ne vise l'ancienne adresse d'un outil passé sous `/admin`, ni, depuis l'étape 5, celle d'une page publique renommée. Ils fonctionnent, par la redirection. Avant l'étape 3, ils étaient 124 dans 41 fichiers : les 75 adresses qui affichaient une page sont devenues des redirections.
 
 | Adresse redirigée | Fichiers |
 |---|---|
@@ -487,9 +685,9 @@ Les deux pages qui plantent encore sont de la même famille : une colonne de tex
 | `/gammes/biolab` | 7 |
 | 67 autres adresses | 1 à 6 chacune |
 
-Le brief ne repointe les liens qu'à l'étape 5, pour les pages renommées. Les deux adresses les plus citées, `/molecule/:id` et `/plants/:id`, ne sont pas des pages renommées : aucune étape ne les repointe. Chaque clic sur un tel lien passe donc par une redirection, sans rechargement. Dis-moi si tu veux que l'étape 5 repointe aussi ces liens.
+Le brief ne repointe les liens qu'à l'étape 5, pour les pages renommées ; c'est fait. Les deux adresses les plus citées, `/molecule/:id` et `/plants/:id`, ne sont pas des pages renommées : aucune étape ne les repointe, et l'étape 5 les a laissées. Chaque clic sur un tel lien passe donc par une redirection, sans rechargement. La question reste posée : veux-tu qu'un commit de plus repointe aussi ces 468 liens ? L'outil sait le faire si on lui ouvre les lignes « rediriger ».
 
-Quinze entrées du menu actuel visent une adresse redirigée, pour treize adresses : `/terroirs`, `/aromatic-rarities`, `/final-recipes`, `/analysis-hub` (deux fois), `/smiles`, `/genealogy`, `/leaf-economies`, `/gcms-chromatograms`, `/ms-spectra`, `/compound-search`, `/percepts`, `/stats-olfactives`, `/recherche-avancee` (deux fois). Elles fonctionnent ; l'étape 6 réécrit le menu. Le rapport de l'étape 3 en comptait cinq : c'était faux, il y en avait seize (ces quinze et `/admin/extraction-methods`, repointée à l'étape 4).
+Quinze entrées du menu d'avant l'étape 6 visaient une adresse redirigée, pour treize adresses : `/terroirs`, `/aromatic-rarities`, `/final-recipes`, `/analysis-hub` (deux fois), `/smiles`, `/genealogy`, `/leaf-economies`, `/gcms-chromatograms`, `/ms-spectra`, `/compound-search`, `/percepts`, `/stats-olfactives`, `/recherche-avancee` (deux fois). Elles fonctionnaient ; la réécriture du menu, à l'étape 6, les a toutes retirées. Le rapport de l'étape 3 en comptait cinq : c'était faux, il y en avait seize (ces quinze et `/admin/extraction-methods`, repointée à l'étape 4).
 
 **8 bis. Relevé à l'étape 3, hors périmètre, non corrigé.**
 
@@ -497,13 +695,27 @@ Quinze entrées du menu actuel visent une adresse redirigée, pour treize adress
 - `client/src/components/layout/TabsContainer.tsx` exporte deux aides de redirection (`createLegacyRedirect` et un crochet voisin) que rien n'appelle.
 - `server/wikidata.ts` écrit l'identifiant JSON-LD d'une molécule à l'adresse `/molecule/<id>`, qui redirige maintenant vers `/molecules/<id>`.
 - Le fil d'Ariane de l'en-tête donne à `/statistiques` le parent « Dashboard » (`/dashboard`) : ce lien mène maintenant à `/admin`. La table de `DynamicBreadcrumb.tsx` est à revoir à l'étape 6, avec les nouveaux titres.
-- Le service worker (garde-fou 9 du brief) : pas regardé à cette étape ; il concerne le menu, à l'étape 6.
+- Le service worker (garde-fou 9 du brief) : regardé à l'étape 6, voir « Étape 6 ».
 
 **9. Le brief compte treize pages publiques à « écritures intégrées » ; le tableur en porte douze** : `/axes-recherche`, `/axes-recherche/:code`, `/landraces`, `/matieres-premieres/:id`, `/molecular-transformations`, `/molecules/:id`, `/plants-legacy`, `/recette/:id`, `/references-v3`, `/storyline/:slug`, `/tps-genes`, `/varietes/:id`. Aucune n'est modifiée.
 
-**10. `CLAUDE.md` est à jour pour les étapes 0 à 4** (voir « Fusion de `main` »). Il restera à y porter les étapes 5 et 6.
+**10. `CLAUDE.md` est à jour pour les étapes 0 à 6** : la commande `pnpm rubriques`, le menu et les pages de rubrique, la feuille `mobile-touch.css`, le tableau des lots.
 
-**11. La pull request en brouillon « Lot E — Navigation » est ouverte : #5.**
+**11. Pull requests.** #5, « Lot E — Navigation » : étapes 0 à 4, passée de brouillon à prête le 09.12, contrôles verts sur `d59f730`, fusionnée dans `main` le 09.12 (`b21db32`). #8, « Lot E — étapes 5 et 6 » : ouverte en brouillon le 09.12 sur la branche `claude/lot-e-etapes-5-6-179682310322819`, empilée sur la #5 ; contrôles verts sur `8aee31b` (étape 5). `main` y est fusionné depuis la fusion de la #5 (`81e7581`, sans changement de contenu ni conflit) : la #8 ne montre plus que les étapes 5 et 6. `main` y est fusionné une seconde fois après le lot D0 (`6ee41d4`, deux conflits réglés en gardant les deux côtés), et la #8 passe de brouillon à prête le 09.12.
+
+### Après l'étape 6
+
+**12. La barre du bas, sur téléphone : quels onglets ?** Elle garde Accueil, Atelier, Atlas, Biblio., Projet. Avec sept rubriques, il faut choisir : par exemple Accueil, trois rubriques et un onglet « Menu » qui ouvre le menu complet ; ou Accueil, Recherche et « Menu ». Je n'ai pas choisi à ta place.
+
+**13. Les pages de rubrique n'ont pas de ligne dans le tableur.** Le plan compte 481 adresses ; `/rubriques/:nom` n'y est pas, et le test l'admet par une exception écrite. Si tu préfères qu'elles y soient, il faut dire à quelle rubrique et à quel sort elles appartiennent ; plusieurs comptes du test changent alors (481 lignes, 396 pages gardées).
+
+**14. `client/src/mobile-touch.css`** impose ses marges et ses tailles à tous les boutons et à tous les liens du site, sur grand écran aussi, et annule les classes qui cachent un bouton d'icône. Je ne l'ai corrigé que pour l'en-tête. Le reste du site est à regarder : c'est un sujet d'aspect, hors de ce lot.
+
+**15. Le fil d'Ariane ne suit pas les rubriques.** `DynamicBreadcrumb.tsx` est une table écrite à la main, avec les parents de l'ancien menu et quelques libellés anglais. Faire de la rubrique le parent de chaque page demande de la refaire à partir du tableur : je ne l'ai pas fait sans demande.
+
+**16. L'accueil mène encore à d'anciennes adresses** (par exemple `/plants`, première des « cinq portes ») : elles redirigent en un saut. C'est le point 8.
+
+**17. Le menu commence à 1280 px.** Si tu veux le garder dès 1024 px, il faut des titres plus courts dans la barre (« Plantes », « Matières », « Traditions », « Projet »), le titre complet restant dans le panneau. C'est une décision de libellé.
 
 ## Requêtes à rejouer sur une copie de la vraie base
 

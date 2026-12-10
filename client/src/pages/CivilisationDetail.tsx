@@ -89,7 +89,7 @@ export default function CivilisationDetail() {
         <Card>
           <CardContent className="p-8 text-center">
             <p className="text-gray-600">Tradition olfactive non trouvée</p>
-            <Link href="/civilisations">
+            <Link href="/traditions-olfactives">
               <Button variant="outline" className="mt-4">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Retour aux Traditions Olfactives
@@ -109,7 +109,7 @@ export default function CivilisationDetail() {
 
       {/* Header */}
       <div className="flex items-center justify-between">
-        <Link href="/civilisations">
+        <Link href="/traditions-olfactives">
           <Button variant="outline">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Retour

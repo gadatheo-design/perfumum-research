@@ -225,7 +225,7 @@ export default function ResinesCBD() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {collectionsCBD?.map((recette) => (
-                  <Link key={recette.id} href={`/resine-cbd/${recette.id}`}>
+                  <Link key={recette.id} href={`/programmes-recherche/resines-cbd/${recette.id}`}>
                   <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
                     <CardHeader>
                       <div className="flex items-start justify-between gap-2 mb-2">

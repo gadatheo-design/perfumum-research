@@ -86,9 +86,9 @@ const updates: Update[] = [
     description: "Fiches analytiques interactives et comparaison avancée des formules",
     type: "feature",
     items: [
-      { text: "10 fiches TerpProfiles (SA-TP-01 à SA-TP-10)", link: "/terp-profiles" },
-      { text: "Tableau comparatif avec filtres (axe climatique, plante, usage)", link: "/terp-profiles/compare" },
-      { text: "Graphique radar climatique (Vent/Bois/Disparition/Structure/Diffusion)", link: "/terp-profiles" },
+      { text: "10 fiches TerpProfiles (SA-TP-01 à SA-TP-10)", link: "/san-andres/profils-terpeniques" },
+      { text: "Tableau comparatif avec filtres (axe climatique, plante, usage)", link: "/san-andres/profils-terpeniques/comparaison" },
+      { text: "Graphique radar climatique (Vent/Bois/Disparition/Structure/Diffusion)", link: "/san-andres/profils-terpeniques" },
       { text: "Règles Absorbe affichées sur le site", link: "/methodologie/absorbe" },
     ],
   },
@@ -113,10 +113,10 @@ const updates: Update[] = [
     type: "feature",
     items: [
       { text: "6 échantillons botaniques initiaux (SA-LE-001 à SA-LE-006)", link: "/leaf-economies" },
-      { text: "Timeline botanique (T0-T4) avec scroll horizontal", link: "/timeline-botanique" },
+      { text: "Timeline botanique (T0-T4) avec scroll horizontal", link: "/chronologie-botanique" },
       { text: "Page Botanique critique avec texte théorique", link: "/botanique-critique" },
       { text: "Variétés fantômes (tabac et cannabis)", link: "/varietes-fantomes" },
-      { text: "Recettes radicales (R-11 à R-18)", link: "/recettes-leaf-economies" },
+      { text: "Recettes radicales (R-11 à R-18)", link: "/recettes-radicales" },
     ],
   },
   {
@@ -251,7 +251,7 @@ const updates: Update[] = [
       { text: "Graphe D3.js molécules-recettes", link: "/graphe-molecules-recettes" },
       { text: "Radars olfactifs hexagonaux", link: "/molecules" },
       { text: "Matrice des synergies", link: "/matrice-synergies" },
-      { text: "Comparateur radar", link: "/compare-radar" },
+      { text: "Comparateur radar", link: "/comparaison-radar" },
     ],
   },
   {
@@ -354,7 +354,7 @@ export default function Nouveautes() {
                     </CardContent>
                   </Card>
                 </Link>
-                <Link href="/terp-profiles" className="block">
+                <Link href="/san-andres/profils-terpeniques" className="block">
                   <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer border-primary/20 hover:border-primary/40">
                     <CardHeader className="pb-2">
                       <BarChart3 className="h-8 w-8 text-blue-500 mb-2" />

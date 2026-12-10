@@ -783,7 +783,7 @@ export default function BibliographieGlobale() {
           )}
 
           {/* Lien vers Heritage & Conservation */}
-          <Link href="/heritage-conservation">
+          <Link href="/patrimoine-et-conservation">
             <Card className="mb-6 cursor-pointer hover:shadow-lg transition-all border-l-4 border-l-amber-600 bg-gradient-to-r from-amber-950/20 to-emerald-950/20 hover:from-amber-950/30 hover:to-emerald-950/30">
               <CardContent className="py-4">
                 <div className="flex items-center justify-between">

@@ -188,7 +188,7 @@ export const RESEARCHER_TOUR: TourConfig = {
       title: 'Flux Sankey',
       shortTitle: 'Sankey',
       description: 'Visualiser les flux entre familles olfactives',
-      path: '/sankey-flow',
+      path: '/flux-recettes',
       icon: '📊',
       category: 'recherche',
     },
@@ -206,7 +206,7 @@ export const RESEARCHER_TOUR: TourConfig = {
       title: 'Références Scientifiques',
       shortTitle: 'Références',
       description: 'Bibliographie et sources de recherche',
-      path: '/references-v3',
+      path: '/references',
       icon: '📚',
       category: 'recherche',
     },
@@ -215,7 +215,7 @@ export const RESEARCHER_TOUR: TourConfig = {
       title: 'Patrimoine & Conservation',
       shortTitle: 'Patrimoine',
       description: 'Recherche sur la préservation olfactive',
-      path: '/heritage-conservation',
+      path: '/patrimoine-et-conservation',
       icon: '🏛️',
       category: 'conclusion',
     },
@@ -251,7 +251,7 @@ export const CREATOR_TOUR: TourConfig = {
       // Lot E0, 06.12.2026 : était '/accords', que App.tsx redirige vers /recettes?tab=accords. La visite
       // reconnaît une étape à son adresse sans la requête : elle se croirait à l'étape « Recettes ».
       // La page Accords, elle, est à cette adresse.
-      path: '/accords-legacy',
+      path: '/anciennes/accords',
       icon: '🎵',
       category: 'intro',
     },

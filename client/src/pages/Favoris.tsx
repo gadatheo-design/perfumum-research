@@ -428,7 +428,7 @@ export default function Favoris() {
         onClear={clearSelection}
         onCompare={() => {
           const ids = selectedMolecules.join(',');
-          setLocation(`/compare?ids=${ids}`);
+          setLocation(`/comparaison-molecules-simple?ids=${ids}`);
         }}
       />
     <Footer />

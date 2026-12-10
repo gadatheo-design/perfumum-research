@@ -15,7 +15,7 @@ export default function Outils() {
       icon: Radar,
       title: "Compare-Radar",
       description: "Superposition de profils olfactifs pour comparer jusqu'à 4 molécules sur 6 axes perceptifs",
-      href: "/compare-radar",
+      href: "/comparaison-radar",
       status: "Actif",
       color: "text-purple-600",
       bgColor: "bg-purple-50"
@@ -78,7 +78,7 @@ export default function Outils() {
       icon: MapPin,
       title: "Carte des Origines",
       description: "Carte géographique interactive des terroirs de production des ingrédients parfumés à travers le monde",
-      href: "/outils/carte-origines",
+      href: "/carte-origines-molecules",
       status: "Actif",
       color: "text-amber-600",
       bgColor: "bg-amber-50"

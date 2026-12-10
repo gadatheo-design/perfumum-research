@@ -691,9 +691,9 @@ export default function Recettes() {
                         }
                       }
                     }}
-                    isFavorite={isFavorite(`/recettes/${recette.id}`)}
+                    isFavorite={isFavorite(`/recette/${recette.id}`)}
                     onFavorite={(id) => {
-                      const href = `/recettes/${id}`;
+                      const href = `/recette/${id}`;
                       toggleFavorite({ id: String(id), title: recette.name, href });
                       toast({ 
                         title: isFavorite(href) ? "Retiré des favoris" : "Ajouté aux favoris",
@@ -739,9 +739,9 @@ export default function Recettes() {
                   onExport={(id) => {
                     toast({ title: "Export PDF", description: "Fonctionnalité à venir" });
                   }}
-                  isFavorite={isFavorite(`/recettes/${recette.id}`)}
+                  isFavorite={isFavorite(`/recette/${recette.id}`)}
                   onFavorite={(id) => {
-                    const href = `/recettes/${id}`;
+                    const href = `/recette/${id}`;
                     toggleFavorite({ id: String(id), title: recette.name, href });
                     toast({ 
                       title: isFavorite(href) ? "Retiré des favoris" : "Ajouté aux favoris",
@@ -770,7 +770,7 @@ export default function Recettes() {
         }}
         onCompare={() => {
           const ids = selectedForComparison.join(',');
-          setLocation(`/compare-recettes?ids=${ids}`);
+          setLocation(`/comparaison-recettes?ids=${ids}`);
         }}
       />
     </div>

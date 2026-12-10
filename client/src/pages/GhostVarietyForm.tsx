@@ -158,7 +158,7 @@ export default function GhostVarietyForm() {
         title: "Variété créée",
         description: `La variété "${name}" a été ajoutée avec succès.`,
       });
-      navigate("/ghost-varieties-explorer");
+      navigate("/herbier-des-disparus");
     },
     onError: (error) => {
       toast({
@@ -330,7 +330,7 @@ export default function GhostVarietyForm() {
           <FilDeLaPage className="flex items-center gap-2 text-slate-400 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
             <ChevronRight className="h-4 w-4" />
-            <Link href="/ghost-varieties-explorer" className="hover:text-white transition-colors">Variétés fantômes</Link>
+            <Link href="/herbier-des-disparus" className="hover:text-white transition-colors">Variétés fantômes</Link>
             <ChevronRight className="h-4 w-4" />
             <span>Nouvelle variété</span>
           </FilDeLaPage>
@@ -916,7 +916,7 @@ export default function GhostVarietyForm() {
         {/* Actions */}
         <div className="flex justify-between items-center mt-8 pt-6 border-t">
           <Button variant="outline" asChild>
-            <Link href="/ghost-varieties-explorer">
+            <Link href="/herbier-des-disparus">
               <X className="h-4 w-4 mr-2" />
               Annuler
             </Link>

@@ -53,14 +53,20 @@ export const PAGES_HORS_REGLE: Record<string, Exception> = {
     attendu: { entetes: 1, pieds: 0 },
   },
   // /spectres-masse et /landraces/:slug ont quitté cette liste le 07.12 : la suite du lot E0 les a réparées
-  // (pull request #6), elles affichent un en-tête et un pied de page.
-  "/recette/:id": {
-    raison:
-      "réparée par la suite du lot E0, la fiche s'affiche sans en-tête ni pied de page : sa route n'a pas la mise en page commune. À corriger au début de l'étape 5 du lot E (décision du 07.12)",
-    attendu: { entetes: 0, pieds: 0 },
-  },
+  // (pull request #6), elles affichent un en-tête et un pied de page. /recette/:id, réparée elle aussi,
+  // s'affichait sans l'un ni l'autre : elle quitte la liste au début de l'étape 5 (décision du 07.12).
   "/storyline/:slug": { raison: "plante sur la base de test quand le fil narratif existe ; relevé dans le rapport du lot E, hors périmètre" },
 };
+
+/**
+ * Pages d'administration dont on exige, comme d'une page publique, un en-tête
+ * et un pied de page : celles qu'une réparation a laissées sans l'un ni
+ * l'autre. Les autres pages d'administration attendent leur coquille (lot D).
+ */
+export const PAGES_ADMIN_COMPTEES: ReadonlySet<string> = new Set([
+  // Réparée par la suite du lot E0 (pull request #6) ; décision du 07.12.
+  "/admin/liaison-cigarillos-molecules",
+]);
 
 export type PageGardee = {
   /** La ligne du plan (colonne `route`) ; c'est elle qui indexe `PAGES_HORS_REGLE`. */
@@ -94,12 +100,12 @@ export type Compte = { entetes: number; pieds: number; filsAriane: number };
  * Ce qu'une page doit afficher, ou `null` si elle le fait.
  *
  *   - page publique : un en-tête, un pied de page ;
- *   - page d'administration : au plus un de chaque ;
+ *   - page d'administration : au plus un de chaque, sauf celles de `PAGES_ADMIN_COMPTEES`, comptées comme une page publique ;
  *   - partout : au plus un fil d'Ariane.
  */
 export function defautDe(page: PageGardee, compte: Compte): string | null {
   const defauts: string[] = [];
-  const attendu = page.exception?.attendu ?? (page.admin ? undefined : { entetes: 1, pieds: 1 });
+  const attendu = page.exception?.attendu ?? (page.admin && !PAGES_ADMIN_COMPTEES.has(page.route) ? undefined : { entetes: 1, pieds: 1 });
   if (attendu) {
     if (compte.entetes !== attendu.entetes) defauts.push(`${compte.entetes} en-tête(s) au lieu de ${attendu.entetes}`);
     if (compte.pieds !== attendu.pieds) defauts.push(`${compte.pieds} pied(s) de page au lieu de ${attendu.pieds}`);

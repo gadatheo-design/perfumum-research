@@ -57,7 +57,7 @@ import {
   ongletDe,
   parametres,
 } from "./test-support/plan-du-site";
-import { PAGES_HORS_REGLE, adresseDExemple, defautDe, pagesGardees } from "./test-support/pages-gardees";
+import { PAGES_ADMIN_COMPTEES, PAGES_HORS_REGLE, adresseDExemple, defautDe, pagesGardees } from "./test-support/pages-gardees";
 
 const root = path.resolve(import.meta.dirname, "..");
 const planPath = path.join(root, "docs", "plan-du-site.tsv");
@@ -196,6 +196,16 @@ describe("les pages gardées que le garde-fou ouvre (étape 1 bis)", () => {
     }
   });
 
+  it("chaque page d'administration comptée comme une page publique est une page gardée de la rubrique admin", () => {
+    expect(PAGES_ADMIN_COMPTEES.size).toBeGreaterThan(0);
+    for (const route of PAGES_ADMIN_COMPTEES) {
+      const ligne = parRoute.get(route);
+      expect(ligne && estGardee(ligne) && ligne.rubrique === RUBRIQUE_ADMIN, route).toBe(true);
+      expect(defautDe({ route, adresse: route, rubrique: RUBRIQUE_ADMIN, admin: true }, { entetes: 0, pieds: 0, filsAriane: 0 }), route).not.toBeNull();
+      expect(defautDe({ route, adresse: route, rubrique: RUBRIQUE_ADMIN, admin: true }, { entetes: 1, pieds: 1, filsAriane: 1 }), route).toBeNull();
+    }
+  });
+
   it("une page publique : un en-tête et un pied de page ; d'administration : pas de double ; partout, un fil d'Ariane au plus", () => {
     const publique = { route: "/x", adresse: "/x", rubrique: "Molécules", admin: false };
     const admin = { route: "/admin/x", adresse: "/admin/x", rubrique: RUBRIQUE_ADMIN, admin: true };
@@ -219,8 +229,10 @@ describe("le code, ligne par ligne, contre le plan", () => {
     expect(routes.filter(route => route.component === undefined && route.redirectTo === undefined).map(route => route.path)).toEqual([]);
   });
 
-  it("chaque route du site a sa ligne dans le plan", () => {
-    const prevues = new Set<string>();
+  // Étape 6 : la page de rubrique n'est pas une ligne du plan, elle en est l'affichage
+  // (un composant, servi à /rubriques/:nom, qui liste les lignes d'une rubrique).
+  it("chaque route du site a sa ligne dans le plan, sauf la page de rubrique, qui l'affiche", () => {
+    const prevues = new Set<string>([motif("/rubriques/:nom")]);
     for (const ligne of lignes) {
       prevues.add(motif(ligne.route));
       // Une page gardée peut déjà être servie à son adresse canonique.

@@ -585,7 +585,7 @@ export default function RecettesTL() {
 
               {/* Link to full TerpProfiles page */}
               <div className="flex justify-center">
-                <Link href="/terp-profiles">
+                <Link href="/san-andres/profils-terpeniques">
                   <Button variant="outline" className="gap-2">
                     <Radar className="h-4 w-4" />
                     Voir tous les TerpProfiles

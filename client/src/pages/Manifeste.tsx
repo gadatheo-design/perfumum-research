@@ -213,7 +213,7 @@ export default function Manifeste() {
                 Méthode ABSORBE
               </a>
             </Link>
-            <Link href="/timeline">
+            <Link href="/calendrier-recherche">
               <a className="inline-flex items-center gap-2 px-6 py-3 border border-border rounded-md hover:bg-accent transition-colors">
                 Timeline Recherche
               </a>

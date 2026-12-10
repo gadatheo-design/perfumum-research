@@ -30,7 +30,7 @@ import {
   Archive, Globe, Brain, Flame,
 } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
-import { NAV_GROUPS, NavSection, NavItem } from "@/config/navigationConfig";
+import { ADMIN_ENTRY, NAV_GROUPS, NavItem } from "@/config/navigationConfig";
 import { SmartSearch } from "@/components/SmartSearch";
 
 // ── Résolution des icônes ─────────────────────────────────────────────────────
@@ -50,10 +50,14 @@ interface FlatSection {
   icon: React.ComponentType<{ className?: string }>;
   href?: string;
   items?: NavItem[];
+  /** La page de la rubrique, que le titre de l'accordéon ouvre. */
+  groupHref: string;
   groupTrigger: string;
 }
 
-// ── Conversion navigationConfig → liste plate pour le mobile ─────────────────
+// ── Conversion navigationConfig → liste pour le mobile ───────────────────────
+// Lot E, étape 6 : un accordéon par rubrique. Son titre mène à la page de la
+// rubrique ; le chevron déplie ses entrées, dans l'ordre du menu de l'en-tête.
 function buildMobileSections(): FlatSection[] {
   const sections: FlatSection[] = [];
 
@@ -62,23 +66,28 @@ function buildMobileSections(): FlatSection[] {
     title: "Accueil",
     icon: Home,
     href: "/",
+    groupHref: "/",
     groupTrigger: "Accueil",
   });
 
   for (const group of NAV_GROUPS) {
-    for (const section of group.sections) {
-      // Si une section n'a qu'un seul item qui est un "hub" direct, on peut
-      // l'afficher comme lien direct ; sinon accordéon.
-      const isDirectLink = !section.items || section.items.length === 0;
-      sections.push({
-        title: section.title,
-        icon: resolveIcon(section.icon),
-        href: isDirectLink ? section.href : undefined,
-        items: isDirectLink ? undefined : section.items,
-        groupTrigger: group.trigger,
-      });
-    }
+    sections.push({
+      title: group.trigger,
+      icon: resolveIcon(group.icon),
+      items: group.sections.flatMap((section) => section.items ?? []),
+      groupHref: group.href,
+      groupTrigger: group.trigger,
+    });
   }
+
+  // La porte de l'administration, hors des sept rubriques.
+  sections.push({
+    title: ADMIN_ENTRY.label,
+    icon: Layers,
+    href: ADMIN_ENTRY.href,
+    groupHref: ADMIN_ENTRY.href,
+    groupTrigger: ADMIN_ENTRY.label,
+  });
 
   return sections;
 }
@@ -102,34 +111,39 @@ function AccordionSection({
 
   return (
     <div className="border-b border-border/50 last:border-b-0">
-      <button
-        onClick={onToggle}
-        className={cn(
-          "w-full flex items-center justify-between py-4 px-4 transition-colors",
-          "hover:bg-muted/50 active:bg-muted",
-          hasActiveChild && "bg-primary/5"
-        )}
-        aria-expanded={isExpanded}
-      >
-        <div className="flex items-center gap-3">
+      <div className={cn("flex items-stretch transition-colors", hasActiveChild && "bg-primary/5")}>
+        {/* Le titre mène à la page de la rubrique. */}
+        <Link
+          href={section.groupHref}
+          onClick={onNavigate}
+          className="flex flex-1 min-w-0 items-center gap-3 py-4 pl-4 pr-2 hover:bg-muted/50 active:bg-muted"
+        >
           <div
             className={cn(
-              "w-10 h-10 rounded-xl flex items-center justify-center transition-colors",
-              hasActiveChild
+              "w-10 h-10 rounded-xl flex items-center justify-center transition-colors shrink-0",
+              hasActiveChild || currentPath === section.groupHref
                 ? "bg-primary/10 text-primary"
                 : "bg-muted text-muted-foreground"
             )}
           >
             <Icon className="h-5 w-5" />
           </div>
-          <span className={cn("font-medium text-base", hasActiveChild && "text-primary")}>
+          <span className={cn("font-medium text-base", (hasActiveChild || currentPath === section.groupHref) && "text-primary")}>
             {section.title}
           </span>
-        </div>
-        <motion.div animate={{ rotate: isExpanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
-          <ChevronDown className="h-5 w-5 text-muted-foreground" />
-        </motion.div>
-      </button>
+        </Link>
+        {/* Le chevron déplie les entrées. */}
+        <button
+          onClick={onToggle}
+          className="flex items-center px-4 hover:bg-muted/50 active:bg-muted"
+          aria-expanded={isExpanded}
+          aria-label={`${isExpanded ? "Replier" : "Déplier"} ${section.title}`}
+        >
+          <motion.div animate={{ rotate: isExpanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
+            <ChevronDown className="h-5 w-5 text-muted-foreground" />
+          </motion.div>
+        </button>
+      </div>
 
       <AnimatePresence initial={false}>
         {isExpanded && section.items && (

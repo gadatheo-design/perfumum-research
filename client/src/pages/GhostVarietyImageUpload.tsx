@@ -79,7 +79,7 @@ export default function GhostVarietyImageUpload() {
   const uploadImage = trpc.ghostVarietyLinks.images.upload.useMutation({
     onSuccess: () => {
       toast({ title: "Image ajoutée", description: "L'image a été téléchargée avec succès." });
-      navigate(`/ghost-variety/${varietyId}`);
+      navigate(`/herbier-des-disparus/${varietyId}`);
     },
     onError: (error) => {
       toast({ title: "Erreur", description: error.message, variant: "destructive" });
@@ -197,7 +197,7 @@ export default function GhostVarietyImageUpload() {
             <h2 className="text-xl font-semibold mb-2">Connexion requise</h2>
             <p className="text-muted-foreground mb-4">Vous devez être connecté pour ajouter des images.</p>
             <Button asChild>
-              <Link href="/ghost-varieties-explorer">Retour à l'explorateur</Link>
+              <Link href="/herbier-des-disparus">Retour à l'explorateur</Link>
             </Button>
           </CardContent>
         </Card>
@@ -226,7 +226,7 @@ export default function GhostVarietyImageUpload() {
             <h2 className="text-xl font-semibold mb-2">Variété non trouvée</h2>
             <p className="text-muted-foreground mb-4">Cette variété fantôme n'existe pas.</p>
             <Button asChild>
-              <Link href="/ghost-varieties-explorer">Retour à l'explorateur</Link>
+              <Link href="/herbier-des-disparus">Retour à l'explorateur</Link>
             </Button>
           </CardContent>
         </Card>
@@ -243,9 +243,9 @@ export default function GhostVarietyImageUpload() {
           <FilDeLaPage porteUnNom className="flex items-center gap-2 text-slate-400 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
             <ChevronRight className="h-4 w-4" />
-            <Link href="/ghost-varieties-explorer" className="hover:text-white transition-colors">Variétés fantômes</Link>
+            <Link href="/herbier-des-disparus" className="hover:text-white transition-colors">Variétés fantômes</Link>
             <ChevronRight className="h-4 w-4" />
-            <Link href={`/ghost-variety/${varietyId}`} className="hover:text-white transition-colors">{variety?.name}</Link>
+            <Link href={`/herbier-des-disparus/${varietyId}`} className="hover:text-white transition-colors">{variety?.name}</Link>
             <ChevronRight className="h-4 w-4" />
             <span>Ajouter une image</span>
           </FilDeLaPage>
@@ -449,7 +449,7 @@ export default function GhostVarietyImageUpload() {
                 asChild
                 className="flex-1"
               >
-                <Link href={`/ghost-variety/${varietyId}`}>
+                <Link href={`/herbier-des-disparus/${varietyId}`}>
                   <ChevronLeft className="h-4 w-4 mr-2" />
                   Annuler
                 </Link>

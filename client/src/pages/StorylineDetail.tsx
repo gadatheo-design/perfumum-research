@@ -366,7 +366,7 @@ export default function StorylineDetail() {
         />
         <div className="container max-w-5xl py-12 relative z-10">
           <Button variant="ghost" size="sm" asChild className="mb-6 -ml-2 text-white/70 hover:text-white hover:bg-white/10">
-            <Link href="/storylines">
+            <Link href="/fils-narratifs">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Atlas des Storylines
             </Link>
@@ -561,7 +561,7 @@ export default function StorylineDetail() {
                   const cross = CROSS_STORYLINE_LABELS[id];
                   if (!cross) return null;
                   return (
-                    <Link key={id} href={`/storyline/${cross.slug}`}>
+                    <Link key={id} href={`/fils-narratifs/${cross.slug}`}>
                       <Card className="hover:border-primary/50 transition-all cursor-pointer group">
                         <CardContent className="p-4">
                           <div className="flex items-center justify-between">
