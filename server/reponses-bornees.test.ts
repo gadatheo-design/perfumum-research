@@ -213,6 +213,22 @@ describe("recettes et réseau : plus de molécule entière dans une liste", () =
   });
 });
 
+describe("advancedSearch.crossSearch : les liaisons sont comptées, pas toutes rendues", () => {
+  // Les deux pages qui l'appellent demandent `includeRelations` pour afficher
+  // deux totaux ; aucune ne lit les lignes. À l'échelle, elles pesaient 4 Mo
+  // de plus que le reste de la réponse (pnpm test:poids le mesure).
+  it("rend les totaux exacts et 1 000 liaisons au plus par type", async () => {
+    const result = await caller.advancedSearch.crossSearch({ includeRelations: true });
+    expect(result.relations.plantTerroirs.length).toBeLessThanOrEqual(1000);
+    expect(result.relations.plantMolecules.length).toBeLessThanOrEqual(1000);
+    expect(result.stats.totalPlantTerroirLinks).toBeGreaterThanOrEqual(result.relations.plantTerroirs.length);
+    expect(result.stats.totalPlantMoleculeLinks).toBeGreaterThanOrEqual(result.relations.plantMolecules.length);
+    expect(result.stats).toHaveProperty("relationsTronquees");
+    const without = await caller.advancedSearch.crossSearch({});
+    expect(without.relations).toEqual({ plantTerroirs: [], plantMolecules: [] });
+  });
+});
+
 describe("listes de plantes sans appelant : une page, 500 lignes au plus", () => {
   it.each([
     ["parcoursOlfactif.getPlantsWithFilters", (input: Record<string, unknown>) => caller.parcoursOlfactif.getPlantsWithFilters(input)],

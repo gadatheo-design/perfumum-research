@@ -140,6 +140,41 @@ export function widestInput(name: string): { limit: number; input: unknown } | u
   return undefined;
 }
 
+function unwrap(schema: ZodLike | undefined): ZodLike | undefined {
+  let current = schema;
+  for (let depth = 0; current && depth < 6; depth++) {
+    const type = current.def?.type;
+    if (type !== "optional" && type !== "default" && type !== "nullable" && type !== "prefault") break;
+    current = current.def?.innerType as ZodLike | undefined;
+  }
+  return current;
+}
+
+/**
+ * Le même appel, toutes les options booléennes du schéma à `true`
+ * (`includeRelations`, `withDetails`…), ou `undefined` si le schéma n'en a
+ * pas. Une option peut multiplier le poids d'une réponse sans toucher à
+ * `limit` : `advancedSearch.crossSearch` passait de 1,6 à 5,7 Mo (lot P).
+ */
+export function optionsInput(name: string): { keys: string[]; input: unknown } | undefined {
+  const procedures = (appRouter as unknown as {
+    _def: { procedures: Record<string, { _def: { inputs?: ZodLike[] } }> };
+  })._def.procedures;
+  const schema = procedures[name]._def.inputs?.[0];
+  if (!schema || typeof schema.safeParse !== "function") return undefined;
+  const object = unwrap(schema);
+  if (object?.def?.type !== "object") return undefined;
+  const shape = (object.def.shape ?? {}) as Record<string, ZodLike>;
+  const keys = Object.keys(shape).filter(key => unwrap(shape[key])?.def?.type === "boolean");
+  if (keys.length === 0) return undefined;
+  const widest = widestInput(name);
+  const minimal = synthesizeInput(name);
+  const base = widest?.input ?? (minimal.found && minimal.input && typeof minimal.input === "object" ? minimal.input : {});
+  const input = { ...(base as Record<string, unknown>), ...Object.fromEntries(keys.map(key => [key, true])) };
+  if (!schema.safeParse(input).success) return undefined;
+  return { keys, input };
+}
+
 function errorChain(error: unknown): string {
   const parts: string[] = [];
   let current: unknown = error;

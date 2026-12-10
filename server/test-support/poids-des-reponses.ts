@@ -15,7 +15,7 @@
  */
 import superjson from "superjson";
 import { withMysqlConnection } from "../db/mysqlPool";
-import { allProcedures, callProcedure, createPublicContext, NETWORK_CUT, widestInput, type Outcome } from "./appel-procedures";
+import { allProcedures, callProcedure, createPublicContext, NETWORK_CUT, optionsInput, widestInput, type Outcome } from "./appel-procedures";
 
 /** 2 Mo : au-delà, une réponse publique est un défaut. */
 export const RESPONSE_LIMIT_BYTES = 2 * 1024 * 1024;
@@ -71,6 +71,13 @@ export async function weighPublicQueries(onProgress?: (done: number, total: numb
       const calls: { argument?: string; forced?: { input: unknown } }[] = [{}];
       const widest = widestInput(procedure.name);
       if (widest) calls.push({ argument: `limit=${widest.limit}`, forced: { input: widest.input } });
+      const options = optionsInput(procedure.name);
+      if (options) {
+        calls.push({
+          argument: [...(widest ? [`limit=${widest.limit}`] : []), ...options.keys.map(key => `${key}=oui`)].join(" "),
+          forced: { input: options.input },
+        });
+      }
       for (const call of calls) {
         const started = performance.now();
         const result = await callProcedure(procedure.name, createPublicContext(), call.forced);
