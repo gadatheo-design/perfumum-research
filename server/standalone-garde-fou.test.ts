@@ -1608,6 +1608,10 @@ describe("lot E, étape 7 : les liens morts relevés à l'étape 5", () => {
       await page.getByRole("tab", { name: /Recettes/ }).click();
       await page.locator("[data-recette-colombie]").first().click();
       await page.waitForURL(`${baseUrl}/gammes/colombie/recette/colombie-i`, { timeout: 10_000 });
+      // L'adresse change avant la page : tant que le morceau de la fiche se charge, React garde
+      // l'ancienne page dans le document, cachée, et son titre « COLOMBIE » se lirait à la place de
+      // celui de la fiche (une fois sur trois, mesuré). On attend donc que l'ancienne page soit retirée.
+      await page.locator("[data-recette-colombie]").first().waitFor({ state: "detached", timeout: 15_000 });
       await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
       const vu = await page.evaluate(() => ({
         introuvable: (document.body.textContent ?? "").includes("Recette non trouvée"),
