@@ -11,19 +11,7 @@
  */
 
 /** Procédures publiques de lecture dont une réponse dépasse 2 Mo, avec l'étape qui la corrige. */
-export const REPONSES_LOURDES_CONNUES: Record<string, string> = {
-  "network.getRelationships": "étape 5",
-  "molecules.search": "étape 5 : limite non bornée",
-  "molecules.getSimilar": "étape 5 : limite non bornée",
-  "parcoursOlfactif.getPlantsWithFilters": "étape 3 (Parcours olfactif)",
-  "plantStatistics.searchByMolecule": "étape 5",
-  "plants.getWithGPS": "étape 5",
-  "plants.getWithImages": "étape 5",
-  "plants.list": "étape 3 (Plantes)",
-  "plantsConservation.listThreatened": "étape 3 (Conservation)",
-  "sustainableAlternatives.listThreatenedWithAlternatives": "étape 5",
-  "recettes.getAllWithMolecules": "étape 5",
-};
+export const REPONSES_LOURDES_CONNUES: Record<string, string> = {};
 
 /** Pages de liste qui chargent plus de 500 Ko au premier affichage, avec l'étape qui la corrige. */
 export const PAGES_LOURDES_CONNUES: Record<string, string> = {

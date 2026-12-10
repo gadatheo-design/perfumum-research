@@ -173,6 +173,25 @@ export function createPublicContext(): TrpcContext {
   };
 }
 
+/** Contexte d'un administrateur : pour lire, dans un test, une procédure réservée qui sert de référence. */
+export function createAdminContext(): TrpcContext {
+  const now = new Date("2026-01-01T12:00:00Z");
+  return {
+    ...createPublicContext(),
+    user: {
+      id: 999_001,
+      openId: "test-admin",
+      name: "Administrateur de test",
+      email: "admin@exemple.test",
+      loginMethod: "test",
+      role: "admin",
+      createdAt: now,
+      updatedAt: now,
+      lastSignedIn: now,
+    } as TrpcContext["user"],
+  };
+}
+
 export async function callProcedure(
   name: string,
   context: TrpcContext = createPublicContext(),
