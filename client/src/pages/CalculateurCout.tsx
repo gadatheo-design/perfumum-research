@@ -93,7 +93,7 @@ export default function CalculateurCout() {
   const [laborCost, setLaborCost] = useState(2); // Coût main d'œuvre en $
 
   // Récupérer les molécules de la base de données
-  const { data: dbMolecules } = useAllMolecules();
+  const { data: dbMolecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "concentration", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
 
   // Filtrer les molécules pour la recherche
   const filteredMolecules = useMemo(() => {

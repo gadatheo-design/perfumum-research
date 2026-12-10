@@ -46,7 +46,7 @@ export default function AdminChemicalFamilyLinking() {
   const [expandedFamilies, setExpandedFamilies] = useState<Set<number>>(new Set());
 
   // Queries
-  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules({ fields: ["name", "iupacName", "chemicalClass", "family", "chemicalFormula", "volatility", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"] });
   const { data: chemicalFamilies, isLoading: loadingFamilies, refetch: refetchFamilies } = 
     trpc.chemicalFamilies?.listWithCount.useQuery();
   const { data: moleculeFamilies, refetch: refetchMoleculeFamilies } = 

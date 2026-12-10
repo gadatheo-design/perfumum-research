@@ -92,7 +92,7 @@ export function EntityLinker({ referenceId, referenceTitle, onUpdate }: EntityLi
   const { data: existingLinks, refetch: refetchLinks } = trpc.referenceEntityLinks.getForReference.useQuery(referenceId);
 
   // Search entities based on type
-  const { data: molecules } = useAllMolecules({ enabled: selectedEntityType === "molecule" });
+  const { data: molecules } = useAllMolecules({ fields: ["name", "notes"], enabled: selectedEntityType === "molecule" });
   const { data: plants } = useAllPlants({ fields: ["name"], enabled: selectedEntityType === "plant" });
   const { data: recettes } = trpc.recettes.list.useQuery(undefined, { enabled: selectedEntityType === "recette" });
   const { data: terroirsData } = trpc.terroirs.getAll.useQuery(undefined, { enabled: selectedEntityType === "terroir" });

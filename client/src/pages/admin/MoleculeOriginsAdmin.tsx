@@ -41,7 +41,7 @@ export default function MoleculeOriginsAdmin() {
 
   // Queries
   const { data: origins, isLoading: originsLoading } = trpc.geographicOrigins.listWithMoleculeCount.useQuery();
-  const { data: molecules, isLoading: moleculesLoading } = useAllMolecules();
+  const { data: molecules, isLoading: moleculesLoading } = useAllMolecules({ fields: ["name", "family", "sourceOrigin", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"] });
   const { data: allOriginsWithMolecules } = trpc.geographicOrigins.list.useQuery();
   
   // Get molecules for a specific origin

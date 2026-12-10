@@ -332,7 +332,7 @@ export default function RechercheAvancee() {
   
   const searchInputRef = useRef<HTMLInputElement>(null);
   
-  const { data: molecules = [], isLoading: loadingMolecules } = useAllMolecules();
+  const { data: molecules = [], isLoading: loadingMolecules } = useAllMolecules({ fields: ["name", "chemicalClass", "family", "olfactiveProfile", "sourceOrigin", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const { data: civilisations = [], isLoading: loadingCivilisations } = trpc.civilisations?.list.useQuery();
   const { data: plants = [], isLoading: loadingPlants } = useAllPlants({ fields: ["name", "latinName", "family", "category", "origin", "dominantMolecules", "chemotypes", "notes"] });
 

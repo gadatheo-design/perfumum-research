@@ -21,7 +21,7 @@ export default function CigarilloMoleculeLinking() {
     selectedRecipeId ? { cigarilloRecipeId: selectedRecipeId } : undefined
   );
   const { data: stats } = trpc.cigarilloMoleculeLinks.stats?.useQuery();
-  const { data: allMolecules } = useAllMolecules();
+  const { data: allMolecules } = useAllMolecules({ fields: ["name", "notes"] });
   const { data: recipesData } = trpc.recipes.getAll.useQuery({ limit: 100, offset: 0 });
 
   const [formRecipeId, setFormRecipeId] = useState<string>("");

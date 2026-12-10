@@ -36,7 +36,7 @@ export default function GrapheAxesThematiques() {
   const [viewMode, setViewMode] = useState<ViewMode>('molecules-recettes');
 
   // Charger les données
-  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules({ fields: ["name", "casNumber", "chemicalClass", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
   const { data: prototypes, isLoading: loadingPrototypes } = trpc.prototypes?.list.useQuery();
   const { data: families, isLoading: loadingFamilies } = trpc.families?.list.useQuery();

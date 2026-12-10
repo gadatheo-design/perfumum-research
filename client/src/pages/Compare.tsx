@@ -27,7 +27,7 @@ export default function Compare() {
   }, [location]);
 
   // Fetch molecules
-  const { data: allMolecules, isLoading } = useAllMolecules();
+  const { data: allMolecules, isLoading } = useAllMolecules({ fields: ["name", "family", "chemicalFormula", "olfactiveProfile", "emotionalResonance", "functionalEffect", "sourceOrigin", "concentration", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   
   const selectedMolecules = useMemo(() => {
     if (!allMolecules) return [];

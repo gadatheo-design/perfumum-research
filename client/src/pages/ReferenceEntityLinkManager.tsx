@@ -80,7 +80,7 @@ export default function ReferenceEntityLinkManager() {
   // appliqué plus bas levait un TypeError et rendait la page inutilisable.
   // `getAll` renvoie la liste des liaisons, avec la référence jointe.
   const { data: links, isLoading: loadingLinks, refetch: refetchLinks } = trpc.referenceEntityLinks.getAll.useQuery();
-  const { data: molecules } = useAllMolecules();
+  const { data: molecules } = useAllMolecules({ fields: ["name", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"] });
   const { data: plants } = useAllPlants({ fields: ["name"] });
   
   // Mutations

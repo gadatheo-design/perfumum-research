@@ -77,7 +77,7 @@ export default function CoverageGoalDashboard() {
   // Queries
   const { data: coverageStats, isLoading: loadingStats, refetch: refetchStats } = trpc.linkingCoverage.getStats.useQuery();
   const { data: auditStats, isLoading: loadingAudit, refetch: refetchAudit } = trpc.linkingCoverage.getPlantMoleculeAuditStats.useQuery();
-  const { data: allMolecules } = useAllMolecules();
+  const { data: allMolecules } = useAllMolecules({ fields: ["name", "chemicalClass", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const { data: allPlants } = useAllPlants({ fields: ["name", "latinName"] });
 
   // Mutation pour créer une liaison

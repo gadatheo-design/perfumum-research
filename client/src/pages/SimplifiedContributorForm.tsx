@@ -163,7 +163,7 @@ export default function SimplifiedContributorForm() {
   );
 
   // Queries pour la recherche de liaisons
-  const { data: allMolecules } = useAllMolecules();
+  const { data: allMolecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "sourceOrigin", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const { data: allPlants } = useAllPlants({ fields: ["name", "latinName"] });
 
   // Filtrage pour la recherche

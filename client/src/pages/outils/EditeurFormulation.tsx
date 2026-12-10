@@ -38,7 +38,7 @@ export default function EditeurFormulation() {
   const [nomFormule, setNomFormule] = useState("");
   const [draggedItem, setDraggedItem] = useState<number | null>(null);
 
-  const { data: molecules, isLoading } = useAllMolecules();
+  const { data: molecules, isLoading } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
 
   const totalProportions = useMemo(() => {
     return formule.reduce((sum, m) => sum + m.proportion, 0);

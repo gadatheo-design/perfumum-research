@@ -34,7 +34,7 @@ export default function ExportBibliographique() {
   const [generatedCitations, setGeneratedCitations] = useState<string>("");
 
   // Récupérer toutes les molécules
-  const { data: molecules } = useAllMolecules();
+  const { data: molecules } = useAllMolecules({ fields: ["name", "iupacName", "casNumber", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"] });
   
   // Récupérer toutes les recettes
   const { data: recettes } = trpc.recettes?.list.useQuery();

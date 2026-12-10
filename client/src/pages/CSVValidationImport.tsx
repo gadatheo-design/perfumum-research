@@ -216,9 +216,7 @@ export default function CSVValidationImport() {
   const [editedData, setEditedData] = useState<Record<string, string>>({});
 
   // Queries pour la détection de doublons
-  const { data: existingMolecules } = useAllMolecules({
-    enabled: activeTab === "molecules" && step === "validation",
-  });
+  const { data: existingMolecules } = useAllMolecules({ fields: ["name", "iupacName", "casNumber", "chemicalClass", "family", "chemicalFormula", "olfactiveProfile", "sourceOrigin", "notes", "molecularWeight", "boilingPoint", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"], enabled: activeTab === "molecules" && step === "validation" });
   const { data: existingPlants } = useAllPlants({
     fields: ["name"],
     enabled: activeTab === "plants" && step === "validation",
