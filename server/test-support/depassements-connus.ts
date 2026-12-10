@@ -27,5 +27,4 @@ export const REPONSES_LOURDES_CONNUES: Record<string, string> = {
 
 /** Pages de liste qui chargent plus de 500 Ko au premier affichage, avec l'étape qui la corrige. */
 export const PAGES_LOURDES_CONNUES: Record<string, string> = {
-  "/parcours-olfactif": "étape 3 (Parcours olfactif)",
 };

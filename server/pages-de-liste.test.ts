@@ -139,17 +139,18 @@ describe("pages de liste dans le navigateur, base à l'échelle", () => {
       // Une recherche : le serveur filtre les terroirs.
       await page.getByPlaceholder(/Rechercher/i).first().fill("name-37");
       await expect.poll(() => cards.count(), { timeout: 30_000, message: "terroirs après recherche" }).toBe(1);
+      // Recherche effacée : la liste déjà reçue revient (les deux pages chargées plus haut).
       await page.getByPlaceholder(/Rechercher/i).first().fill("");
-      await expect.poll(() => cards.count(), { timeout: 30_000 }).toBe(48);
+      await expect.poll(() => cards.count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(48);
 
       // Un terroir : ses plantes.
       await cards.first().click();
-      await expect(page.getByText(/^Plantes de /).first()).toBeVisible({ timeout: 30_000 });
+      await page.getByText(/^Plantes de /).first().waitFor({ state: "visible", timeout: 30_000 });
       await expect.poll(() => cards.count(), { timeout: 30_000, message: "plantes du terroir" }).toBeGreaterThan(0);
 
       // Une plante : ses molécules.
       await cards.first().click();
-      await expect(page.getByText(/^Molécules de /).first()).toBeVisible({ timeout: 30_000 });
+      await page.getByText(/^Molécules de /).first().waitFor({ state: "visible", timeout: 30_000 });
       await expect.poll(() => cards.count(), { timeout: 30_000, message: "molécules de la plante" }).toBeGreaterThan(0);
 
       expect(problems, problems.join("\n")).toEqual([]);
