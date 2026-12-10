@@ -117,6 +117,29 @@ function synthesizeInput(name: string): { found: boolean; input?: unknown } {
   return { found: false };
 }
 
+/**
+ * Argument « au plus large » d'une procédure paginée : son argument minimal,
+ * avec la plus grande limite que sa validation accepte. Absent quand la
+ * procédure n'a pas de champ `limit`. Sert à peser la plus grosse page qu'un
+ * visiteur peut demander (lot P).
+ */
+export function widestInput(name: string): { limit: number; input: unknown } | undefined {
+  const procedures = (appRouter as unknown as {
+    _def: { procedures: Record<string, { _def: { inputs?: ZodLike[] } }> };
+  })._def.procedures;
+  const schema = procedures[name]._def.inputs?.[0];
+  if (!schema || typeof schema.safeParse !== "function") return undefined;
+  const minimal = synthesizeInput(name);
+  const base = minimal.found && minimal.input && typeof minimal.input === "object" ? minimal.input : {};
+  // La procédure a-t-elle un champ `limit` ? Une limite absurde est refusée, ou ignorée.
+  if (schema.safeParse({ ...base, limit: "x" }).success) return undefined;
+  for (const limit of [100_000, 10_000, 5_000, 2_000, 1_000, 500, 250, 200, 100, 50, 20, 10]) {
+    const input = { ...base, limit };
+    if (schema.safeParse(input).success) return { limit, input };
+  }
+  return undefined;
+}
+
 function errorChain(error: unknown): string {
   const parts: string[] = [];
   let current: unknown = error;
@@ -152,7 +175,9 @@ export function createPublicContext(): TrpcContext {
 
 export async function callProcedure(
   name: string,
-  context: TrpcContext = createPublicContext()
+  context: TrpcContext = createPublicContext(),
+  /** Argument imposé : la procédure est appelée une fois, avec lui. */
+  forced?: { input: unknown }
 ): Promise<Outcome & { withArgument: boolean; output?: unknown }> {
   const caller = appRouter.createCaller(context);
   const fn = name
@@ -195,6 +220,7 @@ export async function callProcedure(
     }
   };
 
+  if (forced) return { ...(await attempt(forced.input)), withArgument: true, output };
   const bare = await attempt(undefined);
   if (bare.kind !== "argument") return { ...bare, withArgument: false, output };
   const empty = await attempt({});
