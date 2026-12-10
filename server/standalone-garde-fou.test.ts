@@ -1836,6 +1836,57 @@ describe("lot E, étape 7 : la barre du bas, sur téléphone", () => {
   }, 120_000);
 });
 
+describe("lot E, retouches de l'étape 7 : sur téléphone", () => {
+  /** Un téléphone de 390 px, tactile, qui ne sort pas du site. */
+  const ouvrirUnTelephone = async () => {
+    const telephone = await browser!.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "fr-FR" });
+    await telephone.route("**/*", route => {
+      const url = new URL(route.request().url());
+      return url.origin === baseUrl || url.protocol === "data:" || url.protocol === "blob:" ? route.continue() : route.abort("blockedbyclient");
+    });
+    return telephone;
+  };
+
+  // `TabsList` avait une hauteur fixe : les rangées d'onglets après la première sortaient de la liste et se
+  // cachaient sous le contenu de l'onglet ouvert. `/molecules/1` montrait une rangée sur neuf.
+  it.each(["/molecules/1", "/plantes/1"])("%s : tous les onglets sont dans leur liste, et le dernier se clique", async adresse => {
+    const telephone = await ouvrirUnTelephone();
+    const page = await telephone.newPage();
+    try {
+      await openAndSettle(page, adresse);
+      const liste = page.locator('[role="tablist"]').first();
+      await liste.waitFor({ state: "visible", timeout: 15_000 });
+      const vu = await liste.evaluate(element => {
+        const cadre = element.getBoundingClientRect();
+        const onglets = [...element.querySelectorAll('[role="tab"]')].map(onglet => onglet.getBoundingClientRect());
+        return {
+          onglets: onglets.length,
+          rangees: new Set(onglets.map(onglet => Math.round(onglet.top))).size,
+          horsDeLaListe: onglets.filter(onglet => onglet.top < cadre.top - 2 || onglet.bottom > cadre.bottom + 2).length,
+          // Un onglet recouvert : au milieu de son cadre, c'est un autre élément que lui (ou l'un des siens) qui répond.
+          recouverts: [...element.querySelectorAll('[role="tab"]')].filter(onglet => {
+            onglet.scrollIntoView({ block: "center", behavior: "instant" });
+            const c = onglet.getBoundingClientRect();
+            const dessus = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
+            return !(dessus && (dessus === onglet || onglet.contains(dessus)));
+          }).length,
+        };
+      });
+      // Le test ne passe pas à vide : à 390 px, la liste a bien plusieurs rangées.
+      expect(vu.onglets).toBeGreaterThan(5);
+      expect(vu.rangees).toBeGreaterThan(1);
+      expect({ horsDeLaListe: vu.horsDeLaListe, recouverts: vu.recouverts }).toEqual({ horsDeLaListe: 0, recouverts: 0 });
+
+      // Un vrai clic, sans le forcer : Playwright refuse de cliquer un onglet caché sous le contenu.
+      const dernier = liste.locator('[role="tab"]').last();
+      await dernier.click({ timeout: 10_000 });
+      await expect.poll(() => dernier.getAttribute("aria-selected"), { timeout: 5_000 }).toBe("true");
+    } finally {
+      await telephone.close();
+    }
+  }, 90_000);
+});
+
 describe("bilan des requêtes sortantes", () => {
   it("aucune vers un domaine contenant manus, forge ou butterfly-effect", () => {
     const all = [...serverOutbound(), ...browserOutbound];
