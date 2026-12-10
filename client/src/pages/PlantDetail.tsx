@@ -303,7 +303,7 @@ export default function PlantDetail() {
               <p className="text-lg text-muted-foreground italic">{plant.latinName}</p>
             )}
             {plant.family && (
-              <div className="flex items-center gap-2 mt-1">
+              <div className="flex flex-wrap items-center gap-2 mt-1">
                 <p className="text-sm text-muted-foreground">
                   Famille : <span className="font-medium text-foreground">{plant.family}</span>
                 </p>
@@ -320,7 +320,7 @@ export default function PlantDetail() {
                 </Link>
               </div>
             )}
-            <div className="flex items-center gap-2 mt-4">
+            <div className="flex flex-wrap items-center gap-2 mt-4">
               <AIEnrichButton
                 entityType="plant"
                 entityId={plantId}
