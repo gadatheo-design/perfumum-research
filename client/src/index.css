@@ -2872,6 +2872,24 @@ img[loading="lazy"] {
   }
 }
 
+/* Les marges d'une page sur téléphone (lot E, retouches de l'étape 7).
+   Jusqu'à 640 px : 1,5 rem de marge de côté, 1,5 rem entre deux cartes. C'est
+   ce que mobile-touch.css imposait avant d'être mise dans une couche ; depuis,
+   les règles hors couche ci-dessus (0,75 rem et 1 rem) l'emportaient sur elle.
+   Ce bloc est hors couche comme elles, et placé après la dernière d'entre
+   elles : c'est sa place qui le fait gagner, ne pas le remonter
+   (`server/marges-telephone.test.ts` et le garde-fou veillent). */
+@media (max-width: 640px) {
+  .container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .grid {
+    gap: 1.5rem;
+  }
+}
+
 /* Tablet optimizations */
 @media (min-width: 768px) and (max-width: 1023px) {
   .container {

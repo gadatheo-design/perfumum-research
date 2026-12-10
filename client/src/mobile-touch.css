@@ -239,16 +239,9 @@
        ============================================ */
 
     @media (max-width: 640px) {
-      /* Increase padding on mobile */
-      .container {
-        padding-left: 1.5rem;
-        padding-right: 1.5rem;
-      }
-
-      /* More vertical spacing between cards */
-      .grid {
-        gap: 1.5rem;
-      }
+      /* Les marges de `.container` (1,5 rem) et l'écart de `.grid` (1,5 rem) ne s'écrivent plus ici : dans la
+         couche, ces deux règles cédaient devant celles d'index.css, hors couche. Elles sont dans index.css,
+         « Les marges d'une page sur téléphone » (retouches de l'étape 7), et valent pour tout écran étroit. */
 
       /* Larger touch targets for primary actions */
       .primary-action {
