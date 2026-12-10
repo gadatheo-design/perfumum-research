@@ -1,0 +1,13 @@
+{
+  "origine": "Volumes donnés par le brief du lot P (copie de la vraie base, sonde du 24.11.2026) : molécules, plantes, recettes. Les tables de liaison sont estimées d'après le poids des réponses de la même sonde ; les autres tables reçoivent « autres » lignes. À corriger avec les comptes réels (docs/RAPPORT-LOT-P.md, requêtes à rejouer).",
+  "autres": 300,
+  "tables": {
+    "molecules": 7473,
+    "plants": 3782,
+    "recettes": 492,
+    "plant_molecules": 40000,
+    "molecules_recettes": 12300,
+    "recette_molecules": 12300,
+    "molecule_recettes": 12300
+  }
+}
