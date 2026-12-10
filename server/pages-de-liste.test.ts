@@ -112,4 +112,54 @@ describe("pages de liste dans le navigateur, base à l'échelle", () => {
       }
     });
   }
+
+  // Parcours olfactif : trois niveaux, chacun demandé au serveur quand on y entre.
+  it("/parcours-olfactif : 48 terroirs, la suite, puis les plantes d'un terroir et les molécules d'une plante", { timeout: 120_000 }, async ctx => {
+    if (molecules < SCALE_MIN_MOLECULES) ctx.skip();
+    const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
+    const page = await context.newPage();
+    const problems: string[] = [];
+    const called = new Set<string>();
+    page.on("pageerror", error => problems.push(`erreur de page : ${String(error).slice(0, 300)}`));
+    page.on("response", response => {
+      if (!response.url().includes("/api/trpc/")) return;
+      const names = decodeURIComponent(new URL(response.url()).pathname).replace(/^.*\/api\/trpc\//, "").split(",");
+      for (const name of names) called.add(name);
+      if (response.status() === 400) problems.push(`requête refusée (400) : ${names.join(",")}`);
+    });
+    try {
+      await page.goto(`${site!.baseUrl}/parcours-olfactif`, { waitUntil: "domcontentloaded" });
+      const cards = page.locator('[data-parcours="carte"]');
+      const next = page.getByRole("button", { name: "Afficher les suivantes" });
+
+      await expect.poll(() => cards.count(), { timeout: 30_000, message: "terroirs au premier affichage" }).toBe(48);
+      await next.click();
+      await expect.poll(() => cards.count(), { timeout: 30_000, message: "terroirs après « Afficher les suivantes »" }).toBe(96);
+
+      // Une recherche : le serveur filtre les terroirs.
+      await page.getByPlaceholder(/Rechercher/i).first().fill("name-37");
+      await expect.poll(() => cards.count(), { timeout: 30_000, message: "terroirs après recherche" }).toBe(1);
+      await page.getByPlaceholder(/Rechercher/i).first().fill("");
+      await expect.poll(() => cards.count(), { timeout: 30_000 }).toBe(48);
+
+      // Un terroir : ses plantes.
+      await cards.first().click();
+      await expect(page.getByText(/^Plantes de /).first()).toBeVisible({ timeout: 30_000 });
+      await expect.poll(() => cards.count(), { timeout: 30_000, message: "plantes du terroir" }).toBeGreaterThan(0);
+
+      // Une plante : ses molécules.
+      await cards.first().click();
+      await expect(page.getByText(/^Molécules de /).first()).toBeVisible({ timeout: 30_000 });
+      await expect.poll(() => cards.count(), { timeout: 30_000, message: "molécules de la plante" }).toBeGreaterThan(0);
+
+      expect(problems, problems.join("\n")).toEqual([]);
+      // Aucune table entière n'a été demandée en chemin.
+      const whole = [...called].filter(name =>
+        /^(plants\.list|molecules\.(list|listPage|getAll)|plantMoleculeLinks\.(getAll|listPage)|plantTerroirs\.getAll|terroirs\.getAll)$/.test(name)
+      );
+      expect(whole, `tables entières demandées : ${whole.join(", ")}`).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
 });

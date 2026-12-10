@@ -36,6 +36,18 @@ const PAGES: { page: string; file: string; catalogue: RegExp; interdit: RegExp[]
     catalogue: /trpc\.recettes\.catalogue\.useInfiniteQuery/,
     interdit: [/recettes\.(list|listWithRadar|getAll|getAllWithMolecules)\.(useQuery|fetch)/],
   },
+  {
+    page: "Parcours olfactif",
+    file: "client/src/pages/ParcoursOlfactif.tsx",
+    catalogue: /trpc\.parcoursOlfactif\.terroirs\.useInfiniteQuery/,
+    interdit: [
+      /useAllMolecules/,
+      /useAllPlantMoleculeLinks/,
+      /plants\.(list|getAll|getWithImages)\.(useQuery|fetch)/,
+      /terroirs\??\.getAll/,
+      /plantTerroirs\??\.getAll/,
+    ],
+  },
 ];
 
 function codeOf(file: string): string {
