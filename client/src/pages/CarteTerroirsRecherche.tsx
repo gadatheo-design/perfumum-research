@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
+import { useAllPlants } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/layout/Footer";
@@ -129,7 +130,7 @@ export default function CarteTerroirsRecherche() {
   const [activeTab, setActiveTab] = useState<string>("carte");
 
   // Récupérer les plantes aromatiques de la base de données
-  const { data: plants, isLoading: isLoadingPlants } = trpc.plants?.list.useQuery();
+  const { data: plants, isLoading: isLoadingPlants } = useAllPlants({ fields: ["name", "latinName", "family", "category", "origin", "latitude", "longitude", "olfactiveSignature", "dominantMolecules", "chemotypes", "climaticAxis", "notes"] });
 
   // Filtrer les plantes des terroirs de recherche
   const researchPlants = useMemo(() => {

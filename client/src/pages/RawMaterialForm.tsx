@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { useAllPlants } from "@/hooks/useAllPages";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -142,7 +143,7 @@ export default function RawMaterialForm() {
   });
 
   // Queries for related data
-  const { data: plants } = trpc.plants?.list.useQuery();
+  const { data: plants } = useAllPlants({ fields: ["name", "latinName", "family", "category", "origin", "dominantMolecules", "chemotypes", "notes", "plantPart"] });
   // @ts-ignore - Ces procédures seront ajoutées ultérieurement
   const { data: terroirs } = trpc.terroirs?.getAll?.useQuery?.() || { data: [] };
   // @ts-ignore

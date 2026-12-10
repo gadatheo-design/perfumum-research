@@ -4,7 +4,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { useAllMolecules, useAllPlantMoleculeLinks } from "@/hooks/useAllPages";
+import { useAllMolecules, useAllPlantMoleculeLinks, useAllPlants } from "@/hooks/useAllPages";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -41,7 +41,7 @@ export default function GrapheAxesThematiques() {
   const { data: prototypes, isLoading: loadingPrototypes } = trpc.prototypes?.list.useQuery();
   const { data: families, isLoading: loadingFamilies } = trpc.families?.list.useQuery();
   const { data: plantMoleculeLinks, isLoading: loadingLinks } = useAllPlantMoleculeLinks();
-  const { data: plants, isLoading: loadingPlants } = trpc.plants?.list.useQuery();
+  const { data: plants, isLoading: loadingPlants } = useAllPlants({ fields: ["name", "latinName", "family", "category", "origin", "dominantMolecules", "chemotypes", "notes"] });
   const { data: terroirs, isLoading: loadingTerroirs } = trpc.terroirs?.getAll.useQuery();
 
   const isLoading = loadingMolecules || loadingRecettes || loadingPrototypes || 

@@ -16,25 +16,25 @@ const PAGES: { page: string; file: string; catalogue: RegExp; interdit: RegExp[]
     page: "Molécules",
     file: "client/src/pages/Molecules.tsx",
     catalogue: /trpc\.molecules\.catalogue\.useInfiniteQuery/,
-    interdit: [/useAllMolecules/, /molecules\.(list|listPage|getAll)\.(useQuery|fetch)/],
+    interdit: [/useAllMolecules/, /molecules\??\.(list|listPage|getAll)\??\.(useQuery|fetch)/],
   },
   {
     page: "Plantes",
     file: "client/src/components/content/PlantsContent.tsx",
     catalogue: /trpc\.plants\.catalogue\.useInfiniteQuery/,
-    interdit: [/plants\.(list|getAll|getWithImages)\.(useQuery|fetch)/],
+    interdit: [/plants\??\.(list|getAll|getWithImages)\??\.(useQuery|fetch)/],
   },
   {
     page: "Conservation",
     file: "client/src/pages/Conservation.tsx",
     catalogue: /trpc\.plants\.catalogueConservation\.useInfiniteQuery/,
-    interdit: [/plants\.(list|getAll|getWithImages)\.(useQuery|fetch)/, /plantsConservation\.listThreatened/],
+    interdit: [/plants\??\.(list|getAll|getWithImages)\??\.(useQuery|fetch)/, /plantsConservation\??\.listThreatened/],
   },
   {
     page: "Recettes",
     file: "client/src/components/content/RecettesContent.tsx",
     catalogue: /trpc\.recettes\.catalogue\.useInfiniteQuery/,
-    interdit: [/recettes\.(list|listWithRadar|getAll|getAllWithMolecules)\.(useQuery|fetch)/],
+    interdit: [/recettes\??\.(list|listWithRadar|getAll|getAllWithMolecules)\??\.(useQuery|fetch)/],
   },
   {
     page: "Parcours olfactif",
@@ -43,7 +43,7 @@ const PAGES: { page: string; file: string; catalogue: RegExp; interdit: RegExp[]
     interdit: [
       /useAllMolecules/,
       /useAllPlantMoleculeLinks/,
-      /plants\.(list|getAll|getWithImages)\.(useQuery|fetch)/,
+      /plants\??\.(list|getAll|getWithImages)\??\.(useQuery|fetch)/,
       /terroirs\??\.getAll/,
       /plantTerroirs\??\.getAll/,
     ],
