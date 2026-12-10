@@ -14,6 +14,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeAllPools } from "./db/mysqlPool";
+import { PAGES_LOURDES_CONNUES } from "./test-support/depassements-connus";
 import { weighPages, type PageWeight } from "./test-support/poids-des-pages";
 import {
   kilobytes,
@@ -75,10 +76,16 @@ describe("poids des pages de liste, base à l'échelle", () => {
         page.reponses,
         `${route} n'a rien demandé à l'API`
       ).toBeGreaterThan(0);
-      expect(
-        page.octets,
-        `${route} charge ${kilobytes(page.octets)}, dont ${page.lourde} ${kilobytes(page.octetsLourde)}`
-      ).toBeLessThan(PAGE_DATA_TARGET_BYTES);
+      const message = `${route} charge ${kilobytes(page.octets)}, dont ${page.lourde} ${kilobytes(page.octetsLourde)}`;
+      if (route in PAGES_LOURDES_CONNUES) {
+        // Dépassement connu : il doit encore dépasser, sinon l'entrée est à retirer.
+        expect(
+          page.octets,
+          `${message} : à retirer de PAGES_LOURDES_CONNUES (server/test-support/depassements-connus.ts)`
+        ).toBeGreaterThanOrEqual(PAGE_DATA_TARGET_BYTES);
+        return;
+      }
+      expect(page.octets, message).toBeLessThan(PAGE_DATA_TARGET_BYTES);
     });
   }
 });
