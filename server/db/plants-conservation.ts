@@ -312,16 +312,50 @@ export async function getConservationStats() {
  * Récupère une variété avec toutes ses molécules liées
  */
 
+/** Ce que la liste des plantes menacées rend de chaque plante. */
+export type ThreatenedPlant = Pick<
+  Plant,
+  | "id"
+  | "name"
+  | "latinName"
+  | "origin"
+  | "latitude"
+  | "longitude"
+  | "conservationStatus"
+  | "citesAppendix"
+  | "conservationNotes"
+  | "threatFactors"
+  | "sustainableAlternatives"
+  | "notes"
+>;
+
 export async function listThreatenedPlants(filters: {
   iucn?: string;
   cites?: string;
   region?: string;
-}): Promise<Plant[]> {
+}): Promise<ThreatenedPlant[]> {
   const { iucn, cites, region } = filters;
   const db = await getDb();
   if (!db) return [];
   
-  let query = db.select().from(plants);
+  // Lot P : les colonnes que la page Patrimoine menacé lit, et non plus la
+  // plante entière (5,2 Mo sur la base à l'échelle).
+  let query = db
+    .select({
+      id: plants.id,
+      name: plants.name,
+      latinName: plants.latinName,
+      origin: plants.origin,
+      latitude: plants.latitude,
+      longitude: plants.longitude,
+      conservationStatus: plants.conservationStatus,
+      citesAppendix: plants.citesAppendix,
+      conservationNotes: plants.conservationNotes,
+      threatFactors: plants.threatFactors,
+      sustainableAlternatives: plants.sustainableAlternatives,
+      notes: plants.notes,
+    })
+    .from(plants);
   
   const conditions = [];
   // Par défaut : filtrer sur les statuts menacés (EX, EW, CR, EN, VU, NT, DD)
@@ -339,7 +373,7 @@ export async function listThreatenedPlants(filters: {
   // Le `as any` reste nécessaire pour composer les conditions, mais le type
   // de retour est déclaré : sans lui, la page Patrimoine menacé recevait `any`
   // et tous ses callbacks perdaient leur type.
-  return await (query as any).where(and(...conditions)) as Plant[];
+  return await (query as any).where(and(...conditions)) as ThreatenedPlant[];
 }
 
 export async function getPlantConservationStatus(plantId: number) {

@@ -7,7 +7,7 @@
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, getTableColumns, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { getMysqlConnection } from "./mysqlPool";
-import { ordreNaturel } from "./ordreNaturel";
+import { motifContient, ordreNaturel } from "./ordreNaturel";
 import { 
   InsertUser, 
   users, 
@@ -365,6 +365,9 @@ export const MOLECULE_DEFAULT_FIELDS = MOLECULE_FIELDS.filter(
   f => !(MOLECULE_HEAVY_FIELDS as readonly string[]).includes(f)
 );
 
+/** Une molécule sans ses colonnes lourdes. */
+export type MoleculeListRow = Omit<Molecule, (typeof MOLECULE_HEAVY_FIELDS)[number]>;
+
 export interface MoleculesPageOptions {
   limit: number;
   offset: number;
@@ -426,6 +429,29 @@ export async function getMoleculesPage(
     items: rows.map(r => parseMoleculeJsonFields(r as Record<string, unknown>)) as Partial<Molecule>[],
     total: Number(totals[0]?.total ?? 0),
   };
+}
+
+/**
+ * Recherche des champs de saisie (lot P) : nom ou formule brute qui contient
+ * le texte, sans tenir compte de la casse, dans l'ordre des identifiants —
+ * ce que faisait `molecules.search` en chargeant la table entière à chaque
+ * frappe. Les colonnes lourdes ne sont pas rendues.
+ */
+export async function searchMoleculesByNameOrFormula(query: string, limit: number): Promise<MoleculeListRow[]> {
+  const db = await getDb();
+  if (!db) return [];
+  const pattern = motifContient(query.toLowerCase());
+  const selection = Object.fromEntries(MOLECULE_DEFAULT_FIELDS.map(f => [f, moleculeColumns[f]])) as Record<
+    string,
+    (typeof moleculeColumns)[MoleculeField]
+  >;
+  const rows = await db
+    .select(selection)
+    .from(molecules)
+    .where(or(sql`LOWER(${molecules.name}) LIKE ${pattern}`, sql`LOWER(${molecules.chemicalFormula}) LIKE ${pattern}`))
+    .orderBy(asc(molecules.id))
+    .limit(limit);
+  return rows.map(r => parseMoleculeJsonFields(r as Record<string, unknown>)) as MoleculeListRow[];
 }
 
 export async function getMoleculeById(id: number): Promise<Molecule | undefined> {

@@ -260,12 +260,21 @@ export async function getNetworkRelationships() {
   const db = await getDb();
   if (!db) throw new Error('Database not available');
   
-  // Get all entities
-  const allPrototypes = await db.select().from(prototypes);
-  const allMolecules = await db.select().from(molecules);
-  const allRecettes = await db.select().from(recettes);
-  const allCivilisations = await db.select().from(civilisations);
-  const allAccords = await db.select().from(accords);
+  // Les entités, réduites à ce que les graphes affichent (lot P) : la
+  // réponse portait chaque molécule entière, colonnes lourdes comprises
+  // (17 Mo sur la base à l'échelle). L'ordre est celui d'avant, par
+  // identifiant : la page Réseau n'en dessine que les premières.
+  const allPrototypes = await db
+    .select({ id: prototypes.id, name: prototypes.name, code: prototypes.code, color: prototypes.color })
+    .from(prototypes)
+    .orderBy(asc(prototypes.id));
+  const allMolecules = await db.select({ id: molecules.id, name: molecules.name }).from(molecules).orderBy(asc(molecules.id));
+  const allRecettes = await db.select({ id: recettes.id, name: recettes.name }).from(recettes).orderBy(asc(recettes.id));
+  const allCivilisations = await db
+    .select({ id: civilisations.id, name: civilisations.name })
+    .from(civilisations)
+    .orderBy(asc(civilisations.id));
+  const allAccords = await db.select({ id: accords.id, name: accords.name }).from(accords).orderBy(asc(accords.id));
   
   // Get all relationships
   // 1. Molecules → Chemical Families (via molecule_chemical_families junction table)

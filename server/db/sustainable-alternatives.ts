@@ -6,6 +6,7 @@ import { getDb } from "./core";
 import { eq, and, or, desc, asc, sql, like, inArray, isNull, isNotNull, count, SQL, between, ne, gt, lt, gte, lte, notInArray, exists } from "drizzle-orm";
 import * as schema from "../../drizzle/schema";
 import { type SustainableAlternative } from "../../drizzle/schema";
+import { ordreNaturel } from "./ordreNaturel";
 
 const { plants, sustainableAlternatives } = schema;
 
@@ -100,8 +101,19 @@ export async function getThreatenedPlantsWithAlternatives() {
   if (!db) return [];
   
   // Récupérer toutes les plantes menacées (CR, EN, VU, NT)
+  // Lot P : les colonnes que la page Alternatives durables lit, et non plus
+  // la plante entière (4,7 Mo sur la base à l'échelle).
   const threatenedPlants = await db
-    .select()
+    .select({
+      id: plants.id,
+      name: plants.name,
+      latinName: plants.latinName,
+      conservationStatus: plants.conservationStatus,
+      citesAppendix: plants.citesAppendix,
+      conservationNotes: plants.conservationNotes,
+      sustainableAlternatives: plants.sustainableAlternatives,
+      notes: plants.notes,
+    })
     .from(plants)
     .where(
       or(
@@ -113,25 +125,28 @@ export async function getThreatenedPlantsWithAlternatives() {
         eq(plants.citesAppendix, 'II')
       )
     )
-    .orderBy(plants.name);
-  
-  // Pour chaque plante menacée, récupérer ses alternatives
-  const result = await Promise.all(
-    threatenedPlants.map(async (plant) => {
-      const alternatives = await db
-        .select()
-        .from(sustainableAlternatives)
-        .where(eq(sustainableAlternatives.threatenedPlantId, plant.id));
-      
-      return {
-        ...plant,
-        alternatives,
-        alternativeCount: alternatives.length,
-      };
-    })
-  );
-  
-  return result;
+    .orderBy(ordreNaturel(plants.name), asc(plants.id));
+  if (threatenedPlants.length === 0) return [];
+
+  // Une seule requête pour toutes les alternatives (il y en avait une par plante menacée).
+  const allAlternatives = await db
+    .select()
+    .from(sustainableAlternatives)
+    .where(isNotNull(sustainableAlternatives.threatenedPlantId))
+    .orderBy(asc(sustainableAlternatives.id));
+  const byPlant = new Map<number, SustainableAlternative[]>();
+  for (const alternative of allAlternatives) {
+    const plantId = alternative.threatenedPlantId;
+    if (plantId === null) continue;
+    const list = byPlant.get(plantId) ?? [];
+    list.push(alternative);
+    byPlant.set(plantId, list);
+  }
+
+  return threatenedPlants.map(plant => {
+    const alternatives = byPlant.get(plant.id) ?? [];
+    return { ...plant, alternatives, alternativeCount: alternatives.length };
+  });
 }
 
 export async function getAlternativesGroupedBySpecies() {

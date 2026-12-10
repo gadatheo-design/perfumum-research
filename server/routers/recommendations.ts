@@ -17,7 +17,8 @@ export const recommendationsRouter = router({
   similarMolecules: publicProcedure
     .input(z.object({
       moleculeId: z.number(),
-      limit: z.number().optional().default(5),
+      // Lot P : limite plafonnée (sans plafond, un appel rendait la table entière).
+      limit: z.number().int().min(1).max(50).optional().default(5),
     }))
     .query(async ({ input }) => {
       return await getSimilarMolecules(input.moleculeId, input.limit);

@@ -16,6 +16,8 @@ import {
   PLANT_CATALOGUE_LIMIT_DEFAULT,
   PLANT_CATALOGUE_LIMIT_MAX,
 } from "../db/catalogue-plantes";
+import { getPlantsPage, PLANT_FIELDS, PLANT_PAGE_LIMIT_DEFAULT, PLANT_PAGE_LIMIT_MAX } from "../db/plants-page";
+import { toPage } from "../_core/pagination";
 
 /** Découpage commun des catalogues de plantes (lot P). `cursor` vaut `offset` (useInfiniteQuery). */
 const cataloguePaging = {
@@ -25,12 +27,20 @@ const cataloguePaging = {
 };
 const CATALOGUE_DEFAULT = { limit: PLANT_CATALOGUE_LIMIT_DEFAULT, offset: 0 };
 
+/** Découpage des listes de plantes entières (lot P, étape 5). */
+const plantPaging = {
+  limit: z.number().int().min(1).max(PLANT_PAGE_LIMIT_MAX).default(PLANT_PAGE_LIMIT_DEFAULT),
+  offset: z.number().int().min(0).default(0),
+};
+const PLANT_PAGE_DEFAULT = { limit: PLANT_PAGE_LIMIT_DEFAULT, offset: 0 };
+
 export const plantsRouter = router({
     /**
      * @deprecated Lot P : renvoie la table entière, 80 colonnes par plante
-     * (6,2 Mo au 24.11). Les pages Plantes et Conservation ne l'appellent
-     * plus (`catalogue`, `catalogueConservation`). Gardée tant qu'une page
-     * l'appelle ; ne pas l'ajouter à une nouvelle page.
+     * (6,2 Mo au 24.11). Plus aucune page publique ne l'appelle : les
+     * pages Plantes et Conservation lisent `catalogue` et
+     * `catalogueConservation`, les autres `listPage`. Elle reste pour
+     * l'export de l'administration, et lui est réservée.
      */
     list: publicProcedure.query(async () => {
       return await withCache(
@@ -39,6 +49,24 @@ export const plantsRouter = router({
         CACHE_TTL.MEDIUM
       );
     }),
+
+    // Remplace `list` pour les écrans qui ont besoin de toutes les plantes
+    // (sélecteurs, tableaux de bord) : 100 lignes par défaut, 500 au plus,
+    // le total, et `fields` pour ne recevoir que les colonnes lues. Même
+    // ordre que `list`. Côté client : useAllPlants (hooks/useAllPages.ts).
+    listPage: publicProcedure
+      .input(z.object({
+        ...plantPaging,
+        search: z.string().trim().max(200).optional(),
+        category: z.string().max(100).optional(),
+        family: z.string().max(200).optional(),
+        withGps: z.boolean().optional(),
+        fields: z.array(z.enum(PLANT_FIELDS)).max(PLANT_FIELDS.length).optional(),
+      }).default(PLANT_PAGE_DEFAULT))
+      .query(async ({ input }) => {
+        const { items, total } = await getPlantsPage(input);
+        return toPage(items, total, input.limit, input.offset);
+      }),
 
     // Page Plantes (lot P) : une page de cartes, filtrée par le serveur avec
     // les conditions de l'ancienne page (shared/cataloguePlantes.ts), et le total.
@@ -273,9 +301,14 @@ export const plantsRouter = router({
       .mutation(async ({ input }) => {
         return await db.deletePlantImage(input);
       }),
-    getWithImages: publicProcedure.query(async () => {
-      return await db.getPlantsWithImages();
-    }),
+    // Lot P : une page (100 plantes par défaut, 500 au plus) et le total ;
+    // la procédure, sans appelant, rendait toutes les plantes qui ont une image.
+    getWithImages: publicProcedure
+      .input(z.object(plantPaging).default(PLANT_PAGE_DEFAULT))
+      .query(async ({ input }) => {
+        const { items, total } = await getPlantsPage({ ...input, withImage: true });
+        return toPage(items, total, input.limit, input.offset);
+      }),
     getWithoutImages: publicProcedure.query(async () => {
       return await db.getPlantsWithoutImages();
     }),

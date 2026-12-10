@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { pageInput, toPage, sliceToPage } from "../_core/pagination";
-import { getMoleculesPage, MOLECULE_FIELDS } from "../db/molecules";
+import { getMoleculesPage, MOLECULE_FIELDS, searchMoleculesByNameOrFormula } from "../db/molecules";
 import {
   CATALOGUE_LIMIT_DEFAULT,
   CATALOGUE_LIMIT_MAX,
@@ -83,7 +83,8 @@ export const moleculesRouter = router({
     getSimilar: publicProcedure
       .input(z.object({
         id: z.number(),
-        limit: z.number().default(3),
+        // Lot P : limite plafonnée (sans plafond, un appel rendait la table entière).
+        limit: z.number().int().min(1).max(50).default(3),
       }))
       .query(async ({ input }) => {
         return await db.getSimilarMolecules(input.id, input.limit);
@@ -138,20 +139,16 @@ export const moleculesRouter = router({
         invalidateRadarCache(); // Invalider le cache radar (profils recettes affectés)
         return result;
       }),
-    // Recherche de molécules par nom
+    // Recherche de molécules par nom ou formule brute (champs de saisie).
+    // Lot P : la base cherche, 50 résultats au plus ; la table entière était
+    // chargée à chaque frappe et la limite n'avait pas de plafond.
     search: publicProcedure
       .input(z.object({
-        query: z.string(),
-        limit: z.number().default(10),
+        query: z.string().max(200),
+        limit: z.number().int().min(1).max(50).default(10),
       }))
       .query(async ({ input }) => {
-        const allMolecules = await db.getAllMolecules();
-        const queryLower = input.query.toLowerCase();
-        // Recherche par nom (correspondance partielle)
-        const matches = allMolecules.filter(m => 
-          m.name.toLowerCase().includes(queryLower) ||
-          (m.chemicalFormula && m.chemicalFormula.toLowerCase().includes(queryLower))
-        ).slice(0, input.limit);
+        const matches = await searchMoleculesByNameOrFormula(input.query, input.limit);
         return { molecules: matches, total: matches.length };
       }),
     // Molécules osmothèque (historiques avec statut réglementaire)

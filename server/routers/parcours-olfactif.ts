@@ -16,6 +16,7 @@ import {
   getParcoursTerroirsPage,
   getParcoursTotals,
 } from "../db/parcours-olfactif";
+import { getPlantsPage, PLANT_PAGE_LIMIT_DEFAULT, PLANT_PAGE_LIMIT_MAX } from "../db/plants-page";
 
 // Pagination des trois niveaux de la page (lot P) : 48 lignes par défaut, 200
 // au plus. `cursor` double `offset` pour useInfiniteQuery.
@@ -98,32 +99,21 @@ export const parcoursOlfactifRouter = router({
       return filtered;
     }),
 
-  // Récupérer les plantes avec filtres
+  // Récupérer les plantes avec filtres.
+  // Lot P : une page (100 plantes par défaut, 500 au plus) et le total ; la
+  // procédure, sans appelant, rendait la table entière. Mêmes filtres,
+  // appliqués par la base.
   getPlantsWithFilters: publicProcedure
     .input(z.object({
-      category: z.string().optional(),
-      family: z.string().optional(),
-      search: z.string().optional(),
+      category: z.string().max(100).optional(),
+      family: z.string().max(200).optional(),
+      search: z.string().max(200).optional(),
+      limit: z.number().int().min(1).max(PLANT_PAGE_LIMIT_MAX).default(PLANT_PAGE_LIMIT_DEFAULT),
+      offset: z.number().int().min(0).default(0),
     }))
     .query(async ({ input }) => {
-      const allPlants = await db.getAllPlants();
-      let filtered = allPlants;
-      
-      if (input.category) {
-        filtered = filtered.filter((p) => p.category === input.category);
-      }
-      if (input.family) {
-        filtered = filtered.filter((p) => p.family === input.family);
-      }
-      if (input.search) {
-        const search = input.search.toLowerCase();
-        filtered = filtered.filter((p) => 
-          p.name.toLowerCase().includes(search) ||
-          (p.latinName && p.latinName.toLowerCase().includes(search)) ||
-          (p.olfactiveSignature && p.olfactiveSignature.toLowerCase().includes(search))
-        );
-      }
-      return filtered;
+      const { items, total } = await getPlantsPage(input);
+      return toPage(items, total, input.limit, input.offset);
     }),
 
   // Récupérer les molécules avec filtres
