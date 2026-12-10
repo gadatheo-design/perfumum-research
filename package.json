@@ -22,7 +22,7 @@
     "mesure:pages": "tsx tools/mesure-pages.ts",
     "redirections": "tsx tools/redirections.ts",
     "rubriques": "tsx tools/rubriques.ts",
-    "test:smoke": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/api-smoke.test.ts server/api-corrections-lot-b.test.ts server/pages-lot-e0.test.ts server/champs-sensibles.test.ts server/recherche-rapide.test.ts",
+    "test:smoke": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/api-smoke.test.ts server/api-corrections-lot-b.test.ts server/pages-lot-e0.test.ts server/champs-sensibles.test.ts server/recherche-rapide.test.ts server/catalogue-molecules.test.ts",
     "test:standalone": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/standalone-garde-fou.test.ts server/garde-admin.test.ts",
     "db:push": "drizzle-kit generate && drizzle-kit migrate",
     "physical-tests:zip": "zip -qr deliverables/perfumum-essais-physiques-autonomes.zip deliverables/essais-physiques-autonomes"
