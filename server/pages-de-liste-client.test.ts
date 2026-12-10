@@ -18,6 +18,24 @@ const PAGES: { page: string; file: string; catalogue: RegExp; interdit: RegExp[]
     catalogue: /trpc\.molecules\.catalogue\.useInfiniteQuery/,
     interdit: [/useAllMolecules/, /molecules\.(list|listPage|getAll)\.(useQuery|fetch)/],
   },
+  {
+    page: "Plantes",
+    file: "client/src/components/content/PlantsContent.tsx",
+    catalogue: /trpc\.plants\.catalogue\.useInfiniteQuery/,
+    interdit: [/plants\.(list|getAll|getWithImages)\.(useQuery|fetch)/],
+  },
+  {
+    page: "Conservation",
+    file: "client/src/pages/Conservation.tsx",
+    catalogue: /trpc\.plants\.catalogueConservation\.useInfiniteQuery/,
+    interdit: [/plants\.(list|getAll|getWithImages)\.(useQuery|fetch)/, /plantsConservation\.listThreatened/],
+  },
+  {
+    page: "Recettes",
+    file: "client/src/components/content/RecettesContent.tsx",
+    catalogue: /trpc\.recettes\.catalogue\.useInfiniteQuery/,
+    interdit: [/recettes\.(list|listWithRadar|getAll|getAllWithMolecules)\.(useQuery|fetch)/],
+  },
 ];
 
 function codeOf(file: string): string {

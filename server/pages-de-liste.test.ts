@@ -1,0 +1,115 @@
+/**
+ * Pages de liste dans le navigateur (lot P, étape 3), base à l'échelle.
+ *
+ * Chaque page de liste affiche d'abord 48 cartes et le total donné par le
+ * serveur ; « Afficher les suivantes » en ajoute 48 ; une recherche réduit le
+ * total sans recharger la page. Aucune requête n'est refusée par le serveur,
+ * aucune erreur ne s'écrit dans la console.
+ *
+ * Préalables : TEST_DB_ECHELLE=reelle pnpm test:db:load, pnpm build:standalone,
+ * Chromium. Sur la base ordinaire, le test est passé, sauf si
+ * POIDS_EXIGER_ECHELLE=1 (intégration continue).
+ *
+ * Lancement : pnpm test:poids
+ */
+import { chromium, type Browser, type Page } from "playwright-core";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { closeAllPools } from "./db/mysqlPool";
+import { moleculeCount, SCALE_MIN_MOLECULES } from "./test-support/poids-des-reponses";
+import { startStandaloneSite, type StandaloneSite } from "./test-support/site-autonome";
+
+const PAGES: {
+  route: string;
+  /** Adresse de la fiche vers laquelle mène une carte. */
+  card: RegExp;
+  /** Texte qui porte le total : « 7 473 molécules trouvées ». */
+  total: RegExp;
+  /** Champ de recherche de la liste. */
+  search: RegExp;
+}[] = [
+  { route: "/molecules", card: /^\/molecules?\/\d+$/, total: /(\d+) molécules? trouvées?/, search: /Rechercher une molécule|Rechercher/i },
+  { route: "/plantes", card: /^\/plante?s\/\d+$/, total: /(\d+) résultats?/, search: /Rechercher par nom/i },
+  { route: "/recettes", card: /^\/recette\/\d+$/, total: /(\d+) recettes? trouvées?/, search: /Rechercher/i },
+  { route: "/conservation", card: /^\/matieres-premieres\/\d+$/, total: /(\d+) espèces? affichées?/, search: /Rechercher/i },
+];
+
+let molecules = 0;
+let site: StandaloneSite | undefined;
+let browser: Browser | undefined;
+
+beforeAll(async () => {
+  molecules = await moleculeCount();
+  if (molecules < SCALE_MIN_MOLECULES) return;
+  site = await startStandaloneSite();
+  // Aucune requête du navigateur ne sort de la machine.
+  browser = await chromium.launch({ args: ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
+}, 120_000);
+
+afterAll(async () => {
+  await browser?.close().catch(() => undefined);
+  await site?.stop().catch(() => undefined);
+  await closeAllPools().catch(() => undefined);
+});
+
+async function totalOf(page: Page, pattern: RegExp): Promise<number> {
+  const text = await page.locator("body").innerText();
+  const match = text.match(pattern);
+  return match ? Number(match[1]) : NaN;
+}
+
+describe("pages de liste dans le navigateur, base à l'échelle", () => {
+  it("la base de test est à l'échelle", ctx => {
+    if (molecules < SCALE_MIN_MOLECULES && process.env.POIDS_EXIGER_ECHELLE !== "1") {
+      console.warn(`[poids] ${molecules} molécules : base pas à l'échelle, test passé (TEST_DB_ECHELLE=reelle pnpm test:db:load).`);
+      ctx.skip();
+    }
+    expect(molecules, "TEST_DB_ECHELLE=reelle pnpm test:db:load").toBeGreaterThanOrEqual(SCALE_MIN_MOLECULES);
+  });
+
+  for (const { route, card, total, search } of PAGES) {
+    it(`${route} : 48 cartes, puis la suite, puis une recherche`, { timeout: 120_000 }, async ctx => {
+      if (molecules < SCALE_MIN_MOLECULES) ctx.skip();
+      const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
+      const page = await context.newPage();
+      const problems: string[] = [];
+      page.on("pageerror", error => problems.push(`erreur de page : ${String(error).slice(0, 300)}`));
+      page.on("response", response => {
+        if (response.url().includes("/api/trpc/") && response.status() === 400) {
+          problems.push(`requête refusée (400) : ${decodeURIComponent(new URL(response.url()).pathname)}`);
+        }
+      });
+      try {
+        await page.goto(`${site!.baseUrl}${route}`, { waitUntil: "domcontentloaded" });
+        // Cartes affichées : les fiches distinctes vers lesquelles mène un lien de la page.
+        const cards = {
+          count: () =>
+            page
+              .locator("a[href]")
+              .evaluateAll(links => links.map(link => link.getAttribute("href") ?? ""))
+              .then(hrefs => new Set(hrefs.filter(href => card.test(href))).size),
+        };
+        const next = page.getByRole("button", { name: "Afficher les suivantes" });
+
+        // Premier affichage : 48 cartes, et un total plus grand.
+        await expect.poll(() => cards.count(), { timeout: 30_000, message: `${route} : cartes au premier affichage` }).toBe(48);
+        const all = await totalOf(page, total);
+        expect(all, `${route} : total affiché`).toBeGreaterThan(48);
+
+        // La suite : 48 de plus, sans que le total change.
+        await next.click();
+        await expect.poll(() => cards.count(), { timeout: 30_000, message: `${route} : cartes après « Afficher les suivantes »` }).toBe(96);
+        expect(await totalOf(page, total)).toBe(all);
+
+        // Une recherche : le serveur filtre, le total baisse, la liste repart du début.
+        await page.getByPlaceholder(search).first().fill("name-37");
+        await expect.poll(() => totalOf(page, total), { timeout: 30_000, message: `${route} : total après recherche` }).toBeLessThan(all);
+        const found = await totalOf(page, total);
+        expect(found).toBeGreaterThan(0);
+        await expect.poll(() => cards.count(), { timeout: 30_000 }).toBe(Math.min(found, 48));
+        expect(problems, problems.join("\n")).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+  }
+});

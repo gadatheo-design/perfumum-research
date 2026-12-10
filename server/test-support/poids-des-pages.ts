@@ -44,7 +44,17 @@ const CONCURRENCY = 3;
 const QUIET_MS = 1_500;
 const PAGE_TIMEOUT_MS = 90_000;
 
-type Tracked = { names: string[]; url: string; method: string; decoded: number; encoded: number; done: boolean; abandoned?: boolean };
+type Tracked = {
+  names: string[];
+  url: string;
+  method: string;
+  decoded: number;
+  encoded: number;
+  done: boolean;
+  abandoned?: boolean;
+  /** Code HTTP de la réponse. */
+  status?: number;
+};
 
 /** Octets bruts (compressés) d'une lecture rejouée hors du navigateur. */
 function transferredBytes(url: string, forwardedFor: string): Promise<number> {
@@ -88,6 +98,10 @@ async function weighOne(context: BrowserContext, baseUrl: string, route: string,
     });
     lastActivity = Date.now();
   });
+  cdp.on("Network.responseReceived", event => {
+    const tracked = requests.get(event.requestId);
+    if (tracked) tracked.status = event.response.status;
+  });
   cdp.on("Network.dataReceived", event => {
     const tracked = requests.get(event.requestId);
     if (!tracked) return;
@@ -129,8 +143,12 @@ async function weighOne(context: BrowserContext, baseUrl: string, route: string,
       }
       await page.waitForTimeout(250);
     }
+    // Une requête que le serveur refuse pour sa forme (400) est un défaut de
+    // la page : elle demande quelque chose que la procédure n'accepte pas.
+    const refused = new Set<string>();
     for (const [requestId, tracked] of requests) {
       if (tracked.abandoned) continue;
+      if (tracked.status === 400) for (const name of tracked.names) refused.add(name);
       result.reponses += tracked.names.length;
       result.octets += tracked.decoded;
       // Une écriture (POST) n'est pas rejouée : comptée telle quelle.
@@ -143,6 +161,9 @@ async function weighOne(context: BrowserContext, baseUrl: string, route: string,
           const parsed = JSON.parse(base64Encoded ? Buffer.from(body, "base64").toString("utf8") : body);
           if (Array.isArray(parsed) && parsed.length === tracked.names.length) {
             parts = tracked.names.map((name, index) => ({ name, bytes: Buffer.byteLength(JSON.stringify(parsed[index]), "utf8") }));
+            parsed.forEach((part, index) => {
+              if (part?.error?.json?.data?.httpStatus === 400 || part?.error?.data?.httpStatus === 400) refused.add(tracked.names[index]);
+            });
           }
         } catch {
           // Corps non gardé par le navigateur : le groupe est compté d'un bloc.
@@ -155,6 +176,7 @@ async function weighOne(context: BrowserContext, baseUrl: string, route: string,
         }
       }
     }
+    if (refused.size && !result.defaut) result.defaut = `requête refusée par le serveur (400) : ${[...refused].join(", ")}`;
   } catch (error) {
     result.defaut = `page non ouverte : ${(error as Error).message.split("\n")[0]}`;
   } finally {
