@@ -1,6 +1,6 @@
 # Rapport du lot E — Navigation
 
-État au 10.12.2026, après les étapes 0 à 7 : le lot est fait, finitions comprises. Les étapes 5 et 6 sont dans `main` depuis le 10.12 (pull request #8, `319dfd8`). L'étape 7 est dans la pull request #9, « Lot E — étape 7, finitions », en brouillon, sur la branche `claude/lot-e-etape-7-179682913521844`, partie de la tête de la #8 et tournée vers `main` depuis cette fusion ; **son point e (`mobile-touch.css`) change l'aspect du site et est à relire : voir « Étape 7 », e.** Les étapes 0 à 4 sont dans `main` : la pull request #5, « Lot E — Navigation », a été fusionnée le 09.12 (`b21db32`). Les étapes 5 et 6 vont dans une autre pull request, « Lot E — étapes 5 et 6 », sur la branche `claude/lot-e-etapes-5-6-179682310322819` (décision du 07.12) : la pull request #8. Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
+État au 10.12.2026, après les étapes 0 à 7 et les quatre retouches de l'étape 7 : le lot est fait, finitions comprises. Les étapes 5 et 6 sont dans `main` depuis le 10.12 (pull request #8, `319dfd8`). L'étape 7 et ses retouches sont dans la pull request #9, « Lot E — étape 7, finitions », sur la branche `claude/lot-e-etape-7-179682913521844`, partie de la tête de la #8 et tournée vers `main` depuis cette fusion. Son point e (`mobile-touch.css`) a été relu le 10.12 : la mise en couche est gardée, et quatre retouches l'ont suivie — voir « Retouches de l'étape 7 ». Les étapes 0 à 4 sont dans `main` : la pull request #5, « Lot E — Navigation », a été fusionnée le 09.12 (`b21db32`). Les étapes 5 et 6 vont dans une autre pull request, « Lot E — étapes 5 et 6 », sur la branche `claude/lot-e-etapes-5-6-179682310322819` (décision du 07.12) : la pull request #8. Branche `claude/friendly-maxwell-m9lf29`, partie du sommet de `main` (`0e0acc5`, qui porte la fusion du lot E0 et les trois fichiers du brief). Aucune donnée modifiée, aucune migration, aucune connexion à la production ni à un service Manus.
 
 Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/plan-du-site.tsv`, tel qu'il est versé dans le dépôt.
 
@@ -17,7 +17,8 @@ Brief : `docs/BRIEF-LOT-E-2026-12-06.md` et son complément. Plan suivi : `docs/
 - **L'étape 4 est faite.** Les 51 outils de travail (imports, liaisons, audits, sourcing, inventaire, formulaires) sont servis sous `/admin` ; leurs anciennes adresses y mènent. Le menu public ne mène plus à l'administration que par l'entrée « Administration ». La page `/admin` porte en tête les dix entrées du menu d'administration. Aucun droit d'accès n'a changé : sans session, 93 des 131 pages d'administration affichent encore leurs données, les pages de sourcing en tête. La liste est en annexe, pour le lot D.
 - **L'étape 5 est faite** (09.12). Les 69 pages publiques renommées sont servies à leur adresse canonique, rubrique par rubrique ; leurs anciennes adresses y mènent en un saut. La table compte 205 redirections. 298 liens internes sont repointés dans le code du client ; dix-neuf liens qui donnaient un identifiant de recette à l'adresse des cigarillos mènent maintenant à la fiche recette. **Les 481 lignes du plan sont conformes : `docs/plan-du-site-ecarts.txt` est vide.** `/recette/:id` et `/admin/liaison-cigarillos-molecules` portent l'en-tête et le pied de page du site. Aucun droit d'accès n'a changé.
 - **L'étape 6 est faite** (09.12). Le menu a sept groupes, un par rubrique du plan, et 66 entrées : exactement les lignes publiques de sort « menu », sous leur adresse canonique et leur titre. Chaque rubrique a sa page, `/rubriques/<nom>`, qui liste ses 197 pages au total (lignes « menu » et « rubrique »), tirées du tableur. L'accueil porte un bloc de sept liens. **Trois choses à savoir** : le menu de l'en-tête s'affiche à partir de 1280 px de large au lieu de 1024 ; la barre du bas, sur téléphone, garde ses cinq onglets d'avant, faute de place pour sept ; l'entrée « Administration » reste, à part. Voir « Étape 6 ».
-- **L'étape 7 est faite** (09.12), dans la pull request #9. Plus aucun lien du client ne passe par une redirection, et un test l'interdit. Les liens morts de l'étape 5 mènent à une page ou sont retirés. Les deux pages qui plantaient encore s'ouvrent. Le fil d'Ariane, la barre du bas (quatre onglets) et l'en-tête (dès 1024 px, titres courts) suivent le tableur. `mobile-touch.css` ne vaut plus que pour les écrans tactiles, dans une couche. **À relire, point e** : sur grand écran, les boutons reprennent leur taille et les pages raccourcissent ; sur téléphone, les marges de côté passent de 22 à 11 px, et dix-huit pages défilent un peu plus de côté (dix ne défilent plus, quarante défilent moins). Voir « Étape 7 ».
+- **L'étape 7 est faite** (09.12), dans la pull request #9. Plus aucun lien du client ne passe par une redirection, et un test l'interdit. Les liens morts de l'étape 5 mènent à une page ou sont retirés. Les deux pages qui plantaient encore s'ouvrent. Le fil d'Ariane, la barre du bas (quatre onglets) et l'en-tête (dès 1024 px, titres courts) suivent le tableur. `mobile-touch.css` ne vaut plus que pour les écrans tactiles, dans une couche. Sur grand écran, les boutons reprennent leur taille et les pages raccourcissent. Voir « Étape 7 ».
+- **Les quatre retouches de l'étape 7 sont faites** (10.12), dans la même pull request. Sur téléphone : tous les onglets d'une fiche se voient (plus aucun onglet hors de sa liste, sur les 396 pages, aux deux écrans) ; les marges de côté et l'écart entre deux cartes reviennent à 1,5 rem ; la barre du bas reste sur l'écran d'une page plus large que lui ; dix-neuf pages dont une rangée de boutons ne revenait pas à la ligne ne défilent plus de côté. Il reste 49 pages qui défilent de côté sur téléphone (71 avant l'étape 7), dont 24 à cause d'une liste d'onglets qui ne peut pas rétrécir : relevé, non corrigé. Voir « Retouches de l'étape 7 ».
 - **`main` est fusionné dans la branche** (07.12), avec la suite du lot E0. Un seul conflit, dans le garde-fou. Six des huit pannes relevées sont réparées par cette suite ; il en reste deux, voir « Pannes relevées ».
 
 ## L'état des 481 lignes
@@ -516,7 +517,7 @@ Ce qui change dans le code :
 
 Ce que le test vérifie : `server/mobile-touch.test.ts` lit la feuille (une seule couche ; tout sous `pointer: coarse` sauf les deux exceptions ; aucun `!important` hors « réduire les animations » ; les cibles de 44 px gardées ; l'ordre d'import). Le garde-fou pose des éléments dans Chromium. À la souris : un bouton nu n'a ni 44 px ni la marge de la feuille, un lien nu reste `inline`, la classe `hidden` cache un bouton d'icône, la classe `block` tient sur un lien. Au doigt : un bouton nu a 44 px et la marge de la feuille, un lien nu est `inline-flex`, et les classes `hidden`, `p-0 min-h-0` et `block` l'emportent.
 
-**Captures, avant et après.** Dix pages, grand écran (1440 × 900, souris) et téléphone (390 × 844, tactile), base de test. « Avant » : `f2fdf9c`. « Après » : le correctif. Dossier `docs/captures/lot-e-etape-7/`.
+**Captures, avant et après.** Dix pages, grand écran (1440 × 900, souris) et téléphone (390 × 844, tactile), base de test. « Avant » : `f2fdf9c`. « Après » : **depuis le 10.12, l'état après les retouches** (`5076430`) ; les vingt captures « après » ont été reprises, celles du point e seul sont dans l'historique du dépôt (`c32cc1b`). Dossier `docs/captures/lot-e-etape-7/`.
 
 | Page | Grand écran, avant | Grand écran, après | Téléphone, avant | Téléphone, après |
 |---|---|---|---|---|
@@ -531,7 +532,7 @@ Ce que le test vérifie : `server/mobile-touch.test.ts` lit la feuille (une seul
 | Administration `/admin` | ![](captures/lot-e-etape-7/admin-grand-avant.jpg) | ![](captures/lot-e-etape-7/admin-grand-apres.jpg) | ![](captures/lot-e-etape-7/admin-telephone-avant.jpg) | ![](captures/lot-e-etape-7/admin-telephone-apres.jpg) |
 | Connexion `/connexion` | ![](captures/lot-e-etape-7/connexion-grand-avant.jpg) | ![](captures/lot-e-etape-7/connexion-grand-apres.jpg) | ![](captures/lot-e-etape-7/connexion-telephone-avant.jpg) | ![](captures/lot-e-etape-7/connexion-telephone-apres.jpg) |
 
-Ce que j'y vois, et ce que les mesures des mêmes pages disent :
+Ce que j'y voyais après le point e seul, et ce que les mesures des mêmes pages disaient. Deux lignes ne valent plus depuis les retouches : les marges de côté sur téléphone sont revenues à 22 px, et les onglets d'une fiche se voient tous, sur les deux écrans.
 
 | | Grand écran (souris) | Téléphone (tactile) |
 |---|---|---|
@@ -543,25 +544,27 @@ Ce que j'y vois, et ce que les mesures des mêmes pages disent :
 
 Aucune des dix pages n'est cassée : rien ne se recouvre de plus, rien ne sort de la fenêtre, aucun bouton ne disparaît.
 
-**Les marges sur téléphone.** C'est l'effet le plus visible, et il n'est pas demandé : il découle de la mise en couche. Sous 640 px, la feuille imposait au conteneur 1,5 rem de marge de côté, et aux grilles 1,5 rem entre deux cartes. `index.css` porte ses propres règles pour `.container` et `.grid`, hors de toute couche : elles l'emportent maintenant. À 390 px, la marge de côté passe de 22 à 11 px et l'écart entre deux cartes de 22 à 15 px. Le texte de l'accueil va presque d'un bord à l'autre : voir les deux captures de l'accueil. Si tu préfères les marges d'avant, il faut le dire dans `index.css` (point 19) ; je n'ai pas choisi à ta place.
+**Les marges sur téléphone** *(réglé par la retouche 2, 10.12 : 1,5 rem et 1,5 rem, écrits dans `index.css`)*. C'est l'effet le plus visible, et il n'est pas demandé : il découle de la mise en couche. Sous 640 px, la feuille imposait au conteneur 1,5 rem de marge de côté, et aux grilles 1,5 rem entre deux cartes. `index.css` porte ses propres règles pour `.container` et `.grid`, hors de toute couche : elles l'emportent maintenant. À 390 px, la marge de côté passe de 22 à 11 px et l'écart entre deux cartes de 22 à 15 px. Le texte de l'accueil va presque d'un bord à l'autre : voir les deux captures de l'accueil. Si tu préfères les marges d'avant, il faut le dire dans `index.css` (point 19) ; je n'ai pas choisi à ta place.
 
-**Tout le site, mesuré.** Les 396 pages gardées, ouvertes dans Chromium avant et après, aux deux écrans, une adresse de visiteur par page.
+**Tout le site, mesuré.** Les 396 pages gardées, ouvertes dans Chromium, aux deux écrans, une adresse de visiteur par page. Trois états : avant l'étape 7 (`f2fdf9c`), après son point e (`c32cc1b`), après les retouches (balayage du 10.12 sur `448b698`).
 
-| Mesure | Grand écran, avant → après | Téléphone, avant → après |
+| Mesure | Grand écran : avant → point e → retouches | Téléphone : avant → point e → retouches |
 |---|---|---|
-| Pages ouvertes, erreurs d'ouverture | 396, 0 → 396, 0 | 396, 0 → 396, 0 |
-| Boutons de moins de 44 px | 19 → 5 531 (attendu) | 81 → 83 |
-| Onglets qui sortent de leur liste | 488, sur 125 pages → 13, sur 2 pages | 488, sur 125 pages → 488, sur 125 pages |
-| Boutons dont le texte dépasse | 24, sur 18 pages → 13, sur 9 pages | 171, sur 64 pages → 146, sur 59 pages |
-| Pages qui défilent de côté | 0 → 0 | 71 → 64 |
-| Défilement de côté, cumulé | 0 → 0 | 10 057 px → 8 056 px |
-| Hauteur moyenne d'une page | 2 380 px → 2 224 px | 3 888 px → 3 768 px |
+| Pages ouvertes, erreurs d'ouverture | 396, 0 à chaque fois | 396, 0 à chaque fois |
+| Boutons de moins de 44 px | 19 → 5 531 (attendu) → 5 531 | 81 → 83 → 87 |
+| Onglets qui sortent de leur liste | 488, sur 125 pages → 13, sur 2 pages → **0** | 488, sur 125 pages → 488, sur 125 pages → **0** |
+| Boutons dont le texte dépasse | 24, sur 18 pages → 13, sur 9 pages → 13, sur 9 pages | 171, sur 64 pages → 146, sur 59 pages → 178, sur 69 pages |
+| Pages qui défilent de côté | 0 → 0 → 0 | 71 → 64 → **49** |
+| Défilement de côté, cumulé | 0 → 0 → 0 | 10 057 px → 8 056 px → 7 311 px |
+| Hauteur moyenne d'une page | 2 380 px → 2 224 px → 2 224 px | 3 888 px → 3 768 px → 3 895 px |
+
+Le balayage des retouches date d'avant le correctif de la fiche plante (`5076430`) : il comptait 50 pages et 7 328 px ; `/plantes/1`, remesurée à part après ce correctif, ne défile plus (17 px → 0), d'où 49 et 7 311. Le détail de la troisième colonne est dans « Retouches de l'étape 7 ».
 
 Sur grand écran, je n'ai trouvé aucune page dégradée. Les onglets ne sortent plus de leur liste : à 44 px, chacun dépassait une liste de 36 px, sur 125 pages. Les boutons « de moins de 20 px » que le balayage relève après le correctif sont des cases à cocher (16 px), des interrupteurs (18 px) et, sur `/resines-encens`, 55 liens de texte « Conditions & références » : leur taille écrite, que la feuille gonflait à 44 px. Les marqueurs des cartes Leaflet s'affichent comme avant (vu sur `/carte-europeana`) ; les boutons de zoom reprennent la taille de Leaflet.
 
 **Les cartes : le garde-fou a échoué, puis son clic a été corrigé (`6b39322`).** Le premier passage complet du garde-fou sur le point e a donné 145 sur 150 : sur cinq pages de carte, le clic sur le premier marqueur n'ouvrait plus sa fenêtre. Un marqueur HTML (`htmlMarker`) est une boîte de taille nulle, dont le contenu, la pastille, est ce que le visiteur voit. La feuille donnait à cette boîte 44 px de côté, à la souris aussi : un carré invisible, à côté de la pastille, et c'est dans ce carré que le test cliquait. J'ai vérifié avant de toucher au test que rien n'a changé pour le visiteur : dans Chromium, avant et après le point e, sur `/carte-terroirs-recherche`, `/carte-plantes-gps` et `/carte-europeana`, un clic de souris sur la pastille ouvre la fenêtre, et la touche Entrée aussi. Le test clique maintenant le contenu du marqueur quand sa boîte est vide ; il n'est ni ignoré ni assoupli, et les quatorze pages de carte passent. Ce qui change vraiment : à la souris, le carré invisible de 44 px à côté de chaque pastille n'est plus cliquable. Au doigt, tout est comme avant — y compris un défaut que j'ai vu au passage : sur `/carte-terroirs-recherche`, un toucher sur la première pastille n'ouvre pas la fenêtre, avant comme après (non cherché plus loin, point 23).
 
-**Sur téléphone, dix-huit pages défilent un peu plus de côté.** C'est la dégradation que j'ai trouvée ; elle est petite, et je la signale ici plutôt que de la corriger.
+**Sur téléphone, dix-huit pages défilent un peu plus de côté** *(retouche 4, 10.12 : seize ne défilent plus du tout, `/graphe-plante-molecule` défile de 2 px, `/admin/variety-images` reste à 100 px)*. C'est la dégradation que j'ai trouvée ; elle est petite, et je la signale ici plutôt que de la corriger.
 
 - Trois pages se mettent à défiler de côté, de 4 à 7 px : `/admin/molecule-kg-enrichment` (7 px), `/chronologie-botanique` (4 px), `/varietes/1` (4 px).
 - Quinze pages qui défilaient déjà défilent de 1 à 29 px de plus : `/admin/variety-images` (71 → 100), `/arbre-genealogique` (175 → 188), `/admin/molecules` (52 → 64), `/programmes-recherche/resines-cbd` (90 → 102), `/graphe-plante-molecule` (25 → 35), `/admin/sourcing` (18 → 27), `/admin/synergies`, `/laboratoire/matrice-interactive`, `/admin/validation`, `/admin/gbif-enrichment`, `/admin/thermal-matrix`, `/admin/enrichissements`, `/outils/generateur-formules`, `/synergies/graphe`, `/comparateur-terpenes`.
@@ -569,23 +572,100 @@ Sur grand écran, je n'ai trouvé aucune page dégradée. Les onglets ne sortent
 
 La cause, sur les quatre pages que j'ai ouvertes pour la chercher (`/admin/molecule-kg-enrichment`, `/admin/molecules`, `/arbre-genealogique`, `/varietes/1`) : une rangée de boutons qui ne revient pas à la ligne. La règle « bouton d'icône » de la feuille s'appliquait aussi aux boutons « icône et texte » et leur donnait 7,5 px de marge intérieure ; la classe Tailwind du bouton l'emporte maintenant (9 ou 11 px), et chaque bouton gagne 4 à 8 px de large. Sur `/admin/variety-images`, c'est une rangée d'onglets, pour la même raison. Je n'ai pas ouvert les treize autres une à une. C'est ce que demande le brief ; ces rangées débordaient déjà, ou tenaient à 8 px près. Exemple, `/admin/molecule-kg-enrichment` à 390 px :
 
-| Avant | Après |
-|---|---|
-| ![](captures/lot-e-etape-7/debordement-telephone-avant.jpg) | ![](captures/lot-e-etape-7/debordement-telephone-apres.jpg) |
+| Avant | Après le point e | Après les retouches |
+|---|---|---|
+| ![](captures/lot-e-etape-7/debordement-telephone-avant.jpg) | ![](captures/lot-e-etape-7/debordement-telephone-apres.jpg) | ![](captures/lot-e-etape-7/debordement-telephone-retouches.jpg) |
 
-Sur la capture « après », la barre du bas est coupée : dès qu'une page est plus large que l'écran, la barre s'étire à la largeur de la page. C'était déjà le cas sur les 71 pages qui défilaient de côté ; sur `/arbre-genealogique`, l'onglet « Menu » est hors de l'écran, avant comme après (point 22).
+Sur la capture « après le point e », la barre du bas est coupée : dès qu'une page est plus large que l'écran, la barre s'étire à la largeur de la page. C'était déjà le cas sur les 71 pages qui défilaient de côté ; sur `/arbre-genealogique`, l'onglet « Menu » est hors de l'écran, avant comme après (point 22 ; réglé par la retouche 3).
 
 Deux autres choses vues sur téléphone :
 
 - `/recherche-croisee` : six boutons de filtre font 37,5 px de haut au lieu de 44. Ils portent la classe `min-h-10` : c'est une classe Tailwind qui l'emporte, comme demandé.
 - Quatre pages sont plus hautes, de 9 à 54 px (`/galerie-botaniques`, `/recherche/fondements-theoriques`, `/admin/gbif-enrichment`, `/explorer-par-odeur`) ; 374 sont plus courtes.
 
-**Une panne plus ancienne, vue en regardant les fiches : non corrigée.** Une liste d'onglets (`TabsList`, `client/src/components/ui/tabs.tsx`) a une hauteur fixe de 36 px. Quand ses onglets tiennent sur plusieurs rangées, les rangées suivantes sortent de la liste. Sur téléphone, seule la première rangée se voit : une rangée sur neuf pour les 18 onglets de `/molecules/1`, une sur quatre pour les 17 onglets de `/plantes/1`. Les autres sont cachées sous la première carte, avant comme après le correctif. Sur grand écran, la deuxième rangée déborde sous la liste. 115 listes d'onglets en grille n'ont pas de hauteur libre. Le remède tient en une ligne (`h-9` → `h-auto min-h-9`) ; je l'ai essayé sans le garder, pour la capture de droite. Il change l'aspect de toutes les pages à onglets : c'est une décision à part (point 18).
+**Une panne plus ancienne, vue en regardant les fiches** *(corrigée par la retouche 1, 10.12)*. Une liste d'onglets (`TabsList`, `client/src/components/ui/tabs.tsx`) a une hauteur fixe de 36 px. Quand ses onglets tiennent sur plusieurs rangées, les rangées suivantes sortent de la liste. Sur téléphone, seule la première rangée se voit : une rangée sur neuf pour les 18 onglets de `/molecules/1`, une sur quatre pour les 17 onglets de `/plantes/1`. Les autres sont cachées sous la première carte, avant comme après le correctif. Sur grand écran, la deuxième rangée déborde sous la liste. 115 listes d'onglets en grille n'ont pas de hauteur libre. Le remède tient en une ligne (`h-9` → `h-auto min-h-9`) ; je l'ai essayé sans le garder, pour la capture de droite. Il change l'aspect de toutes les pages à onglets : c'est une décision à part (point 18).
 
-| `/molecules/1` à 390 px, avant | Après le point e | Avec le remède, non poussé |
+| `/molecules/1` à 390 px, avant | Après le point e | Après les retouches |
 |---|---|---|
-| ![](captures/lot-e-etape-7/onglets-fiche-molecule-avant.jpg) | ![](captures/lot-e-etape-7/onglets-fiche-molecule-apres.jpg) | ![](captures/lot-e-etape-7/onglets-fiche-molecule-remede.jpg) |
-| `/plantes/1` : ![](captures/lot-e-etape-7/onglets-fiche-plante-avant.jpg) | ![](captures/lot-e-etape-7/onglets-fiche-plante-apres.jpg) | ![](captures/lot-e-etape-7/onglets-fiche-plante-remede.jpg) |
+| ![](captures/lot-e-etape-7/onglets-fiche-molecule-avant.jpg) | ![](captures/lot-e-etape-7/onglets-fiche-molecule-apres.jpg) | ![](captures/lot-e-etape-7/onglets-fiche-molecule-retouches.jpg) |
+| `/plantes/1` : ![](captures/lot-e-etape-7/onglets-fiche-plante-avant.jpg) | ![](captures/lot-e-etape-7/onglets-fiche-plante-apres.jpg) | ![](captures/lot-e-etape-7/onglets-fiche-plante-retouches.jpg) |
+
+### Retouches de l'étape 7 (10.12)
+
+Quatre retouches demandées le 10.12 après la relecture de la #9, sur la même branche. Chacune a son test, poussé seul avant son correctif. Aucun droit d'accès, aucune procédure, aucune façon de charger les données n'est touché. Le tableur n'est pas modifié.
+
+| Retouche | Test (rouge, poussé seul) | Correctif |
+|---|---|---|
+| 1. Onglets sur plusieurs rangées | `25a618d`, puis `6b0d5c7` | `d155ea5`, puis `9d7b1e4` |
+| 2. Marges sur téléphone | `4cd6f70` | `53737c0` |
+| 3. Barre du bas | `c3e9f81` | `57baa11` |
+| 4. Rangées de boutons | `bc64ee0`, puis `ad1b064` | `448b698`, puis `5076430` |
+
+Un dernier commit corrige un test de l'étape 7, b, qui échouait une fois sur trois (« gamme Colombie ») : une course dans le test, pas une panne de la page. Détail dans « Résultat de chaque vérification ».
+
+**1. Onglets sur plusieurs rangées (point 18).** `TabsList` porte `h-auto min-h-9` au lieu de `h-9` : une liste sur une rangée garde ses 36 px, une liste sur plusieurs rangées grandit avec elles.
+
+- Le garde-fou ouvre `/molecules/1` et `/plantes/1` à 390 px : aucun onglet hors de sa liste (18 et 17 avant), aucun onglet recouvert, et le dernier se clique, sans forcer le clic.
+- Le balayage du site après ce seul correctif : 0 onglet hors de sa liste sur grand écran (13 avant), et 2 sur téléphone, sur `/graphe-molecules-familles-chimiques`. Cette liste fixait elle-même sa hauteur (`h-9`), et ses onglets font 44 px sur un écran tactile. Un second test lit chaque `<TabsList>` du client et refuse une hauteur fixe ; il en a trouvé deux, corrigées (`h-9` → `min-h-9` dans `ChemicalFamilyHierarchyGraph`, `h-7` → `min-h-7` dans `EntityQidPicker`, que le balayage n'ouvre pas).
+- Le balayage final : **0 onglet hors de sa liste, aux deux écrans, sur les 396 pages.**
+- Ce que cela change à l'œil. Sur téléphone, `/molecules/1` montre ses 18 onglets sur neuf rangées : la liste fait 582 px de haut, et la page 4 918 px au lieu de 4 251. `/plantes/1` : 17 onglets sur quatre rangées, 250 px. Deux libellés de `/molecules/1` touchent le bord de leur case (« Origines géographiques », « Parfums emblématiques »). Sur grand écran, `/molecules/1` et `/plantes/1` gagnent 32 px, six autres pages 2 px. À la souris, la liste d'`EntityQidPicker` devrait passer de 28 à 30 px : calculé d'après ses classes, non mesuré.
+
+| `/molecules/1` à 390 px, après les retouches | `/plantes/1` |
+|---|---|
+| ![](captures/lot-e-etape-7/onglets-fiche-molecule-retouches.jpg) | ![](captures/lot-e-etape-7/onglets-fiche-plante-retouches.jpg) |
+
+**2. Marges sur téléphone (points e et 19).** Jusqu'à 640 px, `index.css` donne à `.container` 1,5 rem de marge de côté et à `.grid` 1,5 rem d'écart : ce que la feuille tactile imposait avant sa mise en couche.
+
+- Le bloc est **hors couche**, comme les règles d'`index.css` qu'il doit battre (0,75 rem et 1 rem), et placé après la dernière d'entre elles : c'est sa place qui le fait gagner. C'est une règle hors couche de plus, contre la consigne que j'avais écrite dans `CLAUDE.md` ; je ne vois pas d'autre moyen sans mettre en couche tout `index.css` (point 19, qui attend). La consigne est précisée.
+- Les deux règles quittent `mobile-touch.css`, où elles ne servaient plus ; un commentaire dit où elles sont. La borne est celle de la feuille, `max-width: 640px` : 640 px compris.
+- `server/marges-telephone.test.ts` rejoue la cascade des règles hors couche d'`index.css` à 320, 360, 375, 390, 414 et 640 px, et vérifie qu'au-delà rien ne change (0,75 rem à 700 px, 1,5 rem à 800 px, 2 rem à 1280 px). Le garde-fou mesure à 390 px, sur l'accueil et sur `/rubriques/molecules` : chaque conteneur a 1,5 rem de chaque côté, chaque grille 1,5 rem d'écart, et l'écart mesuré entre deux éléments qui se suivent est bien 1,5 rem (22,5 px, le rem valant 15 px sur téléphone).
+- **Comme avant l'étape 7, la règle de `.grid` vaut pour toute grille**, pas seulement pour des cartes : l'en-tête d'une carte (22 px entre l'icône, le titre et la description, au lieu des 6 px de sa classe) et une liste d'onglets en grille (22 px entre deux onglets). C'est l'état d'avant l'étape 7, retrouvé tel quel.
+- Effet sur le défilement de côté : 36 pages qui défilaient déjà défilent de 1 à 13 px de plus qu'après le point e (11 px en médiane), parce que leur contenu trop large dispose de 22 px de moins. Comparé à l'état d'avant l'étape 7, qui avait ces mêmes marges, une seule page défile davantage : `/admin/variety-images` (71 → 100 px), depuis le point e.
+
+**3. Barre du bas (point 22).** Le point 22 ne disait que la moitié du défaut. Sur une page plus large que l'écran, Chromium ancre un élément fixe à une fenêtre agrandie à la largeur de la page, et dont la hauteur suit. La barre s'y étirait, et elle s'y posait : sur `/arbre-genealogique` (578 px de large, écran de 390 × 844), « Menu » était à 464 px de la gauche, et la barre à 1 188 px du haut, sous le bas de l'écran. On ne la voyait pas du tout ; la capture « après le point e » ci-dessous le montre.
+
+- `max-w-[100vw]` : la barre ne s'étire plus à la largeur de la page.
+- Un ancrage (`client/src/lib/ancrageEcran.ts`, branché dans `MobileBottomNav`) : quand la fenêtre où s'ancre un élément fixe est plus large que ce que l'écran montre, la barre se pose au bas de la fenêtre visuelle (`window.visualViewport`), à sa largeur, et l'y suit. Tant que la page tient dans l'écran, rien n'est écrit sur la barre. Un zoom des doigts sur une page qui tient dans l'écran n'ancre rien, la barre de défilement d'un ordinateur non plus.
+- `server/ancrage-ecran.test.ts` vérifie le calcul sur sept cas, avec les nombres que Chromium donne. Le garde-fou ouvre `/arbre-genealogique` à 390 px, puis élargit la page à 800 px : les quatre onglets tiennent dans l'écran, en largeur et en hauteur, et « Menu » ouvre le menu des sept rubriques. La page est élargie par le test parce que, depuis la retouche 4, elle ne défile plus de côté d'elle-même.
+- Mesuré sur une page qui défile encore de côté, `/admin/variety-images` (490 px de large) : barre de 0 à 390 px, à 783–844 px du haut ; « Menu » de 300 à 372 px.
+
+| `/arbre-genealogique` à 390 px, après le point e : pas de barre | Après les retouches | `/admin/variety-images`, plus large que l'écran, après les retouches |
+|---|---|---|
+| ![](captures/lot-e-etape-7/rangee-arbre-genealogique-apres.jpg) | ![](captures/lot-e-etape-7/rangee-arbre-genealogique-retouches.jpg) | ![](captures/lot-e-etape-7/barre-page-large-retouches.jpg) |
+
+**4. Les dix-huit pages qui défilaient un peu plus de côté.** Je les ai ouvertes une à une à 390 px, en relevant l'élément qui sort de l'écran.
+
+- **Seize ont la même cause** : une rangée `flex` sans retour à la ligne. Sur quinze, elle porte des boutons ; sur `/admin/thermal-matrix`, des chiffres. Même remède partout : `flex-wrap` sur la rangée, et sur la rangée « titre à gauche, boutons à droite » qui la contient, avec un écart (`gap-2`) pour que les deux lignes ne se touchent pas. 23 rangées dans 16 fichiers.
+- `/chronologie-botanique` avait une autre cause, une marge négative plus grande que la marge du conteneur : les marges de la retouche 2 la règlent, sans autre changement.
+- **`/admin/variety-images` est laissée** (100 px) : sa cause est une liste d'onglets qui ne peut pas rétrécir, pas une rangée de boutons. Il en reste aussi 2 px sur `/graphe-plante-molecule` (35 px avant). Voir le point 24.
+- **Trois pages de plus, même cause, même remède.** Les marges de la retouche 2 faisaient défiler à leur tour `/bibliographie` (2 px) et `/admin/bibliographie` (4 px) ; et le balayage final a trouvé `/plantes/1`, sans session, à 17 px (10 avant l'étape 7, 6 après le point e) : deux rangées de boutons de l'en-tête de la fiche, dont « Contribuer (connexion requise) », affiché sans session. 4 rangées dans 3 fichiers.
+- Le garde-fou ouvre ces dix-neuf pages à 390 px (`/plantes/1` sans session) et cherche un bouton, un lien ou un onglet qui sort de l'écran par la droite, hors d'une boîte qui défile. Il ne compte pas les pixels, qui dépendent de la police. Avant le correctif, il en trouvait sur quinze pages, puis sur `/plantes/1`.
+
+Défilement de côté à 390 px, avant l'étape 7 → après le point e → après les retouches :
+
+| Page | px | Page | px |
+|---|---|---|---|
+| `/admin/molecule-kg-enrichment` | 0 → 7 → 0 | `/arbre-genealogique` | 175 → 188 → 0 |
+| `/chronologie-botanique` | 0 → 4 → 0 | `/comparateur-terpenes` | 75 → 76 → 0 |
+| `/varietes/1` | 0 → 4 → 0 | `/admin/enrichissements` | 43 → 47 → 0 |
+| `/admin/gbif-enrichment` | 211 → 215 → 0 | `/graphe-plante-molecule` | 25 → 35 → **2** |
+| `/admin/molecules` | 52 → 64 → 0 | `/laboratoire/matrice-interactive` | 49 → 55 → 0 |
+| `/admin/synergies` | 106 → 112 → 0 | `/outils/generateur-formules` | 56 → 60 → 0 |
+| `/admin/thermal-matrix` | 5 → 9 → 0 | `/programmes-recherche/resines-cbd` | 90 → 102 → 0 |
+| `/admin/validation` | 31 → 36 → 0 | `/admin/sourcing` | 18 → 27 → 0 |
+| `/admin/variety-images` | 71 → 100 → **100** | `/synergies/graphe` | 43 → 45 → 0 |
+| `/bibliographie` | 21 → 0 → 0 | `/plantes/1` (sans session) | 10 → 6 → 0 |
+| `/admin/bibliographie` | 0 → 0 → 0 | | |
+
+`/bibliographie` et `/admin/bibliographie` valaient 2 et 4 px entre la retouche 2 et leur correctif.
+
+**Ce qui défile encore de côté sur téléphone : 49 pages** (71 avant l'étape 7). Je les ai ouvertes une à une pour en classer la cause, sans rien y corriger :
+
+- **24 pages : une liste d'onglets qui ne peut pas rétrécir** (point 24). De 2 px (`/graphe-plante-molecule`) à 1 175 px (`/visualisations`).
+- **10 pages : une rangée de boutons ou de liens qui ne revient pas à la ligne**, la cause des dix-huit, sur des pages qui défilaient déjà avant l'étape 7 et qui n'étaient pas dans la demande : `/admin/api-coverage`, `/admin/coconut-batch`, `/admin/historique`, `/admin/pubchem-batch`, `/admin/variety-genealogy-import`, `/gammes/colombie`, `/admin/enrichissements/ifra`, `/admin/enrichissements/pubchem-fiches`, `/recette/1`, `/recherche-compose`. Le même remède s'y applique (point 25).
+- **15 pages : autre chose** — un graphe ou un dessin plus large que l'écran, un tableau, ou un élément que la sonde n'a pas su désigner (`/graphe-relations`, 734 px ; `/reseau-liaisons`, `/admin/lotus-enrichment`, `/outils/calculateur-cout`, `/admin/import-csv-preview`, et dix autres de 1 à 33 px). Non cherché plus loin.
+
+**Deux mesures en hausse sur téléphone, que je signale.** Les boutons dont le texte dépasse : 178 sur 69 pages, contre 146 sur 59 après le point e et 171 sur 64 avant l'étape 7 ; ce sont pour l'essentiel des onglets en grille serrée, dont le libellé est plus large que la case (sur `/plantes/1`, des cases de 50 px pour « États botaniques »), et ils se voient maintenant qu'ils ne sont plus cachés. Les boutons de moins de 44 px : 87 contre 83, quatre de plus sur `/reseau-molecules-plantes` ; je n'ai pas cherché lesquels.
 
 ## Les six composants qu'aucune adresse n'atteint
 
@@ -788,6 +868,27 @@ Ce que le garde-fou vérifie de plus qu'après l'étape 6 : `/comparaison-molecu
 
 **Intégration continue.** Chaque commit de test est poussé seul : le contrôle « pnpm test » y est rouge, comme attendu, et redevient vert au commit suivant. Le test du point e (`37308aa`) est resté rouge pendant les points h, f et g, poussés avant son correctif : sur `b573086`, `26f6f50` et `f2fdf9c`, « pnpm test » échoue sur ses trois tests et sur eux seuls. Le résultat sur la tête de la branche se lit dans la pull request #9.
 
+### Après les retouches de l'étape 7 (10.12)
+
+Sur le code de `5076430`, base de test, poste de la session. Seuls un test du garde-fou et ce rapport ont changé depuis.
+
+| Vérification | Résultat |
+|---|---|
+| Chaque commit de test, avant son correctif | rouge, comme attendu, sur le poste : retouche 1, les deux tests du garde-fou (18 et 17 onglets hors de leur liste), puis le test qui lit le client (deux hauteurs fixes) ; retouche 2, 12 tests et 2 du garde-fou ; retouche 3, le test du calcul (fichier absent) et 1 du garde-fou (« Menu » à 464 px de la gauche, la barre à 1 188 px du haut) ; retouche 4, 1 test du garde-fou, sur quinze pages, puis sur `/plantes/1` |
+| `pnpm test` | vert : 143 fichiers, 1 896 tests, 1 ignoré |
+| `pnpm check` | vert |
+| `pnpm build:standalone` | vert |
+| `pnpm test:standalone`, en entier | vert : 156 tests sur 156 — 147 du garde-fou, 9 de la garde de l'administration. Trois passages : 156 sur 156 sur `448b698` ; 155 sur 156 sur `5076430` ; 156 sur 156 après la correction du test, voir ci-dessous |
+| Balayage de tout le site, après la retouche 1, après la retouche 4 et sur `448b698` | 396 pages, deux écrans, aucune erreur d'ouverture ; résultats dans « Étape 7 », e, et dans « Retouches de l'étape 7 » |
+
+Non rejoués, parce que ni le tableur, ni le menu, ni une route n'ont changé : `pnpm redirections --verifier`, `pnpm rubriques --verifier`, `pnpm fil-ariane --verifier`, `python3 analyze-navigation.py`. L'intégration continue rejoue l'audit de navigation et les liens internes.
+
+**Le passage à 155 sur 156.** Le test « gamme Colombie : le bouton d'une recette mène à sa fiche », écrit à l'étape 7, b, a lu le titre « COLOMBIE » au lieu de « Colombie I ». Ce n'est pas la page : c'est une course dans le test. Après le clic, l'adresse change tout de suite, mais le morceau de la fiche se charge encore ; pendant ce temps React garde l'ancienne page dans le document, cachée, et le test lisait son titre. Rejoué seul, il échouait une fois sur trois. Il attend maintenant que l'ancienne page soit retirée avant de lire le titre ; ce qu'il exige n'a pas changé. Rejoué seul dix fois : dix réussites. La course existait depuis l'étape 7 ; les retouches ne l'ont pas créée, elles ont pu la rendre plus fréquente (la page Colombie est plus longue à dessiner), je ne l'ai pas mesuré.
+
+Ce que le garde-fou vérifie de plus qu'après l'étape 7, à 390 px : sur `/molecules/1` et `/plantes/1`, tous les onglets dans leur liste, aucun recouvert, le dernier cliquable ; sur l'accueil et `/rubriques/molecules`, 1,5 rem de marge de côté et 1,5 rem d'écart ; sur `/arbre-genealogique` élargie à 800 px, les quatre onglets de la barre du bas dans l'écran et « Menu » qui ouvre le menu ; sur dix-neuf pages, aucun bouton, lien ni onglet hors de l'écran par la droite.
+
+**Intégration continue.** Les poussées se sont suivies de près, et une poussée annule les contrôles encore en cours de la précédente. « pnpm test » est rouge, comme attendu, sur les deux commits de test de la retouche 1 (`25a618d`, `6b0d5c7`). Sur les quatre autres commits de test (`4cd6f70`, `c3e9f81`, `bc64ee0`, `ad1b064`), les contrôles ont été annulés avant de finir : leur rouge n'est établi que sur le poste. Tout est vert sur `448b698` et sur `5076430` : 14 contrôles réussis, 2 ignorés (dont le déploiement sur Render, hors de `main`).
+
 ## Ce qui n'a pas pu être vérifié
 
 - **La vraie base.** Tout est vérifié sur la base de test. Les cinq pages en erreur de procédure s'y ouvrent ; je ne sais pas ce qu'elles font sur les données réelles. Requêtes en fin de rapport.
@@ -806,6 +907,9 @@ Ce que le garde-fou vérifie de plus qu'après l'étape 6 : `/comparaison-molecu
 - **Le point e, page par page, à l'œil.** J'ai regardé les quarante captures des dix pages et celles de dix autres pages que les mesures désignaient. Les 396 pages sont mesurées, pas regardées : une mesure ne voit pas une page devenue laide.
 - **Les 306 liens repointés, un à un.** Le test vérifie qu'aucun ne vise plus une adresse redirigée, et le test du plan que chaque adresse d'arrivée sert une page. Je ne les ai pas cliqués.
 - **Les deux pages protégées au point c, sur la vraie base.** Cowork n'y a trouvé aucune valeur fautive ; je n'ai vu que la base de test.
+- **La barre du bas quand le doigt déplace la page.** Sur une page plus large que l'écran, l'ancrage est vérifié à l'ouverture et après un élargissement de la page. Le suivi du doigt (glissement de côté, zoom) n'a pas pu être rejoué : dans Chromium réglé en téléphone, le geste simulé ne déplace pas la page. Il n'est vérifié que par le calcul (`server/ancrage-ecran.test.ts`). Et tout repose sur ce que fait Chromium émulé : je n'ai pas vu un vrai téléphone, ni Safari, où un élément fixe ne s'ancre peut-être pas de la même façon.
+- **Les retouches, à l'œil, au-delà des captures.** J'ai regardé les captures des dix pages et celles des retouches. Les 396 pages sont mesurées, pas regardées. `EntityQidPicker`, dont la liste d'onglets est retouchée, n'est ouvert ni par le balayage ni par le garde-fou.
+- **Le dernier balayage du site** date d'avant le correctif de la fiche plante (`5076430`) : `/plantes/1` a été remesurée à part, les 395 autres pages non.
 - **Le fil d'Ariane des 403 pages dans un navigateur.** Le test le calcule pour chaque page du plan ; le garde-fou le lit dans Chromium sur six pages.
 
 ## Ce qui reste ouvert
@@ -900,17 +1004,23 @@ Quinze entrées du menu d'avant l'étape 6 visaient une adresse redirigée, pour
 
 ### Après l'étape 7
 
-**18. Les onglets sur plusieurs rangées sont cachés** (hors périmètre, non corrigé). `TabsList` (`client/src/components/ui/tabs.tsx`) a une hauteur fixe de 36 px ; une liste en grille dont les onglets tiennent sur plusieurs rangées laisse les suivantes sortir, sous le contenu. Sur téléphone, `/molecules/1` ne montre qu'une rangée d'onglets sur neuf, `/plantes/1` une sur quatre ; 125 pages ont au moins un onglet qui sort de sa liste sur téléphone, avant comme après l'étape 7. Remède essayé, non poussé : `h-9` → `h-auto min-h-9`, une ligne, qui change l'aspect de toutes les pages à onglets. Captures dans « Étape 7 », e. **C'est la panne la plus gênante que j'aie vue sur téléphone ; elle demande une décision.**
+**18. Les onglets sur plusieurs rangées sont cachés** — *réglé le 10.12 (retouche 1) : `TabsList` porte `h-auto min-h-9`, plus aucun onglet ne sort de sa liste sur les 396 pages, aux deux écrans.* Constat d'origine : `TabsList` (`client/src/components/ui/tabs.tsx`) a une hauteur fixe de 36 px ; une liste en grille dont les onglets tiennent sur plusieurs rangées laisse les suivantes sortir, sous le contenu. Sur téléphone, `/molecules/1` ne montre qu'une rangée d'onglets sur neuf, `/plantes/1` une sur quatre ; 125 pages ont au moins un onglet qui sort de sa liste sur téléphone, avant comme après l'étape 7. Remède essayé, non poussé : `h-9` → `h-auto min-h-9`, une ligne, qui change l'aspect de toutes les pages à onglets. Captures dans « Étape 7 », e. **C'est la panne la plus gênante que j'aie vue sur téléphone ; elle demande une décision.**
 
-**19. `client/src/index.css` porte environ 1 700 lignes hors de toute couche**, qui l'emportent sur les classes Tailwind comme le faisait `mobile-touch.css` : marges de `.container` et écarts de `.grid` par largeur d'écran, champs de saisie à 16 px et 44 px, `table { display: block }` sur écran tactile, et d'autres. L'étape 7 n'en a mis en couche que trois blocs, ceux des boutons. Deux suites possibles : les marges de côté sur téléphone (11 px depuis le point e, 22 avant) se règlent là ; et tant que ces règles sont hors couche, une classe Tailwind posée sur un conteneur, une grille ou un champ peut rester sans effet.
+**19. `client/src/index.css` porte environ 1 700 lignes hors de toute couche** — *les marges de côté et l'écart des grilles sur téléphone sont réglés le 10.12 (retouche 2), par un bloc hors couche de plus ; le reste attend, avec l'aspect (ta décision du 10.12).* Elles l'emportent sur les classes Tailwind comme le faisait `mobile-touch.css` : marges de `.container` et écarts de `.grid` par largeur d'écran, champs de saisie à 16 px et 44 px, `table { display: block }` sur écran tactile, et d'autres. L'étape 7 n'en a mis en couche que trois blocs, ceux des boutons. Deux suites possibles : les marges de côté sur téléphone (11 px depuis le point e, 22 avant) se règlent là ; et tant que ces règles sont hors couche, une classe Tailwind posée sur un conteneur, une grille ou un champ peut rester sans effet.
 
-**20. Trois adresses sans route ni ligne du plan** : `/gammes/bio-lab`, `/formulation`, `/outils/calculateur`. L'ancien `server/redirections.test.ts` les citait comme servies ; elles affichent la page 404. Le test réécrit le constate. En cherchant les liens morts du point b, j'ai relevé une quarantaine d'autres adresses écrites dans le client qui ne mènent à aucune route (des liens bâtis à partir d'une donnée, pour la plupart) et des images absentes : je ne les ai ni vérifiées une à une ni corrigées. `server/liens-internes.test.ts` ne surveille que le menu, les visites guidées et deux pages.
+**20. Trois adresses sans route ni ligne du plan** *(attend : un relevé à part, plus tard — ta décision du 10.12)* : `/gammes/bio-lab`, `/formulation`, `/outils/calculateur`. L'ancien `server/redirections.test.ts` les citait comme servies ; elles affichent la page 404. Le test réécrit le constate. En cherchant les liens morts du point b, j'ai relevé une quarantaine d'autres adresses écrites dans le client qui ne mènent à aucune route (des liens bâtis à partir d'une donnée, pour la plupart) et des images absentes : je ne les ai ni vérifiées une à une ni corrigées. `server/liens-internes.test.ts` ne surveille que le menu, les visites guidées et deux pages.
 
-**21. L'onglet « Découvrir » s'allume sur `/connexion`, `/404`, `/favoris`, `/mes-favoris` et `/mon-tableau-de-bord`** : le tableur range ces pages dans la rubrique « Découvrir ». Si ce n'est pas voulu, c'est le tableur qu'il faut changer, pas la barre.
+**21. L'onglet « Découvrir » s'allume sur `/connexion`, `/404`, `/favoris`, `/mes-favoris` et `/mon-tableau-de-bord`** *(attend : à trancher dans le tableur, avec les lignes « à trancher » — ta décision du 10.12)* : le tableur range ces pages dans la rubrique « Découvrir ». Si ce n'est pas voulu, c'est le tableur qu'il faut changer, pas la barre.
 
-**22. La barre du bas sort de l'écran sur une page plus large que lui.** Sur téléphone, 64 pages défilent de côté (71 avant le point e) ; la barre s'y étire à la largeur de la page, et l'onglet « Menu », le dernier, peut se trouver hors de l'écran (`/arbre-genealogique`). Le défaut est celui de ces pages, pas de la barre ; il existait avec les cinq onglets. Les trois pages qui défilent de côté depuis le point e et les quinze qui défilent davantage sont listées dans « Étape 7 », e.
+**22. La barre du bas sort de l'écran sur une page plus large que lui** — *réglé le 10.12 (retouche 3) : la barre garde la largeur de l'écran et reste à son bas. Le constat ci-dessous ne disait que la largeur ; la barre passait aussi sous l'écran.* Sur téléphone, 64 pages défilent de côté (71 avant le point e) ; la barre s'y étire à la largeur de la page, et l'onglet « Menu », le dernier, peut se trouver hors de l'écran (`/arbre-genealogique`). Le défaut est celui de ces pages, pas de la barre ; il existait avec les cinq onglets. Les trois pages qui défilent de côté depuis le point e et les quinze qui défilent davantage sont listées dans « Étape 7 », e.
 
-**23. Relevés en passant, non corrigés.** `client/index.html` écrit `og:url` à `https://perfumum.manus.space/`. Le fil d'Ariane a toujours trois niveaux : une fiche a pour parent sa rubrique, pas sa liste (règle du brief). `/recherche-croisee` : six boutons de filtre à 37,5 px sur téléphone (`min-h-10`). `/carte-terroirs-recherche`, au doigt : un toucher sur la première pastille n'ouvre pas sa fenêtre (vu une fois, dans Chromium réglé en téléphone, avant comme après le point e ; non cherché plus loin). Sur écran tactile, la boîte de 44 px d'un marqueur de carte est posée à côté de sa pastille, pas centrée dessus.
+**23. Relevés en passant, non corrigés** *(`og:url` attend le choix du nom de domaine ; `/recherche-croisee` attend l'aspect ; la pastille de carte au doigt, plus tard — tes décisions du 10.12)*. `client/index.html` écrit `og:url` à `https://perfumum.manus.space/`. Le fil d'Ariane a toujours trois niveaux : une fiche a pour parent sa rubrique, pas sa liste (règle du brief). `/recherche-croisee` : six boutons de filtre à 37,5 px sur téléphone (`min-h-10`). `/carte-terroirs-recherche`, au doigt : un toucher sur la première pastille n'ouvre pas sa fenêtre (vu une fois, dans Chromium réglé en téléphone, avant comme après le point e ; non cherché plus loin). Sur écran tactile, la boîte de 44 px d'un marqueur de carte est posée à côté de sa pastille, pas centrée dessus.
+
+**24. Une liste d'onglets qui ne peut pas rétrécir fait défiler 24 pages de côté sur téléphone** (relevé le 10.12, non corrigé). `TabsList` est par défaut `inline-flex w-fit`, et `index.css` lui interdit le retour à la ligne sous 768 px (`[data-slot="tabs-list"] { flex-wrap: nowrap; overflow-x: auto }`, hors couche) : la règle veut une bande qui défile dans sa boîte, mais une boîte `w-fit` ne descend pas sous la largeur de son contenu, et c'est la page qui s'élargit. De 2 px (`/graphe-plante-molecule`) à 1 175 px (`/visualisations`) ; parmi elles `/plantes`, `/gammes`, `/outils`, `/terroirs/1`, et `/admin/variety-images`, la seule des dix-huit pages de la retouche 4 qui reste telle quelle. Une piste, **non essayée** : borner la liste à la largeur de son parent (`max-w-full`), pour que la bande défile dans sa boîte comme la règle le prévoit. Elle change toutes les listes d'onglets sur téléphone : c'est une décision à part, comme l'était le point 18.
+
+**25. Dix autres pages ont une rangée de boutons qui ne revient pas à la ligne** (relevé le 10.12, non corrigé : elles ne sont pas dans les dix-huit, et défilaient déjà de côté avant l'étape 7). La liste est dans « Retouches de l'étape 7 ». Même remède, `flex-wrap`. Quinze autres pages défilent de côté pour une autre raison, non cherchée.
+
+**26. Relevés pendant les retouches, non corrigés.** La règle `.grid { gap: 1.5rem }` d'`index.css` vaut pour toute grille sous 640 px, l'en-tête d'une carte et une liste d'onglets compris : c'est l'état d'avant l'étape 7, demandé tel quel, et il se réglera avec le point 19. Sur téléphone, la liste d'onglets de `/molecules/1` fait 582 px de haut (neuf rangées de 44 px, séparées de 22 px) : tout se voit, mais il faut faire défiler un écran presque entier avant le contenu. Des onglets en grille serrée ont un libellé plus large que leur case (`/plantes/1` : cinq colonnes de 50 px). Sur une page plus large que l'écran, l'en-tête du site, lui, n'est pas ancré comme la barre du bas ; je ne l'ai pas regardé.
 
 ## Requêtes à rejouer sur une copie de la vraie base
 
