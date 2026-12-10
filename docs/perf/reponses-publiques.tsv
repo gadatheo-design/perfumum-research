@@ -3,14 +3,15 @@ absorbeProfiles.getByPrototypeId	minimal	réponse lue	173		aucune
 absorbeProfiles.list	aucun	réponse lue	53686	300	publiques	/methodologie/echelle-absorbe-8-axes	
 accords.getById	minimal	réponse lue	304		aucune		
 accords.list	aucun	réponse lue	88612	300	les deux	/accords-dedies /anciennes/accords /bio-mineralis /recettes	/admin/accords
-advancedSearch.crossSearch	aucun	réponse lue	1615223	7474	publiques	/ /recherche-croisee	
+advancedSearch.crossSearch	aucun	réponse lue	1615250	7474	publiques	/ /recherche-croisee	
+advancedSearch.crossSearch	includeRelations=oui	réponse lue	1735234	7474	publiques	/ /recherche-croisee	
 advancedSearch.getCrossSearchFilterOptions	aucun	réponse lue	159974	7473	publiques	/ /recherche-croisee	
 advancedSearch.getFederatedSourcesStatus	aucun	réponse lue	2470	3	aucune		
 advancedSearch.getSearchSuggestions	minimal	réponse lue	2144	8	aucune		
 advancedSearch.getSearchSuggestions	limit=20	réponse lue	5335	20	aucune		
 advancedSearch.getSparqlTemplates	aucun	réponse lue	158	0	aucune		
-advancedSearch.moleculesByPlant	minimal	réponse lue	1155288	300	publiques	/relations-molecule-plante	
-advancedSearch.rawMaterialsByMolecule	minimal	réponse lue	959090	300	publiques	/relations-molecule-plante	
+advancedSearch.moleculesByPlant	minimal	réponse lue	1151796	300	publiques	/relations-molecule-plante	
+advancedSearch.rawMaterialsByMolecule	minimal	réponse lue	955598	300	publiques	/relations-molecule-plante	
 analyticalMethods.getByCategory	minimal	réponse lue	11	0	aucune		
 analyticalMethods.getById	minimal	réponse lue	542	0	aucune		
 analyticalMethods.getByMoleculeId	minimal	réponse lue	485	1	publiques	/molecules/:id	
@@ -55,8 +56,10 @@ bibliography.getByTerroir	minimal	réponse lue	11	0	aucune
 bibliography.getStats	aucun	réponse lue	1687	20	les deux	/bibliographie	/admin/bibliographic-enrichment /admin/bibliographie
 bibliography.list	aucun	réponse lue	295813	300	les deux	/axes-recherche/:code /bibliographie /graphe-relations /reseau-axes	/admin/bibliographic-enrichment /admin/bibliographie
 bibliography.list	limit=100000	réponse lue	295813	300	les deux	/axes-recherche/:code /bibliographie /graphe-relations /reseau-axes	/admin/bibliographic-enrichment /admin/bibliographie
+bibliography.list	limit=100000 hasLinks=oui	réponse lue	295813	300	les deux	/axes-recherche/:code /bibliographie /graphe-relations /reseau-axes	/admin/bibliographic-enrichment /admin/bibliographie
 bibliography.searchOpenAlex	minimal	source externe coupée			aucune		
 bibliography.searchOpenAlex	limit=20	source externe coupée			aucune		
+bibliography.searchOpenAlex	limit=20 openAccessOnly=oui	source externe coupée			aucune		
 bibliography.searchOpenAlexForMolecule	minimal	source externe coupée			aucune		
 bibliography.searchOpenAlexForMolecule	limit=20	source externe coupée			aucune		
 bibliographySources.getByExtractionMethod	minimal	réponse lue	211	1	aucune		
@@ -71,7 +74,7 @@ chemicalFamilies.getAllLinks	aucun	réponse lue	77999	300	publiques	/graphe-mole
 chemicalFamilies.getById	minimal	réponse lue	464		aucune		
 chemicalFamilies.getByType	minimal	réponse lue	13		aucune		
 chemicalFamilies.getMolecules	minimal	réponse lue	11	0	aucune		
-chemicalFamilies.getMoleculesById	minimal	réponse lue	387	1	publiques	/familles-chimiques /molecules	
+chemicalFamilies.getMoleculesById	minimal	réponse lue	387	1	publiques	/familles-chimiques	
 chemicalFamilies.list	aucun	réponse lue	260458	7473	aucune		
 chemicalFamilies.listAll	aucun	réponse lue	138375	300	publiques	/graphe-molecules-familles-chimiques /molecules	
 chemicalFamilies.listWithCount	aucun	réponse lue	105575	300	les deux	/familles-chimiques /graphe-familles-chimiques /hub-molecules	/admin/chemical-family-linking
@@ -107,9 +110,10 @@ coconutEnrichment.searchCompound	minimal	réponse lue	48	0	aucune
 coconutEnrichment.searchCompound	limit=100000	réponse lue	48	0	aucune		
 completude.getNetworkData	aucun	réponse lue	74426		publiques	/reseau-liaisons	
 completude.getNetworkData	limit=200	réponse lue	89507		publiques	/reseau-liaisons	
+completude.getNetworkData	limit=200 includeRecettes=oui includeRawMaterials=oui includeMolecules=oui	réponse lue	89507		publiques	/reseau-liaisons	
 contentStats.getAll	aucun	réponse lue	146		publiques	/relations-molecule-plante	
-contributor.getMoleculesForEnrichment	aucun	réponse lue	1908	1	aucune		
-contributor.getMoleculesForEnrichment	limit=100000	réponse lue	1908	1	aucune		
+contributor.getMoleculesForEnrichment	aucun	réponse lue	1898	1	aucune		
+contributor.getMoleculesForEnrichment	limit=100000	réponse lue	1898	1	aucune		
 contributor.searchPlants	minimal	réponse lue	11	0	les deux	/molecules/:id	/admin/liaisons/plantes-molecules /admin/plant-molecules
 contributor.searchPlants	limit=100000	réponse lue	11	0	les deux	/molecules/:id	/admin/liaisons/plantes-molecules /admin/plant-molecules
 correlations.getCorrelationStats	aucun	réponse lue	112		publiques	/correlations	
@@ -120,8 +124,8 @@ correlations.getTopFamilies	aucun	réponse lue	59	1	publiques	/correlations
 crossLinks.getPlantsByTerroir	minimal	réponse lue	170	1	publiques	/terroirs/:id	
 crossLinks.getRawMaterialsByMolecule	minimal	réponse lue	11	0	aucune		
 crossLinks.getRecettesByMolecule	minimal	réponse lue	276	2	publiques	/molecules/:id	
-crossLinks.getSimilarMolecules	minimal	réponse lue	9841	5	publiques	/molecules/:id	
-crossLinks.getSimilarMolecules	limit=100000	réponse lue	1073823	536	publiques	/molecules/:id	
+crossLinks.getSimilarMolecules	minimal	réponse lue	9779	5	publiques	/molecules/:id	
+crossLinks.getSimilarMolecules	limit=100000	réponse lue	1066936	536	publiques	/molecules/:id	
 crossLinks.getSimilarPlants	minimal	réponse lue	8711	5	publiques	/plantes/:id	
 crossLinks.getSimilarPlants	limit=100000	réponse lue	851786	472	publiques	/plantes/:id	
 crossLinks.getSimilarRawMaterials	minimal	réponse lue	5527	5	publiques	/matieres-premieres/:id/dossier	
@@ -162,6 +166,7 @@ europeana.countryDistribution	minimal	réponse lue	1044	15	publiques	/carte-euro
 europeana.countryDistribution	limit=50	réponse lue	1044	15	publiques	/carte-europeana	
 europeana.freeSearch	minimal	réponse lue	194	0	les deux	/galerie-olfactive /molecules/:id /plantes/:id /traditions-olfactives/:id	/admin/europeana /admin/sparql-explorer
 europeana.freeSearch	limit=100	réponse lue	194	0	les deux	/galerie-olfactive /molecules/:id /plantes/:id /traditions-olfactives/:id	/admin/europeana /admin/sparql-explorer
+europeana.freeSearch	limit=100 withFacets=oui	réponse lue	194	0	les deux	/galerie-olfactive /molecules/:id /plantes/:id /traditions-olfactives/:id	/admin/europeana /admin/sparql-explorer
 europeana.getRecord	minimal	réponse lue	281		aucune		
 europeana.resolveEntity	minimal	réponse lue	13		aucune		
 europeana.searchByMolecule	minimal	réponse lue	259	0	les deux	/molecules/:id /plantes/:id /traditions-olfactives/:id	/admin/sparql-explorer
@@ -205,14 +210,15 @@ flavornet.getUniquePercepts	aucun	réponse lue	11	0	publiques	/molecules /statis
 flavornet.searchByPercept	minimal	réponse lue	33769	199	publiques	/recherche-percepts	
 forceGraph.getAxisGraphData	aucun	réponse lue	50883	300	aucune		
 forceGraph.getReferencesAxesData	aucun	réponse lue	186478	600	publiques	/graphe-references-axes	
+forceGraph.getReferencesAxesData	includeReferences=oui	réponse lue	186478	600	publiques	/graphe-references-axes	
 formulas.getById	minimal	réponse lue	221	0	aucune		
-formulationTool.generateSuggestions	minimal	réponse lue	10610	4	publiques	/outils/formulation-par-synergies	
+formulationTool.generateSuggestions	minimal	réponse lue	10560	4	publiques	/outils/formulation-par-synergies	
 formulationTool.getByBaseMolecule	minimal	réponse lue	483	1	aucune		
 formulationTool.getById	minimal	réponse lue	477	0	aucune		
 formulationTool.getByType	minimal	réponse lue	28056	60	aucune		
 formulationTool.list	aucun	réponse lue	141434	300	publiques	/outils/formulation-par-synergies	
-fullProfiles.getMolecule	minimal	réponse lue	7010	1	aucune		
-fullProfiles.getPlant	minimal	réponse lue	7450	1	aucune		
+fullProfiles.getMolecule	minimal	réponse lue	7000	1	aucune		
+fullProfiles.getPlant	minimal	réponse lue	7440	1	aucune		
 fullProfiles.getTerroir	minimal	réponse lue	5588	1	aucune		
 gallery.getById	minimal	réponse lue	569	0	aucune		
 gallery.list	aucun	réponse lue	171592	300	les deux	/anciennes/plantes /plantes/:id /san-andres/echantillon/:id	/admin/galerie
@@ -223,6 +229,7 @@ genealogy.getAncestors	minimal	réponse lue	1275	5	aucune
 genealogy.getDescendants	minimal	réponse lue	1275	5	aucune		
 genealogy.getFullGenealogy	minimal	réponse lue	1355	1	aucune		
 genealogy.getGraphData	aucun	réponse lue	104791	300	publiques	/arbre-genealogique	
+genealogy.getGraphData	includeModern=oui includeLandraces=oui	réponse lue	104791	300	publiques	/arbre-genealogique	
 genealogy.getTree	minimal	réponse lue	587	1	aucune		
 genealogy.getTreeWithNames	minimal	réponse lue	478	1	publiques	/varietes/:id	
 genomicLinks.getStats	aucun	réponse lue	1420	17	aucune		
@@ -236,7 +243,7 @@ genomicLinks.plantLinks.getForReference	minimal	réponse lue	453	1	aucune
 genomicLinks.plantLinks.list	aucun	réponse lue	131105	300	aucune		
 geographicOrigins.getByCountry	minimal	réponse lue	11	0	aucune		
 geographicOrigins.getById	minimal	réponse lue	653		aucune		
-geographicOrigins.getMolecules	minimal	réponse lue	2073	1	aucune		
+geographicOrigins.getMolecules	minimal	réponse lue	2063	1	aucune		
 geographicOrigins.getMoleculesWithDetails	minimal	réponse lue	438	1	les deux	/carte-origines-molecules	/admin/molecule-origins
 geographicOrigins.list	aucun	réponse lue	197426	300	les deux	/origines-geographiques	/admin/molecule-origins /admin/terroirs-geocode
 geographicOrigins.listWithMoleculeCount	aucun	réponse lue	202826	300	les deux	/carte-origines-molecules	/admin/molecule-origins
@@ -265,8 +272,8 @@ goodscents.getMoleculesByDescriptor	limit=100000	réponse lue	11	0	aucune
 graphVisualization.getGraphData	aucun	réponse lue	96819	300	publiques	/graphe-references	
 graphVisualization.getReferenceDetails	minimal	réponse lue	1123	1	publiques	/graphe-references	
 graphVisualization.getStats	aucun	réponse lue	870	10	publiques	/graphe-references	
-home.getMoleculeOfTheDay	aucun	réponse lue	1996	0	publiques	/	
-home.getRecentActivity	aucun	réponse lue	14176	10	publiques	/	
+home.getMoleculeOfTheDay	aucun	réponse lue	1983	0	publiques	/	
+home.getRecentActivity	aucun	réponse lue	14126	10	publiques	/	
 ifra.getAllRestrictions	aucun	réponse lue	9098	38	aucune		
 ifra.getEnrichmentStats	aucun	réponse lue	128		les deux	/statistiques	/admin/enrichissements/ifra
 ifra.getMoleculeStatus	minimal	réponse lue	98		aucune		
@@ -279,10 +286,10 @@ ifraCategories.checkCompliance	minimal	réponse lue	118		publiques	/ifra
 ifraCategories.getByCode	minimal	réponse lue	13		aucune		
 ifraCategories.getStats	aucun	réponse lue	92		publiques	/ifra	
 ifraCategories.list	aucun	réponse lue	111746	300	publiques	/ifra	
-ifraCategories.searchByName	minimal	réponse lue	888657	300	aucune		
+ifraCategories.searchByName	minimal	réponse lue	885165	300	aucune		
 ifraRestrictions.getByMolecule	minimal	réponse lue	861	1	publiques	/molecules/:id	
-ifraRestrictions.getRestricted	aucun	réponse lue	443166	150	aucune		
-ifraRestrictions.list	aucun	réponse lue	888657	300	publiques	/ifra	
+ifraRestrictions.getRestricted	aucun	réponse lue	441421	150	aucune		
+ifraRestrictions.list	aucun	réponse lue	885165	300	publiques	/ifra	
 installations.getById	minimal	réponse lue	447		aucune		
 installations.list	aucun	réponse lue	133428	300	aucune		
 iucnEnrichment.batchSearchSpecies	minimal	réponse lue	117	1	aucune		
@@ -315,7 +322,7 @@ leafEconomies.list	aucun	réponse lue	323576	300	les deux	/san-andres	/admin/lia
 leafEconomies.search	minimal	réponse lue	323576	300	aucune		
 leafEconomies.withAnalysis	aucun	réponse lue	3199	3	aucune		
 leafEconomies.withoutAnalysis	aucun	réponse lue	11	0	aucune		
-linkingCoverage.getPlantMoleculeAuditStats	aucun	réponse lue	20225	10	les deux	/graphe-plante-molecule /graphe-terroir-plante-molecule /vue-connexions	/admin/audits/plantes-molecules /admin/liaisons/objectif-couverture
+linkingCoverage.getPlantMoleculeAuditStats	aucun	réponse lue	20215	10	les deux	/graphe-plante-molecule /graphe-terroir-plante-molecule /vue-connexions	/admin/audits/plantes-molecules /admin/liaisons/objectif-couverture
 lotus.previewPlant	minimal	réponse lue	86	0	aucune		
 markers.getByCivilization	minimal	réponse lue	11	0	aucune		
 markers.getByPeriod	minimal	réponse lue	11	0	aucune		
@@ -344,36 +351,39 @@ molecularSynergies.getSynergyMatrix	limit=100000	réponse lue	92168	300	aucune
 molecularSynergies.getWithMoleculeNames	aucun	réponse lue	106324	300	aucune		
 molecularSynergies.search	minimal	réponse lue	11460	34	aucune		
 molecule.getAllRelationships	aucun	réponse lue	695212	12300	publiques	/analyses	
-molecule.getById	minimal	réponse lue	2092	2	publiques	/terpene/:id	
+molecule.getById	minimal	réponse lue	2082	2	publiques	/terpene/:id	
 moleculeManager.getMolecules	aucun	réponse lue	341597	7474	aucune		
 moleculeManager.getPlants	aucun	réponse lue	263010	3782	aucune		
 moleculeManager.getVarietyGenealogy	minimal	réponse lue	232	1	publiques	/plantes/:id	
 moleculeNotes.get	minimal	réponse lue	13		aucune		
 moleculeOrigins.getByMolecule	minimal	réponse lue	900	1	publiques	/molecules/:id	
 moleculePlantSources.getByMolecule	minimal	réponse lue	1956	1	publiques	/relations-molecule-plante	
-moleculePlantSources.getByPlant	minimal	réponse lue	2120	1	publiques	/relations-molecule-plante	
-moleculeScientificData.getWithCas	aucun	réponse lue	189336	100	aucune		
-moleculeScientificData.getWithCas	limit=1000	réponse lue	1902640	1000	aucune		
-moleculeScientificData.getWithoutCas	aucun	réponse lue	1908	1	aucune		
-molecules.getAllPerfumeLinks	aucun	réponse lue	73380	300	publiques	/muscs /parfums	
+moleculePlantSources.getByPlant	minimal	réponse lue	2110	1	publiques	/relations-molecule-plante	
+moleculeScientificData.getWithCas	aucun	réponse lue	188050	100	aucune		
+moleculeScientificData.getWithCas	limit=500	réponse lue	944283	500	aucune		
+moleculeScientificData.getWithoutCas	aucun	réponse lue	1898	1	aucune		
+molecules.catalogue	aucun	réponse lue	27950	48	publiques	/molecules	
+molecules.catalogue	limit=200	réponse lue	117646	200	publiques	/molecules	
+molecules.catalogueFacets	aucun	réponse lue	282047	7473	publiques	/molecules	
+molecules.getAllPerfumeLinks	aucun	réponse lue	69888	300	publiques	/muscs /parfums	
 molecules.getByFamily	minimal	réponse lue	6591	30	publiques	/explorer-par-odeur	
 molecules.getByFamily	limit=100	réponse lue	22201	100	publiques	/explorer-par-odeur	
-molecules.getById	minimal	réponse lue	1897	0	publiques	/molecules/:id	
+molecules.getById	minimal	réponse lue	1887	0	publiques	/molecules/:id	
 molecules.getByName	minimal	réponse lue	45		publiques	/plantes/:id	
 molecules.getCOCONUTEnrichmentStats	aucun	réponse lue	77		aucune		
 molecules.getGlobalStats	aucun	réponse lue	260589	7473	publiques	/recherche-molecule	
 molecules.getOsmotheque	aucun	réponse lue	57	0	publiques	/osmotheque	
 molecules.getOsmotheque	limit=100	réponse lue	58	0	publiques	/osmotheque	
-molecules.getPerfumes	minimal	réponse lue	215	1	publiques	/molecules/:id	
+molecules.getPerfumes	minimal	réponse lue	205	1	publiques	/molecules/:id	
 molecules.getPlantsByMolecule	minimal	réponse lue	11396	6	publiques	/recherche-molecule	
 molecules.getPyrolysisProducts	minimal	réponse lue	11	0	aucune		
 molecules.getPyrolysisTransformations	minimal	réponse lue	11	0	publiques	/molecules/:id	
-molecules.getRecetteAuditStats	aucun	réponse lue	31471	10	les deux	/vue-connexions	/admin/audits/molecules-recettes
-molecules.getSimilar	minimal	réponse lue	5909	3	publiques	/terpene/:id	
-molecules.getSimilar	limit=100000	réponse lue	15195825	7473	publiques	/terpene/:id	
+molecules.getRecetteAuditStats	aucun	réponse lue	31360	10	les deux	/vue-connexions	/admin/audits/molecules-recettes
+molecules.getSimilar	minimal	réponse lue	5873	3	publiques	/terpene/:id	
+molecules.getSimilar	limit=50	réponse lue	98552	50	publiques	/terpene/:id	
 molecules.getSmilesStats	aucun	réponse lue	92		publiques	/structures	
-molecules.getSuggestionsByRadar	minimal	réponse lue	19605	10	publiques	/outils/generateur-formules	
-molecules.getSuggestionsByRadar	limit=50	réponse lue	99261	50	publiques	/outils/generateur-formules	
+molecules.getSuggestionsByRadar	minimal	réponse lue	19487	10	publiques	/outils/generateur-formules	
+molecules.getSuggestionsByRadar	limit=50	réponse lue	98623	50	publiques	/outils/generateur-formules	
 molecules.getSynergies	minimal	réponse lue	1878	10	publiques	/molecules/:id	
 molecules.getSynergies	limit=20	réponse lue	3681	20	publiques	/molecules/:id	
 molecules.getTimelineData	aucun	réponse lue	400344	1	aucune		
@@ -383,12 +393,12 @@ molecules.getUnenrichedForCOCONUT	limit=100000	réponse lue	11	0	aucune
 molecules.getUsageStats	minimal	réponse lue	45		aucune		
 molecules.listAllPyrolysis	aucun	réponse lue	73162	300	publiques	/pyrolyse	
 molecules.listChemicalClasses	aucun	réponse lue	618	19	publiques	/structures	
-molecules.listPage	aucun	réponse lue	189225	100	les deux	/bibliographie/export /comparaison-avancee /comparaison-molecules /comparaison-molecules-avancee /comparaison-molecules-simple /comparaison-radar /comparaison-recettes /comparateur-avance /comparateur-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /hub-molecules /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /molecules /mon-tableau-de-bord /outils/calculateur-cout /outils/editeur-formulation /outils/formulation-par-synergies /outils/generateur-formules /parcours-olfactif /recettes /recherche /recherche-profil-moleculaire /references /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/references-entites /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche
-molecules.listPage	limit=1000	réponse lue	1902541	1000	les deux	/bibliographie/export /comparaison-avancee /comparaison-molecules /comparaison-molecules-avancee /comparaison-molecules-simple /comparaison-radar /comparaison-recettes /comparateur-avance /comparateur-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /hub-molecules /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /molecules /mon-tableau-de-bord /outils/calculateur-cout /outils/editeur-formulation /outils/formulation-par-synergies /outils/generateur-formules /parcours-olfactif /recettes /recherche /recherche-profil-moleculaire /references /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/references-entites /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche
+molecules.listPage	aucun	réponse lue	187942	100	les deux	/anciennes/plantes /anciennes/terroirs /bibliographie/export /carte-terroirs-recherche /comparaison-avancee /comparaison-molecules /comparaison-molecules-avancee /comparaison-molecules-simple /comparaison-plantes /comparaison-radar /comparaison-recettes /comparateur-avance /comparateur-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /hub-molecules /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /molecules /mon-tableau-de-bord /outils/calculateur-cout /outils/editeur-formulation /outils/formulation-par-synergies /outils/generateur-formules /plantes/par-molecule /recettes /recherche /recherche-profil-moleculaire /references /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/galerie /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/imports/plantes-terroirs /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/liaisons/references-entites /admin/matieres/nouvelle /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche
+molecules.listPage	limit=500	réponse lue	944172	500	les deux	/anciennes/plantes /anciennes/terroirs /bibliographie/export /carte-terroirs-recherche /comparaison-avancee /comparaison-molecules /comparaison-molecules-avancee /comparaison-molecules-simple /comparaison-plantes /comparaison-radar /comparaison-recettes /comparateur-avance /comparateur-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /hub-molecules /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /molecules /mon-tableau-de-bord /outils/calculateur-cout /outils/editeur-formulation /outils/formulation-par-synergies /outils/generateur-formules /plantes/par-molecule /recettes /recherche /recherche-profil-moleculaire /references /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/galerie /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/imports/plantes-terroirs /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/liaisons/references-entites /admin/matieres/nouvelle /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche
 molecules.listWithSmiles	aucun	réponse lue	5666	20	publiques	/structures	
 molecules.listWithSmiles	limit=100	réponse lue	28620	100	publiques	/structures	
-molecules.search	minimal	réponse lue	19830	10	les deux	/gammes/raretes /plantes/:id /prototypes/c1 /prototypes/c2 /prototypes/c3 /prototypes/c4 /recette/:id	/admin/api-coverage /admin/bibliographic-enrichment /admin/contributions /admin/molecule-manager /admin/nose /admin/sparql-explorer
-molecules.search	limit=100000	réponse lue	15526069	7474	les deux	/gammes/raretes /plantes/:id /prototypes/c1 /prototypes/c2 /prototypes/c3 /prototypes/c4 /recette/:id	/admin/api-coverage /admin/bibliographic-enrichment /admin/contributions /admin/molecule-manager /admin/nose /admin/sparql-explorer
+molecules.search	minimal	réponse lue	18398	10	les deux	/gammes/raretes /plantes/:id /prototypes/c1 /prototypes/c2 /prototypes/c3 /prototypes/c4 /recette/:id	/admin/api-coverage /admin/bibliographic-enrichment /admin/contributions /admin/molecule-manager /admin/nose /admin/sparql-explorer
+molecules.search	limit=50	réponse lue	93632	50	les deux	/gammes/raretes /plantes/:id /prototypes/c1 /prototypes/c2 /prototypes/c3 /prototypes/c4 /recette/:id	/admin/api-coverage /admin/bibliographic-enrichment /admin/contributions /admin/molecule-manager /admin/nose /admin/sparql-explorer
 molecules.searchByName	minimal	réponse lue	7960	50	publiques	/recherche-molecule	
 moleculesQid.validateQidViaCas	minimal	réponse lue	187		aucune		
 navigation.getFeaturedItems	aucun	réponse lue	770		aucune		
@@ -400,9 +410,10 @@ network.getMoleculePlantsWithPercentages	minimal	réponse lue	11726	6	aucune
 network.getNetworkEntities	aucun	réponse lue	1180201	7474	publiques	/graphe-terroir-plante-molecule	
 network.getNetworkPlantMoleculeRelations	aucun	réponse lue	268048	3000	publiques	/graphe-terroir-plante-molecule	
 network.getNetworkTerroirPlantRelations	aucun	réponse lue	21970	300	publiques	/graphe-terroir-plante-molecule	
-network.getPlantMoleculesWithPercentages	minimal	réponse lue	24170	11	aucune		
-network.getRelationships	aucun	réponse lue	17143225		publiques	/graphe-familles-chimiques /hub-molecules /reseau	
+network.getPlantMoleculesWithPercentages	minimal	réponse lue	24036	11	aucune		
+network.getRelationships	aucun	réponse lue	490705		publiques	/graphe-familles-chimiques /hub-molecules /reseau	
 networkGraph.getFilteredNetworkData	aucun	réponse lue	521706	4132	publiques	/plantes /reseau-plantes-terroirs	
+networkGraph.getFilteredNetworkData	showPlants=oui showTerroirs=oui showMolecules=oui showRawMaterials=oui	réponse lue	521706	4132	publiques	/plantes /reseau-plantes-terroirs	
 networkGraph.getFullNetworkData	aucun	réponse lue	573448	4482	aucune		
 notes.getByEntity	minimal	réponse lue	13		publiques	/programmes-recherche/resines-cbd/:id /terpene/:id	
 notes.search	minimal	réponse lue	11	0	aucune		
@@ -413,6 +424,7 @@ olfactiveArchives.list	aucun	réponse lue	10916	25	aucune
 olfactiveArchives.list	limit=100000	réponse lue	133429	300	aucune		
 olfactiveArchives.listTraditions	aucun	réponse lue	33023	100	publiques	/archives-olfactives	
 olfactiveArchives.listTraditions	limit=100000	réponse lue	98704	300	publiques	/archives-olfactives	
+olfactiveArchives.listTraditions	limit=100000 withGettyOnly=oui	réponse lue	98704	300	publiques	/archives-olfactives	
 olfactiveArchives.search	minimal	réponse lue	10916	25	aucune		
 olfactiveArchives.search	limit=100000	réponse lue	133429	300	aucune		
 olfactiveArchives.traditionStats	aucun	réponse lue	61		publiques	/archives-olfactives	
@@ -434,11 +446,19 @@ p5data.stats	aucun	réponse lue	96		aucune
 parcoursOlfactif.getEnrichedPlantMoleculeLinks	aucun	réponse lue	43230	100	aucune		
 parcoursOlfactif.getEnrichedPlantMoleculeLinks	limit=1000	réponse lue	436588	1000	aucune		
 parcoursOlfactif.getFilterOptions	aucun	réponse lue	159955	7473	publiques	/parcours-olfactif	
-parcoursOlfactif.getMoleculesWithFilters	aucun	réponse lue	189225	100	aucune		
-parcoursOlfactif.getMoleculesWithFilters	limit=1000	réponse lue	1902541	1000	aucune		
-parcoursOlfactif.getPlantsWithFilters	aucun	réponse lue	6742704	3782	aucune		
+parcoursOlfactif.getMoleculesWithFilters	aucun	réponse lue	187942	100	aucune		
+parcoursOlfactif.getMoleculesWithFilters	limit=500	réponse lue	944172	500	aucune		
+parcoursOlfactif.getPlantsWithFilters	aucun	réponse lue	180462	100	aucune		
+parcoursOlfactif.getPlantsWithFilters	limit=500	réponse lue	904350	500	aucune		
 parcoursOlfactif.getStats	aucun	réponse lue	127		aucune		
 parcoursOlfactif.getTerroirsWithFilters	aucun	réponse lue	239076	300	aucune		
+parcoursOlfactif.moleculesDeLaPlante	minimal	réponse lue	1717	11	publiques	/parcours-olfactif	
+parcoursOlfactif.moleculesDeLaPlante	limit=200	réponse lue	1718	11	publiques	/parcours-olfactif	
+parcoursOlfactif.plantesDuTerroir	minimal	réponse lue	222	1	publiques	/parcours-olfactif	
+parcoursOlfactif.plantesDuTerroir	limit=200	réponse lue	223	1	publiques	/parcours-olfactif	
+parcoursOlfactif.terroirs	aucun	réponse lue	5398	48	publiques	/parcours-olfactif	
+parcoursOlfactif.terroirs	limit=200	réponse lue	22735	200	publiques	/parcours-olfactif	
+parcoursOlfactif.totaux	aucun	réponse lue	70		publiques	/parcours-olfactif	
 petrichor.list	aucun	réponse lue	65564	300	aucune		
 phylogeny.getAvailableGenera	aucun	réponse lue	30286	300	publiques	/phylogenetique	
 phylogeny.getConservationStats	minimal	ligne introuvable			aucune		
@@ -452,16 +472,17 @@ plantComposition.plantsWithoutMolecules	aucun	réponse lue	11	0	aucune
 plantComposition.preview	aucun	réponse lue	85	0	aucune		
 plantComposition.stats	aucun	réponse lue	131		aucune		
 plantMoleculeLinks.getByMolecule	minimal	réponse lue	11396	6	publiques	/molecules/:id	
-plantMoleculeLinks.getByPlant	minimal	réponse lue	23795	11	aucune		
-plantMoleculeLinks.getSignatureMolecules	minimal	réponse lue	2038	1	aucune		
-plantMoleculeLinks.listPage	aucun	réponse lue	43230	100	les deux	/bibliographie/export /comparaison-avancee /comparaison-molecules /comparaison-molecules-avancee /comparaison-molecules-simple /comparaison-radar /comparaison-recettes /comparateur-avance /comparateur-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /hub-molecules /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /molecules /mon-tableau-de-bord /outils/calculateur-cout /outils/editeur-formulation /outils/formulation-par-synergies /outils/generateur-formules /parcours-olfactif /recherche /recherche-profil-moleculaire /references /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/references-entites /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche
-plantMoleculeLinks.listPage	limit=1000	réponse lue	436588	1000	les deux	/bibliographie/export /comparaison-avancee /comparaison-molecules /comparaison-molecules-avancee /comparaison-molecules-simple /comparaison-radar /comparaison-recettes /comparateur-avance /comparateur-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /hub-molecules /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /molecules /mon-tableau-de-bord /outils/calculateur-cout /outils/editeur-formulation /outils/formulation-par-synergies /outils/generateur-formules /parcours-olfactif /recherche /recherche-profil-moleculaire /references /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/references-entites /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche
+plantMoleculeLinks.getByPlant	minimal	réponse lue	23661	11	aucune		
+plantMoleculeLinks.getSignatureMolecules	minimal	réponse lue	2028	1	aucune		
+plantMoleculeLinks.listPage	aucun	réponse lue	43230	100	les deux	/anciennes/plantes /anciennes/terroirs /bibliographie/export /carte-terroirs-recherche /comparaison-avancee /comparaison-molecules /comparaison-molecules-avancee /comparaison-molecules-simple /comparaison-plantes /comparaison-radar /comparaison-recettes /comparateur-avance /comparateur-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /hub-molecules /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /mon-tableau-de-bord /outils/calculateur-cout /outils/editeur-formulation /outils/formulation-par-synergies /outils/generateur-formules /plantes/par-molecule /recherche /recherche-profil-moleculaire /references /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/galerie /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/imports/plantes-terroirs /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/liaisons/references-entites /admin/matieres/nouvelle /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche
+plantMoleculeLinks.listPage	limit=1000	réponse lue	436588	1000	les deux	/anciennes/plantes /anciennes/terroirs /bibliographie/export /carte-terroirs-recherche /comparaison-avancee /comparaison-molecules /comparaison-molecules-avancee /comparaison-molecules-simple /comparaison-plantes /comparaison-radar /comparaison-recettes /comparateur-avance /comparateur-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /hub-molecules /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /mon-tableau-de-bord /outils/calculateur-cout /outils/editeur-formulation /outils/formulation-par-synergies /outils/generateur-formules /plantes/par-molecule /recherche /recherche-profil-moleculaire /references /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/galerie /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/imports/plantes-terroirs /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/liaisons/references-entites /admin/matieres/nouvelle /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche
 plantSamples.getByPlant	minimal	réponse lue	834	1	publiques	/plantes/:id	
-plantStatistics.getPlantMoleculesWithIfra	minimal	réponse lue	27634	11	publiques	/plantes/:id	
+plantStatistics.getPlantMoleculesWithIfra	minimal	réponse lue	27500	11	publiques	/plantes/:id	
 plantStatistics.getPlantWithDetails	minimal	réponse lue	4943	1	publiques	/plantes/:id	
-plantStatistics.searchByMolecule	minimal	réponse lue	6742704	3782	aucune		
+plantStatistics.searchByMolecule	minimal	réponse lue	180462	100	aucune		
+plantStatistics.searchByMolecule	limit=500	réponse lue	904350	500	aucune		
 plantStatistics.searchByTerroir	minimal	réponse lue	1706	1	aucune		
-plantTerroirs.getAll	aucun	réponse lue	24778	300	les deux	/anciennes/terroirs /carte-interactive-terroirs /carte-terroirs-plantes /parcours-olfactif /plantes	/admin/liaisons/plantes-terroirs
+plantTerroirs.getAll	aucun	réponse lue	24778	300	les deux	/anciennes/terroirs /carte-interactive-terroirs /carte-terroirs-plantes /plantes	/admin/liaisons/plantes-terroirs
 plantTerroirs.getByTerroir	minimal	réponse lue	267	1	les deux	/carte-interactive-terroirs /carte-terroirs /carte-terroirs-plantes /plantes	/admin/liaisons/plantes-terroirs
 plantTerroirs.getNetworkStats	aucun	réponse lue	81		les deux	/carte-interactive-terroirs /carte-terroirs /carte-terroirs-plantes /graphe-terroir-plante-molecule /plantes /reseau-plantes-terroirs /vue-connexions	/admin/liaisons/plantes-terroirs
 plantVarieties.getAll	aucun	réponse lue	324973	300	les deux	/carte-varietes /plantes /varietes/:id	/admin/import-export-plants
@@ -476,7 +497,12 @@ plantVarieties.getPlants	aucun	réponse lue	318633	3782	les deux	/matieres-premi
 plantVarieties.getTobaccoVarieties	aucun	réponse lue	109919	38	publiques	/anciennes/varietes	
 plantVarieties.getUniqueCountries	aucun	réponse lue	7102	300	publiques	/anciennes/varietes	
 plantVarieties.getWithFilters	aucun	réponse lue	869008	300	publiques	/anciennes/varietes	
-plantVarieties.getWithMolecules	minimal	réponse lue	27731	11	publiques	/varietes/:id	
+plantVarieties.getWithMolecules	minimal	réponse lue	27597	11	publiques	/varietes/:id	
+plants.catalogue	aucun	réponse lue	13893	48	publiques	/plantes	
+plants.catalogue	limit=200	réponse lue	58638	200	publiques	/plantes	
+plants.catalogueConservation	aucun	réponse lue	9714	48	publiques	/conservation	
+plants.catalogueConservation	limit=200	réponse lue	40702	200	publiques	/conservation	
+plants.catalogueFacets	aucun	réponse lue	409	8	publiques	/conservation /plantes	
 plants.getByCategory	minimal	réponse lue	11	0	aucune		
 plants.getByDominantMolecule	minimal	réponse lue	6526	50	publiques	/plantes/:id	
 plants.getByDominantMolecule	limit=100	réponse lue	13068	100	publiques	/plantes/:id	
@@ -486,20 +512,24 @@ plants.getCertificationStats	aucun	réponse lue	96		publiques	/mon-tableau-de-bo
 plants.getEndangered	aucun	réponse lue	912440	2101	aucune		
 plants.getFamiliesWithCategories	aucun	réponse lue	309501	3782	publiques	/famille/:name /phylogenetique	
 plants.getFamilyStats	aucun	réponse lue	131273	3782	publiques	/famille/:name	
-plants.getMolecules	minimal	réponse lue	23795	11	publiques	/carte-terroirs-recherche	
+plants.getMolecules	minimal	réponse lue	23661	11	publiques	/carte-terroirs-recherche	
 plants.getPerfumes	minimal	réponse lue	313	1	publiques	/plantes/:id	
 plants.getSeasonalVariations	minimal	réponse lue	307	1	publiques	/plantes/:id	
 plants.getTaxonomyTree	minimal	réponse lue	5287	0	publiques	/plantes/:id	
-plants.getWithGPS	aucun	réponse lue	6742704	3782	publiques	/carte-plantes-gps	
+plants.getTaxonomyTree	useWikidata=oui	réponse lue	5287	0	publiques	/plantes/:id	
+plants.getWithGPS	aucun	réponse lue	1134277	3782	publiques	/carte-plantes-gps	
 plants.getWithGPSByCategory	minimal	réponse lue	11	0	aucune		
-plants.getWithImages	aucun	réponse lue	6742704	3782	aucune		
+plants.getWithImages	aucun	réponse lue	180462	100	aucune		
+plants.getWithImages	limit=500	réponse lue	904350	500	aucune		
 plants.getWithoutImages	aucun	réponse lue	11	0	aucune		
-plants.list	aucun	réponse lue	6742704	3782	les deux	/anciennes/plantes /anciennes/terroirs /carte-terroirs-recherche /comparaison-plantes /conservation /explorer-par-odeur /gammes /graphe-axes-thematiques /graphe-relations /hub-molecules /molecules /parcours-olfactif /plantes /plantes/par-molecule /recettes /recherche /recherche-profil-moleculaire	/admin/bibliographie /admin/contributions/ajouter-simple /admin/galerie /admin/gestion /admin/import-export-plants /admin/imports/csv-validation /admin/imports/plantes-terroirs /admin/liaisons/objectif-couverture /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/liaisons/references-entites /admin/matieres/nouvelle
 plants.listFamilies	aucun	réponse lue	123709	3782	publiques	/anciennes/plantes	
+plants.listPage	aucun	réponse lue	180462	100	les deux	/anciennes/plantes /anciennes/terroirs /bibliographie/export /carte-terroirs-recherche /comparaison-avancee /comparaison-molecules /comparaison-molecules-avancee /comparaison-molecules-simple /comparaison-plantes /comparaison-radar /comparaison-recettes /comparateur-avance /comparateur-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /hub-molecules /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /molecules /mon-tableau-de-bord /outils/calculateur-cout /outils/editeur-formulation /outils/formulation-par-synergies /outils/generateur-formules /plantes/par-molecule /recettes /recherche /recherche-profil-moleculaire /references /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/galerie /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/imports/plantes-terroirs /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/liaisons/references-entites /admin/matieres/nouvelle /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche
+plants.listPage	limit=500	réponse lue	904350	500	les deux	/anciennes/plantes /anciennes/terroirs /bibliographie/export /carte-terroirs-recherche /comparaison-avancee /comparaison-molecules /comparaison-molecules-avancee /comparaison-molecules-simple /comparaison-plantes /comparaison-radar /comparaison-recettes /comparateur-avance /comparateur-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /hub-molecules /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /molecules /mon-tableau-de-bord /outils/calculateur-cout /outils/editeur-formulation /outils/formulation-par-synergies /outils/generateur-formules /plantes/par-molecule /recettes /recherche /recherche-profil-moleculaire /references /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/galerie /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/imports/plantes-terroirs /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/liaisons/references-entites /admin/matieres/nouvelle /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche
+plants.listPage	limit=500 withGps=oui	réponse lue	904350	500	les deux	/anciennes/plantes /anciennes/terroirs /bibliographie/export /carte-terroirs-recherche /comparaison-avancee /comparaison-molecules /comparaison-molecules-avancee /comparaison-molecules-simple /comparaison-plantes /comparaison-radar /comparaison-recettes /comparateur-avance /comparateur-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /hub-molecules /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /molecules /mon-tableau-de-bord /outils/calculateur-cout /outils/editeur-formulation /outils/formulation-par-synergies /outils/generateur-formules /plantes/par-molecule /recettes /recherche /recherche-profil-moleculaire /references /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/galerie /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/imports/plantes-terroirs /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/liaisons/references-entites /admin/matieres/nouvelle /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche
 plantsConservation.getConservationStatus	minimal	réponse lue	291	0	publiques	/plantes/:id	
 plantsConservation.getPlantsByZone	minimal	réponse lue	303	1	publiques	/patrimoine-menace	
 plantsConservation.listGeographicZones	aucun	réponse lue	151850	300	publiques	/patrimoine-menace	
-plantsConservation.listThreatened	aucun	réponse lue	5243500	2942	publiques	/patrimoine-menace	
+plantsConservation.listThreatened	aucun	réponse lue	962600	2942	publiques	/patrimoine-menace	
 powoKew.getDistribution	minimal	réponse lue	44		aucune		
 powoKew.getSynonyms	minimal	réponse lue	38	0	aucune		
 powoKew.getTaxonDetails	minimal	réponse lue	36		aucune		
@@ -531,7 +561,7 @@ rawMaterials.getCategories	aucun	réponse lue	225	17	publiques	/matieres-premier
 rawMaterials.getDetail	minimal	réponse lue	1616	2	publiques	/matieres-premieres/:id	
 rawMaterials.getFiltered	aucun	réponse lue	10724	24	publiques	/recette/:id	
 rawMaterials.getFiltered	limit=100000	réponse lue	132516	300	publiques	/recette/:id	
-rawMaterials.getMolecules	minimal	réponse lue	2084	1	publiques	/matieres-premieres/:id/dossier	
+rawMaterials.getMolecules	minimal	réponse lue	2074	1	publiques	/matieres-premieres/:id/dossier	
 rawMaterials.getMsSpectra	minimal	réponse lue	112	1	publiques	/matieres-premieres/:id/dossier	
 rawMaterials.getOrigins	aucun	réponse lue	6202	300	aucune		
 rawMaterials.getRecettes	minimal	réponse lue	235	1	publiques	/matieres-premieres/:id	
@@ -541,20 +571,22 @@ recette.getById	minimal	réponse lue	11510	25	publiques	/recette/:id
 recette.getNetwork	aucun	réponse lue	18729	100	publiques	/reseau-recettes	
 recetteRawMaterials.getByRawMaterial	minimal	réponse lue	235	1	aucune		
 recetteRawMaterials.getByRecette	minimal	réponse lue	349	1	publiques	/recette/:id	
-recettes.getAllWithMolecules	aucun	réponse lue	3884738	70	les deux	/graphe-molecules-recettes	/admin/liaisons/molecules-recettes
+recettes.catalogue	aucun	réponse lue	18775	48	publiques	/recettes	
+recettes.catalogue	limit=200	réponse lue	77675	200	publiques	/recettes	
+recettes.getAllWithMolecules	aucun	réponse lue	261373	70	les deux	/graphe-molecules-recettes	/admin/liaisons/molecules-recettes
 recettes.getById	minimal	réponse lue	750		publiques	/programmes-recherche/resines-cbd/:id	
 recettes.getByMoleculeName	minimal	réponse lue	11	0	publiques	/plantes/:id	
 recettes.getByMoleculeName	limit=100000	réponse lue	11	0	publiques	/plantes/:id	
 recettes.getFormulesReference	minimal	réponse lue	319	1	publiques	/recette/:id	
-recettes.getMolecules	minimal	réponse lue	51950	25	publiques	/programmes-recherche/resines-cbd/:id	
+recettes.getMolecules	minimal	réponse lue	51632	25	publiques	/programmes-recherche/resines-cbd/:id	
 recettes.getParent	minimal	réponse lue	750		publiques	/recette/:id	
 recettes.getTLWithTerpProfiles	aucun	réponse lue	11	0	aucune		
 recettes.getTerpProfiles	minimal	réponse lue	836	1	publiques	/recette/:id	
 recettes.getVariations	minimal	réponse lue	1510	2	publiques	/recette/:id	
-recettes.getWithMoleculesForCompare	minimal	réponse lue	55118	1	publiques	/comparaison-recettes	
+recettes.getWithMoleculesForCompare	minimal	réponse lue	54800	1	publiques	/comparaison-recettes	
 recettes.getWithoutMolecules	minimal	réponse lue	11	0	aucune		
 recettes.list	aucun	réponse lue	377863	492	les deux	/bibliographie/export /comparaison-molecules /comparaison-recettes /comparateur-avance /evolution-recettes /gammes /graphe-axes-thematiques /graphe-relations /hub-molecules /laboratoire/recettes /matieres-premieres/:id /molecules /programmes-recherche/resines-cbd /recettes /recettes-tagetes-lucida /terpene/:id	/admin/bibliographic-enrichment /admin/bibliographie /admin/gestion /admin/imports/molecules-recettes /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/molecule-manager /admin/nose /admin/recettes /admin/sparql-explorer /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche
-recettes.listWithRadar	aucun	réponse lue	187370	492	publiques	/flux-recettes /heatmap-correlations /profils-radar-enrichis /recettes	
+recettes.listWithRadar	aucun	réponse lue	187370	492	publiques	/flux-recettes /heatmap-correlations /profils-radar-enrichis	
 rechercheRadicale.getById	minimal	réponse lue	432		aucune		
 rechercheRadicale.getBySerie	minimal	réponse lue	11	0	aucune		
 rechercheRadicale.list	aucun	réponse lue	127214	300	publiques	/recherche-radicale	
@@ -567,7 +599,7 @@ recipes.getStats	aucun	réponse lue	12747	300	publiques	/recettes-cigarillos
 recommendations.fromFavorites	minimal	réponse lue	514	2	publiques	/mon-tableau-de-bord	
 recommendations.fromFavorites	limit=100000	réponse lue	514	2	publiques	/mon-tableau-de-bord	
 recommendations.similarMolecules	minimal	réponse lue	1275	5	publiques	/molecules/:id	
-recommendations.similarMolecules	limit=100000	réponse lue	2071864	7473	publiques	/molecules/:id	
+recommendations.similarMolecules	limit=50	réponse lue	12824	50	publiques	/molecules/:id	
 recommendations.similarRecettes	minimal	réponse lue	1293	5	publiques	/recette/:id	
 recommendations.similarRecettes	limit=100000	réponse lue	131636	491	publiques	/recette/:id	
 referenceCitations.getById	minimal	réponse lue	391		aucune		
@@ -684,7 +716,7 @@ sustainableAlternatives.getByType	minimal	réponse lue	35904	50	aucune
 sustainableAlternatives.getStats	aucun	réponse lue	734	6	publiques	/alternatives-durables	
 sustainableAlternatives.list	aucun	réponse lue	214984	300	aucune		
 sustainableAlternatives.listGroupedBySpecies	aucun	réponse lue	256168	300	aucune		
-sustainableAlternatives.listThreatenedWithAlternatives	aucun	réponse lue	4746597	2522	publiques	/alternatives-durables	
+sustainableAlternatives.listThreatenedWithAlternatives	aucun	réponse lue	846873	2522	publiques	/alternatives-durables	
 sustainableAlternatives.search	aucun	réponse lue	214984	300	publiques	/alternatives-durables	
 synergies.getAllForGenerator	aucun	réponse lue	561171	300	publiques	/outils/formulation-par-synergies /outils/generateur-formules	
 synergies.getAllMoleculeSynergies	aucun	réponse lue	88030	300	les deux	/correlations /molecules/:id /synergies /synergies-heatmap	/admin/synergies
@@ -696,7 +728,7 @@ synergies.getGraphVisualizationData	aucun	réponse lue	267310	600	publiques	/syn
 synergies.getStats	aucun	réponse lue	213	5	publiques	/synergies	
 synergies.getSuggestions	aucun	réponse lue	4345	10	publiques	/suggestions-synergies	
 synergies.getSuggestions	limit=50	réponse lue	21029	50	publiques	/suggestions-synergies	
-synergies.getSuggestionsForMolecule	minimal	réponse lue	2245	1	aucune		
+synergies.getSuggestionsForMolecule	minimal	réponse lue	2235	1	aucune		
 synergies.getSuggestionsForMolecules	minimal	réponse lue	45	1	publiques	/outils/formulation-par-synergies	
 synergies.list	aucun	réponse lue	81940	300	les deux	/comparaison-molecules /laboratoire/matrice-interactive /laboratoire/statistiques /synergies /tabac/:id	/admin/synergies /admin/tableau-recherche
 system.health	minimal	réponse lue	20		aucune		
@@ -712,7 +744,7 @@ terpProfiles.getById	minimal	réponse lue	794	0	aucune
 terpProfiles.getByProfileId	minimal	réponse lue	13		aucune		
 terpProfiles.getByUsage	minimal	réponse lue	11	0	aucune		
 terpProfiles.getForTagetesLucida	aucun	réponse lue	11	0	aucune		
-terpProfiles.getMolecules	minimal	réponse lue	2038	1	aucune		
+terpProfiles.getMolecules	minimal	réponse lue	2028	1	aucune		
 terpProfiles.getPlants	minimal	réponse lue	1758	1	aucune		
 terpProfiles.getRecettes	minimal	réponse lue	1584	2	aucune		
 terpProfiles.list	aucun	réponse lue	244848	300	publiques	/recettes-tagetes-lucida /san-andres/profils-terpeniques /san-andres/profils-terpeniques/comparaison	
@@ -725,7 +757,7 @@ terpeneSynergies.listAll	aucun	réponse lue	68954	300	publiques	/matrice-synergi
 territoriesAdmin.getTerritoriesPlants	minimal	réponse lue	11	0	aucune		
 terroirSpecialties.getByPlant	minimal	réponse lue	1318	1	aucune		
 terroirSpecialties.getByTerroir	minimal	réponse lue	3338	1	aucune		
-terroirs.getAll	aucun	réponse lue	239076	300	les deux	/anciennes/terroirs /carte-interactive-terroirs /carte-terroirs /carte-terroirs-plantes /graphe-axes-thematiques /graphe-relations /matieres-premieres/:id /parcours-olfactif /plantes /reseau-plantes-terroirs	/admin/bibliographic-enrichment /admin/bibliographie /admin/imports/plantes-terroirs /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/matieres/nouvelle /admin/molecule-manager /admin/nose /admin/sparql-explorer
+terroirs.getAll	aucun	réponse lue	239076	300	les deux	/anciennes/terroirs /carte-interactive-terroirs /carte-terroirs /carte-terroirs-plantes /graphe-axes-thematiques /graphe-relations /matieres-premieres/:id /plantes /reseau-plantes-terroirs	/admin/bibliographic-enrichment /admin/bibliographie /admin/imports/plantes-terroirs /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/matieres/nouvelle /admin/molecule-manager /admin/nose /admin/sparql-explorer
 terroirs.getByCountry	minimal	réponse lue	11	0	aucune		
 terroirs.getById	minimal	réponse lue	789	0	publiques	/terroirs/:id	
 thematicAxes.getAll	aucun	réponse lue	96455	300	publiques	/references /references-par-axe	
