@@ -187,7 +187,7 @@ export default function GbifEnrichment() {
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <Globe className="h-6 w-6 text-emerald-500" />
@@ -197,7 +197,7 @@ export default function GbifEnrichment() {
             Global Biodiversity Information Facility — distribution géographique et nomenclature botanique
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {stats?.status === "ok" ? (
             <Badge variant="outline" className="border-green-500/50 text-green-600 text-xs">
               <CheckCircle2 className="h-3 w-3 mr-1" /> GBIF en ligne

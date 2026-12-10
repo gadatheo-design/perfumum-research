@@ -185,7 +185,7 @@ function KGSearchTab() {
             onKeyDown={e => e.key === "Enter" && setSearchId(Number(moleculeId))}
           />
         </div>
-        <div className="flex items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           <Button onClick={() => setSearchId(Number(moleculeId))} disabled={!moleculeId}>
             <Search className="h-4 w-4 mr-2" /> Interroger Wikidata
           </Button>

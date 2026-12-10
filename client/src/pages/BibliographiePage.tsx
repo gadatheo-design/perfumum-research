@@ -448,7 +448,7 @@ function ReferenceCard({ entry, onCopyAPA }: { entry: any; onCopyAPA: (entry: an
             )}
             
             {/* Actions */}
-            <div className="flex items-center gap-2 mt-4 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex flex-wrap items-center gap-2 mt-4 opacity-0 group-hover:opacity-100 transition-opacity">
               <Button variant="ghost" size="sm" onClick={() => onCopyAPA(entry)}>
                 <Copy className="h-3.5 w-3.5 mr-1" />
                 Copier APA

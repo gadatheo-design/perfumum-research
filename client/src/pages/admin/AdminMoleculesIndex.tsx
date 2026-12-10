@@ -264,7 +264,7 @@ export default function AdminMoleculesIndex() {
       <main className="flex-1">
         <div className="container py-8">
           {/* Header */}
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-8">
             <div className="flex items-center gap-4">
               <Link href="/admin">
                 <Button variant="ghost" size="sm">

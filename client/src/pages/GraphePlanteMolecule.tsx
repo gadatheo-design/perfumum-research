@@ -73,7 +73,7 @@ export default function GraphePlanteMolecule() {
       <main className="flex-1 container py-6">
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-4">
             <Network className="h-8 w-8 text-primary" />
             <div>
@@ -83,7 +83,7 @@ export default function GraphePlanteMolecule() {
               </p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => refetch()}>
               <RefreshCw className="h-4 w-4 mr-2" />
               Actualiser

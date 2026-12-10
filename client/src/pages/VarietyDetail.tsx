@@ -373,7 +373,7 @@ export default function VarietyDetail() {
               Retour aux variétés
             </Button>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {plantGenus && (
               <Link href={`/phylogenetique?tab=genus&genus=${encodeURIComponent(plantGenus)}`}>
                 <Button variant="outline" size="sm" className="gap-2">

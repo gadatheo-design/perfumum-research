@@ -73,7 +73,7 @@ export default function AdminSynergies() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <Link href="/admin">
               <Button variant="ghost" size="sm" className="gap-1">
@@ -86,7 +86,7 @@ export default function AdminSynergies() {
               <h1 className="text-lg font-semibold">Gestion des Synergies</h1>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
               size="sm"
