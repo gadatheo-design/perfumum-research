@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { MobileMenu } from "@/components/MobileMenu";
 import { ONGLETS_MOBILES, ongletAllume, type CleOngletMobile } from "@/lib/barreMobile";
+import { ancrageALEcran, memeAncrage, type AncrageALEcran } from "@/lib/ancrageEcran";
 
 const ICONES: Record<CleOngletMobile, React.ReactNode> = {
   accueil: <Home className="h-5 w-5" />,
@@ -80,6 +81,43 @@ function Pave({ cle, libelle, actif }: { cle: CleOngletMobile; libelle: string; 
 }
 
 /**
+ * Où poser la barre pour qu'elle reste au bas de l'écran sur une page plus large que lui ; `null` tant que la page
+ * tient dans l'écran. Sur une telle page, Chromium ancre un élément fixe à une fenêtre agrandie à la largeur de la
+ * page : la barre s'étirait et passait sous l'écran (`client/src/lib/ancrageEcran.ts`).
+ */
+function useAncrageALEcran(): AncrageALEcran | null {
+  const [ancrage, setAncrage] = useState<AncrageALEcran | null>(null);
+
+  useEffect(() => {
+    const vue = window.visualViewport;
+    if (!vue) return;
+    const suivre = () => {
+      const suivant = ancrageALEcran({
+        miseEnPage: { largeur: window.innerWidth, hauteur: window.innerHeight },
+        vue: { largeur: vue.width, hauteur: vue.height, decalageGauche: vue.offsetLeft, decalageHaut: vue.offsetTop, echelle: vue.scale },
+      });
+      setAncrage(precedent => (memeAncrage(precedent, suivant) ? precedent : suivant));
+    };
+    suivre();
+    // L'écran bouge dans la page (glissement, zoom), ou la page change de largeur (un contenu arrive).
+    vue.addEventListener("resize", suivre);
+    vue.addEventListener("scroll", suivre);
+    window.addEventListener("resize", suivre);
+    const observateur = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(suivre);
+    observateur?.observe(document.documentElement);
+    observateur?.observe(document.body);
+    return () => {
+      vue.removeEventListener("resize", suivre);
+      vue.removeEventListener("scroll", suivre);
+      window.removeEventListener("resize", suivre);
+      observateur?.disconnect();
+    };
+  }, []);
+
+  return ancrage;
+}
+
+/**
  * MobileBottomNav
  * Barre de navigation fixe en bas de l'écran (mobile uniquement, < lg).
  * Quatre onglets : Accueil · Découvrir · Rechercher · Menu (lot E, étape 7).
@@ -94,6 +132,7 @@ export function MobileBottomNav() {
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const [menuOuvert, setMenuOuvert] = useState(false);
+  const ancrage = useAncrageALEcran();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -124,7 +163,10 @@ export function MobileBottomNav() {
         aria-label="Navigation mobile"
         animate={isVisible ? { y: 0 } : { y: 100 }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-2xl border-t border-primary/10 shadow-2xl safe-area-bottom"
+        // « max-w-[100vw] » : la barre ne s'étire pas à la largeur d'une page plus large que l'écran, même avant que
+        // l'ancrage soit calculé. L'ancrage la ramène ensuite au bas de l'écran, et l'y garde quand le doigt déplace la page.
+        className="lg:hidden fixed bottom-0 left-0 right-0 max-w-[100vw] z-50 bg-background/95 backdrop-blur-2xl border-t border-primary/10 shadow-2xl safe-area-bottom"
+        style={ancrage ? { left: ancrage.left, right: "auto", bottom: ancrage.bottom, width: ancrage.width, maxWidth: "none" } : undefined}
       >
         <div className="flex items-center justify-around h-16 px-2 max-w-2xl mx-auto">
           {ONGLETS_MOBILES.map(onglet => {
