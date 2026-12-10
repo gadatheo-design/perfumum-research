@@ -1,4 +1,6 @@
 import { useState, useMemo } from "react";
+import { keepPreviousData } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import { ViewToggle, useViewMode } from "@/components/ViewToggle";
 import { RecetteListItem } from "@/components/RecetteListItem";
 import { Link, useLocation } from "wouter";
@@ -27,6 +29,9 @@ import { GridSkeleton, FilterBarSkeleton } from "@/components/skeletons";
  * but without the Header/Footer wrapper, making it embeddable in
  * the consolidated RecettesHub page.
  */
+/** Cartes demandées au serveur à chaque fois (lot P) ; « Afficher les suivantes » en ajoute autant. */
+const PAGE_SIZE = 48;
+
 export function RecettesContent() {
   const { toast } = useToast();
   const { toggleFavorite, isFavorite } = useFavorites();
@@ -58,27 +63,53 @@ export function RecettesContent() {
     earthiness: [0, 100] as [number, number],
   });
 
-  // Utiliser la nouvelle procédure avec radar
-  const { data: recettes = [], isLoading } = trpc.recettes.listWithRadar.useQuery({
-    intensityMin: radarFilters.intensity[0] > 0 ? radarFilters.intensity[0] : undefined,
-    intensityMax: radarFilters.intensity[1] < 100 ? radarFilters.intensity[1] : undefined,
-    freshnessMin: radarFilters.freshness[0] > 0 ? radarFilters.freshness[0] : undefined,
-    freshnessMax: radarFilters.freshness[1] < 100 ? radarFilters.freshness[1] : undefined,
-    warmthMin: radarFilters.warmth[0] > 0 ? radarFilters.warmth[0] : undefined,
-    warmthMax: radarFilters.warmth[1] < 100 ? radarFilters.warmth[1] : undefined,
-    sweetnessMin: radarFilters.sweetness[0] > 0 ? radarFilters.sweetness[0] : undefined,
-    sweetnessMax: radarFilters.sweetness[1] < 100 ? radarFilters.sweetness[1] : undefined,
-    spicinessMin: radarFilters.spiciness[0] > 0 ? radarFilters.spiciness[0] : undefined,
-    spicinessMax: radarFilters.spiciness[1] < 100 ? radarFilters.spiciness[1] : undefined,
-    earthinessMin: radarFilters.earthiness[0] > 0 ? radarFilters.earthiness[0] : undefined,
-    earthinessMax: radarFilters.earthiness[1] < 100 ? radarFilters.earthiness[1] : undefined,
-  });
+  // Lot P : la page ne reçoit plus toutes les recettes. Le serveur applique
+  // les bornes du radar, les filtres et le tri (shared/catalogueRecettes.ts),
+  // et renvoie une page de cartes avec le total (recettes.catalogue).
+  const filters = useMemo(
+    () => ({
+      intensityMin: radarFilters.intensity[0] > 0 ? radarFilters.intensity[0] : undefined,
+      intensityMax: radarFilters.intensity[1] < 100 ? radarFilters.intensity[1] : undefined,
+      freshnessMin: radarFilters.freshness[0] > 0 ? radarFilters.freshness[0] : undefined,
+      freshnessMax: radarFilters.freshness[1] < 100 ? radarFilters.freshness[1] : undefined,
+      warmthMin: radarFilters.warmth[0] > 0 ? radarFilters.warmth[0] : undefined,
+      warmthMax: radarFilters.warmth[1] < 100 ? radarFilters.warmth[1] : undefined,
+      sweetnessMin: radarFilters.sweetness[0] > 0 ? radarFilters.sweetness[0] : undefined,
+      sweetnessMax: radarFilters.sweetness[1] < 100 ? radarFilters.sweetness[1] : undefined,
+      spicinessMin: radarFilters.spiciness[0] > 0 ? radarFilters.spiciness[0] : undefined,
+      spicinessMax: radarFilters.spiciness[1] < 100 ? radarFilters.spiciness[1] : undefined,
+      earthinessMin: radarFilters.earthiness[0] > 0 ? radarFilters.earthiness[0] : undefined,
+      earthinessMax: radarFilters.earthiness[1] < 100 ? radarFilters.earthiness[1] : undefined,
+      search: searchTerm || undefined,
+      gamme: selectedGamme ?? undefined,
+      family: selectedFamily ?? undefined,
+      prototypeCode: selectedPrototype ?? undefined,
+      sort: sortBy as "recent" | "name-asc" | "name-desc" | "intensity-asc" | "intensity-desc",
+    }),
+    [radarFilters, searchTerm, selectedGamme, selectedFamily, selectedPrototype, sortBy]
+  );
+  // Une requête par pause dans la saisie ou le déplacement d'un curseur.
+  const sentFilters = useDebounce(filters, 250);
+  const catalogue = trpc.recettes.catalogue.useInfiniteQuery(
+    { ...sentFilters, limit: PAGE_SIZE },
+    {
+      getNextPageParam: lastPage => lastPage.nextOffset ?? undefined,
+      placeholderData: keepPreviousData,
+    }
+  );
+  const isLoading = catalogue.isLoading;
 
-  // Extract unique families from recettes
+  // Les cartes déjà reçues, filtrées et triées par le serveur, et son total.
+  const filteredRecettes = useMemo(
+    () => catalogue.data?.pages.flatMap(page => page.items) ?? [],
+    [catalogue.data]
+  );
+  const totalFound = catalogue.data?.pages[0]?.total ?? 0;
+
+  // Catégories présentes : la liste déroulante « famille », donnée par le serveur.
   const families = useMemo(() => {
-    const uniqueFamilies = Array.from(new Set(recettes.map(r => r.category).filter(Boolean)));
-    return uniqueFamilies.map(f => ({ value: f!, label: f! }));
-  }, [recettes]);
+    return (catalogue.data?.pages[0]?.families ?? []).map(f => ({ value: f, label: f }));
+  }, [catalogue.data]);
 
   // Prototypes
   const prototypes = [
@@ -87,32 +118,6 @@ export function RecettesContent() {
     { value: "C3", label: "C3 — Lacta Solis" },
     { value: "C4", label: "C4 — Terra Ambra" },
   ];
-
-  // Filter and sort recettes
-  const filteredRecettes = useMemo(() => {
-    let filtered = recettes.filter((recette) => {
-      const matchesSearch = recette.name?.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesGamme = !selectedGamme || getGammeFromCategory(recette.category) === selectedGamme;
-      const matchesFamily = !selectedFamily || recette.category === selectedFamily;
-      const matchesPrototype = !selectedPrototype || recette.formula?.includes(selectedPrototype);
-      return matchesSearch && matchesGamme && matchesFamily && matchesPrototype;
-    });
-
-    // Trier ensuite
-    switch (sortBy) {
-      case "name-asc":
-        return filtered.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-      case "name-desc":
-        return filtered.sort((a, b) => (b.name || "").localeCompare(a.name || ""));
-      case "intensity-asc":
-        return filtered.sort((a, b) => (a.intensity || 0) - (b.intensity || 0));
-      case "intensity-desc":
-        return filtered.sort((a, b) => (b.intensity || 0) - (a.intensity || 0));
-      case "recent":
-      default:
-        return filtered.sort((a, b) => b.id - a.id);
-    }
-  }, [recettes, searchTerm, selectedGamme, selectedFamily, selectedPrototype, sortBy]);
 
   const clearFilters = () => {
     setSearchTerm("");
@@ -291,7 +296,7 @@ export function RecettesContent() {
       {/* Results Count */}
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          {filteredRecettes.length} recette{filteredRecettes.length > 1 ? "s" : ""} trouvée{filteredRecettes.length > 1 ? "s" : ""}
+          {totalFound} recette{totalFound > 1 ? "s" : ""} trouvée{totalFound > 1 ? "s" : ""}
         </p>
       </div>
 
@@ -331,6 +336,18 @@ export function RecettesContent() {
               variant={viewMode === "compact" ? "compact" : "default"}
             />
           ))}
+        </div>
+      )}
+
+      {/* Lot P : la suite de la liste se demande au serveur, 48 cartes à la fois. */}
+      {catalogue.hasNextPage && (
+        <div className="pt-4 text-center">
+          <p className="text-sm text-muted-foreground mb-3">
+            {filteredRecettes.length} recettes affichées sur {totalFound}
+          </p>
+          <Button variant="outline" onClick={() => catalogue.fetchNextPage()} disabled={catalogue.isFetchingNextPage}>
+            Afficher les suivantes
+          </Button>
         </div>
       )}
 
