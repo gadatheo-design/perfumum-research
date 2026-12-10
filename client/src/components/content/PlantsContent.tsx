@@ -1,5 +1,7 @@
 import { safeJsonParse } from "@/lib/utils";
 import { useState, useMemo } from "react";
+import { keepPreviousData } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
@@ -24,8 +26,12 @@ import {
   Wind,
   Grid3X3,
   List,
-  X
+  X,
+  Loader2
 } from "lucide-react";
+
+/** Cartes demandées au serveur à chaque fois (lot P) ; « Afficher les suivantes » en ajoute autant. */
+const PAGE_SIZE = 48;
 
 // Category Icon Component
 function CategoryIcon({ category }: { category: string }) {
@@ -215,32 +221,41 @@ export function PlantsContent() {
   const [selectedAxis, setSelectedAxis] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  const { data: plants, isLoading } = trpc.plants.list.useQuery();
+  // Lot P : la page ne télécharge plus toutes les plantes (80 colonnes
+  // chacune). Le serveur filtre et renvoie une page de cartes avec le total
+  // (plants.catalogue) ; les décomptes viennent de plants.catalogueFacets.
+  const { data: facets } = trpc.plants.catalogueFacets.useQuery(undefined, { staleTime: 5 * 60_000 });
+  const filters = useMemo(
+    () => ({
+      search: searchQuery || undefined,
+      category: selectedCategory !== "all" ? selectedCategory : undefined,
+      climaticAxis: selectedAxis !== "all" ? selectedAxis : undefined,
+    }),
+    [searchQuery, selectedCategory, selectedAxis]
+  );
+  // Une requête par pause dans la saisie.
+  const sentFilters = useDebounce(filters, 250);
+  const catalogue = trpc.plants.catalogue.useInfiniteQuery(
+    { ...sentFilters, limit: PAGE_SIZE },
+    {
+      getNextPageParam: lastPage => lastPage.nextOffset ?? undefined,
+      placeholderData: keepPreviousData,
+    }
+  );
+  const isLoading = catalogue.isLoading;
 
-  const filteredPlants = useMemo(() => {
-    if (!plants) return [];
-    return plants.filter((plant: any) => {
-      const matchesSearch = 
-        plant.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (plant.latinName && plant.latinName.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (plant.family && plant.family.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (plant.origin && plant.origin.toLowerCase().includes(searchQuery.toLowerCase()));
-      
-      const matchesCategory = selectedCategory === "all" || plant.category === selectedCategory;
-      const matchesAxis = selectedAxis === "all" || plant.climaticAxis === selectedAxis;
+  // Les cartes déjà reçues, et le total donné par le serveur.
+  const filteredPlants = useMemo(
+    () => catalogue.data?.pages.flatMap(page => page.items) ?? [],
+    [catalogue.data]
+  );
+  const totalFound = catalogue.data?.pages[0]?.total ?? 0;
+  const totalPlants = catalogue.data?.pages[0]?.totalAll ?? facets?.total ?? 0;
 
-      return matchesSearch && matchesCategory && matchesAxis;
-    });
-  }, [plants, searchQuery, selectedCategory, selectedAxis]);
-
+  // Plantes par catégorie, dans l'ordre de la liste : compté par le serveur.
   const categoryCounts = useMemo(() => {
-    if (!plants) return {};
-    return plants.reduce((acc: any, plant: any) => {
-      const category = plant.category || "autre";
-      acc[category] = (acc[category] || 0) + 1;
-      return acc;
-    }, {});
-  }, [plants]);
+    return Object.fromEntries((facets?.categories ?? []).map(entry => [entry.category, entry.count]));
+  }, [facets]);
 
   const clearFilters = () => {
     setSearchQuery("");
@@ -269,7 +284,7 @@ export function PlantsContent() {
       <div className="flex flex-wrap gap-2">
         <Badge variant="secondary" className="bg-primary/10 text-primary">
           <Leaf className="w-3 h-3 mr-1" />
-          {plants?.length || 0} plantes
+          {totalPlants} plantes
         </Badge>
         {Object.entries(categoryCounts).slice(0, 5).map(([cat, count]) => (
           <Badge 
@@ -378,7 +393,7 @@ export function PlantsContent() {
       {/* Results */}
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          {filteredPlants.length} résultat{filteredPlants.length !== 1 ? "s" : ""}
+          {totalFound} résultat{totalFound !== 1 ? "s" : ""}
         </p>
         <Link href="/admin/plantes/nouvelle">
           <Button size="sm">
@@ -450,6 +465,19 @@ export function PlantsContent() {
               </CardContent>
             </Card>
           ))}
+        </div>
+      )}
+
+      {/* Lot P : la suite de la liste se demande au serveur, 48 cartes à la fois. */}
+      {catalogue.hasNextPage && (
+        <div className="pt-4 text-center">
+          <p className="text-sm text-muted-foreground mb-3">
+            {filteredPlants.length} plantes affichées sur {totalFound}
+          </p>
+          <Button variant="outline" onClick={() => catalogue.fetchNextPage()} disabled={catalogue.isFetchingNextPage}>
+            {catalogue.isFetchingNextPage && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+            Afficher les suivantes
+          </Button>
         </div>
       )}
     </div>

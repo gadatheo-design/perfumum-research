@@ -221,6 +221,8 @@ export function invalidatePlantCache(plantId?: number): void {
   }
   cache.invalidate(CACHE_KEYS.PLANTS_LIST);
   cache.invalidate(CACHE_KEYS.PLANTS_COUNT);
+  // Relevé du catalogue des plantes (server/db/catalogue-plantes.ts).
+  cache.invalidatePattern('^catalogue:plants');
   cache.invalidatePattern('^search:');
   cache.invalidate(CACHE_KEYS.STATS_GLOBAL);
 }

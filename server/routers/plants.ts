@@ -9,14 +9,68 @@ import * as db from "../db";
 import { sql } from "drizzle-orm";
 import { withCache, CACHE_KEYS, CACHE_TTL } from "../cache";
 import { molecules, plants } from "../../drizzle/schema";
+import {
+  getPlantCatalogueFacets,
+  getPlantCataloguePage,
+  getThreatenedPlantsPage,
+  PLANT_CATALOGUE_LIMIT_DEFAULT,
+  PLANT_CATALOGUE_LIMIT_MAX,
+} from "../db/catalogue-plantes";
+
+/** Découpage commun des catalogues de plantes (lot P). `cursor` vaut `offset` (useInfiniteQuery). */
+const cataloguePaging = {
+  limit: z.number().int().min(1).max(PLANT_CATALOGUE_LIMIT_MAX).default(PLANT_CATALOGUE_LIMIT_DEFAULT),
+  offset: z.number().int().min(0).default(0),
+  cursor: z.number().int().min(0).nullish(),
+};
+const CATALOGUE_DEFAULT = { limit: PLANT_CATALOGUE_LIMIT_DEFAULT, offset: 0 };
 
 export const plantsRouter = router({
+    /**
+     * @deprecated Lot P : renvoie la table entière, 80 colonnes par plante
+     * (6,2 Mo au 24.11). Les pages Plantes et Conservation ne l'appellent
+     * plus (`catalogue`, `catalogueConservation`). Gardée tant qu'une page
+     * l'appelle ; ne pas l'ajouter à une nouvelle page.
+     */
     list: publicProcedure.query(async () => {
       return await withCache(
         CACHE_KEYS.PLANTS_LIST,
         () => db.getAllPlants(),
         CACHE_TTL.MEDIUM
       );
+    }),
+
+    // Page Plantes (lot P) : une page de cartes, filtrée par le serveur avec
+    // les conditions de l'ancienne page (shared/cataloguePlantes.ts), et le total.
+    catalogue: publicProcedure
+      .input(z.object({
+        search: z.string().max(200).optional(),
+        category: z.string().max(50).optional(),
+        climaticAxis: z.string().max(50).optional(),
+        ...cataloguePaging,
+      }).default(CATALOGUE_DEFAULT))
+      .query(async ({ input }) => {
+        const { limit, offset, cursor, ...filters } = input;
+        return getPlantCataloguePage({ filters, limit, offset: cursor ?? offset });
+      }),
+
+    // Page Conservation (lot P) : espèces menacées, de la plus menacée à la
+    // moins menacée, avec le nombre de molécules liées.
+    catalogueConservation: publicProcedure
+      .input(z.object({
+        search: z.string().max(200).optional(),
+        status: z.string().max(10).optional(),
+        cites: z.enum(["yes", "no"]).optional(),
+        ...cataloguePaging,
+      }).default(CATALOGUE_DEFAULT))
+      .query(async ({ input }) => {
+        const { limit, offset, cursor, ...filters } = input;
+        return getThreatenedPlantsPage({ filters, limit, offset: cursor ?? offset });
+      }),
+
+    // Décomptes des deux pages : plantes par catégorie, espèces menacées par statut.
+    catalogueFacets: publicProcedure.query(async () => {
+      return await getPlantCatalogueFacets();
     }),
     getById: adminProcedure
       .input(z.number())
