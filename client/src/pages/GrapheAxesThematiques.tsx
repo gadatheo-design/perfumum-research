@@ -4,7 +4,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { useAllMolecules, useAllPlantMoleculeLinks, useAllPlants } from "@/hooks/useAllPages";
+import { useAllMolecules, useAllPlants } from "@/hooks/useAllPages";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -40,7 +40,8 @@ export default function GrapheAxesThematiques() {
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
   const { data: prototypes, isLoading: loadingPrototypes } = trpc.prototypes?.list.useQuery();
   const { data: families, isLoading: loadingFamilies } = trpc.families?.list.useQuery();
-  const { data: plantMoleculeLinks, isLoading: loadingLinks } = useAllPlantMoleculeLinks();
+  // Lot P : la page chargeait toutes les liaisons plante–molécule sans en lire une seule
+  // (aucun des quatre modes ne s'en sert). Le chargement est retiré, le graphe est le même.
   const { data: plants, isLoading: loadingPlants } = useAllPlants({ fields: ["name", "latinName", "family", "category", "origin", "dominantMolecules", "chemotypes", "notes"] });
   const { data: terroirs, isLoading: loadingTerroirs } = trpc.terroirs?.getAll.useQuery();
 
@@ -239,7 +240,7 @@ export default function GrapheAxesThematiques() {
     }
 
     return { nodes, links };
-  }, [viewMode, molecules, recettes, prototypes, families, plantMoleculeLinks, plants, terroirs, isLoading]);
+  }, [viewMode, molecules, recettes, prototypes, families, plants, terroirs, isLoading]);
 
   const handleNodeClick = (node: any) => {
     const type = node.type;

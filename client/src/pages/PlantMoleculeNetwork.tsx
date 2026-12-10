@@ -20,7 +20,13 @@ import {
 } from "lucide-react";
 
 export default function PlantMoleculeNetwork() {
-  const { data: links, isLoading } = useAllPlantMoleculeLinks();
+  // Lot P : les colonnes que la page et le graphe lisent, pas les notes ni la source de chaque liaison.
+  const { data: links, isLoading } = useAllPlantMoleculeLinks({
+    fields: [
+      "plantName", "plantLatinName", "plantFamily", "moleculeName", "moleculeFamily",
+      "percentageMin", "percentageMax", "percentageTypical", "isSignature", "role",
+    ],
+  });
   
   // Statistiques
   const stats = {
