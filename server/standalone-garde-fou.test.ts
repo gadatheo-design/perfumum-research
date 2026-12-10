@@ -1838,8 +1838,16 @@ describe("lot E, étape 7 : la barre du bas, sur téléphone", () => {
 
 describe("lot E, retouches de l'étape 7 : sur téléphone", () => {
   /** Un téléphone de 390 px, tactile, qui ne sort pas du site. */
-  const ouvrirUnTelephone = async () => {
+  const ouvrirUnTelephone = async ({ administrateur = false } = {}) => {
     const telephone = await browser!.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "fr-FR" });
+    if (administrateur) {
+      await telephone.addCookies(
+        cookie.split("; ").map(pair => {
+          const index = pair.indexOf("=");
+          return { name: pair.slice(0, index), value: pair.slice(index + 1), url: baseUrl };
+        })
+      );
+    }
     await telephone.route("**/*", route => {
       const url = new URL(route.request().url());
       return url.origin === baseUrl || url.protocol === "data:" || url.protocol === "blob:" ? route.continue() : route.abort("blockedbyclient");
@@ -1881,6 +1889,63 @@ describe("lot E, retouches de l'étape 7 : sur téléphone", () => {
       const dernier = liste.locator('[role="tab"]').last();
       await dernier.click({ timeout: 10_000 });
       await expect.poll(() => dernier.getAttribute("aria-selected"), { timeout: 5_000 }).toBe("true");
+    } finally {
+      await telephone.close();
+    }
+  }, 90_000);
+
+  // Mise en couche, la feuille tactile avait cédé devant les règles hors couche d'index.css : 0,75 rem de marge de
+  // côté et 1 rem entre deux cartes. Jusqu'à 640 px, index.css donne maintenant ce que la feuille imposait.
+  it.each(["/", "/rubriques/molecules"])("%s : 1,5 rem de marge de côté, 1,5 rem entre deux cartes", async adresse => {
+    const telephone = await ouvrirUnTelephone();
+    const page = await telephone.newPage();
+    try {
+      await openAndSettle(page, adresse);
+      const vu = await page.evaluate(() => {
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const visibles = (selecteur: string) =>
+          [...document.querySelectorAll<HTMLElement>(selecteur)].filter(element => {
+            const cadre = element.getBoundingClientRect();
+            return cadre.width > 0 && cadre.height > 0;
+          });
+        const enRem = (valeur: string) => Math.round((parseFloat(valeur) / rem) * 100) / 100;
+        const conteneurs = visibles(".container").map(element => {
+          const style = getComputedStyle(element);
+          return [enRem(style.paddingLeft), enRem(style.paddingRight)];
+        });
+        const grilles = visibles(".grid").filter(element => getComputedStyle(element).display === "grid");
+        // L'écart mesuré, pas seulement déclaré : entre deux cartes qui se suivent dans une grille à une colonne.
+        const ecarts: number[] = [];
+        for (const grille of grilles) {
+          const cartes = [...grille.children].filter(carte => carte.getBoundingClientRect().height > 0);
+          for (let rang = 1; rang < cartes.length; rang++) {
+            const [avant, apres] = [cartes[rang - 1]!, cartes[rang]!];
+            // Une marge propre à l'élément s'ajoute à l'écart de la grille : ces paires ne sont pas mesurées.
+            if (parseFloat(getComputedStyle(avant).marginBottom) !== 0 || parseFloat(getComputedStyle(apres).marginTop) !== 0) continue;
+            const [haut, bas] = [avant.getBoundingClientRect(), apres.getBoundingClientRect()];
+            if (Math.abs(haut.left - bas.left) < 1 && bas.top >= haut.bottom) ecarts.push(Math.round(((bas.top - haut.bottom) / rem) * 100) / 100);
+          }
+        }
+        return {
+          largeur: document.documentElement.clientWidth,
+          conteneurs: conteneurs.length,
+          margesDeCote: [...new Set(conteneurs.flat())],
+          grilles: grilles.length,
+          ecartsDeclares: [...new Set(grilles.flatMap(grille => [enRem(getComputedStyle(grille).rowGap), enRem(getComputedStyle(grille).columnGap)]))],
+          ecartsMesures: [...new Set(ecarts)],
+          cartesMesurees: ecarts.length,
+        };
+      });
+      // Le test ne passe pas à vide : la page a des conteneurs, des grilles et des cartes l'une sous l'autre.
+      expect(vu.largeur).toBe(390);
+      expect(vu.conteneurs).toBeGreaterThan(0);
+      expect(vu.grilles).toBeGreaterThan(0);
+      expect(vu.cartesMesurees).toBeGreaterThan(0);
+      expect({ margesDeCote: vu.margesDeCote, ecartsDeclares: vu.ecartsDeclares, ecartsMesures: vu.ecartsMesures }).toEqual({
+        margesDeCote: [1.5],
+        ecartsDeclares: [1.5],
+        ecartsMesures: [1.5],
+      });
     } finally {
       await telephone.close();
     }
