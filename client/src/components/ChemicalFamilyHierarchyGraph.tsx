@@ -587,7 +587,7 @@ export function ChemicalFamilyHierarchyGraph({
           <div className="flex flex-wrap items-center gap-2">
             {/* Mode de vue */}
             <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as "network" | "tree")}>
-              <TabsList className="h-9">
+              <TabsList className="min-h-9">
                 <TabsTrigger value="network" className="flex items-center gap-1.5 px-3">
                   <Network className="h-4 w-4" />
                   <span className="hidden sm:inline">Réseau</span>
