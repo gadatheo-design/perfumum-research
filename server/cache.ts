@@ -209,6 +209,8 @@ export function invalidateMoleculeCache(moleculeId?: number): void {
   }
   cache.invalidate(CACHE_KEYS.MOLECULES_LIST);
   cache.invalidate(CACHE_KEYS.MOLECULES_COUNT);
+  // Relevé du catalogue des molécules (server/db/catalogue-molecules.ts).
+  cache.invalidatePattern('^catalogue:molecules');
   cache.invalidatePattern('^search:');
   cache.invalidate(CACHE_KEYS.STATS_GLOBAL);
 }

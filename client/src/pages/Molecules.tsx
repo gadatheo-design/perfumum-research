@@ -1,6 +1,9 @@
 // @ts-nocheck
 import { useState, useMemo } from "react";
-import { useAllMolecules } from "@/hooks/useAllPages";
+import { keepPreviousData } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
+import { loadAllPages } from "@shared/loadAllPages";
+import { olfactiveText as getOlfactiveText } from "@shared/catalogueMolecules";
 import { ViewToggle, useViewMode } from "@/components/ViewToggle";
 import { MoleculeListItem } from "@/components/MoleculeListItem";
 import { Link } from "wouter";
@@ -36,8 +39,18 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+/** Cartes demandées au serveur à chaque fois (lot P) ; « Afficher les suivantes » en ajoute autant. */
+const PAGE_SIZE = 48;
+/** Lignes par requête de l'export CSV (le maximum du serveur). */
+const EXPORT_PAGE_SIZE = 200;
+
 export default function Molecules() {
-  const { data: molecules, isLoading } = useAllMolecules();
+  // Lot P : la page ne télécharge plus toutes les molécules. Le serveur
+  // filtre, trie et renvoie une page de cartes avec le total
+  // (molecules.catalogue) ; les listes déroulantes viennent de
+  // molecules.catalogueFacets.
+  const utils = trpc.useUtils();
+  const { data: facets } = trpc.molecules.catalogueFacets.useQuery(undefined, { staleTime: 5 * 60_000 });
   const { data: chemicalFamiliesData } = trpc.chemicalFamilies.listAll.useQuery();
   const trackEvent = trpc.analytics.trackEvent.useMutation();
   const [, setLocation] = useLocation();
@@ -102,10 +115,8 @@ export default function Molecules() {
 
   // Extract unique families for filter
   const families = useMemo(() => {
-    if (!molecules) return [];
-    const uniqueFamilies = new Set(molecules?.map(m => m.family).filter(Boolean));
-    return Array.from(uniqueFamilies).sort().map(f => ({ value: f!, label: f! }));
-  }, [molecules]);
+    return (facets?.families ?? []).map(f => ({ value: f, label: f }));
+  }, [facets]);
 
   // Extract unique chemical classes for filter
   const chemicalClassLabels: Record<string, string> = {
@@ -131,13 +142,11 @@ export default function Molecules() {
   };
 
   const chemicalClasses = useMemo(() => {
-    if (!molecules) return [];
-    const uniqueClasses = new Set(molecules?.map(m => m.chemicalClass).filter(Boolean));
-    return Array.from(uniqueClasses).sort().map(c => ({ 
-      value: c!, 
-      label: chemicalClassLabels[c!] || c! 
+    return (facets?.chemicalClasses ?? []).map(c => ({
+      value: c,
+      label: chemicalClassLabels[c] || c
     }));
-  }, [molecules]);
+  }, [facets]);
 
   // Extract chemical families from classification service
   const chemicalFamilies = useMemo(() => {
@@ -149,153 +158,65 @@ export default function Molecules() {
     }));
   }, [chemicalFamiliesData]);
 
-  // Helper : obtenir les tags olfactifs d'une molécule (tableau ou string)
-  const getOlfactiveTags = (profile: string | string[] | null | undefined): string[] => {
-    if (!profile) return [];
-    if (Array.isArray(profile)) return profile;
-    return profile.split(/[,;\n]/).map(p => p.trim()).filter(Boolean);
-  };
+  // Notes olfactives proposées par le filtre : celles de tout le catalogue.
+  const olfactiveProfiles = facets?.olfactiveProfiles ?? [];
 
-  // Helper : obtenir la représentation texte d'un profil olfactif
-  const getOlfactiveText = (profile: string | string[] | null | undefined): string => {
-    if (!profile) return '';
-    if (Array.isArray(profile)) return profile.join(', ');
-    return profile;
-  };
-
-  // Extract unique olfactive profiles
-  const olfactiveProfiles = useMemo(() => {
-    if (!molecules) return [];
-    const profileSet = new Set<string>();
-    molecules?.forEach(m => {
-      getOlfactiveTags(m.olfactiveProfile as any).forEach(tag => profileSet.add(tag));
-    });
-    return Array.from(profileSet).sort();
-  }, [molecules]);
-
-  // Parse concentration from string (e.g., "0.05%" -> 0.05)
-  const parseConcentration = (concStr: string | null): number | null => {
-    if (!concStr) return null;
-    const match = concStr.match(/([\d.]+)/);
-    return match ? parseFloat(match[1]) : null;
-  };
-
-  // Filter molecules
-  const filteredMolecules = useMemo(() => {
-    if (!molecules) return [];
-    
-    return molecules?.filter(molecule => {
-      // Search filter
-      const matchesSearch = 
-        molecule.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        getOlfactiveText(molecule.olfactiveProfile as any).toLowerCase().includes(searchQuery.toLowerCase()) ||
-        molecule.emotionalResonance?.toLowerCase().includes(searchQuery.toLowerCase());
-      
-      // Family filter
-      const matchesFamily = 
-        familyFilter === "all" || molecule.family === familyFilter;
-      
-      // Chemical class filter
-      const matchesChemicalClass = 
-        chemicalClassFilter === "all" || molecule.chemicalClass === chemicalClassFilter;
-      
-      // Chemical family filter (via dedicated table - will be checked separately)
-      // Note: This requires async lookup, so we handle it differently
-      
-      // Olfactive profile filter
-      const matchesProfile = 
-        selectedProfiles.length === 0 ||
-        selectedProfiles.some(profile =>
-          getOlfactiveTags(molecule.olfactiveProfile as any).some(tag =>
-            tag.toLowerCase().includes(profile.toLowerCase())
-          )
-        );
-      
-      // Concentration filter
-      const conc = parseConcentration(molecule.concentration);
-      const matchesConcentration = 
-        conc === null || 
-        (conc >= concentrationRange[0] && conc <= concentrationRange[1]);
-      
-      // Gamme filter
-      const matchesGamme = 
-        !selectedGamme || getGammeFromOlfactiveProfile(getOlfactiveText(molecule.olfactiveProfile as any)) === selectedGamme;
-      
-      // Flavornet percept filter
-      const matchesPercept = 
-        selectedPercept === "all" || 
-        ((molecule as any).flavornetPercepts && (molecule as any).flavornetPercepts.toLowerCase().includes(selectedPercept.toLowerCase()));
-      
-      // IFRA status filter
-      const matchesIfraStatus = 
-        ifraStatusFilter === "all" || 
-        molecule.ifraStatus === ifraStatusFilter;
-      
-      // Validation status filter
-      const matchesValidation =
-        validationFilter === "all" ||
-        (validationFilter === "valide" && (molecule.validationStatus === "valide" || !molecule.validationStatus)) ||
-        (validationFilter !== "valide" && molecule.validationStatus === validationFilter);
-      
-      // Radar filters
-      const matchesRadarIntensity = 
-        (molecule.radarIntensity || 50) >= radarIntensityRange[0] && 
-        (molecule.radarIntensity || 50) <= radarIntensityRange[1];
-      const matchesRadarFreshness = 
-        (molecule.radarFreshness || 50) >= radarFreshnessRange[0] && 
-        (molecule.radarFreshness || 50) <= radarFreshnessRange[1];
-      const matchesRadarWarmth = 
-        (molecule.radarWarmth || 50) >= radarWarmthRange[0] && 
-        (molecule.radarWarmth || 50) <= radarWarmthRange[1];
-      const matchesRadarSweetness = 
-        (molecule.radarSweetness || 50) >= radarSweetnessRange[0] && 
-        (molecule.radarSweetness || 50) <= radarSweetnessRange[1];
-      const matchesRadarSpiciness = 
-        (molecule.radarSpiciness || 50) >= radarSpicinessRange[0] && 
-        (molecule.radarSpiciness || 50) <= radarSpicinessRange[1];
-      const matchesRadarEarthiness = 
-        (molecule.radarEarthiness || 50) >= radarEarthinessRange[0] && 
-        (molecule.radarEarthiness || 50) <= radarEarthinessRange[1];
-      
-      // Chemical properties filters
-      const bp = molecule.boilingPoint;
-      const matchesBoilingPoint = 
-        bp === null || bp === undefined ||
-        (bp >= boilingPointRange[0] && bp <= boilingPointRange[1]);
-      
-      const mw = molecule.molecularWeight;
-      const matchesMolecularWeight = 
-        mw === null || mw === undefined ||
-        (mw >= molecularWeightRange[0] && mw <= molecularWeightRange[1]);
-      
-      return matchesSearch && matchesFamily && matchesChemicalClass && matchesProfile && matchesConcentration && matchesGamme &&
-        matchesPercept && matchesIfraStatus && matchesValidation &&
-        matchesRadarIntensity && matchesRadarFreshness && matchesRadarWarmth && 
-        matchesRadarSweetness && matchesRadarSpiciness && matchesRadarEarthiness &&
-        matchesBoilingPoint && matchesMolecularWeight;
-    });
-  }, [molecules, searchQuery, familyFilter, chemicalClassFilter, selectedProfiles, concentrationRange, selectedGamme,
+  // Filtres envoyés au serveur. Les conditions sont celles de l'ancienne page
+  // (shared/catalogueMolecules.ts) ; les bornes des curseurs partent toujours,
+  // comme elle les appliquait toujours.
+  const filters = useMemo(() => {
+    const chemicalFamilyId = parseInt(chemicalFamilyFilter);
+    return {
+      search: searchQuery || undefined,
+      family: familyFilter !== "all" ? familyFilter : undefined,
+      chemicalClass: chemicalClassFilter !== "all" ? chemicalClassFilter : undefined,
+      chemicalFamilyId: chemicalFamilyFilter !== "all" && !isNaN(chemicalFamilyId) ? chemicalFamilyId : undefined,
+      profiles: selectedProfiles.length > 0 ? selectedProfiles : undefined,
+      concentration: concentrationRange,
+      gamme: selectedGamme ?? undefined,
+      percept: selectedPercept !== "all" ? selectedPercept : undefined,
+      ifraStatus: ifraStatusFilter !== "all" ? ifraStatusFilter : undefined,
+      validation: validationFilter !== "all" ? validationFilter : undefined,
+      radarIntensity: radarIntensityRange,
+      radarFreshness: radarFreshnessRange,
+      radarWarmth: radarWarmthRange,
+      radarSweetness: radarSweetnessRange,
+      radarSpiciness: radarSpicinessRange,
+      radarEarthiness: radarEarthinessRange,
+      boilingPoint: boilingPointRange,
+      molecularWeight: molecularWeightRange,
+    };
+  }, [searchQuery, familyFilter, chemicalClassFilter, chemicalFamilyFilter, selectedProfiles, concentrationRange, selectedGamme,
       selectedPercept, ifraStatusFilter, validationFilter,
-      radarIntensityRange, radarFreshnessRange, radarWarmthRange, 
+      radarIntensityRange, radarFreshnessRange, radarWarmthRange,
       radarSweetnessRange, radarSpicinessRange, radarEarthinessRange,
       boilingPointRange, molecularWeightRange]);
 
-  // Query for molecules in selected chemical family
-  const { data: chemicalFamilyMoleculesData } = trpc.chemicalFamilies.getMoleculesById.useQuery(
-    { id: parseInt(chemicalFamilyFilter) || 0 },
-    { enabled: chemicalFamilyFilter !== "all" && !isNaN(parseInt(chemicalFamilyFilter)) }
+  // Nombre de molécules de la famille chimique choisie, tous autres filtres
+  // mis à part : le total d'une page d'une seule ligne.
+  const { data: chemicalFamilyPage } = trpc.molecules.catalogue.useQuery(
+    { chemicalFamilyId: filters.chemicalFamilyId, limit: 1 },
+    { enabled: filters.chemicalFamilyId !== undefined }
   );
 
-  // Apply chemical family filter on top of other filters
-  const finalFilteredMolecules = useMemo(() => {
-    if (chemicalFamilyFilter === "all") return filteredMolecules;
-    // `chemicalFamilies.getMoleculesById` renvoie directement le tableau des
-    // molécules. Le code cherchait une clé `.molecules` inexistante : filtrer
-    // par famille chimique ne renvoyait jamais aucun résultat.
-    if (!chemicalFamilyMoleculesData) return [];
-    const moleculeIdsInFamily = new Set(chemicalFamilyMoleculesData.map(m => m.id));
-    return filteredMolecules.filter(m => moleculeIdsInFamily.has(m.id));
-  }, [filteredMolecules, chemicalFamilyFilter, chemicalFamilyMoleculesData]);
+  // Une requête par pause dans la saisie ou le déplacement d'un curseur.
+  const sentFilters = useDebounce(filters, 250);
+  const catalogue = trpc.molecules.catalogue.useInfiniteQuery(
+    { ...sentFilters, limit: PAGE_SIZE },
+    {
+      getNextPageParam: lastPage => lastPage.nextOffset ?? undefined,
+      placeholderData: keepPreviousData,
+    }
+  );
+  const isLoading = catalogue.isLoading;
+
+  // Les cartes déjà reçues, et les totaux donnés par le serveur.
+  const finalFilteredMolecules = useMemo(
+    () => catalogue.data?.pages.flatMap(page => page.items) ?? [],
+    [catalogue.data]
+  );
+  const totalFound = catalogue.data?.pages[0]?.total ?? 0;
+  const totalMolecules = catalogue.data?.pages[0]?.totalAll ?? facets?.total ?? 0;
 
   // Reset all filters
   const resetFilters = () => {
@@ -350,9 +271,25 @@ export default function Molecules() {
     boilingPointRange[0] !== 0 || boilingPointRange[1] !== 500 ||
     molecularWeightRange[0] !== 0 || molecularWeightRange[1] !== 500;
 
-  // Export filtered molecules to CSV
-  const exportToCSV = () => {
-    if (!finalFilteredMolecules || finalFilteredMolecules.length === 0) return;
+  // Export filtered molecules to CSV : toutes les molécules qui passent les
+  // filtres, demandées au serveur au moment de l'export, par pages.
+  const [exporting, setExporting] = useState(false);
+  const exportToCSV = async () => {
+    if (!totalFound || exporting) return;
+    setExporting(true);
+    let exported: any[] = [];
+    try {
+      exported = await loadAllPages(
+        offset => utils.molecules.catalogue.fetch({ ...filters, vue: "export", limit: EXPORT_PAGE_SIZE, offset }),
+        EXPORT_PAGE_SIZE
+      );
+    } catch (error) {
+      console.error("Export CSV des molécules :", error);
+      return;
+    } finally {
+      setExporting(false);
+    }
+    if (exported.length === 0) return;
     
     // Define CSV headers
     const headers = [
@@ -363,7 +300,7 @@ export default function Molecules() {
     ];
     
     // Convert molecules to CSV rows
-    const rows = finalFilteredMolecules.map(m => [
+    const rows = exported.map(m => [
       m.id,
       `"${(m.name || '').replace(/"/g, '""')}"`,
       m.casNumber || '',
@@ -376,7 +313,8 @@ export default function Molecules() {
       m.molecularWeight || '',
       m.ifraStatus || 'not_regulated',
       (m as any).ifraMaxPercent || '',
-      `"${((m as any).flavornetPercepts || '').replace(/"/g, '""')}"`,
+      // Liste de percepts (colonne JSON) : écrite en une ligne.
+      `"${(Array.isArray((m as any).flavornetPercepts) ? (m as any).flavornetPercepts.join(', ') : ((m as any).flavornetPercepts || '')).replace(/"/g, '""')}"`,
       (m as any).flavornetKovatsIndex || '',
       m.pubchemCid || '',
       m.chebiId || '',
@@ -404,7 +342,7 @@ export default function Molecules() {
     // Track export event
     trackEvent.mutate({
       eventType: 'pdf_export',
-      metadata: { action: 'molecules_export_csv', count: finalFilteredMolecules.length, hasFilters: hasActiveFilters }
+      metadata: { action: 'molecules_export_csv', count: exported.length, hasFilters: hasActiveFilters }
     });
   };
 
@@ -493,10 +431,10 @@ export default function Molecules() {
                     size="sm"
                     className="btn-enhanced"
                     onClick={exportToCSV}
-                    disabled={!finalFilteredMolecules || finalFilteredMolecules.length === 0}
+                    disabled={!totalFound || exporting}
                   >
-                    <Download className="h-4 w-4 mr-2" />
-                    Exporter CSV ({finalFilteredMolecules?.length || 0})
+                    {exporting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
+                    Exporter CSV ({totalFound})
                   </Button>
                 </div>
                 <ViewToggle viewMode={viewMode} onViewModeChange={setViewMode} />
@@ -634,7 +572,7 @@ export default function Molecules() {
                       </Select>
                       {chemicalFamilyFilter !== "all" && (
                         <p className="text-xs text-muted-foreground mt-2">
-                          {chemicalFamilyMoleculesData?.length ?? 0} molécule(s) dans cette famille
+                          {chemicalFamilyPage?.total ?? 0} molécule(s) dans cette famille
                         </p>
                       )}
                     </div>
@@ -694,7 +632,7 @@ export default function Molecules() {
                     </Select>
                     {validationFilter !== "all" && (
                       <p className="text-xs text-muted-foreground mt-2">
-                        {finalFilteredMolecules?.length || 0} molécule(s) avec ce statut
+                        {totalFound} molécule(s) avec ce statut
                       </p>
                     )}
                   </div>
@@ -884,8 +822,8 @@ export default function Molecules() {
               
               {/* Results count */}
               <div className="mt-4 text-sm text-muted-foreground">
-                {finalFilteredMolecules.length} molécule{finalFilteredMolecules.length > 1 ? "s" : ""} trouvée{finalFilteredMolecules.length > 1 ? "s" : ""}
-                {hasActiveFilters && ` sur ${molecules?.length || 0}`}
+                {totalFound} molécule{totalFound > 1 ? "s" : ""} trouvée{totalFound > 1 ? "s" : ""}
+                {hasActiveFilters && ` sur ${totalMolecules}`}
               </div>
             </div>
           </div>
@@ -1153,6 +1091,24 @@ export default function Molecules() {
                     </Card>
                     </Link>
                   ))}
+                </div>
+              )}
+
+              {/* Lot P : la suite de la liste se demande au serveur, 48 cartes à la fois. */}
+              {!isLoading && catalogue.hasNextPage && (
+                <div className="mt-10 text-center">
+                  <p className="text-sm text-muted-foreground mb-3">
+                    {finalFilteredMolecules.length} molécules affichées sur {totalFound}
+                  </p>
+                  <Button
+                    variant="outline"
+                    className="btn-enhanced"
+                    onClick={() => catalogue.fetchNextPage()}
+                    disabled={catalogue.isFetchingNextPage}
+                  >
+                    {catalogue.isFetchingNextPage && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                    Afficher les suivantes
+                  </Button>
                 </div>
               )}
             </div>
