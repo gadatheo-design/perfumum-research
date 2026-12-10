@@ -37,7 +37,7 @@ describe("limites plafonnées", () => {
   });
 
   it("molecules.search cherche dans le nom et la formule, sans casse, et garde sa forme", async () => {
-    const all = (await caller.molecules.listPage({ limit: 1000, fields: ["id", "name", "chemicalFormula"] })).items as Record<string, any>[];
+    const all = (await caller.molecules.listPage({ limit: 5, fields: ["id", "name", "chemicalFormula"] })).items as Record<string, any>[];
     const sample = all[0];
     const result = await caller.molecules.search({ query: String(sample.name).toUpperCase(), limit: 5 });
     expect(Object.keys(result).sort()).toEqual(["molecules", "total"]);
@@ -52,6 +52,20 @@ describe("limites plafonnées", () => {
     expect(none).toEqual({ molecules: [], total: 0 });
     const jokers = await caller.molecules.search({ query: "100%_", limit: 5 });
     expect(jokers.molecules).toEqual([]);
+  });
+});
+
+describe("pages de molécules : 500 lignes au plus", () => {
+  // À 1 000 lignes, la page pesait 1,89 Mo sur la base à l'échelle : trop
+  // près de 2 Mo pour des lignes qui, dans la vraie base, sont plus longues.
+  it.each([
+    ["molecules.listPage", (limit: number) => caller.molecules.listPage({ limit })],
+    ["parcoursOlfactif.getMoleculesWithFilters", (limit: number) => caller.parcoursOlfactif.getMoleculesWithFilters({ limit })],
+    ["moleculeScientificData.getWithCas", (limit: number) => caller.moleculeScientificData.getWithCas({ limit })],
+  ])("%s", async (_name, call) => {
+    await expect(call(501)).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    const page = await call(500);
+    expect(page.limit).toBe(500);
   });
 });
 
