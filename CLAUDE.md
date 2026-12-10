@@ -80,7 +80,7 @@ PERFUMUM est hébergé par Manus et doit pouvoir tourner ailleurs : un service w
 | B | API | Fusionné dans `main` (pull requests #3, puis #2). Rapport : `docs/RAPPORT-LOT-B.md`. |
 | E0 | Réparations visibles : pages en panne, liens morts, redirections, outils du hub, déploiement automatique | Fusionné dans `main` (pull requests #4, puis #6 pour la suite du 06.12). Rapport : `docs/RAPPORT-LOT-E0.md`. |
 | D0 | Protéger avant d'ouvrir : garde de `/admin`, procédures réservées, champs sensibles | Fusionné dans `main` (pull request #7). Rapport : `docs/RAPPORT-LOT-D0.md`. |
-| E | Navigation : le site mis en accord avec `docs/plan-du-site.tsv` | Étapes 0 à 4 : fusionnées dans `main` (pull request #5). Étapes 5 (69 adresses publiques renommées) et 6 (menu en sept rubriques, pages de rubrique, bloc de l'accueil) : faites, dans la pull request #8, « Lot E — étapes 5 et 6 ». Étape 7 (finitions : liens sans redirection, liens morts, fil d'Ariane, barre du bas, en-tête, feuille tactile) : faite, dans la pull request #9, « Lot E — étape 7, finitions ». Rapport : `docs/RAPPORT-LOT-E.md`. |
+| E | Navigation : le site mis en accord avec `docs/plan-du-site.tsv` | Étapes 0 à 4 : fusionnées dans `main` (pull request #5). Étapes 5 (69 adresses publiques renommées) et 6 (menu en sept rubriques, pages de rubrique, bloc de l'accueil) : fusionnées dans `main` (pull request #8). Étape 7 (finitions : liens sans redirection, liens morts, fil d'Ariane, barre du bas, en-tête, feuille tactile) : faite, dans la pull request #9, « Lot E — étape 7, finitions ». Rapport : `docs/RAPPORT-LOT-E.md`. |
 | D | Administration | Ensuite, après E. |
 | C | API ouverte | Ensuite, après D. |
 
