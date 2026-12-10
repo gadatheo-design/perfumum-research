@@ -1,5 +1,12 @@
 import { type CrossSearchFilters, type CrossSearchResult } from "./plants-terroirs";
 /**
+ * Liaisons rendues au plus par type dans une recherche croisée (lot P). Les
+ * totaux de `stats` comptent toutes les liaisons ; `relationsTronquees` dit
+ * quand la liste est coupée.
+ */
+export const CROSS_SEARCH_RELATIONS_MAX = 1000;
+
+/**
  * Extracted from server/db/plants.ts
  * Module: Cross Search
  */
@@ -275,7 +282,7 @@ export async function crossSearch(filters: CrossSearchFilters): Promise<CrossSea
       plants: [],
       molecules: [],
       relations: { plantTerroirs: [], plantMolecules: [] },
-      stats: { totalTerroirs: 0, totalPlants: 0, totalMolecules: 0, totalPlantTerroirLinks: 0, totalPlantMoleculeLinks: 0 }
+      stats: { totalTerroirs: 0, totalPlants: 0, totalMolecules: 0, totalPlantTerroirLinks: 0, totalPlantMoleculeLinks: 0, relationsTronquees: false }
     };
   }
 
@@ -475,30 +482,39 @@ export async function crossSearch(filters: CrossSearchFilters): Promise<CrossSea
     plantCount: moleculePlantCounts.get(m.id) || 0,
   }));
 
-  // Construire les relations si demandé
-  const relations = {
-    plantTerroirs: filters.includeRelations 
-      ? allPlantTerroirs
-          .filter(pt => plantIdsSet.has(pt.plantId) && terroirIdsSet.has(pt.terroirId))
-          .map(pt => ({
-            plantId: pt.plantId,
-            terroirId: pt.terroirId,
-            plantName: plantMap.get(pt.plantId)?.name || '',
-            terroirName: terroirMap.get(pt.terroirId)?.name || '',
-          }))
-      : [],
-    plantMolecules: filters.includeRelations
-      ? allPlantMolecules
-          .filter(pm => plantIdsSet.has(pm.plantId) && moleculeIdsSet.has(pm.moleculeId))
-          .map(pm => ({
-            plantId: pm.plantId,
-            moleculeId: pm.moleculeId,
-            plantName: plantMap.get(pm.plantId)?.name || '',
-            moleculeName: moleculeMap.get(pm.moleculeId)?.name || '',
-            percentage: pm.percentage ? Number(pm.percentage) : undefined,
-          }))
-      : [],
-  };
+  // Les liaisons, si elles sont demandées : toutes comptées, 1 000 au plus
+  // rendues par type (lot P). Les pages qui les demandent n'affichent que les
+  // deux totaux ; rendues en entier, elles pesaient 4 Mo sur la base à l'échelle.
+  let totalPlantTerroirLinks = 0;
+  let totalPlantMoleculeLinks = 0;
+  const relations: CrossSearchResult["relations"] = { plantTerroirs: [], plantMolecules: [] };
+  if (filters.includeRelations) {
+    for (const pt of allPlantTerroirs) {
+      if (!plantIdsSet.has(pt.plantId) || !terroirIdsSet.has(pt.terroirId)) continue;
+      totalPlantTerroirLinks++;
+      if (relations.plantTerroirs.length < CROSS_SEARCH_RELATIONS_MAX) {
+        relations.plantTerroirs.push({
+          plantId: pt.plantId,
+          terroirId: pt.terroirId,
+          plantName: plantMap.get(pt.plantId)?.name || '',
+          terroirName: terroirMap.get(pt.terroirId)?.name || '',
+        });
+      }
+    }
+    for (const pm of allPlantMolecules) {
+      if (!plantIdsSet.has(pm.plantId) || !moleculeIdsSet.has(pm.moleculeId)) continue;
+      totalPlantMoleculeLinks++;
+      if (relations.plantMolecules.length < CROSS_SEARCH_RELATIONS_MAX) {
+        relations.plantMolecules.push({
+          plantId: pm.plantId,
+          moleculeId: pm.moleculeId,
+          plantName: plantMap.get(pm.plantId)?.name || '',
+          moleculeName: moleculeMap.get(pm.moleculeId)?.name || '',
+          percentage: pm.percentage ? Number(pm.percentage) : undefined,
+        });
+      }
+    }
+  }
 
   return {
     terroirs: resultTerroirs,
@@ -509,8 +525,11 @@ export async function crossSearch(filters: CrossSearchFilters): Promise<CrossSea
       totalTerroirs: resultTerroirs.length,
       totalPlants: resultPlants.length,
       totalMolecules: resultMolecules.length,
-      totalPlantTerroirLinks: relations.plantTerroirs.length,
-      totalPlantMoleculeLinks: relations.plantMolecules.length,
+      totalPlantTerroirLinks,
+      totalPlantMoleculeLinks,
+      relationsTronquees:
+        totalPlantTerroirLinks > relations.plantTerroirs.length ||
+        totalPlantMoleculeLinks > relations.plantMolecules.length,
     },
   };
 }

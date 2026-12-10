@@ -833,6 +833,8 @@ export interface CrossSearchResult {
     totalMolecules: number;
     totalPlantTerroirLinks: number;
     totalPlantMoleculeLinks: number;
+    /** Vrai quand `relations` ne porte pas toutes les liaisons comptées. */
+    relationsTronquees: boolean;
   };
 }
 
