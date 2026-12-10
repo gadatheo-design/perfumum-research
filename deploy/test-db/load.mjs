@@ -109,6 +109,8 @@ function byName(col, n) {
   if (/latin_name|scientific_name/.test(c)) return `Exemplum fictum${n}`;
   if (/^(iso_)?country_code$/.test(c)) return ["FR", "CO", "BF"][(n - 1) % 3];
   if (/color|couleur/.test(c) && col.len && col.len <= 9) return "#6366f1";
+  // La page Molécules lit un nombre dans ce texte et ne garde que 0,0001 à 0,1 par défaut.
+  if (c === "concentration") return `0.0${((n - 1) % 9) + 1}%`;
   return null;
 }
 
