@@ -38,6 +38,13 @@ import {
   proposerRapprochements,
   resumeRapprochements,
 } from "../sources/rapprochements";
+import {
+  apercuPublicationParDoi,
+  appliquerPublicationParDoi,
+  FicheNonImportee,
+  listeImportees,
+  publierFiche,
+} from "../sources/publication";
 
 /** 40 Mo de texte : le paquet du 11.12 en fait quelques-uns. */
 const TEXTE_PAQUET = z.string().min(2).max(40_000_000);
@@ -107,6 +114,40 @@ const enoncesRouter = router({
 const entreesRouter = router({
   /** Une fiche de la bibliographie, ses documents et ses énoncés ; null si elle n'existe pas. */
   fiche: adminProcedure.input(ID).query(({ input }) => withMysqlConnection(conn => ficheEntree(conn, input.id))),
+  /** Les fiches créées par l'import : masquées ou publiées, DOI vérifié dans le paquet ou non. */
+  listeImportees: adminProcedure
+    .input(
+      z.object({
+        visibilite: z.enum(["masquees", "publiees"]).optional(),
+        doi: z.enum(["verifie", "non_verifie"]).optional(),
+        q: FILTRE,
+        ...PAGE,
+      })
+    )
+    .query(({ input }) => withMysqlConnection(conn => listeImportees(conn, input))),
+  /** Publier ou masquer une fiche créée par l'import ; la ligne d'entrees_notion est archivée d'abord. */
+  publier: adminProcedure
+    .input(ID.extend({ publique: z.boolean() }))
+    .mutation(async ({ input, ctx }) => {
+      try {
+        const fait = await withMysqlConnection(conn => publierFiche(conn, input.id, input.publique, ctx.user.id));
+        if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Cette fiche ne vient pas des sources de Ted." });
+        return { ok: true as const };
+      } catch (error) {
+        if (error instanceof FicheNonImportee) throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+        throw error;
+      }
+    }),
+  /** Lit les DOI des fiches masquées auprès d'OpenAlex et les classe ; N'ÉCRIT RIEN. Mutation : lancée par un bouton, elle dure. */
+  apercuPublicationParDoi: adminProcedure
+    .input(z.object({ ids: z.array(z.number().int().positive()).max(5000).optional() }))
+    .mutation(({ input }) => withMysqlConnection(conn => apercuPublicationParDoi(conn, { ids: input.ids }))),
+  /** Relit les DOI et ne publie que les fiches concordantes. */
+  appliquerPublicationParDoi: adminProcedure
+    .input(z.object({ ids: z.array(z.number().int().positive()).min(1).max(5000) }))
+    .mutation(({ input, ctx }) =>
+      withMysqlConnection(conn => appliquerPublicationParDoi(conn, { ids: input.ids, userId: ctx.user.id }))
+    ),
 });
 
 const rapprochementsRouter = router({

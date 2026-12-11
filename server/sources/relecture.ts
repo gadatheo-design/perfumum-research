@@ -400,6 +400,11 @@ export async function ficheEntree(conn: PoolConnection, id: number) {
           statutDoi: n.statut_doi as string | null,
           aRegarder: n.a_regarder as string | null,
           creeLe: n.cree_le as Date,
+          // Lot L2, suite : une fiche créée par l'import reste masquée jusqu'à sa publication.
+          publique: Boolean(Number(n.publique)),
+          masquee: Boolean(Number(n.creee_par_import)) && !Number(n.publique),
+          publieeLe: (n.publiee_le ?? null) as Date | null,
+          publieePar: n.publiee_par == null ? null : Number(n.publiee_par),
         }
       : null,
     documents: documents.map(d => ({
