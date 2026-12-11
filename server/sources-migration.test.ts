@@ -103,6 +103,19 @@ describe("migration du lot L2 : sources de Ted", () => {
     expect(drizzle).toEqual(sql);
   });
 
+  it("entrees_notion porte la publication d'une fiche créée par l'import : masquée par défaut, date et auteur", () => {
+    const sql = instructions(MIGRATION).find(i => i.includes("CREATE TABLE IF NOT EXISTS `entrees_notion`"))!;
+    expect(sql).toMatch(/^\s{2}`publique` tinyint\(1\) NOT NULL DEFAULT '0',$/m);
+    expect(sql).toMatch(/^\s{2}`publiee_le` timestamp NULL DEFAULT NULL,$/m);
+    expect(sql).toMatch(/^\s{2}`publiee_par` int DEFAULT NULL,$/m);
+    const drizzle = tablesDrizzle.find(t => t.name === "entrees_notion")!;
+    const publique = drizzle.columns.find(c => c.name === "publique")!;
+    expect(publique.notNull).toBe(true);
+    expect(publique.default).toBe(0);
+    expect(drizzle.columns.find(c => c.name === "publiee_le")?.notNull).toBe(false);
+    expect(drizzle.columns.find(c => c.name === "publiee_par")?.notNull).toBe(false);
+  });
+
   it("drizzle/schema.ts exporte le module", () => {
     const barrel = fs.readFileSync(path.join(root, "drizzle/schema.ts"), "utf8");
     expect(barrel).toContain('export * from "./schema-modules/sources-ted";');
