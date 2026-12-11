@@ -4,7 +4,7 @@ Branche `claude/great-galileo-fu4ahm`, partie de `main` (`3ef8d26`, fusion de la
 
 ## D'où vient ce correctif
 
-L'inventaire du lot L (`docs/bibliographie/inventaire.md`, section 6, point 1 — fichier de la branche du lot L, absent de `main` au 11.12.2026) a relevé que `bibliography.importFromPubMed` (`server/routers/bibliography.ts`), une `protectedProcedure`, collait son entrée `pmid` (`z.string()`, sans forme imposée) dans une requête `sql.raw` quand aucun DOI n'est fourni :
+L'inventaire du lot L (`docs/bibliographie/inventaire.md`, « Relevé hors périmètre », point 1 : section 6 dans la version d'où vient le brief, section 7 dans celle arrivée dans `main` avec la pull request #11, fusionnée dans ce correctif le 11.12.2026) a relevé que `bibliography.importFromPubMed` (`server/routers/bibliography.ts`), une `protectedProcedure`, collait son entrée `pmid` (`z.string()`, sans forme imposée) dans une requête `sql.raw` quand aucun DOI n'est fourni :
 
 ```ts
 `SELECT id FROM bibliography_entries WHERE notes LIKE '%PMID:${pmid}%' LIMIT 1`
@@ -66,6 +66,16 @@ Vérifications (sur ce commit) :
 - `pnpm test` : vert, 144 fichiers, 1 921 tests passés, 1 ignoré (déjà ignoré sur `main`) ;
 - `pnpm check` : vert (`tsc --noEmit`) ;
 - `pnpm build:standalone` : vert.
+
+### 5. `Rapport du correctif : injection SQL dans le routeur bibliographie` (05c95d4)
+
+Ce fichier.
+
+### 6. Fusion de `main` (lot L, pull request #11)
+
+`main` a reçu le lot L pendant que ce correctif attendait. Conflit dans `server/routers/bibliography.ts`, aux seuls imports (`sqlInt` d'un côté, client OpenAlex de l'autre) : les deux sont gardés. Le lot L n'a ajouté aucun `sql.raw` à interpolation (la garde du test le vérifie).
+
+Vérifications après fusion : `pnpm test` vert (152 fichiers, 2 010 tests passés, 1 ignoré), `pnpm check` vert, `pnpm build:standalone` vert.
 
 ## Ce qui n'a pas pu être vérifié
 
