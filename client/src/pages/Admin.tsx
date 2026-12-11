@@ -597,6 +597,7 @@ export default function Admin() {
     { category: "Qualité & Doublons", title: "Rapport de Progression", description: "Tableau de bord global de l'avancement de l'enrichissement et de la qualité des données.", icon: TrendingUp, href: "/admin/progress-report", color: "text-teal-600", bgColor: "bg-teal-50" },
     { category: "Qualité & Doublons", title: "Synergies — Admin", description: "Gérer et valider les synergies moléculaires détectées automatiquement.", icon: Network, href: "/admin/synergies", color: "text-violet-600", bgColor: "bg-violet-50" },
     // Bibliographie & Liaisons
+    { category: "Bibliographie & Liaisons", title: "Pilote de la littérature reliée", description: "Pour une plante, une molécule ou un axe : articles et phrases candidats (LOTUS, OpenAlex, Europe PMC), liens en base et contrôle des DOI. Lecture seule, export TSV.", icon: FileSearch, href: "/admin/bibliographie/pilote", color: "text-rose-600", bgColor: "bg-rose-50" },
     { category: "Bibliographie & Liaisons", title: "Enrichissement Bibliographique", description: "Lier les références bibliographiques aux molécules, plantes, recettes et terroirs.", icon: FileSearch, href: "/admin/bibliographic-enrichment", color: "text-rose-600", bgColor: "bg-rose-50" },
     { category: "Bibliographie & Liaisons", title: "Liaison Plantes de Niche", description: "Associer les plantes de niche (rares, endémiques) à leurs molécules et terroirs.", icon: Leaf, href: "/admin/niche-plant-linking", color: "text-green-600", bgColor: "bg-green-50" },
     // Imports

@@ -1,0 +1,1768 @@
+{
+ "demande": "https://api.openalex.org/works?search=linalool&per_page=3&select=id,doi,title,display_name,publication_year,publication_date,type,ids,primary_location,open_access,authorships,cited_by_count,abstract_inverted_index,primary_topic",
+ "enregistre_le": "2026-12-11",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.001",
+  "x-ratelimit-credits-used": "10",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4849373",
+  "x-ratelimit-remaining-usd": "484.9373",
+  "x-ratelimit-reset": "50382"
+ },
+ "corps": {
+  "meta": {
+   "count": 74825,
+   "db_response_time_ms": 904,
+   "page": 1,
+   "per_page": 3,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works with linalool in the title, abstract, or full text",
+    "x_new_oql": "get works with linalool in the title, abstract, or full text",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "column_id": "fulltext.search",
+       "value": "linalool",
+       "operator": "has"
+      }
+     ]
+    },
+    "url": "/works?filter=fulltext.search:linalool&per_page=3",
+    "order": "best matches first",
+    "order_default": true
+   },
+   "cost_usd": 0.001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W273879767",
+    "doi": "https://doi.org/10.1023/a:1026755414773",
+    "title": "Linalool and linalool oxide production in transgenic carnation flowers expressing the Clarkia breweri linalool synthase gene",
+    "display_name": "Linalool and linalool oxide production in transgenic carnation flowers expressing the Clarkia breweri linalool synthase gene",
+    "publication_year": 2002,
+    "publication_date": "2002-06-01",
+    "type": "article",
+    "ids": {
+     "openalex": "https://openalex.org/W273879767",
+     "doi": "https://doi.org/10.1023/a:1026755414773",
+     "mag": "273879767"
+    },
+    "primary_location": {
+     "id": "doi:10.1023/a:1026755414773",
+     "doi": "https://doi.org/10.1023/a:1026755414773",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1023/a:1026755414773",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S114992436",
+      "display_name": "Molecular Breeding",
+      "issn_l": "1380-3743",
+      "issn": [
+       "1380-3743",
+       "1572-9788"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core",
+       "dongbi-b",
+       "jufo-1",
+       "norway-1",
+       "poland-70",
+       "russia-white-list-1"
+      ],
+      "host_organization": "https://openalex.org/P4310319900",
+      "host_organization_name": "Springer Science+Business Media",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310319900",
+       "https://openalex.org/P4310319965"
+      ],
+      "host_organization_lineage_names": [
+       "Springer Science+Business Media",
+       "Springer Nature"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Molecular Breeding",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed",
+     "oa_url": null,
+     "any_repository_has_fulltext": false
+    },
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5066829802",
+       "display_name": "Michal Lavy",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I197251160",
+        "display_name": "Hebrew University of Jerusalem",
+        "ror": "https://ror.org/03qxff017",
+        "country_code": "IL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Michal Lavy",
+      "raw_affiliation_strings": [
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       },
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5082830295",
+       "display_name": "Amir Zuker",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I197251160",
+        "display_name": "Hebrew University of Jerusalem",
+        "ror": "https://ror.org/03qxff017",
+        "country_code": "IL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Amir Zuker",
+      "raw_affiliation_strings": [
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       },
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5081379499",
+       "display_name": "Efraim Lewinsohn",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-6026-4858",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-6026-4858",
+        "https://orcid.org/0000-0002-2926-112X"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I376102",
+        "display_name": "Agricultural Research Organization",
+        "ror": "https://ror.org/05hbrxp80",
+        "country_code": "IL",
+        "type": "government",
+        "lineage": [
+         "https://openalex.org/I376102"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Efraim Lewinsohn",
+      "raw_affiliation_strings": [
+       "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, 30095, Israel",
+       "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, 30095, Israel",
+        "institution_ids": [
+         "https://openalex.org/I376102"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, Israel",
+        "institution_ids": [
+         "https://openalex.org/I376102"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5063270318",
+       "display_name": "Olga Larkov",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I376102",
+        "display_name": "Agricultural Research Organization",
+        "ror": "https://ror.org/05hbrxp80",
+        "country_code": "IL",
+        "type": "government",
+        "lineage": [
+         "https://openalex.org/I376102"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Olga Larkov",
+      "raw_affiliation_strings": [
+       "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, 30095, Israel",
+       "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, 30095, Israel",
+        "institution_ids": [
+         "https://openalex.org/I376102"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, Israel",
+        "institution_ids": [
+         "https://openalex.org/I376102"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5082408477",
+       "display_name": "Uzi Ravid",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I376102",
+        "display_name": "Agricultural Research Organization",
+        "ror": "https://ror.org/05hbrxp80",
+        "country_code": "IL",
+        "type": "government",
+        "lineage": [
+         "https://openalex.org/I376102"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Uzi Ravid",
+      "raw_affiliation_strings": [
+       "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, 30095, Israel",
+       "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, 30095, Israel",
+        "institution_ids": [
+         "https://openalex.org/I376102"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, Israel",
+        "institution_ids": [
+         "https://openalex.org/I376102"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5073323336",
+       "display_name": "Alexander Vainstein",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-2667-3081",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-2667-3081"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I197251160",
+        "display_name": "Hebrew University of Jerusalem",
+        "ror": "https://ror.org/03qxff017",
+        "country_code": "IL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Alexander Vainstein",
+      "raw_affiliation_strings": [
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       },
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5005085659",
+       "display_name": "David Walter Weiss",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-3253-8441",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-3253-8441"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I197251160",
+        "display_name": "Hebrew University of Jerusalem",
+        "ror": "https://ror.org/03qxff017",
+        "country_code": "IL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "David Weiss",
+      "raw_affiliation_strings": [
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       },
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ]
+     }
+    ],
+    "cited_by_count": 160,
+    "abstract_inverted_index": null,
+    "primary_topic": {
+     "id": "https://openalex.org/T11882",
+     "display_name": "Plant biochemistry and biosynthesis",
+     "score": 0.9980000257492065,
+     "subfield": {
+      "id": "https://openalex.org/subfields/1312",
+      "display_name": "Molecular Biology"
+     },
+     "field": {
+      "id": "https://openalex.org/fields/13",
+      "display_name": "Biochemistry, Genetics and Molecular Biology"
+     },
+     "domain": {
+      "id": "https://openalex.org/domains/1",
+      "display_name": "Life Sciences"
+     }
+    }
+   },
+   {
+    "id": "https://openalex.org/W2124159840",
+    "doi": "https://doi.org/10.1034/j.1600-0536.2002.460504.x",
+    "title": "Studies on the autoxidation and sensitizing capacity of the fragrance chemical linalool, identifying a linalool hydroperoxide",
+    "display_name": "Studies on the autoxidation and sensitizing capacity of the fragrance chemical linalool, identifying a linalool hydroperoxide",
+    "publication_year": 2002,
+    "publication_date": "2002-05-01",
+    "type": "article",
+    "ids": {
+     "openalex": "https://openalex.org/W2124159840",
+     "doi": "https://doi.org/10.1034/j.1600-0536.2002.460504.x",
+     "mag": "2124159840",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/12084079"
+    },
+    "primary_location": {
+     "id": "doi:10.1034/j.1600-0536.2002.460504.x",
+     "doi": "https://doi.org/10.1034/j.1600-0536.2002.460504.x",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1034/j.1600-0536.2002.460504.x",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S19710621",
+      "display_name": "Contact Dermatitis",
+      "issn_l": "0105-1873",
+      "issn": [
+       "0105-1873",
+       "1600-0536"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "anvur-scientific",
+       "cwts-core",
+       "dongbi-b",
+       "doyens",
+       "jufo-2",
+       "ki-jl-1",
+       "medline",
+       "norway-1",
+       "poland-100",
+       "russia-white-list-1",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310320595",
+      "host_organization_name": "Wiley",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320595"
+      ],
+      "host_organization_lineage_names": [
+       "Wiley"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Contact Dermatitis",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed",
+     "oa_url": null,
+     "any_repository_has_fulltext": false
+    },
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5078237759",
+       "display_name": "Maria Sköld",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-4231-8864",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-4231-8864"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I881427289",
+        "display_name": "University of Gothenburg",
+        "ror": "https://ror.org/01tm6cn81",
+        "country_code": "SE",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I881427289"
+        ]
+       }
+      ],
+      "countries": [
+       "SE"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Maria Sköld",
+      "raw_affiliation_strings": [
+       "Occupational Dermatology, National Institute for Working Life, Stockholm, Sweden",
+       "Department of Chemistry, Medicinal Chemistry, Dermatochemistry and Skin Allergy, Göteborg University, Göteborg, Sweden"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Occupational Dermatology, National Institute for Working Life, Stockholm, Sweden",
+        "institution_ids": []
+       },
+       {
+        "raw_affiliation_string": "Department of Chemistry, Medicinal Chemistry, Dermatochemistry and Skin Allergy, Göteborg University, Göteborg, Sweden",
+        "institution_ids": [
+         "https://openalex.org/I881427289"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5009087764",
+       "display_name": "Anna Börje",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [
+       "SE"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Anna Börje",
+      "raw_affiliation_strings": [
+       "Occupational Dermatology, National Institute for Working Life, Stockholm, Sweden,"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Occupational Dermatology, National Institute for Working Life, Stockholm, Sweden,",
+        "institution_ids": []
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5077291872",
+       "display_name": "Mihály Matura",
+       "type": null,
+       "orcid": "https://orcid.org/0009-0004-9621-8537",
+       "observed_orcids": [
+        "https://orcid.org/0009-0004-9621-8537"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [
+       "SE"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Mihaly Matura",
+      "raw_affiliation_strings": [
+       "Occupational Dermatology, National Institute for Working Life, Stockholm, Sweden,"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Occupational Dermatology, National Institute for Working Life, Stockholm, Sweden,",
+        "institution_ids": []
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5059103250",
+       "display_name": "Ann‐Therése Karlberg",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-2691-3644",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-2691-3644"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [
+       "SE"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Ann‐Therese Karlberg",
+      "raw_affiliation_strings": [
+       "Occupational Dermatology, National Institute for Working Life, Stockholm, Sweden,"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Occupational Dermatology, National Institute for Working Life, Stockholm, Sweden,",
+        "institution_ids": []
+       }
+      ]
+     }
+    ],
+    "cited_by_count": 159,
+    "abstract_inverted_index": {
+     "Fragrances": [
+      0
+     ],
+     "are": [
+      1,
+      17,
+      45
+     ],
+     "among": [
+      2
+     ],
+     "the": [
+      3,
+      18,
+      64,
+      70,
+      77,
+      99,
+      110,
+      119,
+      133,
+      140,
+      166
+     ],
+     "most": [
+      4,
+      19
+     ],
+     "common": [
+      5
+     ],
+     "causes": [
+      6
+     ],
+     "of": [
+      7,
+      63,
+      72,
+      80,
+      101,
+      112,
+      118,
+      135,
+      150,
+      173
+     ],
+     "allergic": [
+      8
+     ],
+     "contact": [
+      9
+     ],
+     "dermatitis.": [
+      10
+     ],
+     "The": [
+      11,
+      61,
+      107
+     ],
+     "two": [
+      12
+     ],
+     "monoterpenes": [
+      13
+     ],
+     "linalool": [
+      14,
+      51,
+      73,
+      81,
+      102,
+      149,
+      157,
+      174
+     ],
+     "and": [
+      15,
+      40,
+      74,
+      83,
+      93,
+      125
+     ],
+     "d-limonene": [
+      16,
+      30
+     ],
+     "frequently": [
+      20
+     ],
+     "incorporated": [
+      21
+     ],
+     "fragrance": [
+      22
+     ],
+     "chemicals": [
+      23
+     ],
+     "in": [
+      24,
+      146
+     ],
+     "scented": [
+      25
+     ],
+     "products.": [
+      26
+     ],
+     "Previous": [
+      27
+     ],
+     "studies": [
+      28,
+      145
+     ],
+     "on": [
+      29,
+      36,
+      58
+     ],
+     "show": [
+      31
+     ],
+     "that": [
+      32,
+      41,
+      98,
+      158,
+      171
+     ],
+     "this": [
+      33
+     ],
+     "monoterpene": [
+      34
+     ],
+     "oxidizes": [
+      35
+     ],
+     "air": [
+      37,
+      59,
+      85
+     ],
+     "exposure": [
+      38
+     ],
+     "(autoxidation)": [
+      39
+     ],
+     "allergenic": [
+      42,
+      55
+     ],
+     "oxidation": [
+      43,
+      56,
+      121
+     ],
+     "products": [
+      44,
+      57,
+      122
+     ],
+     "formed.": [
+      46
+     ],
+     "Due": [
+      47
+     ],
+     "to": [
+      48,
+      68,
+      75,
+      104,
+      132
+     ],
+     "structural": [
+      49
+     ],
+     "similarities,": [
+      50
+     ],
+     "might": [
+      52
+     ],
+     "also": [
+      53
+     ],
+     "form": [
+      54
+     ],
+     "exposure.": [
+      60,
+      86
+     ],
+     "aim": [
+      62
+     ],
+     "present": [
+      65
+     ],
+     "study": [
+      66,
+      69
+     ],
+     "was": [
+      67,
+      88,
+      123
+     ],
+     "autoxidation": [
+      71,
+      172
+     ],
+     "investigate": [
+      76
+     ],
+     "sensitizing": [
+      78,
+      179
+     ],
+     "potential": [
+      79
+     ],
+     "before": [
+      82
+     ],
+     "after": [
+      84
+     ],
+     "Linalool": [
+      87
+     ],
+     "oxidized": [
+      89,
+      161
+     ],
+     "for": [
+      90,
+      139,
+      162,
+      177
+     ],
+     "10": [
+      91,
+      163
+     ],
+     "weeks": [
+      92,
+      164
+     ],
+     "gas": [
+      94
+     ],
+     "chromatographic": [
+      95
+     ],
+     "analyses": [
+      96
+     ],
+     "showed": [
+      97
+     ],
+     "content": [
+      100
+     ],
+     "decreased": [
+      103
+     ],
+     "about": [
+      105
+     ],
+     "80%.": [
+      106
+     ],
+     "chromatograms": [
+      108
+     ],
+     "revealed": [
+      109
+     ],
+     "formation": [
+      111
+     ],
+     "other": [
+      113
+     ],
+     "compounds": [
+      114
+     ],
+     "during": [
+      115
+     ],
+     "oxidation.": [
+      116
+     ],
+     "One": [
+      117
+     ],
+     "major": [
+      120
+     ],
+     "isolated": [
+      124
+     ],
+     "identified": [
+      126
+     ],
+     "as": [
+      127
+     ],
+     "7-hydroperoxy-3,7-dimethyl-octa-1,5-diene-3-ol.": [
+      128
+     ],
+     "This": [
+      129
+     ],
+     "substance": [
+      130
+     ],
+     "is,": [
+      131
+     ],
+     "best": [
+      134
+     ],
+     "our": [
+      136
+     ],
+     "knowledge,": [
+      137
+     ],
+     "described": [
+      138
+     ],
+     "first": [
+      141
+     ],
+     "time.": [
+      142
+     ],
+     "In": [
+      143
+     ],
+     "sensitization": [
+      144
+     ],
+     "guinea": [
+      147
+     ],
+     "pigs,": [
+      148
+     ],
+     "high": [
+      151
+     ],
+     "purity": [
+      152
+     ],
+     "gave": [
+      153
+     ],
+     "no": [
+      154
+     ],
+     "reactions,": [
+      155
+     ],
+     "while": [
+      156
+     ],
+     "had": [
+      159
+     ],
+     "been": [
+      160
+     ],
+     "sensitized": [
+      165
+     ],
+     "animals.": [
+      167
+     ],
+     "It": [
+      168
+     ],
+     "is": [
+      169,
+      175
+     ],
+     "concluded": [
+      170
+     ],
+     "essential": [
+      176
+     ],
+     "its": [
+      178
+     ],
+     "potential.": [
+      180
+     ]
+    },
+    "primary_topic": {
+     "id": "https://openalex.org/T11033",
+     "display_name": "Contact Dermatitis and Allergies",
+     "score": 1.0,
+     "subfield": {
+      "id": "https://openalex.org/subfields/2708",
+      "display_name": "Dermatology"
+     },
+     "field": {
+      "id": "https://openalex.org/fields/27",
+      "display_name": "Medicine"
+     },
+     "domain": {
+      "id": "https://openalex.org/domains/4",
+      "display_name": "Health Sciences"
+     }
+    }
+   },
+   {
+    "id": "https://openalex.org/W2059685321",
+    "doi": "https://doi.org/10.1271/bbb.58.2050",
+    "title": "Optical Isomers of Linalool and Linalool Oxides in Tea Aroma",
+    "display_name": "Optical Isomers of Linalool and Linalool Oxides in Tea Aroma",
+    "publication_year": 1994,
+    "publication_date": "1994-01-01",
+    "type": "article",
+    "ids": {
+     "openalex": "https://openalex.org/W2059685321",
+     "doi": "https://doi.org/10.1271/bbb.58.2050",
+     "mag": "2059685321"
+    },
+    "primary_location": {
+     "id": "doi:10.1271/bbb.58.2050",
+     "doi": "https://doi.org/10.1271/bbb.58.2050",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1271/bbb.58.2050",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S94095188",
+      "display_name": "Bioscience Biotechnology and Biochemistry",
+      "issn_l": "0916-8451",
+      "issn": [
+       "0916-8451",
+       "1347-6947"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "anvur-scientific",
+       "cwts-core",
+       "dongbi-b",
+       "jufo-1",
+       "ki-jl-1",
+       "medline",
+       "norway-1",
+       "poland-40",
+       "russia-white-list-3"
+      ],
+      "host_organization": "https://openalex.org/P4310311648",
+      "host_organization_name": "Oxford University Press",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310311648",
+       "https://openalex.org/P4310311647"
+      ],
+      "host_organization_lineage_names": [
+       "Oxford University Press",
+       "University of Oxford"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Bioscience, Biotechnology, and Biochemistry",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed",
+     "oa_url": null,
+     "any_repository_has_fulltext": false
+    },
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5100408284",
+       "display_name": "Dongmei Wang",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-8221-7144",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-8221-7144"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I26120043",
+        "display_name": "Ochanomizu University",
+        "ror": "https://ror.org/03599d813",
+        "country_code": "JP",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I26120043"
+        ]
+       }
+      ],
+      "countries": [
+       "JP"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Dongmei Wang",
+      "raw_affiliation_strings": [
+       "Laboratory of Food Chemistry, Department of Nutrition and Food Science, Ochanomizu University, 2–1–1 Ohtsuka, Bunkyo-ku, Tokyo 112, Japan"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Laboratory of Food Chemistry, Department of Nutrition and Food Science, Ochanomizu University, 2–1–1 Ohtsuka, Bunkyo-ku, Tokyo 112, Japan",
+        "institution_ids": [
+         "https://openalex.org/I26120043"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": null,
+       "display_name": "Kiyoshi Ando",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I26120043",
+        "display_name": "Ochanomizu University",
+        "ror": "https://ror.org/03599d813",
+        "country_code": "JP",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I26120043"
+        ]
+       }
+      ],
+      "countries": [
+       "JP"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Kiyoshi Ando",
+      "raw_affiliation_strings": [
+       "Laboratory of Food Chemistry, Department of Nutrition and Food Science, Ochanomizu University, 2–1–1 Ohtsuka, Bunkyo-ku, Tokyo 112, Japan"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Laboratory of Food Chemistry, Department of Nutrition and Food Science, Ochanomizu University, 2–1–1 Ohtsuka, Bunkyo-ku, Tokyo 112, Japan",
+        "institution_ids": [
+         "https://openalex.org/I26120043"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5025691250",
+       "display_name": "Kae Morita",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I26120043",
+        "display_name": "Ochanomizu University",
+        "ror": "https://ror.org/03599d813",
+        "country_code": "JP",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I26120043"
+        ]
+       }
+      ],
+      "countries": [
+       "JP"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Kae Morita",
+      "raw_affiliation_strings": [
+       "Laboratory of Food Chemistry, Department of Nutrition and Food Science, Ochanomizu University, 2–1–1 Ohtsuka, Bunkyo-ku, Tokyo 112, Japan"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Laboratory of Food Chemistry, Department of Nutrition and Food Science, Ochanomizu University, 2–1–1 Ohtsuka, Bunkyo-ku, Tokyo 112, Japan",
+        "institution_ids": [
+         "https://openalex.org/I26120043"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5061340668",
+       "display_name": "Kikue Kubota",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I26120043",
+        "display_name": "Ochanomizu University",
+        "ror": "https://ror.org/03599d813",
+        "country_code": "JP",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I26120043"
+        ]
+       }
+      ],
+      "countries": [
+       "JP"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Kikue Kubota",
+      "raw_affiliation_strings": [
+       "Laboratory of Food Chemistry, Department of Nutrition and Food Science, Ochanomizu University, 2–1–1 Ohtsuka, Bunkyo-ku, Tokyo 112, Japan"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Laboratory of Food Chemistry, Department of Nutrition and Food Science, Ochanomizu University, 2–1–1 Ohtsuka, Bunkyo-ku, Tokyo 112, Japan",
+        "institution_ids": [
+         "https://openalex.org/I26120043"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5111534575",
+       "display_name": "Akio Kobayashi",
+       "type": null,
+       "orcid": "https://orcid.org/0009-0000-4302-166X",
+       "observed_orcids": [
+        "https://orcid.org/0009-0000-4302-166X"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I26120043",
+        "display_name": "Ochanomizu University",
+        "ror": "https://ror.org/03599d813",
+        "country_code": "JP",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I26120043"
+        ]
+       }
+      ],
+      "countries": [
+       "JP"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Akio Kobayashi",
+      "raw_affiliation_strings": [
+       "Laboratory of Food Chemistry, Department of Nutrition and Food Science, Ochanomizu University, 2–1–1 Ohtsuka, Bunkyo-ku, Tokyo 112, Japan"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Laboratory of Food Chemistry, Department of Nutrition and Food Science, Ochanomizu University, 2–1–1 Ohtsuka, Bunkyo-ku, Tokyo 112, Japan",
+        "institution_ids": [
+         "https://openalex.org/I26120043"
+        ]
+       }
+      ]
+     }
+    ],
+    "cited_by_count": 73,
+    "abstract_inverted_index": {
+     "The": [
+      0,
+      36
+     ],
+     "main": [
+      1
+     ],
+     "aroma": [
+      2
+     ],
+     "components": [
+      3
+     ],
+     "of": [
+      4,
+      13,
+      49,
+      64,
+      80,
+      88,
+      103,
+      106,
+      121,
+      136
+     ],
+     "oolong": [
+      5
+     ],
+     "and": [
+      6,
+      10,
+      42,
+      44,
+      72
+     ],
+     "black": [
+      7,
+      81,
+      99,
+      115
+     ],
+     "tea,": [
+      8,
+      50,
+      82
+     ],
+     "linalool": [
+      9,
+      14,
+      41
+     ],
+     "four": [
+      11
+     ],
+     "diastereomers": [
+      12
+     ],
+     "oxides": [
+      15
+     ],
+     "(LOs),": [
+      16
+     ],
+     "were": [
+      17,
+      67,
+      130
+     ],
+     "enantioselectively": [
+      18
+     ],
+     "isolated": [
+      19
+     ],
+     "by": [
+      20
+     ],
+     "capillary": [
+      21
+     ],
+     "gas": [
+      22
+     ],
+     "chromatography,": [
+      23
+     ],
+     "using": [
+      24
+     ],
+     "a": [
+      25,
+      54,
+      77,
+      127
+     ],
+     "column": [
+      26
+     ],
+     "coated": [
+      27
+     ],
+     "with": [
+      28,
+      101
+     ],
+     "an": [
+      29,
+      104
+     ],
+     "optically": [
+      30
+     ],
+     "active": [
+      31
+     ],
+     "liquid": [
+      32
+     ],
+     "phase,": [
+      33
+     ],
+     "permethylated": [
+      34
+     ],
+     "β-cyclodextrin.": [
+      35
+     ],
+     "R/S": [
+      37,
+      65,
+      84
+     ],
+     "ratio": [
+      38,
+      52,
+      66,
+      85
+     ],
+     "varied": [
+      39
+     ],
+     "among": [
+      40,
+      45
+     ],
+     "LOs,": [
+      43
+     ],
+     "the": [
+      46,
+      51,
+      61,
+      70,
+      83,
+      89,
+      95,
+      107,
+      118,
+      122
+     ],
+     "different": [
+      47
+     ],
+     "types": [
+      48
+     ],
+     "for": [
+      53,
+      86,
+      126,
+      133
+     ],
+     "particular": [
+      55
+     ],
+     "compound": [
+      56,
+      129
+     ],
+     "also": [
+      57
+     ],
+     "being": [
+      58
+     ],
+     "different.": [
+      59
+     ],
+     "However,": [
+      60
+     ],
+     "complete": [
+      62
+     ],
+     "patterns": [
+      63
+     ],
+     "similar": [
+      68
+     ],
+     "in": [
+      69,
+      94,
+      98,
+      109,
+      114
+     ],
+     "semi-fermented": [
+      71
+     ],
+     "fermented": [
+      73
+     ],
+     "teas,": [
+      74
+     ],
+     "respectively.": [
+      75
+     ],
+     "Using": [
+      76
+     ],
+     "specific": [
+      78,
+      128
+     ],
+     "cultivar": [
+      79
+     ],
+     "each": [
+      87
+     ],
+     "five": [
+      90
+     ],
+     "compounds": [
+      91,
+      123
+     ],
+     "was": [
+      92
+     ],
+     "compared": [
+      93
+     ],
+     "free": [
+      96,
+      138
+     ],
+     "state": [
+      97
+     ],
+     "tea": [
+      100,
+      111
+     ],
+     "that": [
+      102,
+      145
+     ],
+     "aglycone": [
+      105
+     ],
+     "glycoside": [
+      108,
+      158
+     ],
+     "fresh": [
+      110
+     ],
+     "leaves": [
+      112
+     ],
+     "or": [
+      113,
+      139
+     ],
+     "tea.": [
+      116
+     ],
+     "While": [
+      117
+     ],
+     "e.e.": [
+      119
+     ],
+     "values": [
+      120
+     ],
+     "varied,": [
+      124
+     ],
+     "those": [
+      125
+     ],
+     "similar,": [
+      131
+     ],
+     "except": [
+      132
+     ],
+     "linalool,": [
+      134,
+      152
+     ],
+     "regardless": [
+      135
+     ],
+     "their": [
+      137
+     ],
+     "combined": [
+      140
+     ],
+     "state.": [
+      141
+     ],
+     "These": [
+      142
+     ],
+     "results": [
+      143
+     ],
+     "show": [
+      144
+     ],
+     "LOs": [
+      146
+     ],
+     "are": [
+      147,
+      154
+     ],
+     "not": [
+      148
+     ],
+     "directly": [
+      149
+     ],
+     "transformed": [
+      150
+     ],
+     "from": [
+      151,
+      157
+     ],
+     "but": [
+      153
+     ],
+     "formed": [
+      155
+     ],
+     "enzymatically": [
+      156
+     ],
+     "precursors.": [
+      159
+     ]
+    },
+    "primary_topic": {
+     "id": "https://openalex.org/T11411",
+     "display_name": "Tea Polyphenols and Effects",
+     "score": 0.7480000257492065,
+     "subfield": {
+      "id": "https://openalex.org/subfields/1106",
+      "display_name": "Food Science"
+     },
+     "field": {
+      "id": "https://openalex.org/fields/11",
+      "display_name": "Agricultural and Biological Sciences"
+     },
+     "domain": {
+      "id": "https://openalex.org/domains/1",
+      "display_name": "Life Sciences"
+     }
+    }
+   }
+  ],
+  "group_by": []
+ }
+}

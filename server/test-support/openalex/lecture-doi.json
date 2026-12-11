@@ -1,0 +1,665 @@
+{
+ "demande": "https://api.openalex.org/works/https://doi.org/10.5530/pc.2015.3.7?select=id,doi,title,display_name,publication_year,publication_date,type,ids,primary_location,open_access,authorships,cited_by_count,abstract_inverted_index,primary_topic",
+ "enregistre_le": "2026-12-11",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0",
+  "x-ratelimit-credits-used": "0",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4926810",
+  "x-ratelimit-remaining-usd": "492.681",
+  "x-ratelimit-reset": "50381"
+ },
+ "corps": {
+  "id": "https://openalex.org/W1874180550",
+  "doi": "https://doi.org/10.5530/pc.2015.3.7",
+  "title": "Effects of Lavender and Linalool on Neurotransmission and Contraction of Smooth Muscle",
+  "display_name": "Effects of Lavender and Linalool on Neurotransmission and Contraction of Smooth Muscle",
+  "publication_year": 2015,
+  "publication_date": "2015-06-29",
+  "type": "article",
+  "ids": {
+   "openalex": "https://openalex.org/W1874180550",
+   "doi": "https://doi.org/10.5530/pc.2015.3.7",
+   "mag": "1874180550"
+  },
+  "primary_location": {
+   "id": "doi:10.5530/pc.2015.3.7",
+   "doi": "https://doi.org/10.5530/pc.2015.3.7",
+   "is_oa": true,
+   "landing_page_url": "https://doi.org/10.5530/pc.2015.3.7",
+   "pdf_url": "https://www.phcogfirst.com/sites/default/files/10.5530pc.2015.3.7.pdf",
+   "source": {
+    "id": "https://openalex.org/S186430747",
+    "display_name": "Pharmacognosy Communications",
+    "issn_l": "2249-0159",
+    "issn": [
+     "2249-0159",
+     "2249-0167"
+    ],
+    "is_oa": false,
+    "is_in_doaj": false,
+    "is_core": true,
+    "is_suspected_hijacked": false,
+    "listed_in": [
+     "cwts-core"
+    ],
+    "host_organization": "https://openalex.org/P4360969232",
+    "host_organization_name": "EManuscript Services",
+    "host_organization_lineage": [
+     "https://openalex.org/P4360969232"
+    ],
+    "host_organization_lineage_names": [
+     "EManuscript Services"
+    ],
+    "type": "journal"
+   },
+   "license": null,
+   "license_id": null,
+   "version": "publishedVersion",
+   "is_accepted": true,
+   "is_published": true,
+   "raw_source_name": "Pharmacognosy Communications",
+   "raw_type": "journal-article"
+  },
+  "open_access": {
+   "is_oa": true,
+   "oa_status": "bronze",
+   "oa_url": "https://www.phcogfirst.com/sites/default/files/10.5530pc.2015.3.7.pdf",
+   "any_repository_has_fulltext": true
+  },
+  "authorships": [
+   {
+    "author_position": "first",
+    "author": {
+     "id": "https://openalex.org/A5056688935",
+     "display_name": "Curtis Nicholas Poyton",
+     "type": null,
+     "orcid": null,
+     "observed_orcids": []
+    },
+    "acted_on_behalf_of": [],
+    "institutions": [
+     {
+      "id": "https://openalex.org/I165143802",
+      "display_name": "The University of Queensland",
+      "ror": "https://ror.org/00rqy9422",
+      "country_code": "AU",
+      "type": "education",
+      "lineage": [
+       "https://openalex.org/I165143802"
+      ]
+     }
+    ],
+    "countries": [
+     "AU"
+    ],
+    "is_corresponding": false,
+    "contributor_roles": [],
+    "raw_author_name": "Curtis Poyton",
+    "raw_affiliation_strings": [
+     "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA"
+    ],
+    "raw_orcid": null,
+    "affiliations": [
+     {
+      "raw_affiliation_string": "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA",
+      "institution_ids": [
+       "https://openalex.org/I165143802"
+      ]
+     }
+    ]
+   },
+   {
+    "author_position": "middle",
+    "author": {
+     "id": null,
+     "display_name": "Mary-Louise Manchadi",
+     "type": null,
+     "orcid": null,
+     "observed_orcids": []
+    },
+    "acted_on_behalf_of": [],
+    "institutions": [
+     {
+      "id": "https://openalex.org/I165143802",
+      "display_name": "The University of Queensland",
+      "ror": "https://ror.org/00rqy9422",
+      "country_code": "AU",
+      "type": "education",
+      "lineage": [
+       "https://openalex.org/I165143802"
+      ]
+     }
+    ],
+    "countries": [
+     "AU"
+    ],
+    "is_corresponding": false,
+    "contributor_roles": [],
+    "raw_author_name": "Mary-Louise Manchadi",
+    "raw_affiliation_strings": [
+     "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA",
+     "School of Biomedical Sciences , University of Queensland St Lucia , Queensland 4072 , Australia",
+     "University of Queensland"
+    ],
+    "raw_orcid": null,
+    "affiliations": [
+     {
+      "raw_affiliation_string": "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA",
+      "institution_ids": [
+       "https://openalex.org/I165143802"
+      ]
+     },
+     {
+      "raw_affiliation_string": "School of Biomedical Sciences , University of Queensland St Lucia , Queensland 4072 , Australia",
+      "institution_ids": [
+       "https://openalex.org/I165143802"
+      ]
+     },
+     {
+      "raw_affiliation_string": "University of Queensland",
+      "institution_ids": [
+       "https://openalex.org/I165143802"
+      ]
+     }
+    ]
+   },
+   {
+    "author_position": "middle",
+    "author": {
+     "id": "https://openalex.org/A5028416195",
+     "display_name": "Matthew James Cheesman",
+     "type": null,
+     "orcid": "https://orcid.org/0000-0002-2306-0829",
+     "observed_orcids": [
+      "https://orcid.org/0000-0002-2306-0829"
+     ]
+    },
+    "acted_on_behalf_of": [],
+    "institutions": [
+     {
+      "id": "https://openalex.org/I165143802",
+      "display_name": "The University of Queensland",
+      "ror": "https://ror.org/00rqy9422",
+      "country_code": "AU",
+      "type": "education",
+      "lineage": [
+       "https://openalex.org/I165143802"
+      ]
+     }
+    ],
+    "countries": [
+     "AU"
+    ],
+    "is_corresponding": false,
+    "contributor_roles": [],
+    "raw_author_name": "Matthew Cheesman",
+    "raw_affiliation_strings": [
+     "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA"
+    ],
+    "raw_orcid": null,
+    "affiliations": [
+     {
+      "raw_affiliation_string": "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA",
+      "institution_ids": [
+       "https://openalex.org/I165143802"
+      ]
+     }
+    ]
+   },
+   {
+    "author_position": "last",
+    "author": {
+     "id": "https://openalex.org/A5111488659",
+     "display_name": "Nickolas A. Lavidis",
+     "type": null,
+     "orcid": null,
+     "observed_orcids": []
+    },
+    "acted_on_behalf_of": [],
+    "institutions": [
+     {
+      "id": "https://openalex.org/I165143802",
+      "display_name": "The University of Queensland",
+      "ror": "https://ror.org/00rqy9422",
+      "country_code": "AU",
+      "type": "education",
+      "lineage": [
+       "https://openalex.org/I165143802"
+      ]
+     }
+    ],
+    "countries": [
+     "AU"
+    ],
+    "is_corresponding": false,
+    "contributor_roles": [],
+    "raw_author_name": "Nickolas Lavidis",
+    "raw_affiliation_strings": [
+     "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA"
+    ],
+    "raw_orcid": null,
+    "affiliations": [
+     {
+      "raw_affiliation_string": "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA",
+      "institution_ids": [
+       "https://openalex.org/I165143802"
+      ]
+     }
+    ]
+   }
+  ],
+  "cited_by_count": 10,
+  "abstract_inverted_index": {
+   "Introduction:": [
+    0
+   ],
+   "Lavender": [
+    1,
+    109,
+    159
+   ],
+   "(Lavandula": [
+    2
+   ],
+   "angustifolia)": [
+    3
+   ],
+   "is": [
+    4
+   ],
+   "commonly": [
+    5
+   ],
+   "used": [
+    6
+   ],
+   "in": [
+    7
+   ],
+   "household": [
+    8
+   ],
+   "products,": [
+    9
+   ],
+   "perfumes,": [
+    10
+   ],
+   "aromatherapy": [
+    11
+   ],
+   "and": [
+    12,
+    22,
+    28,
+    42,
+    54,
+    68,
+    76,
+    86,
+    94,
+    110,
+    119,
+    122,
+    132,
+    160,
+    172
+   ],
+   "complementary": [
+    13
+   ],
+   "medicines.": [
+    14
+   ],
+   "This": [
+    15
+   ],
+   "study": [
+    16
+   ],
+   "assesses": [
+    17
+   ],
+   "the": [
+    18,
+    63,
+    124,
+    146
+   ],
+   "effects": [
+    19,
+    36,
+    64,
+    89,
+    148,
+    153
+   ],
+   "of": [
+    20,
+    30,
+    37,
+    65,
+    83,
+    115,
+    136,
+    149,
+    165
+   ],
+   "lavender": [
+    21,
+    38,
+    66,
+    84,
+    140
+   ],
+   "its": [
+    23
+   ],
+   "component": [
+    24
+   ],
+   "linalool": [
+    25,
+    43,
+    69,
+    87,
+    111,
+    161
+   ],
+   "on": [
+    26,
+    47,
+    71,
+    90,
+    100
+   ],
+   "neurotransmission": [
+    27
+   ],
+   "contraction": [
+    29
+   ],
+   "smooth": [
+    31,
+    166
+   ],
+   "muscle.": [
+    32
+   ],
+   "Methods:": [
+    33
+   ],
+   "The": [
+    34
+   ],
+   "concentration-dependent": [
+    35,
+    113
+   ],
+   "(0.001%": [
+    39,
+    44
+   ],
+   "to": [
+    40,
+    45
+   ],
+   "0.05%)": [
+    41,
+    46
+   ],
+   "electrically": [
+    48,
+    91,
+    116
+   ],
+   "evoked": [
+    49,
+    78,
+    92,
+    102,
+    117,
+    177
+   ],
+   "nerve": [
+    50
+   ],
+   "terminal": [
+    51
+   ],
+   "impulse": [
+    52
+   ],
+   "(NTI)": [
+    53
+   ],
+   "excitatory": [
+    55
+   ],
+   "junction": [
+    56
+   ],
+   "current": [
+    57
+   ],
+   "(EJC)": [
+    58
+   ],
+   "amplitudes": [
+    59
+   ],
+   "were": [
+    60,
+    80,
+    105,
+    154
+   ],
+   "assessed,": [
+    61
+   ],
+   "while": [
+    62
+   ],
+   "(0.03%)": [
+    67,
+    70,
+    85,
+    88
+   ],
+   "5-hydroxytryptamine,": [
+    72,
+    128
+   ],
+   "acetylcholine,": [
+    73,
+    129
+   ],
+   "histamine,": [
+    74,
+    130
+   ],
+   "noradrenaline": [
+    75,
+    131
+   ],
+   "oxytocin": [
+    77
+   ],
+   "responses": [
+    79,
+    126
+   ],
+   "examined.": [
+    81
+   ],
+   "Reversibility": [
+    82
+   ],
+   "NTI": [
+    93,
+    118
+   ],
+   "EJC": [
+    95,
+    120
+   ],
+   "amplitudes,": [
+    96,
+    121
+   ],
+   "as": [
+    97,
+    99
+   ],
+   "well": [
+    98
+   ],
+   "acetylcholine": [
+    101,
+    144
+   ],
+   "contractile": [
+    103,
+    125
+   ],
+   "responses,": [
+    104
+   ],
+   "also": [
+    106
+   ],
+   "analysed.": [
+    107
+   ],
+   "Results:": [
+    108
+   ],
+   "caused": [
+    112
+   ],
+   "decreases": [
+    114
+   ],
+   "attenuated": [
+    123
+   ],
+   "towards": [
+    127
+   ],
+   "oxytocin.": [
+    133
+   ],
+   "Repeated": [
+    134
+   ],
+   "washing": [
+    135
+   ],
+   "tissues": [
+    137
+   ],
+   "treated": [
+    138
+   ],
+   "with": [
+    139,
+    143
+   ],
+   "following": [
+    141
+   ],
+   "pre-treatment": [
+    142
+   ],
+   "reversed": [
+    145
+   ],
+   "inhibitory": [
+    147
+   ],
+   "lavender,": [
+    150
+   ],
+   "whereas": [
+    151
+   ],
+   "linalool's": [
+    152
+   ],
+   "not": [
+    155
+   ],
+   "readily": [
+    156
+   ],
+   "reversible.": [
+    157
+   ],
+   "Conclusion:": [
+    158
+   ],
+   "may": [
+    162
+   ],
+   "cause": [
+    163
+   ],
+   "inhibition": [
+    164
+   ],
+   "muscle": [
+    167
+   ],
+   "presynaptic": [
+    168
+   ],
+   "action": [
+    169
+   ],
+   "potential": [
+    170
+   ],
+   "propagation": [
+    171
+   ],
+   "postsynaptic": [
+    173
+   ],
+   "G-protein": [
+    174
+   ],
+   "coupled": [
+    175
+   ],
+   "receptor": [
+    176
+   ],
+   "responses.": [
+    178
+   ]
+  },
+  "primary_topic": {
+   "id": "https://openalex.org/T13090",
+   "display_name": "Medicinal Plant Extracts Effects",
+   "score": 0.986299991607666,
+   "subfield": {
+    "id": "https://openalex.org/subfields/2707",
+    "display_name": "Complementary and alternative medicine"
+   },
+   "field": {
+    "id": "https://openalex.org/fields/27",
+    "display_name": "Medicine"
+   },
+   "domain": {
+    "id": "https://openalex.org/domains/4",
+    "display_name": "Health Sciences"
+   }
+  }
+ }
+}

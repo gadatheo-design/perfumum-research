@@ -1,0 +1,2621 @@
+{
+ "demande": "https://api.openalex.org/works?filter=title_and_abstract.search%3A%22olibanum+resin%22%2Ctype%3Aarticle%7Creview%2Chas_abstract%3Atrue&per_page=5&select=id%2Cdoi%2Ctitle%2Cdisplay_name%2Cpublication_year%2Cprimary_location%2Copen_access%2Cids%2Cabstract_inverted_index",
+ "enregistre_le": "2026-12-11",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.001",
+  "x-ratelimit-credits-used": "10",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4922261",
+  "x-ratelimit-remaining-usd": "492.2261",
+  "x-ratelimit-reset": "47690"
+ },
+ "corps": {
+  "meta": {
+   "count": 12,
+   "db_response_time_ms": 23,
+   "page": 1,
+   "per_page": 5,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works with (stemmed \"olibanum resin\") in the title or abstract where it has an abstract and type is ([article](article) or [review](review))",
+    "x_new_oql": "get works with (stemmed \"olibanum resin\") in the title or abstract where it has an abstract and type is ([article](article) or [review](review))",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "column_id": "has_abstract",
+       "value": true
+      },
+      {
+       "column_id": "title_and_abstract.search",
+       "value": "\"olibanum resin\"",
+       "operator": "has"
+      },
+      {
+       "join": "or",
+       "filters": [
+        {
+         "column_id": "type",
+         "value": "article"
+        },
+        {
+         "column_id": "type",
+         "value": "review"
+        }
+       ]
+      }
+     ]
+    },
+    "url": "/works?filter=has_abstract:true,title_and_abstract.search:%22olibanum resin%22,type:article|review&per_page=5",
+    "order": "best matches first",
+    "order_default": true
+   },
+   "cost_usd": 0.001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W2004734320",
+    "doi": "https://doi.org/10.4103/0250-474x.27818",
+    "title": "Evaluation of olibanum resin as microencapsulating agent for controlled drug delivery",
+    "display_name": "Evaluation of olibanum resin as microencapsulating agent for controlled drug delivery",
+    "publication_year": 2006,
+    "primary_location": {
+     "id": "doi:10.4103/0250-474x.27818",
+     "doi": "https://doi.org/10.4103/0250-474x.27818",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.4103/0250-474x.27818",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S87963693",
+      "display_name": "Indian Journal of Pharmaceutical Sciences",
+      "issn_l": "0250-474X",
+      "issn": [
+       "0250-474X",
+       "1998-3743"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core",
+       "poland-40"
+      ],
+      "host_organization": "https://openalex.org/P4310320448",
+      "host_organization_name": "Medknow",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320448",
+       "https://openalex.org/P4310318547"
+      ],
+      "host_organization_lineage_names": [
+       "Medknow",
+       "Wolters Kluwer"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Indian Journal of Pharmaceutical Sciences",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed",
+     "oa_url": null,
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2004734320",
+     "doi": "https://doi.org/10.4103/0250-474x.27818",
+     "mag": "2004734320"
+    },
+    "abstract_inverted_index": {
+     "24": [
+      57
+     ],
+     "Olibanum": [
+      0
+     ],
+     "resin": [
+      1
+     ],
+     "was": [
+      2,
+      43,
+      54,
+      74
+     ],
+     "evaluated": [
+      3
+     ],
+     "as": [
+      4
+     ],
+     "microencapsulating": [
+      5
+     ],
+     "agent": [
+      6
+     ],
+     "and": [
+      7,
+      25,
+      37,
+      59,
+      67,
+      90,
+      93,
+      105
+     ],
+     "to": [
+      8
+     ],
+     "prepare": [
+      9
+     ],
+     "resin-coated": [
+      10,
+      31,
+      52
+     ],
+     "microcapsules.": [
+      11,
+      71
+     ],
+     "Resin-coated": [
+      12,
+      96
+     ],
+     "microcapsules": [
+      13,
+      27,
+      32,
+      53,
+      89,
+      97
+     ],
+     "of": [
+      14,
+      69,
+      87,
+      98
+     ],
+     "nifedipine": [
+      15,
+      99
+     ],
+     "were": [
+      16,
+      28,
+      82,
+      106
+     ],
+     "prepared": [
+      17
+     ],
+     "by": [
+      18,
+      75
+     ],
+     "an": [
+      19
+     ],
+     "industrially": [
+      20
+     ],
+     "feasible": [
+      21
+     ],
+     "emulsification-solvent": [
+      22
+     ],
+     "evaporation": [
+      23
+     ],
+     "method": [
+      24
+     ],
+     "the": [
+      26,
+      45,
+      51,
+      70,
+      88
+     ],
+     "investigated.": [
+      29
+     ],
+     "The": [
+      30
+     ],
+     "are": [
+      33
+     ],
+     "spherical,": [
+      34
+     ],
+     "discrete,": [
+      35
+     ],
+     "free-flowing": [
+      36
+     ],
+     "multinucleate": [
+      38
+     ],
+     "monolithic": [
+      39
+     ],
+     "type.": [
+      40
+     ],
+     "Microencapsulation": [
+      41
+     ],
+     "efficiency": [
+      42
+     ],
+     "in": [
+      44
+     ],
+     "range": [
+      46
+     ],
+     "98-105%.": [
+      47
+     ],
+     "Nifedipine": [
+      48
+     ],
+     "release": [
+      49,
+      73,
+      91,
+      103,
+      115
+     ],
+     "from": [
+      50
+     ],
+     "slow": [
+      55
+     ],
+     "over": [
+      56
+     ],
+     "h": [
+      58
+     ],
+     "depended": [
+      60
+     ],
+     "on": [
+      61
+     ],
+     "core:": [
+      62
+     ],
+     "coat": [
+      63
+     ],
+     "ratio,": [
+      64
+     ],
+     "wall": [
+      65,
+      85
+     ],
+     "thickness": [
+      66,
+      86
+     ],
+     "size": [
+      68
+     ],
+     "Drug": [
+      72
+     ],
+     "non-fickian": [
+      76
+     ],
+     "diffusion": [
+      77
+     ],
+     "mechanism.": [
+      78
+     ],
+     "Good": [
+      79
+     ],
+     "linear": [
+      80
+     ],
+     "relationships": [
+      81
+     ],
+     "observed": [
+      83
+     ],
+     "between": [
+      84
+     ],
+     "rate": [
+      92
+     ],
+     "T50": [
+      94
+     ],
+     "values.": [
+      95
+     ],
+     "exhibited": [
+      100
+     ],
+     "good": [
+      101
+     ],
+     "controlled": [
+      102,
+      114
+     ],
+     "characteristics": [
+      104
+     ],
+     "found": [
+      107
+     ],
+     "suitable": [
+      108
+     ],
+     "for": [
+      109
+     ],
+     "once": [
+      110
+     ],
+     "a": [
+      111
+     ],
+     "day": [
+      112
+     ],
+     "oral": [
+      113
+     ],
+     "products.": [
+      116
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W2182129596",
+    "doi": null,
+    "title": "Preparation and evaluation for controlled release of olibanum resin coated microcapsules of carbamazepine",
+    "display_name": "Preparation and evaluation for controlled release of olibanum resin coated microcapsules of carbamazepine",
+    "publication_year": 2012,
+    "primary_location": {
+     "id": "mag:2182129596",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "https://www.pharmscidirect.com/Docs/IJPBR-2012-02-96.pdf",
+     "pdf_url": null,
+     "source": null,
+     "license": null,
+     "license_id": null,
+     "version": null,
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": null
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed",
+     "oa_url": null,
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2182129596",
+     "mag": "2182129596"
+    },
+    "abstract_inverted_index": {
+     "The": [
+      0,
+      73,
+      147
+     ],
+     "objective": [
+      1
+     ],
+     "of": [
+      2,
+      28,
+      57,
+      85,
+      115,
+      135,
+      137,
+      144,
+      164,
+      167,
+      173,
+      184,
+      234
+     ],
+     "the": [
+      3,
+      66,
+      94,
+      100,
+      116,
+      125,
+      133,
+      154,
+      162,
+      185,
+      201,
+      213
+     ],
+     "study": [
+      4
+     ],
+     "is": [
+      5
+     ],
+     "to": [
+      6,
+      21,
+      40,
+      223
+     ],
+     "evaluate": [
+      7,
+      24
+     ],
+     "olibanum": [
+      8,
+      25,
+      214
+     ],
+     "resin,": [
+      9
+     ],
+     "a": [
+      10,
+      196,
+      229
+     ],
+     "natural": [
+      11
+     ],
+     "lipophilic": [
+      12
+     ],
+     "polymer": [
+      13
+     ],
+     "for": [
+      14,
+      30,
+      38,
+      70
+     ],
+     "its": [
+      15
+     ],
+     "application": [
+      16
+     ],
+     "as": [
+      17,
+      131,
+      160,
+      195
+     ],
+     "microencapsulating": [
+      18,
+      198
+     ],
+     "agent": [
+      19,
+      199
+     ],
+     "and": [
+      20,
+      23,
+      47,
+      50,
+      65,
+      83,
+      87,
+      106,
+      113,
+      142,
+      170,
+      187,
+      200
+     ],
+     "prepare": [
+      22
+     ],
+     "resin-coated": [
+      26
+     ],
+     "microcapsules": [
+      27,
+      56,
+      67,
+      76,
+      101,
+      136,
+      166,
+      186,
+      204
+     ],
+     "carbamazepine": [
+      29,
+      39,
+      58
+     ],
+     "controlled": [
+      31,
+      71,
+      207,
+      231
+     ],
+     "release.": [
+      32,
+      72
+     ],
+     "Controlled": [
+      33
+     ],
+     "release": [
+      34,
+      98,
+      119,
+      127,
+      148,
+      156,
+      188,
+      208,
+      211,
+      232
+     ],
+     "formulations": [
+      35
+     ],
+     "are": [
+      36,
+      78
+     ],
+     "needed": [
+      37
+     ],
+     "avoid": [
+      41
+     ],
+     "erratic": [
+      42
+     ],
+     "absorption,": [
+      43
+     ],
+     "fluctuating": [
+      44
+     ],
+     "plasma": [
+      45
+     ],
+     "concentrations": [
+      46
+     ],
+     "associated": [
+      48
+     ],
+     "toxicity": [
+      49
+     ],
+     "patient": [
+      51
+     ],
+     "compliance.": [
+      52
+     ],
+     "Olibanum": [
+      53,
+      190
+     ],
+     "resin": [
+      54,
+      74,
+      191,
+      202,
+      215
+     ],
+     "coated": [
+      55,
+      75,
+      203,
+      216
+     ],
+     "were": [
+      59,
+      68,
+      84
+     ],
+     "prepared": [
+      60,
+      77
+     ],
+     "by": [
+      61,
+      121,
+      150
+     ],
+     "emulsification-solvent": [
+      62
+     ],
+     "evaporation": [
+      63
+     ],
+     "method": [
+      64
+     ],
+     "evaluated": [
+      69
+     ],
+     "spherical,": [
+      79
+     ],
+     "discrete,": [
+      80
+     ],
+     "free": [
+      81
+     ],
+     "flowing": [
+      82
+     ],
+     "multinucleate": [
+      86
+     ],
+     "monolithic": [
+      88
+     ],
+     "type.": [
+      89
+     ],
+     "Microencapsulation": [
+      90
+     ],
+     "efficiency": [
+      91
+     ],
+     "was": [
+      92,
+      102,
+      120,
+      128,
+      149,
+      157,
+      179,
+      192,
+      221
+     ],
+     "in": [
+      93,
+      132,
+      161
+     ],
+     "range": [
+      95
+     ],
+     "99.0-100.7%.": [
+      96
+     ],
+     "Carbamazepine": [
+      97,
+      210
+     ],
+     "from": [
+      99,
+      212,
+      225
+     ],
+     "slow": [
+      103,
+      159
+     ],
+     "over": [
+      104
+     ],
+     "24h": [
+      105
+     ],
+     "depended": [
+      107
+     ],
+     "on": [
+      108
+     ],
+     "core:coat": [
+      109
+     ],
+     "ratio,": [
+      110
+     ],
+     "wall": [
+      111,
+      182
+     ],
+     "thickness": [
+      112,
+      183
+     ],
+     "size": [
+      114,
+      145,
+      168,
+      174
+     ],
+     "microcapsules.": [
+      117
+     ],
+     "Drug": [
+      118
+     ],
+     "Fickian": [
+      122
+     ],
+     "diffusion": [
+      123,
+      152
+     ],
+     "when": [
+      124,
+      153
+     ],
+     "drug": [
+      126,
+      155
+     ],
+     "relatively": [
+      129
+     ],
+     "rapid": [
+      130
+     ],
+     "case": [
+      134,
+      163
+     ],
+     "smaller": [
+      138
+     ],
+     "size,": [
+      139
+     ],
+     "OMC1,": [
+      140
+     ],
+     "OMC2": [
+      141
+     ],
+     "OMC3": [
+      143,
+      218
+     ],
+     "35/50.": [
+      146,
+      175
+     ],
+     "non-Fickian": [
+      151
+     ],
+     "more": [
+      158
+     ],
+     "all": [
+      165
+     ],
+     "20/35": [
+      169
+     ],
+     "microcapsules,": [
+      171,
+      217
+     ],
+     "OMC4": [
+      172
+     ],
+     "Good": [
+      176
+     ],
+     "linear": [
+      177
+     ],
+     "relationship": [
+      178
+     ],
+     "observed": [
+      180
+     ],
+     "between": [
+      181
+     ],
+     "rate.": [
+      189
+     ],
+     "found": [
+      193
+     ],
+     "suitable": [
+      194
+     ],
+     "new": [
+      197
+     ],
+     "exhibited": [
+      205
+     ],
+     "good": [
+      206
+     ],
+     "characteristics.": [
+      209
+     ],
+     "(size": [
+      219
+     ],
+     "20/35)": [
+      220
+     ],
+     "similar": [
+      222
+     ],
+     "that": [
+      224
+     ],
+     "Trigretal": [
+      226
+     ],
+     "CR": [
+      227
+     ],
+     "tablets,": [
+      228
+     ],
+     "commercial": [
+      230
+     ],
+     "formulation": [
+      233
+     ],
+     "carbamazepine.": [
+      235
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W965408372",
+    "doi": null,
+    "title": "Formulation and Evaluation of Aceclofenac Controlled Release tablets Employing Olibanum Resin",
+    "display_name": "Formulation and Evaluation of Aceclofenac Controlled Release tablets Employing Olibanum Resin",
+    "publication_year": 2012,
+    "primary_location": {
+     "id": "mag:965408372",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "https://doaj.org/article/23eb2ef3fb9f4b9abbfbc1a1f688b305",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S2764835645",
+      "display_name": "International Journal of Pharmaceutical Sciences and Research",
+      "issn_l": "0975-8232",
+      "issn": [
+       "0975-8232",
+       "2320-5148"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "poland-20",
+       "russia-white-list-4"
+      ],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": null,
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "International Journal of Pharmaceutical Sciences and Research",
+     "raw_type": null
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed",
+     "oa_url": null,
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W965408372",
+     "mag": "965408372"
+    },
+    "abstract_inverted_index": {
+     "24": [
+      123,
+      272
+     ],
+     "The": [
+      0,
+      212
+     ],
+     "objective": [
+      1
+     ],
+     "of": [
+      2,
+      26,
+      33,
+      43,
+      80,
+      131,
+      140,
+      145,
+      177,
+      214,
+      230,
+      269
+     ],
+     "the": [
+      3,
+      47,
+      70,
+      114,
+      128,
+      135,
+      143,
+      149,
+      183,
+      215,
+      245
+     ],
+     "study": [
+      4,
+      216
+     ],
+     "is": [
+      5
+     ],
+     "to": [
+      6,
+      22,
+      72,
+      89,
+      169
+     ],
+     "evaluate": [
+      7
+     ],
+     "Olibanum": [
+      8,
+      38
+     ],
+     "resin,": [
+      9
+     ],
+     "a": [
+      10
+     ],
+     "natural": [
+      11
+     ],
+     "resin": [
+      12,
+      39,
+      82,
+      133,
+      147,
+      220,
+      247,
+      261
+     ],
+     "polymer": [
+      13,
+      16,
+      205
+     ],
+     "as": [
+      14,
+      224
+     ],
+     "matrix": [
+      15,
+      24,
+      83,
+      115,
+      136,
+      150,
+      227,
+      248
+     ],
+     "for": [
+      17,
+      28,
+      51,
+      107,
+      266
+     ],
+     "controlled": [
+      18,
+      29,
+      109,
+      231,
+      267
+     ],
+     "release": [
+      19,
+      53,
+      78,
+      112,
+      155,
+      181,
+      196,
+      207,
+      232,
+      268
+     ],
+     "tablets": [
+      20,
+      25,
+      32,
+      48,
+      84,
+      86,
+      116,
+      137,
+      151,
+      184,
+      249,
+      257
+     ],
+     "and": [
+      21,
+      45,
+      55,
+      63,
+      98,
+      103,
+      120,
+      125,
+      138,
+      189,
+      206,
+      237
+     ],
+     "design": [
+      23,
+      229
+     ],
+     "aceclofenac": [
+      27,
+      34
+     ],
+     "release.": [
+      30,
+      110
+     ],
+     "Matrix": [
+      31,
+      256
+     ],
+     "were": [
+      35,
+      49,
+      67,
+      87,
+      104,
+      201
+     ],
+     "formulated": [
+      36,
+      117,
+      258
+     ],
+     "employing": [
+      37,
+      259
+     ],
+     "in": [
+      40,
+      69,
+      93,
+      134,
+      148,
+      209,
+      228,
+      244
+     ],
+     "different": [
+      41
+     ],
+     "proportions": [
+      42
+     ],
+     "drug": [
+      44,
+      52,
+      77,
+      154
+     ],
+     "polymer,": [
+      46
+     ],
+     "evaluated": [
+      50
+     ],
+     "kinetics": [
+      54,
+      188
+     ],
+     "mechanism": [
+      56
+     ],
+     ".Two": [
+      57
+     ],
+     "diluents": [
+      58,
+      240
+     ],
+     "namely": [
+      59
+     ],
+     "lactose": [
+      60,
+      166
+     ],
+     "(water": [
+      61,
+      65
+     ],
+     "soluble)": [
+      62
+     ],
+     "DCP": [
+      64,
+      173
+     ],
+     "insoluble)": [
+      66
+     ],
+     "included": [
+      68,
+      243
+     ],
+     "formulations": [
+      71
+     ],
+     "assess": [
+      73
+     ],
+     "their": [
+      74
+     ],
+     "influence": [
+      75
+     ],
+     "on": [
+      76,
+      127
+     ],
+     "characteristics": [
+      79
+     ],
+     "olibanum": [
+      81,
+      132,
+      146,
+      178,
+      219,
+      246,
+      260
+     ],
+     ".Matrix": [
+      85
+     ],
+     "found": [
+      88
+     ],
+     "be": [
+      90,
+      222,
+      242
+     ],
+     "non-": [
+      91
+     ],
+     "disintegrating": [
+      92
+     ],
+     "water,": [
+      94
+     ],
+     "acidic": [
+      95
+     ],
+     "(pH": [
+      96,
+      100
+     ],
+     "1.2)": [
+      97
+     ],
+     "alkaline": [
+      99
+     ],
+     "7.4)": [
+      101
+     ],
+     "fluids": [
+      102
+     ],
+     "considered": [
+      105,
+      264
+     ],
+     "suitable": [
+      106,
+      265
+     ],
+     "oral": [
+      108
+     ],
+     "Aceclofenac": [
+      111,
+      270
+     ],
+     "from": [
+      113,
+      182
+     ],
+     "was": [
+      118,
+      152,
+      156,
+      159
+     ],
+     "slow": [
+      119
+     ],
+     "spread": [
+      121
+     ],
+     "over": [
+      122,
+      271
+     ],
+     "h": [
+      124,
+      273
+     ],
+     "depended": [
+      126
+     ],
+     "concentration": [
+      129,
+      144
+     ],
+     "(%)": [
+      130
+     ],
+     "nature/type": [
+      139
+     ],
+     "diluent.": [
+      141
+     ],
+     "As": [
+      142
+     ],
+     "increased,": [
+      153
+     ],
+     "decreased.": [
+      157
+     ],
+     "Release": [
+      158
+     ],
+     "relatively": [
+      160
+     ],
+     "faster": [
+      161
+     ],
+     "with": [
+      162
+     ],
+     "water": [
+      163,
+      170,
+      235,
+      238
+     ],
+     "soluble": [
+      164,
+      236
+     ],
+     "diluent": [
+      165,
+      172
+     ],
+     "when": [
+      167
+     ],
+     "compared": [
+      168
+     ],
+     "insoluble": [
+      171,
+      239
+     ],
+     "at": [
+      174
+     ],
+     "all": [
+      175
+     ],
+     "concentrations": [
+      176
+     ],
+     "resin.": [
+      179
+     ],
+     "Drug": [
+      180
+     ],
+     "followed": [
+      185,
+      190
+     ],
+     "first": [
+      186
+     ],
+     "order": [
+      187
+     ],
+     "non": [
+      191
+     ],
+     "-": [
+      192
+     ],
+     "Fickian": [
+      193
+     ],
+     "(anomalous)": [
+      194
+     ],
+     "diffusion": [
+      195
+     ],
+     "mechanism.": [
+      197
+     ],
+     "Good": [
+      198
+     ],
+     "linear": [
+      199
+     ],
+     "relationships": [
+      200
+     ],
+     "observed": [
+      202
+     ],
+     "between": [
+      203
+     ],
+     "percent": [
+      204
+     ],
+     "rate": [
+      208,
+      225,
+      253
+     ],
+     "each": [
+      210
+     ],
+     "case.": [
+      211
+     ],
+     "results": [
+      213
+     ],
+     "thus": [
+      217
+     ],
+     "indicated": [
+      218
+     ],
+     "could": [
+      221
+     ],
+     "used": [
+      223
+     ],
+     "controlling": [
+      226,
+      254
+     ],
+     "tablets.": [
+      233
+     ],
+     "Both": [
+      234
+     ],
+     "can": [
+      241
+     ],
+     "without": [
+      250
+     ],
+     "affecting": [
+      251
+     ],
+     "its": [
+      252
+     ],
+     "efficiency.": [
+      255
+     ],
+     "(AF2)": [
+      262
+     ],
+     "are": [
+      263
+     ],
+     "(i.e.": [
+      274
+     ],
+     "once-a-day": [
+      275
+     ],
+     "administration).": [
+      276
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W2189241000",
+    "doi": null,
+    "title": "Modified Multiple Emulsion Technique for the Microencapsulation of Diclofenac Sodium Using Olibanum Resin as a Polymer",
+    "display_name": "Modified Multiple Emulsion Technique for the Microencapsulation of Diclofenac Sodium Using Olibanum Resin as a Polymer",
+    "publication_year": 2012,
+    "primary_location": {
+     "id": "mag:2189241000",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "http://ijpcsonline.com/files/7-74.pdf",
+     "pdf_url": null,
+     "source": null,
+     "license": null,
+     "license_id": null,
+     "version": null,
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": null,
+     "raw_type": null
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed",
+     "oa_url": null,
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2189241000",
+     "mag": "2189241000"
+    },
+    "abstract_inverted_index": {
+     "In": [
+      0,
+      79
+     ],
+     "the": [
+      1,
+      29,
+      33,
+      50,
+      54,
+      62,
+      80,
+      162,
+      175,
+      185,
+      194,
+      200,
+      205,
+      211,
+      218,
+      222,
+      236
+     ],
+     "last": [
+      2
+     ],
+     "two": [
+      3
+     ],
+     "decades": [
+      4
+     ],
+     "controlled": [
+      5,
+      34
+     ],
+     "release": [
+      6,
+      52,
+      183,
+      220,
+      226
+     ],
+     "dosage": [
+      7
+     ],
+     "forms": [
+      8
+     ],
+     "have": [
+      9
+     ],
+     "made": [
+      10
+     ],
+     "significant": [
+      11
+     ],
+     "progress": [
+      12
+     ],
+     "in": [
+      13,
+      48,
+      159,
+      174
+     ],
+     "terms": [
+      14
+     ],
+     "of": [
+      15,
+      28,
+      58,
+      90,
+      118,
+      177,
+      199,
+      204,
+      210,
+      228,
+      255
+     ],
+     "clinical": [
+      16
+     ],
+     "efficacy": [
+      17
+     ],
+     "and": [
+      18,
+      38,
+      76,
+      99,
+      134,
+      142,
+      156,
+      191,
+      197,
+      208,
+      251,
+      262
+     ],
+     "patient": [
+      19,
+      74
+     ],
+     "compliance.": [
+      20
+     ],
+     "Among": [
+      21
+     ],
+     "various": [
+      22
+     ],
+     "techniques,": [
+      23
+     ],
+     "micro-": [
+      24
+     ],
+     "encapsulation": [
+      25
+     ],
+     "is": [
+      26,
+      65,
+      254,
+      259
+     ],
+     "one": [
+      27
+     ],
+     "widely": [
+      30
+     ],
+     "accepted": [
+      31
+     ],
+     "for": [
+      32
+     ],
+     "drug": [
+      35,
+      51,
+      141,
+      182,
+      219
+     ],
+     "delivery.": [
+      36
+     ],
+     "Polymers": [
+      37
+     ],
+     "retarding": [
+      39
+     ],
+     "materials": [
+      40
+     ],
+     "used": [
+      41
+     ],
+     "as": [
+      42,
+      101,
+      247
+     ],
+     "coat": [
+      43,
+      124
+     ],
+     "play": [
+      44
+     ],
+     "a": [
+      45,
+      69,
+      110,
+      214,
+      232,
+      248
+     ],
+     "vital": [
+      46
+     ],
+     "role": [
+      47
+     ],
+     "controlling": [
+      49
+     ],
+     "from": [
+      53,
+      87,
+      184,
+      221
+     ],
+     "microcapsules.": [
+      55,
+      201
+     ],
+     "The": [
+      56,
+      149,
+      170,
+      181,
+      202,
+      224
+     ],
+     "use": [
+      57
+     ],
+     "natural": [
+      59,
+      256
+     ],
+     "polymers": [
+      60,
+      64
+     ],
+     "over": [
+      61
+     ],
+     "synthetic": [
+      63
+     ],
+     "gaining": [
+      66
+     ],
+     "importance": [
+      67
+     ],
+     "now": [
+      68
+     ],
+     "day": [
+      70
+     ],
+     "due": [
+      71
+     ],
+     "to": [
+      72,
+      146
+     ],
+     "their": [
+      73
+     ],
+     "compliance": [
+      75
+     ],
+     "safety": [
+      77
+     ],
+     "considerations.": [
+      78
+     ],
+     "present": [
+      81
+     ],
+     "study": [
+      82
+     ],
+     "Olibanum": [
+      83
+     ],
+     "resin": [
+      84,
+      108,
+      186,
+      206,
+      243,
+      253
+     ],
+     "was": [
+      85,
+      144,
+      173,
+      189,
+      244
+     ],
+     "extracted": [
+      86
+     ],
+     "crude": [
+      88
+     ],
+     "olibanum": [
+      89,
+      242
+     ],
+     "species": [
+      91
+     ],
+     "Boswellia": [
+      92
+     ],
+     "serrata": [
+      93
+     ],
+     "by": [
+      94,
+      126
+     ],
+     "successive": [
+      95
+     ],
+     "ether": [
+      96
+     ],
+     "solvent": [
+      97
+     ],
+     "extraction": [
+      98
+     ],
+     "evaluated": [
+      100
+     ],
+     "microencapsulating": [
+      102,
+      249
+     ],
+     "agent.": [
+      103
+     ],
+     "Preliminary": [
+      104
+     ],
+     "studies": [
+      105,
+      138
+     ],
+     "indicated": [
+      106
+     ],
+     "that": [
+      107,
+      140
+     ],
+     "had": [
+      109,
+      213
+     ],
+     "good": [
+      111
+     ],
+     "film": [
+      112
+     ],
+     "forming": [
+      113
+     ],
+     "property.": [
+      114
+     ],
+     "Resin": [
+      115
+     ],
+     "coated": [
+      116,
+      187
+     ],
+     "microcapsules": [
+      117,
+      150,
+      188,
+      212
+     ],
+     "diclofenac": [
+      119
+     ],
+     "sodium": [
+      120
+     ],
+     "with": [
+      121,
+      161,
+      235
+     ],
+     "varied": [
+      122
+     ],
+     "core:": [
+      123
+     ],
+     "ratios": [
+      125
+     ],
+     "modified": [
+      127
+     ],
+     "multiple": [
+      128
+     ],
+     "emulsion": [
+      129
+     ],
+     "(S/O/O)": [
+      130
+     ],
+     "technique": [
+      131
+     ],
+     "were": [
+      132,
+      152
+     ],
+     "prepared": [
+      133
+     ],
+     "investigated.": [
+      135
+     ],
+     "IR": [
+      136
+     ],
+     "spectral": [
+      137
+     ],
+     "revealed": [
+      139
+     ],
+     "polymer": [
+      143,
+      207
+     ],
+     "compatible": [
+      145
+     ],
+     "each": [
+      147
+     ],
+     "other.": [
+      148
+     ],
+     "obtained": [
+      151
+     ],
+     "discrete,": [
+      153
+     ],
+     "free": [
+      154
+     ],
+     "flowing": [
+      155
+     ],
+     "near": [
+      157
+     ],
+     "round": [
+      158
+     ],
+     "shape": [
+      160
+     ],
+     "average": [
+      163
+     ],
+     "particle": [
+      164
+     ],
+     "size": [
+      165,
+      198
+     ],
+     "between": [
+      166
+     ],
+     "9.153": [
+      167
+     ],
+     "–": [
+      168
+     ],
+     "10.59µm.": [
+      169
+     ],
+     "microencapsulation": [
+      171
+     ],
+     "efficiency": [
+      172
+     ],
+     "range": [
+      176
+     ],
+     "55.7-": [
+      178
+     ],
+     "82.4": [
+      179
+     ],
+     "%.": [
+      180
+     ],
+     "slow": [
+      190
+     ],
+     "dependent": [
+      192
+     ],
+     "on": [
+      193,
+      217
+     ],
+     "core:coat": [
+      195
+     ],
+     "ratio": [
+      196
+     ],
+     "concentration": [
+      203
+     ],
+     "thickness": [
+      209
+     ],
+     "negative": [
+      215
+     ],
+     "influence": [
+      216
+     ],
+     "formulations.": [
+      223
+     ],
+     "in-vitro": [
+      225
+     ],
+     "kinetics": [
+      227
+     ],
+     "selected": [
+      229
+     ],
+     "formulation": [
+      230
+     ],
+     "showed": [
+      231
+     ],
+     "linear": [
+      233
+     ],
+     "relationship": [
+      234
+     ],
+     "marketed": [
+      237
+     ],
+     "Diclofenac-SR": [
+      238
+     ],
+     "spansules": [
+      239
+     ],
+     "product.": [
+      240
+     ],
+     "Thus": [
+      241
+     ],
+     "found": [
+      245
+     ],
+     "suitable": [
+      246
+     ],
+     "agent": [
+      250
+     ],
+     "since": [
+      252
+     ],
+     "origin,": [
+      257
+     ],
+     "it": [
+      258
+     ],
+     "non-toxic,": [
+      260
+     ],
+     "biocompatible": [
+      261
+     ],
+     "cost": [
+      263
+     ],
+     "effective": [
+      264
+     ],
+     "also.": [
+      265
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W2061383580",
+    "doi": "https://doi.org/10.4314/epj.v28i2.4",
+    "title": "Evaluation of Two Olibanum Resins as Rate Controlling Matrix Forming Excipients in Oral Sustained Release Tablets",
+    "display_name": "Evaluation of Two Olibanum Resins as Rate Controlling Matrix Forming Excipients in Oral Sustained Release Tablets",
+    "publication_year": 2012,
+    "primary_location": {
+     "id": "doi:10.4314/epj.v28i2.4",
+     "doi": "https://doi.org/10.4314/epj.v28i2.4",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.4314/epj.v28i2.4",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S2764971028",
+      "display_name": "Ethiopian Pharmaceutical Journal",
+      "issn_l": "1029-5933",
+      "issn": [
+       "1029-5933"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "jpps-1"
+      ],
+      "host_organization": "https://openalex.org/P4310321518",
+      "host_organization_name": "African Journals OnLine",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310321518"
+      ],
+      "host_organization_lineage_names": [
+       "African Journals OnLine"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Ethiopian Pharmaceutical Journal",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed",
+     "oa_url": null,
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2061383580",
+     "doi": "https://doi.org/10.4314/epj.v28i2.4",
+     "mag": "2061383580"
+    },
+    "abstract_inverted_index": {
+     "12": [
+      133
+     ],
+     "100": [
+      75
+     ],
+     "Olibanum": [
+      0
+     ],
+     "is": [
+      1,
+      6
+     ],
+     "an": [
+      2
+     ],
+     "oleo-gum": [
+      3
+     ],
+     "resin": [
+      4
+     ],
+     "which": [
+      5
+     ],
+     "economically": [
+      7
+     ],
+     "and": [
+      8,
+      33,
+      67,
+      93,
+      97,
+      103,
+      119
+     ],
+     "culturally": [
+      9
+     ],
+     "valuable": [
+      10
+     ],
+     "product": [
+      11
+     ],
+     "obtained": [
+      12
+     ],
+     "from": [
+      13,
+      26,
+      137,
+      164
+     ],
+     "several": [
+      14
+     ],
+     "species": [
+      15
+     ],
+     "of": [
+      16,
+      59,
+      77,
+      86,
+      153,
+      166,
+      174
+     ],
+     "the": [
+      17,
+      23,
+      60,
+      87,
+      125,
+      129,
+      138,
+      147,
+      151,
+      167,
+      175
+     ],
+     "genus": [
+      18
+     ],
+     "Boswellia.": [
+      19
+     ],
+     "In": [
+      20
+     ],
+     "this": [
+      21
+     ],
+     "study,": [
+      22
+     ],
+     "resins": [
+      24,
+      61,
+      89,
+      110,
+      127,
+      140
+     ],
+     "extracted": [
+      25
+     ],
+     "local": [
+      27
+     ],
+     "olibanum:": [
+      28
+     ],
+     "Boswellia": [
+      29,
+      34
+     ],
+     "papyrifera": [
+      30
+     ],
+     "(Tigray": [
+      31
+     ],
+     "type)": [
+      32,
+      37
+     ],
+     "rivae": [
+      35
+     ],
+     "(Ogaden": [
+      36
+     ],
+     "were": [
+      38,
+      80,
+      143,
+      170
+     ],
+     "evaluated": [
+      39,
+      98
+     ],
+     "as": [
+      40,
+      52
+     ],
+     "matrix": [
+      41,
+      72,
+      112,
+      141
+     ],
+     "forming": [
+      42
+     ],
+     "agents": [
+      43
+     ],
+     "in": [
+      44,
+      104
+     ],
+     "sustained": [
+      45,
+      177
+     ],
+     "release": [
+      46,
+      71,
+      107,
+      131,
+      136,
+      155,
+      162,
+      178
+     ],
+     "tablet": [
+      47,
+      179
+     ],
+     "formulations": [
+      48
+     ],
+     "employing": [
+      49
+     ],
+     "diclofenac": [
+      50,
+      78
+     ],
+     "sodium": [
+      51,
+      79
+     ],
+     "a": [
+      53
+     ],
+     "model": [
+      54,
+      149
+     ],
+     "drug.": [
+      55
+     ],
+     "Some": [
+      56
+     ],
+     "physico-chemical": [
+      57
+     ],
+     "characterization": [
+      58
+     ],
+     "revealed": [
+      62
+     ],
+     "low": [
+      63
+     ],
+     "solubility,": [
+      64
+     ],
+     "moisture": [
+      65
+     ],
+     "content": [
+      66
+     ],
+     "swelling": [
+      68
+     ],
+     "ratio.": [
+      69
+     ],
+     "Sustained": [
+      70
+     ],
+     "tablets": [
+      73,
+      113,
+      142,
+      169
+     ],
+     "containing": [
+      74
+     ],
+     "mg": [
+      76
+     ],
+     "then": [
+      81
+     ],
+     "prepared": [
+      82
+     ],
+     "using": [
+      83
+     ],
+     "different": [
+      84
+     ],
+     "proportions": [
+      85
+     ],
+     "olibanum": [
+      88,
+      126,
+      139
+     ],
+     "by": [
+      90
+     ],
+     "wet": [
+      91
+     ],
+     "granulation": [
+      92
+     ],
+     "direct": [
+      94
+     ],
+     "compression": [
+      95
+     ],
+     "methods,": [
+      96
+     ],
+     "for": [
+      99
+     ],
+     "their": [
+      100
+     ],
+     "pharmacotechnical": [
+      101
+     ],
+     "properties": [
+      102
+     ],
+     "vitro": [
+      105
+     ],
+     "drug": [
+      106,
+      130,
+      154
+     ],
+     "kinetics.": [
+      108
+     ],
+     "Both": [
+      109
+     ],
+     "produced": [
+      111
+     ],
+     "with": [
+      114,
+      150
+     ],
+     "acceptable": [
+      115
+     ],
+     "weight": [
+      116
+     ],
+     "variation,": [
+      117
+     ],
+     "hardness": [
+      118
+     ],
+     "friability.": [
+      120
+     ],
+     "Dissolution": [
+      121
+     ],
+     "studies": [
+      122
+     ],
+     "showed": [
+      123
+     ],
+     "that": [
+      124,
+      173
+     ],
+     "sustain": [
+      128
+     ],
+     "beyond": [
+      132
+     ],
+     "h.": [
+      134
+     ],
+     "Drug": [
+      135
+     ],
+     "best": [
+      144
+     ],
+     "fitted": [
+      145
+     ],
+     "to": [
+      146,
+      172
+     ],
+     "Korsmeyer-Peppas": [
+      148
+     ],
+     "mechanism": [
+      152
+     ],
+     "generally": [
+      156
+     ],
+     "following": [
+      157
+     ],
+     "non-Fickian": [
+      158
+     ],
+     "diffusion": [
+      159
+     ],
+     "process.": [
+      160
+     ],
+     "Diclofenac": [
+      161
+     ],
+     "profiles": [
+      163
+     ],
+     "some": [
+      165
+     ],
+     "formulated": [
+      168
+     ],
+     "comparable": [
+      171
+     ],
+     "commercial": [
+      176
+     ],
+     "Diclo-Denk®": [
+      180
+     ],
+     "Retard.": [
+      181
+     ]
+    }
+   }
+  ],
+  "group_by": []
+ }
+}

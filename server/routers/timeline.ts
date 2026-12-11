@@ -9,6 +9,7 @@ import { z } from "zod";
 import { publicProcedure, router } from "../_core/trpc";
 import * as mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
+import { getOpenAlexClient } from "../_core/openalex";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -104,21 +105,25 @@ async function getOpenAlexTimelineEvents(filters: {
   limit: number;
 }): Promise<TimelineEvent[]> {
   try {
-    const params = new URLSearchParams({
-      search: filters.query,
-      "per-page": String(Math.min(filters.limit, 50)),
-      select: "id,title,publication_year,doi,primary_location,authorships,cited_by_count",
-      sort: "publication_year:desc",
-    });
+    let filter: string | undefined;
     if (filters.yearFrom || filters.yearTo) {
       const from = filters.yearFrom || 1600;
       const to = filters.yearTo || new Date().getFullYear();
-      params.set("filter", `publication_year:${from}-${to}`);
+      filter = `publication_year:${from}-${to}`;
     }
-    const url = `https://api.openalex.org/works?${params.toString()}&mailto=perfumum@research.fr`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return [];
-    const json = await res.json() as { results?: Record<string, unknown>[] };
+    // Par le client unique. OpenAlex injoignable ou à court de budget : la frise répond sans ces
+    // événements, comme avant (le `catch` plus bas), puisqu'elle a d'autres sources.
+    const answer = await getOpenAlexClient().searchWorks(
+      {
+        search: filters.query,
+        perPage: Math.min(filters.limit, 50),
+        select: ["id", "title", "publication_year", "doi", "primary_location", "authorships", "cited_by_count"],
+        sort: "publication_year:desc",
+        filter,
+      },
+      { access: "public" }
+    );
+    const json = answer.data as { results?: Record<string, unknown>[] };
     return (json.results || []).map((w) => {
       const authorships = Array.isArray(w.authorships) ? w.authorships as Record<string, unknown>[] : [];
       const authors = authorships.slice(0, 3)

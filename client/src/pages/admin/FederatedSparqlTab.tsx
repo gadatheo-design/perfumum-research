@@ -126,11 +126,14 @@ interface OAAuthor {
   cited_by_count?: number;
   last_known_institution?: { display_name?: string };
 }
+/** Un Topic d'OpenAlex (les Concepts sont dépréciés) : pas de niveau, mais un domaine et un champ. */
 interface OAConcept {
   id?: string;
   display_name?: string;
-  level?: number;
   description?: string;
+  subfield?: { display_name?: string };
+  field?: { display_name?: string };
+  domain?: { display_name?: string };
 }
 interface OAGroupBy {
   key: string;
@@ -230,15 +233,15 @@ function OpenAlexResultPanel({ data, queryType }: { data: Record<string, unknown
   if (queryType === "concepts") {
     const concepts = results as OAConcept[];
     if (concepts.length === 0) {
-      return <p className="text-sm text-muted-foreground text-center py-6">Aucun concept trouvé pour cette entité.</p>;
+      return <p className="text-sm text-muted-foreground text-center py-6">Aucun thème trouvé pour cette entité.</p>;
     }
     return (
       <div className="overflow-x-auto rounded-lg border border-border/60">
         <table className="w-full text-xs">
           <thead className="bg-muted/50">
             <tr>
-              <th className="px-3 py-2 text-left font-medium text-muted-foreground">Concept</th>
-              <th className="px-3 py-2 text-left font-medium text-muted-foreground">Niveau</th>
+              <th className="px-3 py-2 text-left font-medium text-muted-foreground">Thème</th>
+              <th className="px-3 py-2 text-left font-medium text-muted-foreground">Champ</th>
               <th className="px-3 py-2 text-left font-medium text-muted-foreground">Description</th>
               <th className="px-3 py-2 text-left font-medium text-muted-foreground">Lien</th>
             </tr>
@@ -247,10 +250,8 @@ function OpenAlexResultPanel({ data, queryType }: { data: Record<string, unknown
             {concepts.slice(0, 50).map((c, i) => (
               <tr key={c.id ?? i} className="border-t hover:bg-muted/30">
                 <td className="px-3 py-2 font-medium">{c.display_name ?? "—"}</td>
-                <td className="px-3 py-2 text-center">
-                  <span className="px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-[10px] font-mono">
-                    L{c.level ?? "?"}
-                  </span>
+                <td className="px-3 py-2 text-muted-foreground">
+                  {[c.field?.display_name, c.subfield?.display_name].filter(Boolean).join(" › ") || "—"}
                 </td>
                 <td className="px-3 py-2 text-muted-foreground truncate max-w-[240px]">{c.description ?? "—"}</td>
                 <td className="px-3 py-2">
@@ -488,7 +489,7 @@ export function FederatedSparqlTab() {
     publications: { label: "Publications", icon: <BookOpen className="h-3.5 w-3.5" />, desc: "Articles OpenAlex liés à cette entité" },
     timeline: { label: "Frise temporelle", icon: <BarChart3 className="h-3.5 w-3.5" />, desc: "Évolution des publications par année" },
     authors: { label: "Auteurs", icon: <Users className="h-3.5 w-3.5" />, desc: "Chercheurs les plus actifs sur ce sujet" },
-    concepts: { label: "Concepts", icon: <Lightbulb className="h-3.5 w-3.5" />, desc: "Concepts OpenAlex associés à cette entité" },
+    concepts: { label: "Thèmes", icon: <Lightbulb className="h-3.5 w-3.5" />, desc: "Thèmes (Topics) OpenAlex associés à cette entité" },
   };
 
   return (
@@ -817,7 +818,7 @@ export function FederatedSparqlTab() {
             <Badge variant="outline" className="text-[10px]">Publications scientifiques</Badge>
             <Badge variant="outline" className="text-[10px]">Frise temporelle</Badge>
             <Badge variant="outline" className="text-[10px]">Dérivés moléculaires</Badge>
-            <Badge variant="outline" className="text-[10px]">Auteurs & concepts</Badge>
+            <Badge variant="outline" className="text-[10px]">Auteurs & thèmes</Badge>
           </div>
         </div>
       )}
