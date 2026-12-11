@@ -146,3 +146,83 @@ describe("bibliography.importFromPubMed : les valeurs de l'entrée partent en pa
     expect(fakeConnection.execute).not.toHaveBeenCalled();
   });
 });
+
+/** Un administrateur : les procédures `linkTo*` et `getByRecette` le demandent. */
+function createAdminContext(): TrpcContext {
+  const context = createUserContext();
+  return { ...context, user: { ...context.user!, role: "admin" } };
+}
+
+describe("les autres requêtes du routeur : valeurs de l'entrée en paramètres liés", () => {
+  const admin = appRouter.createCaller(createAdminContext());
+  const visitor = appRouter.createCaller(createPublicContext());
+
+  // JSON.stringify ne protège pas : sous NO_BACKSLASH_ESCAPES, `\"` ferme la chaîne.
+  const notes = `x\\"), (1, 'molecule', 1, 'x', 1, 'x', NOW()) -- '`;
+  const linkType = `chemical"; DROP TABLE bibliography_entity_links; -- `;
+
+  it.each([
+    ["linkToMolecule", { bibliographyId: 4242, moleculeId: 9876, linkType, notes }],
+    ["linkToPlant", { bibliographyId: 4242, plantId: 9876, linkType, notes }],
+    ["linkToRecette", { bibliographyId: 4242, recetteId: 9876, linkType, notes }],
+    ["linkToTerroir", { bibliographyId: 4242, terroirId: 9876, linkType, notes }],
+  ] as const)("%s : ni texte ni identifiant écrits dans la requête", async (name, input) => {
+    await (admin.bibliography[name] as (i: unknown) => Promise<unknown>)(input);
+    expect(sent).toHaveLength(1);
+    const [query] = sent;
+    expect(query.sql).toMatch(/^INSERT IGNORE INTO bibliography_entity_links/);
+    for (const value of ["DROP TABLE", "NOW()) --", "4242", "9876"]) {
+      expect(query.sql).not.toContain(value);
+    }
+    expect(query.params).toEqual(expect.arrayContaining([4242, 9876, linkType, notes]));
+  });
+
+  it.each([
+    ["getByMolecule", { moleculeId: 9876 }, visitor],
+    ["getByPlant", { plantId: 9876 }, visitor],
+    ["getByTerroir", { terroirId: 9876 }, visitor],
+    ["getByResearchAxis", { axisId: 9876 }, visitor],
+    ["searchOpenAlexForMolecule", { moleculeId: 9876 }, visitor],
+    ["getByRecette", { recetteId: 9876 }, admin],
+  ] as const)("%s : l'identifiant part en paramètre lié", async (name, input, who) => {
+    await (who.bibliography[name] as (i: unknown) => Promise<unknown>)(input);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].sql).not.toContain("9876");
+    expect(sent[0].params).toEqual([9876]);
+  });
+});
+
+describe("server/routers/bibliography.ts : aucun sql.raw ne reçoit une valeur", () => {
+  /** Arguments de chaque appel `sql.raw(…)` qui contiennent une interpolation `${`. */
+  function interpolatedRawCalls(source: string): string[] {
+    const found: string[] = [];
+    for (const hit of source.matchAll(/sql\.raw\s*\(/g)) {
+      let depth = 1;
+      let i = (hit.index ?? 0) + hit[0].length;
+      const start = i;
+      while (i < source.length && depth > 0) {
+        if (source[i] === "(") depth++;
+        else if (source[i] === ")") depth--;
+        i++;
+      }
+      const argument = source.slice(start, i - 1);
+      if (argument.includes("${")) {
+        found.push(`ligne ${source.slice(0, hit.index).split("\n").length}`);
+      }
+    }
+    return found;
+  }
+
+  it("le détecteur reconnaît la forme fautive et laisse le texte constant", () => {
+    expect(interpolatedRawCalls("x.execute(sql.raw(`SELECT ${id}`))")).toEqual(["ligne 1"]);
+    expect(interpolatedRawCalls("x.execute(sql.raw('SELECT COUNT(*) FROM t'))")).toEqual([]);
+    expect(interpolatedRawCalls("x.execute(sql`SELECT ${id}`)")).toEqual([]);
+  });
+
+  it("le routeur n'en contient aucun", async () => {
+    const fs = await import("fs");
+    const path = await import("path");
+    const file = path.resolve(process.cwd(), "server/routers/bibliography.ts");
+    expect(interpolatedRawCalls(fs.readFileSync(file, "utf8")), "utiliser le gabarit sql`…` de Drizzle").toEqual([]);
+  });
+});
