@@ -1,0 +1,105 @@
+/**
+ * LOTUS par Wikidata (lot L, étape 2, méthode A).
+ *
+ * LOTUS a versé dans Wikidata, pour chaque composé, les taxons où il a été trouvé (P703), chaque
+ * énoncé avec sa référence (prov:wasDerivedFrom / pr:P248). Une requête SPARQL par entité lit ces
+ * énoncés avec leur référence.
+ *
+ * Depuis la scission du graphe de Wikidata, les articles savants ne sont plus dans le graphe
+ * principal : le DOI (P356), le titre (P1476) et la date (P577) de la référence se lisent par
+ * fédération, dans le graphe des articles (query-scholarly.wikidata.org). La sous-requête lit
+ * d'abord les énoncés, pour que le service reçoive des références déjà liées — écrite autrement,
+ * la requête dépasse le délai de Wikidata (vérifié le 11.12.2026).
+ */
+
+export const WIKIDATA_SCHOLARLY_ENDPOINT = "https://query-scholarly.wikidata.org/sparql";
+
+const QID = /^Q[1-9]\d*$/;
+
+function checked(qid: string): string {
+  if (!QID.test(qid)) throw new Error(`Identifiant Wikidata invalide : ${qid}`);
+  return qid;
+}
+
+function referenceBlock(): string {
+  return `  OPTIONAL {
+    SERVICE <${WIKIDATA_SCHOLARLY_ENDPOINT}> {
+      ?ref wdt:P356 ?doi .
+      OPTIONAL { ?ref wdt:P1476 ?title }
+      OPTIONAL { ?ref wdt:P577 ?date }
+    }
+  }`;
+}
+
+/** Les composés trouvés dans un taxon, avec la référence de chaque énoncé. */
+export function lotusQueryForTaxon(taxonQid: string, limit = 3000): string {
+  return `SELECT ?compound ?compoundLabel ?inchikey ?ref ?doi ?title ?date WHERE {
+  {
+    SELECT ?compound ?compoundLabel ?inchikey ?ref WHERE {
+      ?compound p:P703 ?st .
+      ?st ps:P703 wd:${checked(taxonQid)} .
+      OPTIONAL { ?compound wdt:P235 ?inchikey }
+      OPTIONAL { ?compound rdfs:label ?compoundLabel FILTER(LANG(?compoundLabel) = "en") }
+      OPTIONAL { ?st prov:wasDerivedFrom ?refnode . ?refnode pr:P248 ?ref }
+    }
+    LIMIT ${Math.trunc(limit)}
+  }
+${referenceBlock()}
+}`;
+}
+
+/** Les taxons où un composé a été trouvé, avec la référence de chaque énoncé. */
+export function lotusQueryForCompound(compoundQid: string, limit = 3000): string {
+  return `SELECT ?taxon ?taxonName ?ref ?doi ?title ?date WHERE {
+  {
+    SELECT ?taxon ?taxonName ?ref WHERE {
+      wd:${checked(compoundQid)} p:P703 ?st .
+      ?st ps:P703 ?taxon .
+      OPTIONAL { ?taxon wdt:P225 ?taxonName }
+      OPTIONAL { ?st prov:wasDerivedFrom ?refnode . ?refnode pr:P248 ?ref }
+    }
+    LIMIT ${Math.trunc(limit)}
+  }
+${referenceBlock()}
+}`;
+}
+
+export type Binding = Record<string, { value: string; type?: string } | undefined>;
+
+export type EnonceLotus = {
+  /** L'autre membre du couple : le composé pour un taxon, le taxon pour un composé. */
+  qid: string;
+  nom: string;
+  inchikey: string;
+  referenceQid: string;
+  doi: string;
+  titre: string;
+  annee: number | null;
+};
+
+const qidOf = (uri: string | undefined) => /(Q\d+)$/.exec(uri ?? "")?.[1] ?? "";
+
+/** Range les lignes de la réponse SPARQL : un énoncé par couple et par référence, sans doublon. */
+export function enoncesLotus(bindings: readonly Binding[], membre: "compound" | "taxon"): EnonceLotus[] {
+  const vus = new Set<string>();
+  const enonces: EnonceLotus[] = [];
+  for (const binding of bindings) {
+    const qid = qidOf(binding[membre]?.value);
+    if (!qid) continue;
+    const referenceQid = qidOf(binding.ref?.value);
+    const cle = `${qid}|${referenceQid}`;
+    if (vus.has(cle)) continue;
+    vus.add(cle);
+    const annee = Number(/^(\d{4})/.exec(binding.date?.value ?? "")?.[1]);
+    enonces.push({
+      qid,
+      nom: (membre === "compound" ? binding.compoundLabel?.value : binding.taxonName?.value) ?? "",
+      inchikey: binding.inchikey?.value ?? "",
+      referenceQid,
+      doi: (binding.doi?.value ?? "").toLowerCase(),
+      titre: binding.title?.value ?? "",
+      annee: Number.isFinite(annee) && annee > 0 ? annee : null,
+    });
+  }
+  return enonces;
+}
