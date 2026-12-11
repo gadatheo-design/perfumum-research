@@ -196,13 +196,13 @@ export function MoleculeBiosynthesisTab({
                   Chez le cannabis, plus de 30 gènes TPS ont été identifiés, chacun produisant un ou plusieurs terpènes spécifiques.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Link href="/varietes">
+                  <Link href="/plantes?tab=varietes">
                     <Button variant="outline" size="sm" className="border-blue-500 text-blue-700 hover:bg-blue-100 dark:hover:bg-blue-900">
                       <Leaf className="h-4 w-4 mr-2" />
                       Voir les variétés
                     </Button>
                   </Link>
-                  <Link href="/genealogy">
+                  <Link href="/arbre-genealogique">
                     <Button variant="outline" size="sm" className="border-blue-500 text-blue-700 hover:bg-blue-100 dark:hover:bg-blue-900">
                       <GitBranch className="h-4 w-4 mr-2" />
                       Arbre généalogique

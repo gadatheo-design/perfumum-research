@@ -585,7 +585,14 @@ describe("chaque page de carte se rend, sans rien demander à Manus ni à Google
           .locator(".leaflet-marker-pane .leaflet-marker-icon:not(.marker-cluster), .leaflet-overlay-pane path.leaflet-interactive")
           .first();
         if ((await firstMarker.count()) > 0) {
-          await firstMarker.click({ force: true, timeout: 5000 }).catch(() => undefined);
+          // Un marqueur HTML (`htmlMarker`) est une boîte de taille nulle : ce que le visiteur voit et
+          // clique est son contenu. Jusqu'à l'étape 7 du lot E, mobile-touch.css donnait à cette boîte
+          // 44 px de côté, à la souris aussi : le clic du test tombait dans ce carré invisible, à côté
+          // de la pastille. Il vise maintenant ce qui est affiché.
+          const boite = await firstMarker.boundingBox();
+          const contenu = firstMarker.locator("> *").first();
+          const cible = boite && boite.width > 0 && boite.height > 0 ? firstMarker : (await contenu.count()) > 0 ? contenu : firstMarker;
+          await cible.click({ force: true, timeout: 5000 }).catch(() => undefined);
           await page.waitForTimeout(400);
           popup = (await page.locator(".leaflet-popup").count()) > 0;
         }
@@ -661,6 +668,12 @@ const CRASH_PAGES = [
   "/admin/liaison-cigarillos-molecules",
   "/molecule/1",
   "/landraces-cannabis/slug-1",
+  // Lot E, étape 7 c — deux pages qui lisaient une colonne de texte comme un
+  // tableau JSON. La base de test y porte un texte quelconque
+  // (« cross_storyline_ids-1 », « climatic_axis-1 ») : la page doit s'ouvrir
+  // quand même. Sur la vraie base du 14.11, aucune valeur n'est fautive.
+  "/fils-narratifs/slug-1",
+  "/admin/san-andres/echantillons/1/modifier",
 ] as const;
 
 /**
@@ -1504,8 +1517,12 @@ describe("lot E, étape 6 : le menu et les pages de rubrique", () => {
     }
   }, 90_000);
 
-  it("l'en-tête : sept groupes sur une ligne ; le titre d'un groupe mène à sa page de rubrique, ses entrées sont celles du plan", async () => {
+  /** Les titres courts de la barre de l'en-tête (lot E, étape 7) ; le titre complet reste en tête de chaque panneau. */
+  const TITRES_COURTS = ["Découvrir", "Plantes", "Molécules", "Matières", "Traditions", "Relations", "Projet"];
+
+  it.each([1024, 1280])("l'en-tête à %i px : sept groupes sur une ligne, sans défilement ; chaque panneau dans la fenêtre, sous son titre complet, avec les entrées du plan", async largeur => {
     const page = await context!.newPage();
+    await page.setViewportSize({ width: largeur, height: 900 });
     const errors = consoleErrorsOf(page);
     try {
       await openAndSettle(page, "/glossaire");
@@ -1514,7 +1531,9 @@ describe("lot E, étape 6 : le menu et les pages de rubrique", () => {
         const boutons = [...nav.querySelectorAll(":scope > div > button")];
         const cadres = boutons.map(bouton => bouton.getBoundingClientRect());
         return {
+          // La barre affiche le titre court ; le nom du bouton, pour un lecteur d'écran, reste le titre complet.
           groupes: boutons.map(bouton => (bouton.textContent ?? "").trim()),
+          noms: boutons.map(bouton => bouton.getAttribute("aria-label")),
           // Les sept titres tiennent sur une ligne, dans la fenêtre, sans se chevaucher.
           uneLigne: new Set(cadres.map(cadre => Math.round(cadre.top))).size === 1,
           dansLaFenetre: cadres.every(cadre => cadre.left >= 0 && cadre.right <= window.innerWidth),
@@ -1522,7 +1541,10 @@ describe("lot E, étape 6 : le menu et les pages de rubrique", () => {
           sansDefilement: document.documentElement.scrollWidth <= window.innerWidth,
         };
       });
-      expect(barre).toEqual({ groupes: [...RUBRIQUES_PUBLIQUES], uneLigne: true, dansLaFenetre: true, sansChevauchement: true, sansDefilement: true });
+      expect(barre).toEqual({ groupes: TITRES_COURTS, noms: [...RUBRIQUES_PUBLIQUES], uneLigne: true, dansLaFenetre: true, sansChevauchement: true, sansDefilement: true });
+      // À cette largeur, le menu de l'en-tête remplace le menu mobile : ni bouton « Ouvrir le menu », ni barre du bas.
+      expect(await page.getByRole("button", { name: "Ouvrir le menu" }).isVisible()).toBe(false);
+      expect(await page.locator('nav[aria-label="Navigation mobile"]').isVisible()).toBe(false);
 
       for (const nom of RUBRIQUES_PUBLIQUES) {
         await menu.getByRole("button", { name: nom, exact: true }).hover();
@@ -1533,12 +1555,15 @@ describe("lot E, étape 6 : le menu et les pages de rubrique", () => {
           const cadre = element.getBoundingClientRect();
           return {
             titre: element.querySelector("a[data-titre-de-groupe]")?.getAttribute("href") ?? null,
+            titreComplet: (element.querySelector("a[data-titre-de-groupe]")?.textContent ?? "").trim(),
             entrees: [...element.querySelectorAll("a[data-entree-de-menu]")].map(lien => ({ adresse: lien.getAttribute("href"), titre: (lien.textContent ?? "").trim() })),
             dansLaFenetre: cadre.left >= 0 && cadre.right <= window.innerWidth,
           };
         });
         const attendu = plan.lignes.filter(ligne => ligne.rubrique === nom && ligne.sort === "menu").map(ligne => ({ adresse: ligne.adresseCanonique, titre: ligne.titre }));
-        expect({ ...vu, entrees: trier(vu.entrees) }, nom).toEqual({ titre: `/rubriques/${slug(nom)}`, entrees: trier(attendu), dansLaFenetre: true });
+        expect({ ...vu, entrees: trier(vu.entrees) }, nom).toEqual({ titre: `/rubriques/${slug(nom)}`, titreComplet: nom, entrees: trier(attendu), dansLaFenetre: true });
+        // Un panneau ouvert ne fait pas défiler la page de côté.
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), nom).toBe(true);
       }
 
       // Le titre du dernier groupe ouvert mène à sa page.
@@ -1549,6 +1574,500 @@ describe("lot E, étape 6 : le menu et les pages de rubrique", () => {
       await page.close();
     }
   }, 120_000);
+});
+
+describe("lot E, étape 7 : les liens morts relevés à l'étape 5", () => {
+  it("la comparaison simple affiche les molécules de sa sélection (?ids=…)", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/comparaison-molecules-simple?ids=1,2");
+      await page.waitForFunction(() => !(document.body.textContent ?? "").includes("Chargement"), undefined, { timeout: 20_000 }).catch(() => undefined);
+      const vu = await page.evaluate(() => ({
+        adresse: `${location.pathname}${location.search}`,
+        sansSelection: (document.body.textContent ?? "").includes("Aucune molécule sélectionnée"),
+        titre: (document.querySelector("main h1, h1")?.textContent ?? "").trim(),
+      }));
+      expect({ ...vu, console: errors }).toEqual({
+        adresse: "/comparaison-molecules-simple?ids=1,2",
+        sansSelection: false,
+        titre: expect.stringMatching(/\S/),
+        console: [],
+      });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("gamme Colombie : le bouton d'une recette mène à sa fiche, qui s'affiche", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/gammes/colombie");
+      // Les recettes sont dans le second onglet de la page.
+      await page.getByRole("tab", { name: /Recettes/ }).click();
+      await page.locator("[data-recette-colombie]").first().click();
+      await page.waitForURL(`${baseUrl}/gammes/colombie/recette/colombie-i`, { timeout: 10_000 });
+      // L'adresse change avant la page : tant que le morceau de la fiche se charge, React garde
+      // l'ancienne page dans le document, cachée, et son titre « COLOMBIE » se lirait à la place de
+      // celui de la fiche (une fois sur trois, mesuré). On attend donc que l'ancienne page soit retirée.
+      await page.locator("[data-recette-colombie]").first().waitFor({ state: "detached", timeout: 15_000 });
+      await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
+      const vu = await page.evaluate(() => ({
+        introuvable: (document.body.textContent ?? "").includes("Recette non trouvée"),
+        titre: (document.querySelector("h1")?.textContent ?? "").trim(),
+      }));
+      expect({ ...vu, console: errors }).toEqual({ introuvable: false, titre: expect.stringContaining("Colombie I"), console: [] });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+});
+
+describe("lot E, étape 7 : le fil d'Ariane de l'en-tête suit le plan", () => {
+  const plan = lirePlan(fs.readFileSync(path.join(root, "docs", "plan-du-site.tsv"), "utf8"));
+  const slug = (nom: string) =>
+    nom
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-");
+  const ligneDe = (adresse: string) => {
+    const ligne = plan.lignes.find(candidate => candidate.adresseCanonique === adresse && ["menu", "rubrique", "hors-menu"].includes(candidate.sort));
+    if (!ligne) throw new Error(`${adresse} n'est pas une page gardée du plan`);
+    return ligne;
+  };
+  /** Les segments du fil de l'en-tête, après « Accueil » : libellé et lien (le dernier n'en a pas). */
+  const filDeLEntete = (page: Page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("[data-fil-ariane-entete] [data-segment]")].map(segment => ({
+        libelle: (segment.textContent ?? "").trim(),
+        lien: segment.getAttribute("href"),
+      }))
+    );
+
+  it.each(["/molecules", "/statistiques", "/plantes/par-molecule", "/comparaison-avancee", "/san-andres"])(
+    "%s : Accueil › sa rubrique › son titre",
+    async adresse => {
+      const ligne = ligneDe(adresse);
+      const page = await context!.newPage();
+      const errors = consoleErrorsOf(page);
+      try {
+        await openAndSettle(page, adresse);
+        expect({ fil: await filDeLEntete(page), console: errors }).toEqual({
+          fil: [
+            { libelle: ligne.rubrique, lien: `/rubriques/${slug(ligne.rubrique)}` },
+            { libelle: ligne.titre, lien: null },
+          ],
+          console: [],
+        });
+        // Le lien de la rubrique mène à sa page.
+        await page.locator("[data-fil-ariane-entete] a[data-segment]").click();
+        await page.waitForURL(`${baseUrl}/rubriques/${slug(ligne.rubrique)}`, { timeout: 10_000 });
+      } finally {
+        await page.close();
+      }
+    },
+    90_000
+  );
+
+  it("une page de rubrique : son nom, seul", async () => {
+    const page = await context!.newPage();
+    try {
+      await openAndSettle(page, "/rubriques/relations");
+      expect(await filDeLEntete(page)).toEqual([{ libelle: "Relations", lien: null }]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("une fiche dont le fil porte le nom de l'objet garde ce nom : l'en-tête masque le sien", async () => {
+    const page = await context!.newPage();
+    try {
+      await openAndSettle(page, "/varietes/1");
+      const vu = await page.evaluate(() => ({
+        filDeLEntete: document.querySelector("[data-fil-ariane-entete]") !== null,
+        filDeLaPage: (document.querySelector('nav[aria-label="Fil d\'Ariane"]')?.textContent ?? "").trim(),
+      }));
+      const compte = await page.evaluate(compter);
+      expect(vu.filDeLEntete).toBe(false);
+      expect(compte.filsAriane).toBe(1);
+      // Le nom vient de la base de test, pas du plan (« Fiche variété »).
+      expect(vu.filDeLaPage.length).toBeGreaterThan(0);
+      expect(vu.filDeLaPage).not.toContain(ligneDe("/varietes/:id").titre);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+});
+
+describe("lot E, étape 7 : la feuille tactile (mobile-touch.css)", () => {
+  /** Pose des éléments nus dans la page et lit le style que le site leur donne. */
+  const sondes = () => {
+    const poser = (html: string) => {
+      const boite = document.createElement("div");
+      boite.innerHTML = html;
+      document.body.append(boite);
+      return boite.firstElementChild as HTMLElement;
+    };
+    const style = (element: HTMLElement) => getComputedStyle(element);
+    const bouton = style(poser("<button>Sonde</button>"));
+    const lien = style(poser('<a href="#sonde">Sonde</a>'));
+    // Les classes utilitaires de Tailwind, sur les éléments que la feuille vise.
+    const boutonCache = style(poser('<button class="hidden"><svg width="10" height="10"></svg></button>'));
+    const boutonSansMarge = style(poser('<button class="p-0 min-h-0">Sonde</button>'));
+    const lienEnBloc = style(poser('<a href="#sonde" class="block">Sonde</a>'));
+    return {
+      tactile: matchMedia("(pointer: coarse)").matches,
+      // La marge de la feuille est écrite en rem (1,25 rem), et le site réduit le rem sur un petit écran.
+      margeDeLaFeuille: `${1.25 * parseFloat(getComputedStyle(document.documentElement).fontSize)}px`,
+      bouton: { hauteurMinimale: bouton.minHeight, margeInterieure: bouton.paddingLeft },
+      lien: lien.display,
+      boutonCache: boutonCache.display,
+      boutonSansMarge: { hauteurMinimale: boutonSansMarge.minHeight, margeInterieure: boutonSansMarge.paddingLeft },
+      lienEnBloc: lienEnBloc.display,
+    };
+  };
+
+  it("à la souris, elle n'impose rien : ni 44 px, ni marge, ni lien en « inline-flex »", async () => {
+    const page = await context!.newPage();
+    try {
+      await openAndSettle(page, "/rubriques/molecules");
+      const vu = await page.evaluate(sondes);
+      expect(vu.tactile).toBe(false);
+      expect(vu.bouton.hauteurMinimale).not.toBe("44px");
+      expect(vu.bouton.margeInterieure).not.toBe(vu.margeDeLaFeuille);
+      expect(vu.lien).toBe("inline");
+      expect(vu.boutonCache).toBe("none");
+      expect(vu.lienEnBloc).toBe("block");
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("au doigt, les cibles gardent 44 px, et une classe Tailwind l'emporte", async () => {
+    const telephone = await browser!.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "fr-FR" });
+    const page = await telephone.newPage();
+    try {
+      await openAndSettle(page, "/rubriques/molecules");
+      const vu = await page.evaluate(sondes);
+      // Le test ne passe pas à vide : Chromium se dit bien tactile.
+      expect(vu.tactile).toBe(true);
+      expect(vu.bouton).toEqual({ hauteurMinimale: "44px", margeInterieure: vu.margeDeLaFeuille });
+      expect(vu.lien).toBe("inline-flex");
+      // La couche : `hidden`, `p-0`, `min-h-0` et `block` l'emportent sur la feuille.
+      expect(vu.boutonCache).toBe("none");
+      expect(vu.boutonSansMarge).toEqual({ hauteurMinimale: "0px", margeInterieure: "0px" });
+      expect(vu.lienEnBloc).toBe("block");
+    } finally {
+      await telephone.close();
+    }
+  }, 90_000);
+});
+
+describe("lot E, étape 7 : la barre du bas, sur téléphone", () => {
+  const barre = 'nav[aria-label="Navigation mobile"]';
+  const allumes = (page: Page) =>
+    page.evaluate(selecteur => [...document.querySelectorAll(`${selecteur} [data-onglet]`)].filter(onglet => onglet.getAttribute("aria-current") === "page").map(onglet => onglet.getAttribute("data-onglet")), barre);
+
+  it("quatre onglets ; « Découvrir » mène à sa rubrique et s'allume sur ses pages, « Rechercher » et « Menu » ouvrent la recherche et le menu", async () => {
+    const telephone = await browser!.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "fr-FR" });
+    await telephone.route("**/*", route => {
+      const url = new URL(route.request().url());
+      return url.origin === baseUrl || url.protocol === "data:" || url.protocol === "blob:" ? route.continue() : route.abort("blockedbyclient");
+    });
+    const page = await telephone.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      // Une page d'une autre rubrique : quatre onglets sur une ligne, dans la fenêtre, aucun allumé.
+      await openAndSettle(page, "/molecules");
+      const vu = await page.evaluate(selecteur => {
+        const onglets = [...document.querySelectorAll(`${selecteur} [data-onglet]`)];
+        const cadres = onglets.map(onglet => onglet.getBoundingClientRect());
+        return {
+          onglets: onglets.map(onglet => ({ cle: onglet.getAttribute("data-onglet"), libelle: (onglet.textContent ?? "").trim(), adresse: onglet.getAttribute("href") })),
+          // Chaque onglet est une cible d'au moins 44 px, dans la fenêtre, sans chevaucher son voisin.
+          cibles: cadres.every(cadre => cadre.width >= 44 && cadre.height >= 44),
+          dansLaFenetre: cadres.every(cadre => cadre.left >= 0 && cadre.right <= window.innerWidth),
+          sansChevauchement: cadres.every((cadre, rang) => rang === 0 || cadre.left >= (cadres[rang - 1]?.right ?? 0) - 1),
+        };
+      }, barre);
+      expect(vu).toEqual({
+        onglets: [
+          { cle: "accueil", libelle: "Accueil", adresse: "/" },
+          { cle: "decouvrir", libelle: "Découvrir", adresse: "/rubriques/decouvrir" },
+          { cle: "rechercher", libelle: "Rechercher", adresse: null },
+          { cle: "menu", libelle: "Menu", adresse: null },
+        ],
+        cibles: true,
+        dansLaFenetre: true,
+        sansChevauchement: true,
+      });
+      expect(await allumes(page)).toEqual([]);
+
+      // « Découvrir » mène à la page de la rubrique, et s'y allume.
+      await page.locator(`${barre} [data-onglet="decouvrir"]`).click();
+      await page.waitForURL(`${baseUrl}/rubriques/decouvrir`, { timeout: 10_000 });
+      await expect.poll(() => allumes(page), { timeout: 5_000 }).toEqual(["decouvrir"]);
+
+      // Une page que le tableur range dans « Découvrir », puis l'accueil.
+      await openAndSettle(page, "/glossaire");
+      expect(await allumes(page)).toEqual(["decouvrir"]);
+      await openAndSettle(page, "/");
+      expect(await allumes(page)).toEqual(["accueil"]);
+
+      // « Rechercher » ouvre la recherche globale, telle qu'elle est.
+      await page.locator(`${barre} [data-onglet="rechercher"]`).click();
+      const recherche = page.getByRole("dialog", { name: "Recherche globale PERFUMUM" });
+      await recherche.waitFor({ state: "visible", timeout: 5_000 });
+      expect(await recherche.getByPlaceholder(/Molécules, plantes/).isVisible()).toBe(true);
+      await page.keyboard.press("Escape");
+      await recherche.waitFor({ state: "hidden", timeout: 5_000 });
+
+      // « Menu » ouvre le menu mobile : les sept rubriques du plan.
+      await page.locator(`${barre} [data-onglet="menu"]`).click();
+      const menu = page.getByRole("dialog", { name: "Menu de navigation" });
+      await menu.waitFor({ state: "visible", timeout: 5_000 });
+      const texte = (await menu.textContent()) ?? "";
+      expect(RUBRIQUES_PUBLIQUES.filter(nom => !texte.includes(nom))).toEqual([]);
+      await menu.getByRole("button", { name: "Fermer le menu" }).click();
+      await menu.waitFor({ state: "hidden", timeout: 5_000 });
+
+      expect(errors).toEqual([]);
+    } finally {
+      await telephone.close();
+    }
+  }, 120_000);
+});
+
+describe("lot E, retouches de l'étape 7 : sur téléphone", () => {
+  /** Un téléphone de 390 px, tactile, qui ne sort pas du site. */
+  const ouvrirUnTelephone = async ({ administrateur = false } = {}) => {
+    const telephone = await browser!.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "fr-FR" });
+    if (administrateur) {
+      await telephone.addCookies(
+        cookie.split("; ").map(pair => {
+          const index = pair.indexOf("=");
+          return { name: pair.slice(0, index), value: pair.slice(index + 1), url: baseUrl };
+        })
+      );
+    }
+    await telephone.route("**/*", route => {
+      const url = new URL(route.request().url());
+      return url.origin === baseUrl || url.protocol === "data:" || url.protocol === "blob:" ? route.continue() : route.abort("blockedbyclient");
+    });
+    return telephone;
+  };
+
+  // `TabsList` avait une hauteur fixe : les rangées d'onglets après la première sortaient de la liste et se
+  // cachaient sous le contenu de l'onglet ouvert. `/molecules/1` montrait une rangée sur neuf.
+  it.each(["/molecules/1", "/plantes/1"])("%s : tous les onglets sont dans leur liste, et le dernier se clique", async adresse => {
+    const telephone = await ouvrirUnTelephone();
+    const page = await telephone.newPage();
+    try {
+      await openAndSettle(page, adresse);
+      const liste = page.locator('[role="tablist"]').first();
+      await liste.waitFor({ state: "visible", timeout: 15_000 });
+      const vu = await liste.evaluate(element => {
+        const cadre = element.getBoundingClientRect();
+        const onglets = [...element.querySelectorAll('[role="tab"]')].map(onglet => onglet.getBoundingClientRect());
+        return {
+          onglets: onglets.length,
+          rangees: new Set(onglets.map(onglet => Math.round(onglet.top))).size,
+          horsDeLaListe: onglets.filter(onglet => onglet.top < cadre.top - 2 || onglet.bottom > cadre.bottom + 2).length,
+          // Un onglet recouvert : au milieu de son cadre, c'est un autre élément que lui (ou l'un des siens) qui répond.
+          recouverts: [...element.querySelectorAll('[role="tab"]')].filter(onglet => {
+            onglet.scrollIntoView({ block: "center", behavior: "instant" });
+            const c = onglet.getBoundingClientRect();
+            const dessus = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
+            return !(dessus && (dessus === onglet || onglet.contains(dessus)));
+          }).length,
+        };
+      });
+      // Le test ne passe pas à vide : à 390 px, la liste a bien plusieurs rangées.
+      expect(vu.onglets).toBeGreaterThan(5);
+      expect(vu.rangees).toBeGreaterThan(1);
+      expect({ horsDeLaListe: vu.horsDeLaListe, recouverts: vu.recouverts }).toEqual({ horsDeLaListe: 0, recouverts: 0 });
+
+      // Un vrai clic, sans le forcer : Playwright refuse de cliquer un onglet caché sous le contenu.
+      const dernier = liste.locator('[role="tab"]').last();
+      await dernier.click({ timeout: 10_000 });
+      await expect.poll(() => dernier.getAttribute("aria-selected"), { timeout: 5_000 }).toBe("true");
+    } finally {
+      await telephone.close();
+    }
+  }, 90_000);
+
+  // Mise en couche, la feuille tactile avait cédé devant les règles hors couche d'index.css : 0,75 rem de marge de
+  // côté et 1 rem entre deux cartes. Jusqu'à 640 px, index.css donne maintenant ce que la feuille imposait.
+  it.each(["/", "/rubriques/molecules"])("%s : 1,5 rem de marge de côté, 1,5 rem entre deux cartes", async adresse => {
+    const telephone = await ouvrirUnTelephone();
+    const page = await telephone.newPage();
+    try {
+      await openAndSettle(page, adresse);
+      const vu = await page.evaluate(() => {
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const visibles = (selecteur: string) =>
+          [...document.querySelectorAll<HTMLElement>(selecteur)].filter(element => {
+            const cadre = element.getBoundingClientRect();
+            return cadre.width > 0 && cadre.height > 0;
+          });
+        const enRem = (valeur: string) => Math.round((parseFloat(valeur) / rem) * 100) / 100;
+        const conteneurs = visibles(".container").map(element => {
+          const style = getComputedStyle(element);
+          return [enRem(style.paddingLeft), enRem(style.paddingRight)];
+        });
+        const grilles = visibles(".grid").filter(element => getComputedStyle(element).display === "grid");
+        // L'écart mesuré, pas seulement déclaré : entre deux cartes qui se suivent dans une grille à une colonne.
+        const ecarts: number[] = [];
+        for (const grille of grilles) {
+          const cartes = [...grille.children].filter(carte => carte.getBoundingClientRect().height > 0);
+          for (let rang = 1; rang < cartes.length; rang++) {
+            const [avant, apres] = [cartes[rang - 1]!, cartes[rang]!];
+            // Une marge propre à l'élément s'ajoute à l'écart de la grille : ces paires ne sont pas mesurées.
+            if (parseFloat(getComputedStyle(avant).marginBottom) !== 0 || parseFloat(getComputedStyle(apres).marginTop) !== 0) continue;
+            const [haut, bas] = [avant.getBoundingClientRect(), apres.getBoundingClientRect()];
+            if (Math.abs(haut.left - bas.left) < 1 && bas.top >= haut.bottom) ecarts.push(Math.round(((bas.top - haut.bottom) / rem) * 100) / 100);
+          }
+        }
+        return {
+          largeur: document.documentElement.clientWidth,
+          conteneurs: conteneurs.length,
+          margesDeCote: [...new Set(conteneurs.flat())],
+          grilles: grilles.length,
+          ecartsDeclares: [...new Set(grilles.flatMap(grille => [enRem(getComputedStyle(grille).rowGap), enRem(getComputedStyle(grille).columnGap)]))],
+          ecartsMesures: [...new Set(ecarts)],
+          cartesMesurees: ecarts.length,
+        };
+      });
+      // Le test ne passe pas à vide : la page a des conteneurs, des grilles et des cartes l'une sous l'autre.
+      expect(vu.largeur).toBe(390);
+      expect(vu.conteneurs).toBeGreaterThan(0);
+      expect(vu.grilles).toBeGreaterThan(0);
+      expect(vu.cartesMesurees).toBeGreaterThan(0);
+      expect({ margesDeCote: vu.margesDeCote, ecartsDeclares: vu.ecartsDeclares, ecartsMesures: vu.ecartsMesures }).toEqual({
+        margesDeCote: [1.5],
+        ecartsDeclares: [1.5],
+        ecartsMesures: [1.5],
+      });
+    } finally {
+      await telephone.close();
+    }
+  }, 90_000);
+
+  // Sur une page plus large que l'écran, Chromium ancre un élément fixe à une fenêtre agrandie à la largeur de la
+  // page : la barre du bas s'étirait (« Menu » à 453 px sur /arbre-genealogique, écran de 390 px) et passait sous
+  // le bas de l'écran. L'écran, c'est la fenêtre visuelle : la barre doit y tenir, en largeur et en hauteur.
+  it("/arbre-genealogique : la barre du bas reste sur l'écran, même si la page défile de côté", async () => {
+    const telephone = await ouvrirUnTelephone();
+    const page = await telephone.newPage();
+    const onglets = () =>
+      page.evaluate(() => {
+        const vue = window.visualViewport!;
+        // L'écran, dans les coordonnées de la fenêtre de mise en page (celles de getBoundingClientRect).
+        const ecran = { gauche: vue.offsetLeft, droite: vue.offsetLeft + vue.width, haut: vue.offsetTop, bas: vue.offsetTop + vue.height };
+        const cadres = [...document.querySelectorAll('nav[aria-label="Navigation mobile"] [data-onglet]')].map(onglet => ({ cle: onglet.getAttribute("data-onglet"), cadre: onglet.getBoundingClientRect() }));
+        return {
+          ecran: [Math.round(vue.width), Math.round(vue.height)],
+          pageLarge: window.innerWidth > vue.width * vue.scale + 20,
+          onglets: cadres.map(({ cle }) => cle),
+          horsDeLEcran: cadres
+            // 4 px de tolérance en bas : la case d'un onglet déborde un peu de la barre.
+            .filter(({ cadre }) => cadre.left < ecran.gauche - 1 || cadre.right > ecran.droite + 1 || cadre.top < ecran.haut || cadre.bottom > ecran.bas + 4)
+            .map(({ cle, cadre }) => `${cle} : ${Math.round(cadre.left)}→${Math.round(cadre.right)} × ${Math.round(cadre.top)}→${Math.round(cadre.bottom)}`),
+        };
+      });
+    try {
+      await openAndSettle(page, "/arbre-genealogique");
+      expect(await onglets()).toMatchObject({ ecran: [390, 844], onglets: ["accueil", "decouvrir", "rechercher", "menu"], horsDeLEcran: [] });
+
+      // La même page, rendue deux fois plus large que l'écran : le test ne dépend pas de ce qui la fait défiler.
+      await page.evaluate(() => {
+        const large = document.createElement("div");
+        large.style.cssText = "width: 800px; height: 10px;";
+        (document.querySelector("main") ?? document.body).append(large);
+      });
+      await expect.poll(async () => (await onglets()).pageLarge, { timeout: 5_000 }).toBe(true);
+      await expect.poll(async () => (await onglets()).horsDeLEcran, { timeout: 5_000 }).toEqual([]);
+      expect(await onglets()).toMatchObject({ ecran: [390, 844], pageLarge: true });
+      // « Menu » se touche : il ouvre le menu des sept rubriques.
+      await page.locator('nav[aria-label="Navigation mobile"] [data-onglet="menu"]').click({ timeout: 10_000 });
+      await page.getByRole("dialog", { name: "Menu de navigation" }).waitFor({ state: "visible", timeout: 5_000 });
+    } finally {
+      await telephone.close();
+    }
+  }, 90_000);
+
+  // Les pages que l'étape 7 faisait défiler un peu plus de côté : une rangée de boutons qui ne revenait pas à la
+  // ligne. Le test ne compte pas les pixels (ils dépendent de la police) : il cherche un bouton, un lien ou un
+  // onglet qui sort de l'écran par la droite, hors d'une boîte qui défile et hors d'un élément fixe.
+  const RANGEES_QUI_REVIENNENT_A_LA_LIGNE = [
+    "/admin/molecule-kg-enrichment",
+    "/varietes/1",
+    "/admin/gbif-enrichment",
+    "/admin/molecules",
+    "/admin/synergies",
+    "/admin/thermal-matrix",
+    "/admin/validation",
+    "/arbre-genealogique",
+    "/comparateur-terpenes",
+    "/admin/enrichissements",
+    "/graphe-plante-molecule",
+    "/laboratoire/matrice-interactive",
+    "/outils/generateur-formules",
+    "/programmes-recherche/resines-cbd",
+    "/admin/sourcing",
+    "/synergies/graphe",
+    // Deux pages que les marges retrouvées (1,5 rem) faisaient défiler de côté à leur tour, pour la même raison.
+    "/bibliographie",
+    "/admin/bibliographie",
+  ] as const;
+
+  it("aucun bouton ne sort de l'écran par la droite sur les pages dont une rangée de boutons ne revenait pas à la ligne", async () => {
+    const telephone = await ouvrirUnTelephone({ administrateur: true });
+    // Sans session, la fiche plante porte un bouton de plus, « Contribuer (connexion requise) » : c'est lui qui sortait.
+    const visiteur = await ouvrirUnTelephone();
+    const sortis: Record<string, string[]> = {};
+    let boutons = 0;
+    try {
+      for (const adresse of [...RANGEES_QUI_REVIENNENT_A_LA_LIGNE, "/plantes/1"]) {
+        const page = await (adresse === "/plantes/1" ? visiteur : telephone).newPage();
+        await openAndSettle(page, adresse);
+        const vu = await page.evaluate(() => {
+          const ecran = document.documentElement.clientWidth;
+          const visible = (element: Element) => {
+            const cadre = element.getBoundingClientRect();
+            return cadre.width > 0 && cadre.height > 0;
+          };
+          // Dans une boîte qui défile ou qui coupe, ou dans un élément fixe : ce qui dépasse n'élargit pas la page.
+          const horsDuFlux = (element: Element) => {
+            for (let parent: Element | null = element; parent && parent !== document.body; parent = parent.parentElement) {
+              const style = getComputedStyle(parent);
+              if (style.position === "fixed") return true;
+              if (parent !== element && /auto|scroll|hidden|clip/.test(style.overflowX)) return true;
+            }
+            return false;
+          };
+          const cibles = [...document.querySelectorAll('button, a[href], [role="button"], [role="tab"]')].filter(visible).filter(element => !horsDuFlux(element));
+          return {
+            boutons: cibles.length,
+            sortis: cibles
+              .filter(element => element.getBoundingClientRect().right > ecran + 1)
+              .map(element => `${(element.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 30)} (jusqu'à ${Math.round(element.getBoundingClientRect().right)} px)`),
+          };
+        });
+        boutons += vu.boutons;
+        if (vu.sortis.length > 0) sortis[adresse] = vu.sortis;
+        await page.close();
+      }
+      // Le test ne passe pas à vide : il a bien vu des boutons.
+      expect(boutons).toBeGreaterThan(RANGEES_QUI_REVIENNENT_A_LA_LIGNE.length * 5);
+      expect(sortis).toEqual({});
+    } finally {
+      await telephone.close();
+      await visiteur.close();
+    }
+  }, 300_000);
 });
 
 describe("bilan des requêtes sortantes", () => {

@@ -353,7 +353,7 @@ export default function ReseauLiaisons() {
                       </Link>
                     )}
                     {selectedNode.type === "molecule" && (
-                      <Link href={`/molecule/${selectedNode.id}`}>
+                      <Link href={`/molecules/${selectedNode.id}`}>
                         <Button size="sm" variant="outline" className="w-full text-xs">
                           Voir la molécule →
                         </Button>

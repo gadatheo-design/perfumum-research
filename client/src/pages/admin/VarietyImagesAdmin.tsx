@@ -488,7 +488,7 @@ function Lightbox({
               </div>
               {/* Link to plant sheet */}
               {image.plantId && (
-                <Link href={`/plants/${image.plantId}`}
+                <Link href={`/plantes/${image.plantId}`}
                   className="inline-flex items-center gap-1.5 mt-3 text-xs text-primary hover:underline font-medium">
                   <Sprout className="w-3.5 h-3.5" />
                   Voir la fiche plante

@@ -471,7 +471,7 @@ export default function Gammes() {
       accentGradient: "from-emerald-500 to-teal-500",
       variations: 60,
       families: ["Hash Prima", "Tabac Fermenté", "Minéral Hash", "Floral Salé", "Animal Fumé", "Métallique Humide"],
-      href: "/gammes/petrichor",
+      href: "/gammes?tab=petrichor",
       keywords: ["pétrichor", "petrichor", "terre", "pluie", "minéral", "géosmine", "humide", "mousse"],
     },
     {
@@ -488,7 +488,7 @@ export default function Gammes() {
       accentGradient: "from-orange-500 to-red-500",
       variations: 36,
       families: ["Soufre Pur", "Cendre Chaude", "Pierre Calcinée", "Fumée Noire", "Minéral Brûlé", "Lave Refroidie"],
-      href: "/gammes/volcanique",
+      href: "/gammes?tab=volcanique",
       keywords: ["volcanique", "soufre", "cendre", "fumée", "pyrolyse", "brûlé", "lave", "basalte"],
     },
     {
@@ -505,7 +505,7 @@ export default function Gammes() {
       accentGradient: "from-amber-500 to-yellow-500",
       variations: 12,
       families: ["Cuir Mossi", "Fumigations", "Peaux Tannées", "Bois Sahel"],
-      href: "/gammes/mossi",
+      href: "/gammes?tab=mossi",
       keywords: ["mossi", "sahel", "cuir", "fumigation", "afrique", "burkina", "rituel", "encens"],
     },
     {

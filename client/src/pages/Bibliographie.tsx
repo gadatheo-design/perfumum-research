@@ -131,9 +131,9 @@ const READ_STATUS_CONFIG: Record<string, { label: string; color: string; icon: R
 // Liens connexes suggérés
 const RELATED_LINKS = [
   { title: "Graphe Références-Axes", path: "/graphe-references-axes", icon: <Network className="w-4 h-4" />, description: "Visualiser les connexions" },
-  { title: "Axes Thématiques", path: "/axes-thematiques", icon: <Layers className="w-4 h-4" />, description: "Explorer les axes" },
+  { title: "Axes Thématiques", path: "/graphe-axes-thematiques", icon: <Layers className="w-4 h-4" />, description: "Explorer les axes" },
   { title: "Export BibTeX", path: "/bibliographie/export", icon: <FileText className="w-4 h-4" />, description: "Exporter les références" },
-  { title: "Recherche Avancée", path: "/recherche-avancee", icon: <Search className="w-4 h-4" />, description: "Recherche multi-critères" },
+  { title: "Recherche Avancée", path: "/recherche", icon: <Search className="w-4 h-4" />, description: "Recherche multi-critères" },
 ];
 
 function parseTags(tags: string[] | string | null): string[] {
@@ -232,7 +232,7 @@ function ReferenceCard({
             {/* Badges */}
             <div className="flex flex-wrap gap-2">
               {reference.axisPrimaryCode && (
-                <Link href={`/axes-thematiques?axis=${reference.axisPrimaryCode}`} onClick={e => e.stopPropagation()}>
+                <Link href={`/graphe-axes-thematiques?axis=${reference.axisPrimaryCode}`} onClick={e => e.stopPropagation()}>
                   <Badge 
                     variant="outline" 
                     className="text-xs hover:bg-primary/10 transition-colors cursor-pointer"
@@ -347,7 +347,7 @@ function MetaAxisSection({
         {/* Axes dans ce méta-axe */}
         <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t" style={{ borderColor: `${color}20` }}>
           {axesInMeta.map(axis => (
-            <Link key={axis.axisCode} href={`/axes-thematiques?axis=${axis.axisCode}`}>
+            <Link key={axis.axisCode} href={`/graphe-axes-thematiques?axis=${axis.axisCode}`}>
               <Badge 
                 variant="outline" 
                 className="cursor-pointer hover:bg-background/80 transition-colors"
@@ -742,7 +742,7 @@ export default function Bibliographie() {
                 {selectedReference.axisPrimaryCode && (
                   <div className="p-4 rounded-xl bg-muted/50 border">
                     <p className="text-sm text-muted-foreground mb-2">Axe thématique principal</p>
-                    <Link href={`/axes-thematiques?axis=${selectedReference.axisPrimaryCode}`}>
+                    <Link href={`/graphe-axes-thematiques?axis=${selectedReference.axisPrimaryCode}`}>
                       <div className="flex items-center gap-3 p-3 rounded-lg bg-background hover:bg-primary/5 transition-colors cursor-pointer">
                         <div 
                           className="p-2 rounded-lg"
@@ -803,7 +803,7 @@ export default function Bibliographie() {
                       </Button>
                     </Link>
                     {selectedReference.axisPrimaryCode && (
-                      <Link href={`/axes-thematiques?axis=${selectedReference.axisPrimaryCode}`}>
+                      <Link href={`/graphe-axes-thematiques?axis=${selectedReference.axisPrimaryCode}`}>
                         <Button variant="outline" size="sm">
                           <Layers className="w-4 h-4 mr-2" />
                           Explorer l'axe

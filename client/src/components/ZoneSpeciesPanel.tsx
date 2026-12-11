@@ -213,7 +213,7 @@ export function ZoneSpeciesPanel({ zoneId, zoneName, zoneColor, zoneData, onClos
                       return (
                         <Link 
                           key={plant.plantId} 
-                          href={`/plants/${plant.plantId}`}
+                          href={`/plantes/${plant.plantId}`}
                           className="block"
                         >
                           <div className="p-2.5 border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer group">

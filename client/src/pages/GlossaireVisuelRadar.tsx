@@ -173,7 +173,7 @@ export default function GlossaireVisuelRadar() {
                         <h3 className="font-semibold text-lg mb-4">Molécules représentatives</h3>
                         <div className="grid gap-4 md:grid-cols-3">
                           {axis.examples.map((example, idx) => (
-                            <Link key={idx} href={`/molecule/${example.id}`}>
+                            <Link key={idx} href={`/molecules/${example.id}`}>
                               <div className="border rounded-lg p-4 hover:border-primary/50 hover:shadow-md transition-all cursor-pointer">
                                 <div className="flex items-center justify-between mb-2">
                                   <h4 className="font-semibold">{example.name}</h4>
@@ -260,7 +260,7 @@ export default function GlossaireVisuelRadar() {
                     Explorer les 209 molécules
                   </button>
                 </Link>
-                <Link href="/methode-absorbe">
+                <Link href="/methode">
                   <button className="btn-enhanced px-6 py-3 border border-border rounded-md hover:bg-accent transition-colors">
                     Méthodologie ABSORBE
                   </button>

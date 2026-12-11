@@ -160,7 +160,7 @@ export default function Home() {
               {/* Grille des 5 portes */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 {/* Porte 1 : Plante */}
-                <Link href="/plants">
+                <Link href="/plantes">
                   <div className="group relative flex flex-col items-center text-center p-6 rounded-2xl border border-border/60 bg-card hover:border-emerald-500/60 hover:bg-emerald-500/5 transition-all duration-300 cursor-pointer h-full">
                     <div className="w-14 h-14 rounded-xl bg-emerald-500/10 flex items-center justify-center mb-4 group-hover:bg-emerald-500/20 group-hover:scale-110 transition-all duration-300">
                       <Leaf className="w-7 h-7 text-emerald-600 dark:text-emerald-400" />
@@ -319,7 +319,7 @@ export default function Home() {
                       <Link href="/admin/sourcing/reseau" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
                         → Fournisseurs internationaux
                       </Link>
-                      <Link href="/outils-formulation" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
+                      <Link href="/outils" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
                         → Suite d'outils complète
                       </Link>
                     </div>
@@ -351,7 +351,7 @@ export default function Home() {
                       <Link href="/gammes" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
                         → 8 Gammes thématiques
                       </Link>
-                      <Link href="/gammes/petrichor" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
+                      <Link href="/gammes?tab=petrichor" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
                         → Pétrichor (terre & pluie)
                       </Link>
                       <Link href="/traditions-olfactives" className="block text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors">
@@ -449,7 +449,7 @@ export default function Home() {
                       Odeur de la terre après la pluie. 60 variations explorant géosmine, argile, pierre mouillée, humus.
                     </p>
                     <Button variant="outline" size="sm" className="w-full group-hover:border-petrichor" asChild>
-                      <Link href="/gammes/petrichor">
+                      <Link href="/gammes?tab=petrichor">
                         Consulter <ArrowRight className="h-3 w-3 ml-2" />
                       </Link>
                     </Button>
@@ -472,7 +472,7 @@ export default function Home() {
                       Matières pyrolysées et fumées. 36 variations explorant cendres, résines brûlées, bois carbonisé.
                     </p>
                     <Button variant="outline" size="sm" className="w-full group-hover:border-volcanique" asChild>
-                      <Link href="/gammes/volcanique">
+                      <Link href="/gammes?tab=volcanique">
                         Consulter <ArrowRight className="h-3 w-3 ml-2" />
                       </Link>
                     </Button>
@@ -579,7 +579,7 @@ export default function Home() {
                     <Link href="/recettes" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → {stats?.recettes || '...'} Recettes
                     </Link>
-                    <Link href="/accords" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
+                    <Link href="/recettes?tab=accords" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → {stats?.accords || '...'} Accords
                     </Link>
                     <Link href="/prototypes" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
@@ -657,7 +657,7 @@ export default function Home() {
     <Link href="/programmes-recherche/tabacs-niche" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → Tabacs Niche (30+ variétés)
                     </Link>
-                    <Link href="/leaf-economies" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer font-medium text-emerald-600 dark:text-emerald-400">
+                    <Link href="/san-andres" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer font-medium text-emerald-600 dark:text-emerald-400">
                       → San Andrés / Leaf Economies ✨
                     </Link>
                     <Link href="/admin" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
@@ -779,7 +779,7 @@ export default function Home() {
                     <CardDescription>Guides & Références</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <Link href="/perique" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
+                    <Link href="/fermentation-perique" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
                       → Tabac Perique (278 molécules)
                     </Link>
                     <Link href="/chemotypes" className="block w-full text-sm py-2 px-3 rounded-md hover:bg-accent transition-colors cursor-pointer">
@@ -823,7 +823,7 @@ export default function Home() {
                   </CardHeader>
                   <CardContent>
                     <Button variant="outline" size="sm" className="w-full group-hover:border-emerald-500" asChild>
-                      <Link href="/gcms-chromatograms">
+                      <Link href="/chromatogrammes-gcms">
                         Explorer <ArrowRight className="h-3 w-3 ml-2" />
                       </Link>
                     </Button>
@@ -843,7 +843,7 @@ export default function Home() {
                   </CardHeader>
                   <CardContent>
                     <Button variant="outline" size="sm" className="w-full group-hover:border-violet-500" asChild>
-                      <Link href="/ms-spectra">
+                      <Link href="/spectres-masse">
                         Consulter <ArrowRight className="h-3 w-3 ml-2" />
                       </Link>
                     </Button>
@@ -863,7 +863,7 @@ export default function Home() {
                   </CardHeader>
                   <CardContent>
                     <Button variant="outline" size="sm" className="w-full group-hover:border-pink-500" asChild>
-                      <Link href="/compare-spectra">
+                      <Link href="/comparaison-spectres">
                         Comparer <ArrowRight className="h-3 w-3 ml-2" />
                       </Link>
                     </Button>
@@ -883,7 +883,7 @@ export default function Home() {
                   </CardHeader>
                   <CardContent>
                     <Button variant="outline" size="sm" className="w-full group-hover:border-amber-500" asChild>
-                      <Link href="/identify-spectrum">
+                      <Link href="/identification-spectre">
                         Identifier <ArrowRight className="h-3 w-3 ml-2" />
                       </Link>
                     </Button>

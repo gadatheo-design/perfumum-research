@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { safeJsonParse } from "@/lib/utils";
+import { safeJsonArray } from "@/lib/utils";
 import { useState, useEffect, useCallback } from "react";
 import { useRoute, useLocation, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -156,16 +156,9 @@ export default function LeafEconomyForm() {
 
   useEffect(() => {
     if (existingSample && !isNew) {
-      const axes = existingSample?.climaticAxis 
-        ? (typeof existingSample?.climaticAxis === 'string' 
-            ? safeJsonParse(existingSample?.climaticAxis, null) 
-            : existingSample?.climaticAxis)
-        : [];
-      const usages = existingSample?.usage 
-        ? (typeof existingSample?.usage === 'string' 
-            ? safeJsonParse(existingSample?.usage, null) 
-            : existingSample?.usage)
-        : [];
+      // Deux colonnes de texte qui portent une liste JSON, ou rien : toujours un tableau.
+      const axes = safeJsonArray<string>(existingSample?.climaticAxis);
+      const usages = safeJsonArray<string>(existingSample?.usage);
 
       setFormData({
         sampleId: existingSample?.sampleId || "",
@@ -287,7 +280,7 @@ export default function LeafEconomyForm() {
           <FilDeLaPage className="flex items-center gap-2 text-emerald-300 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
             <ChevronRight className="h-4 w-4" />
-            <Link href="/san-andres/leaf-economies" className="hover:text-white transition-colors">Leaf Economies</Link>
+            <Link href="/san-andres" className="hover:text-white transition-colors">Leaf Economies</Link>
             <ChevronRight className="h-4 w-4" />
             <span>{isNew ? "Nouvel échantillon" : "Modifier"}</span>
           </FilDeLaPage>
@@ -723,7 +716,7 @@ export default function LeafEconomyForm() {
 
           {/* Actions */}
           <div className="flex justify-between items-center pt-6 border-t">
-            <Link href={isNew ? "/san-andres/leaf-economies" : `/san-andres/echantillon/${id}`}>
+            <Link href={isNew ? "/san-andres" : `/san-andres/echantillon/${id}`}>
               <Button variant="outline" type="button">
                 <ChevronLeft className="h-4 w-4 mr-2" />
                 Annuler

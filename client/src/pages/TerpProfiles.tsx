@@ -205,13 +205,9 @@ function TerpProfileCard({ profile }: { profile: any }) {
           </p>
         )}
 
-        <div className="pt-2 flex justify-end">
-          <Link href={`/terp-profiles/${profile.id}`}>
-            <Button variant="ghost" size="sm" className="text-xs">
-              Voir la fiche →
-            </Button>
-          </Link>
-        </div>
+        {/* Retiré le 09.12.2026 (lot E, étape 7) : le bouton « Voir la fiche → » menait à
+            /terp-profiles/<id>, qu'aucune route n'a jamais servie. Il n'existe pas de fiche
+            de profil : cette carte montre tout ce que la base en dit. À rétablir avec la fiche. */}
       </CardContent>
     </Card>
   );
@@ -254,7 +250,7 @@ export default function TerpProfiles() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <Link href="/leaf-economies">
+            <Link href="/san-andres">
               <Button variant="ghost" size="sm" className="mb-2">
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Leaf Economies

@@ -195,7 +195,7 @@ export default function GalerieBotaniques() {
             </p>
           </div>
           
-          <Link href="/resines-cbd">
+          <Link href="/programmes-recherche/resines-cbd">
             <Button variant="outline" size="sm" className="w-full md:w-auto">
               Retour aux Résines CBD
             </Button>
@@ -264,7 +264,7 @@ export default function GalerieBotaniques() {
                         Voir les recettes TL
                       </Button>
                     </Link>
-                    <Link href="/plants">
+                    <Link href="/plantes">
                       <Button variant="outline" size="sm">
                         Fiche plante complète
                       </Button>
@@ -439,7 +439,7 @@ export default function GalerieBotaniques() {
                   )}
                   {selectedImage.category === "tagetes" ? (
                     <>
-                      <Link href="/plants">
+                      <Link href="/plantes">
                         <Button variant="outline" size="sm">
                           Fiche plante
                         </Button>

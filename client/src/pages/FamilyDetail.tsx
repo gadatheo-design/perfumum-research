@@ -159,7 +159,7 @@ export default function FamilyDetail() {
             <p className="text-muted-foreground mb-4">
               Aucune plante trouvée pour la famille "{familyName}".
             </p>
-            <Link href="/plants">
+            <Link href="/plantes">
               <Button variant="outline">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Retour aux plantes
@@ -178,7 +178,7 @@ export default function FamilyDetail() {
       <div className="container py-8 max-w-6xl">
         {/* Navigation */}
         <div className="flex items-center gap-4 mb-6">
-          <Link href="/plants">
+          <Link href="/plantes">
             <Button variant="ghost" size="sm">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Retour aux plantes
@@ -253,7 +253,7 @@ export default function FamilyDetail() {
           <TabsContent value="plants" className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {plants?.map((plant: any) => (
-                <Link key={plant.id} href={`/plants/${plant.id}`}>
+                <Link key={plant.id} href={`/plantes/${plant.id}`}>
                   <Card className="h-full hover:border-primary/50 transition-colors cursor-pointer">
                     <CardHeader className="pb-2">
                       <div className="flex items-center gap-2">

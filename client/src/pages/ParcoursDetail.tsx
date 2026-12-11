@@ -305,7 +305,7 @@ export default function ParcoursDetail() {
                                   <div className="flex items-center gap-2 mt-2">
                                     <Link href={
                                       item.itemType === 'terroir' ? `/terroirs/${item.terroirId}` :
-                                      item.itemType === 'plant' ? `/plants/${item.plantId}` :
+                                      item.itemType === 'plant' ? `/plantes/${item.plantId}` :
                                       `/molecules/${item.moleculeId}`
                                     }>
                                       <Button variant="link" size="sm" className="p-0 h-auto">

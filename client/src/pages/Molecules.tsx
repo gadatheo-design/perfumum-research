@@ -936,7 +936,7 @@ export default function Molecules() {
                   {finalFilteredMolecules.map((molecule) => (
                     <Link 
                       key={molecule.id} 
-                      href={`/molecule/${molecule.id}`}
+                      href={`/molecules/${molecule.id}`}
                       onClick={() => {
                         trackEvent.mutate({
                           eventType: "molecule_view",

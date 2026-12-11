@@ -64,7 +64,7 @@ export default function CompareTerpenes() {
       <Header />
       
       <main className="flex-1 container py-8 space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="text-4xl font-bold mb-2">Comparaison Terpènes</h1>
             <p className="text-muted-foreground">
@@ -72,7 +72,7 @@ export default function CompareTerpenes() {
             </p>
           </div>
           
-          <Link href="/resines-cbd">
+          <Link href="/programmes-recherche/resines-cbd">
             <Button variant="outline">Retour aux Résines CBD</Button>
           </Link>
         </div>

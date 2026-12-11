@@ -70,10 +70,10 @@ const typeColors: Record<string, string> = {
 const typePaths: Record<string, (id: number) => string> = {
   molecule: (id) => `/molecules/${id}`,
   recette: (id) => `/recette/${id}`,
-  plant: (id) => `/plants/${id}`,
-  accord: (id) => `/accords`,
-  terpProfile: (id) => `/terp-profiles/${id}`,
-  finalRecipe: (id) => `/final-recipes/${id}`,
+  plant: (id) => `/plantes/${id}`,
+  accord: (id) => `/recettes?tab=accords`,
+  terpProfile: (id) => `/san-andres/profils-terpeniques`, // lot E, étape 7 : il n'existe pas de fiche de profil ; la liste les montre tous
+  finalRecipe: (id) => `/recettes-finales/${id}`,
   civilisation: (id) => `/traditions-olfactives/${id}`, // lot E, étape 5 : /civilisations/:id n'a jamais eu de route
   prototype: (id) => `/prototypes`,
   glossary: (id) => `/glossaire`,

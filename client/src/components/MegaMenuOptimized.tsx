@@ -180,7 +180,7 @@ export function MegaNav() {
   }, []);
 
   return (
-    <nav aria-label="Menu principal" className="hidden xl:flex items-center gap-0 relative">
+    <nav aria-label="Menu principal" className="hidden lg:flex items-center gap-0 relative">
       {NAV_GROUPS.map((group) => {
         const hasActive = group.sections.some((s) =>
           (s.items ?? []).some((item) => item.href === location)
@@ -204,10 +204,13 @@ export function MegaNav() {
                 isOpen && "bg-muted/60",
                 hasActive ? "text-primary font-semibold" : "text-foreground/80 hover:text-foreground",
               )}
+              // La barre affiche le titre court (lot E, étape 7) ; le bouton garde le titre complet pour nom,
+              // et le panneau l'affiche en tête.
+              aria-label={group.trigger}
               aria-expanded={isOpen}
               onClick={(event) => isOpen ? closeNow() : openMenu(group.trigger, event.currentTarget.parentElement, panelWidth)}
             >
-              <span>{group.trigger}</span>
+              <span>{group.court}</span>
               {hasActive && <span className="w-1.5 h-1.5 rounded-full bg-primary" />}
             </button>
 

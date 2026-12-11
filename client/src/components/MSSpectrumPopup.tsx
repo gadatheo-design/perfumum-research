@@ -231,7 +231,7 @@ export default function MSSpectrumPopup({ compoundName, casNumber, onClose }: MS
               </Badge>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" asChild>
-                  <Link href={`/ms-spectra?compound=${encodeURIComponent(spectrum.compound_name)}`}>
+                  <Link href={`/spectres-masse?compound=${encodeURIComponent(spectrum.compound_name)}`}>
                     <ExternalLink className="h-4 w-4 mr-2" />
                     Voir détails
                   </Link>

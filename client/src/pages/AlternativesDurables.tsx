@@ -307,7 +307,7 @@ export default function AlternativesDurables() {
                         </div>
                         <h3 className="font-semibold text-lg">{alt.threatenedPlantName}</h3>
                         <Link 
-                          href={`/plants/${alt.threatenedPlantId}`}
+                          href={`/plantes/${alt.threatenedPlantId}`}
                           className="text-sm text-primary hover:underline flex items-center gap-1"
                         >
                           Voir la fiche <ExternalLink className="h-3 w-3" />
@@ -551,7 +551,7 @@ export default function AlternativesDurables() {
 
                           {/* Lien vers la fiche */}
                           <div className="pt-2">
-                            <Link href={`/plants/${plant.id}`}>
+                            <Link href={`/plantes/${plant.id}`}>
                               <Button variant="outline" size="sm">
                                 Voir la fiche complète
                                 <ChevronRight className="h-4 w-4 ml-1" />

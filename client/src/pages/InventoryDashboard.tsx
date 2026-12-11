@@ -492,13 +492,13 @@ export default function InventoryDashboard() {
 
         {/* Liens rapides */}
         <div className="mt-8 flex flex-wrap gap-4">
-          <Link href="/raw-materials">
+          <Link href="/matieres-premieres">
             <Button variant="outline">
               <Package className="w-4 h-4 mr-2" />
               Voir toutes les matières premières
             </Button>
           </Link>
-          <Link href="/analysis-hub">
+          <Link href="/hub-analyse">
             <Button variant="outline">
               <BarChart3 className="w-4 h-4 mr-2" />
               Hub d'analyse GC-MS

@@ -342,7 +342,7 @@ export default function DataQuality() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <MetricRow label="Description" value={Number(qualityMetrics?.accords?.with_desc ?? 0)} total={Number(qualityMetrics?.accords?.total ?? 1)} link="/accords" />
+                <MetricRow label="Description" value={Number(qualityMetrics?.accords?.with_desc ?? 0)} total={Number(qualityMetrics?.accords?.total ?? 1)} link="/recettes?tab=accords" />
               </CardContent>
             </Card>
 

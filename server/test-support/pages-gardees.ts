@@ -55,7 +55,8 @@ export const PAGES_HORS_REGLE: Record<string, Exception> = {
   // /spectres-masse et /landraces/:slug ont quitté cette liste le 07.12 : la suite du lot E0 les a réparées
   // (pull request #6), elles affichent un en-tête et un pied de page. /recette/:id, réparée elle aussi,
   // s'affichait sans l'un ni l'autre : elle quitte la liste au début de l'étape 5 (décision du 07.12).
-  "/storyline/:slug": { raison: "plante sur la base de test quand le fil narratif existe ; relevé dans le rapport du lot E, hors périmètre" },
+  // /storyline/:slug (servie à /fils-narratifs/:slug) a quitté cette liste le 09.12 : elle ne plante plus sur une
+  // colonne qui n'est pas un tableau JSON (lot E, étape 7 c), et affiche un en-tête et un pied de page.
 };
 
 /**

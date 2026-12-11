@@ -554,7 +554,7 @@ export default function CarteTerroirsRecherche() {
                           )}
 
                           <div className="flex gap-2 pt-2">
-                            <Link href={`/plants/${plant.id}`}>
+                            <Link href={`/plantes/${plant.id}`}>
                               <Button variant="outline" size="sm">
                                 Voir la fiche
                                 <ExternalLink className="h-3 w-3 ml-2" />

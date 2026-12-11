@@ -714,7 +714,7 @@ function SearchResultsPanel({ results, filters }: { results: any; filters: Filte
             items={plants.slice(0, 6)}
             renderItem={(p: any) => (
               <Link
-                href={`/plants/${p.id}`}
+                href={`/plantes/${p.id}`}
                 className="flex items-start gap-2 p-2 rounded-md hover:bg-accent transition-colors group"
               >
                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 flex-shrink-0" />
@@ -734,7 +734,7 @@ function SearchResultsPanel({ results, filters }: { results: any; filters: Filte
               </Link>
             )}
             total={stats?.totalPlants}
-            viewAllHref="/plants"
+            viewAllHref="/plantes"
           />
         )}
 

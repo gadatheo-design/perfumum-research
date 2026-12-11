@@ -52,7 +52,7 @@ export default function RecetteCBDDetail() {
           <Card>
             <CardContent className="p-8 text-center">
               <p className="text-gray-600">Recette non trouvée</p>
-              <Link href="/resines-cbd">
+              <Link href="/programmes-recherche/resines-cbd">
                 <Button variant="outline" className="mt-4">
                   <ArrowLeft className="mr-2 h-4 w-4" />
                   Retour aux Résines CBD
@@ -76,14 +76,14 @@ export default function RecetteCBDDetail() {
         {/* Breadcrumb */}
         <Breadcrumbs 
           customItems={[
-            { label: "Résines CBD", path: "/resines-cbd" },
+            { label: "Résines CBD", path: "/programmes-recherche/resines-cbd" },
             { label: recette.name }
           ]} 
         />
 
         {/* Header */}
         <div className="flex items-center gap-4">
-          <Link href="/resines-cbd">
+          <Link href="/programmes-recherche/resines-cbd">
             <Button variant="ghost" size="sm">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Retour

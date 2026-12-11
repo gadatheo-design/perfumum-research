@@ -181,7 +181,7 @@ function PlantCard({ plant }: { plant: any }) {
         )}
 
         <div className="pt-2 flex justify-end">
-          <Link href={`/plants/${plant.id}`}>
+          <Link href={`/plantes/${plant.id}`}>
             <Button variant="ghost" size="sm" className="text-xs">
               Voir la fiche →
             </Button>
@@ -238,7 +238,7 @@ export default function Plants() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <Link href="/leaf-economies">
+            <Link href="/san-andres">
               <Button variant="ghost" size="sm" className="mb-2">
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Leaf Economies
@@ -720,7 +720,7 @@ function BotanicalGallery() {
                   <Badge variant="outline" className="text-xs">{image.family}</Badge>
                   <div className="flex gap-1">
                     {image.plantId && (
-                      <Link href={`/plants/${image.plantId}`}>
+                      <Link href={`/plantes/${image.plantId}`}>
                         <Button 
                           size="sm" 
                           variant="ghost"
@@ -939,7 +939,7 @@ function BotanicalGallery() {
                 </div>
                 <div className="flex gap-2 pt-2">
                   {selectedImage.plantId && (
-                    <Link href={`/plants/${selectedImage.plantId}`}>
+                    <Link href={`/plantes/${selectedImage.plantId}`}>
                       <Button variant="outline">
                         <Leaf className="w-4 h-4 mr-2" />
                         Voir la fiche plante

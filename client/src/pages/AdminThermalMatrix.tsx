@@ -126,7 +126,7 @@ export default function AdminThermalMatrix() {
     <div className="min-h-screen bg-[#0f0f0f] text-slate-200">
       {/* Header */}
       <div className="border-b border-slate-800 bg-[#0f0f0f]/95 sticky top-0 z-10">
-        <div className="container max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div className="container max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <Link href="/admin">
               <button className="text-slate-500 hover:text-slate-300 transition-colors">
@@ -140,7 +140,7 @@ export default function AdminThermalMatrix() {
             </div>
           </div>
           {stats && (
-            <div className="flex items-center gap-4 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
               <span>{stats.total} matériaux</span>
               <span>TRI moy: <span className="text-amber-400">{stats.avgTri}</span></span>
               <span>SAI moy: <span className="text-amber-400">{stats.avgSai}</span></span>

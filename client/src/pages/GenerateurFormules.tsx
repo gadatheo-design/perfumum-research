@@ -267,7 +267,7 @@ export default function GenerateurFormules() {
                           {suggestions?.length || 0} molécules suggérées
                         </span>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         {suggestions && suggestions?.length > 0 && (
                           <>
                             <Button 

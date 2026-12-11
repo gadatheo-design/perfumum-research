@@ -36,7 +36,7 @@ const entityConfig: Record<EntityType, {
   },
   plant: {
     icon: Leaf,
-    href: (id) => `/plants/${id}`,
+    href: (id) => `/plantes/${id}`,
     color: "text-green-600 dark:text-green-400",
     bgColor: "bg-green-100 dark:bg-green-900/30"
   },

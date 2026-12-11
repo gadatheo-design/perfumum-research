@@ -204,7 +204,7 @@ export default function Recherche() {
                 </h3>
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {filteredResults.molecules.map((mol: GlobalSearchResult) => (
-                    <Link key={mol.id} href={`/molecule/${mol.id}`}>
+                    <Link key={mol.id} href={`/molecules/${mol.id}`}>
                       <Card className="hover:shadow-md transition-shadow cursor-pointer h-full">
                         <CardHeader className="pb-2">
                           <CardTitle className="text-base">{mol.name}</CardTitle>
@@ -498,7 +498,7 @@ export default function Recherche() {
           {/* Voir aussi */}
           <VoirAussi
             items={[
-              { href: "/recherche-avancee", title: "Recherche Avancée", description: "Filtres multicritères" },
+              { href: "/recherche", title: "Recherche Avancée", description: "Filtres multicritères" },
               { href: "/glossaire", title: "Glossaire", description: "Terminologie olfactive" },
               { href: "/statistiques", title: "Statistiques", description: "Données du projet" },
             ]}

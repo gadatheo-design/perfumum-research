@@ -65,7 +65,7 @@ const entityConfig: Record<ConnectionEntityType, {
   plant: {
     icon: Leaf,
     label: "Plante",
-    href: (id) => `/plants/${id}`,
+    href: (id) => `/plantes/${id}`,
     color: "text-emerald-700 dark:text-emerald-300",
     bgColor: "bg-emerald-50 dark:bg-emerald-950/40",
     borderColor: "border-emerald-200 dark:border-emerald-800/50",

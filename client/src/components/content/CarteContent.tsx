@@ -245,7 +245,7 @@ export function CarteContent() {
 
   // Naviguer vers l'onglet plantes avec filtre sur le terroir
   const handleViewPlant = (plantId: number) => {
-    setLocation(`/plants/${plantId}`);
+    setLocation(`/plantes/${plantId}`);
   };
 
   const clearFilters = () => {

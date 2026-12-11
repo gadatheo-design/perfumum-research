@@ -433,7 +433,7 @@ export default function AdvancedSearch() {
               ) : (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {filteredMolecules.map((molecule) => (
-                    <Link key={molecule.id} href={`/molecule/${molecule.id}`}>
+                    <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                       <Card className="hover:shadow-lg transition-all cursor-pointer h-full">
                         <CardHeader>
                           <CardTitle className="text-lg">{molecule.name}</CardTitle>

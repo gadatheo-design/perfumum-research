@@ -249,14 +249,14 @@ export function TaxonomyTree({ plantId, plantName }: TaxonomyTreeProps) {
         if (keyEvent.key !== "Enter" && keyEvent.key !== " ") return;
         keyEvent.preventDefault();
         if (d.data.perfumumId) {
-          navigate(`/plants/${d.data.perfumumId}`);
+          navigate(`/plantes/${d.data.perfumumId}`);
         } else if (d.data.wikidataQid) {
           window.open(`https://www.wikidata.org/wiki/${d.data.wikidataQid}`, "_blank", "noopener,noreferrer");
         }
       })
       .on("click", (_, d) => {
         if (d.data.perfumumId) {
-          navigate(`/plants/${d.data.perfumumId}`);
+          navigate(`/plantes/${d.data.perfumumId}`);
         } else if (d.data.wikidataQid) {
           window.open(`https://www.wikidata.org/wiki/${d.data.wikidataQid}`, "_blank", "noopener,noreferrer");
         }

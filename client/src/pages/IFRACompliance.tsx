@@ -295,7 +295,7 @@ export default function IFRACompliance() {
                       <div className="flex items-center gap-3">
                         <FlaskConical className="h-5 w-5 text-red-400" />
                         <div>
-                          <Link href={`/molecule/${mol.id}`}>
+                          <Link href={`/molecules/${mol.id}`}>
                             <span className="font-medium hover:text-primary cursor-pointer">
                               {mol.name}
                             </span>
@@ -349,7 +349,7 @@ export default function IFRACompliance() {
                       <div className="flex items-center gap-3">
                         <FlaskConical className="h-5 w-5 text-orange-400" />
                         <div>
-                          <Link href={`/molecule/${mol.id}`}>
+                          <Link href={`/molecules/${mol.id}`}>
                             <span className="font-medium hover:text-primary cursor-pointer">
                               {mol.name}
                             </span>
@@ -408,7 +408,7 @@ export default function IFRACompliance() {
                       <div className="flex items-center gap-3">
                         <FlaskConical className="h-5 w-5 text-yellow-400" />
                         <div>
-                          <Link href={`/molecule/${mol.id}`}>
+                          <Link href={`/molecules/${mol.id}`}>
                             <span className="font-medium hover:text-primary cursor-pointer">
                               {mol.name}
                             </span>

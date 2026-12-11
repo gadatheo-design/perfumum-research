@@ -103,7 +103,7 @@ export default function ComparePlants() {
     <div className="min-h-screen bg-background p-4 md:p-8">
       <div className="container max-w-7xl">
         <Breadcrumbs customItems={[
-          { label: "Plantes", path: "/plants" },
+          { label: "Plantes", path: "/plantes" },
           { label: "Comparaison" }
         ]} />
 
@@ -312,7 +312,7 @@ export default function ComparePlants() {
                           <span>{plant.dominantMolecules}</span>
                         </div>
                       )}
-                      <Link href={`/plants/${plant.id}`}>
+                      <Link href={`/plantes/${plant.id}`}>
                         <Button variant="ghost" size="sm" className="w-full mt-2">
                           Voir la fiche complète
                         </Button>

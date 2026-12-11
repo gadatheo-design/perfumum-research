@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Heart, MapPin, Leaf, Coffee, Droplet, ExternalLink, ArrowRight } from 'lucide-react';
 import { Link } from 'wouter';
+import { cleDeRecetteColombie } from '@/lib/colombie';
 
 export default function ColombieLine() {
   const [, navigate] = useLocation();
@@ -337,7 +338,8 @@ export default function ColombieLine() {
                         </div>
                       </div>
                       <Button
-                        onClick={() => navigate(`/recette/colombie-${recipe.id}`)}
+                        data-recette-colombie={cleDeRecetteColombie(recipe.name)}
+                        onClick={() => navigate(`/gammes/colombie/recette/${cleDeRecetteColombie(recipe.name)}`)}
                         className="mt-4 w-full bg-amber-600 hover:bg-amber-700"
                       >
                         <ExternalLink className="mr-2 h-4 w-4" />

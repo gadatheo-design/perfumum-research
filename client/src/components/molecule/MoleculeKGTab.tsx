@@ -232,7 +232,7 @@ function ProducingOrganismsList({
             return (
               <Link
                 key={org.qid}
-                href={`/plants/${plant.plantId}`}
+                href={`/plantes/${plant.plantId}`}
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 border border-emerald-300/50 hover:opacity-80 transition-opacity"
                 title={`Fiche plante PERFUMUM : ${plant.name}`}
               >

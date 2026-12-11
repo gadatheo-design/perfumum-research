@@ -24,7 +24,9 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "bg-muted text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px]",
+        // « h-auto min-h-9 » et non « h-9 » : une liste en grille dont les onglets passent sur plusieurs rangées,
+        // ou dont les onglets font 44 px sur un écran tactile, grandit au lieu de les laisser sortir de son cadre.
+        "bg-muted text-muted-foreground inline-flex h-auto min-h-9 w-fit items-center justify-center rounded-lg p-[3px]",
         className
       )}
       {...props}

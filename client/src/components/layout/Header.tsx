@@ -40,7 +40,7 @@ function SearchButton() {
       onClick={openSearch}
       className={cn(
         // Lot E, étape 6 : le menu a sept groupes ; le bouton se réduit à l'icône et au raccourci pour leur laisser la place.
-        "hidden xl:flex items-center gap-2 px-2.5! py-1.5 rounded-lg shrink-0",
+        "hidden lg:flex items-center gap-2 px-2.5! py-1.5 rounded-lg shrink-0",
         "border border-border/60 bg-muted/40 hover:bg-muted/70",
         "text-muted-foreground hover:text-foreground",
         "transition-all duration-200 text-sm",
@@ -131,7 +131,8 @@ export function Header() {
         {/* Logo */}
         <PerfumumLogo />
 
-        {/* Menu de l'en-tête : sept groupes, à partir de 1280 px de large ; en dessous, le menu mobile. */}
+        {/* Menu de l'en-tête : sept groupes sous leur titre court, à partir de 1024 px de large (lot E, étape 7) ;
+            en dessous, le menu mobile et la barre du bas. */}
         <MegaNav />
 
         {/* Right side: Search + Theme */}
@@ -144,15 +145,15 @@ export function Header() {
             variant="ghost"
             size="icon"
             onClick={openSearch}
-            // « xl:hidden! » : mobile-touch.css donne « display: flex » à tout bouton d'icône, ce qui l'emportait sur « lg:hidden ».
-            className="xl:hidden! h-9 w-9"
+            // La classe prioritaire (« ! ») l'emporte sur toute règle tactile qui donne « display: flex » à un bouton d'icône.
+            className="lg:hidden! h-9 w-9"
             aria-label="Rechercher"
           >
             <Search className="h-4.5 w-4.5" />
           </Button>
 
           {/* Séparateur vertical — desktop */}
-          <div className="hidden xl:block w-px h-5 bg-border/60" />
+          <div className="hidden lg:block w-px h-5 bg-border/60" />
 
           {/* Theme Toggle */}
           <Button
@@ -180,7 +181,7 @@ export function Header() {
             variant="ghost"
             size="icon"
             onClick={() => setMobileMenuOpen(true)}
-            className="xl:hidden! h-9 w-9"
+            className="lg:hidden! h-9 w-9"
             aria-label="Ouvrir le menu"
           >
             <Menu className="h-5 w-5" />

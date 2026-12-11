@@ -153,7 +153,7 @@ export default function RecettesLeafEconomies() {
           <FilDeLaPage className="flex items-center gap-2 text-emerald-300 text-sm mb-4">
             <Link href="/" className="hover:text-white transition-colors">Accueil</Link>
             <ChevronRight className="h-4 w-4" />
-            <Link href="/leaf-economies" className="hover:text-white transition-colors">San Andrés</Link>
+            <Link href="/san-andres" className="hover:text-white transition-colors">San Andrés</Link>
             <ChevronRight className="h-4 w-4" />
             <span>Recettes radicales</span>
           </FilDeLaPage>
@@ -284,7 +284,7 @@ export default function RecettesLeafEconomies() {
               </CardContent>
             </Card>
           </Link>
-          <Link href="/leaf-economies">
+          <Link href="/san-andres">
             <Card className="hover:shadow-lg transition-shadow cursor-pointer">
               <CardContent className="p-4 flex items-center gap-3">
                 <Leaf className="h-5 w-5 text-emerald-600" />

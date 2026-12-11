@@ -24,9 +24,9 @@ const TYPE_LABELS: Record<string, string> = {
 // Mapping des types vers les pages de gammes
 const TYPE_TO_GAMME_PATH: Record<string, string> = {
   perfumeum12: "/recettes?category=Perfumeum",
-  biomineralis: "/gammes/biolab",
-  petrichor: "/gammes/petrichor",
-  volcanique: "/gammes/volcanique",
+  biomineralis: "/gammes?tab=bio-lab",
+  petrichor: "/gammes?tab=petrichor",
+  volcanique: "/gammes?tab=volcanique",
   solarmineralis: "/recettes?category=Solar-Mineralis",
   necrogeo: "/recettes?category=Nécro-Géo",
   other: "/recettes",

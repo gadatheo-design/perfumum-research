@@ -112,7 +112,7 @@ export default function CompareRadar() {
                 <strong>Calcul de similarité :</strong> La distance euclidienne entre profils permet d'identifier 
                 les molécules aux caractéristiques proches. Voir aussi : 
                 <Link href="/etudes" className="text-primary hover:underline ml-1">Études</Link>,
-                <Link href="/gammes/petrichor" className="text-primary hover:underline ml-1">Pétrichor</Link>,
+                <Link href="/gammes?tab=petrichor" className="text-primary hover:underline ml-1">Pétrichor</Link>,
                 <Link href="/methodologie/absorbe" className="text-primary hover:underline ml-1">Méthode ABSORBE</Link>
               </p>
               

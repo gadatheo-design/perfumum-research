@@ -189,7 +189,7 @@ export const suggestionsGammes: VoirAussiItem[] = [
   {
     title: "Résines CBD",
     description: "Programme de recherche principal",
-    href: "/resines-cbd",
+    href: "/programmes-recherche/resines-cbd",
   },
   {
     title: "Signatures",

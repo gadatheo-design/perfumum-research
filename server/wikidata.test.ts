@@ -4,7 +4,9 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import path from "node:path";
 import { searchMoleculeQid, searchPlantQid, generateJsonLd, getWikidataProperties } from "./wikidata";
+import { firstRouteFor, routesDuSite } from "./test-support/client-routes";
 
 // Mock global fetch pour éviter les appels réseau réels
 const mockFetch = vi.fn();
@@ -235,9 +237,24 @@ describe("generateJsonLd", () => {
       type: "molecule",
     });
 
-    expect(jsonLd["@id"]).toBe("https://perfumum.org/molecule/99");
+    // L'identifiant suit l'adresse où la fiche est servie (lot E, étape 7) :
+    // /molecule/<id> ne fait plus que rediriger.
+    expect(jsonLd["@id"]).toBe("https://perfumum.org/molecules/99");
     expect(jsonLd["owl:sameAs"]).toBeUndefined();
     expect(jsonLd["schema:name"]).toBe("Molécule inconnue");
+  });
+
+  it("sans QID, l'identifiant est l'adresse d'une page servie par le site, pas une redirection", () => {
+    const routes = routesDuSite(path.resolve(import.meta.dirname, ".."));
+    for (const type of ["molecule", "plant"] as const) {
+      const jsonLd = generateJsonLd({ id: 7, name: "Sans QID", wikidataQid: null, type });
+      const adresse = new URL(String(jsonLd["@id"]));
+      expect(adresse.origin).toBe("https://perfumum.org");
+      const route = firstRouteFor(adresse.pathname, routes);
+      expect(route, `${adresse.pathname} n'est servie par aucune route`).toBeDefined();
+      expect(route?.redirectTo, `${adresse.pathname} ne fait que rediriger`).toBeUndefined();
+    }
+    expect(generateJsonLd({ id: 7, name: "Sans QID", type: "plant" })["@id"]).toBe("https://perfumum.org/plantes/7");
   });
 
   it("génère un JSON-LD valide pour une plante avec QID", () => {

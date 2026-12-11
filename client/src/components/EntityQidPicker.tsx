@@ -323,7 +323,7 @@ export function EntityQidPicker({
           </CardHeader>
           <CardContent className="px-4 pb-3">
             <Tabs value={catalogType} onValueChange={(v) => setCatalogType(v as typeof catalogType)}>
-              <TabsList className="h-7 mb-3">
+              <TabsList className="min-h-7 mb-3">
                 <TabsTrigger value="all" className="text-xs h-6">Tous</TabsTrigger>
                 <TabsTrigger value="molecule" className="text-xs h-6">
                   <FlaskConical className="h-3 w-3 mr-1 text-violet-500" />Molécules

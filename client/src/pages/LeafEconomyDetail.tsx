@@ -160,7 +160,7 @@ export default function LeafEconomyDetail() {
               <p className="text-muted-foreground mb-6">
                 L'échantillon demandé n'existe pas ou a été supprimé.
               </p>
-              <Link href="/san-andres/leaf-economies">
+              <Link href="/san-andres">
                 <Button variant="outline">
                   <ChevronLeft className="h-4 w-4 mr-2" />
                   Retour à la liste
@@ -188,7 +188,7 @@ export default function LeafEconomyDetail() {
           currentLabel={sample?.species || sample?.sampleId}
           customItems={[
             { label: "San Andrés", path: "/san-andres" },
-            { label: "Leaf Economies", path: "/san-andres/leaf-economies" },
+            { label: "Leaf Economies", path: "/san-andres" },
             { label: sample?.species || sample?.sampleId }
           ]}
         />
@@ -621,7 +621,7 @@ export default function LeafEconomyDetail() {
 
         {/* Actions */}
         <div className="flex flex-wrap justify-between items-center gap-4 mt-8 pt-6 border-t">
-          <Link href="/san-andres/leaf-economies">
+          <Link href="/san-andres">
             <Button variant="outline">
               <ChevronLeft className="h-4 w-4 mr-2" />
               Retour à la liste

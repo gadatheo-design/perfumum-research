@@ -1,32 +1,138 @@
 import { Link, useLocation } from "wouter";
-import { Home, FlaskConical, BookOpen, Library, FolderOpen, Sparkles } from "lucide-react";
+import { Home, Compass, Search, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
+import { MobileMenu } from "@/components/MobileMenu";
+import { ONGLETS_MOBILES, ongletAllume, type CleOngletMobile } from "@/lib/barreMobile";
+import { ancrageALEcran, memeAncrage, type AncrageALEcran } from "@/lib/ancrageEcran";
 
+const ICONES: Record<CleOngletMobile, React.ReactNode> = {
+  accueil: <Home className="h-5 w-5" />,
+  decouvrir: <Compass className="h-5 w-5" />,
+  rechercher: <Search className="h-5 w-5" />,
+  menu: <Menu className="h-5 w-5" />,
+};
 
-interface NavItem {
-  icon: React.ReactNode;
-  label: string;
-  path: string;
-  activePattern?: RegExp;
+/**
+ * Une case de la barre, lien ou bouton. Les classes prioritaires (`p-0!`, …) remettent à zéro ce que
+ * les règles tactiles du site donnent à tout lien et à tout bouton : la cible est le pavé intérieur.
+ */
+const CASE = "flex items-center justify-center p-0! min-w-0! min-h-0! bg-transparent border-0 rounded-xl";
+
+/** Le pavé d'un onglet : l'icône, le libellé, et les marques de l'onglet allumé. */
+function Pave({ cle, libelle, actif }: { cle: CleOngletMobile; libelle: string; actif: boolean }) {
+  return (
+    <motion.div
+      whileTap={{ scale: 0.88 }}
+      className={cn(
+        "flex flex-col items-center justify-center gap-0.5 min-w-[72px] min-h-[48px] py-2 px-1 rounded-xl transition-all duration-200 cursor-pointer relative",
+        "hover:bg-muted/40",
+        actif && "bg-primary/8"
+      )}
+    >
+      {/* Indicateur actif — barre épaisse en haut */}
+      <AnimatePresence>
+        {actif && (
+          <motion.span
+            key="dot"
+            initial={{ opacity: 0, scaleX: 0 }}
+            animate={{ opacity: 1, scaleX: 1 }}
+            exit={{ opacity: 0, scaleX: 0 }}
+            className="absolute top-0 left-0 right-0 h-1 rounded-b-lg bg-gradient-to-r from-primary/60 via-primary to-primary/60"
+          />
+        )}
+      </AnimatePresence>
+
+      <motion.div
+        animate={actif ? { y: -3, scale: 1.15 } : { y: 0, scale: 1 }}
+        transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        className={cn(
+          "p-2 rounded-lg transition-all duration-200 relative",
+          actif ? "text-primary bg-primary/15 shadow-md" : "text-muted-foreground hover:text-foreground/70"
+        )}
+      >
+        {ICONES[cle]}
+        {actif && (
+          <motion.span
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full"
+          />
+        )}
+      </motion.div>
+
+      <span
+        className={cn(
+          "text-[10px] font-medium transition-all duration-200 whitespace-nowrap",
+          actif ? "text-primary font-bold tracking-wide" : "text-muted-foreground"
+        )}
+      >
+        {libelle}
+      </span>
+      {actif && (
+        <motion.div
+          layoutId="activeIndicator"
+          className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full"
+        />
+      )}
+    </motion.div>
+  );
+}
+
+/**
+ * Où poser la barre pour qu'elle reste au bas de l'écran sur une page plus large que lui ; `null` tant que la page
+ * tient dans l'écran. Sur une telle page, Chromium ancre un élément fixe à une fenêtre agrandie à la largeur de la
+ * page : la barre s'étirait et passait sous l'écran (`client/src/lib/ancrageEcran.ts`).
+ */
+function useAncrageALEcran(): AncrageALEcran | null {
+  const [ancrage, setAncrage] = useState<AncrageALEcran | null>(null);
+
+  useEffect(() => {
+    const vue = window.visualViewport;
+    if (!vue) return;
+    const suivre = () => {
+      const suivant = ancrageALEcran({
+        miseEnPage: { largeur: window.innerWidth, hauteur: window.innerHeight },
+        vue: { largeur: vue.width, hauteur: vue.height, decalageGauche: vue.offsetLeft, decalageHaut: vue.offsetTop, echelle: vue.scale },
+      });
+      setAncrage(precedent => (memeAncrage(precedent, suivant) ? precedent : suivant));
+    };
+    suivre();
+    // L'écran bouge dans la page (glissement, zoom), ou la page change de largeur (un contenu arrive).
+    vue.addEventListener("resize", suivre);
+    vue.addEventListener("scroll", suivre);
+    window.addEventListener("resize", suivre);
+    const observateur = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(suivre);
+    observateur?.observe(document.documentElement);
+    observateur?.observe(document.body);
+    return () => {
+      vue.removeEventListener("resize", suivre);
+      vue.removeEventListener("scroll", suivre);
+      window.removeEventListener("resize", suivre);
+      observateur?.disconnect();
+    };
+  }, []);
+
+  return ancrage;
 }
 
 /**
  * MobileBottomNav
  * Barre de navigation fixe en bas de l'écran (mobile uniquement, < lg).
- * Cinq onglets : Accueil / Atelier / Atlas / Bibliothèque / Projet.
+ * Quatre onglets : Accueil · Découvrir · Rechercher · Menu (lot E, étape 7).
  *
- * Ce découpage est celui du menu d'avant le 09.12.2026 (quatre groupes). Le menu
- * a maintenant sept rubriques (lot E, étape 6), qui ne tiennent pas dans cinq
- * onglets : la barre est laissée telle quelle, ses onglets mènent toujours à une
- * page servie, et le choix de ses onglets reste à trancher (docs/RAPPORT-LOT-E.md).
- * Le menu complet s'ouvre par le bouton de l'en-tête.
+ * Les onglets et la règle qui en allume un sont dans `client/src/lib/barreMobile.ts` :
+ * « Découvrir » mène à la page de la rubrique et s'allume sur ses pages, d'après le plan du site ;
+ * « Rechercher » ouvre la recherche globale, telle qu'elle est ; « Menu » ouvre le menu mobile
+ * des sept rubriques. Aucun motif d'adresse ne s'écrit ici.
  */
 export function MobileBottomNav() {
   const [location] = useLocation();
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
+  const [menuOuvert, setMenuOuvert] = useState(false);
+  const ancrage = useAncrageALEcran();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -44,116 +150,51 @@ export function MobileBottomNav() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [lastScrollY]);
 
-  // Lot E, étape 5 : une page renommée garde son onglet — son nouveau préfixe s'ajoute au motif, l'ancien reste
-  // (server/adresses-publiques.test.ts).
-  const navItems: NavItem[] = [
-    {
-      icon: <Home className="h-5 w-5" />,
-      label: "Accueil",
-      path: "/",
-      activePattern: /^\/$/, 
-    },
-    {
-      icon: <FlaskConical className="h-5 w-5" />,
-      label: "Atelier",
-      path: "/plantes",
-      activePattern:
-        /^\/(plantes|plant|molecules|molecule|recettes|recette|gammes|tabacotheque|tabac|terroirs|osmotheque|synergies|ifra|sourcing|smiles|matieres|final-recipes|calculateur|terpenes|terpene|conservation|inventory|analysis-hub|landraces|chemotypes|perique|tps-genes|molecular-transform|protocoles|aromatic|alternatives|hub-molecules|composes-perique|genes-tps|transformations-moleculaires|anciennes\/plantes|anciennes\/terroirs)/
-    },
-    {
-      icon: <BookOpen className="h-5 w-5" />,
-      label: "Atlas",
-      path: "/fils-narratifs",
-      activePattern:
-        /^\/(storylines|storyline|fils-narratifs|galerie-olfactive|atlas|civilisations|traditions-olfactives|carte-europeana|archives-olfactives|timeline|calendrier-recherche|feuille-de-route|evolution-recettes|herbier-des-disparus|nicotiana|chronologie-botanique|phylogenetique|genealogy|ghost|leaf-economies|carte-plantes|nicotiana-explorer|classification-phylogenetique|europeana|comparaison-genres)/
-    },
-    {
-      icon: <Library className="h-5 w-5" />,
-      label: "Biblio.",
-      path: "/axes-recherche",
-      activePattern:
-        /^\/(axes-recherche|bibliographie|references-par-axe|affirmations-et-preuves|visualisations|reseau|recipe-network|correlations|sankey|flux-recettes|synergies-heatmap|stats|recherche|parfums|muscs|enrichissement|percepts|absorbe|methodologie|methodes|gcms|ms-spectra|visualisation|compound-search|claims|smiles|molecules-disparues)/
-    },
-    {
-      icon: <FolderOpen className="h-5 w-5" />,
-      label: "Projet",
-      path: "/a-propos",
-      activePattern: /^\/(a-propos|contribuer|admin|glossaire|manifeste|outils-hub|outils$|prototypes|projet)/,
-    },
-  ];
+  const allume = ongletAllume(location);
+  const actions: Partial<Record<CleOngletMobile, () => void>> = {
+    // La recherche globale est montée une fois pour tout le site (App.tsx) ; elle s'ouvre par cet événement.
+    rechercher: () => window.dispatchEvent(new CustomEvent("open-global-search")),
+    menu: () => setMenuOuvert(true),
+  };
 
   return (
-    <motion.nav
-      animate={isVisible ? { y: 0 } : { y: 100 }}
-      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-2xl border-t border-primary/10 shadow-2xl safe-area-bottom"
-    >
-      <div className="flex items-center justify-around h-16 px-2 max-w-2xl mx-auto">
-        {navItems.map((item) => {
-          const isActive = item.activePattern?.test(location) || false;
-
-          return (
-            <Link key={item.label} href={item.path}>
-              <motion.div
-                whileTap={{ scale: 0.88 }}
-                className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 min-w-[60px] py-2 px-1 rounded-xl transition-all duration-200 cursor-pointer relative",
-                  "hover:bg-muted/40",
-                  isActive && "bg-primary/8"
-                )}
+    <>
+      <motion.nav
+        aria-label="Navigation mobile"
+        animate={isVisible ? { y: 0 } : { y: 100 }}
+        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+        // « max-w-[100vw] » : la barre ne s'étire pas à la largeur d'une page plus large que l'écran, même avant que
+        // l'ancrage soit calculé. L'ancrage la ramène ensuite au bas de l'écran, et l'y garde quand le doigt déplace la page.
+        className="lg:hidden fixed bottom-0 left-0 right-0 max-w-[100vw] z-50 bg-background/95 backdrop-blur-2xl border-t border-primary/10 shadow-2xl safe-area-bottom"
+        style={ancrage ? { left: ancrage.left, right: "auto", bottom: ancrage.bottom, width: ancrage.width, maxWidth: "none" } : undefined}
+      >
+        <div className="flex items-center justify-around h-16 px-2 max-w-2xl mx-auto">
+          {ONGLETS_MOBILES.map(onglet => {
+            const actif = onglet.cle === allume;
+            const pave = <Pave cle={onglet.cle} libelle={onglet.libelle} actif={actif} />;
+            return onglet.adresse !== undefined ? (
+              <Link key={onglet.cle} href={onglet.adresse} data-onglet={onglet.cle} aria-current={actif ? "page" : undefined} className={CASE}>
+                {pave}
+              </Link>
+            ) : (
+              <button
+                key={onglet.cle}
+                type="button"
+                data-onglet={onglet.cle}
+                aria-haspopup="dialog"
+                aria-expanded={onglet.cle === "menu" ? menuOuvert : undefined}
+                onClick={actions[onglet.cle]}
+                className={CASE}
               >
-                {/* Indicateur actif — barre épaisse en haut */}
-                <AnimatePresence>
-                  {isActive && (
-                    <motion.span
-                      key="dot"
-                      initial={{ opacity: 0, scaleX: 0 }}
-                      animate={{ opacity: 1, scaleX: 1 }}
-                      exit={{ opacity: 0, scaleX: 0 }}
-                      className="absolute top-0 left-0 right-0 h-1 rounded-b-lg bg-gradient-to-r from-primary/60 via-primary to-primary/60"
-                    />
-                  )}
-                </AnimatePresence>
+                {pave}
+              </button>
+            );
+          })}
+        </div>
+      </motion.nav>
 
-                <motion.div
-                  animate={isActive ? { y: -3, scale: 1.15 } : { y: 0, scale: 1 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                  className={cn(
-                    "p-2 rounded-lg transition-all duration-200 relative",
-                    isActive
-                      ? "text-primary bg-primary/15 shadow-md"
-                      : "text-muted-foreground hover:text-foreground/70"
-                  )}
-                >
-                  {item.icon}
-                  {isActive && (
-                    <motion.span
-                      initial={{ opacity: 0, scale: 0 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full"
-                    />
-                  )}
-                </motion.div>
-
-                <span
-                  className={cn(
-                    "text-[10px] font-medium transition-all duration-200 whitespace-nowrap",
-                    isActive ? "text-primary font-bold tracking-wide" : "text-muted-foreground text-[9px]"
-                  )}
-                >
-                  {item.label}
-                </span>
-                {isActive && (
-                  <motion.div
-                    layoutId="activeIndicator"
-                    className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary rounded-full"
-                  />
-                )}
-              </motion.div>
-            </Link>
-          );
-        })}
-      </div>
-    </motion.nav>
+      {/* Le menu mobile des sept rubriques, ouvert par l'onglet « Menu ». */}
+      <MobileMenu isOpen={menuOuvert} onClose={() => setMenuOuvert(false)} />
+    </>
   );
 }

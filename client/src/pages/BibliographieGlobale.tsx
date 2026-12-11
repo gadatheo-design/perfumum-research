@@ -413,7 +413,7 @@ export default function BibliographieGlobale() {
             </div>
 
             {user && (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
                   <DialogTrigger asChild>
                     <Button variant="outline">
