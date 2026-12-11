@@ -783,9 +783,15 @@ describe("lot E0 : les pages qui plantaient (16.11, puis 06.12) s'ouvrent sans e
       try {
         expect(await openWithEveryTab(page, url, "e0")).toEqual({ ecranErreur: null, console: [], sourceInjoignableDite: true });
         // La page est bien rendue : elle a du texte, dans <main> quand il existe.
-        const main = page.locator("main");
-        const rendered = (await main.count()) > 0 ? main.first() : page.locator("#root");
-        expect((await rendered.innerText()).trim().length).toBeGreaterThan(0);
+        // Le calme du réseau peut venir avant que la page ait rendu sa réponse
+        // (vu en intégration continue le 11.12 : cinq pages encore sur leur
+        // indicateur de chargement) : on relit, 15 s au plus.
+        const texte = async () => {
+          const main = page.locator("main");
+          const rendered = (await main.count()) > 0 ? main.first() : page.locator("#root");
+          return (await rendered.innerText()).trim().length;
+        };
+        await expect.poll(texte, { timeout: 15_000, interval: 250 }).toBeGreaterThan(0);
       } finally {
         await page.close();
       }
@@ -1035,7 +1041,21 @@ async function compterSur(pageGardee: PageGardee, numero: number): Promise<strin
     // La page est ouverte là où elle est servie : l'adresse ne doit pas changer (aucune redirection).
     const arrivee = new URL(page.url()).pathname;
     if (arrivee !== pageGardee.adresse) return `${pageGardee.adresse} : l'adresse devient ${arrivee}`;
-    const defaut = defautDe(pageGardee, await page.evaluate(compter));
+    // Le calme du réseau peut venir avant que la page ait rendu sa réponse (vu
+    // en intégration continue le 11.12 : un pied de page pas encore là). Tant
+    // que le compte est en défaut, on relit, 10 s au plus ; une fois conforme,
+    // une dernière lecture 500 ms plus tard, pour qu'un doublon rendu en retard
+    // se voie encore.
+    let defaut = defautDe(pageGardee, await page.evaluate(compter));
+    const limite = Date.now() + 10_000;
+    while (defaut !== null && Date.now() < limite) {
+      await page.waitForTimeout(250);
+      defaut = defautDe(pageGardee, await page.evaluate(compter));
+    }
+    if (defaut === null) {
+      await page.waitForTimeout(500);
+      defaut = defautDe(pageGardee, await page.evaluate(compter));
+    }
     return defaut === null ? null : `${pageGardee.adresse} : ${defaut}`;
   } finally {
     await page.close();
