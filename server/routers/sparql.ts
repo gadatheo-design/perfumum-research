@@ -82,6 +82,7 @@ import {
 import mysql from "mysql2/promise";
 import crypto from "crypto";
 import { getMysqlConnection } from "../db/mysqlPool";
+import { getOpenAlexClient } from "../_core/openalex";
 import { OUTBOUND_USER_AGENT } from "../_core/env";
 
 async function getDb() {
@@ -1510,19 +1511,20 @@ LIMIT 15`,
 
       try {
         const startTime = Date.now();
-        let url = "";
-        if (input.queryType === "publications") {
-          url = `https://api.openalex.org/works?search=${encodeURIComponent(searchTerm)}&per-page=${input.limit}&sort=cited_by_count:desc&mailto=perfumum-research@contact.fr`;
-        } else if (input.queryType === "timeline") {
-          url = `https://api.openalex.org/works?search=${encodeURIComponent(searchTerm)}&group_by=publication_year&mailto=perfumum-research@contact.fr`;
-        } else if (input.queryType === "authors") {
-          url = `https://api.openalex.org/authors?search=${encodeURIComponent(searchTerm)}&per-page=${input.limit}&mailto=perfumum-research@contact.fr`;
-        } else if (input.queryType === "concepts") {
-          url = `https://api.openalex.org/concepts?search=${encodeURIComponent(searchTerm)}&per-page=${input.limit}&mailto=perfumum-research@contact.fr`;
-        }
-        const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
-        if (!res.ok) return { found: true, entityName, error: `OpenAlex HTTP ${res.status}`, results: [] };
-        const data = await res.json() as Record<string, unknown>;
+        // Par le client unique (server/_core/openalex.ts) ; une erreur est rendue dans la réponse, comme avant.
+        const client = getOpenAlexClient();
+        const reserved = { access: "reserved" as const };
+        const answer =
+          input.queryType === "timeline"
+            ? await client.searchWorks({ search: searchTerm, groupBy: "publication_year" }, reserved)
+            : input.queryType === "authors"
+              ? await client.searchAuthors({ search: searchTerm, perPage: input.limit }, reserved)
+              : input.queryType === "concepts"
+                ? // Les Concepts sont dépréciés chez OpenAlex : « concepts » lit maintenant les Topics.
+                  await client.searchTopics(searchTerm, { perPage: input.limit }, reserved)
+                : await client.searchWorks({ search: searchTerm, perPage: input.limit, sort: "cited_by_count:desc" }, reserved);
+        const url = answer.url;
+        const data = answer.data as unknown as Record<string, unknown>;
         const execMs = Date.now() - startTime;
         const result = { found: true, entityName, entityType: input.entityType, queryType: input.queryType, searchTerm, data, executionMs: execMs };
         if (input.useCache) {
@@ -1654,11 +1656,18 @@ LIMIT 15`,
         // 2. Fallback OpenAlex si Wikidata retourne 0
         try {
           const searchQuery = mol.cas_number ? `${mol.name} ${mol.cas_number}` : mol.name;
-          const oaUrl = `https://api.openalex.org/works?search=${encodeURIComponent(searchQuery)}&filter=type:article&sort=cited_by_count:desc&per-page=${input.limit}&mailto=perfumum@research.fr`;
-          const oaRes = await fetch(oaUrl, { signal: AbortSignal.timeout(15000) });
-          if (oaRes.ok) {
-            const oaData = await oaRes.json() as Record<string, unknown>;
-            const results = (oaData.results as Record<string, unknown>[]) ?? [];
+          const oaAnswer = await getOpenAlexClient().searchWorks(
+            {
+              search: searchQuery,
+              filter: "type:article",
+              sort: "cited_by_count:desc",
+              perPage: input.limit,
+              select: ["id", "doi", "title", "publication_date", "primary_location", "authorships", "cited_by_count"],
+            },
+            { access: "reserved" }
+          );
+          {
+            const results = (oaAnswer.data.results as Record<string, unknown>[]) ?? [];
             const papers = results.map((r: Record<string, unknown>) => ({
               qid: "",
               title: (r.title as string) || "Sans titre",

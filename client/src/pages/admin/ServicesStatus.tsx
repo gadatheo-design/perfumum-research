@@ -4,6 +4,8 @@
  * Dit, pour chaque service dont dépend une fonction du site, quel
  * fournisseur est choisi et s'il marche : modèle de langage, génération
  * d'images, notifications, stockage des fichiers, cartes, géocodage.
+ * À part, OpenAlex (la source des articles) : clé présente ou non, budget
+ * du jour utilisé et restant.
  * Lecture seule : les réglages se changent dans les variables
  * d'environnement de l'hébergeur (docs/DEPLOIEMENT.md), pas ici.
  */
@@ -12,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useServices, type ServiceInfo, type ServiceState } from "@/hooks/useServices";
 import { MAP_TILES, mapTilesHost } from "@/lib/mapTiles";
+import { trpc } from "@/lib/trpc";
 import { Activity, CheckCircle, CircleSlash, Loader2, TriangleAlert } from "lucide-react";
 
 const STATE_LABEL: Record<ServiceState, string> = {
@@ -67,6 +70,95 @@ function ServiceRow({ service }: { service: ServiceInfo }) {
   );
 }
 
+/** Un montant en dollars, à quatre décimales : un appel de liste coûte 0,0001 $. */
+function usd(value: number | null | undefined): string {
+  if (value === null || value === undefined) return "non communiqué";
+  return `${value.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 4 })} $`;
+}
+
+/**
+ * OpenAlex : la clé, le débit, le budget du jour. Lu une fois à l'ouverture de la page, sans
+ * nouvelle tentative : c'est une source externe.
+ */
+function OpenAlexCard() {
+  const { data, isLoading, error } = trpc.system.openAlex.useQuery(undefined, {
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  return (
+    <Card className="mt-6" data-service="openalex">
+      <CardHeader>
+        <CardTitle className="text-lg">OpenAlex</CardTitle>
+        <CardDescription>
+          La source des articles : recherche, lecture par DOI, résumés. Tous les appels passent par un seul client, qui
+          borne le débit, garde les réponses en mémoire et suit le budget du jour.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {isLoading && (
+          <div className="flex items-center gap-2 text-muted-foreground py-2">
+            <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+          </div>
+        )}
+        {error && <p className="text-sm text-destructive">État d'OpenAlex illisible : {error.message}</p>}
+        {data && (
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+            <div>
+              <dt className="text-muted-foreground">Clé (OPENALEX_API_KEY)</dt>
+              <dd className="font-medium" data-openalex="cle" data-cle={data.keyPresent ? "presente" : "absente"}>
+                {data.keyPresent ? "Présente" : "Absente — usage léger, sans clé"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Débit du client</dt>
+              <dd className="font-medium">{data.requestsPerSecond} requêtes par seconde au plus</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Budget du jour utilisé</dt>
+              <dd className="font-medium" data-openalex="utilise">
+                {data.budget ? usd(data.budget.usedUsd) : "inconnu"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Budget du jour restant</dt>
+              <dd className="font-medium" data-openalex="restant">
+                {data.budget
+                  ? `${usd(data.budget.remainingUsd)}${data.budget.limitUsd !== null ? ` sur ${usd(data.budget.limitUsd)}` : ""}`
+                  : "inconnu"}
+              </dd>
+            </div>
+            <div className="sm:col-span-2 text-muted-foreground">
+              {data.error ? (
+                <p role="alert" className="text-amber-700 dark:text-amber-400">
+                  {data.error}
+                </p>
+              ) : data.budget ? (
+                <p>
+                  {data.budget.source === "/rate-limit"
+                    ? "Lu à l'instant auprès d'OpenAlex (/rate-limit, sans coût)."
+                    : "D'après les en-têtes de la dernière réponse d'OpenAlex : sans clé, /rate-limit ne répond pas."}{" "}
+                  Remise à zéro : {new Date(data.budget.resetsAt).toLocaleString("fr-FR", { timeZone: "UTC" })} (UTC).
+                </p>
+              ) : (
+                <p>
+                  {data.keyPresent
+                    ? "Budget non lu."
+                    : "Aucun appel à OpenAlex depuis le démarrage du serveur : le budget sera connu après le premier. Sans clé, /rate-limit ne répond pas."}
+                </p>
+              )}
+              <p className="mt-1">
+                Sous {usd(data.publicMinBudgetUsd)} restants, une page publique répond depuis le cache ou annonce que la
+                source est indisponible (OPENALEX_PUBLIC_MIN_BUDGET_USD). Réponses gardées en mémoire :{" "}
+                {data.cacheEntries}.
+              </p>
+            </div>
+          </dl>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function ServicesStatus() {
   const { data, isLoading, error } = useServices();
 
@@ -116,6 +208,8 @@ export default function ServicesStatus() {
             )}
           </CardContent>
         </Card>
+
+        <OpenAlexCard />
       </div>
     </div>
   );

@@ -783,9 +783,15 @@ describe("lot E0 : les pages qui plantaient (16.11, puis 06.12) s'ouvrent sans e
       try {
         expect(await openWithEveryTab(page, url, "e0")).toEqual({ ecranErreur: null, console: [], sourceInjoignableDite: true });
         // La page est bien rendue : elle a du texte, dans <main> quand il existe.
-        const main = page.locator("main");
-        const rendered = (await main.count()) > 0 ? main.first() : page.locator("#root");
-        expect((await rendered.innerText()).trim().length).toBeGreaterThan(0);
+        // Le calme du réseau peut venir avant que la page ait rendu sa réponse
+        // (vu en intégration continue le 11.12 : cinq pages encore sur leur
+        // indicateur de chargement) : on relit, 15 s au plus.
+        const texte = async () => {
+          const main = page.locator("main");
+          const rendered = (await main.count()) > 0 ? main.first() : page.locator("#root");
+          return (await rendered.innerText()).trim().length;
+        };
+        await expect.poll(texte, { timeout: 15_000, interval: 250 }).toBeGreaterThan(0);
       } finally {
         await page.close();
       }
@@ -1035,7 +1041,21 @@ async function compterSur(pageGardee: PageGardee, numero: number): Promise<strin
     // La page est ouverte là où elle est servie : l'adresse ne doit pas changer (aucune redirection).
     const arrivee = new URL(page.url()).pathname;
     if (arrivee !== pageGardee.adresse) return `${pageGardee.adresse} : l'adresse devient ${arrivee}`;
-    const defaut = defautDe(pageGardee, await page.evaluate(compter));
+    // Le calme du réseau peut venir avant que la page ait rendu sa réponse (vu
+    // en intégration continue le 11.12 : un pied de page pas encore là). Tant
+    // que le compte est en défaut, on relit, 10 s au plus ; une fois conforme,
+    // une dernière lecture 500 ms plus tard, pour qu'un doublon rendu en retard
+    // se voie encore.
+    let defaut = defautDe(pageGardee, await page.evaluate(compter));
+    const limite = Date.now() + 10_000;
+    while (defaut !== null && Date.now() < limite) {
+      await page.waitForTimeout(250);
+      defaut = defautDe(pageGardee, await page.evaluate(compter));
+    }
+    if (defaut === null) {
+      await page.waitForTimeout(500);
+      defaut = defautDe(pageGardee, await page.evaluate(compter));
+    }
     return defaut === null ? null : `${pageGardee.adresse} : ${defaut}`;
   } finally {
     await page.close();
@@ -2068,6 +2088,100 @@ describe("lot E, retouches de l'étape 7 : sur téléphone", () => {
       await visiteur.close();
     }
   }, 300_000);
+});
+
+/**
+ * Lot L, étape 2 — le pilote de la littérature reliée, sur la base de test,
+ * réseau du serveur coupé. L'administrateur choisit une plante, lance le
+ * pilote et télécharge les candidats. Ce passage vérifie aussi les requêtes
+ * du pilote sur le vrai schéma : la méthode D (liens déjà en base) lit la
+ * base de test et rend les deux liens de la plante n° 2 (une fiche de la
+ * bibliographie, une référence génomique), en disant que le DOI de la
+ * fiche n'a pas pu être contrôlé ; les méthodes qui interrogent une source
+ * externe disent qu'elle est injoignable, sans erreur dans la console. La garde (page fermée sans session et à un compte
+ * ordinaire) est vérifiée par server/garde-admin.test.ts, qui lit App.tsx.
+ */
+describe("lot L : le pilote de la littérature reliée", () => {
+  it("/admin/bibliographie/pilote : chercher une plante, lancer, lire les candidats, télécharger le TSV", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/admin/bibliographie/pilote");
+      await page.locator('[data-pilote="saisie"]').fill("2");
+      await page.getByRole("button", { name: "Chercher" }).click();
+      const entite = page.locator('[data-pilote="entite"]').first();
+      await entite.waitFor({ timeout: 15_000 });
+      expect(await entite.getAttribute("data-entite-id")).toBe("2");
+      await entite.click();
+      await page.getByRole("button", { name: "Lancer" }).click();
+      const resultat = page.locator('[data-pilote="resultat"]');
+      await resultat.waitFor({ timeout: 75_000 });
+
+      const etats = await page.evaluate(() =>
+        Object.fromEntries(
+          [...document.querySelectorAll("[data-pilote-methode]")].map(ligne => [
+            ligne.getAttribute("data-pilote-methode"),
+            { etat: ligne.getAttribute("data-etat"), candidats: Number(ligne.getAttribute("data-candidats")) },
+          ])
+        )
+      );
+      expect(etats).toEqual({
+        A: { etat: "source injoignable", candidats: 0 },
+        B: { etat: "source injoignable", candidats: 0 },
+        C: { etat: "sans objet", candidats: 0 },
+        // Les liens sont lus en base ; le DOI de la fiche n'a pas pu être contrôlé, OpenAlex étant injoignable.
+        D: { etat: "source injoignable", candidats: 2 },
+        E: { etat: "sans objet", candidats: 0 },
+      });
+      expect(await page.locator('[data-pilote="candidat"]').count()).toBe(2);
+      const liens = await page.locator('[data-pilote="candidat"]').allInnerTexts();
+      expect(liens.some(texte => texte.includes("oui (bibliography_entity_links, supporting"))).toBe(true);
+      expect(liens.some(texte => texte.includes("oui (genomic_plant_links"))).toBe(true);
+      expect(liens.every(texte => texte.includes("déjà en base"))).toBe(true);
+
+      if (artefacts) {
+        fs.mkdirSync(artefacts, { recursive: true });
+        await page.screenshot({ path: path.join(artefacts, "lot-l-pilote-plante-2.png"), fullPage: true });
+      }
+      const [telechargement] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByRole("button", { name: "Télécharger les candidats (TSV)" }).click(),
+      ]);
+      expect(telechargement.suggestedFilename()).toMatch(/^pilote-plante-2-.*\.tsv$/);
+      const tsv = fs.readFileSync((await telechargement.path())!, "utf8");
+      const lignes = tsv.replace(/\n$/, "").split("\n");
+      expect(lignes[0]).toMatch(/^# PERFUMUM — pilote de la littérature reliée/);
+      const donnees = lignes.filter(ligne => !ligne.startsWith("# "));
+      expect(donnees).toHaveLength(3);
+      expect(donnees[0].split("\t")[0]).toBe("methode");
+      for (const ligne of donnees) expect(ligne.split("\t")).toHaveLength(19);
+
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 120_000);
+
+  it("/admin/bibliographie/pilote : « Contrôler tous les DOI » rend un bilan et un TSV", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/admin/bibliographie/pilote");
+      await page.getByRole("button", { name: "Contrôler tous les DOI" }).click();
+      const bilan = page.locator('[data-pilote="controle"]');
+      await bilan.waitFor({ timeout: 75_000 });
+      expect(Number(await bilan.getAttribute("data-fiches"))).toBeGreaterThan(0);
+      const [telechargement] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByRole("button", { name: "Télécharger le contrôle (TSV)" }).click(),
+      ]);
+      const tsv = fs.readFileSync((await telechargement.path())!, "utf8");
+      expect(tsv.split("\n")[0]).toMatch(/^# PERFUMUM — contrôle des DOI/);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 120_000);
 });
 
 describe("bilan des requêtes sortantes", () => {

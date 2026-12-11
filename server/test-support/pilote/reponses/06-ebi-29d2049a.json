@@ -1,0 +1,5781 @@
+{
+ "demande": "https://www.ebi.ac.uk/europepmc/annotations_api/annotationsByArticleIds?articleIds=MED%3A1624938%2CMED%3A35789857%2CMED%3A19296830&type=Chemicals%2COrganisms&format=JSON",
+ "enregistre_le": "2026-12-11",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json"
+ },
+ "corps": [
+  {
+   "source": "MED",
+   "extId": "1624938",
+   "annotations": [
+    {
+     "prefix": "Transgenic medicinal",
+     "exact": "plants",
+     "postfix": ": Agrobacterium-mediated forei",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-0b8f861318ef7be30cf118ee4fd81476",
+     "type": "Organisms",
+     "section": "Title (http://purl.org/dc/elements/1.1/title)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Transgenic medicinal plants:",
+     "exact": "Agrobacterium",
+     "postfix": "-mediated foreign gene transfe",
+     "tags": [
+      {
+       "name": "polymonas",
+       "uri": "http://identifiers.org/taxonomy/357"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-73a91cd3f1cf31bc95acdfdde972cd74",
+     "type": "Organisms",
+     "section": "Title (http://purl.org/dc/elements/1.1/title)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Agrobacterium-Ti/",
+     "postfix": "Ri plasmids are natural",
+     "tags": [
+      {
+       "name": "puccinia ribis-nigri-paniculatae",
+       "uri": "http://identifiers.org/taxonomy/2771888"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-221b66026c95bd32959f75e045f9b685",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "in pharmaceutically important",
+     "exact": "plants",
+     "postfix": "in the last",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-d393c7cbe5c8b5126134446566a7a701",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "The production of",
+     "exact": "opines",
+     "postfix": "is a natural",
+     "tags": [
+      {
+       "name": "opine",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_82803"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-a91dc391325190c8a40f642cc7fd5401",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "biosynthetic machinery of",
+     "exact": "plant",
+     "postfix": "cells for the",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-578565e4bd7d9b8487edaa6bf5b82e91",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Ri plasmid of",
+     "exact": "Agrobacterium rhizogenes",
+     "postfix": "rhizogenes have been",
+     "tags": [
+      {
+       "name": "rhizobium sp. lmg 9509",
+       "uri": "http://identifiers.org/taxonomy/359"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-7563101b97081f18253358ee3dfb6fa4",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "roots of differentiated",
+     "exact": "plants",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-b4b36dbcf3b87c0ebc1f20e8d01a2043",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "root cultures and/or",
+     "exact": "plants",
+     "postfix": "regenerated from hairy",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-b9a96f276f20cad95d42b9099ab7654c",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "in leaves of",
+     "exact": "plants",
+     "postfix": ", the shooty teratomas",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-c71830a856f15d69da1127e76b43a89f",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "shooty mutant of",
+     "exact": "Agrobacterium tumefaciens",
+     "postfix": "tumefaciens have been",
+     "tags": [
+      {
+       "name": "agrobacterium tumefaciens",
+       "uri": "http://identifiers.org/taxonomy/260551"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-4381b298bceeb3348277cd26bd014c1f",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "genes into medicinal",
+     "exact": "plant",
+     "postfix": "cells with Agrobacterium",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-4465c2abf9e8194fbdc1169503f603bb",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "plant cells with",
+     "exact": "Agrobacterium",
+     "postfix": "vector systems.",
+     "tags": [
+      {
+       "name": "polymonas",
+       "uri": "http://identifiers.org/taxonomy/357"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-b995ca86cd68dac707177b7137ce84c1",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "expressed in medicinal",
+     "exact": "plant",
+     "postfix": "cells.",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-64214f54c6fafa35c5ff2ca8ef608135",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    }
+   ]
+  },
+  {
+   "source": "MED",
+   "extId": "35789857",
+   "pmcid": "PMC9249616",
+   "annotations": [
+    {
+     "prefix": "Flueck (family Burseraceae)",
+     "exact": "tree",
+     "postfix": "is wounded to",
+     "tags": [
+      {
+       "name": "tree swifts",
+       "uri": "http://identifiers.org/taxonomy/46508"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-762d1ee7da54bf95610d9d89db918d4b",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "single-copy genes across",
+     "exact": "eudicots",
+     "postfix": "suggest >97% gene",
+     "tags": [
+      {
+       "name": "eudicotyledons",
+       "uri": "http://identifiers.org/taxonomy/71240"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-a5509d826664984c4072923b3b20d1e9",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "shared with other",
+     "exact": "eudicots",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "eudicotyledons",
+       "uri": "http://identifiers.org/taxonomy/71240"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-13e5073722bad8ba0ebd90ed7fd3671e",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "fortification, and resin",
+     "exact": "terpenoid",
+     "postfix": "biosynthesis pathways leading",
+     "tags": [
+      {
+       "name": "terpenoid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_26873"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-95f55940f932bf4a844082e9b8deab20",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "resin-producing species in",
+     "exact": "Burseraceae",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "frankincense family",
+       "uri": "http://identifiers.org/taxonomy/4014"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-815137b528d7f1d08fa8d9a036a46186",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "of frankincense producing",
+     "exact": "Boswellia sacra",
+     "postfix": "sacra",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-e18a62dbe5be5be3422ef6586943fae6",
+     "type": "Organisms",
+     "section": "Title (http://purl.org/dc/elements/1.1/title)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Summary",
+     "exact": "Boswellia sacra",
+     "postfix": "sacra Flueck (family",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-5704f53c4c4679ba80bca65704a570a9",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "sacra Flueck (family",
+     "exact": "Burseraceae",
+     "postfix": ") tree is wounded",
+     "tags": [
+      {
+       "name": "frankincense family",
+       "uri": "http://identifiers.org/taxonomy/4014"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-fd0bcbe7d4c895df7f36fe1178290cc2",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the synthesis of",
+     "exact": "boswellic acid",
+     "postfix": "acid—a key chemotaxonomic",
+     "tags": [
+      {
+       "name": "boswellic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_192014"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-e4b8dc0a04a69172c1f2f92545579108",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "chemotaxonomic marker of",
+     "exact": "Boswellia",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-c9bff3b73ce9c7f812f8e93c3b2f3018",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and architecture of",
+     "exact": "frankincense",
+     "postfix": "producing Boswellia sacra",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-8c45cd82ced03a08193221c2e8671619",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "of frankincense producing",
+     "exact": "Boswellia sacra",
+     "postfix": "sacra Flueck •",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-414aa1c38f86147859d910f69eeb7274",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "evolutionary history of",
+     "exact": "frankincense",
+     "postfix": "tree within orders",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-6b00d86d4eda298b7ca3d6164c82bf46",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "volutionary biology; Genomics;",
+     "exact": "Plant",
+     "postfix": "biology",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/35789857#europepmc-0e4e591599019e124e110478722f87b8",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Family",
+     "exact": "Burseraceae",
+     "postfix": "comprises resin-producing spec",
+     "tags": [
+      {
+       "name": "frankincense family",
+       "uri": "http://identifiers.org/taxonomy/4014"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c392463a82df8bae6ab660cadd6ded5d",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "widely known for",
+     "exact": "myrrh",
+     "postfix": "( Commiphora )",
+     "tags": [
+      {
+       "name": "myrrh",
+       "uri": "http://identifiers.org/taxonomy/318982"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-02dad1565447338a0c7927295e16bfe4",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "for myrrh (",
+     "exact": "Commiphora",
+     "postfix": ") and frankincense",
+     "tags": [
+      {
+       "name": "commiphora",
+       "uri": "http://identifiers.org/taxonomy/43868"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-027de16e3c00e1c4c01ad4c70e3b8410",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Commiphora ) and",
+     "exact": "frankincense",
+     "postfix": "( Boswellia ).",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-8c1a4dd2c7da4c2f8c9058b9aa84facd",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and frankincense (",
+     "exact": "Boswellia",
+     "postfix": ").",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-03ef6fa4349326866d7508b6229075e8",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "The genus",
+     "exact": "Boswellia",
+     "postfix": "consists of 24",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-f84d22c7f84e8a05c4c6ff165775bffb",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Of these species,",
+     "exact": "Boswellia sacra",
+     "postfix": "sacra Flueck is",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-a22b0ae3f0879692e2302247d5b30dff",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "mbers: a small-to-medium-sized",
+     "exact": "tree",
+     "postfix": "endemic to Oman",
+     "tags": [
+      {
+       "name": "tree swifts",
+       "uri": "http://identifiers.org/taxonomy/46508"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c4afeb9c6b502fa92ceaf46b7f743c2f",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "The",
+     "exact": "trees",
+     "postfix": "are self-pollinated and",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c1e77fb3b2f2065ef2a7c1ecae314553",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "B",
+     "postfix": ". sacra is confronted",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-e47be63e242d7c9841e5fb6724574b2d",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "The",
+     "exact": "tree",
+     "postfix": "is famous for",
+     "tags": [
+      {
+       "name": "tree swifts",
+       "uri": "http://identifiers.org/taxonomy/46508"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-9157153bc9b679c35e8062f4fee10f63",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "by scalping the",
+     "exact": "tree",
+     "postfix": "’s outer bark during",
+     "tags": [
+      {
+       "name": "tree swifts",
+       "uri": "http://identifiers.org/taxonomy/46508"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-77f7a8fef81d6d45d821ca760267aeb1",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and location, the",
+     "exact": "tree",
+     "postfix": "can be tapped",
+     "tags": [
+      {
+       "name": "tree swifts",
+       "uri": "http://identifiers.org/taxonomy/46508"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-57ed36a66594b1d72000600e4c146687",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "The",
+     "exact": "tree",
+     "postfix": "responds to wounding",
+     "tags": [
+      {
+       "name": "tree swifts",
+       "uri": "http://identifiers.org/taxonomy/46508"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-ffb36aa00f3ec7655231bf830a4c5a1b",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "different species of",
+     "exact": "Boswellia",
+     "postfix": "is ∼5,000 to",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-4c7ae93ebd7c894e994ab2dba9e05517",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "harvesting is from",
+     "exact": "trees",
+     "postfix": "that are wild",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-6c01d2fc2a9d9c9ac19cadce651e3aa6",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "populations of some",
+     "exact": "Boswellia",
+     "postfix": "species, but these",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-67c53948ce9ecf8208ed4de0d2a86aed",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "identified mono-, di-,",
+     "exact": "and",
+     "postfix": "triterpenes.",
+     "tags": [
+      {
+       "name": "prenylated and related xanthones",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_166966"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-56df5d315f438a0f7b8d163c44398520",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "mono-, di-, and",
+     "exact": "triterpenes",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "triterpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35191"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-3a18fd62a85f2d15dd8d069632ec3ad9",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "to different classes (",
+     "exact": "sterols",
+     "postfix": ", di, tri, and",
+     "tags": [
+      {
+       "name": "sterol",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15889"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c0fe0a94e9144970877bfd3d01e9a824",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "di, tri, and",
+     "exact": "sesqui-terpenoids",
+     "postfix": ") have been isolated",
+     "tags": [
+      {
+       "name": "cyanidin-3-caffeoyl-feruloyl sophoroside-5-glucoside",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_178045"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-25d3b89465d1c03abab71e677b1062bf",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "different species of",
+     "exact": "Boswellia",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-703b48a44123a4c36346c6a6431d5f94",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "rior anti-inflammatory agents—",
+     "exact": "boswellic acids",
+     "postfix": "acids ( Al-Harrasi",
+     "tags": [
+      {
+       "name": "cinnamic acids",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23252"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-fa03cf8b7acdc6679fbf7b9b6387427b",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "markers of genus",
+     "exact": "Boswellia",
+     "postfix": "( Miyamoto et",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-9a044cbddab3057d6a9958934f3440ee",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "have demonstrated that",
+     "exact": "boswellic acids",
+     "postfix": "acids and their",
+     "tags": [
+      {
+       "name": "cinnamic acids",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23252"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c37937c6bb2859d375c31d2d3fd10d29",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "metabolites against different",
+     "exact": "human",
+     "postfix": "diseases ( Al-Harrasi",
+     "tags": [
+      {
+       "name": "human",
+       "uri": "http://identifiers.org/taxonomy/9606"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-9f5fca14ef07a7854b29e7204b299581",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "are synthesized through",
+     "exact": "methylerythritol 4-phosphate",
+     "postfix": "4-phosphate or mevalonic",
+     "tags": [
+      {
+       "name": "4-nitrophenyl phosphate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17440"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-fc24227c20b0c2821c5135bafb7a7255",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "ethylerythritol 4-phosphate or",
+     "exact": "mevalonic acid",
+     "postfix": "acid pathways using",
+     "tags": [
+      {
+       "name": "mevalonic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_25351"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-cacaf4e7f1f59731c9e79f64003659c9",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "acid pathways using",
+     "exact": "isopentenyl diphosphate",
+     "postfix": "diphosphate (IPP) dimethylally",
+     "tags": [
+      {
+       "name": "isopentenyl diphosphate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_16584"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-73a4b6d9594df6749d07d44aec2c04a4",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "iphosphate (IPP) dimethylallyl",
+     "exact": "diphosphate",
+     "postfix": "(DMAPP) as the",
+     "tags": [
+      {
+       "name": "tetrahydrogeranylgeranyl diphosphate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_81091"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-350356d99ec6a38acc4e3e6e2c25d3d9",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "The biosynthesis of",
+     "exact": "resin",
+     "postfix": "diterpenoids in conifers",
+     "tags": [
+      {
+       "name": "acrylic polymer",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_60746"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-061f62a36371dedf840c5f10e131287e",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "biosynthesis of resin",
+     "exact": "diterpenoids",
+     "postfix": "in conifers has",
+     "tags": [
+      {
+       "name": "diterpenoid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23849"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-d6312d9ac2330ccf4eef165db4147d43",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "resin diterpenoids in",
+     "exact": "conifers",
+     "postfix": "has been well",
+     "tags": [
+      {
+       "name": "conifers",
+       "uri": "http://identifiers.org/taxonomy/3312"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-3c351c4139f11a3fd6b226703b579aa7",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "However, the",
+     "exact": "triterpenoid",
+     "postfix": "-based resin synthesis in",
+     "tags": [
+      {
+       "name": "triterpenoid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_36615"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-11f29f5e61ae8a779f39ac76714fff6f",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "resin synthesis in",
+     "exact": "Boswellia",
+     "postfix": "and Commiphora has",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-77ef6a9daea8ab7f4d20019293d62c41",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "in Boswellia and",
+     "exact": "Commiphora",
+     "postfix": "has not yet",
+     "tags": [
+      {
+       "name": "commiphora",
+       "uri": "http://identifiers.org/taxonomy/43868"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-263a4164d2289953de3cb7a08a00f082",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "growth of tapped",
+     "exact": "trees",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-e5100d751392225065332ef2b27ae3c9",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Population studies on",
+     "exact": "Boswellia",
+     "postfix": "are needed as",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-bf0db3ef4e68d8a5dcbc53ad31a9cf55",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "tree family (",
+     "exact": "Burseraceae",
+     "postfix": ") at the",
+     "tags": [
+      {
+       "name": "frankincense family",
+       "uri": "http://identifiers.org/taxonomy/4014"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-83e21b799732f69dc8b46a27fd257e98",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "member of the",
+     "exact": "Burseraceae",
+     "postfix": "hinders the elucidation",
+     "tags": [
+      {
+       "name": "frankincense family",
+       "uri": "http://identifiers.org/taxonomy/4014"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-5d833231f355459c750b808fe2654b2f",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Plant",
+     "postfix": "material",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-496f508d4cf1a947c7797a8c4b5742c0",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Leaf samples of",
+     "exact": "Boswellia",
+     "postfix": "sacra were collected",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-d9f769d694811fcb68cbf9e32478ee0f",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "from a preserved",
+     "exact": "tree",
+     "postfix": "population at the",
+     "tags": [
+      {
+       "name": "tree swifts",
+       "uri": "http://identifiers.org/taxonomy/46508"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-0fdc6d00293a1bbb7b8fc76a3ea0b64b",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "samples from healthy",
+     "exact": "trees",
+     "postfix": "were collected and",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-dcbd830a8bbeeb43e75d9979d83f4849",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "transported in liquid",
+     "exact": "nitrogen",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "nitrogen",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_51143"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-91d3f2f47268367f653a424778000ea6",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "stem of healthy",
+     "exact": "trees",
+     "postfix": "( Khan et",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-165ce5f1b93d352de940e4a6c556e171",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "was performed using",
+     "exact": "Platanus",
+     "postfix": "(v1.2.4) ( Kajitani",
+     "tags": [
+      {
+       "name": "sycamores",
+       "uri": "http://identifiers.org/taxonomy/4402"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-219693bcc3366d205d1b40e017b8f55f",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Platanus",
+     "postfix": "assembles fragments of",
+     "tags": [
+      {
+       "name": "sycamores",
+       "uri": "http://identifiers.org/taxonomy/4402"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-49379f808b624da31bd0a86289741487",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "workflow included (i)",
+     "exact": "Platanus",
+     "postfix": "v.1.2.4 ( Kajitani",
+     "tags": [
+      {
+       "name": "sycamores",
+       "uri": "http://identifiers.org/taxonomy/4402"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-00884a39dee30d5a540241fc34ce1815",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "protein sequences of",
+     "exact": "cashew",
+     "postfix": "( Anacardium occidentale",
+     "tags": [
+      {
+       "name": "maranon",
+       "uri": "http://identifiers.org/taxonomy/171929"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-8939b235e43156315d2edccba34d7f07",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "of cashew (",
+     "exact": "Anacardium occidentale",
+     "postfix": "occidentale ), sweet",
+     "tags": [
+      {
+       "name": "maranon",
+       "uri": "http://identifiers.org/taxonomy/171929"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-d08d6058fb81a7bbab4eb784043ecefa",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Anacardium occidentale ),",
+     "exact": "sweet orange",
+     "postfix": "orange ( Citrus",
+     "tags": [
+      {
+       "name": "valencia orange",
+       "uri": "http://identifiers.org/taxonomy/2711"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c22a3803fe14c15cdf0375745dc1d35f",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "sweet orange (",
+     "exact": "Citrus sinensis",
+     "postfix": "sinensis ), grape",
+     "tags": [
+      {
+       "name": "valencia orange",
+       "uri": "http://identifiers.org/taxonomy/2711"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c285221eaf394172752e5e923a8142af",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Citrus sinensis ),",
+     "exact": "grape",
+     "postfix": "( Vitis vinifera",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-0f8d37ec23547ae7d7169c2e797a2728",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "), grape (",
+     "exact": "Vitis vinifera",
+     "postfix": "vinifera ), and",
+     "tags": [
+      {
+       "name": "wine grape",
+       "uri": "http://identifiers.org/taxonomy/29760"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-b2b457526d28af55f7188b7d49f553eb",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "vinifera ), and",
+     "exact": "papaya",
+     "postfix": "( Carica papaya",
+     "tags": [
+      {
+       "name": "papaya",
+       "uri": "http://identifiers.org/taxonomy/3649"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-7492c6c3e31f6fe7b26904f3d9977b99",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and papaya (",
+     "exact": "Carica papaya",
+     "postfix": "papaya ) and",
+     "tags": [
+      {
+       "name": "papaya",
+       "uri": "http://identifiers.org/taxonomy/3649"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-52886d4a04e7bf166cdd792d14c74834",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": ") using the",
+     "exact": "Eudicot",
+     "postfix": "ortholog dataset.",
+     "tags": [
+      {
+       "name": "eudicotyledons",
+       "uri": "http://identifiers.org/taxonomy/71240"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-692685398eeaca37849770aa02d76ce4",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "from the database “",
+     "exact": "Plant",
+     "postfix": "Genome Duplication Database",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-2e041d5e3aee05c0484634c9e6fdce5b",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "All",
+     "exact": "grape",
+     "postfix": "genes were arranged",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-ff17795b4611c45a8c9647c576fddca3",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "to use the",
+     "exact": "grape",
+     "postfix": "genome as a",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-7a5738cb9914b7a599db923d36b43238",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Although the",
+     "exact": "grape",
+     "postfix": "genome is diploid,",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-94950f115bd0eb70e9c2197290ba0b16",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "5-N stretch of",
+     "exact": "nucleotides",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "nucleotide",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_36976"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-b163a314e786d2bc210829fbb0c60e2d",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Protein-coding genes (green),",
+     "exact": "terpenoid",
+     "postfix": "-related genes (blue), and",
+     "tags": [
+      {
+       "name": "terpenoid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_26873"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-e67ceba9a4bf95b081788a9598c4e62c",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "synonymous substitution of",
+     "exact": "nucleotides",
+     "postfix": "(Ks).",
+     "tags": [
+      {
+       "name": "nucleotide",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_36976"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-bd1cec5dee112ef6575b8618a4011f03",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "accepted concept that",
+     "exact": "grape",
+     "postfix": "is evolving the",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-2bc9d920987969d0ed1c7d0b881aa271",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Hence, the",
+     "exact": "grape",
+     "postfix": "comparison corrected the",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-5ea1288b9f3fc33b0338ef5652bfa1b2",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the slowly evolving",
+     "exact": "grape",
+     "postfix": "genome, these were",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-1259cc78550e88a9a9f19bc2e207e853",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "alignments for the",
+     "exact": "amino acid",
+     "postfix": "acid sequences of",
+     "tags": [
+      {
+       "name": "amino acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_33709"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c955a7859c1507cab2fcc50eb7c98ed3",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Five-year-old healthy",
+     "exact": "tree",
+     "postfix": "’s outer bark of",
+     "tags": [
+      {
+       "name": "tree swifts",
+       "uri": "http://identifiers.org/taxonomy/46508"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-06c3e0cd7642f4614bc28c23c3c36c69",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "collected immediately liquid",
+     "exact": "nitrogen",
+     "postfix": "after 30min.",
+     "tags": [
+      {
+       "name": "nitrogen",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_51143"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c765d4d1fa68281eab86ddc74d942d8b",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Similarly, healthy",
+     "exact": "trees",
+     "postfix": "with no prior",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-f5ebf8f4097ff6aa240ce3719b1f5757",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Six",
+     "exact": "trees",
+     "postfix": "with twelve secondary",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-8c4635feb104e1c2f4e2d376208c108a",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "powder with liquid",
+     "exact": "nitrogen",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "nitrogen",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_51143"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-ca7ee5776be43b57383e0208eebb33fb",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the Pure Link",
+     "exact": "Plant",
+     "postfix": "RNA reagent kit",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-fc807d16c587ad213b657fec2ccda1f3",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "The RiboMinus",
+     "exact": "Plant",
+     "postfix": "Kit for RNA-Seq",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-fcae55b461e458153fa79762ab16a425",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "wall synthesis and",
+     "exact": "terpenoid",
+     "postfix": "biosynthesis were analyzed.",
+     "tags": [
+      {
+       "name": "terpenoid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_26873"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-59f654e4fb5f32d939956eda12f875f5",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the quantification of",
+     "exact": "jasmonic acid",
+     "postfix": "acid.",
+     "tags": [
+      {
+       "name": "jasmonic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_18292"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-280e23cab3ec230dbf0c073dbf9b2181",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "in 70:30 (v/v)",
+     "exact": "acetone",
+     "postfix": "and acetic acid",
+     "tags": [
+      {
+       "name": "acetone",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15347"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-679103181f3a20bd8feff2a5b1cba192",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "(v/v) acetone and",
+     "exact": "acetic acid",
+     "postfix": "acid (50 mM),",
+     "tags": [
+      {
+       "name": "acetic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15366"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-574be7d7e6a6da6da5a704ed4649de89",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "used to quantify",
+     "exact": "salicylic acid",
+     "postfix": "acid (SA), as",
+     "tags": [
+      {
+       "name": "salicylic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_16914"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-3262d0b79a6b0a84042088ff8de0368e",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "reported for genus",
+     "exact": "Boswellia",
+     "postfix": "or family Burseraceae.",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-bec8e181883bf1092c4dc92e86e29587",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Boswellia or family",
+     "exact": "Burseraceae",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "frankincense family",
+       "uri": "http://identifiers.org/taxonomy/4014"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-3fb22f6db46b7299ad0b61de8f365c52",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "based on a",
+     "exact": "plant",
+     "postfix": "-specific database (2,121 gene",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-691941b6990adb9ca21a5bce8e17b77d",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "than that of",
+     "exact": "Arabidopsis thaliana",
+     "postfix": "thaliana (367,808 bp),",
+     "tags": [
+      {
+       "name": "thale cress",
+       "uri": "http://identifiers.org/taxonomy/3702"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-8e08bddd0210bf18d048fa26cecd9b52",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "as that of",
+     "exact": "Carica papaya",
+     "postfix": "papaya (476,890 bp)",
+     "tags": [
+      {
+       "name": "papaya",
+       "uri": "http://identifiers.org/taxonomy/3649"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-7f8c4a7c1185182c90c52bd17d8f069b",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "than that of",
+     "exact": "Citrus sinensis",
+     "postfix": "sinensis (640,906 bp;",
+     "tags": [
+      {
+       "name": "valencia orange",
+       "uri": "http://identifiers.org/taxonomy/2711"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-89830b4ab9af5c5bb7118ba2304f1c0c",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "GC content of",
+     "exact": "B",
+     "postfix": ". sacra was 35.2%",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-6881259623323032c8913ae0e4e64ee3",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Because",
+     "exact": "Gypsy",
+     "postfix": "retrotransposons are particula",
+     "tags": [
+      {
+       "name": "lymantria",
+       "uri": "http://identifiers.org/taxonomy/13122"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-90996a9828004669b7092c55060d93cc",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the genome of",
+     "exact": "sweet orange",
+     "postfix": "orange ( Xu",
+     "tags": [
+      {
+       "name": "valencia orange",
+       "uri": "http://identifiers.org/taxonomy/2711"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-4e721d0a0df661de78bb25ad4c3960b4",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "analyses of most",
+     "exact": "angiosperm",
+     "postfix": "genomes, where LTR-RT",
+     "tags": [
+      {
+       "name": "magnoliopsida",
+       "uri": "http://identifiers.org/taxonomy/3398"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-dc91636024b3202ee937d06de3a430dc",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "SSRs consisted of",
+     "exact": "mononucleotide",
+     "postfix": "(191,132; 65.2%) followed",
+     "tags": [
+      {
+       "name": "mononucleotide",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_29075"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-a683b5234b4d0005fcfa94023dbd52bc",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "65.2%) followed by",
+     "exact": "dinucleotide",
+     "postfix": "repeats (70,875; 24.2%;",
+     "tags": [
+      {
+       "name": "dinucleotide",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_47885"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-5b1d363195c621e29725a9451bb89a94",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "from the order",
+     "exact": "Sapindales",
+     "postfix": "as gene-homology sources.",
+     "tags": [
+      {
+       "name": "sapindales",
+       "uri": "http://identifiers.org/taxonomy/41937"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-d7a9fbad3328f07fdba2e236366e9215",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "These genomes were",
+     "exact": "cashew",
+     "postfix": "( Anacardium occidentale",
+     "tags": [
+      {
+       "name": "maranon",
+       "uri": "http://identifiers.org/taxonomy/171929"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-0bd26d17918d7e5e95d46f65197979cc",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "were cashew (",
+     "exact": "Anacardium occidentale",
+     "postfix": "occidentale ), papaya",
+     "tags": [
+      {
+       "name": "maranon",
+       "uri": "http://identifiers.org/taxonomy/171929"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-b2ed87c7078cac5bfc7fc0a8e0a5bccf",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Anacardium occidentale ),",
+     "exact": "papaya",
+     "postfix": "( C. papaya",
+     "tags": [
+      {
+       "name": "papaya",
+       "uri": "http://identifiers.org/taxonomy/3649"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-69e4048ec430a48b0c9b849fabf4f667",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "C. papaya ),",
+     "exact": "citrus",
+     "postfix": "( Citrus x",
+     "tags": [
+      {
+       "name": "microcitrus",
+       "uri": "http://identifiers.org/taxonomy/2706"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-35a59a4f60560b5c7f409b2b0baa4d16",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "), citrus (",
+     "exact": "Citrus x sinensis",
+     "postfix": "x sinensis ),",
+     "tags": [
+      {
+       "name": "valencia orange",
+       "uri": "http://identifiers.org/taxonomy/2711"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-3dde169f5ff42c5f5dc55495540d60c8",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "sinensis ), and",
+     "exact": "grape",
+     "postfix": "( Vitis vinifera",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-7c602c7e1a4dbce879d7cbf26b82598b",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and grape (",
+     "exact": "Vitis vinifera",
+     "postfix": "vinifera ).",
+     "tags": [
+      {
+       "name": "wine grape",
+       "uri": "http://identifiers.org/taxonomy/29760"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-9cd82ca796896bbd5c9fd0f996de850e",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "protein sequences of",
+     "exact": "cashew",
+     "postfix": "(82,170), papaya (22,914),",
+     "tags": [
+      {
+       "name": "maranon",
+       "uri": "http://identifiers.org/taxonomy/171929"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-efcfe530e3db84925b16ff6d4e49d3f9",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "of cashew (82,170),",
+     "exact": "papaya",
+     "postfix": "(22,914), citrus (76,250),",
+     "tags": [
+      {
+       "name": "papaya",
+       "uri": "http://identifiers.org/taxonomy/3649"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-fd2bcb5a0fd77dc50f9d29fb7346f7ce",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "(82,170), papaya (22,914),",
+     "exact": "citrus",
+     "postfix": "(76,250), and grape",
+     "tags": [
+      {
+       "name": "microcitrus",
+       "uri": "http://identifiers.org/taxonomy/2706"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-6cb6b6e44b8e33a075eedf826dbc4331",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "citrus (76,250), and",
+     "exact": "grape",
+     "postfix": "(182,400), in addition",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-d760c5ece6874363e046b0fa9e90f480",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "protein sequences of",
+     "exact": "cashew",
+     "postfix": ", papaya, citrus, and",
+     "tags": [
+      {
+       "name": "maranon",
+       "uri": "http://identifiers.org/taxonomy/171929"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-5f67ba66209a2af2e98205559f1f0c3e",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "sequences of cashew,",
+     "exact": "papaya",
+     "postfix": ", citrus, and grape,",
+     "tags": [
+      {
+       "name": "papaya",
+       "uri": "http://identifiers.org/taxonomy/3649"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-34c333a18e1a47de35bea528722ed339",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "of cashew, papaya,",
+     "exact": "citrus",
+     "postfix": ", and grape, and",
+     "tags": [
+      {
+       "name": "microcitrus",
+       "uri": "http://identifiers.org/taxonomy/2706"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-e0456b50aa0cc3841c5e014c1add13bd",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "papaya, citrus, and",
+     "exact": "grape",
+     "postfix": ", and low confidence",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c47496e97f2ea3cd62a28022fd1350e1",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "that 95.4% of",
+     "exact": "eudicot",
+     "postfix": "orthologs were found",
+     "tags": [
+      {
+       "name": "eudicotyledons",
+       "uri": "http://identifiers.org/taxonomy/71240"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-1493834642fbee110bec239273401785",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "in the order",
+     "exact": "Sapindales",
+     "postfix": ", while the genomes",
+     "tags": [
+      {
+       "name": "sapindales",
+       "uri": "http://identifiers.org/taxonomy/41937"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-0cabadb963c41ebe24f737f8712341e2",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "available in the",
+     "exact": "grape",
+     "postfix": "genome or represented",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-3c41e51bfbf9664bade4682cd2c6da9f",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "this region of",
+     "exact": "grape",
+     "postfix": "chromosome 3 was",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-ed3d853e4ca886eff206e0965a9b475c",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": ", C. sinensis,",
+     "exact": "C. climentina",
+     "postfix": "climentina , A.",
+     "tags": [
+      {
+       "name": "wsp 69636",
+       "uri": "http://identifiers.org/taxonomy/1381681"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-f5b75ddc12bbd26ae57f232e8b6c16ca",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "significant role in",
+     "exact": "Boswellia",
+     "postfix": "( Table S15",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c9255ecf1088aa01d023ee71705c7375",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "sacra and related",
+     "exact": "Rosids",
+     "postfix": ", but it was",
+     "tags": [
+      {
+       "name": "rosids",
+       "uri": "http://identifiers.org/taxonomy/71275"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-ffbb992389b6fe1dbbec412fbbe10849",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "we depicted synonymous",
+     "exact": "nucleotide",
+     "postfix": "substitutions on synonymous",
+     "tags": [
+      {
+       "name": "nucleotide",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_36976"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-44ea11a705d1b8c691550dc2134a3598",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "concept that the",
+     "exact": "grape",
+     "postfix": "has the slowest",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-ff33633433508f631aef37f4e497beae",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "same value as",
+     "exact": "grape",
+     "postfix": "( Figure 3",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-63b8edf2083538a62a1cbcb84e9fec0f",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "saturation of synonymous",
+     "exact": "nucleotide",
+     "postfix": "variation for tens",
+     "tags": [
+      {
+       "name": "nucleotide",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_36976"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-705e57f4dd5ab81e18b0e68b2a33ee8d",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Boswellia",
+     "postfix": "is faced with",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-3c9083c9a122226a26051824694616a0",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "which exposes the",
+     "exact": "trees",
+     "postfix": "to attack by",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-d1de6b3aff4065c070aa47da30100243",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "to attack by",
+     "exact": "mites",
+     "postfix": ", beetles, and fungal",
+     "tags": [
+      {
+       "name": "tetranychidae",
+       "uri": "http://identifiers.org/taxonomy/32262"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-1367957860ca005e92b43ad7937a72c4",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "attack by mites,",
+     "exact": "beetles",
+     "postfix": ", and fungal pathogenesis",
+     "tags": [
+      {
+       "name": "coleoptera",
+       "uri": "http://identifiers.org/taxonomy/7041"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-27a7501a7732d14ff20953dc4cc6e939",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "leaves of twenty",
+     "exact": "trees",
+     "postfix": ", each representing three",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-78ee44f0dda3df976cd5abb18a8b5513",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "compared their endogenous",
+     "exact": "salicylic acid",
+     "postfix": "acid (SA) and",
+     "tags": [
+      {
+       "name": "salicylic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_16914"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-ed71b55bf86b1d99d449e1529e0a3936",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "acid (SA) and",
+     "exact": "jasmonic acid",
+     "postfix": "acid (JA) levels",
+     "tags": [
+      {
+       "name": "jasmonic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_18292"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-9b0ba5a2519775e6c692f8d18479ca5e",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "genes in other",
+     "exact": "plants",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-ab416adcf958de8a737892fa3e3f4219",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "ransport), defense mechanisms,",
+     "exact": "carbohydrate",
+     "postfix": "metabolism, and oxidative",
+     "tags": [
+      {
+       "name": "carbohydrate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_16646"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-9a944543093bab80c38f55c571f1f94f",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "shown to regulate",
+     "exact": "plant",
+     "postfix": "response during abiotic",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-1d41f8a0c25378c43cb57ff74ec5552d",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Overall, the",
+     "exact": "calcium",
+     "postfix": "and cascade of",
+     "tags": [
+      {
+       "name": "calcium",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_22985"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-d4285c0be8a96c494d2e762a404dd8ab",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "homeostasis (e.g., auxin,",
+     "exact": "ethylene",
+     "postfix": ", gibberellic acid, and",
+     "tags": [
+      {
+       "name": "cocaethylene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_174315"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-b3509df03abdc02844554a62b0b1379f",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "(e.g., auxin, ethylene,",
+     "exact": "gibberellic acid",
+     "postfix": "acid, and JA;",
+     "tags": [
+      {
+       "name": "gibberellic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_86644"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-be83e50bc298cf96dd9965e6357d6cd6",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Resin from",
+     "exact": "Boswellia",
+     "postfix": "has been viewed",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-7a22468275102cf2b3d5155af6ed0387",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Resin",
+     "postfix": ", synthesized via methylerythr",
+     "tags": [
+      {
+       "name": "acrylic polymer",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_60746"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-bdb79c479a90a285c5b8da08c9a36af0",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Resin, synthesized via",
+     "exact": "methylerythritol",
+     "postfix": "4-phosphate (MEP) or",
+     "tags": [
+      {
+       "name": "methyl dihydrogen phosphate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_340824"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-39649036e9324bdfb09b469cbb707cac",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "4-phosphate (MEP) or",
+     "exact": "mevalonic acid",
+     "postfix": "acid (MVA) pathways",
+     "tags": [
+      {
+       "name": "mevalonic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_25351"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c7271762510273a5de03be8272951167",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": ") identified as",
+     "exact": "monoterpenes",
+     "postfix": "(KEGG pathway: map00902)",
+     "tags": [
+      {
+       "name": "monoterpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35187"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-9099c165460d39eddeae489ad00462ef",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "pathway: map00902) and",
+     "exact": "diterpenes",
+     "postfix": "(KEGG pathway: map00904),",
+     "tags": [
+      {
+       "name": "diterpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35190"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-53696e81e8bf811e3bfe12c23dcf31c2",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "pathway: map00904), and",
+     "exact": "triterpenes",
+     "postfix": "(KEGG pathway: map00909;",
+     "tags": [
+      {
+       "name": "triterpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35191"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-cddf4cde08e29118f124239c248e9a0a",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "either through MEP (",
+     "exact": "monoterpenes",
+     "postfix": "and diterpenes) or",
+     "tags": [
+      {
+       "name": "monoterpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35187"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c977fe51320b3af32b62341407d694af",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "MEP (monoterpenes and",
+     "exact": "diterpenes",
+     "postfix": ") or MVA pathways",
+     "tags": [
+      {
+       "name": "diterpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35190"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-32bf4bd9d2c3c9d0d40d0f6d8077ac90",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "MVA pathways at",
+     "exact": "farnesyl diphosphate",
+     "postfix": "diphosphate through farnesyl",
+     "tags": [
+      {
+       "name": "farnesyl diphosphate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_50277"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-0f7851898b942f49adb997dc119883bf",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "synthase (FPPS), forming",
+     "exact": "squalene",
+     "postfix": "or oxidosqualene via",
+     "tags": [
+      {
+       "name": "squalene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15440"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-336f12ff02933ddd6f4b99b3ea63b46f",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "forming squalene or",
+     "exact": "oxidosqualene",
+     "postfix": "via squalene synthase",
+     "tags": [
+      {
+       "name": "squalene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15440"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-69778659bf75d067b7d968f9128bab93",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "a backbone of",
+     "exact": "triterpenoid",
+     "postfix": "biosynthesis (KEGG pathway:",
+     "tags": [
+      {
+       "name": "triterpenoid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_36615"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-470f53115bcf3564f5ed648854bef67e",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "map00909) in several",
+     "exact": "angiosperm",
+     "postfix": "species, including C.",
+     "tags": [
+      {
+       "name": "magnoliopsida",
+       "uri": "http://identifiers.org/taxonomy/3398"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-5e29158c908e3e2e1117a7d747e2a955",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the biosynthesis of",
+     "exact": "terpene",
+     "postfix": "-based resin constituents (",
+     "tags": [
+      {
+       "name": "terpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35186"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-ea6edca399245af493b9af73dc8db653",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "2008 ) in",
+     "exact": "triterpenoid",
+     "postfix": "biosynthesis in the",
+     "tags": [
+      {
+       "name": "triterpenoid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_36615"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-899d9599d16a2d35262c6ef75a17f81e",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "biosynthesis in the",
+     "exact": "resin",
+     "postfix": "acid formation field",
+     "tags": [
+      {
+       "name": "acrylic polymer",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_60746"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-d991eb35eb315e1be0538da274210a60",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "its role in",
+     "exact": "geraniol",
+     "postfix": "and nerol epoxidase",
+     "tags": [
+      {
+       "name": "geraniol",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17447"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-3740c9317d0db7630c68c6cb90df2b7f",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "epoxidase activity and",
+     "exact": "sesquiterpene",
+     "postfix": "synthesis ( Diaz-Chavez",
+     "tags": [
+      {
+       "name": "sesquiterpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35189"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-ed99c337b52fea76bb89a89d7b0b4b42",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "DEGs related to",
+     "exact": "geraniol",
+     "postfix": "through geranyl diphosphate",
+     "tags": [
+      {
+       "name": "geraniol",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17447"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-f669f963f5666886cb9dd8f3efb5a512",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "al., 2014 ),",
+     "exact": "geraniol",
+     "postfix": "( Figure 6",
+     "tags": [
+      {
+       "name": "geraniol",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17447"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-e18ac461f29b0a22758f748b0e224f67",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "studies show that",
+     "exact": "terpenoids",
+     "postfix": "synthesis was significantly",
+     "tags": [
+      {
+       "name": "terpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35186"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-126f2e24427bad6f323d24187241974a",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "a marker for",
+     "exact": "resin acid",
+     "postfix": "acid synthesis (",
+     "tags": [
+      {
+       "name": "trimethyl acrylic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_180389"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-f77064028fb0d31464e6cf869e85115d",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "regulatory network of",
+     "exact": "terpenoid",
+     "postfix": "biosynthesis and is",
+     "tags": [
+      {
+       "name": "terpenoid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_26873"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-dbc3e62149e3ba3a1246fbbdf1800204",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "in synthesizing various",
+     "exact": "terpenoids",
+     "postfix": ", including triterpenoids (",
+     "tags": [
+      {
+       "name": "terpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35186"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-705ee00863b08b1bfc9af7b57ea9c3b0",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "various terpenoids, including",
+     "exact": "triterpenoids",
+     "postfix": "( Karunanithi and",
+     "tags": [
+      {
+       "name": "triterpenoid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_36615"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-1557f952a3148c19bc956e684487676d",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "gene numbers in",
+     "exact": "papaya",
+     "postfix": "and frankincense trees.",
+     "tags": [
+      {
+       "name": "papaya",
+       "uri": "http://identifiers.org/taxonomy/3649"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-2b2ce86f918339f14b1b0efbc15f3688",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "in papaya and",
+     "exact": "frankincense",
+     "postfix": "trees.",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-79250d39d31eec9625688e79531f7b56",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "papaya and frankincense",
+     "exact": "trees",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-546ae3ff19fe15f25ef7accd44591cae",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "various tree (e.g.,",
+     "exact": "eucalyptus",
+     "postfix": ") ( Kanagendran et",
+     "tags": [
+      {
+       "name": "eucalyptus",
+       "uri": "http://identifiers.org/taxonomy/3932"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-92ab4fd3ba7229a824e8bff088804465",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "2018 ), the",
+     "exact": "terpenoids",
+     "postfix": "biosynthesis pathway has",
+     "tags": [
+      {
+       "name": "terpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35186"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-1b81588308851ed09e9a49696a8cabe3",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "genes involved in",
+     "exact": "terpenoid",
+     "postfix": "synthesis during the",
+     "tags": [
+      {
+       "name": "terpenoid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_26873"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-f775960d5aeebb04f334886267a12dec",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and/or modification of",
+     "exact": "boswellic acid",
+     "postfix": "acid ( Al-Harrasi",
+     "tags": [
+      {
+       "name": "boswellic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_192014"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-3ac0a00676778e680343a8c0f03fbf16",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "), a pentacyclic",
+     "exact": "terpenoid",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "terpenoid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_26873"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-8ade9d91e795a47cada16bbff7b5e17e",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "proposed precursor of",
+     "exact": "boswellic acid",
+     "postfix": "acid—a critical taxonomic",
+     "tags": [
+      {
+       "name": "boswellic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_192014"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-cec1125035189ca718cb3a6ab9440957",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "for the genus",
+     "exact": "Boswellia",
+     "postfix": "( Al-Harrasi et",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-04139be40f1025aac355cc85b920e373",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "two resin-producing confers",
+     "exact": "Pinus taeda",
+     "postfix": "taeda , Picea",
+     "tags": [
+      {
+       "name": "pinus taeda",
+       "uri": "http://identifiers.org/taxonomy/3352"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-a510151a714cb1a955f3d462a870b027",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Pinus taeda ,",
+     "exact": "Picea abies",
+     "postfix": "abies , and",
+     "tags": [
+      {
+       "name": "pinus abies l.",
+       "uri": "http://identifiers.org/taxonomy/3329"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-8ff0e92ac1ee80281ae9a0cd5422fed9",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": ", and numerous",
+     "exact": "angiosperms",
+     "postfix": ", including A. thaliana",
+     "tags": [
+      {
+       "name": "magnoliopsida",
+       "uri": "http://identifiers.org/taxonomy/3398"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-8baaefd4306ea130095376a7d080581e",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "pollen allergy in",
+     "exact": "maize",
+     "postfix": ") and five for",
+     "tags": [
+      {
+       "name": "zea saccharata",
+       "uri": "http://identifiers.org/taxonomy/381124"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-038b25f78820f8d027d3c37264c143c3",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "than 70% of",
+     "exact": "trees",
+     "postfix": "in the next",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-2c2a4e347dce627c41883d0890901435",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the entire family",
+     "exact": "Burseraceae",
+     "postfix": "(comprising ∼540 species),",
+     "tags": [
+      {
+       "name": "frankincense family",
+       "uri": "http://identifiers.org/taxonomy/4014"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-7d9505e66b599158313aab10563d8756",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "species), especially the",
+     "exact": "Boswellia",
+     "postfix": "genus.",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-61f1009ad3e9181d27763517b89c62de",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "understanding frankincense and",
+     "exact": "myrrh",
+     "postfix": "genetics.",
+     "tags": [
+      {
+       "name": "myrrh",
+       "uri": "http://identifiers.org/taxonomy/318982"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-80a5707354e71478faa2aa0887032510",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "sequence datasets in",
+     "exact": "Sapindales",
+     "postfix": "that comprise more",
+     "tags": [
+      {
+       "name": "sapindales",
+       "uri": "http://identifiers.org/taxonomy/41937"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-f20e2075bfd930ca48ccc4b4d4893235",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "fruit-crop C. sinensis (",
+     "exact": "Rutaceae",
+     "postfix": ") ( Xu et",
+     "tags": [
+      {
+       "name": "rutaceae",
+       "uri": "http://identifiers.org/taxonomy/23513"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-a7a954a76b3d64f848c45c35d48560f3",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": ") and medicinal",
+     "exact": "plant",
+     "postfix": "Azadirachta indica (Meliaceae)",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-074585b05189f95001ebb4e8e4c7bedc",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and medicinal plant",
+     "exact": "Azadirachta indica",
+     "postfix": "indica (Meliaceae) (",
+     "tags": [
+      {
+       "name": "neem tree",
+       "uri": "http://identifiers.org/taxonomy/124943"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-a060e4494b853cffb904a970fb36dd8d",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "plant Azadirachta indica (",
+     "exact": "Meliaceae",
+     "postfix": ") ( Krishnan et",
+     "tags": [
+      {
+       "name": "meliaceae",
+       "uri": "http://identifiers.org/taxonomy/43707"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-1c85ec7ac1583a6d86f85a0b3b8a738e",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "initial attempts on",
+     "exact": "Boswellia papyrifera",
+     "postfix": "papyrifera ( Marçais",
+     "tags": [
+      {
+       "name": "boswellia papyrifera",
+       "uri": "http://identifiers.org/taxonomy/1461607"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-623fea18363cdf31f680e6a81a5b6ebf",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "species in order",
+     "exact": "Sapindales",
+     "postfix": "( Khan et",
+     "tags": [
+      {
+       "name": "sapindales",
+       "uri": "http://identifiers.org/taxonomy/41937"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-bb121217a1a74d3b4ef1e279bac9829f",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "than that of",
+     "exact": "sweet orange",
+     "postfix": "orange (367 Mb)",
+     "tags": [
+      {
+       "name": "valencia orange",
+       "uri": "http://identifiers.org/taxonomy/2711"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-cd802f2d667d11e814d8f1b650386c07",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "), 28.8% than",
+     "exact": "grape",
+     "postfix": "(475Mb) ( Jaillon",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-7d6e796bc6f63fb42a80cccf9b56340b",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "), 44.2% than",
+     "exact": "papaya",
+     "postfix": "(372Mb) ( Ming",
+     "tags": [
+      {
+       "name": "papaya",
+       "uri": "http://identifiers.org/taxonomy/3649"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-e01ad51aebd55541b96e9981bf4cdb2b",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and 33.6% than",
+     "exact": "cashew nut",
+     "postfix": "nut (443.2Mb) (",
+     "tags": [
+      {
+       "name": "macadamia nut",
+       "uri": "http://identifiers.org/taxonomy/60698"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-5090b627cdd864ead244bf91d91eaf43",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "were lesser than",
+     "exact": "citrus",
+     "postfix": "( Xu et",
+     "tags": [
+      {
+       "name": "microcitrus",
+       "uri": "http://identifiers.org/taxonomy/2706"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-4ca6b1a3f4d7df5a392d3b70f2611072",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "al., 2013 ),",
+     "exact": "grape",
+     "postfix": "( Jaillon et",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-1c01d2e97ccc4dddcf636c84a6db9f10",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "), and in",
+     "exact": "papaya",
+     "postfix": "( Ming et",
+     "tags": [
+      {
+       "name": "papaya",
+       "uri": "http://identifiers.org/taxonomy/3649"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-9128da4898dc47802a258609a94faa63",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "predicted genes than",
+     "exact": "citrus",
+     "postfix": "( Xu et",
+     "tags": [
+      {
+       "name": "microcitrus",
+       "uri": "http://identifiers.org/taxonomy/2706"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-1f5d799132208a6fba156568213645f7",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "al., 2013 ),",
+     "exact": "grape",
+     "postfix": "( Jaillon et",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-1c01d2e97ccc4dddcf636c84a6db9f10",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "2007 ), and",
+     "exact": "papaya",
+     "postfix": "( Ming et",
+     "tags": [
+      {
+       "name": "papaya",
+       "uri": "http://identifiers.org/taxonomy/3649"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-deb455e072c83fbdf3e390e2ac66d69c",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "variation in the",
+     "exact": "transposon",
+     "postfix": "amplification ( Bennetzen",
+     "tags": [
+      {
+       "name": "transposon",
+       "uri": "http://identifiers.org/taxonomy/2387"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-22a192816e4a45e97bcf72d1b8a648ec",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the ∼730 Mb",
+     "exact": "sorghum",
+     "postfix": "( Paterson et",
+     "tags": [
+      {
+       "name": "sorghum vulgare",
+       "uri": "http://identifiers.org/taxonomy/4558"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-1dee168a852e01ade9bb77dc4ba32707",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the ∼640 Mb",
+     "exact": "Eucalyptus",
+     "postfix": "genome is ∼50%",
+     "tags": [
+      {
+       "name": "eucalyptus",
+       "uri": "http://identifiers.org/taxonomy/3932"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-4f5b4a5423f39a4829c6d53e5348da05",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "shared by all",
+     "exact": "eudicots",
+     "postfix": "and inconsistent with",
+     "tags": [
+      {
+       "name": "eudicotyledons",
+       "uri": "http://identifiers.org/taxonomy/71240"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-3a46a57a49451001df31f8b05322ac4e",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "common ancestor of",
+     "exact": "Boswellia",
+     "postfix": "and Anacardium .",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-58423de544bbc2a4243825d5678a4c1c",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "of Boswellia and",
+     "exact": "Anacardium",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "anacardium",
+       "uri": "http://identifiers.org/taxonomy/171928"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-39e0a13198f69674afe21750a6ede5aa",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Previously,",
+     "exact": "eudicot",
+     "postfix": "-common hexaploidy (ECH) was",
+     "tags": [
+      {
+       "name": "eudicotyledons",
+       "uri": "http://identifiers.org/taxonomy/71240"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-703a3079b76e33d743e1412633c8db49",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "was found in",
+     "exact": "Arabidopsis",
+     "postfix": "( Initiative, 2000",
+     "tags": [
+      {
+       "name": "cardaminopsis",
+       "uri": "http://identifiers.org/taxonomy/3701"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-7848645b27897f086524dc7c25f02e8c",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Initiative, 2000 ),",
+     "exact": "grape",
+     "postfix": "( Jaillon et",
+     "tags": [
+      {
+       "name": "vitis labrusca x vitis vinifera",
+       "uri": "http://identifiers.org/taxonomy/105599"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-7ae8849a0b49570ea8c97781dd647d84",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "2007 ), and",
+     "exact": "citrus",
+     "postfix": "( Xu et",
+     "tags": [
+      {
+       "name": "microcitrus",
+       "uri": "http://identifiers.org/taxonomy/2706"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-ebaa48890cc04a6cf46098c780905554",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "those ancestral woody",
+     "exact": "plants",
+     "postfix": "that might circumvent",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-37ce82899a8b2a54662df1c6d9385d35",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "in B. sacra",
+     "exact": "tree",
+     "postfix": "populations; a better",
+     "tags": [
+      {
+       "name": "tree swifts",
+       "uri": "http://identifiers.org/taxonomy/46508"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-1f371cc2eedc4d6f140ca3d8ad970d1d",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "all studied vascular",
+     "exact": "plants",
+     "postfix": ", jasmonic acid (JA)",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-159fd2da070e0c3f5ce48cf386a4620f",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "studied vascular plants,",
+     "exact": "jasmonic acid",
+     "postfix": "acid (JA) and",
+     "tags": [
+      {
+       "name": "jasmonic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_18292"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-198adb8eb675689dc45ccaf2ade7f75a",
+     "type": "Chemicals",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "acid (JA) and",
+     "exact": "salicylic acid",
+     "postfix": "acid (SA) are",
+     "tags": [
+      {
+       "name": "salicylic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_16914"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-982efaff080ac6cf675f3f153bd6d38d",
+     "type": "Chemicals",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Boswellia",
+     "postfix": "resists the intensities",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-cf22b16c0ae8b7b3014a993d9196c1d0",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "with other wild",
+     "exact": "trees",
+     "postfix": "especially crops (",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-0e2cf4193cc7393133f4b74034def367",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "may improve the",
+     "exact": "tree",
+     "postfix": "’s wound healing and",
+     "tags": [
+      {
+       "name": "tree swifts",
+       "uri": "http://identifiers.org/taxonomy/46508"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-d68420edc15ab0941b3ce7dde675b6ba",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "phytohormones such as",
+     "exact": "gibberellins",
+     "postfix": "to wild tree-like",
+     "tags": [
+      {
+       "name": "gibberellin",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_24250"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-a6b0e70ae09572117ba59a7f62190662",
+     "type": "Chemicals",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "seen in other",
+     "exact": "plants",
+     "postfix": "( Li et",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-1c6ee94ee4d495e92e1751464c3d02ca",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "tissues by activating",
+     "exact": "terpenoids",
+     "postfix": "synthesis is prominent",
+     "tags": [
+      {
+       "name": "terpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35186"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-b7af3cfe2e1f0e1e522065559137f67d",
+     "type": "Chemicals",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "essential to studying",
+     "exact": "Boswellia",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-f5865d3e5e8b454515a572da27f47471",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "proposed precursors of",
+     "exact": "boswellic acids",
+     "postfix": "acids.",
+     "tags": [
+      {
+       "name": "cinnamic acids",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23252"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-671cb772c41e2624f6e36076de5da924",
+     "type": "Chemicals",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "involved in late",
+     "exact": "triterpene",
+     "postfix": "structural modifications (",
+     "tags": [
+      {
+       "name": "triterpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35191"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-c795d2477934b704f8b9d7fa85366a8b",
+     "type": "Chemicals",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "resin extraction from",
+     "exact": "trees",
+     "postfix": "( Al-Harrasi et",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-10de3416d603f7eb8505cb16c7bb78fd",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "also markedly affect",
+     "exact": "tree",
+     "postfix": "growth and tolerance",
+     "tags": [
+      {
+       "name": "tree swifts",
+       "uri": "http://identifiers.org/taxonomy/46508"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-5d8b8c7c3b57621d9dd76957dd2c39f9",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "a role in",
+     "exact": "boswellic acid",
+     "postfix": "acid synthesis pathway;",
+     "tags": [
+      {
+       "name": "boswellic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_192014"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-5913411c8959cccd760c1d9e36d00074",
+     "type": "Chemicals",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Geraniol",
+     "postfix": "related genes in",
+     "tags": [
+      {
+       "name": "geraniol",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17447"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-2e01af9b8066431b919b1082b2cb2d52",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Squalene",
+     "postfix": "related genes in",
+     "tags": [
+      {
+       "name": "squalene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15440"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC9249616#europepmc-8243fe13b23154dc503561b6cbb216c3",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Europe PMC"
+    }
+   ],
+   "fullTextIdList": [
+    "PMC9249616"
+   ]
+  },
+  {
+   "source": "MED",
+   "extId": "19296830",
+   "pmcid": "PMC2664784",
+   "annotations": [
+    {
+     "exact": "histone",
+     "tags": [
+      {
+       "name": "histone",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15358"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-81b462a6a1b8d656915c57bc73c1f494",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 8,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "Zinc",
+     "tags": [
+      {
+       "name": "Zinc",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_30185"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-80d37ea30354bbbf6a6c70a1e20e959f",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 12,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "enoyl",
+     "tags": [
+      {
+       "name": "enoyl",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23916"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-01d20caebdc8bf912bcb27d63c49a67d",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "heparan",
+     "tags": [
+      {
+       "name": "heparan",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_24500"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-ed4db1e89574e334f954772d6bd80c56",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "mouse",
+     "tags": [
+      {
+       "name": "mouse",
+       "uri": "http://identifiers.org/taxonomy/10090"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-136f08f094656371cd7793edfd98b46c",
+     "type": "Organisms",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "nucleoside diphosphate",
+     "tags": [
+      {
+       "name": "nucleoside diphosphate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_16862"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-93023608a9f7b678b37135f595c18a4d",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "polypeptide",
+     "tags": [
+      {
+       "name": "polypeptide",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15841"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-bb32bfa907ff0e9602b47b70b48d6d53",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 8,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "Drosophila",
+     "tags": [
+      {
+       "name": "Drosophila",
+       "uri": "http://identifiers.org/taxonomy/32281"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-06b59cfc9c5042ab67b8232e30a2024d",
+     "type": "Organisms",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 28,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "delta",
+     "tags": [
+      {
+       "name": "delta",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_36375"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-84b195c9d123ce6bb170dc6ed9f4262b",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "organic anion",
+     "tags": [
+      {
+       "name": "organic anion",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_25696"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-2580d9f11a83ddfcc7a270ceac5e16e0",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "S. cerevisiae",
+     "tags": [
+      {
+       "name": "S. cerevisiae",
+       "uri": "http://identifiers.org/taxonomy/4932"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-724bd37533f6bb3c232d5a758cb4c5e4",
+     "type": "Organisms",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 8,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "triphosphate",
+     "tags": [
+      {
+       "name": "triphosphate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_39949"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-09046147d558629dfef6e33ddd440849",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "Inositol",
+     "tags": [
+      {
+       "name": "Inositol",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_24848"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-df2cf1521a9d16fd8511494bcca2457d",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "Histone",
+     "tags": [
+      {
+       "name": "Histone",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15358"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-95c678865312b4ccf6d7d8238aff3f60",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 40,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "leucine",
+     "tags": [
+      {
+       "name": "leucine",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_25017"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-a12833337df0c05db2e3bd6da53797bc",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 2,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "glucocorticoid",
+     "tags": [
+      {
+       "name": "glucocorticoid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_24261"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-b4074e1b5bb8a326ccdccc761e51b54e",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S1.doc"
+    },
+    {
+     "exact": "polypeptide",
+     "tags": [
+      {
+       "name": "polypeptide",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15841"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-bb32bfa907ff0e9602b47b70b48d6d53",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 12,
+     "fileName": "1472-6882-9-6-S2.doc"
+    },
+    {
+     "exact": "Retinoic acid",
+     "tags": [
+      {
+       "name": "Retinoic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_26536"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-399aff341a44296c9817d9c13d6d7903",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S2.doc"
+    },
+    {
+     "exact": "yeast",
+     "tags": [
+      {
+       "name": "yeast",
+       "uri": "http://identifiers.org/taxonomy/4932"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-f23a62fa12de7761693df2b13515e53f",
+     "type": "Organisms",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S2.doc"
+    },
+    {
+     "exact": "histone",
+     "tags": [
+      {
+       "name": "histone",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15358"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-81b462a6a1b8d656915c57bc73c1f494",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S2.doc"
+    },
+    {
+     "exact": "heparan",
+     "tags": [
+      {
+       "name": "heparan",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_24500"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-ed4db1e89574e334f954772d6bd80c56",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S2.doc"
+    },
+    {
+     "exact": "tyrosine",
+     "tags": [
+      {
+       "name": "tyrosine",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_18186"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-a326ef2841fa65e6b84fe7ef8fca2bc2",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 2,
+     "fileName": "1472-6882-9-6-S2.doc"
+    },
+    {
+     "exact": "Zinc",
+     "tags": [
+      {
+       "name": "Zinc",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_30185"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-80d37ea30354bbbf6a6c70a1e20e959f",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S2.doc"
+    },
+    {
+     "exact": "gamma",
+     "tags": [
+      {
+       "name": "gamma",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_30212"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-8b83ab81a4f82c8ba5bf35ffaf4089ae",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S2.doc"
+    },
+    {
+     "exact": "delta",
+     "tags": [
+      {
+       "name": "delta",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_36375"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-84b195c9d123ce6bb170dc6ed9f4262b",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 8,
+     "fileName": "1472-6882-9-6-S2.doc"
+    },
+    {
+     "exact": "S. cerevisiae",
+     "tags": [
+      {
+       "name": "S. cerevisiae",
+       "uri": "http://identifiers.org/taxonomy/4932"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-724bd37533f6bb3c232d5a758cb4c5e4",
+     "type": "Organisms",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 16,
+     "fileName": "1472-6882-9-6-S2.doc"
+    },
+    {
+     "exact": "enoyl",
+     "tags": [
+      {
+       "name": "enoyl",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23916"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-01d20caebdc8bf912bcb27d63c49a67d",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S2.doc"
+    },
+    {
+     "exact": "histone",
+     "tags": [
+      {
+       "name": "histone",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15358"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-81b462a6a1b8d656915c57bc73c1f494",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 24,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "zinc",
+     "tags": [
+      {
+       "name": "zinc",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_30185"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-70c9e170180bb09f080a76c2e095c0e9",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 12,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "enoyl",
+     "tags": [
+      {
+       "name": "enoyl",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23916"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-01d20caebdc8bf912bcb27d63c49a67d",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "heparan",
+     "tags": [
+      {
+       "name": "heparan",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_24500"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-ed4db1e89574e334f954772d6bd80c56",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "tyrosine",
+     "tags": [
+      {
+       "name": "tyrosine",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_18186"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-a326ef2841fa65e6b84fe7ef8fca2bc2",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "nucleoside diphosphate",
+     "tags": [
+      {
+       "name": "nucleoside diphosphate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_16862"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-93023608a9f7b678b37135f595c18a4d",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "polypeptide",
+     "tags": [
+      {
+       "name": "polypeptide",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15841"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-bb32bfa907ff0e9602b47b70b48d6d53",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 12,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "Drosophila",
+     "tags": [
+      {
+       "name": "Drosophila",
+       "uri": "http://identifiers.org/taxonomy/32281"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-06b59cfc9c5042ab67b8232e30a2024d",
+     "type": "Organisms",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 20,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "yeast",
+     "tags": [
+      {
+       "name": "yeast",
+       "uri": "http://identifiers.org/taxonomy/4932"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-f23a62fa12de7761693df2b13515e53f",
+     "type": "Organisms",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "gamma",
+     "tags": [
+      {
+       "name": "gamma",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_30212"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-8b83ab81a4f82c8ba5bf35ffaf4089ae",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "delta",
+     "tags": [
+      {
+       "name": "delta",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_36375"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-84b195c9d123ce6bb170dc6ed9f4262b",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 8,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "organic anion",
+     "tags": [
+      {
+       "name": "organic anion",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_25696"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-2580d9f11a83ddfcc7a270ceac5e16e0",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "S. cerevisiae",
+     "tags": [
+      {
+       "name": "S. cerevisiae",
+       "uri": "http://identifiers.org/taxonomy/4932"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-724bd37533f6bb3c232d5a758cb4c5e4",
+     "type": "Organisms",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 20,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "triphosphate",
+     "tags": [
+      {
+       "name": "triphosphate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_39949"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-09046147d558629dfef6e33ddd440849",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "MMTV",
+     "tags": [
+      {
+       "name": "MMTV",
+       "uri": "http://identifiers.org/taxonomy/11757"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-fffc3ca8db1dce4a2e2023a1fafe81d0",
+     "type": "Organisms",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "inositol",
+     "tags": [
+      {
+       "name": "inositol",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_24848"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-ce7639c0405a2cbd467f553c81783fc5",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "arg",
+     "tags": [
+      {
+       "name": "arg",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_32685"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-82b166cd8ba799d33fab16763d0f3dd7",
+     "type": "Chemicals",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 2,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "exact": "frankincense",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#biostudies-cc48444d9ae1a6bdbe0accf0a257684a",
+     "type": "Organisms",
+     "section": "Supplementary material (http://purl.obolibrary.org/obo/IAO_0000326)",
+     "provider": "Biostudies",
+     "frequency": 4,
+     "fileName": "1472-6882-9-6-S3.doc"
+    },
+    {
+     "prefix": "oil derived from",
+     "exact": "Boswellia carteri",
+     "postfix": "carteri induces tumor",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/19296830#europepmc-34f917ed58df21b6dd19c432f1be906f",
+     "type": "Organisms",
+     "section": "Title (http://purl.org/dc/elements/1.1/title)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "obtained by tapping",
+     "exact": "Boswellia trees",
+     "postfix": "trees.",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/19296830#europepmc-f108b9b5fc14f814cbcee97a0432eb13",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "frankincense oil is",
+     "exact": "boswellic acid",
+     "postfix": "acid, a component",
+     "tags": [
+      {
+       "name": "boswellic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_192014"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/19296830#europepmc-91b3fa2184954f297fbb5ab281b5e406",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "was investigated in",
+     "exact": "human",
+     "postfix": "bladder cancer J82",
+     "tags": [
+      {
+       "name": "human",
+       "uri": "http://identifiers.org/taxonomy/9606"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/19296830#europepmc-f9a2f06738b9f9d6d4ef86755cce8487",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Frankincense",
+     "postfix": "resin is obtained",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-a063ec2eb334a83303d93243c0ef17d9",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "is obtained from",
+     "exact": "trees",
+     "postfix": "of the genus",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-16117800bfbe777e7451d753b491d301",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "of the genus",
+     "exact": "Boswellia",
+     "postfix": "(family Burseraceae).",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-ed7b956b6b052011b2b93e132afc0870",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "genus Boswellia (family",
+     "exact": "Burseraceae",
+     "postfix": ").",
+     "tags": [
+      {
+       "name": "frankincense family",
+       "uri": "http://identifiers.org/taxonomy/4014"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-800a9b1ee79f5c6959b79685bc42b9c2",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "trunks of the",
+     "exact": "trees",
+     "postfix": "to produce exuded",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-36d1b2fa8cc2af2e4922795ce3cbe4b9",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and varieties of",
+     "exact": "frankincense",
+     "postfix": "trees, including Boswellia",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-0b1e5a1d1c51008fdf04204cfc38165c",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "varieties of frankincense",
+     "exact": "trees",
+     "postfix": ", including Boswellia serrata",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-1917c1acd2033bb78ff8e59c6c0c8bbd",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "frankincense trees, including",
+     "exact": "Boswellia serrata",
+     "postfix": "serrata in India,",
+     "tags": [
+      {
+       "name": "boswellia serrata",
+       "uri": "http://identifiers.org/taxonomy/613112"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-c4fda45f16956b08c4b611f59f9b3431",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "serrata in India,",
+     "exact": "Boswellia carteri",
+     "postfix": "carteri in East",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-a72ad3f0fce017361fdea94b0cfb628f",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Africa and China,",
+     "exact": "Boswellia frereana",
+     "postfix": "frereana in Somalia,",
+     "tags": [
+      {
+       "name": "boswellia frereana",
+       "uri": "http://identifiers.org/taxonomy/246344"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-b1fee1649798e98a98fab3a30c2fc47b",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "in Somalia, and",
+     "exact": "Boswellia sacra",
+     "postfix": "sacra in Arabia,",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-db17196b3509c7a65438073f486bad71",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "The resins of",
+     "exact": "Boswellia carteri",
+     "postfix": "carteri and Boswellia",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-7b88829488b3b8ebbbffc222db6b1659",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Boswellia carteri and",
+     "exact": "Boswellia serrata",
+     "postfix": "serrata have been",
+     "tags": [
+      {
+       "name": "boswellia serrata",
+       "uri": "http://identifiers.org/taxonomy/613112"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-0fffcd50b3a4241eb7a42258750ef2b6",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Boswellia serrata",
+     "postfix": "serrata extract also",
+     "tags": [
+      {
+       "name": "boswellia serrata",
+       "uri": "http://identifiers.org/taxonomy/613112"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-803d16bd5699641e1fcf4498ff098ff7",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Additionally, extracts from",
+     "exact": "Boswellia",
+     "postfix": "species gum resins",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-370e5994ecdfc4128e6388aa1e2e09ec",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "pro-apoptotic activities in",
+     "exact": "rat",
+     "postfix": "astrocytoma cell lines",
+     "tags": [
+      {
+       "name": "zitter rats",
+       "uri": "http://identifiers.org/taxonomy/10116"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-660766d9f0127c16251e8e8f573a7c51",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "] and in",
+     "exact": "human",
+     "postfix": "leukemia cell lines",
+     "tags": [
+      {
+       "name": "human",
+       "uri": "http://identifiers.org/taxonomy/9606"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-7e1f6d6235542851aa922aa339024a50",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "in chemically induced",
+     "exact": "mouse",
+     "postfix": "skin cancer models",
+     "tags": [
+      {
+       "name": "transgenic mice",
+       "uri": "http://identifiers.org/taxonomy/10090"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-60744d93a41780eab911de5b2fde1c1f",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "reported that",
+     "exact": "ethanol",
+     "postfix": "extract of Boswellia",
+     "tags": [
+      {
+       "name": "ethanol",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_16236"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-f74be9f39cfc35292ce8e2f73dea38c9",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "ethanol extract of",
+     "exact": "Boswellia carteri",
+     "postfix": "carteri resin comprises",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-55f9c50e9a15817a9f43157c4f853efe",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "resin comprises 7",
+     "exact": "boswellic acids",
+     "postfix": "acids [ 4",
+     "tags": [
+      {
+       "name": "cinnamic acids",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23252"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-b049d8d9ed725f231dd7e6ffebce0f40",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "reported that",
+     "exact": "methanol",
+     "postfix": "extract of Boswellia",
+     "tags": [
+      {
+       "name": "methanol",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17790"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-e103899c4ddf29d97451911d1433a03c",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "methanol extract of",
+     "exact": "Boswellia carteri",
+     "postfix": "carteri resin consists",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-7cf8e0481e96091dd8b2eb80fa1ce1a4",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "consists of 15",
+     "exact": "triterpene acids",
+     "postfix": "acids, including boswellic",
+     "tags": [
+      {
+       "name": "cinnamic acids",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23252"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-0c1fe403942bcf743cac3dca71ccd536",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "triterpene acids, including",
+     "exact": "boswellic acids",
+     "postfix": "acids, and 2",
+     "tags": [
+      {
+       "name": "cinnamic acids",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23252"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-4604e6d1e3b72be946ba2c16ac6e3f06",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "acids, and 2",
+     "exact": "cembrane-type diterpenes",
+     "postfix": "diterpenes [ 12",
+     "tags": [
+      {
+       "name": "intermediate-density lipoprotein",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_132933"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-8c339d98c4168e5fdb20bd05d53bb192",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "11-",
+     "exact": "keto",
+     "postfix": "-β-boswellic acid, the most",
+     "tags": [
+      {
+       "name": "keto mycolate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_87711"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-ae470e01586145e0651db30f8271a894",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "11-keto-β-",
+     "exact": "boswellic acid",
+     "postfix": "acid, the most",
+     "tags": [
+      {
+       "name": "boswellic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_192014"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-24d55a69c68a81977e8103435765267e",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "resin, selectively blocks",
+     "exact": "leukotriene",
+     "postfix": "biosynthesis through inhibitin",
+     "tags": [
+      {
+       "name": "leukotriene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_25029"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-9e93b73d901db0c371482bdd89cf59e7",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "5-lipoxygenase activity in",
+     "exact": "rat",
+     "postfix": "neutrophilic granulocytes [",
+     "tags": [
+      {
+       "name": "zitter rats",
+       "uri": "http://identifiers.org/taxonomy/10116"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-06be2b3379821c58fc6006af2fd36f7d",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "a chemically induced",
+     "exact": "mouse",
+     "postfix": "ulcerative colitis model",
+     "tags": [
+      {
+       "name": "transgenic mice",
+       "uri": "http://identifiers.org/taxonomy/10090"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-476f267053d5f02f86fc42e66472b892",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Boswellic acids",
+     "postfix": "acids also prevent",
+     "tags": [
+      {
+       "name": "cinnamic acids",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23252"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-a5848784946d438a379f5809ca4675a3",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "acids also prevent endotoxin/",
+     "exact": "galactosamine",
+     "postfix": "-induced hepatitis in mice",
+     "tags": [
+      {
+       "name": "galactosamine",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_24156"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-a6c082125395389bf7bbe53caa0d8cf4",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "ctosamine-induced hepatitis in",
+     "exact": "mice",
+     "postfix": "[ 15 ].",
+     "tags": [
+      {
+       "name": "mus sp.",
+       "uri": "http://identifiers.org/taxonomy/10095"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-635c3d242733971449bc1bcaf7a59314",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "In addition,",
+     "exact": "boswellic acids",
+     "postfix": "acids have been",
+     "tags": [
+      {
+       "name": "cinnamic acids",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23252"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-98aceb2d880de4620cefcdb0711ebd4b",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "effects in multiple",
+     "exact": "human",
+     "postfix": "cancer cell lines",
+     "tags": [
+      {
+       "name": "human",
+       "uri": "http://identifiers.org/taxonomy/9606"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-aac3e702a18d158386ecead5e91f10b2",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the contribution of",
+     "exact": "boswellic acids",
+     "postfix": "acids, it is",
+     "tags": [
+      {
+       "name": "cinnamic acids",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23252"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-e87e9d7aee40e9ebef9d9f98721cedfb",
+     "type": "Chemicals",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "itamin solution, non-essential",
+     "exact": "amino acids",
+     "postfix": "acids, epidermal growth",
+     "tags": [
+      {
+       "name": "palmitoyl amino acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_25838"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-ede6b45cca65ba2c0357db3bb7daeac2",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "or (EGF), insulin-transferrin-",
+     "exact": "sodium",
+     "postfix": "selenite (ITS) media",
+     "tags": [
+      {
+       "name": "sodium",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_26712"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-d3192219d4cc63e32f0c43af7f9221ee",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "F), insulin-transferrin-sodium",
+     "exact": "selenite",
+     "postfix": "(ITS) media supplement,",
+     "tags": [
+      {
+       "name": "selenite gypsum",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_48839"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-9a7c9ea806520a82e9f44fb4f32726a3",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "(ITS) media supplement,",
+     "exact": "sodium",
+     "postfix": "pyruvate, and penicillin-strep",
+     "tags": [
+      {
+       "name": "sodium",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_26712"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-8b12167ca691983bd2aef06dfea1dbf5",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "media supplement, sodium",
+     "exact": "pyruvate",
+     "postfix": ", and penicillin-streptomycin ",
+     "tags": [
+      {
+       "name": "pyruvate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_15361"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-51cd14139e327b45464a7bde29b13250",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "sodium pyruvate, and",
+     "exact": "penicillin",
+     "postfix": "-streptomycin were purchased f",
+     "tags": [
+      {
+       "name": "penicillin",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17334"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-b51bbdf745e192167a15617fe436c6fa",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "dium pyruvate, and penicillin-",
+     "exact": "streptomycin",
+     "postfix": "were purchased from",
+     "tags": [
+      {
+       "name": "streptomycin",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17076"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-0defe64eefb1c540028c1648b7dc83d5",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "containing 1,200 mg/ml",
+     "exact": "frankincense gum",
+     "postfix": "gum resin was",
+     "tags": [
+      {
+       "name": "gellan gum",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_85248"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-7aa3563e2d6aa9f8fc8838d4dd7faa9b",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Trypan blue",
+     "postfix": "blue was purchased",
+     "tags": [
+      {
+       "name": "trypan blue",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_78897"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-c31f0d83e389e19a919c7cb08a09b20e",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Human",
+     "postfix": "bladder cell lines",
+     "tags": [
+      {
+       "name": "human",
+       "uri": "http://identifiers.org/taxonomy/9606"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-6df033832117a18e8303b3495be69f2c",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "oorly differentiated, invasive",
+     "exact": "human",
+     "postfix": "transitional cell bladder",
+     "tags": [
+      {
+       "name": "human",
+       "uri": "http://identifiers.org/taxonomy/9606"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-1f534d1011e3d425cab95549acb1a2cf",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "0.1 mM non-essential",
+     "exact": "amino acids",
+     "postfix": "acids, 1 mM",
+     "tags": [
+      {
+       "name": "palmitoyl amino acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_25838"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-1c199a56e584ee305079bae737fe56b2",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "acids, 1 mM",
+     "exact": "sodium pyruvate",
+     "postfix": "pyruvate, 2% MEM",
+     "tags": [
+      {
+       "name": "sodium pyruvate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_50144"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-918aba5c292c510d9863e1fe15251469",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "solution, 100 units/ml",
+     "exact": "penicillin",
+     "postfix": ", and 100 μg/ml",
+     "tags": [
+      {
+       "name": "penicillin",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17334"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-ecc8351440f6c4267f13c9dd129644db",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and 100 μg/ml",
+     "exact": "streptomycin",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "streptomycin",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17076"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-63bd8b61432b4673b657b858fa565e6d",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "culture of normal",
+     "exact": "human",
+     "postfix": "urothelium and immortalized",
+     "tags": [
+      {
+       "name": "human",
+       "uri": "http://identifiers.org/taxonomy/9606"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-e3595c6423e40e0cb8d6ae5fee2348e8",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "construct containing the",
+     "exact": "SV40",
+     "postfix": "large T antigen",
+     "tags": [
+      {
+       "name": "sv40",
+       "uri": "http://identifiers.org/taxonomy/1891767"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-df2bdbbd01b19b1b51e809b32e469015",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "supplement, 100 units/ml",
+     "exact": "penicillin",
+     "postfix": ", and 100 μg/ml",
+     "tags": [
+      {
+       "name": "penicillin",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17334"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-a8eb28372ba029e05fbbc20c2ad5ee6d",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and 100 μg/ml",
+     "exact": "streptomycin",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "streptomycin",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17076"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-63bd8b61432b4673b657b858fa565e6d",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Trypan blue",
+     "postfix": "blue exclusion was",
+     "tags": [
+      {
+       "name": "trypan blue",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_78897"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-83dd144a5a3d85627841f42e65e51b87",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "of 0.4% (w/v)",
+     "exact": "trypan blue",
+     "postfix": "blue solution.",
+     "tags": [
+      {
+       "name": "trypan blue",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_78897"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-c3447ca1d3c6ea65f79fb034d88f04f4",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the percentage of",
+     "exact": "trypan blue",
+     "postfix": "blue positive cells",
+     "tags": [
+      {
+       "name": "trypan blue",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_78897"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-9c1c5783bd83f1ee940b3a958ce832a1",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "after priming with",
+     "exact": "T7",
+     "postfix": "-oligo-dT, and cRNA was",
+     "tags": [
+      {
+       "name": "t7 bacteriophage",
+       "uri": "http://identifiers.org/taxonomy/10760"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-df10070881145f1172c387ca43aa5b8f",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "vitro from the",
+     "exact": "T7",
+     "postfix": "promoter while incorporating",
+     "tags": [
+      {
+       "name": "t7 bacteriophage",
+       "uri": "http://identifiers.org/taxonomy/10760"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-2e5d539c216189abcfdb6479e3311123",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "overnight to Illumina",
+     "exact": "human",
+     "postfix": "Ref-8 version 3",
+     "tags": [
+      {
+       "name": "human",
+       "uri": "http://identifiers.org/taxonomy/9606"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-379ce2ad7d1d1bc6b0571c575c16878c",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "immersed in 2%",
+     "exact": "agarose",
+     "postfix": ", and subjected to",
+     "tags": [
+      {
+       "name": "agarose",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_2511"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-282dc837f79a1e4dba671cfab86ff4de",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "on a 2%",
+     "exact": "agarose",
+     "postfix": "gel; images of",
+     "tags": [
+      {
+       "name": "agarose",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_2511"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-33633943c4a26c195960c8e9193f4eeb",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "gel; images of",
+     "exact": "ethidium bromide",
+     "postfix": "bromide stained gels",
+     "tags": [
+      {
+       "name": "ethidium bromide",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_4883"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-4f85b25c562612ed6bc02637758100cd",
+     "type": "Chemicals",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "not tumorigenic in",
+     "exact": "nude mice",
+     "postfix": "mice [ 26",
+     "tags": [
+      {
+       "name": "transgenic mice",
+       "uri": "http://identifiers.org/taxonomy/10090"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-dc0a1601b13ac56172c968c61661dce5",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "UROtsa cells expressed",
+     "exact": "SV40",
+     "postfix": "large T antigen,",
+     "tags": [
+      {
+       "name": "sv40",
+       "uri": "http://identifiers.org/taxonomy/1891767"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-18e45fbce786d81e13f84c460df053f5",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "of tumors in",
+     "exact": "nude mice",
+     "postfix": "mice [ 23",
+     "tags": [
+      {
+       "name": "transgenic mice",
+       "uri": "http://identifiers.org/taxonomy/10090"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-cea9bb2fbfcfcb35cd686114893555da",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Trypan blue",
+     "postfix": "blue exclusion produced",
+     "tags": [
+      {
+       "name": "trypan blue",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_78897"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-6fe03ef6d75f616370a69d964589b0ac",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "acetylase/N-sulfotransferase (",
+     "exact": "heparan",
+     "postfix": "glucosaminyl) 2], oviductal",
+     "tags": [
+      {
+       "name": "heparan",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_24500"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-4d97f30e50d770ac49283d05c725fb4c",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "containing 5, and",
+     "exact": "zinc",
+     "postfix": "finger and BTB",
+     "tags": [
+      {
+       "name": "zinc",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_27364"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-62ea8d242231ffcbc34b7a89ec5074e9",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Agarose",
+     "postfix": "gel electrophoresis results",
+     "tags": [
+      {
+       "name": "agarose",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_2511"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-5856f86f8ba55652b5c2c4da6517927c",
+     "type": "Chemicals",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "cell viability in",
+     "exact": "human",
+     "postfix": "bladder carcinoma J82",
+     "tags": [
+      {
+       "name": "human",
+       "uri": "http://identifiers.org/taxonomy/9606"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-7f3a6f942d2c801f670c9b57fe15000f",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "sandalwood oil (",
+     "exact": "Santalum album",
+     "postfix": "album ), balsam",
+     "tags": [
+      {
+       "name": "white sandalwood",
+       "uri": "http://identifiers.org/taxonomy/35974"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-5a7508aaead3f3e93315fb039b6f0c02",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Santalum album ),",
+     "exact": "balsam fir",
+     "postfix": "fir oil (",
+     "tags": [
+      {
+       "name": "balsam fir",
+       "uri": "http://identifiers.org/taxonomy/90345"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-a09d33e6eb1b045c923ac26fc1934887",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "fir oil (",
+     "exact": "Abies balsamea",
+     "postfix": "balsamea ), palo",
+     "tags": [
+      {
+       "name": "balsam fir",
+       "uri": "http://identifiers.org/taxonomy/90345"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-b4dcec9e1d39be4da5b7dc35cfdad404",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "santo oil (",
+     "exact": "Bursera graveolens",
+     "postfix": "graveolens ), and",
+     "tags": [
+      {
+       "name": "palo santo",
+       "uri": "http://identifiers.org/taxonomy/300214"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-b001a7626c1abe915b20cfd712574b35",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "tsuga oil (",
+     "exact": "Tsuga canadensis",
+     "postfix": "canadensis ) (Young",
+     "tags": [
+      {
+       "name": "tsuga canadensis",
+       "uri": "http://identifiers.org/taxonomy/66173"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-8d64236348a14df58411fb0542001053",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "than pure, specific",
+     "exact": "boswellic acids",
+     "postfix": "acids [ 9",
+     "tags": [
+      {
+       "name": "cinnamic acids",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23252"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-8740fb5b5798701e127c6fe15efabf2d",
+     "type": "Chemicals",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "proliferation in a",
+     "exact": "human",
+     "postfix": "hepatocellular liver carcinoma",
+     "tags": [
+      {
+       "name": "human",
+       "uri": "http://identifiers.org/taxonomy/9606"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-8502677432f40fcb74eec80d4d36d8f7",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "skin cells in",
+     "exact": "horses",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "horses",
+       "uri": "http://identifiers.org/taxonomy/9788"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-fbe5c35b68fea1c8c4943cd83e56906a",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "using bladder cancer",
+     "exact": "animal",
+     "postfix": "models.",
+     "tags": [
+      {
+       "name": "rodents",
+       "uri": "http://identifiers.org/taxonomy/9989"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-e7d1ad68d6d53bf1dc8667a0053617bd",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "cell lines and",
+     "exact": "animal",
+     "postfix": "models need to",
+     "tags": [
+      {
+       "name": "rodents",
+       "uri": "http://identifiers.org/taxonomy/9989"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2664784#europepmc-7de4f5259b7bdb9b06ce712e0060fe76",
+     "type": "Organisms",
+     "section": "Conclusion (http://purl.obolibrary.org/obo/IAO_0000615)",
+     "provider": "Europe PMC"
+    }
+   ],
+   "fullTextIdList": [
+    "PMC2664784"
+   ]
+  }
+ ]
+}

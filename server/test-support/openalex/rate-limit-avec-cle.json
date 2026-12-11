@@ -1,0 +1,32 @@
+{
+ "demande": "https://api.openalex.org/rate-limit",
+ "enregistre_le": "2026-12-11",
+ "source": "documentation (help.openalex.org/api/authentication, « Keeping tabs on your usage »), pas une réponse enregistrée : /rate-limit demande une clé",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json"
+ },
+ "corps": {
+  "api_key": "abc...xyz",
+  "rate_limit": {
+   "daily_budget_usd": 1,
+   "daily_used_usd": 0.284,
+   "daily_remaining_usd": 0.716,
+   "prepaid_balance_usd": 0,
+   "resets_at": "2026-12-12T00:00:00.000Z",
+   "resets_in_seconds": 10612,
+   "per_second_limits": {
+    "all_requests": 30,
+    "searches_with_more_than_5_boolean_operators": 2,
+    "filters_with_more_than_10_topic_or_concept_ids": 1,
+    "semantic_search": 1,
+    "docs": "https://help.openalex.org/api/authentication/#rate-limits"
+   },
+   "endpoint_costs_usd": {
+    "singleton": 0,
+    "list": 0.0001,
+    "search": 0.001
+   }
+  }
+ }
+}
