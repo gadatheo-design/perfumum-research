@@ -7,6 +7,7 @@ import * as db from "../db";
 import { or, lt } from "drizzle-orm";
 import { invokeLLM } from "../_core/llm";
 import { molecules, plants } from "../../drizzle/schema";
+import { sqlInt, SQL_OFFSET_MAX } from "../db/sqlInt";
 
 export const bibliographyRouter = router({
     // Lister toutes les références avec filtres
@@ -232,13 +233,13 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) return [];
         const { sql } = await import('drizzle-orm');
-        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
+        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
            FROM bibliography_entries be
            INNER JOIN bibliography_entity_links bel ON bel.bibliography_id = be.id
            WHERE bel.entity_type = 'molecule' AND bel.entity_id = ${input.moleculeId}
            LIMIT 20`
-        ));
+        );
         // MySQL2 execute returns [rows, fields]
         return Array.isArray(result) ? result[0] as Record<string, unknown>[] : [];
       }),
@@ -250,13 +251,13 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) return [];
         const { sql } = await import('drizzle-orm');
-        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
+        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
            FROM bibliography_entries be
            INNER JOIN bibliography_entity_links bel ON bel.bibliography_id = be.id
            WHERE bel.entity_type = 'plant' AND bel.entity_id = ${input.plantId}
            LIMIT 20`
-        ));
+        );
         // MySQL2 execute returns [rows, fields]
         return Array.isArray(result) ? result[0] as Record<string, unknown>[] : [];
       }),
@@ -275,15 +276,15 @@ export const bibliographyRouter = router({
         const { sql } = await import('drizzle-orm');
 
         // 1. Récupérer les références sans liaisons
-        const unlinkedResult = await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(sql.raw(
-          `SELECT id, title, abstract, research_domain, keywords
+        const unlinkedResult = await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(
+          sql`SELECT id, title, abstract, research_domain, keywords
            FROM bibliography_entries
            WHERE NOT EXISTS (
              SELECT 1 FROM bibliography_entity_links bel WHERE bel.bibliography_id = bibliography_entries.id
            )
            ORDER BY id
-           LIMIT ${input.batchSize} OFFSET ${input.offset}`
-        ));
+           LIMIT ${sqlInt(input.batchSize, { min: 1, max: 20 })} OFFSET ${sqlInt(input.offset, { min: 0, max: SQL_OFFSET_MAX })}`
+        );
         const unlinked: Record<string,unknown>[] = Array.isArray(unlinkedResult) ? unlinkedResult[0] as Record<string,unknown>[] : [];
         if (unlinked.length === 0) return { processed: 0, linked: 0, message: 'Aucune référence non liée trouvée' };
 
@@ -350,10 +351,10 @@ export const bibliographyRouter = router({
               );
               if (plant) {
                 try {
-                  await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(sql.raw(
-                    `INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
+                  await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(
+                    sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
                      VALUES (${ref.id}, 'plant', ${plant.id}, 'primary_source', 75, 'Lié automatiquement par LLM', NOW())`
-                  ));
+                  );
                   refLinked++;
                 } catch {}
               }
@@ -366,10 +367,10 @@ export const bibliographyRouter = router({
               );
               if (mol) {
                 try {
-                  await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(sql.raw(
-                    `INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
+                  await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(
+                    sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
                      VALUES (${ref.id}, 'molecule', ${mol.id}, 'chemical', 75, 'Lié automatiquement par LLM', NOW())`
-                  ));
+                  );
                   refLinked++;
                 } catch {}
               }
@@ -572,13 +573,13 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) return [];
         const { sql } = await import('drizzle-orm');
-        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
+        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
            FROM bibliography_entries be
            INNER JOIN bibliography_entity_links bel ON bel.bibliography_id = be.id
            WHERE bel.entity_type = 'recette' AND bel.entity_id = ${input.recetteId}
            LIMIT 20`
-        ));
+        );
         return Array.isArray(result) ? result[0] as Record<string, unknown>[] : [];
       }),
 
@@ -589,13 +590,13 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) return [];
         const { sql } = await import('drizzle-orm');
-        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
+        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
            FROM bibliography_entries be
            INNER JOIN bibliography_entity_links bel ON bel.bibliography_id = be.id
            WHERE bel.entity_type = 'terroir' AND bel.entity_id = ${input.terroirId}
            LIMIT 20`
-        ));
+        );
         return Array.isArray(result) ? result[0] as Record<string, unknown>[] : [];
       }),
 
@@ -606,14 +607,14 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) return [];
         const { sql } = await import('drizzle-orm');
-        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore, bel.relevance as linkRelevance, bel.notes as linkNotes
+        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore, bel.relevance as linkRelevance, bel.notes as linkNotes
            FROM bibliography_entries be
            INNER JOIN bibliography_axis_links bel ON bel.bibliography_id = be.id
            WHERE bel.axis_id = ${input.axisId}
            ORDER BY be.relevance_score DESC
            LIMIT 50`
-        ));
+        );
         return Array.isArray(result) ? result[0] as Record<string, unknown>[] : [];
       }),
 
@@ -630,10 +631,10 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
-        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-           VALUES (${input.bibliographyId}, 'recette', ${input.recetteId}, ${JSON.stringify(input.linkType || 'formulation')}, ${input.relevanceScore || 70}, ${JSON.stringify(input.notes || '')}, NOW())`
-        ));
+        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
+           VALUES (${input.bibliographyId}, 'recette', ${input.recetteId}, ${input.linkType || 'formulation'}, ${input.relevanceScore || 70}, ${input.notes || ''}, NOW())`
+        );
         return { success: true };
       }),
 
@@ -650,10 +651,10 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
-        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-           VALUES (${input.bibliographyId}, 'terroir', ${input.terroirId}, ${JSON.stringify(input.linkType || 'geographic')}, ${input.relevanceScore || 70}, ${JSON.stringify(input.notes || '')}, NOW())`
-        ));
+        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
+           VALUES (${input.bibliographyId}, 'terroir', ${input.terroirId}, ${input.linkType || 'geographic'}, ${input.relevanceScore || 70}, ${input.notes || ''}, NOW())`
+        );
         return { success: true };
       }),
 
@@ -670,10 +671,10 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
-        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-           VALUES (${input.bibliographyId}, 'plant', ${input.plantId}, ${JSON.stringify(input.linkType || 'primary_source')}, ${input.relevanceScore || 75}, ${JSON.stringify(input.notes || '')}, NOW())`
-        ));
+        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
+           VALUES (${input.bibliographyId}, 'plant', ${input.plantId}, ${input.linkType || 'primary_source'}, ${input.relevanceScore || 75}, ${input.notes || ''}, NOW())`
+        );
         return { success: true };
       }),
 
@@ -690,10 +691,10 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
-        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-           VALUES (${input.bibliographyId}, 'molecule', ${input.moleculeId}, ${JSON.stringify(input.linkType || 'chemical')}, ${input.relevanceScore || 75}, ${JSON.stringify(input.notes || '')}, NOW())`
-        ));
+        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
+           VALUES (${input.bibliographyId}, 'molecule', ${input.moleculeId}, ${input.linkType || 'chemical'}, ${input.relevanceScore || 75}, ${input.notes || ''}, NOW())`
+        );
         return { success: true };
       }),
 
@@ -903,7 +904,7 @@ export const bibliographyRouter = router({
         if (!dbConn) return { results: [], total: 0, moleculeName: "" };
         const { sql } = await import("drizzle-orm");
         const molResult = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
-          sql.raw(`SELECT name, cas_number, iupac_name FROM molecules WHERE id = ${input.moleculeId} LIMIT 1`)
+          sql`SELECT name, cas_number, iupac_name FROM molecules WHERE id = ${input.moleculeId} LIMIT 1`
         );
         const molRows = Array.isArray(molResult) ? molResult[0] as Record<string, unknown>[] : [];
         if (!molRows[0]) return { results: [], total: 0, moleculeName: "" };
