@@ -50,16 +50,37 @@ export function fakeFetch(repondre: (url: URL, index: number) => Response | Prom
   return { fetch: fetchImpl, calls };
 }
 
-/** Une horloge de test : `sleep` avance le temps sans attendre. */
+/**
+ * Une horloge de test : `sleep` n'attend pas, il avance le temps. Plusieurs attentes lancées
+ * ensemble se réveillent dans l'ordre de leur échéance, comme avec une vraie horloge.
+ */
 export function fakeClock(depart = Date.UTC(2026, 11, 11, 10, 0, 0)) {
   let maintenant = depart;
   const attentes: number[] = [];
+  const file: Array<{ echeance: number; reveiller: () => void }> = [];
+  let planifie = false;
+  const planifier = () => {
+    if (planifie) return;
+    planifie = true;
+    // Une tâche, pas une microtâche : le code réveillé a fini de courir avant le réveil suivant.
+    setTimeout(() => {
+      planifie = false;
+      file.sort((a, b) => a.echeance - b.echeance);
+      const prochaine = file.shift();
+      if (!prochaine) return;
+      maintenant = Math.max(maintenant, prochaine.echeance);
+      prochaine.reveiller();
+      if (file.length > 0) planifier();
+    }, 0);
+  };
   return {
     now: () => maintenant,
-    sleep: async (ms: number) => {
-      attentes.push(ms);
-      maintenant += ms;
-    },
+    sleep: (ms: number) =>
+      new Promise<void>(resolve => {
+        attentes.push(ms);
+        file.push({ echeance: maintenant + ms, reveiller: resolve });
+        planifier();
+      }),
     avancer: (ms: number) => {
       maintenant += ms;
     },

@@ -316,7 +316,7 @@ describe("client OpenAlex : lecture par lots de DOI", () => {
     const net = fakeFetch(url => responseOf(recorded(url.pathname === "/works" ? "lot-doi" : "lecture-doi-absent")), horloge.now);
     const client = createOpenAlexClient({ apiKey: null, fetch: net.fetch, ...horloge });
     const lus = await client.getWorksByDoi(["10.5530/pc.2015.3.7", "10.1000/a,b|c"]);
-    const chemins = net.calls.map(call => new URL(call.url).pathname).sort();
+    const chemins = net.calls.map(call => decodeURIComponent(new URL(call.url).pathname)).sort();
     expect(chemins).toEqual(["/works", "/works/https://doi.org/10.1000/a,b|c"].sort());
     expect(new URL(net.calls.find(call => new URL(call.url).pathname === "/works")!.url).searchParams.get("filter")).toBe("doi:10.5530/pc.2015.3.7");
     expect(lus.works.get("10.1000/a,b|c")).toBeNull();
