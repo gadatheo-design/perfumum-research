@@ -505,14 +505,15 @@ export const bibliographyRouter = router({
     // ─── Importer un article PubMed dans PERFUMUM + lien molécule ──────────────
     importFromPubMed: protectedProcedure
       .input(z.object({
-        pmid: z.string(),
+        // Un PMID n'est fait que de chiffres (le site envoie String(nombre)).
+        pmid: z.string().regex(/^\d{1,10}$/, "PMID : des chiffres seulement"),
         title: z.string(),
         firstAuthor: z.string().optional(),
         year: z.number().nullable().optional(),
         journal: z.string().optional(),
         doi: z.string().nullable().optional(),
         url: z.string(),
-        moleculeId: z.number().optional(),
+        moleculeId: z.number().int().positive().optional(),
         moleculeName: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
@@ -521,11 +522,12 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
-        const existingResult = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
+        // Requêtes paramétrées : chaque valeur de l'entrée part en paramètre lié.
+        const existingResult = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
           doi
-            ? `SELECT id FROM bibliography_entries WHERE doi = ${JSON.stringify(doi)} LIMIT 1`
-            : `SELECT id FROM bibliography_entries WHERE notes LIKE '%PMID:${pmid}%' LIMIT 1`
-        ));
+            ? sql`SELECT id FROM bibliography_entries WHERE doi = ${doi} LIMIT 1`
+            : sql`SELECT id FROM bibliography_entries WHERE notes LIKE ${`%PMID:${pmid}%`} LIMIT 1`
+        );
         const existingRows = Array.isArray(existingResult) ? existingResult[0] as Record<string, unknown>[] : [];
         let entryId: number = 0;
         if (existingRows.length > 0) {
@@ -550,14 +552,14 @@ export const bibliographyRouter = router({
         }
         // Créer le lien molécule ↔ publication si moleculeId fourni
         if (moleculeId && entryId) {
-          const linkExists = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-            `SELECT id FROM bibliography_entity_links WHERE bibliography_id = ${entryId} AND entity_type = 'molecule' AND entity_id = ${moleculeId} LIMIT 1`
-          ));
+          const linkExists = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+            sql`SELECT id FROM bibliography_entity_links WHERE bibliography_id = ${entryId} AND entity_type = 'molecule' AND entity_id = ${moleculeId} LIMIT 1`
+          );
           const linkRows = Array.isArray(linkExists) ? linkExists[0] as Record<string, unknown>[] : [];
           if (linkRows.length === 0) {
-            await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-              `INSERT INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at) VALUES (${entryId}, 'molecule', ${moleculeId}, 'chemical', 70, 'Importé depuis PubMed', NOW())`
-            ));
+            await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+              sql`INSERT INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at) VALUES (${entryId}, 'molecule', ${moleculeId}, 'chemical', 70, 'Importé depuis PubMed', NOW())`
+            );
           }
         }
         return { success: true, entryId, alreadyExisted: existingRows.length > 0 };
