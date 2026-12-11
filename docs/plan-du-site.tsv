@@ -86,6 +86,7 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /admin/sources/documents	admin	/admin/sources/documents	rubrique		Documents de travail de Ted	outil	non	ajoutée le 11.12 (lot L2, étape 3) : filtres, lecture du texte, statut et origine ; jamais publics
 /admin/sources/enonces	admin	/admin/sources/enonces	rubrique		Énoncés du corpus de Ted	outil	non	ajoutée le 11.12 (lot L2, étape 3) : filtres, changement de statut avec date et justification
 /admin/sources/rapprochements	admin	/admin/sources/rapprochements	rubrique		Rapprochements proposés pour les sources de Ted	outil	non	ajoutée le 11.12 (lot L2, étape 4) : propositions « Candidate », acceptées ou rejetées une à une
+/admin/sources/fiches	admin	/admin/sources/fiches	rubrique		Fiches créées par l'import des sources de Ted	outil	non	ajoutée le 11.12 (lot L2, suite) : fiches masquées ou publiées, publication une à une ou par DOI vérifié dans OpenAlex
 /admin/sources/entrees/:id	admin	/admin/sources/entrees/:id	hors-menu		Fiche d'une Entrée : documents et énoncés	outil	non	ajoutée le 11.12 (lot L2, étape 3) : ouverte depuis les documents et les énoncés
 /admin/sparql-explorer	admin	/admin/sparql-explorer	rubrique		Explorateur SPARQL	outil	non	
 /admin/storylines	admin	/admin/storylines	rubrique		Gestion des fils narratifs	outil	non	
