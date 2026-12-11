@@ -30,6 +30,7 @@
     {"adresse":"/admin/ai-classification-batch","titre":"Classification IA par lot de 50","parent":"/admin"},
     {"adresse":"/admin/api-coverage","titre":"Couverture des API","parent":"/admin"},
     {"adresse":"/admin/bibliographic-enrichment","titre":"Enrichissement bibliographique","parent":"/admin"},
+    {"adresse":"/admin/bibliographie/pilote","titre":"Pilote de la littérature reliée","parent":"/admin"},
     {"adresse":"/admin/bundle-visualizer","titre":"Visualisation du bundle","parent":"/admin"},
     {"adresse":"/admin/chebi-batch","titre":"Enrichissement ChEBI","parent":"/admin"},
     {"adresse":"/admin/chemical-family-linking","titre":"Liaison molécules–familles chimiques","parent":"/admin"},

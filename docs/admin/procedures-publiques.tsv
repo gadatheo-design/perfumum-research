@@ -1,8 +1,8 @@
 procedure	acces	appelee_par	pages_publiques	pages_admin	champs_sensibles	tables_reservees	mesure	sort
 absorbeProfiles.getByPrototypeId	publique	aucune					réponse lue	publique
-absorbeProfiles.list	publique	publiques	/absorbe-scale				réponse lue	publique
+absorbeProfiles.list	publique	publiques	/methodologie/echelle-absorbe-8-axes				réponse lue	publique
 accords.getById	publique	aucune					réponse lue	publique
-accords.list	publique	les deux	/accords-dedies /accords-legacy /bio-mineralis /recettes	/admin/accords			réponse lue	publique
+accords.list	publique	les deux	/accords-dedies /anciennes/accords /bio-mineralis /recettes	/admin/accords			réponse lue	publique
 admin.getBundleStats	admin	admin		/admin/bundle-visualizer			non mesurée (réservée)	réservée
 admin.getStats	admin	admin		/admin			non mesurée (réservée)	réservée
 advancedSearch.crossSearch	publique	publiques	/ /recherche-croisee				réponse lue	publique
@@ -46,7 +46,7 @@ autoLinking.bulkSuggest	publique	aucune					réponse lue	publique
 autoLinking.suggestForReference	publique	aucune					réponse lue	publique
 axisGraph.getConnections	publique	aucune					réponse lue	publique
 axisGraph.getConnectionsForAxis	publique	aucune					réponse lue	publique
-axisGraph.getData	publique	publiques	/references-v3				réponse lue	publique
+axisGraph.getData	publique	publiques	/references				réponse lue	publique
 axisReferenceLinks.getByAxis	publique	aucune					réponse lue	publique
 axisReferenceLinks.getById	publique	aucune					réponse lue	publique
 axisReferenceLinks.getByReference	publique	aucune					réponse lue	publique
@@ -54,8 +54,8 @@ axisReferenceLinks.getGraphData	publique	aucune					réponse lue	publique
 axisReferenceLinks.getStats	publique	aucune					réponse lue	publique
 axisReferenceLinks.list	publique	aucune					réponse lue	publique
 batchImport.getCsvTemplate	admin	admin		/admin/galerie/import			non mesurée (réservée)	réservée
-bibliography.enrichFromDOI	publique	les deux	/bibliographie-hub	/admin/bibliographic-enrichment			source externe coupée	publique
-bibliography.enrichFromTitle	publique	les deux	/bibliographie-hub	/admin/bibliographic-enrichment			source externe coupée	publique
+bibliography.enrichFromDOI	publique	les deux	/references-par-axe	/admin/bibliographic-enrichment			source externe coupée	publique
+bibliography.enrichFromTitle	publique	les deux	/references-par-axe	/admin/bibliographic-enrichment			source externe coupée	publique
 bibliography.exportAPA	admin	admin		/admin/bibliographie			non mesurée (réservée)	réservée
 bibliography.exportBibTeX	publique	les deux	/bibliographie	/admin/bibliographie			réponse lue	publique
 bibliography.exportChicago	publique	aucune					réponse lue	publique
@@ -75,6 +75,8 @@ bibliography.searchEuropePMC	admin	admin		/admin/bibliographic-enrichment			non 
 bibliography.searchOpenAlex	publique	aucune					source externe coupée	publique
 bibliography.searchOpenAlexForMolecule	publique	aucune					source externe coupée	publique
 bibliography.searchSemanticScholar	admin	admin		/admin/bibliographic-enrichment			non mesurée (réservée)	réservée
+bibliographyPilot.chercher	admin	admin		/admin/bibliographie/pilote			non mesurée (réservée)	réservée
+bibliographyPilot.progression	admin	admin		/admin/bibliographie/pilote			non mesurée (réservée)	réservée
 bibliographySources.getByExtractionMethod	publique	aucune					réponse lue	publique
 bibliographySources.getByMolecule	publique	publiques	/molecules/:id				réponse lue	publique
 bibliographySources.getByPlant	publique	publiques	/plantes/:id				réponse lue	publique
@@ -88,10 +90,10 @@ chemicalFamilies.getById	publique	aucune					réponse lue	publique
 chemicalFamilies.getByType	publique	aucune					réponse lue	publique
 chemicalFamilies.getForMolecule	admin	admin		/admin/chemical-family-linking			non mesurée (réservée)	réservée
 chemicalFamilies.getMolecules	publique	aucune					réponse lue	publique
-chemicalFamilies.getMoleculesById	publique	publiques	/chemical-families /molecules				réponse lue	publique
+chemicalFamilies.getMoleculesById	publique	publiques	/familles-chimiques /molecules				réponse lue	publique
 chemicalFamilies.list	publique	aucune					réponse lue	publique
 chemicalFamilies.listAll	publique	publiques	/graphe-molecules-familles-chimiques /molecules				réponse lue	publique
-chemicalFamilies.listWithCount	publique	les deux	/chemical-families /graphe-familles-chimiques /molecules-hub	/admin/chemical-family-linking			réponse lue	publique
+chemicalFamilies.listWithCount	publique	les deux	/familles-chimiques /graphe-familles-chimiques /hub-molecules	/admin/chemical-family-linking			réponse lue	publique
 chemotypes.getAll	publique	publiques	/chemotypes				réponse lue	publique
 chemotypes.getById	publique	aucune					réponse lue	publique
 chemotypes.getByPlantId	publique	aucune					réponse lue	publique
@@ -114,9 +116,9 @@ citationExport.generateBulkCitations	publique	aucune					réponse lue	publique
 citationExport.generateMoleculeCitation	publique	aucune					réponse lue	publique
 citationExport.generateRecetteCitation	publique	aucune					réponse lue	publique
 citations.get	publique	aucune					réponse lue	publique
-civilisation.getById	publique	publiques	/civilisation/:id				réponse lue	publique
+civilisation.getById	publique	publiques	/traditions-olfactives/:id				réponse lue	publique
 civilisations.getById	publique	aucune					réponse lue	publique
-civilisations.list	publique	les deux	/civilisations /recherche	/admin/liaisons/h3-traditions			réponse lue	publique
+civilisations.list	publique	les deux	/recherche /traditions-olfactives	/admin/liaisons/h3-traditions			réponse lue	publique
 classificationReviews.getById	admin	aucune					non mesurée (réservée)	réservée
 classificationReviews.getPending	admin	admin		/admin/classification-review			non mesurée (réservée)	réservée
 classificationReviews.getStats	admin	admin		/admin/classification-review			non mesurée (réservée)	réservée
@@ -158,19 +160,19 @@ crossLinks.getRawMaterialsByMolecule	publique	aucune					réponse lue	publique
 crossLinks.getRecettesByMolecule	publique	publiques	/molecules/:id				réponse lue	publique
 crossLinks.getSimilarMolecules	publique	publiques	/molecules/:id				réponse lue	publique
 crossLinks.getSimilarPlants	publique	publiques	/plantes/:id				réponse lue	publique
-crossLinks.getSimilarRawMaterials	publique	publiques	/raw-materials/:id				réponse lue	publique
+crossLinks.getSimilarRawMaterials	publique	publiques	/matieres-premieres/:id/dossier				réponse lue	publique
 crossLinks.getSimilarRecettes	publique	publiques	/recette/:id				réponse lue	publique
 crossLinks.getSimilarTerroirs	publique	aucune					réponse lue	publique
 crossLinks.getTerroirsByPlant	publique	publiques	/plantes/:id				réponse lue	publique
 crossref.getCitationNetwork	publique	aucune					réponse lue	publique
 crossref.getCitationStats	admin	admin		/admin/knowledge-graph /admin/v3-migration			non mesurée (réservée)	réservée
 crossref.getWorkByDoi	publique	aucune					réponse lue	publique
-curatedJourneys.getByCode	publique	publiques	/parcours/:code				réponse lue	publique
+curatedJourneys.getByCode	publique	publiques	/parcours-olfactif/:code				réponse lue	publique
 curatedJourneys.getById	publique	aucune					réponse lue	publique
 curatedJourneys.getByTheme	publique	aucune					réponse lue	publique
 curatedJourneys.getFeatured	publique	publiques	/parcours-olfactif				réponse lue	publique
 curatedJourneys.getFull	publique	aucune					réponse lue	publique
-curatedJourneys.getItems	publique	publiques	/parcours/:code				réponse lue	publique
+curatedJourneys.getItems	publique	publiques	/parcours-olfactif/:code				réponse lue	publique
 curatedJourneys.getStats	publique	aucune					réponse lue	publique
 curatedJourneys.listAll	connexion	aucune					non mesurée (réservée)	réservée
 curatedJourneys.listPublished	publique	publiques	/parcours-olfactif				réponse lue	publique
@@ -216,26 +218,26 @@ duplicates.getMoleculeDuplicateDetails	admin	admin		/admin/duplicates			non mesu
 duplicates.getPlantDuplicateDetails	admin	admin		/admin/duplicates			non mesurée (réservée)	réservée
 entourageRules.getById	publique	aucune					réponse lue	publique
 entourageRules.getByType	publique	aucune					réponse lue	publique
-entourageRules.list	publique	publiques	/interactions-tabac-cannabis /outil-formulation				réponse lue	publique
-europeana.countryDistribution	publique	publiques	/europeana-map				réponse lue	publique
+entourageRules.list	publique	publiques	/interactions-tabac-cannabis /outils/formulation-par-synergies				réponse lue	publique
+europeana.countryDistribution	publique	publiques	/carte-europeana				réponse lue	publique
 europeana.enrichPlantQidBatch	admin	admin		/admin/europeana-qid-batch			non mesurée (réservée)	réservée
-europeana.freeSearch	publique	les deux	/civilisation/:id /galerie-olfactive /molecules/:id /plantes/:id	/admin/europeana /admin/sparql-explorer			réponse lue	publique
+europeana.freeSearch	publique	les deux	/galerie-olfactive /molecules/:id /plantes/:id /traditions-olfactives/:id	/admin/europeana /admin/sparql-explorer			réponse lue	publique
 europeana.getAnnotations	admin	admin		/admin/europeana			non mesurée (réservée)	réservée
 europeana.getRecord	publique	aucune					réponse lue	publique
 europeana.iiifFullTextSearch	admin	admin		/admin/europeana			non mesurée (réservée)	réservée
 europeana.resolveEntity	publique	aucune					réponse lue	publique
 europeana.searchAnnotations	admin	admin		/admin/europeana			non mesurée (réservée)	réservée
-europeana.searchByMolecule	publique	les deux	/civilisation/:id /molecules/:id /plantes/:id	/admin/sparql-explorer			réponse lue	publique
-europeana.searchByPlant	publique	les deux	/civilisation/:id /molecules/:id /plantes/:id	/admin/sparql-explorer			réponse lue	publique
+europeana.searchByMolecule	publique	les deux	/molecules/:id /plantes/:id /traditions-olfactives/:id	/admin/sparql-explorer			réponse lue	publique
+europeana.searchByPlant	publique	les deux	/molecules/:id /plantes/:id /traditions-olfactives/:id	/admin/sparql-explorer			réponse lue	publique
 europeana.searchEntities	publique	aucune					réponse lue	publique
 europeana.stats	admin	admin		/admin/europeana /admin/sparql-explorer			non mesurée (réservée)	réservée
-europeana.thematicConfig	publique	les deux	/europeana-map	/admin/europeana			réponse lue	publique
+europeana.thematicConfig	publique	les deux	/carte-europeana	/admin/europeana			réponse lue	publique
 europeana.thematicSearch	admin	admin		/admin/europeana /admin/sparql-explorer			non mesurée (réservée)	réservée
 europeanaBookmarks.isBookmarked	admin	admin		/admin/europeana			non mesurée (réservée)	réservée
 europeanaBookmarks.list	admin	admin		/admin/europeana			non mesurée (réservée)	réservée
 europeanaBookmarks.stats	admin	admin		/admin/europeana			non mesurée (réservée)	réservée
 experimentalAccords.getByType	publique	aucune					réponse lue	publique
-experimentalAccords.list	publique	publiques	/experimental-accords				réponse lue	publique
+experimentalAccords.list	publique	publiques	/accords-experimentaux				réponse lue	publique
 export.accords	admin	aucune					non mesurée (réservée)	réservée
 export.familles	admin	aucune					non mesurée (réservée)	réservée
 export.matieres	admin	aucune					non mesurée (réservée)	réservée
@@ -260,7 +262,7 @@ extractionTests.getByArchiveId	publique	aucune					réponse lue	publique
 extractionTests.getById	publique	publiques	/tests-extraction/:id				réponse lue	publique
 extractionTests.list	publique	publiques	/tests-extraction				réponse lue	publique
 families.getById	publique	aucune					réponse lue	publique
-families.list	publique	les deux	/familles/list /graphe-axes-thematiques	/admin/accords /admin/familles			réponse lue	publique
+families.list	publique	les deux	/familles/liste /graphe-axes-thematiques	/admin/accords /admin/familles			réponse lue	publique
 favorites.isFavorite	publique	aucune					réponse lue	publique
 favorites.list	publique	les deux	/favoris	/admin/tableau-recherche			réponse lue	publique
 fieldArchives.getById	publique	publiques	/archives-terrain/:id				réponse lue	publique
@@ -282,18 +284,18 @@ flavornet.searchByPercept	publique	publiques	/recherche-percepts				réponse lue
 forceGraph.getAxisGraphData	publique	aucune					réponse lue	publique
 forceGraph.getReferencesAxesData	publique	publiques	/graphe-references-axes				réponse lue	publique
 formulas.getById	publique	aucune					réponse lue	publique
-formulas.getHistory	connexion	publiques	/historique-formules				non mesurée (réservée)	réservée
-formulationTool.generateSuggestions	publique	publiques	/outil-formulation				réponse lue	publique
+formulas.getHistory	connexion	publiques	/outils/historique-formules				non mesurée (réservée)	réservée
+formulationTool.generateSuggestions	publique	publiques	/outils/formulation-par-synergies				réponse lue	publique
 formulationTool.getByBaseMolecule	publique	aucune					réponse lue	publique
 formulationTool.getById	publique	aucune					réponse lue	publique
 formulationTool.getByType	publique	aucune					réponse lue	publique
-formulationTool.list	publique	publiques	/outil-formulation				réponse lue	publique
+formulationTool.list	publique	publiques	/outils/formulation-par-synergies				réponse lue	publique
 fullProfiles.getMolecule	publique	aucune					réponse lue	publique
 fullProfiles.getPlant	publique	aucune					réponse lue	publique
 fullProfiles.getTerroir	publique	aucune					réponse lue	publique
 gallery.getById	publique	aucune					réponse lue	publique
 gallery.getStats	admin	admin		/admin/galerie			non mesurée (réservée)	réservée
-gallery.list	publique	les deux	/plantes/:id /plants-legacy /san-andres/echantillon/:id	/admin/galerie			réponse lue	publique
+gallery.list	publique	les deux	/anciennes/plantes /plantes/:id /san-andres/echantillon/:id	/admin/galerie			réponse lue	publique
 gallery.searchByTags	publique	aucune					réponse lue	publique
 gbif.getPlantsToEnrich	admin	admin		/admin/gbif-batch /admin/lotus-batch			non mesurée (réservée)	réservée
 gbif.getStats	admin	admin		/admin/gbif-batch /admin/phylo-enrichment			non mesurée (réservée)	réservée
@@ -321,22 +323,22 @@ genomicLinks.plantLinks.list	publique	aucune					réponse lue	publique
 geographicOrigins.getByCountry	publique	aucune					réponse lue	publique
 geographicOrigins.getById	publique	aucune					réponse lue	publique
 geographicOrigins.getMolecules	publique	aucune					réponse lue	publique
-geographicOrigins.getMoleculesWithDetails	publique	les deux	/outils/carte-origines	/admin/molecule-origins			réponse lue	publique
+geographicOrigins.getMoleculesWithDetails	publique	les deux	/carte-origines-molecules	/admin/molecule-origins			réponse lue	publique
 geographicOrigins.list	publique	les deux	/origines-geographiques	/admin/molecule-origins /admin/terroirs-geocode			réponse lue	publique
-geographicOrigins.listWithMoleculeCount	publique	les deux	/outils/carte-origines	/admin/molecule-origins			réponse lue	publique
-geographicOrigins.searchByMolecule	publique	publiques	/outils/carte-origines				réponse lue	publique
+geographicOrigins.listWithMoleculeCount	publique	les deux	/carte-origines-molecules	/admin/molecule-origins			réponse lue	publique
+geographicOrigins.searchByMolecule	publique	publiques	/carte-origines-molecules				réponse lue	publique
 ghostVarieties.getById	admin	admin		/admin/herbier-des-disparus/:id/image			non mesurée (réservée)	réservée
 ghostVarieties.getByStatus	publique	aucune					réponse lue	publique
 ghostVarieties.getByType	publique	aucune					réponse lue	publique
-ghostVarieties.getStats	publique	publiques	/ghost-varieties-explorer				réponse lue	publique
-ghostVarieties.list	publique	publiques	/ghost-varieties-explorer				réponse lue	publique
+ghostVarieties.getStats	publique	publiques	/herbier-des-disparus				réponse lue	publique
+ghostVarieties.list	publique	publiques	/herbier-des-disparus				réponse lue	publique
 ghostVarieties.search	publique	aucune					réponse lue	publique
 ghostVarietyExtended.getMoleculesForLinking	admin	admin		/admin/herbier-des-disparus/nouvelle			non mesurée (réservée)	réservée
 ghostVarietyExtended.getPlantsForLinking	admin	admin		/admin/herbier-des-disparus/nouvelle			non mesurée (réservée)	réservée
 ghostVarietyExtended.getWithRelations	publique	aucune					réponse lue	publique
-ghostVarietyExtended.searchMolecules	publique	publiques	/ghost-variety/:id				réponse lue	publique
-ghostVarietyExtended.searchPlants	publique	publiques	/ghost-variety/:id				réponse lue	publique
-ghostVarietyLinks.getComplete	publique	publiques	/ghost-variety/:id				réponse lue	publique
+ghostVarietyExtended.searchMolecules	publique	publiques	/herbier-des-disparus/:id				réponse lue	publique
+ghostVarietyExtended.searchPlants	publique	publiques	/herbier-des-disparus/:id				réponse lue	publique
+ghostVarietyLinks.getComplete	publique	publiques	/herbier-des-disparus/:id				réponse lue	publique
 ghostVarietyLinks.getStats	publique	aucune					réponse lue	publique
 ghostVarietyLinks.images.getForVariety	publique	aucune					réponse lue	publique
 ghostVarietyLinks.moleculeLinks.getForVariety	publique	aucune					réponse lue	publique
@@ -348,9 +350,9 @@ goodscents.getCoverageStats	admin	admin		/admin/goodscents-import			non mesurée
 goodscents.getDescriptorsForMolecule	publique	aucune					réponse lue	publique
 goodscents.getMoleculesByDescriptor	publique	aucune					réponse lue	publique
 goodscents.getTopDescriptors	admin	admin		/admin/goodscents-import			non mesurée (réservée)	réservée
-graphVisualization.getGraphData	publique	publiques	/references-graph				réponse lue	publique
-graphVisualization.getReferenceDetails	publique	publiques	/references-graph				réponse lue	publique
-graphVisualization.getStats	publique	publiques	/references-graph				réponse lue	publique
+graphVisualization.getGraphData	publique	publiques	/graphe-references				réponse lue	publique
+graphVisualization.getReferenceDetails	publique	publiques	/graphe-references				réponse lue	publique
+graphVisualization.getStats	publique	publiques	/graphe-references				réponse lue	publique
 history.getByEntity	admin	aucune					non mesurée (réservée)	réservée
 history.getRecent	admin	admin		/admin/historique			non mesurée (réservée)	réservée
 home.getMoleculeOfTheDay	publique	publiques	/				réponse lue	publique
@@ -398,11 +400,11 @@ laboratoire.getRecettes	publique	aucune					réponse lue	publique
 laboratoire.getRelatedPlant	publique	aucune					réponse lue	publique
 laboratoire.getStats	publique	aucune					réponse lue	publique
 laboratoire.list	admin	admin		/admin/matieres			non mesurée (réservée)	réservée
-landraces.getAll	publique	publiques	/landraces				réponse lue	publique
-landraces.getById	publique	publiques	/landraces/:slug				réponse lue	publique
-landraces.getStats	publique	publiques	/landraces				réponse lue	publique
-landraces.getTerpeneStats	publique	publiques	/landraces				réponse lue	publique
-landraces.getTerpenes	publique	publiques	/landraces/:slug				réponse lue	publique
+landraces.getAll	publique	publiques	/landraces-cannabis				réponse lue	publique
+landraces.getById	publique	publiques	/landraces-cannabis/:slug				réponse lue	publique
+landraces.getStats	publique	publiques	/landraces-cannabis				réponse lue	publique
+landraces.getTerpeneStats	publique	publiques	/landraces-cannabis				réponse lue	publique
+landraces.getTerpenes	publique	publiques	/landraces-cannabis/:slug				réponse lue	publique
 leafEconomies.getByCategory	publique	aucune					réponse lue	publique
 leafEconomies.getById	publique	les deux	/san-andres/echantillon/:id	/admin/san-andres/echantillons/:id/modifier /admin/san-andres/echantillons/nouveau			réponse lue	publique
 leafEconomies.getByIsland	publique	aucune					réponse lue	publique
@@ -426,8 +428,8 @@ markers.getByPlant	publique	publiques	/plantes/:id				réponse lue	publique
 markers.list	publique	aucune					réponse lue	publique
 milestones.getById	publique	aucune					réponse lue	publique
 milestones.list	publique	aucune					réponse lue	publique
-milestones.listResearch	publique	publiques	/ /timeline				réponse lue	publique
-milestones.statsResearch	publique	publiques	/timeline				réponse lue	publique
+milestones.listResearch	publique	publiques	/ /calendrier-recherche				réponse lue	publique
+milestones.statsResearch	publique	publiques	/calendrier-recherche				réponse lue	publique
 molecularInteractions.getByCategory	publique	aucune					réponse lue	publique
 molecularInteractions.getById	publique	aucune					réponse lue	publique
 molecularInteractions.getBySynergyType	publique	aucune					réponse lue	publique
@@ -495,7 +497,7 @@ molecules.getUnenrichedForChEBI	admin	admin		/admin/chebi-batch /admin/enrichiss
 molecules.getUsageStats	publique	aucune					réponse lue	publique
 molecules.listAllPyrolysis	publique	publiques	/pyrolyse				réponse lue	publique
 molecules.listChemicalClasses	publique	publiques	/structures				réponse lue	publique
-molecules.listPage	publique	les deux	/comparaison /comparaison-molecules /comparateur-avance /compare /compare-molecules-advanced /compare-radar /compare-recettes /compare-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /molecules /molecules-hub /mon-dashboard /outil-formulation /outils/calculateur-cout /outils/editeur-formulation /outils/export-bibliographique /outils/generateur-formules /parcours-olfactif /recettes /recherche /recherche-profil-moleculaire /references-v3 /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/references-entites /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche			réponse lue	publique
+molecules.listPage	publique	les deux	/bibliographie/export /comparaison-avancee /comparaison-molecules /comparaison-molecules-avancee /comparaison-molecules-simple /comparaison-radar /comparaison-recettes /comparateur-avance /comparateur-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /hub-molecules /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /molecules /mon-tableau-de-bord /outils/calculateur-cout /outils/editeur-formulation /outils/formulation-par-synergies /outils/generateur-formules /parcours-olfactif /recettes /recherche /recherche-profil-moleculaire /references /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/references-entites /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche			réponse lue	publique
 molecules.listWithSmiles	publique	publiques	/structures				réponse lue	publique
 molecules.search	publique	les deux	/gammes/raretes /plantes/:id /prototypes/c1 /prototypes/c2 /prototypes/c3 /prototypes/c4 /recette/:id	/admin/api-coverage /admin/bibliographic-enrichment /admin/contributions /admin/molecule-manager /admin/nose /admin/sparql-explorer			réponse lue	publique
 molecules.searchByName	publique	publiques	/recherche-molecule				réponse lue	publique
@@ -518,10 +520,10 @@ network.getNetworkEntities	publique	publiques	/graphe-terroir-plante-molecule			
 network.getNetworkPlantMoleculeRelations	publique	publiques	/graphe-terroir-plante-molecule				réponse lue	publique
 network.getNetworkTerroirPlantRelations	publique	publiques	/graphe-terroir-plante-molecule				réponse lue	publique
 network.getPlantMoleculesWithPercentages	publique	aucune					réponse lue	publique
-network.getRelationships	publique	publiques	/graphe-familles-chimiques /molecules-hub /reseau				réponse lue	publique
+network.getRelationships	publique	publiques	/graphe-familles-chimiques /hub-molecules /reseau				réponse lue	publique
 networkGraph.getFilteredNetworkData	publique	publiques	/plantes /reseau-plantes-terroirs				réponse lue	publique
 networkGraph.getFullNetworkData	publique	aucune					réponse lue	publique
-notes.getByEntity	publique	publiques	/resine-cbd/:id /terpene/:id				réponse lue	publique
+notes.getByEntity	publique	publiques	/programmes-recherche/resines-cbd/:id /terpene/:id				réponse lue	publique
 notes.search	publique	aucune					réponse lue	publique
 notifications.list	admin	admin		/admin/ai-classification /admin/ai-classification-batch /admin/classification-review /admin/niche-plant-linking /admin/notifications /admin/orphan-molecules /admin/progress-report			non mesurée (réservée)	réservée
 olfactiveArchives.getById	publique	aucune					réponse lue	publique
@@ -556,7 +558,7 @@ phyloBatch.getCoverageReport	admin	admin		/admin/phylo-enrichment			non mesurée
 phyloBatch.getGenera	admin	admin		/admin/phylo-enrichment			non mesurée (réservée)	réservée
 phylogeny.getAvailableGenera	publique	publiques	/phylogenetique				réponse lue	publique
 phylogeny.getConservationStats	publique	aucune					ligne introuvable	publique
-phylogeny.getPhylogeneticTree	publique	publiques	/nicotiana-explorer /phylogenetique				ligne introuvable	publique
+phylogeny.getPhylogeneticTree	publique	publiques	/nicotiana /phylogenetique				ligne introuvable	publique
 phylogeny.getVarietyLineage	publique	aucune					réponse lue	publique
 plantAnalyses.getAll	publique	aucune					réponse lue	publique
 plantAnalyses.getById	publique	aucune					réponse lue	publique
@@ -573,7 +575,7 @@ plantMoleculeLinks.getByMolecule	publique	publiques	/molecules/:id				réponse l
 plantMoleculeLinks.getByPlant	publique	aucune					réponse lue	publique
 plantMoleculeLinks.getByPlantWithDetails	admin	admin		/admin/plant-molecules			non mesurée (réservée)	réservée
 plantMoleculeLinks.getSignatureMolecules	publique	aucune					réponse lue	publique
-plantMoleculeLinks.listPage	publique	les deux	/comparaison /comparaison-molecules /comparateur-avance /compare /compare-molecules-advanced /compare-radar /compare-recettes /compare-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /molecules /molecules-hub /mon-dashboard /outil-formulation /outils/calculateur-cout /outils/editeur-formulation /outils/export-bibliographique /outils/generateur-formules /parcours-olfactif /recherche /recherche-profil-moleculaire /references-v3 /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/references-entites /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche			réponse lue	publique
+plantMoleculeLinks.listPage	publique	les deux	/bibliographie/export /comparaison-avancee /comparaison-molecules /comparaison-molecules-avancee /comparaison-molecules-simple /comparaison-radar /comparaison-recettes /comparateur-avance /comparateur-terpenes /explorer-par-odeur /gammes /gammes/pheromones /gammes/raretes /graphe-axes-thematiques /graphe-molecules-recettes /graphe-plante-molecule /graphe-relations /hub-molecules /ifra /laboratoire/matrice-interactive /laboratoire/statistiques /matrice-synergies /molecules /mon-tableau-de-bord /outils/calculateur-cout /outils/editeur-formulation /outils/formulation-par-synergies /outils/generateur-formules /parcours-olfactif /recherche /recherche-profil-moleculaire /references /reseau-plantes-molecules /statistiques /voies-biosynthetiques	/admin/bibliographie /admin/chemical-family-linking /admin/contributions/ajouter-simple /admin/gestion /admin/imports/csv-validation /admin/imports/molecules-recettes /admin/liaison-cigarillos-molecules /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/liaisons/objectif-couverture /admin/liaisons/references-entites /admin/molecule-origins /admin/molecules /admin/niche-plant-linking /admin/references /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche			réponse lue	publique
 plantSamples.getAll	admin	aucune					non mesurée (réservée)	réservée
 plantSamples.getById	admin	aucune					non mesurée (réservée)	réservée
 plantSamples.getByPlant	publique	publiques	/plantes/:id			plant_samples	réponse lue	exception listée
@@ -583,7 +585,7 @@ plantStatistics.getPlantWithDetails	publique	publiques	/plantes/:id			plant_samp
 plantStatistics.search	admin	admin		/admin/bibliographic-enrichment /admin/lotus-plant-linker /admin/molecule-manager /admin/nose /admin/sparql-explorer			non mesurée (réservée)	réservée
 plantStatistics.searchByMolecule	publique	aucune					réponse lue	publique
 plantStatistics.searchByTerroir	publique	aucune					réponse lue	publique
-plantTerroirs.getAll	publique	les deux	/carte-interactive-terroirs /carte-terroirs-plantes /parcours-olfactif /plantes /terroirs-legacy	/admin/liaisons/plantes-terroirs			réponse lue	publique
+plantTerroirs.getAll	publique	les deux	/anciennes/terroirs /carte-interactive-terroirs /carte-terroirs-plantes /parcours-olfactif /plantes	/admin/liaisons/plantes-terroirs			réponse lue	publique
 plantTerroirs.getAllWithNames	admin	admin		/admin/audits/plantes-terroirs /admin/imports/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse			non mesurée (réservée)	réservée
 plantTerroirs.getAuditStats	admin	admin		/admin/audits/plantes-terroirs			non mesurée (réservée)	réservée
 plantTerroirs.getByPlant	admin	admin		/admin/liaisons/plantes-terroirs			non mesurée (réservée)	réservée
@@ -594,14 +596,14 @@ plantVarieties.getAll	publique	les deux	/carte-varietes /plantes /varietes/:id	/
 plantVarieties.getById	publique	aucune					réponse lue	publique
 plantVarieties.getByPlant	publique	publiques	/plantes/:id				réponse lue	publique
 plantVarieties.getByType	publique	aucune					réponse lue	publique
-plantVarieties.getCannabisLandraces	publique	publiques	/varietes-legacy				réponse lue	publique
-plantVarieties.getConservationStats	publique	publiques	/varietes-legacy				réponse lue	publique
-plantVarieties.getCritical	publique	publiques	/varietes-legacy				réponse lue	publique
+plantVarieties.getCannabisLandraces	publique	publiques	/anciennes/varietes				réponse lue	publique
+plantVarieties.getConservationStats	publique	publiques	/anciennes/varietes				réponse lue	publique
+plantVarieties.getCritical	publique	publiques	/anciennes/varietes				réponse lue	publique
 plantVarieties.getExclusiveMolecules	publique	publiques	/conservation				réponse lue	publique
 plantVarieties.getPlants	publique	les deux	/matieres-premieres/:id	/admin/varietes/nouvelle			réponse lue	publique
-plantVarieties.getTobaccoVarieties	publique	publiques	/varietes-legacy				réponse lue	publique
-plantVarieties.getUniqueCountries	publique	publiques	/varietes-legacy				réponse lue	publique
-plantVarieties.getWithFilters	publique	publiques	/varietes-legacy				réponse lue	publique
+plantVarieties.getTobaccoVarieties	publique	publiques	/anciennes/varietes				réponse lue	publique
+plantVarieties.getUniqueCountries	publique	publiques	/anciennes/varietes				réponse lue	publique
+plantVarieties.getWithFilters	publique	publiques	/anciennes/varietes				réponse lue	publique
 plantVarieties.getWithMolecules	publique	publiques	/varietes/:id				réponse lue	publique
 plants.getBatchEnrichStats	admin	admin		/admin/ai-batch-enrich			non mesurée (réservée)	réservée
 plants.getByCategory	publique	aucune					réponse lue	publique
@@ -609,7 +611,7 @@ plants.getByDominantMolecule	publique	publiques	/plantes/:id				réponse lue	pub
 plants.getByFamily	publique	publiques	/famille/:name				réponse lue	publique
 plants.getById	admin	admin		/admin/plantes/:id/modifier /admin/plantes/nouvelle			non mesurée (réservée)	réservée
 plants.getByOrigin	publique	publiques	/corpus-burkina				réponse lue	publique
-plants.getCertificationStats	publique	publiques	/mon-dashboard				réponse lue	publique
+plants.getCertificationStats	publique	publiques	/mon-tableau-de-bord				réponse lue	publique
 plants.getEndangered	publique	aucune					réponse lue	publique
 plants.getFamiliesWithCategories	publique	publiques	/famille/:name /phylogenetique				réponse lue	publique
 plants.getFamilyStats	publique	publiques	/famille/:name				réponse lue	publique
@@ -622,8 +624,8 @@ plants.getWithGPS	publique	publiques	/carte-plantes-gps				réponse lue	publique
 plants.getWithGPSByCategory	publique	aucune					réponse lue	publique
 plants.getWithImages	publique	aucune					réponse lue	publique
 plants.getWithoutImages	publique	aucune					réponse lue	publique
-plants.list	publique	les deux	/carte-terroirs-recherche /comparaison-plantes /conservation /explorer-par-odeur /gammes /graphe-axes-thematiques /graphe-relations /molecules /molecules-hub /parcours-olfactif /plantes /plantes/par-molecule /plants-legacy /recettes /recherche /recherche-profil-moleculaire /terroirs-legacy	/admin/bibliographie /admin/contributions/ajouter-simple /admin/galerie /admin/gestion /admin/import-export-plants /admin/imports/csv-validation /admin/imports/plantes-terroirs /admin/liaisons/objectif-couverture /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/liaisons/references-entites /admin/matieres/nouvelle			réponse lue	publique
-plants.listFamilies	publique	publiques	/plants-legacy				réponse lue	publique
+plants.list	publique	les deux	/anciennes/plantes /anciennes/terroirs /carte-terroirs-recherche /comparaison-plantes /conservation /explorer-par-odeur /gammes /graphe-axes-thematiques /graphe-relations /hub-molecules /molecules /parcours-olfactif /plantes /plantes/par-molecule /recettes /recherche /recherche-profil-moleculaire	/admin/bibliographie /admin/contributions/ajouter-simple /admin/galerie /admin/gestion /admin/import-export-plants /admin/imports/csv-validation /admin/imports/plantes-terroirs /admin/liaisons/objectif-couverture /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/liaisons/references-entites /admin/matieres/nouvelle			réponse lue	publique
+plants.listFamilies	publique	publiques	/anciennes/plantes				réponse lue	publique
 plantsAdmin.getCoverageStats	admin	admin		/admin/plants-manage			non mesurée (réservée)	réservée
 plantsAdmin.getDeletionImpact	admin	admin		/admin/plants-manage			non mesurée (réservée)	réservée
 plantsAdmin.getFullById	admin	admin		/admin/plants-manage			non mesurée (réservée)	réservée
@@ -657,7 +659,7 @@ protocols.getCategories	publique	publiques	/protocoles				réponse lue	publique
 protocols.getStats	publique	publiques	/protocoles				réponse lue	publique
 prototype.getById	publique	aucune					réponse lue	publique
 prototypes.getByCode	publique	publiques	/prototypes/:code				réponse lue	publique
-prototypes.list	publique	les deux	/absorbe-scale /graphe-axes-thematiques /prototypes	/admin/bibliographie /admin/tableau-recherche			réponse lue	publique
+prototypes.list	publique	les deux	/graphe-axes-thematiques /methodologie/echelle-absorbe-8-axes /prototypes	/admin/bibliographie /admin/tableau-recherche			réponse lue	publique
 pubchem.getAllMoleculesToEnrich	admin	admin		/admin/enrichissements/pubchem-fiches			non mesurée (réservée)	réservée
 pubchem.getEnrichmentStats	admin	admin		/admin/enrichissements/pubchem-fiches			non mesurée (réservée)	réservée
 pubchem.getMoleculesToEnrich	admin	admin		/admin/enrichissements/pubchem-fiches			non mesurée (réservée)	réservée
@@ -679,7 +681,7 @@ rawMaterials.getAll	publique	les deux	/comparaison-extractions /matieres-premier
 rawMaterials.getAllInventory	admin	admin		/admin/inventaire			non mesurée (réservée)	réservée
 rawMaterials.getBatchEnrichStats	admin	admin		/admin/ai-batch-enrich			non mesurée (réservée)	réservée
 rawMaterials.getByCategory	publique	aucune					réponse lue	publique
-rawMaterials.getById	publique	publiques	/raw-materials/:id				réponse lue	publique
+rawMaterials.getById	publique	publiques	/matieres-premieres/:id/dossier				réponse lue	publique
 rawMaterials.getByMaterialId	publique	aucune					réponse lue	publique
 rawMaterials.getByPlant	publique	aucune					réponse lue	publique
 rawMaterials.getByTerroir	publique	publiques	/terroirs/:id				réponse lue	publique
@@ -689,40 +691,40 @@ rawMaterials.getFiltered	publique	publiques	/recette/:id				réponse lue	publiqu
 rawMaterials.getForBatchEnrich	admin	admin		/admin/ai-batch-enrich			non mesurée (réservée)	réservée
 rawMaterials.getInventory	admin	aucune					non mesurée (réservée)	réservée
 rawMaterials.getInventoryStats	admin	admin		/admin/inventaire			non mesurée (réservée)	réservée
-rawMaterials.getMolecules	publique	publiques	/raw-materials/:id				réponse lue	publique
-rawMaterials.getMsSpectra	publique	publiques	/raw-materials/:id				réponse lue	publique
+rawMaterials.getMolecules	publique	publiques	/matieres-premieres/:id/dossier				réponse lue	publique
+rawMaterials.getMsSpectra	publique	publiques	/matieres-premieres/:id/dossier				réponse lue	publique
 rawMaterials.getOrigins	publique	aucune					réponse lue	publique
 rawMaterials.getRecettes	publique	publiques	/matieres-premieres/:id				réponse lue	publique
 rawMaterials.getStats	publique	publiques	/matieres-premieres				réponse lue	publique
 rawMaterials.getThermalMatrix	admin	admin		/admin/thermal-matrix			non mesurée (réservée)	réservée
 rawMaterials.searchByMolecule	publique	aucune					réponse lue	publique
 recette.getById	publique	publiques	/recette/:id				réponse lue	publique
-recette.getNetwork	publique	publiques	/recipe-network				réponse lue	publique
+recette.getNetwork	publique	publiques	/reseau-recettes				réponse lue	publique
 recetteRawMaterials.getByRawMaterial	publique	aucune					réponse lue	publique
 recetteRawMaterials.getByRecette	publique	publiques	/recette/:id				réponse lue	publique
 recettes.getAllWithMolecules	publique	les deux	/graphe-molecules-recettes	/admin/liaisons/molecules-recettes			réponse lue	publique
-recettes.getById	publique	publiques	/resine-cbd/:id				réponse lue	publique
+recettes.getById	publique	publiques	/programmes-recherche/resines-cbd/:id				réponse lue	publique
 recettes.getByMoleculeName	publique	publiques	/plantes/:id				réponse lue	publique
 recettes.getFormulesReference	publique	publiques	/recette/:id				réponse lue	publique
-recettes.getMolecules	publique	publiques	/resine-cbd/:id				réponse lue	publique
+recettes.getMolecules	publique	publiques	/programmes-recherche/resines-cbd/:id				réponse lue	publique
 recettes.getParent	publique	publiques	/recette/:id				réponse lue	publique
 recettes.getTLWithTerpProfiles	publique	aucune					réponse lue	publique
 recettes.getTerpProfiles	publique	publiques	/recette/:id				réponse lue	publique
 recettes.getVariations	publique	publiques	/recette/:id				réponse lue	publique
-recettes.getWithMoleculesForCompare	publique	publiques	/compare-recettes				réponse lue	publique
+recettes.getWithMoleculesForCompare	publique	publiques	/comparaison-recettes				réponse lue	publique
 recettes.getWithoutMolecules	publique	aucune					réponse lue	publique
-recettes.list	publique	les deux	/comparaison-molecules /comparateur-avance /compare-recettes /gammes /graphe-axes-thematiques /graphe-relations /laboratoire/recettes /matieres-premieres/:id /molecules /molecules-hub /outils/export-bibliographique /programmes-recherche/resines-cbd /recettes /recettes-tl /terpene/:id /timeline-recettes	/admin/bibliographic-enrichment /admin/bibliographie /admin/gestion /admin/imports/molecules-recettes /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/molecule-manager /admin/nose /admin/recettes /admin/sparql-explorer /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche			réponse lue	publique
-recettes.listWithRadar	publique	publiques	/enhanced-radar /heatmap-correlations /recettes /sankey-flow				réponse lue	publique
+recettes.list	publique	les deux	/bibliographie/export /comparaison-molecules /comparaison-recettes /comparateur-avance /evolution-recettes /gammes /graphe-axes-thematiques /graphe-relations /hub-molecules /laboratoire/recettes /matieres-premieres/:id /molecules /programmes-recherche/resines-cbd /recettes /recettes-tagetes-lucida /terpene/:id	/admin/bibliographic-enrichment /admin/bibliographie /admin/gestion /admin/imports/molecules-recettes /admin/liaison-recettes-molecules /admin/liaisons/molecules-recettes /admin/liaisons/molecules-recettes-en-masse /admin/molecule-manager /admin/nose /admin/recettes /admin/sparql-explorer /admin/statistiques /admin/statistiques/avancees /admin/tableau-recherche			réponse lue	publique
+recettes.listWithRadar	publique	publiques	/flux-recettes /heatmap-correlations /profils-radar-enrichis /recettes				réponse lue	publique
 rechercheRadicale.getById	publique	aucune					réponse lue	publique
 rechercheRadicale.getBySerie	publique	aucune					réponse lue	publique
 rechercheRadicale.list	publique	publiques	/recherche-radicale				réponse lue	publique
 recipeContributions.getAll	admin	admin		/admin/contributions			non mesurée (réservée)	réservée
 recipes.getAll	publique	les deux	/recettes-cigarillos	/admin/liaison-cigarillos-molecules			réponse lue	publique
-recipes.getById	publique	publiques	/recettes/:slug				réponse lue	publique
+recipes.getById	publique	publiques	/recettes-cigarillos/:slug				réponse lue	publique
 recipes.getCollections	publique	publiques	/recettes-cigarillos				réponse lue	publique
-recipes.getIngredients	publique	publiques	/recettes/:slug				réponse lue	publique
+recipes.getIngredients	publique	publiques	/recettes-cigarillos/:slug				réponse lue	publique
 recipes.getStats	publique	publiques	/recettes-cigarillos				réponse lue	publique
-recommendations.fromFavorites	publique	publiques	/mon-dashboard				réponse lue	publique
+recommendations.fromFavorites	publique	publiques	/mon-tableau-de-bord				réponse lue	publique
 recommendations.similarMolecules	publique	publiques	/molecules/:id				réponse lue	publique
 recommendations.similarRecettes	publique	publiques	/recette/:id				réponse lue	publique
 referenceCitations.getById	publique	aucune					réponse lue	publique
@@ -746,19 +748,19 @@ referenceTags.getReferences	publique	aucune					réponse lue	publique
 referenceTags.list	publique	aucune					réponse lue	publique
 research.getAnalyticalMethods	publique	publiques	/recherche-scientifique/donnees				réponse lue	publique
 research.getAromaticRarities	publique	publiques	/matieres-premieres-rares				réponse lue	publique
-research.getAromaticRarityById	publique	publiques	/aromatic-rarities/:id				réponse lue	publique
-research.getBiosyntheticPathwayFlow	publique	publiques	/tps-genes				réponse lue	publique
-research.getBiosyntheticPathways	publique	publiques	/tps-genes				réponse lue	publique
+research.getAromaticRarityById	publique	publiques	/matieres-premieres-rares/:id				réponse lue	publique
+research.getBiosyntheticPathwayFlow	publique	publiques	/genes-tps				réponse lue	publique
+research.getBiosyntheticPathways	publique	publiques	/genes-tps				réponse lue	publique
 research.getClaimById	publique	aucune					réponse lue	publique
-research.getClaims	publique	publiques	/claims-and-proofs				réponse lue	publique
-research.getGenomicStats	publique	publiques	/tps-genes				réponse lue	publique
-research.getHistoricCigarettes	publique	publiques	/historic-cigarettes				réponse lue	publique
+research.getClaims	publique	publiques	/affirmations-et-preuves				réponse lue	publique
+research.getGenomicStats	publique	publiques	/genes-tps				réponse lue	publique
+research.getHistoricCigarettes	publique	publiques	/cigarettes-historiques				réponse lue	publique
 research.getInstitutions	publique	publiques	/recherche-scientifique/donnees				réponse lue	publique
 research.getMethods	publique	aucune					réponse lue	publique
 research.getMethodsPerformance	publique	publiques	/recherche-scientifique/donnees				réponse lue	publique
-research.getMolecularTransformationStats	publique	publiques	/molecular-transformations				réponse lue	publique
-research.getMolecularTransformations	publique	publiques	/molecular-transformations				réponse lue	publique
-research.getPeriqueCompounds	publique	publiques	/perique-compounds				réponse lue	publique
+research.getMolecularTransformationStats	publique	publiques	/transformations-moleculaires				réponse lue	publique
+research.getMolecularTransformations	publique	publiques	/transformations-moleculaires				réponse lue	publique
+research.getPeriqueCompounds	publique	publiques	/composes-perique				réponse lue	publique
 research.getPeriqueMoleculeLinks	publique	aucune					réponse lue	publique
 research.getPublicationById	publique	aucune					réponse lue	publique
 research.getPublicationMoleculeLinks	publique	publiques	/graphe-publications-molecules				réponse lue	publique
@@ -770,13 +772,13 @@ research.getSourceById	publique	aucune					réponse lue	publique
 research.getSources	publique	aucune					réponse lue	publique
 research.getStatistics	publique	aucune					réponse lue	publique
 research.getTopCitedPublications	publique	publiques	/recherche-scientifique/donnees				réponse lue	publique
-research.getTpsGeneMoleculeLinkStats	publique	publiques	/tps-genes				réponse lue	publique
-research.getTpsGeneMoleculeLinks	publique	publiques	/tps-genes /voies-biosynthetiques				réponse lue	publique
-research.getTpsGenes	publique	publiques	/tps-genes /voies-biosynthetiques				réponse lue	publique
-research.getTransformationChains	publique	publiques	/molecular-transformations				réponse lue	publique
-research.getTransformationImpactStats	publique	publiques	/molecular-transformations				réponse lue	publique
-research.getTransformationRecipeImpacts	publique	publiques	/molecular-transformations				réponse lue	publique
-research.getTransformationTypesDistribution	publique	publiques	/molecular-transformations				réponse lue	publique
+research.getTpsGeneMoleculeLinkStats	publique	publiques	/genes-tps				réponse lue	publique
+research.getTpsGeneMoleculeLinks	publique	publiques	/genes-tps /voies-biosynthetiques				réponse lue	publique
+research.getTpsGenes	publique	publiques	/genes-tps /voies-biosynthetiques				réponse lue	publique
+research.getTransformationChains	publique	publiques	/transformations-moleculaires				réponse lue	publique
+research.getTransformationImpactStats	publique	publiques	/transformations-moleculaires				réponse lue	publique
+research.getTransformationRecipeImpacts	publique	publiques	/transformations-moleculaires				réponse lue	publique
+research.getTransformationTypesDistribution	publique	publiques	/transformations-moleculaires				réponse lue	publique
 research.getTransformations	publique	aucune					réponse lue	publique
 research.getTransformationsAffectingRecipe	publique	publiques	/recette/:id				réponse lue	publique
 research.getTransformationsByMolecule	publique	publiques	/molecules/:id				réponse lue	publique
@@ -836,10 +838,10 @@ sparqlSaved.list	admin	admin		/admin/sparql-explorer			non mesurée (réservée)
 sparqlSaved.stats	admin	admin		/admin/sparql-explorer			non mesurée (réservée)	réservée
 storylines.getByMolecule	publique	publiques	/molecules/:id				réponse lue	publique
 storylines.getByPlant	publique	publiques	/plantes/:id				réponse lue	publique
-storylines.getBySlug	publique	publiques	/storyline/:slug				réponse lue	publique
+storylines.getBySlug	publique	publiques	/fils-narratifs/:slug				réponse lue	publique
 storylines.getElementsWithImages	publique	aucune					réponse lue	publique
 storylines.getStats	admin	admin		/admin/storylines			non mesurée (réservée)	réservée
-storylines.list	publique	les deux	/atlas /storylines	/admin/storylines			réponse lue	publique
+storylines.list	publique	les deux	/atlas /fils-narratifs	/admin/storylines			réponse lue	publique
 storylines.searchEuropeanaForElement	publique	aucune					réponse lue	publique
 suppliers.getAll	admin	aucune					non mesurée (réservée)	réservée
 suppliers.getById	admin	aucune					non mesurée (réservée)	réservée
@@ -853,24 +855,25 @@ sustainableAlternatives.list	publique	aucune					réponse lue	publique
 sustainableAlternatives.listGroupedBySpecies	publique	aucune					réponse lue	publique
 sustainableAlternatives.listThreatenedWithAlternatives	publique	publiques	/alternatives-durables				réponse lue	publique
 sustainableAlternatives.search	publique	publiques	/alternatives-durables				réponse lue	publique
-synergies.getAllForGenerator	publique	publiques	/outil-formulation /outils/generateur-formules				réponse lue	publique
+synergies.getAllForGenerator	publique	publiques	/outils/formulation-par-synergies /outils/generateur-formules				réponse lue	publique
 synergies.getAllMoleculeSynergies	publique	les deux	/correlations /molecules/:id /synergies /synergies-heatmap	/admin/synergies			réponse lue	publique
 synergies.getBetweenMolecules	publique	aucune					réponse lue	publique
 synergies.getById	publique	aucune					réponse lue	publique
 synergies.getByType	publique	aucune					réponse lue	publique
 synergies.getGraphData	publique	publiques	/recherche-scientifique/synergies-moleculaires				réponse lue	publique
-synergies.getGraphVisualizationData	publique	publiques	/synergies-graph-visualization				réponse lue	publique
+synergies.getGraphVisualizationData	publique	publiques	/synergies/graphe				réponse lue	publique
 synergies.getStats	publique	publiques	/synergies				réponse lue	publique
 synergies.getSuggestions	publique	publiques	/suggestions-synergies				réponse lue	publique
 synergies.getSuggestionsForMolecule	publique	aucune					réponse lue	publique
-synergies.getSuggestionsForMolecules	publique	publiques	/outil-formulation				réponse lue	publique
+synergies.getSuggestionsForMolecules	publique	publiques	/outils/formulation-par-synergies				réponse lue	publique
 synergies.list	publique	les deux	/comparaison-molecules /laboratoire/matrice-interactive /laboratoire/statistiques /synergies /tabac/:id	/admin/synergies /admin/tableau-recherche			réponse lue	publique
 system.cacheMonitorStatus	admin	aucune					non mesurée (réservée)	réservée
 system.cacheStats	admin	admin		/admin/gestion			non mesurée (réservée)	réservée
 system.health	publique	aucune					réponse lue	publique
 system.metrics	admin	aucune					non mesurée (réservée)	réservée
 system.metricsDetailed	admin	aucune					non mesurée (réservée)	réservée
-system.services	publique	les deux	/bibliographie /molecules/:id /plantes/:id /raw-materials/:id	/admin/ai-batch-enrich /admin/ai-batch-enrich-molecules /admin/ai-classification /admin/ai-classification-batch /admin/bibliographic-enrichment /admin/contributions/ajouter /admin/services /admin/terroirs-geocode /admin/variety-images			réponse lue	publique
+system.openAlex	admin	admin		/admin/services			non mesurée (réservée)	réservée
+system.services	publique	les deux	/bibliographie /matieres-premieres/:id/dossier /molecules/:id /plantes/:id	/admin/ai-batch-enrich /admin/ai-batch-enrich-molecules /admin/ai-classification /admin/ai-classification-batch /admin/bibliographic-enrichment /admin/bibliographie/pilote /admin/contributions/ajouter /admin/services /admin/terroirs-geocode /admin/variety-images			réponse lue	publique
 tabacs.getById	publique	publiques	/tabac/:id		internal_notes		réponse lue	exception listée
 tabacs.getSuggestions	publique	publiques	/laboratoire/recettes		internal_notes		réponse lue	exception listée
 tabacs.getWithMolecules	publique	publiques	/tabac/:id				réponse lue	publique
@@ -889,7 +892,7 @@ terpProfiles.getForTagetesLucida	publique	aucune					réponse lue	publique
 terpProfiles.getMolecules	publique	aucune					réponse lue	publique
 terpProfiles.getPlants	publique	aucune					réponse lue	publique
 terpProfiles.getRecettes	publique	aucune					réponse lue	publique
-terpProfiles.list	publique	publiques	/recettes-tl /terp-profiles /terp-profiles/compare				réponse lue	publique
+terpProfiles.list	publique	publiques	/recettes-tagetes-lucida /san-andres/profils-terpeniques /san-andres/profils-terpeniques/comparaison				réponse lue	publique
 terpeneComparison.getById	publique	aucune					réponse lue	publique
 terpeneComparison.getBySource	publique	aucune					réponse lue	publique
 terpeneComparison.getComparisonData	publique	aucune					réponse lue	publique
@@ -903,10 +906,10 @@ territoriesAdmin.getTerritoriesPlants	publique	aucune					réponse lue	publique
 terroirContributions.getAll	admin	admin		/admin/contributions			non mesurée (réservée)	réservée
 terroirSpecialties.getByPlant	publique	aucune					réponse lue	publique
 terroirSpecialties.getByTerroir	publique	aucune					réponse lue	publique
-terroirs.getAll	publique	les deux	/carte-interactive-terroirs /carte-terroirs /carte-terroirs-plantes /graphe-axes-thematiques /graphe-relations /matieres-premieres/:id /parcours-olfactif /plantes /reseau-plantes-terroirs /terroirs-legacy	/admin/bibliographic-enrichment /admin/bibliographie /admin/imports/plantes-terroirs /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/matieres/nouvelle /admin/molecule-manager /admin/nose /admin/sparql-explorer			réponse lue	publique
+terroirs.getAll	publique	les deux	/anciennes/terroirs /carte-interactive-terroirs /carte-terroirs /carte-terroirs-plantes /graphe-axes-thematiques /graphe-relations /matieres-premieres/:id /parcours-olfactif /plantes /reseau-plantes-terroirs	/admin/bibliographic-enrichment /admin/bibliographie /admin/imports/plantes-terroirs /admin/liaisons/plantes-terroirs /admin/liaisons/plantes-terroirs-en-masse /admin/matieres/nouvelle /admin/molecule-manager /admin/nose /admin/sparql-explorer			réponse lue	publique
 terroirs.getByCountry	publique	aucune					réponse lue	publique
 terroirs.getById	publique	publiques	/terroirs/:id				réponse lue	publique
-thematicAxes.getAll	publique	publiques	/bibliographie-hub /references-v3				réponse lue	publique
+thematicAxes.getAll	publique	publiques	/references /references-par-axe				réponse lue	publique
 thematicAxes.getByCode	publique	aucune					réponse lue	publique
 thematicAxes.list	publique	les deux	/graphe-references-axes	/admin/bibliographic-enrichment /admin/molecule-manager /admin/nose /admin/sparql-explorer			réponse lue	publique
 therapeutic.getAllProperties	publique	aucune					réponse lue	publique
@@ -916,33 +919,33 @@ therapeutic.searchByProperty	publique	aucune					réponse lue	publique
 timeline.getByPhase	publique	aucune					réponse lue	publique
 timeline.getByYear	publique	aucune					réponse lue	publique
 timeline.getEntityTimeline	publique	aucune					réponse lue	publique
-timeline.getMoleculeDiscoveries	publique	publiques	/timeline/bibliographie				réponse lue	publique
-timeline.getTimelineData	publique	publiques	/timeline/bibliographie				réponse lue	publique
-timeline.getTimelineStats	publique	publiques	/timeline/bibliographie				réponse lue	publique
+timeline.getMoleculeDiscoveries	publique	publiques	/bibliographie/frise				réponse lue	publique
+timeline.getTimelineData	publique	publiques	/bibliographie/frise				réponse lue	publique
+timeline.getTimelineStats	publique	publiques	/bibliographie/frise				réponse lue	publique
 timeline.list	publique	aucune					réponse lue	publique
 timeline.stats	publique	aucune					réponse lue	publique
 tobacco.compareSoils	publique	publiques	/analyses-pedologiques				réponse lue	publique
 tobacco.getAllChromatogramPeaks	publique	publiques	/recherche-compose				réponse lue	publique
-tobacco.getChromatogramPeaks	publique	publiques	/chromatogrammes-gcms /tobacco-landrace/:name				réponse lue	publique
-tobacco.getChromatograms	publique	publiques	/chromatogrammes-gcms /hub-analyse /tobacco-landrace/:name				réponse lue	publique
+tobacco.getChromatogramPeaks	publique	publiques	/chromatogrammes-gcms /landraces-tabac/:name				réponse lue	publique
+tobacco.getChromatograms	publique	publiques	/chromatogrammes-gcms /hub-analyse /landraces-tabac/:name				réponse lue	publique
 tobacco.getCigaretteById	publique	aucune					réponse lue	publique
 tobacco.getCigarettes	publique	aucune					réponse lue	publique
 tobacco.getCigarettesByCategory	publique	aucune					réponse lue	publique
 tobacco.getCompounds	publique	aucune					réponse lue	publique
 tobacco.getCompoundsByCategory	publique	aucune					réponse lue	publique
 tobacco.getLandraceById	publique	aucune					réponse lue	publique
-tobacco.getLandraces	publique	publiques	/comparateur-landraces /hub-analyse /tobacco-landrace/:name /tobacco-landraces				réponse lue	publique
+tobacco.getLandraces	publique	publiques	/comparateur-landraces /hub-analyse /landraces-tabac /landraces-tabac/:name				réponse lue	publique
 tobacco.getLandracesByProfile	publique	aucune					réponse lue	publique
-tobacco.getLandracesStats	publique	publiques	/tobacco-landraces				réponse lue	publique
-tobacco.getMsSpectra	publique	publiques	/comparaison-spectres /hub-analyse /identification-spectre /spectres-masse /tobacco-landrace/:name				réponse lue	publique
+tobacco.getLandracesStats	publique	publiques	/landraces-tabac				réponse lue	publique
+tobacco.getMsSpectra	publique	publiques	/comparaison-spectres /hub-analyse /identification-spectre /landraces-tabac/:name /spectres-masse				réponse lue	publique
 tobacco.getMsSpectrumByCas	publique	aucune					réponse lue	publique
-tobacco.getMsSpectrumByCompound	publique	publiques	/chromatogrammes-gcms /tobacco-landrace/:name				réponse lue	publique
+tobacco.getMsSpectrumByCompound	publique	publiques	/chromatogrammes-gcms /landraces-tabac/:name				réponse lue	publique
 tobacco.getNewIsolates	publique	aucune					réponse lue	publique
 tobacco.getPeriqueFermentationStages	publique	publiques	/fermentation-perique				réponse lue	publique
 tobacco.getSoilAnalyses	publique	publiques	/analyses-pedologiques				réponse lue	publique
 tobacco.getStatistics	publique	publiques	/tabacotheque				réponse lue	publique
 tobacco.getTerpeneProfiles	publique	publiques	/comparateur-landraces /profils-terpeniques				réponse lue	publique
-tobacco.getTerpeneProfilesByLandrace	publique	publiques	/tobacco-landrace/:name				réponse lue	publique
+tobacco.getTerpeneProfilesByLandrace	publique	publiques	/landraces-tabac/:name				réponse lue	publique
 tobacco.getVarieties	publique	aucune			internal_notes		réponse lue	exception listée
 tobacco.getVarietiesByType	publique	aucune			internal_notes		réponse lue	exception listée
 tobacco.getVarietiesWithMoleculeCount	publique	publiques	/tabacotheque		internal_notes		réponse lue	exception listée
@@ -958,7 +961,7 @@ tropicosEnrichment.searchName	admin	admin		/admin/phylo-enrichment /admin/tropic
 v3Migration.getMigrationStats	admin	admin		/admin/v3-migration			non mesurée (réservée)	réservée
 v3Migration.listV3References	publique	aucune					réponse lue	publique
 v3Migration.previewMigration	admin	admin		/admin/v3-migration			non mesurée (réservée)	réservée
-v3References.getAll	publique	les deux	/bibliographie-hub /genomics-explorer /references-v3	/admin/liaisons/h2-plantes-menacees /admin/liaisons/references-entites			réponse lue	publique
+v3References.getAll	publique	les deux	/explorateur-genomique /references /references-par-axe	/admin/liaisons/h2-plantes-menacees /admin/liaisons/references-entites			réponse lue	publique
 v3References.getByAxis	publique	aucune					réponse lue	publique
 v3References.getById	publique	aucune					réponse lue	publique
 v3References.getByKey	publique	aucune					réponse lue	publique
@@ -966,7 +969,7 @@ v3References.getByMetaAxis	publique	aucune					réponse lue	publique
 v3References.getNotes	publique	aucune					réponse lue	publique
 v3References.getStats	publique	aucune					réponse lue	publique
 v3References.getTags	publique	aucune					réponse lue	publique
-v3References.list	publique	les deux	/graphe-references-axes /heritage-conservation	/admin/liaisons/h3-traditions			réponse lue	publique
+v3References.list	publique	les deux	/graphe-references-axes /patrimoine-et-conservation	/admin/liaisons/h3-traditions			réponse lue	publique
 v3References.search	publique	aucune					réponse lue	publique
 validation.getNewContributionsSince	connexion	aucune					non mesurée (réservée)	réservée
 validation.getPendingContributions	connexion	aucune					non mesurée (réservée)	réservée
@@ -984,11 +987,11 @@ varietyImages.getStats	admin	admin		/admin/variety-images			non mesurée (réser
 varietyImages.getTerroirsWithImages	admin	admin		/admin/variety-images			non mesurée (réservée)	réservée
 varietyImages.searchPlants	admin	admin		/admin/variety-images			non mesurée (réservée)	réservée
 varietyImages.searchTerroirs	admin	admin		/admin/variety-images			non mesurée (réservée)	réservée
-visualizations.getChemicalClassVsOlfactiveFamily	publique	publiques	/outils/visualisations-correlation				réponse lue	publique
+visualizations.getChemicalClassVsOlfactiveFamily	publique	publiques	/visualisations-correlation				réponse lue	publique
 visualizations.getMolecularPropertyDistribution	publique	aucune					réponse lue	publique
-visualizations.getMolecularWeightVsBoilingPoint	publique	publiques	/outils/visualisations-correlation				réponse lue	publique
-visualizations.getPropertyCorrelation	publique	publiques	/outils/visualisations-correlation				réponse lue	publique
-visualizations.getStatsByChemicalClass	publique	publiques	/outils/visualisations-correlation				réponse lue	publique
+visualizations.getMolecularWeightVsBoilingPoint	publique	publiques	/visualisations-correlation				réponse lue	publique
+visualizations.getPropertyCorrelation	publique	publiques	/visualisations-correlation				réponse lue	publique
+visualizations.getStatsByChemicalClass	publique	publiques	/visualisations-correlation				réponse lue	publique
 volcanique.list	publique	aucune					réponse lue	publique
 wikidata.exportMoleculeJsonLd	publique	aucune					réponse lue	publique
 wikidata.exportPlantJsonLd	publique	aucune					réponse lue	publique

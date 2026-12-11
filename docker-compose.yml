@@ -91,6 +91,8 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-}
       EUROPEANA_API_KEY: ${EUROPEANA_API_KEY:-}
+      # OpenAlex, la source des articles : clé facultative (vide = sans clé).
+      OPENALEX_API_KEY: ${OPENALEX_API_KEY:-}
     networks:
       - internal
     # Durcissement : système de fichiers en lecture seule, aucun privilège

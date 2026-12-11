@@ -1,0 +1,83 @@
+service	fichier	procedure	acces	type	adresse	par	cache	pages_publiques	pages_admin
+OpenAlex	server/_core/openalex.ts:34	bibliography.enrichFromTitle	publique	query	api.openalex.org/works ; api.openalex.org/works/https://doi.org/{…}	getWorkByDoi → get → request → fetchImpl ; searchWorks → get → request → fetchImpl	mémoire du client OpenAlex, 24 h ; mémoire du client OpenAlex, 30 j	/references-par-axe	/admin/bibliographic-enrichment
+OpenAlex	server/_core/openalex.ts:34	bibliography.searchOpenAlex	publique	query	api.openalex.org/works	searchWorks → get → request → fetchImpl	mémoire du client OpenAlex, 24 h		
+OpenAlex	server/_core/openalex.ts:34	bibliography.searchOpenAlexForMolecule	publique	query	api.openalex.org/works	searchWorks → get → request → fetchImpl	mémoire du client OpenAlex, 24 h		
+OpenAlex	server/_core/openalex.ts:34	bibliographyPilot.controlerLesDoi	admin	mutation	api.openalex.org/works ; api.openalex.org/works/https://doi.org/{…}	controlerTousLesDoi → getWorksByDoi → get → request → fetchImpl ; controlerTousLesDoi → getWorksByDoi → getWorkByDoi → get → request → fetchImpl	mémoire du client OpenAlex, 30 j		/admin/bibliographie/pilote
+OpenAlex	server/_core/openalex.ts:34	sparql.federatedOpenAlex	admin	query	api.openalex.org/authors ; api.openalex.org/topics ; api.openalex.org/works	searchAuthors → get → request → fetchImpl ; searchTopics → get → request → fetchImpl ; searchWorks → get → request → fetchImpl	mémoire `_sparqlCache` (server/routers/sparql.ts) ; mémoire du client OpenAlex, 24 h ; table `sparql_cache`		/admin/sparql-explorer
+OpenAlex	server/_core/openalex.ts:34	sparql.papersForMoleculeWithFallback	admin	query	api.openalex.org/works	searchWorks → get → request → fetchImpl	mémoire du client OpenAlex, 24 h		/admin/sparql-explorer
+OpenAlex	server/_core/openalex.ts:34	system.openAlex	admin	query	api.openalex.org/rate-limit	readRateLimit → request → fetchImpl	non		/admin/services
+OpenAlex	server/_core/openalex.ts:34	timeline.getEntityTimeline	publique	query	api.openalex.org/works	getOpenAlexTimelineEvents → searchWorks → get → request → fetchImpl	mémoire du client OpenAlex, 24 h		
+OpenAlex	server/_core/openalex.ts:34	timeline.getTimelineData	publique	query	api.openalex.org/works	getOpenAlexTimelineEvents → searchWorks → get → request → fetchImpl	mémoire du client OpenAlex, 24 h	/bibliographie/frise	
+Europe PMC	server/routers/bibliography.ts:729	bibliography.searchEuropePMC	admin	query	www.ebi.ac.uk/europepmc/webservices/rest/search	fetch	non		/admin/bibliographic-enrichment
+Semantic Scholar	server/routers/bibliography.ts:704	bibliography.searchSemanticScholar	admin	query	api.semanticscholar.org/graph/v1/paper/search	fetch	non		/admin/bibliographic-enrichment
+Crossref	server/routers/bibliography.ts:441	bibliography.enrichFromDOI	publique	query	api.crossref.org/works/{…}	fetch	non	/references-par-axe	/admin/bibliographic-enrichment
+Crossref	server/routers/crossref.ts:16	crossref.batchFetchCitations	admin	mutation	api.crossref.org/works/{…}	crossrefFetch	non		/admin/v3-migration
+Crossref	server/routers/crossref.ts:16	crossref.fetchCitations	connexion	mutation	api.crossref.org/works/{…}	crossrefFetch	non		
+Crossref	server/routers/crossref.ts:16	crossref.getWorkByDoi	publique	query	api.crossref.org/works/{…}	crossrefFetch	non		
+PubMed / NCBI	server/routers/bibliography-sources.ts:118	bibliographySources.getPubChemLiterature	publique	query	eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed	fetchPubchemJson	non	/molecules/:id	
+PubMed / NCBI	server/routers/ncbi-taxonomy.ts:24	ncbiTaxonomy.batchEnrichPlants	admin	mutation	eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=taxonomy ; eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=taxonomy	ncbiEfetch ; ncbiEsearch	non		/admin/phylo-enrichment
+PubMed / NCBI	server/routers/ncbi-taxonomy.ts:24	ncbiTaxonomy.getByTaxId	publique	query	eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=taxonomy	ncbiEfetch	non		
+PubMed / NCBI	server/routers/ncbi-taxonomy.ts:24	ncbiTaxonomy.getGenbankSequences	publique	query	eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=nuccore ; eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=taxonomy ; eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=nuccore	ncbiEsearch ; ncbiEsummary	non		
+PubMed / NCBI	server/routers/ncbi-taxonomy.ts:24	ncbiTaxonomy.getLineage	admin	query	eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=taxonomy ; eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=taxonomy	ncbiEfetch ; ncbiEsearch	non		/admin/phylo-enrichment
+PubMed / NCBI	server/routers/ncbi-taxonomy.ts:24	ncbiTaxonomy.getStatus	admin	query	eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=taxonomy	ncbiEsearch	non		/admin/phylo-enrichment
+PubMed / NCBI	server/routers/ncbi-taxonomy.ts:24	ncbiTaxonomy.searchByName	admin	query	eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=taxonomy ; eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=taxonomy	ncbiEfetch ; ncbiEsearch	non		/admin/phylo-enrichment
+PubMed / NCBI	server/routers/phylo-batch.ts:55	phyloBatch.batchByGenus	admin	mutation	eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=taxonomy ; eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=taxonomy	ncbiSearch → fetchWithTimeout	non	/plantes/:id	/admin/phylo-enrichment
+Wikidata	server/routers/api-enrichments.ts:100	apiEnrichments.autoEnrich	admin	mutation	www.wikidata.org/w/api.php?action=wbsearchentities	fetch	non		/admin/api-coverage
+Wikidata	server/routers/cinema-smellscapes.ts:55	cinemaSmellscapes.executeFreeSparql	admin	query	query.wikidata.org/sparql	queryWikidata	non		/admin/cinema-smellscapes
+Wikidata	server/routers/cinema-smellscapes.ts:55	cinemaSmellscapes.getFilmDetails	admin	query	query.wikidata.org/sparql	queryWikidata	non		/admin/cinema-smellscapes
+Wikidata	server/routers/cinema-smellscapes.ts:55	cinemaSmellscapes.searchFilmsByDirector	admin	query	query.wikidata.org/sparql	queryWikidata	non		/admin/cinema-smellscapes
+Wikidata	server/routers/cinema-smellscapes.ts:55	cinemaSmellscapes.searchFilmsByLocation	admin	query	query.wikidata.org/sparql	queryWikidata	non		/admin/cinema-smellscapes
+Wikidata	server/routers/cinema-smellscapes.ts:55	cinemaSmellscapes.searchFilmsByOlfactoryTheme	admin	query	query.wikidata.org/sparql	queryWikidata	non		/admin/cinema-smellscapes
+Wikidata	server/routers/cinema-smellscapes.ts:55	cinemaSmellscapes.searchFilmsWithBotanicalContext	publique	query	query.wikidata.org/sparql	queryWikidata	non		
+Wikidata	server/utils/sparql.ts:11	lotus.enrichBatch	admin	mutation	query.wikidata.org/sparql	fetchMoleculesForPlant → sparqlQuery	non		/admin/lotus-batch
+Wikidata	server/utils/sparql.ts:11	lotus.enrichPlantLinks	admin	mutation	query.wikidata.org/sparql	fetchMoleculesForPlant → sparqlQuery	non		/admin/lotus-batch
+Wikidata	server/utils/sparql.ts:11	lotus.previewPlant	publique	query	query.wikidata.org/sparql	fetchMoleculesForPlant → sparqlQuery	non		
+Wikidata	server/utils/sparql.ts:11	lotusEnrichment.batchImportByGenus	admin	mutation	query.wikidata.org/sparql	sparqlQuery	non		/admin/lotus-batch-genus
+Wikidata	server/utils/sparql.ts:11	lotusEnrichment.batchMoleculeCount	admin	mutation	query.wikidata.org/sparql	getMoleculesByTaxon → sparqlQuery	non		
+Wikidata	server/utils/sparql.ts:11	lotusEnrichment.getMolecularProfile	admin	mutation	query.wikidata.org/sparql	getMoleculesByTaxon → sparqlQuery	non		/admin/lotus-enrichment
+Wikidata	server/utils/sparql.ts:11	lotusEnrichment.getMoleculesByPlant	admin	mutation	query.wikidata.org/sparql	getMoleculesByTaxon → sparqlQuery	non		/admin/lotus-plant-linker
+Wikidata	server/utils/sparql.ts:11	lotusEnrichment.getPlantsByMolecule	admin	mutation	query.wikidata.org/sparql	getPlantsByMolecule → sparqlQuery	non		/admin/lotus-enrichment
+Wikidata	server/utils/sparql.ts:11	lotusEnrichment.getStats	admin	query	query.wikidata.org/sparql	sparqlQuery	`cache` de server/cache.ts		/admin/lotus-enrichment
+Wikidata	server/utils/sparql.ts:11	lotusEnrichment.previewGenusImport	admin	mutation	query.wikidata.org/sparql	sparqlQuery	non		/admin/lotus-batch-genus
+Wikidata	server/routers/molecules-admin.ts:135	moleculesAdmin.enrichFromWikidata	admin	mutation	query.wikidata.org/sparql	fetch	non		/admin/molecules
+Wikidata	server/routers/molecules-qid.ts:399	moleculesQid.batchValidateQids	admin	query	query.wikidata.org/sparql	fetch	non		/admin/qid-cas-validator
+Wikidata	server/routers/molecules-qid.ts:45	moleculesQid.searchMoleculeQidWikidata	admin	query	www.wikidata.org/w/api.php	searchWikidataForMolecule	non		/admin/molecule-qid-enrichment
+Wikidata	server/routers/molecules-qid.ts:314 ; server/routers/molecules-qid.ts:335 ; server/routers/molecules-qid.ts:45	moleculesQid.validateQidViaCas	publique	query	query.wikidata.org/sparql ; www.wikidata.org/w/api.php	fetch ; searchWikidataForMolecule	non		
+Wikidata	server/routers/phylo-batch.ts:102	phyloBatch.batchByGenus	admin	mutation	query.wikidata.org/sparql	wikidataCrossIds → fetchWithTimeout	non	/plantes/:id	/admin/phylo-enrichment
+Wikidata	server/routers/plants.ts:444	plants.getTaxonomyTree	publique	query	query.wikidata.org/sparql	fetch	non	/plantes/:id	
+Wikidata	server/routers/plants-admin.ts:96	plantsAdmin.enrichFromWikidata	admin	mutation	query.wikidata.org/sparql	fetchWikidataForPlant	non		/admin/plants-manage
+Wikidata	server/sparql.ts:16	sparql.artworksBatch	admin	query	query.wikidata.org/sparql	findArtworksForMoleculesBatch → executeSparqlQuery	non		/admin/sparql-explorer
+Wikidata	server/sparql.ts:16	sparql.artworksForMolecule	admin	query	query.wikidata.org/sparql	findArtworksForMolecule → executeSparqlQuery	non		/admin/sparql-explorer
+Wikidata	server/sparql.ts:16	sparql.collectionsForPlant	publique	query	query.wikidata.org/sparql	findCollectionsForPlant → executeSparqlQuery	non		
+Wikidata	server/routers/sparql.ts:1578	sparql.federatedEnrich	admin	query	query.wikidata.org/sparql	fetch	non		/admin/sparql-explorer
+Wikidata	server/routers/sparql.ts:1118 ; server/routers/sparql.ts:1211	sparql.federatedWikidata	admin	query	query.wikidata.org/sparql ; www.wikidata.org/w/api.php?action=wbsearchentities	fetch ; resolveQidFromIdentifiers	mémoire `_sparqlCache` (server/routers/sparql.ts) ; table `sparql_cache`		/admin/sparql-explorer
+Wikidata	server/sparql.ts:16	sparql.freeQuery	admin	mutation	query.wikidata.org/sparql	executeFreeSparqlQuery → executeSparqlQuery	non		/admin/sparql-explorer
+Wikidata	server/sparql.ts:16	sparql.moleculeWikidataInfo	admin	query	query.wikidata.org/sparql	findMoleculeWikidataInfo → executeSparqlQuery	non		/admin/sparql-explorer
+Wikidata	server/sparql.ts:16	sparql.noseStats	admin	query	query.wikidata.org/sparql	getNoseStats → executeSparqlQuery ; getNoseStats → findArtworksForMoleculesBatch → executeSparqlQuery	non		/admin/sparql-explorer
+Wikidata	server/sparql.ts:16	sparql.papersForMolecule	publique	query	query.wikidata.org/sparql	findPapersForMolecule → executeSparqlQuery	non		
+Wikidata	server/sparql.ts:16	sparql.papersForMoleculeWithFallback	admin	query	query.wikidata.org/sparql	findPapersForMolecule → executeSparqlQuery	non		/admin/sparql-explorer
+Wikidata	server/routers/taxonomy-enrichment.ts:111 ; server/routers/taxonomy-enrichment.ts:55	taxonomyEnrichment.enrichPlantTaxonomy	admin	query	query.wikidata.org/sparql ; www.wikidata.org/w/api.php?action=wbsearchentities	fetchTaxonomyFromWikidataName ; fetchTaxonomyFromWikidataName → fetchTaxonomyFromWikidataQid ; fetchTaxonomyFromWikidataQid	non		/admin/taxonomy-enrichment
+Wikidata	server/routers/taxonomy-enrichment.ts:111 ; server/routers/taxonomy-enrichment.ts:55	taxonomyEnrichment.runBatchEnrichment	admin	query	query.wikidata.org/sparql ; www.wikidata.org/w/api.php?action=wbsearchentities	fetchTaxonomyFromWikidataName ; fetchTaxonomyFromWikidataName → fetchTaxonomyFromWikidataQid ; fetchTaxonomyFromWikidataQid	non		/admin/taxonomy-enrichment
+Wikidata	server/routers/timeline.ts:396	timeline.getMoleculeDiscoveries	publique	query	query.wikidata.org/sparql	fetch	non	/bibliographie/frise	
+Wikidata	server/routers/timeline.ts:173	timeline.getTimelineData	publique	query	query.wikidata.org/sparql	getWikidataTimelineEvents	non	/bibliographie/frise	
+Wikidata	server/wikidata.ts:10	wikidata.batchEnrichMolecules	admin	mutation	www.wikidata.org/w/api.php	searchMoleculeQid → searchWikidata	non		/admin/wikidata-batch
+Wikidata	server/wikidata.ts:10	wikidata.batchEnrichPlants	admin	mutation	www.wikidata.org/w/api.php	searchPlantQid → searchWikidata	non		/admin/wikidata-batch
+Wikidata	server/wikidata.ts:10 ; server/wikidata.ts:9	wikidata.searchMolecule	admin	query	query.wikidata.org/sparql ; www.wikidata.org/w/api.php	getWikidataProperties ; searchMoleculeQid → searchWikidata	non		/admin/wikidata-batch
+Wikidata	server/wikidata.ts:10 ; server/wikidata.ts:9	wikidata.searchPlant	admin	query	query.wikidata.org/sparql ; www.wikidata.org/w/api.php	getWikidataProperties ; searchPlantQid → searchWikidata	non		/admin/wikidata-batch
+Wikidata	server/routers/wikidata-kg.ts:27	wikidataKg.enrichBatchWithKG	admin	mutation	query.wikidata.org/sparql	buildMoleculeKG → sparqlQuery ; sparqlQuery	non		/admin/molecule-kg-enrichment
+Wikidata	server/routers/wikidata-kg.ts:27	wikidataKg.enrichSingleWithKG	admin	mutation	query.wikidata.org/sparql	buildMoleculeKG → sparqlQuery ; sparqlQuery	non	/molecules/:id	/admin/molecule-kg-enrichment
+Wikidata	server/routers/wikidata-kg.ts:27	wikidataKg.getMoleculeKG	publique	query	query.wikidata.org/sparql	buildMoleculeKG → sparqlQuery ; sparqlQuery	non	/molecules/:id	/admin/molecule-kg-enrichment
+Wikidata	server/utils/sparql.ts:11	wikidataPhylo.batchEnrichCrossIds	admin	mutation	query.wikidata.org/sparql	sparqlQuery	non		/admin/phylo-enrichment
+Wikidata	server/utils/sparql.ts:11	wikidataPhylo.getChildTaxa	admin	query	query.wikidata.org/sparql	sparqlQuery	non		/admin/phylo-enrichment
+Wikidata	server/utils/sparql.ts:11	wikidataPhylo.getChromosomeData	admin	query	query.wikidata.org/sparql	sparqlQuery	non		/admin/phylo-enrichment
+Wikidata	server/utils/sparql.ts:11	wikidataPhylo.getConservationStatus	publique	query	query.wikidata.org/sparql	sparqlQuery	non		
+Wikidata	server/utils/sparql.ts:11	wikidataPhylo.getCrossIdentifiers	publique	query	query.wikidata.org/sparql	sparqlQuery	non		
+Wikidata	server/utils/sparql.ts:11	wikidataPhylo.getCultivars	publique	query	query.wikidata.org/sparql	sparqlQuery	non		
+Wikidata	server/utils/sparql.ts:11	wikidataPhylo.getFullPhyloProfile	admin	query	query.wikidata.org/sparql	sparqlQuery	non		/admin/phylo-enrichment
+Wikidata	server/utils/sparql.ts:11	wikidataPhylo.getHybridParents	admin	query	query.wikidata.org/sparql	sparqlQuery	non		/admin/phylo-enrichment
+Wikidata	server/utils/sparql.ts:11	wikidataPhylo.getTaxonomicHierarchy	publique	query	query.wikidata.org/sparql	sparqlQuery	non		
+Wikidata	server/utils/sparql.ts:11	wikidataSync.batchSearchTaxa	admin	mutation	query.wikidata.org/sparql	queryWikidataForTaxon → sparqlQuery	non		/admin/wikidata-sync
+Wikidata	server/utils/sparql.ts:11	wikidataSync.getEnrichmentRecommendations	admin	mutation	query.wikidata.org/sparql	queryWikidataForDistribution → sparqlQuery ; queryWikidataForHybrids → sparqlQuery ; queryWikidataForTaxon → sparqlQuery	non		/admin/wikidata-sync
+Wikidata	server/utils/sparql.ts:11	wikidataSync.getStats	admin	query	query.wikidata.org/sparql	sparqlQuery	non		/admin/wikidata-sync
+Wikidata	server/utils/sparql.ts:11	wikidataSync.getTaxonDetails	admin	mutation	query.wikidata.org/sparql	queryWikidataForDistribution → sparqlQuery ; queryWikidataForHybrids → sparqlQuery ; queryWikidataForTaxon → sparqlQuery	non		/admin/variety-images /admin/wikidata-sync
+Wikidata	server/utils/sparql.ts:11	wikidataSync.searchTaxon	admin	mutation	query.wikidata.org/sparql	queryWikidataForTaxon → sparqlQuery	non		/admin/wikidata-sync

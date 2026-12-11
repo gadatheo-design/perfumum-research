@@ -1,0 +1,17 @@
+{
+ "demande": "https://api.openalex.org/works?search=linalool",
+ "enregistre_le": "2026-12-11",
+ "source": "documentation (help.openalex.org/api/authentication) : « reason »: « daily_budget », remise à zéro à minuit UTC ; pas une réponse enregistrée",
+ "statut": 429,
+ "entetes": {
+  "content-type": "application/json",
+  "retry-after": "10612",
+  "x-ratelimit-remaining-usd": "0",
+  "x-ratelimit-limit-usd": "0.1",
+  "x-ratelimit-reset": "10612"
+ },
+ "corps": {
+  "error": "Too Many Requests",
+  "reason": "daily_budget"
+ }
+}

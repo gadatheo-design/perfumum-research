@@ -1,0 +1,643 @@
+{
+ "demande": "https://www.ebi.ac.uk/europepmc/annotations_api/annotationsByArticleIds?articleIds=MED%3A12084079%2CMED%3A34611674%2CMED%3A12572612&type=Chemicals%2COrganisms&format=JSON",
+ "enregistre_le": "2026-12-11",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json"
+ },
+ "corps": [
+  {
+   "source": "MED",
+   "extId": "12084079",
+   "annotations": [
+    {
+     "prefix": "the fragrance chemical",
+     "exact": "linalool",
+     "postfix": ", identifying a linalool",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-bf8c71ae638e4777226e6151943a633d",
+     "type": "Chemicals",
+     "section": "Title (http://purl.org/dc/elements/1.1/title)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "linalool, identifying a",
+     "exact": "linalool",
+     "postfix": "hydroperoxide.",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-21023a1899e1a7d79996337f521b4b8e",
+     "type": "Chemicals",
+     "section": "Title (http://purl.org/dc/elements/1.1/title)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "identifying a linalool",
+     "exact": "hydroperoxide",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "hydroperoxide",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35923"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-c7606a9a3ca2af3d6346e30398df2181",
+     "type": "Chemicals",
+     "section": "Title (http://purl.org/dc/elements/1.1/title)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "The two",
+     "exact": "monoterpenes",
+     "postfix": "linalool and d-limonene",
+     "tags": [
+      {
+       "name": "monoterpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35187"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-21955df967a71fd927a35a706e2b74bf",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "The two monoterpenes",
+     "exact": "linalool",
+     "postfix": "and d-limonene are",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-45b97fc364a35f6573d412bd60713b3a",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "monoterpenes linalool and",
+     "exact": "d-limonene",
+     "postfix": "are the most",
+     "tags": [
+      {
+       "name": "d-xylotetraonate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_143168"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-e642ffb10a65b30ce2c9637dc50d86b0",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Previous studies on",
+     "exact": "d-limonene",
+     "postfix": "show that this",
+     "tags": [
+      {
+       "name": "d-xylotetraonate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_143168"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-63182977e42d04a2b2869cb5ac91ae25",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "show that this",
+     "exact": "monoterpene",
+     "postfix": "oxidizes on air",
+     "tags": [
+      {
+       "name": "monoterpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35187"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-214803b36e2f6a20cff5d5ec3215569a",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "to structural similarities,",
+     "exact": "linalool",
+     "postfix": "might also form",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-b96ee1c75b9b1abee4051d0ba7c42e4a",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the autoxidation of",
+     "exact": "linalool",
+     "postfix": "and to investigate",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-36b3ec06ab2db296b8244be5557549a2",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "sensitizing potential of",
+     "exact": "linalool",
+     "postfix": "before and after",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-04f6b533cedecc0adc636e569992d303",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Linalool",
+     "postfix": "was oxidized for",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-d291a1966154d37e89d1c59ab4b23752",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the content of",
+     "exact": "linalool",
+     "postfix": "decreased to about",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-e0d987df85c2de8edec32100d9bfc61d",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and identified as 7-",
+     "exact": "hydroperoxy",
+     "postfix": "-3,7-dimethyl-octa-1,5-diene-3",
+     "tags": [
+      {
+       "name": "hydroperoxyl",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_25935"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-3742f1dcb8f6902ebbe4d913f0a3586c",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "entified as 7-hydroperoxy-3,7-",
+     "exact": "dimethyl",
+     "postfix": "-octa-1,5-diene-3-ol.",
+     "tags": [
+      {
+       "name": "dimethyl ethynylboronate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_50983"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-9650c6b3abf926a14eca645e90d39cbf",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "droperoxy-3,7-dimethyl-octa-1,",
+     "exact": "5",
+     "postfix": "-diene-3-ol.",
+     "tags": [
+      {
+       "name": "panaquinquecol 5",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_173566"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-476229bf486e3e9549a05f9ba5ce9813",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "sensitization studies in",
+     "exact": "guinea pigs",
+     "postfix": "pigs, linalool of",
+     "tags": [
+      {
+       "name": "guinea pigs",
+       "uri": "http://identifiers.org/taxonomy/10140"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-0a4c8260c9f97ad9e519949bb3eb7559",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "in guinea pigs,",
+     "exact": "linalool",
+     "postfix": "of high purity",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-4020c40a385a66363befb929ab49b479",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "no reactions, while",
+     "exact": "linalool",
+     "postfix": "that had been",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-809398c3ab832a32c247d01135986ca2",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "weeks sensitized the",
+     "exact": "animals",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "multicellular animals",
+       "uri": "http://identifiers.org/taxonomy/33208"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-7eda48f7635117fbbab64e50737df7e5",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "that autoxidation of",
+     "exact": "linalool",
+     "postfix": "is essential for",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12084079#europepmc-a598c1e04aa37255ebd35a3cb1acce0b",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    }
+   ]
+  },
+  {
+   "source": "MED",
+   "extId": "34611674",
+   "annotations": [
+    {
+     "prefix": "bioactive properties of",
+     "exact": "linalool",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/34611674#europepmc-fcefef9be4a37c1f912621772708b472",
+     "type": "Chemicals",
+     "section": "Title (http://purl.org/dc/elements/1.1/title)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Linalool",
+     "postfix": "(2,6-dimethyl-2,7-octadien-6-o",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/34611674#europepmc-ff10fc268d2ae6f711373ab187885cf3",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Linalool (2,6-",
+     "exact": "dimethyl",
+     "postfix": "-2,7-octadien-6-ol) is an arom",
+     "tags": [
+      {
+       "name": "dimethyl ethynylboronate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_50983"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/34611674#europepmc-a7934c993af320cff279f3f0190bc50e",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "is an aromatic",
+     "exact": "monoterpene alcohol",
+     "postfix": "alcohol that is",
+     "tags": [
+      {
+       "name": "cinnamyl alcohol",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17177"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/34611674#europepmc-754c9de36aaac857a1cdf1101b33f113",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and bioactivities of",
+     "exact": "linalool",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/34611674#europepmc-d600cf43746a32fdc11c4fdc3d59d5d8",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "bioactive properties of",
+     "exact": "linalool",
+     "postfix": ", including anticancer, antimi",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/34611674#europepmc-0469af7a13a4c40d3bba454611bb5035",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "therapeutic potential of",
+     "exact": "linalool",
+     "postfix": "and the prospect",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/34611674#europepmc-6f032a4e523bdfc0ea084533c07fc2ad",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "prospect of encapsulating",
+     "exact": "linalool",
+     "postfix": "are also discussed.",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/34611674#europepmc-5249f4f5531ddd63514cfbf9632104f1",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Linalool",
+     "postfix": "can induce apoptosis",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/34611674#europepmc-9061abfd007fecf7bba520a0f4cd88f9",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Linalool",
+     "postfix": "exerts antimicrobial effects",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/34611674#europepmc-02eba4d4df2fbcdcfc82cfa15b495cbc",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "protective effects of",
+     "exact": "linalool",
+     "postfix": "to the liver,",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/34611674#europepmc-65e08acae3e2e9f1f66401954ba7d143",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and low toxicity,",
+     "exact": "linalool",
+     "postfix": "can be used",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/34611674#europepmc-0e523ccb54b7bcada5e1c2128471b0a2",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Therefore,",
+     "exact": "linalool",
+     "postfix": "has a great",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/34611674#europepmc-d2b1ca407adb74c4acb4c0a2bf46baac",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    }
+   ]
+  },
+  {
+   "source": "MED",
+   "extId": "12572612",
+   "annotations": [
+    {
+     "prefix": "",
+     "exact": "Plant",
+     "postfix": "terpene synthases constitute",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12572612#europepmc-ee1591f623518dc5be880cee33d3b3fe",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "enzyme that uses",
+     "exact": "geranyl pyrophosphate",
+     "postfix": "pyrophosphate as a",
+     "tags": [
+      {
+       "name": "geranyl diphosphate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17211"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12572612#europepmc-4929e46af6daa2537122f419022deae4",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the formation of",
+     "exact": "linalool",
+     "postfix": ", an acyclic monoterpene",
+     "tags": [
+      {
+       "name": "linalool",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_17580"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12572612#europepmc-6b8087a0e8e6943f6febd6d365a9e74f",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "of linalool, an",
+     "exact": "acyclic",
+     "postfix": "monoterpene found in",
+     "tags": [
+      {
+       "name": "acyclic desferrioxamine",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_50454"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12572612#europepmc-f5d78e7a2f47b24baf22518e233a4452",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "linalool, an acyclic",
+     "exact": "monoterpene",
+     "postfix": "found in the",
+     "tags": [
+      {
+       "name": "monoterpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35187"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12572612#europepmc-833bccb6336fe00dbb58deacee4f6009",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "scents of many",
+     "exact": "plants",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12572612#europepmc-a000274bedc9df4ff9196d9db11dd482",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "found in the",
+     "exact": "plant",
+     "postfix": "terpene synthase family.",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/12572612#europepmc-412fe8d1c9b67a7c58a77dad632e17aa",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    }
+   ]
+  }
+ ]
+}

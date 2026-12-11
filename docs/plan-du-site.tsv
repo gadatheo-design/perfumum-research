@@ -22,6 +22,7 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /admin/ai-classification-batch	admin	/admin/ai-classification-batch	rubrique		Classification IA par lot de 50	outil	non	
 /admin/api-coverage	admin	/admin/api-coverage	rubrique		Couverture des API	outil	non	calcule la couverture par source ; ses onglets écrivent en base ; la partie lecture peut nourrir une page publique sur les sources ; au menu aujourd'hui
 /admin/bibliographic-enrichment	admin	/admin/bibliographic-enrichment	rubrique		Enrichissement bibliographique	outil	non	au menu aujourd'hui
+/admin/bibliographie/pilote	admin	/admin/bibliographie/pilote	rubrique		Pilote de la littérature reliée	outil	non	ajoutée le 11.12 (lot L, étape 2) : candidats à relire, rien n'est écrit en base ; au tableau de bord, section « Bibliographie & Liaisons » (le menu d'administration a déjà dix entrées)
 /admin/bundle-visualizer	admin	/admin/bundle-visualizer	rubrique		Visualisation du bundle	outil	non	outil de développement
 /admin/chebi-batch	admin	/admin/chebi-batch	rubrique		Enrichissement ChEBI	outil	non	
 /admin/chemical-family-linking	admin	/admin/chemical-family-linking	rubrique		Liaison molécules–familles chimiques	outil	non	

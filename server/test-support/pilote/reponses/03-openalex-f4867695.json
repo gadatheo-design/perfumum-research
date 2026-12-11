@@ -1,0 +1,2557 @@
+{
+ "demande": "https://api.openalex.org/works?filter=title_and_abstract.search%3A%22Boswellia+sacra%22%2Ctype%3Aarticle%7Creview%2Chas_abstract%3Atrue&per_page=5&select=id%2Cdoi%2Ctitle%2Cdisplay_name%2Cpublication_year%2Cprimary_location%2Copen_access%2Cids%2Cabstract_inverted_index",
+ "enregistre_le": "2026-12-11",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.001",
+  "x-ratelimit-credits-used": "10",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4922342",
+  "x-ratelimit-remaining-usd": "492.2342",
+  "x-ratelimit-reset": "47694"
+ },
+ "corps": {
+  "meta": {
+   "count": 189,
+   "db_response_time_ms": 20,
+   "page": 1,
+   "per_page": 5,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works with (stemmed \"Boswellia sacra\") in the title or abstract where it has an abstract and type is ([article](article) or [review](review))",
+    "x_new_oql": "get works with (stemmed \"Boswellia sacra\") in the title or abstract where it has an abstract and type is ([article](article) or [review](review))",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "column_id": "has_abstract",
+       "value": true
+      },
+      {
+       "column_id": "title_and_abstract.search",
+       "value": "\"Boswellia sacra\"",
+       "operator": "has"
+      },
+      {
+       "join": "or",
+       "filters": [
+        {
+         "column_id": "type",
+         "value": "article"
+        },
+        {
+         "column_id": "type",
+         "value": "review"
+        }
+       ]
+      }
+     ]
+    },
+    "url": "/works?filter=has_abstract:true,title_and_abstract.search:%22Boswellia sacra%22,type:article|review&per_page=5",
+    "order": "best matches first",
+    "order_default": true
+   },
+   "cost_usd": 0.001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W3131497322",
+    "doi": null,
+    "title": "Tamjan - Olibanum Boswellia sacra",
+    "display_name": "Tamjan - Olibanum Boswellia sacra",
+    "publication_year": 2003,
+    "primary_location": {
+     "id": "mag:3131497322",
+     "doi": null,
+     "is_oa": false,
+     "landing_page_url": "https://repozitorij.pharma.unizg.hr/islandora/object/pharma:1768/datastream/FILE0/download",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S4306510340",
+      "display_name": "Farmaceutski glasnik : glasilo Hrvatskog farmaceutskog društva",
+      "issn_l": "0014-8202",
+      "issn": [
+       "0014-8202"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "norway-1",
+       "poland-20",
+       "russia-white-list-4"
+      ],
+      "host_organization": null,
+      "host_organization_name": null,
+      "host_organization_lineage": [],
+      "host_organization_lineage_names": [],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": null,
+     "is_accepted": false,
+     "is_published": false,
+     "raw_source_name": "Farmaceutski glasnik",
+     "raw_type": null
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "green",
+     "oa_url": "https://repozitorij.pharma.unizg.hr/islandora/object/pharma:1768",
+     "any_repository_has_fulltext": true
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W3131497322",
+     "mag": "3131497322"
+    },
+    "abstract_inverted_index": {
+     "15": [
+      198
+     ],
+     "20": [
+      4
+     ],
+     "600": [
+      8
+     ],
+     "The": [
+      0,
+      88,
+      97,
+      131,
+      170,
+      193
+     ],
+     "family": [
+      1
+     ],
+     "Burseraceae": [
+      2
+     ],
+     "with": [
+      3
+     ],
+     "genera": [
+      5
+     ],
+     "and": [
+      6,
+      18,
+      59,
+      69,
+      101,
+      127,
+      137,
+      158,
+      161,
+      188
+     ],
+     "about": [
+      7,
+      123
+     ],
+     "species": [
+      9,
+      31,
+      50
+     ],
+     "is": [
+      10,
+      40,
+      75,
+      99,
+      109,
+      115,
+      133
+     ],
+     "represented": [
+      11
+     ],
+     "in": [
+      12,
+      25,
+      29,
+      34,
+      82,
+      91,
+      135,
+      153,
+      183
+     ],
+     "North-": [
+      13
+     ],
+     "East": [
+      14
+     ],
+     "Africa,": [
+      15
+     ],
+     "Arabia,": [
+      16
+     ],
+     "India": [
+      17,
+      83
+     ],
+     "tropical": [
+      19
+     ],
+     "America.": [
+      20
+     ],
+     "Oleoresin": [
+      21
+     ],
+     "canals": [
+      22
+     ],
+     "are": [
+      23,
+      63,
+      175,
+      181
+     ],
+     "found": [
+      24
+     ],
+     "the": [
+      26,
+      35,
+      47,
+      149,
+      154,
+      156,
+      184,
+      186,
+      189,
+      202
+     ],
+     "phloem": [
+      27
+     ],
+     "and,": [
+      28
+     ],
+     "some": [
+      30
+     ],
+     "of": [
+      32,
+      49,
+      51,
+      102,
+      125,
+      129,
+      177,
+      204
+     ],
+     "Boswellia,": [
+      33
+     ],
+     "pith.": [
+      36
+     ],
+     "Frankincense": [
+      37
+     ],
+     "or": [
+      38,
+      86,
+      93,
+      105
+     ],
+     "olibanum": [
+      39
+     ],
+     "an": [
+      41
+     ],
+     "oleo-gum-resin": [
+      42
+     ],
+     "obtained": [
+      43
+     ],
+     "by": [
+      44,
+      167
+     ],
+     "incision": [
+      45
+     ],
+     "from": [
+      46
+     ],
+     "bark": [
+      48
+     ],
+     "Boswellia.": [
+      52
+     ],
+     "Boswellia": [
+      53,
+      76,
+      191,
+      194
+     ],
+     "sacra": [
+      54
+     ],
+     "Roxb.,": [
+      55
+     ],
+     "B.": [
+      56,
+      60
+     ],
+     "carteri": [
+      57
+     ],
+     "Birdw.": [
+      58
+     ],
+     "papyrifera": [
+      61
+     ],
+     "Hochst": [
+      62
+     ],
+     "small": [
+      64
+     ],
+     "trees": [
+      65
+     ],
+     "indigenous": [
+      66
+     ],
+     "to": [
+      67
+     ],
+     "Arabia": [
+      68
+     ],
+     "North-Eastern": [
+      70
+     ],
+     "Africa.": [
+      71
+     ],
+     "Of": [
+      72,
+      147
+     ],
+     "medicinal": [
+      73,
+      142,
+      151
+     ],
+     "irfterest": [
+      74
+     ],
+     "serrata": [
+      77,
+      195
+     ],
+     "Roxb.": [
+      78
+     ],
+     "ex": [
+      79
+     ],
+     "Colebr.,": [
+      80
+     ],
+     "growing": [
+      81
+     ],
+     "(Indian": [
+      84
+     ],
+     "Olibanum": [
+      85,
+      118
+     ],
+     "Salaiguggal).": [
+      87
+     ],
+     "drug": [
+      89,
+      132
+     ],
+     "occurs": [
+      90
+     ],
+     "more": [
+      92
+     ],
+     "less": [
+      94
+     ],
+     "ovoid": [
+      95
+     ],
+     "tears.": [
+      96
+     ],
+     "surface": [
+      98
+     ],
+     "dusty": [
+      100
+     ],
+     "a": [
+      103
+     ],
+     "yellowish": [
+      104
+     ],
+     "greenish": [
+      106
+     ],
+     "colour.": [
+      107
+     ],
+     "Odour": [
+      108
+     ],
+     "characteristic,": [
+      110
+     ],
+     "especially": [
+      111
+     ],
+     "when": [
+      112
+     ],
+     "burned.": [
+      113
+     ],
+     "Taste": [
+      114
+     ],
+     "slightly": [
+      116
+     ],
+     "bitter.": [
+      117
+     ],
+     "contains": [
+      119
+     ],
+     "5-9%": [
+      120
+     ],
+     "volatile": [
+      121
+     ],
+     "oil,": [
+      122
+     ],
+     "60-70%": [
+      124
+     ],
+     "resin": [
+      126
+     ],
+     "27-35%": [
+      128
+     ],
+     "gum.": [
+      130
+     ],
+     "used": [
+      134,
+      200
+     ],
+     "incense": [
+      136
+     ],
+     "fumigating": [
+      138
+     ],
+     "preparations.": [
+      139
+     ],
+     "Today": [
+      140
+     ],
+     "its": [
+      141
+     ],
+     "effects": [
+      143,
+      163
+     ],
+     "again": [
+      144
+     ],
+     "increase": [
+      145
+     ],
+     "attention.": [
+      146
+     ],
+     "all": [
+      148
+     ],
+     "various": [
+      150
+     ],
+     "applications": [
+      152
+     ],
+     "past": [
+      155
+     ],
+     "antiarthritic": [
+      157
+     ],
+     "antirheumatic,": [
+      159
+     ],
+     "analgesic": [
+      160
+     ],
+     "sedative": [
+      162
+     ],
+     "have": [
+      164
+     ],
+     "been": [
+      165
+     ],
+     "confirmed": [
+      166
+     ],
+     "modem": [
+      168
+     ],
+     "medicine.": [
+      169
+     ],
+     "pharmacologically": [
+      171
+     ],
+     "most": [
+      172
+     ],
+     "important": [
+      173
+     ],
+     "constituents": [
+      174
+     ],
+     "derivatives": [
+      176
+     ],
+     "boswellic": [
+      178
+     ],
+     "acid,": [
+      179
+     ],
+     "which": [
+      180
+     ],
+     "contained": [
+      182
+     ],
+     "Indian,": [
+      185
+     ],
+     "Somalian": [
+      187
+     ],
+     "Arabian": [
+      190
+     ],
+     "species.": [
+      192
+     ],
+     "extract": [
+      196
+     ],
+     "H": [
+      197
+     ],
+     "was": [
+      199
+     ],
+     "for": [
+      201
+     ],
+     "treatment": [
+      203
+     ],
+     "active": [
+      205
+     ],
+     "Crohn's": [
+      206
+     ],
+     "disease.": [
+      207
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W2131725440",
+    "doi": "https://doi.org/10.5897/jmpr11.1264",
+    "title": "Proximate analysis of the resins and leaves of Boswellia sacra",
+    "display_name": "Proximate analysis of the resins and leaves of Boswellia sacra",
+    "publication_year": 2012,
+    "primary_location": {
+     "id": "doi:10.5897/jmpr11.1264",
+     "doi": "https://doi.org/10.5897/jmpr11.1264",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.5897/jmpr11.1264",
+     "pdf_url": "https://academicjournals.org/journal/JMPR/article-full-text-pdf/1A4842432980",
+     "source": {
+      "id": "https://openalex.org/S157481311",
+      "display_name": "Journal of Medicinal Plants Research",
+      "issn_l": "1996-0875",
+      "issn": [
+       "1996-0875"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core"
+      ],
+      "host_organization": "https://openalex.org/P4310321074",
+      "host_organization_name": "Academic Journals",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310321074"
+      ],
+      "host_organization_lineage_names": [
+       "Academic Journals"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Journal of Medicinal Plants Research",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "diamond",
+     "oa_url": "https://academicjournals.org/journal/JMPR/article-full-text-pdf/1A4842432980",
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2131725440",
+     "doi": "https://doi.org/10.5897/jmpr11.1264",
+     "mag": "2131725440"
+    },
+    "abstract_inverted_index": {
+     "The": [
+      0,
+      25,
+      88
+     ],
+     "analysis": [
+      1
+     ],
+     "of": [
+      2,
+      6,
+      12,
+      23,
+      40,
+      90,
+      99,
+      129
+     ],
+     "the": [
+      3,
+      7,
+      37,
+      41,
+      116,
+      121
+     ],
+     "proximate": [
+      4,
+      42
+     ],
+     "composition": [
+      5
+     ],
+     "leaves": [
+      8,
+      28,
+      89
+     ],
+     "and": [
+      9,
+      27,
+      80,
+      102,
+      110,
+      131
+     ],
+     "various": [
+      10
+     ],
+     "grades": [
+      11
+     ],
+     "resins": [
+      13,
+      26,
+      122
+     ],
+     "obtained": [
+      14
+     ],
+     "from": [
+      15
+     ],
+     "Boswellia": [
+      16
+     ],
+     "sacra": [
+      17,
+      92
+     ],
+     "was": [
+      18
+     ],
+     "performed": [
+      19
+     ],
+     "using": [
+      20
+     ],
+     "standard": [
+      21
+     ],
+     "methods": [
+      22
+     ],
+     "AOAC.": [
+      24
+     ],
+     "analyzed": [
+      29
+     ],
+     "in": [
+      30,
+      106,
+      134
+     ],
+     "this": [
+      31
+     ],
+     "study": [
+      32
+     ],
+     "were": [
+      33,
+      93,
+      123
+     ],
+     "found": [
+      34,
+      94,
+      124
+     ],
+     "to": [
+      35,
+      46,
+      51,
+      57,
+      61,
+      66,
+      70,
+      74,
+      78,
+      84,
+      95,
+      115,
+      125
+     ],
+     "have": [
+      36,
+      96
+     ],
+     "following": [
+      38
+     ],
+     "ranges": [
+      39
+     ],
+     "composition:": [
+      43
+     ],
+     "moisture": [
+      44
+     ],
+     "(5.41": [
+      45
+     ],
+     "11.54%),": [
+      47
+     ],
+     "dry": [
+      48
+     ],
+     "matter": [
+      49
+     ],
+     "(88.45": [
+      50
+     ],
+     "94.58%),": [
+      52
+     ],
+     "alcohol": [
+      53,
+      111
+     ],
+     "soluble": [
+      54
+     ],
+     "extractive": [
+      55
+     ],
+     "(14.09": [
+      56
+     ],
+     "64.84%),": [
+      58
+     ],
+     "ash": [
+      59
+     ],
+     "(1.02": [
+      60
+     ],
+     "6.66%),": [
+      62
+     ],
+     "crude": [
+      63
+     ],
+     "fats": [
+      64
+     ],
+     "(6.90": [
+      65
+     ],
+     "85.36%),": [
+      67
+     ],
+     "nitrogen": [
+      68
+     ],
+     "(0.04": [
+      69
+     ],
+     "0.18%),": [
+      71
+     ],
+     "proteins": [
+      72
+     ],
+     "(0.25": [
+      73
+     ],
+     "1.14%),": [
+      75
+     ],
+     "carbohydrates": [
+      76
+     ],
+     "(13.30": [
+      77
+     ],
+     "74.15%),": [
+      79
+     ],
+     "energy": [
+      81,
+      108
+     ],
+     "value": [
+      82
+     ],
+     "(360.80": [
+      83
+     ],
+     "822.53": [
+      85
+     ],
+     "kcal/100": [
+      86
+     ],
+     "g).": [
+      87
+     ],
+     "B.": [
+      91
+     ],
+     "higher": [
+      97,
+      133
+     ],
+     "concentration": [
+      98
+     ],
+     "ash,": [
+      100
+     ],
+     "fiber,": [
+      101
+     ],
+     "carbohydrates,": [
+      103
+     ],
+     "but": [
+      104
+     ],
+     "low": [
+      105
+     ],
+     "fats,": [
+      107
+     ],
+     "value,": [
+      109
+     ],
+     "extractives": [
+      112
+     ],
+     "as": [
+      113
+     ],
+     "compared": [
+      114
+     ],
+     "resins.": [
+      117
+     ],
+     "Unlike": [
+      118
+     ],
+     "leaves,": [
+      119
+     ],
+     "all": [
+      120
+     ],
+     "be": [
+      126
+     ],
+     "excellent": [
+      127
+     ],
+     "source": [
+      128
+     ],
+     "lipids": [
+      130
+     ],
+     "consequently": [
+      132
+     ],
+     "energy.": [
+      135
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W4408044871",
+    "doi": "https://doi.org/10.59628/jast.v3i1.1475",
+    "title": "Boswellia sacra in South Arabian Peninsula: A Review",
+    "display_name": "Boswellia sacra in South Arabian Peninsula: A Review",
+    "publication_year": 2025,
+    "primary_location": {
+     "id": "doi:10.59628/jast.v3i1.1475",
+     "doi": "https://doi.org/10.59628/jast.v3i1.1475",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.59628/jast.v3i1.1475",
+     "pdf_url": "https://journals.su.edu.ye/index.php/jast/article/download/1475/719",
+     "source": {
+      "id": "https://openalex.org/S4387289682",
+      "display_name": "مجلة جامعة صنعاء للعلوم التطبيقية والتكنولوجيا",
+      "issn_l": "2958-9568",
+      "issn": [
+       "2958-9568"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I170535673",
+      "host_organization_name": "Sana'a University",
+      "host_organization_lineage": [
+       "https://openalex.org/I170535673"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "journal"
+     },
+     "license": "cc-by-nc-nd",
+     "license_id": "https://openalex.org/licenses/cc-by-nc-nd",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "مجلة جامعة صنعاء للعلوم التطبيقية والتكنولوجيا",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "diamond",
+     "oa_url": "https://journals.su.edu.ye/index.php/jast/article/download/1475/719",
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W4408044871",
+     "doi": "https://doi.org/10.59628/jast.v3i1.1475"
+    },
+    "abstract_inverted_index": {
+     "Boswellia": [
+      0,
+      6
+     ],
+     "sacra,": [
+      1,
+      147
+     ],
+     "belonging": [
+      2
+     ],
+     "to": [
+      3,
+      59,
+      80,
+      101,
+      167
+     ],
+     "the": [
+      4,
+      36,
+      93,
+      117,
+      127,
+      138,
+      161
+     ],
+     "genus": [
+      5
+     ],
+     "(family:": [
+      7
+     ],
+     "Burseraceae),": [
+      8
+     ],
+     "is": [
+      9,
+      72,
+      133,
+      166
+     ],
+     "a": [
+      10,
+      149,
+      169
+     ],
+     "natural": [
+      11
+     ],
+     "source": [
+      12
+     ],
+     "of": [
+      13,
+      122,
+      145,
+      172
+     ],
+     "fragrant": [
+      14
+     ],
+     "resin": [
+      15,
+      41
+     ],
+     "known": [
+      16
+     ],
+     "as": [
+      17
+     ],
+     "frankincense": [
+      18,
+      40,
+      89
+     ],
+     "(Luban),": [
+      19
+     ],
+     "which": [
+      20
+     ],
+     "has": [
+      21
+     ],
+     "held": [
+      22
+     ],
+     "significant": [
+      23
+     ],
+     "economic,": [
+      24
+     ],
+     "medicinal,": [
+      25,
+      61
+     ],
+     "and": [
+      26,
+      55,
+      63,
+      86,
+      97,
+      109,
+      119,
+      142,
+      157,
+      178
+     ],
+     "religious": [
+      27
+     ],
+     "importance": [
+      28
+     ],
+     "since": [
+      29
+     ],
+     "ancient": [
+      30
+     ],
+     "Yemeni": [
+      31
+     ],
+     "civilization.": [
+      32
+     ],
+     "Predominantly": [
+      33
+     ],
+     "distributed": [
+      34
+     ],
+     "in": [
+      35,
+      77,
+      92
+     ],
+     "South": [
+      37
+     ],
+     "Arabian": [
+      38,
+      162
+     ],
+     "Peninsula,": [
+      39
+     ],
+     "contains": [
+      42
+     ],
+     "diverse": [
+      43
+     ],
+     "chemical": [
+      44
+     ],
+     "compounds,": [
+      45,
+      54,
+      105
+     ],
+     "including": [
+      46
+     ],
+     "terpenoids,": [
+      47
+     ],
+     "essential": [
+      48
+     ],
+     "oils,": [
+      49
+     ],
+     "gum": [
+      50
+     ],
+     "acids,": [
+      51
+     ],
+     "sesquiterpenes,": [
+      52
+     ],
+     "phenolic": [
+      53
+     ],
+     "aldehydes,": [
+      56
+     ],
+     "each": [
+      57
+     ],
+     "contributing": [
+      58
+     ],
+     "its": [
+      60,
+      75,
+      102,
+      152
+     ],
+     "therapeutic,": [
+      62
+     ],
+     "aromatic": [
+      64,
+      67
+     ],
+     "properties.": [
+      65,
+      180
+     ],
+     "The": [
+      66,
+      164
+     ],
+     "oleo-gum-resin": [
+      68
+     ],
+     "from": [
+      69
+     ],
+     "B.": [
+      70,
+      131,
+      146,
+      173
+     ],
+     "sacra": [
+      71,
+      132
+     ],
+     "renowned": [
+      73
+     ],
+     "for": [
+      74
+     ],
+     "use": [
+      76
+     ],
+     "traditional": [
+      78,
+      140
+     ],
+     "medicine": [
+      79
+     ],
+     "treat": [
+      81
+     ],
+     "gastric": [
+      82
+     ],
+     "disorders,": [
+      83
+     ],
+     "hepatic": [
+      84
+     ],
+     "ailments,": [
+      85
+     ],
+     "more.": [
+      87
+     ],
+     "Additionally,": [
+      88
+     ],
+     "finds": [
+      90
+     ],
+     "applications": [
+      91,
+      177
+     ],
+     "cosmetic,": [
+      94
+     ],
+     "perfume,": [
+      95
+     ],
+     "beverage,": [
+      96
+     ],
+     "food": [
+      98
+     ],
+     "industries": [
+      99
+     ],
+     "due": [
+      100
+     ],
+     "rich": [
+      103
+     ],
+     "bioactive": [
+      104
+     ],
+     "particularly": [
+      106
+     ],
+     "boswellic": [
+      107
+     ],
+     "acids": [
+      108
+     ],
+     "their": [
+      110
+     ],
+     "derivatives.": [
+      111
+     ],
+     "Although": [
+      112
+     ],
+     "several": [
+      113
+     ],
+     "studies": [
+      114
+     ],
+     "have": [
+      115
+     ],
+     "explored": [
+      116
+     ],
+     "constituents": [
+      118
+     ],
+     "pharmacological": [
+      120,
+      143,
+      179
+     ],
+     "activities": [
+      121,
+      144,
+      159
+     ],
+     "frankincense,": [
+      123
+     ],
+     "comprehensive": [
+      124
+     ],
+     "research": [
+      125
+     ],
+     "consolidating": [
+      126
+     ],
+     "valuable": [
+      128
+     ],
+     "information": [
+      129
+     ],
+     "on": [
+      130,
+      151
+     ],
+     "scarce.": [
+      134
+     ],
+     "This": [
+      135
+     ],
+     "review": [
+      136
+     ],
+     "highlights": [
+      137
+     ],
+     "phytochemistry,": [
+      139
+     ],
+     "uses,": [
+      141
+     ],
+     "with": [
+      148
+     ],
+     "focus": [
+      150
+     ],
+     "description,": [
+      153
+     ],
+     "distribution,": [
+      154
+     ],
+     "biochemical": [
+      155
+     ],
+     "composition,": [
+      156
+     ],
+     "biological": [
+      158
+     ],
+     "within": [
+      160
+     ],
+     "Peninsula.": [
+      163
+     ],
+     "aim": [
+      165
+     ],
+     "provide": [
+      168
+     ],
+     "holistic": [
+      170
+     ],
+     "understanding": [
+      171
+     ],
+     "sacra’s": [
+      174
+     ],
+     "potential": [
+      175
+     ],
+     "therapeutic": [
+      176
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W2030104907",
+    "doi": "https://doi.org/10.13057/biodiv/d150104",
+    "title": "Endophytic fungi associated with endogenous Boswellia sacra",
+    "display_name": "Endophytic fungi associated with endogenous Boswellia sacra",
+    "publication_year": 2013,
+    "primary_location": {
+     "id": "doi:10.13057/biodiv/d150104",
+     "doi": "https://doi.org/10.13057/biodiv/d150104",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.13057/biodiv/d150104",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S2738269101",
+      "display_name": "Biodiversitas Journal of Biological Diversity",
+      "issn_l": "1412-033X",
+      "issn": [
+       "1412-033X",
+       "2085-4722"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "poland-40",
+       "russia-white-list-2"
+      ],
+      "host_organization": "https://openalex.org/P4310314944",
+      "host_organization_name": "MBI & UNS Solo",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310314944"
+      ],
+      "host_organization_lineage_names": [
+       "MBI & UNS Solo"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Biodiversitas Journal of Biological Diversity",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "gold",
+     "oa_url": "https://doi.org/10.13057/biodiv/d150104",
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2030104907",
+     "doi": "https://doi.org/10.13057/biodiv/d150104",
+     "mag": "2030104907"
+    },
+    "abstract_inverted_index": {
+     "3": [
+      56,
+      121,
+      190
+     ],
+     "12": [
+      82
+     ],
+     "35": [
+      71
+     ],
+     "2008": [
+      38
+     ],
+     "El-Nagerabi": [
+      0
+     ],
+     "SAF,": [
+      1
+     ],
+     "Elshafie": [
+      2
+     ],
+     "AE,": [
+      3
+     ],
+     "AlKhanjari": [
+      4
+     ],
+     "SS.": [
+      5
+     ],
+     "2014.": [
+      6
+     ],
+     "Endophytic": [
+      7,
+      17,
+      180
+     ],
+     "fungi": [
+      8,
+      18,
+      50,
+      59,
+      225
+     ],
+     "associated": [
+      9,
+      19
+     ],
+     "with": [
+      10,
+      20,
+      203
+     ],
+     "endogenous": [
+      11
+     ],
+     "Boswellia": [
+      12,
+      26
+     ],
+     "sacra.": [
+      13
+     ],
+     "Biodiversitas": [
+      14
+     ],
+     "15:": [
+      15
+     ],
+     "24-30.": [
+      16
+     ],
+     "leaves": [
+      21,
+      112
+     ],
+     "and": [
+      22,
+      46,
+      55,
+      113,
+      160,
+      170,
+      201,
+      216,
+      229
+     ],
+     "stem": [
+      23,
+      114,
+      194
+     ],
+     "tissues": [
+      24,
+      185,
+      195
+     ],
+     "of": [
+      25,
+      32,
+      49,
+      58,
+      79,
+      89,
+      92,
+      109,
+      177,
+      182,
+      206,
+      212,
+      222,
+      233
+     ],
+     "sacra": [
+      27,
+      228
+     ],
+     "growing": [
+      28
+     ],
+     "in": [
+      29
+     ],
+     "Dhofar": [
+      30
+     ],
+     "Mountains": [
+      31
+     ],
+     "Oman": [
+      33
+     ],
+     "were": [
+      34,
+      51,
+      60,
+      84
+     ],
+     "investigated": [
+      35
+     ],
+     "from": [
+      36,
+      65,
+      107
+     ],
+     "May": [
+      37
+     ],
+     "through": [
+      39
+     ],
+     "October": [
+      40
+     ],
+     "2011.": [
+      41
+     ],
+     "The": [
+      42,
+      96
+     ],
+     "biological": [
+      43
+     ],
+     "diversity,": [
+      44
+     ],
+     "tissue-preference": [
+      45
+     ],
+     "seasonal": [
+      47,
+      207
+     ],
+     "variations": [
+      48
+     ],
+     "evaluated.": [
+      52
+     ],
+     "Forty-three": [
+      53
+     ],
+     "species": [
+      54,
+      72,
+      83,
+      163,
+      215,
+      237
+     ],
+     "varieties": [
+      57
+     ],
+     "recovered": [
+      61,
+      106
+     ],
+     "as": [
+      62
+     ],
+     "new": [
+      63,
+      74
+     ],
+     "records": [
+      64
+     ],
+     "this": [
+      66
+     ],
+     "plant.": [
+      67
+     ],
+     "Of": [
+      68
+     ],
+     "these": [
+      69
+     ],
+     "isolates,": [
+      70
+     ],
+     "are": [
+      73
+     ],
+     "reports": [
+      75
+     ],
+     "to": [
+      76,
+      86,
+      193
+     ],
+     "the": [
+      77,
+      87,
+      93,
+      102,
+      110,
+      161,
+      183,
+      210,
+      220,
+      223,
+      230
+     ],
+     "mycoflora": [
+      78
+     ],
+     "Oman,": [
+      80
+     ],
+     "whereas": [
+      81
+     ],
+     "added": [
+      85
+     ],
+     "list": [
+      88
+     ],
+     "fungal": [
+      90,
+      214,
+      236
+     ],
+     "flora": [
+      91
+     ],
+     "Arabian": [
+      94
+     ],
+     "Peninsula.": [
+      95
+     ],
+     "genus": [
+      97,
+      105
+     ],
+     "Alternaria": [
+      98
+     ],
+     "(12": [
+      99
+     ],
+     "species)": [
+      100
+     ],
+     "is": [
+      101
+     ],
+     "most": [
+      103
+     ],
+     "prevalent": [
+      104
+     ],
+     "12.5-83.3%": [
+      108
+     ],
+     "screened": [
+      111
+     ],
+     "samples,": [
+      115
+     ],
+     "followed": [
+      116
+     ],
+     "by": [
+      117
+     ],
+     "Aspergillus": [
+      118
+     ],
+     "(5": [
+      119
+     ],
+     "species,": [
+      120,
+      132,
+      137,
+      144,
+      152,
+      189
+     ],
+     "varieties,": [
+      122
+     ],
+     "6.9-86.1%),": [
+      123
+     ],
+     "Mycelia": [
+      124
+     ],
+     "sterilia": [
+      125
+     ],
+     "(76.4%),": [
+      126
+     ],
+     "Rhizopus": [
+      127
+     ],
+     "stolonifer": [
+      128
+     ],
+     "(62.5%),": [
+      129
+     ],
+     "Drechslera": [
+      130
+     ],
+     "(3": [
+      131,
+      136
+     ],
+     "40.3-": [
+      133
+     ],
+     "54.2%),": [
+      134
+     ],
+     "Cladosporium": [
+      135
+     ],
+     "20.8-52.8%),": [
+      138
+     ],
+     "Curvularia": [
+      139
+     ],
+     "lunata": [
+      140
+     ],
+     "(38.8%),": [
+      141
+     ],
+     "Chaetomium": [
+      142
+     ],
+     "(2": [
+      143
+     ],
+     "15.3-26.3%),": [
+      145
+     ],
+     "Penicillium": [
+      146
+     ],
+     "spp.": [
+      147
+     ],
+     "(9.8-": [
+      148
+     ],
+     "27.8%),": [
+      149
+     ],
+     "Fusarium": [
+      150
+     ],
+     "(9": [
+      151
+     ],
+     "6.9-27.8%),": [
+      153
+     ],
+     "Ulocladium": [
+      154
+     ],
+     "consortiale": [
+      155
+     ],
+     "(27.8%),": [
+      156
+     ],
+     "Mucor": [
+      157
+     ],
+     "hiemalis": [
+      158
+     ],
+     "(19.5%),": [
+      159
+     ],
+     "remaining": [
+      162
+     ],
+     "(Scytalidium": [
+      164
+     ],
+     "thermophilum,": [
+      165
+     ],
+     "Phoma": [
+      166
+     ],
+     "solani,": [
+      167
+     ],
+     "Taeniolella": [
+      168
+     ],
+     "exilis,": [
+      169
+     ],
+     "Botryodiplodia": [
+      171
+     ],
+     "theobromae)": [
+      172
+     ],
+     "exhibited": [
+      173
+     ],
+     "very": [
+      174
+     ],
+     "low": [
+      175
+     ],
+     "levels": [
+      176
+     ],
+     "incidence": [
+      178
+     ],
+     "(4.2-11.1%).": [
+      179
+     ],
+     "colonization": [
+      181
+     ],
+     "leaf": [
+      184
+     ],
+     "was": [
+      186
+     ],
+     "greater": [
+      187
+     ],
+     "(43": [
+      188
+     ],
+     "varieties)": [
+      191
+     ],
+     "comparable": [
+      192
+     ],
+     "(25": [
+      196
+     ],
+     "species).": [
+      197
+     ],
+     "This": [
+      198
+     ],
+     "indicates": [
+      199
+     ],
+     "heterogeneity": [
+      200
+     ],
+     "tissue-preference,": [
+      202
+     ],
+     "no": [
+      204
+     ],
+     "evidence": [
+      205
+     ],
+     "variation.": [
+      208
+     ],
+     "Therefore,": [
+      209
+     ],
+     "isolation": [
+      211
+     ],
+     "many": [
+      213
+     ],
+     "sterile": [
+      217
+     ],
+     "mycelia": [
+      218
+     ],
+     "supports": [
+      219
+     ],
+     "biodiversity": [
+      221
+     ],
+     "endophytic": [
+      224
+     ],
+     "invading": [
+      226
+     ],
+     "B.": [
+      227
+     ],
+     "high": [
+      231
+     ],
+     "possibility": [
+      232
+     ],
+     "isolating": [
+      234
+     ],
+     "more": [
+      235
+     ],
+     "using": [
+      238
+     ],
+     "advanced": [
+      239
+     ],
+     "molecular": [
+      240
+     ],
+     "techniques": [
+      241
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W4281775183",
+    "doi": "https://doi.org/10.1016/j.isci.2022.104574",
+    "title": "Genome structure and evolutionary history of frankincense producing Boswellia sacra",
+    "display_name": "Genome structure and evolutionary history of frankincense producing Boswellia sacra",
+    "publication_year": 2022,
+    "primary_location": {
+     "id": "doi:10.1016/j.isci.2022.104574",
+     "doi": "https://doi.org/10.1016/j.isci.2022.104574",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.1016/j.isci.2022.104574",
+     "pdf_url": "https://www.cell.com/article/S258900422200846X/pdf",
+     "source": {
+      "id": "https://openalex.org/S2898358376",
+      "display_name": "iScience",
+      "issn_l": "2589-0042",
+      "issn": [
+       "2589-0042"
+      ],
+      "is_oa": true,
+      "is_in_doaj": true,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core",
+       "doaj",
+       "dongbi-b",
+       "doyens",
+       "jufo-1",
+       "ki-jl-1",
+       "norway-1",
+       "oarl",
+       "poland-20",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310315673",
+      "host_organization_name": "Cell Press",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310315673",
+       "https://openalex.org/P4310320990"
+      ],
+      "host_organization_lineage_names": [
+       "Cell Press",
+       "Elsevier BV"
+      ],
+      "type": "journal"
+     },
+     "license": "cc-by-nc-nd",
+     "license_id": "https://openalex.org/licenses/cc-by-nc-nd",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "iScience",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "gold",
+     "oa_url": "https://www.cell.com/article/S258900422200846X/pdf",
+     "any_repository_has_fulltext": true
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W4281775183",
+     "doi": "https://doi.org/10.1016/j.isci.2022.104574",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/35789857",
+     "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/9249616"
+    },
+    "abstract_inverted_index": {
+     "2": [
+      71
+     ],
+     "Boswellia": [
+      0
+     ],
+     "sacra": [
+      1,
+      38,
+      44,
+      76
+     ],
+     "Flueck": [
+      2
+     ],
+     "(family": [
+      3
+     ],
+     "Burseraceae)": [
+      4
+     ],
+     "tree": [
+      5
+     ],
+     "is": [
+      6
+     ],
+     "wounded": [
+      7
+     ],
+     "to": [
+      8,
+      110,
+      131
+     ],
+     "produce": [
+      9
+     ],
+     "frankincense.": [
+      10
+     ],
+     "We": [
+      11
+     ],
+     "report": [
+      12
+     ],
+     "its": [
+      13
+     ],
+     "de": [
+      14
+     ],
+     "novo": [
+      15
+     ],
+     "assembled": [
+      16
+     ],
+     "genome": [
+      17,
+      61
+     ],
+     "(667.8": [
+      18
+     ],
+     "Mb)": [
+      19
+     ],
+     "comprising": [
+      20
+     ],
+     "18,564": [
+      21
+     ],
+     "high-confidence": [
+      22
+     ],
+     "protein-encoding": [
+      23
+     ],
+     "genes.": [
+      24
+     ],
+     "Comparing": [
+      25
+     ],
+     "conserved": [
+      26
+     ],
+     "single-copy": [
+      27
+     ],
+     "genes": [
+      28
+     ],
+     "across": [
+      29
+     ],
+     "eudicots": [
+      30
+     ],
+     "suggest": [
+      31
+     ],
+     ">97%": [
+      32
+     ],
+     "gene": [
+      33
+     ],
+     "space": [
+      34
+     ],
+     "assembly": [
+      35
+     ],
+     "of": [
+      36,
+      66,
+      113,
+      119,
+      136
+     ],
+     "B.": [
+      37,
+      43,
+      75
+     ],
+     "genome.": [
+      39
+     ],
+     "Evolutionary": [
+      40
+     ],
+     "history": [
+      41
+     ],
+     "shows": [
+      42
+     ],
+     "gene-duplications": [
+      45
+     ],
+     "derived": [
+      46
+     ],
+     "from": [
+      47,
+      53
+     ],
+     "recent": [
+      48
+     ],
+     "paralogous": [
+      49
+     ],
+     "events": [
+      50
+     ],
+     "and": [
+      51,
+      104,
+      138
+     ],
+     "retained": [
+      52
+     ],
+     "ancient": [
+      54
+     ],
+     "hexaploidy": [
+      55
+     ],
+     "shared": [
+      56
+     ],
+     "with": [
+      57,
+      83
+     ],
+     "other": [
+      58,
+      139
+     ],
+     "eudicots.": [
+      59
+     ],
+     "The": [
+      60,
+      74,
+      121
+     ],
+     "indicated": [
+      62
+     ],
+     "a": [
+      63,
+      84,
+      129
+     ],
+     "major": [
+      64
+     ],
+     "expansion": [
+      65
+     ],
+     "Gypsy": [
+      67
+     ],
+     "retroelements": [
+      68
+     ],
+     "in": [
+      69,
+      142
+     ],
+     "last": [
+      70
+     ],
+     "million": [
+      72
+     ],
+     "years.": [
+      73
+     ],
+     "genetic": [
+      77,
+      134
+     ],
+     "diversity": [
+      78
+     ],
+     "showed": [
+      79
+     ],
+     "four": [
+      80
+     ],
+     "clades": [
+      81
+     ],
+     "intermixed": [
+      82
+     ],
+     "primary": [
+      85
+     ],
+     "genotype-dominating": [
+      86
+     ],
+     "most": [
+      87
+     ],
+     "resin-productive": [
+      88
+     ],
+     "trees.": [
+      89
+     ],
+     "Further,": [
+      90
+     ],
+     "the": [
+      91,
+      111,
+      133
+     ],
+     "stem": [
+      92
+     ],
+     "transcriptome": [
+      93
+     ],
+     "revealed": [
+      94
+     ],
+     "that": [
+      95
+     ],
+     "wounding": [
+      96
+     ],
+     "concurrently": [
+      97
+     ],
+     "activates": [
+      98
+     ],
+     "phytohormones": [
+      99
+     ],
+     "signaling,": [
+      100
+     ],
+     "cell": [
+      101
+     ],
+     "wall": [
+      102
+     ],
+     "fortification,": [
+      103
+     ],
+     "resin": [
+      105
+     ],
+     "terpenoid": [
+      106
+     ],
+     "biosynthesis": [
+      107
+     ],
+     "pathways": [
+      108
+     ],
+     "leading": [
+      109
+     ],
+     "synthesis": [
+      112
+     ],
+     "boswellic": [
+      114
+     ],
+     "acid-a": [
+      115
+     ],
+     "key": [
+      116
+     ],
+     "chemotaxonomic": [
+      117
+     ],
+     "marker": [
+      118
+     ],
+     "Boswellia.": [
+      120
+     ],
+     "sequence": [
+      122
+     ],
+     "datasets": [
+      123
+     ],
+     "reported": [
+      124
+     ],
+     "here": [
+      125
+     ],
+     "will": [
+      126
+     ],
+     "serve": [
+      127
+     ],
+     "as": [
+      128
+     ],
+     "foundation": [
+      130
+     ],
+     "investigate": [
+      132
+     ],
+     "determinants": [
+      135
+     ],
+     "frankincense": [
+      137
+     ],
+     "resin-producing": [
+      140
+     ],
+     "species": [
+      141
+     ],
+     "Burseraceae.": [
+      143
+     ]
+    }
+   }
+  ],
+  "group_by": []
+ }
+}

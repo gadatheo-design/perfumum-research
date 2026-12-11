@@ -90,6 +90,7 @@ const SourcesDocuments = React.lazy(() => import('./pages/admin/SourcesDocuments
 const SourcesEnonces = React.lazy(() => import('./pages/admin/SourcesEnonces'));
 const SourcesEntree = React.lazy(() => import('./pages/admin/SourcesEntree'));
 const SourcesRapprochements = React.lazy(() => import('./pages/admin/SourcesRapprochements'));
+const BibliographiePilote = React.lazy(() => import('./pages/admin/BibliographiePilote'));
 const AdminMoleculesIndex = React.lazy(() => import('./pages/admin/AdminMoleculesIndex'));
 const AdminPlantsIndex = React.lazy(() => import('./pages/admin/AdminPlantsIndex'));
 const AdminAccords = React.lazy(() => import('./pages/admin/AdminAccords'));
@@ -611,6 +612,7 @@ function Router() {
       <Route path="/admin/sources/enonces" component={SourcesEnonces} />
       <Route path="/admin/sources/entrees/:id" component={SourcesEntree} />
       <Route path="/admin/sources/rapprochements" component={SourcesRapprochements} />
+      <Route path="/admin/bibliographie/pilote" component={BibliographiePilote} />
       <LazyRouteRaw path="/outils/editeur-formulation" component={EditeurFormulation} />
 
       <Route path="/admin/molecules" component={AdminMoleculesIndex} />
