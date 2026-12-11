@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
-import { useService } from "@/hooks/useServices";
+import { useService, isSourceUnavailableError } from "@/hooks/useServices";
 import { ServiceDisabledBanner } from "@/components/ServiceDisabledBanner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -299,7 +299,7 @@ export default function BibliographicEnrichment() {
   const { data: crossrefData, isFetching: crossrefFetching } = trpc.bibliography.enrichFromDOI.useQuery(
     { doi: doiInput }, { enabled: doiEnabled && !!doiInput, retry: false }
   );
-  const { data: openalexData, isFetching: openalexFetching } = trpc.bibliography.enrichFromTitle.useQuery(
+  const { data: openalexData, isFetching: openalexFetching, error: openalexError } = trpc.bibliography.enrichFromTitle.useQuery(
     { title: titleInput }, { enabled: titleEnabled && !!titleInput, retry: false }
   );
   const { data: ssData, isFetching: ssFetching } = trpc.bibliography.searchSemanticScholar.useQuery(
@@ -473,6 +473,12 @@ export default function BibliographicEnrichment() {
                 </div>
               </CardContent>
             </Card>
+            {/* OpenAlex injoignable ou budget du jour atteint : la page le dit, sans relancer l'appel. */}
+            {searchApi === "openalex" && openalexError && isSourceUnavailableError(openalexError) && (
+              <p role="alert" data-source-injoignable="openalex" className="text-sm rounded-md border border-amber-300 bg-amber-50 text-amber-900 px-3 py-2">
+                {openalexError.message}
+              </p>
+            )}
             {searchResults.length > 0 && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
