@@ -159,7 +159,7 @@ Suite du 11.12, sur le dernier commit ; base de test rechargée par `pnpm test:d
 | `pnpm test:sources` (migration, axes, import, relecture, rapprochements, **publication**) | 6 fichiers, 30 tests verts |
 | `pnpm check` | sans erreur |
 | `pnpm build:standalone` | réussie |
-| `pnpm test:standalone` | en cours au moment de ce commit ; résultat reporté au commit suivant |
+| `pnpm test:standalone` | 2 fichiers, 158 tests verts. Sans session : 138 pages `/admin` (dont `/admin/sources/fiches`), toutes renvoyées à la connexion, aucune donnée reçue ; compte ordinaire : 138 écrans « Accès réservé » ; 265 pages publiques ouvertes sans refus |
 | `pnpm test:smoke` (dont `server/fiches-masquees.test.ts`) | 5 fichiers, 37 tests verts |
 | `pnpm fil-ariane` | refait : 410 pages |
 | `pnpm rubriques --verifier`, `pnpm redirections --verifier` | à jour : 7 rubriques, 197 pages ; 205 redirections |
