@@ -19,6 +19,7 @@ import { trpc } from "@/lib/trpc";
 import type { inferRouterOutputs } from "@trpc/server";
 import { CheckCircle, FileUp, History, Loader2, TriangleAlert, Upload } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
+import { Link } from "wouter";
 import type { AppRouter } from "../../../../server/routers";
 
 type Sorties = inferRouterOutputs<AppRouter>["sourcesTed"];
@@ -285,6 +286,14 @@ export default function SourcesImport() {
             lieux-périodes. L'aperçu n'écrit rien. « Appliquer » écrit dans les tables des sources ; une fiche bibliographique déjà
             présente est reliée, jamais réécrite ; une valeur remplacée est d'abord archivée ; aucun document n'est public.
           </p>
+          <div className="mt-2 flex flex-wrap gap-3 text-sm">
+            <Link href="/admin/sources/documents" className="text-primary hover:underline">
+              Les documents de travail
+            </Link>
+            <Link href="/admin/sources/enonces" className="text-primary hover:underline">
+              Les énoncés
+            </Link>
+          </div>
         </div>
 
         <Card>

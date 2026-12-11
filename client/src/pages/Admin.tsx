@@ -39,7 +39,9 @@ import {
   TrendingUp,
   Film,
   ShieldCheck,
-  FileUp
+  FileUp,
+  FileText,
+  ScrollText
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -599,6 +601,8 @@ export default function Admin() {
     { category: "Qualité & Doublons", title: "Synergies — Admin", description: "Gérer et valider les synergies moléculaires détectées automatiquement.", icon: Network, href: "/admin/synergies", color: "text-violet-600", bgColor: "bg-violet-50" },
     // Bibliographie & Liaisons
     { category: "Bibliographie & Liaisons", title: "Import des sources de Ted", description: "Téléverser le paquet tiré de Notion (Entrées, documents de travail, énoncés, termes, lieux-périodes) : aperçu sans écriture, puis application avec journal.", icon: FileUp, href: "/admin/sources/import", color: "text-rose-600", bgColor: "bg-rose-50" },
+    { category: "Bibliographie & Liaisons", title: "Documents de travail de Ted", description: "Lire les analyses, résumés et fiches importés de Notion ; les classer (à classer, intégré, exclu) et dire qui les a écrits. Jamais publics.", icon: FileText, href: "/admin/sources/documents", color: "text-rose-600", bgColor: "bg-rose-50" },
+    { category: "Bibliographie & Liaisons", title: "Énoncés du corpus de Ted", description: "Filtrer les énoncés par statut, type de relation, document et Entrée ; changer un statut avec une date et une justification.", icon: ScrollText, href: "/admin/sources/enonces", color: "text-rose-600", bgColor: "bg-rose-50" },
     { category: "Bibliographie & Liaisons", title: "Enrichissement Bibliographique", description: "Lier les références bibliographiques aux molécules, plantes, recettes et terroirs.", icon: FileSearch, href: "/admin/bibliographic-enrichment", color: "text-rose-600", bgColor: "bg-rose-50" },
     { category: "Bibliographie & Liaisons", title: "Liaison Plantes de Niche", description: "Associer les plantes de niche (rares, endémiques) à leurs molécules et terroirs.", icon: Leaf, href: "/admin/niche-plant-linking", color: "text-green-600", bgColor: "bg-green-50" },
     // Imports

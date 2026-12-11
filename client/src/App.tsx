@@ -86,6 +86,9 @@ const MoleculeOriginsAdmin = React.lazy(() => import('./pages/admin/MoleculeOrig
 const TerroirsGeocode = React.lazy(() => import('./pages/admin/TerroirsGeocode'));
 const ServicesStatus = React.lazy(() => import('./pages/admin/ServicesStatus'));
 const SourcesImport = React.lazy(() => import('./pages/admin/SourcesImport'));
+const SourcesDocuments = React.lazy(() => import('./pages/admin/SourcesDocuments'));
+const SourcesEnonces = React.lazy(() => import('./pages/admin/SourcesEnonces'));
+const SourcesEntree = React.lazy(() => import('./pages/admin/SourcesEntree'));
 const AdminMoleculesIndex = React.lazy(() => import('./pages/admin/AdminMoleculesIndex'));
 const AdminPlantsIndex = React.lazy(() => import('./pages/admin/AdminPlantsIndex'));
 const AdminAccords = React.lazy(() => import('./pages/admin/AdminAccords'));
@@ -603,6 +606,9 @@ function Router() {
       <Route path="/admin/terroirs-geocode" component={TerroirsGeocode} />
       <Route path="/admin/services" component={ServicesStatus} />
       <Route path="/admin/sources/import" component={SourcesImport} />
+      <Route path="/admin/sources/documents" component={SourcesDocuments} />
+      <Route path="/admin/sources/enonces" component={SourcesEnonces} />
+      <Route path="/admin/sources/entrees/:id" component={SourcesEntree} />
       <LazyRouteRaw path="/outils/editeur-formulation" component={EditeurFormulation} />
 
       <Route path="/admin/molecules" component={AdminMoleculesIndex} />
