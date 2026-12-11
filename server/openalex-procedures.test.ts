@@ -100,6 +100,14 @@ function abstractOf(work: Work): string | null {
   return words.map(([word]) => word).join(" ").substring(0, 800);
 }
 
+/**
+ * Seul écart voulu avec la règle d'avant : `isOA` se lit dans `open_access.is_oa`. Les deux
+ * procédures demandaient le champ `is_oa` dans `select=`, qu'OpenAlex refuse aujourd'hui (400,
+ * « is_oa is not a valid select field », vérifié le 11.12.2026) : searchOpenAlex répondait par
+ * une erreur, searchOpenAlexForMolecule par une liste vide.
+ */
+const isOpenAccess = (work: Work): boolean => work.open_access?.is_oa ?? false;
+
 /** Ce que tout appel à OpenAlex doit respecter depuis le client unique. */
 function expectThroughClient(expected: { key?: boolean } = {}) {
   expect(openAlexCalls.length).toBeGreaterThan(0);
@@ -199,7 +207,7 @@ describe("bibliography : les trois procédures publiques", () => {
         year: work.publication_year ?? null,
         journal: work.primary_location?.source?.display_name ?? null,
         citedByCount: work.cited_by_count ?? 0,
-        isOA: work.is_oa ?? false,
+        isOA: isOpenAccess(work),
         oaUrl: work.open_access?.oa_url ?? null,
         abstract: abstractOf(work),
         url: bareDoi(work) ? `https://doi.org/${bareDoi(work)}` : (work.id ?? null),
@@ -211,6 +219,7 @@ describe("bibliography : les trois procédures publiques", () => {
     expect(params.get("sort")).toBe("cited_by_count:desc");
     expect(params.get("filter")).toBe("from_publication_date:2000-01-01,to_publication_date:2020-12-31,is_oa:true");
     expect(params.get("select")).toContain("abstract_inverted_index");
+    expect((params.get("select") ?? "").split(",")).not.toContain("is_oa");
     expectThroughClient();
   });
 
@@ -229,7 +238,7 @@ describe("bibliography : les trois procédures publiques", () => {
         year: work.publication_year ?? null,
         journal: work.primary_location?.source?.display_name ?? null,
         citedByCount: work.cited_by_count ?? 0,
-        isOA: work.is_oa ?? false,
+        isOA: isOpenAccess(work),
         oaUrl: work.open_access?.oa_url ?? null,
         url: bareDoi(work) ? `https://doi.org/${bareDoi(work)}` : (work.id ?? null),
       })),
