@@ -419,10 +419,17 @@ export function planifierImport(paquet: Paquet, etat: EtatBase, options: Options
     };
     const avant = enoncesBase.get(e.cle);
     const ignorer = ["methode"];
-    // Un statut changé sur le site (par Ted) n'est pas écrasé par l'import.
-    if (avant?.statut_modifie_le && avant.statut !== valeurs.statut) {
-      conflitEnonce(`statut changé sur le site (${avant.statut}) : gardé ; le paquet dit « ${valeurs.statut} »`);
-      valeurs.statut = avant.statut;
+    // Une validation faite sur le site par Ted (statut, date, justification)
+    // n'est pas écrasée par l'import.
+    if (avant?.statut_modifie_le) {
+      if (avant.statut !== valeurs.statut) {
+        conflitEnonce(`statut changé sur le site (${avant.statut}) : gardé ; le paquet dit « ${valeurs.statut} »`);
+      }
+      const reglage = ["statut", "date_verification", "date_verification_texte", "justification"];
+      if (reglage.slice(1).some(c => !memeValeur(c, avant[c], valeurs[c]))) {
+        conflitEnonce("date et justification réglées sur le site : gardées");
+      }
+      for (const c of reglage) valeurs[c] = avant[c] ?? null;
     }
     const plan = comparer(e.cle, (e.assertion ?? "").slice(0, 200), avant, valeurs, ignorer);
     if (!e.assertion) {

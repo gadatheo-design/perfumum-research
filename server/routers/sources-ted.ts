@@ -4,6 +4,9 @@
  *
  * Étape 2 : l'import du paquet « perfumum-lot-notion/1 » en deux temps
  * (aperçu, qui n'écrit rien ; application, avec un journal).
+ * Étape 3 : relire et valider les documents et les énoncés ; la fiche d'une
+ * Entrée. Chaque écriture archive d'abord la ligne. Aucune ne rend un
+ * document public.
  */
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
@@ -11,11 +14,96 @@ import { adminProcedure, router } from "../_core/trpc";
 import { withMysqlConnection } from "../db/mysqlPool";
 import { sqlInt } from "../db/sqlInt";
 import { apercuImport, appliquerImport, EmpreinteDifferente, PaquetIllisible } from "../sources/import";
+import {
+  changerStatutEnonce,
+  ficheEntree,
+  filtresDocuments,
+  filtresEnonces,
+  lireDocument,
+  lireEnonce,
+  listeDocuments,
+  listeEnonces,
+  modifierDocument,
+  ORIGINES_DOCUMENT,
+  STATUTS_DOCUMENT,
+  STATUTS_VALIDATION,
+} from "../sources/relecture";
 
 /** 40 Mo de texte : le paquet du 11.12 en fait quelques-uns. */
 const TEXTE_PAQUET = z.string().min(2).max(40_000_000);
 
+const ID = z.object({ id: z.number().int().positive() });
+const FILTRE = z.string().trim().max(255).optional();
+const PAGE = { limite: z.number().int().min(1).max(500).optional(), decalage: z.number().int().min(0).optional() };
+
+const documentsRouter = router({
+  filtres: adminProcedure.query(() => withMysqlConnection(conn => filtresDocuments(conn))),
+  liste: adminProcedure
+    .input(z.object({ type: FILTRE, nature: FILTRE, statut: FILTRE, origine: FILTRE, q: FILTRE, ...PAGE }))
+    .query(({ input }) => withMysqlConnection(conn => listeDocuments(conn, input))),
+  lire: adminProcedure.input(ID).query(({ input }) => withMysqlConnection(conn => lireDocument(conn, input.id))),
+  /** Statut (à classer, intégré, exclu) et origine. Ne touche jamais `public`. */
+  modifier: adminProcedure
+    .input(
+      ID.extend({
+        statut: z.enum(STATUTS_DOCUMENT).optional(),
+        origine: z.enum(ORIGINES_DOCUMENT).nullable().optional(),
+        origineIa: z.string().trim().max(255).nullable().optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const { id, ...changement } = input;
+      const fait = await withMysqlConnection(conn => modifierDocument(conn, id, changement, ctx.user.id));
+      if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Document introuvable ou rien à changer." });
+      return { ok: true as const };
+    }),
+});
+
+const enoncesRouter = router({
+  filtres: adminProcedure.query(() => withMysqlConnection(conn => filtresEnonces(conn))),
+  liste: adminProcedure
+    .input(
+      z.object({
+        statut: FILTRE,
+        typeRelation: FILTRE,
+        documentId: z.number().int().positive().optional(),
+        entreeId: z.number().int().positive().optional(),
+        q: FILTRE,
+        ...PAGE,
+      })
+    )
+    .query(({ input }) => withMysqlConnection(conn => listeEnonces(conn, input))),
+  lire: adminProcedure.input(ID).query(({ input }) => withMysqlConnection(conn => lireEnonce(conn, input.id))),
+  /** Canonique, À vérifier ou Rejetée, avec une date et une justification. */
+  changerStatut: adminProcedure
+    .input(
+      ID.extend({
+        statut: z.enum(STATUTS_VALIDATION),
+        date: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .refine(d => !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d), "date invalide"),
+        justification: z.string().trim().min(1).max(5000),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const { id, ...changement } = input;
+      const fait = await withMysqlConnection(conn => changerStatutEnonce(conn, id, changement, ctx.user.id));
+      if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Énoncé introuvable." });
+      return { ok: true as const };
+    }),
+});
+
+const entreesRouter = router({
+  /** Une fiche de la bibliographie, ses documents et ses énoncés ; null si elle n'existe pas. */
+  fiche: adminProcedure.input(ID).query(({ input }) => withMysqlConnection(conn => ficheEntree(conn, input.id))),
+});
+
 export const sourcesTedRouter = router({
+  documents: documentsRouter,
+  enonces: enoncesRouter,
+  entrees: entreesRouter,
+
   /** Lit le paquet et la base ; N'ÉCRIT RIEN. Mutation : le paquet est gros. */
   apercu: adminProcedure
     .input(z.object({ texte: TEXTE_PAQUET, nomFichier: z.string().max(255).optional() }))
