@@ -1351,12 +1351,13 @@ describe("lot E, étape 3 : les redirections", () => {
  * lit sa propre adresse pour savoir s'il crée ou s'il modifie.
  */
 describe("lot E, étape 4 : les outils de travail sous /admin", () => {
-  it("/admin affiche en tête les dix entrées du menu d'administration", async () => {
+  it("/admin affiche en tête les onze entrées du menu d'administration", async () => {
     const plan = lirePlan(fs.readFileSync(path.join(root, "docs", "plan-du-site.tsv"), "utf8"));
     const attendu = plan.lignes
       .filter(ligne => estGardee(ligne) && ligne.rubrique === RUBRIQUE_ADMIN && ligne.sort === "menu")
       .map(ligne => ({ adresse: ligne.adresseCanonique, titre: ligne.titre }));
-    expect(attendu).toHaveLength(10);
+    // Dix au lot E ; le pilote de la littérature reliée (lot L) est la onzième.
+    expect(attendu).toHaveLength(11);
 
     const page = await context!.newPage();
     const errors = consoleErrorsOf(page);
@@ -2068,6 +2069,91 @@ describe("lot E, retouches de l'étape 7 : sur téléphone", () => {
       await visiteur.close();
     }
   }, 300_000);
+});
+
+/**
+ * Lot L, étape 2 — le pilote de la littérature reliée, sur la base de test,
+ * réseau du serveur coupé. L'administrateur choisit une plante, lance le
+ * pilote et télécharge les candidats. Ce passage vérifie aussi les requêtes
+ * du pilote sur le vrai schéma : la méthode D (liens déjà en base) lit la
+ * base de test et rend le lien de la plante n° 2 ; les méthodes qui
+ * interrogent une source externe disent qu'elle est injoignable, sans
+ * erreur dans la console. La garde (page fermée sans session et à un compte
+ * ordinaire) est vérifiée par server/garde-admin.test.ts, qui lit App.tsx.
+ */
+describe("lot L : le pilote de la littérature reliée", () => {
+  it("/admin/bibliographie/pilote : chercher une plante, lancer, lire les candidats, télécharger le TSV", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/admin/bibliographie/pilote");
+      await page.locator('[data-pilote="saisie"]').fill("2");
+      await page.getByRole("button", { name: "Chercher" }).click();
+      const entite = page.locator('[data-pilote="entite"]').first();
+      await entite.waitFor({ timeout: 15_000 });
+      expect(await entite.getAttribute("data-entite-id")).toBe("2");
+      await entite.click();
+      await page.getByRole("button", { name: "Lancer" }).click();
+      const resultat = page.locator('[data-pilote="resultat"]');
+      await resultat.waitFor({ timeout: 75_000 });
+
+      const etats = await page.evaluate(() =>
+        Object.fromEntries(
+          [...document.querySelectorAll("[data-pilote-methode]")].map(ligne => [
+            ligne.getAttribute("data-pilote-methode"),
+            { etat: ligne.getAttribute("data-etat"), candidats: Number(ligne.getAttribute("data-candidats")) },
+          ])
+        )
+      );
+      expect(etats).toEqual({
+        A: { etat: "source injoignable", candidats: 0 },
+        B: { etat: "source injoignable", candidats: 0 },
+        C: { etat: "sans objet", candidats: 0 },
+        // Le lien est lu en base ; son DOI n'a pas pu être contrôlé, OpenAlex étant injoignable.
+        D: { etat: "source injoignable", candidats: 1 },
+        E: { etat: "sans objet", candidats: 0 },
+      });
+      expect(await page.locator('[data-pilote="candidat"]').count()).toBe(1);
+
+      const [telechargement] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByRole("button", { name: "Télécharger les candidats (TSV)" }).click(),
+      ]);
+      expect(telechargement.suggestedFilename()).toMatch(/^pilote-plante-2-.*\.tsv$/);
+      const tsv = fs.readFileSync((await telechargement.path())!, "utf8");
+      const lignes = tsv.replace(/\n$/, "").split("\n");
+      expect(lignes[0]).toMatch(/^# PERFUMUM — pilote de la littérature reliée/);
+      const donnees = lignes.filter(ligne => !ligne.startsWith("# "));
+      expect(donnees).toHaveLength(2);
+      expect(donnees[0].split("\t")[0]).toBe("methode");
+      for (const ligne of donnees) expect(ligne.split("\t")).toHaveLength(19);
+
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 120_000);
+
+  it("/admin/bibliographie/pilote : « Contrôler tous les DOI » rend un bilan et un TSV", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/admin/bibliographie/pilote");
+      await page.getByRole("button", { name: "Contrôler tous les DOI" }).click();
+      const bilan = page.locator('[data-pilote="controle"]');
+      await bilan.waitFor({ timeout: 75_000 });
+      expect(Number(await bilan.getAttribute("data-fiches"))).toBeGreaterThan(0);
+      const [telechargement] = await Promise.all([
+        page.waitForEvent("download"),
+        page.getByRole("button", { name: "Télécharger le contrôle (TSV)" }).click(),
+      ]);
+      const tsv = fs.readFileSync((await telechargement.path())!, "utf8");
+      expect(tsv.split("\n")[0]).toMatch(/^# PERFUMUM — contrôle des DOI/);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 120_000);
 });
 
 describe("bilan des requêtes sortantes", () => {
