@@ -196,10 +196,11 @@ Les tests rejouent 17 réponses réelles (`server/test-support/pilote/reponses/`
 | `pnpm test` | 151 fichiers, 1 985 essais verts, 1 ignoré (déjà ignoré avant le lot) |
 | `pnpm check` | vert |
 | `pnpm build:standalone` | vert |
-| `pnpm test:standalone` en entier | voir ci-dessous |
+| `pnpm test:standalone` en entier (sur `4749b8d`) | 2 fichiers, 158 essais verts (garde-fou et garde de l'administration) |
 | `pnpm fil-ariane`, `pnpm redirections --verifier`, `pnpm rubriques --verifier` | à jour |
 | `python3 analyze-navigation.py` | sans erreur |
-| `pnpm test:smoke` (étape 1) | 4 fichiers, 31 essais verts |
+| `pnpm test:smoke` (sur `4749b8d`, base rechargée) | 4 fichiers, 31 essais verts |
+| `pnpm inventaire:procedures` (base rechargée) | trois lignes de plus, toutes « réservée » : `bibliographyPilot.chercher`, `bibliographyPilot.progression`, `system.openAlex` (les deux mutations du pilote ne sont pas des lectures). Aucune autre procédure ne change d'accès ni de sort. Le reste du changement du fichier est la colonne des pages, qui portait encore les adresses d'avant le renommage du lot E (`/absorbe-scale` → `/methodologie/echelle-absorbe-8-axes`…) |
 | Passage réel du pilote (vrai réseau, base synthétique) | ci-dessus |
 
 Essais ajoutés par le lot : client OpenAlex 24, procédures OpenAlex 12, adresses d'OpenAlex 2, `/admin/services` 7, dictionnaire 14, pilote 23, accès réservé du pilote 2, page du pilote 5 ; dans le garde-fou, 2 (passage depuis la page, contrôle des DOI). La garde (page fermée sans session et à un compte ordinaire, ouverte à l'administrateur) est vérifiée par `server/garde-admin.test.ts`, qui lit les routes d'`App.tsx`.
