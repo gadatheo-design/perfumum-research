@@ -86,6 +86,7 @@
     {"adresse":"/admin/references","titre":"Gestion des références","parent":"/admin"},
     {"adresse":"/admin/services","titre":"État des services","parent":"/admin"},
     {"adresse":"/admin/smiles-batch","titre":"Enrichissement SMILES","parent":"/admin"},
+    {"adresse":"/admin/sources/import","titre":"Import des sources de Ted","parent":"/admin"},
     {"adresse":"/admin/sparql-explorer","titre":"Explorateur SPARQL","parent":"/admin"},
     {"adresse":"/admin/storylines","titre":"Gestion des fils narratifs","parent":"/admin"},
     {"adresse":"/admin/synergies","titre":"Gestion des synergies","parent":"/admin"},
