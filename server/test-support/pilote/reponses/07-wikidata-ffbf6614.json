@@ -1,0 +1,4336 @@
+{
+ "demande": "https://query.wikidata.org/sparql?query=SELECT+%3Ftaxon+%3FtaxonName+%3Fref+%3Fdoi+%3Ftitle+%3Fdate+WHERE+%7B%0A++%7B%0A++++SELECT+%3Ftaxon+%3FtaxonName+%3Fref+WHERE+%7B%0A++++++wd%3AQ410932+p%3AP703+%3Fst+.%0A++++++%3Fst+ps%3AP703+%3Ftaxon+.%0A++++++OPTIONAL+%7B+%3Ftaxon+wdt%3AP225+%3FtaxonName+%7D%0A++++++OPTIONAL+%7B+%3Fst+prov%3AwasDerivedFrom+%3Frefnode+.+%3Frefnode+pr%3AP248+%3Fref+%7D%0A++++%7D%0A++++LIMIT+150%0A++%7D%0A++OPTIONAL+%7B%0A++++SERVICE+%3Chttps%3A%2F%2Fquery-scholarly.wikidata.org%2Fsparql%3E+%7B%0A++++++%3Fref+wdt%3AP356+%3Fdoi+.%0A++++++OPTIONAL+%7B+%3Fref+wdt%3AP1476+%3Ftitle+%7D%0A++++++OPTIONAL+%7B+%3Fref+wdt%3AP577+%3Fdate+%7D%0A++++%7D%0A++%7D%0A%7D&format=json",
+ "enregistre_le": "2026-12-11",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/sparql-results+json;charset=utf-8"
+ },
+ "corps": {
+  "head": {
+   "vars": [
+    "taxon",
+    "taxonName",
+    "ref",
+    "doi",
+    "title",
+    "date"
+   ]
+  },
+  "results": {
+   "bindings": [
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q44167023"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1994-09-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Mosquito repellent activities of ocimum volatile oils"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/S0944-7113(11)80031-0"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3240154"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Ocimum americanum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q69656100"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1989-06-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Antimicrobial activities of some Ocimum species grown in Rwanda"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/0378-8741(89)90113-X"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3240154"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Ocimum americanum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374264"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oils of Twenty-sevenEucalyptusSpecies Grown in Morocco"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1992.9698059"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2837067"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Eucalyptus saligna"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374662"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical Compositon of the Leaf Oil ofPimenta racemosa(Mill.) J. Moore from Western Cuba"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1995.9698553"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q812057"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Pimenta racemosa"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q44940538"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2004-05-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Quantitative determination of curcuminoids in Curcuma rhizomes and rapid differentiation of Curcuma domestica Val. and Curcuma xanthorrhiza Roxb. by capillary electrophoresis"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/PCA.759"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3031235"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Curcuma amada"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q61704802"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2006-06-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Biochemical activities of Iranian Mentha piperita L. and Myrtus communis L. essential oils"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/J.PHYTOCHEM.2006.04.025"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q43084"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Piper nigrum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q38533143"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1993-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Formation of Flower Fragrance Compounds from Their Precursors by Enzymic Action during Flower Opening"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1271/BBB.57.1101"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q282635"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Jasminum polyanthum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q36775584"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2007-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Phytochemical, pharmacological and ethnobotanical studies in mango ginger (Curcuma amada Roxb.; Zingiberaceae)."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/PTR.2137"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1911231"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Curcuma aromatica"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247658"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-18T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of leaf oils in the genus Parthenium L. Compositae"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/JF00064A020"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3595850"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Parthenium hysterophorus"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247485"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2004-03-22T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Locust-Kernel Gum and oil"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1039/AN9285300411"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q157417"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Robinia pseudoacacia"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q73317410"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1997-04-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical and antibacterial studies of two Helichrysum species of Greek origin"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-957641"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1636806"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Helichrysum stoechas"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247615"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-10T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Glycosidically bound aroma compounds in the fruits of Prunus species: apricot (P. armeniaca, L.), peach (P. persica, L.), yellow plum (P. domestica, L. ssp. syriaca)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/JF00004A032"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q44120"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Prunus domestica"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374244"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2017-04-20T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Supplemental Studies on the Volatile Oils of Asarum Group. (2)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1248/YAKUSHI1947.107.3_209"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q60310178"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Asarum nipponicum var. nankaiense"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247658"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-18T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of leaf oils in the genus Parthenium L. Compositae"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/JF00064A020"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15583174"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Parthenium confertum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104383532"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2007-03-07T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Content and Composition of the Essential Oil of Orthosiphon aristatus"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2007-969136"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104850548"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Orthosiphon grandiflorus"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374730"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Constituents of the Bark Oil ofBetula alnoidesHam ex. D. Don from Vietnam"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1995.9698589"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q4085314"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Betula alnoides"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104968686"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1992-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Litsea glaucescens Humb., Bonpl. & Kunth var.Glaucescens (Lauraceae): A Mexican bay"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1007/BF02985250"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q6648734"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Litsea glaucescens"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247122"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-10T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Volatile constituents of cinnamon (Cinnamomum zeylanicum) oils"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/JF60218A031"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q12892282"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Cinnamomum zeylanicum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247732"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Constituents of the Stem, Leaf and Seed Oils ofAlpinia katsumadaiHayata L. from Vietnam"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1990.9697877"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q10811788"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Alpinia hainanensis"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q44643469"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2003-12-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition and anti-plasmodial activities of essential oils from some Cameroonian medicinal plants"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/J.PHYTOCHEM.2003.08.004"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15510574"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Antidesma laciniatum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374422"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2002-07-25T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical differences between two populations of Abies sachalinensis"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/S0031-9422(00)94990-2"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1520125"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Abies sachalinensis"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374268"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oil ofOriganum hypericifoliumO. Schwarz et P. H. Davis"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1994.9699355"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15347622"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Origanum hypericifolium"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104385963"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1991-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical Constituents of the Leaf Essential Oil ofEucalyptus brassianaS. T. Blake"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1991.9697906"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15400313"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Eucalyptus brassiana"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104375174"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2011-08-04T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Components of Steam Volatile Oils of Trigonotis peduncularis Benth. Miscellaneous Contributions to the Essential Oils of Plants from Various Territories. Part LIV."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1271/NOGEIKAGAKU1924.67.1185"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q6148799"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Trigonotis peduncularis"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374294"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2006-11-04T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical composition of the essential oil ofAgeratum conyzoides L. (Asteraceae) from Réunion"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/FFJ.2730080504"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1949712"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Ageratum conyzoides"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374472"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Volatile Constituents of the Flowers ofWulffia baccata(L. f.) Kuntze. andZinnia elegansJacq. (Asteraceae)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.2000.9699552"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q205087"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Zinnia violacea"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q36775584"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2007-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Phytochemical, pharmacological and ethnobotanical studies in mango ginger (Curcuma amada Roxb.; Zingiberaceae)."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/PTR.2137"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q21262484"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Curcuma wenyujin"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q44940538"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2004-05-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Quantitative determination of curcuminoids in Curcuma rhizomes and rapid differentiation of Curcuma domestica Val. and Curcuma xanthorrhiza Roxb. by capillary electrophoresis"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/PCA.759"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q21262484"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Curcuma wenyujin"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q49107025"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1983-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Psychopharmacological effects of the essential oil fraction and of the hydrolate obtained from the seeds of Licaria puchury-major"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/0378-8741(83)90056-9"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15611404"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Licaria puchury-major"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q43880994"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1992-05-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Antimicrobial agents from Licaria puchuri-major and their synergistic effect with polygodial"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/NP50083A010"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15611404"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Licaria puchury-major"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q43880994"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1992-05-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Antimicrobial Agents from Licaria puchuri-major and Their Synergistic Effect with Polygodial"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/NP50083A010"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15611404"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Licaria puchury-major"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q40284493"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1980-03-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Constituents of Cannabis sativa L. XVII. A review of the natural constituents"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/NP50008A001"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q26726"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Cannabis sativa"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374525"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2002-07-25T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential oil variation in Calyptranthes spruceana"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/S0031-9422(00)84088-1"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q89179949"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Myrcia hedraiophylla"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79604464"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1993-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of the Essential Oil of Calamintha grandiflora"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-959714"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q28973643"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Clinopodium grandiflorum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374169"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2018-08-02T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemosystematics of Japanese Heterotropa (Aristolochiaceae)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1515/ZNC-1984-7-803"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q10295328"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Heterotropa"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374244"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2017-04-20T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Supplemental Studies on the Volatile Oils of Asarum Group. (2)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1248/YAKUSHI1947.107.3_209"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q10295328"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Heterotropa"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247525"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1991-11-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The Essential Oil ofCleonia lusitanica"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1991.9697980"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15352342"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Cleonia lusitanica"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374157"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Volatile Constituents of the Rhizome, Stem and Leaf Oils of Curcuma pierreana Gagnep. from Vietnam"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1995.9698516"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15326413"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Curcuma pierreana"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104853952"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1993-03-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of the Oil of Rose-Scented Geranium (Pelargonium sp.) Grown Under the Semiarid Tropical Climate of South India"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1993.9698209"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15346194"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Pelargonium ternifolium"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374207"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-10T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential oil constituents of Ocimum micranthum Willd"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/JF00091A025"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q50846833"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Ocimum micranthum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247596"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2004-11-26T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential oil of turnip-root chervil"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1007/BF00629777"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1777420"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Chaerophyllum bulbosum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q47888699"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2004-12-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Antibacterial activity of Achillea clavennae essential oil against respiratory tract pathogens"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/J.FITOTE.2004.05.009"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q878976"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Achillea clavennae"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247694"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The Essential Oil Composition of TurkishLaser trilobum(L.) Borkh. Fruits"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1992.9698019"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2167755"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Laser trilobum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374698"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The Essential Oil ofLaser trilobumFruit of Turkish Origin"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1993.9698244"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2167755"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Laser trilobum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247584"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-17T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Constituents of the Essential Oil of Xanthium cavanillesii"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/NP50041A038"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15572052"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Xanthium orientale"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374386"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2003-02-17T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of the Essential Oils of Salvia vermifolia from Turkey"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1076/PHBI.40.1.67.5852"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15362757"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Salvia vermifolia"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374259"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The Essential Oils of Hedeoma mandoniana Wedd and of Minthostachys andina (Brett) Epling."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1990.9697824"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15327799"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Hedeoma mandoniana"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q38533143"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1993-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Formation of Flower Fragrance Compounds from Their Precursors by Enzymic Action during Flower Opening"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1271/BBB.57.1101"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1072101"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Gardenia jasminoides"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374917"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of the Essential Oil ofHippia frutescens(L.) L."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1997.9700816"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15583504"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Hippia frutescens"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374921"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2020-02-05T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical Constituents of Vernonia parishii"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1007/S10600-020-02963-X"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q93041993"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Monosis parishii"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104968695"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1990-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The volatiles of six Teucrium species from the iberian peninsula and the balearic islands"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/0031-9422(90)85421-B"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q9086566"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Teucrium asiaticum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q100145627"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-17T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oil of Piper marginatum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/NP50046A033"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q7197327"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Piper marginatum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q70716067"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1984-09-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Constituents of the essential oil of Blepharocalyx tweediei"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/NP50035A036"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q85189147"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Blepharocalyx tweediei"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374471"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-10-21T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The composition and antifungal bioassay of the essential oils of differentBetula species growing in Turkey"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1007/BF02236421"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q25243"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Betula"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q58423747"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1998-04-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Leaf essential oils of three panamanian Piper species"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/S0031-9422(97)00762-0"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q5435700"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Piper fimbriulatum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374997"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2008-11-27T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical Study of the Essential Oil of Mutisia Friesiana"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.3390/50300568"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15566977"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Mutisia friesiana"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q36775584"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2007-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Phytochemical, pharmacological and ethnobotanical studies in mango ginger (Curcuma amada Roxb.; Zingiberaceae)."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/PTR.2137"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3517919"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Curcuma aeruginosa"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q44578429"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1988-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Biosynthesis of monoterpene hydrocarbons by isolated chromoplasts from daffodil flowers"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1111/J.1432-1033.1988.TB13741.X"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q155848"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Amaryllidaceae"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374412"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oil ofOriganum acutidens(Hand.-Mazz.) letswaart"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1997.9700721"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15349366"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Origanum acutidens"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374305"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2007-03-07T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Analysis of the fungicidal constituents from the bark ofOcotea usambarensis Engl. (Lauraceae)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/PCA.2800050503"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3005833"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Ocotea usambarensis"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79604464"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1993-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of the Essential Oil of Calamintha grandiflora"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-959714"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15350991"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Clinopodium carolinianum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374396"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2002-07-25T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Volatiles from the flowers of four species in the sections arachnitiformes and araneiferae of the genus Ophrys as insect mimetic attractants"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/S0031-9422(00)81276-5"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q161476"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Ophrys sphegodes"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247087"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2008-04-08T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Changes in the Volatile Flavor Components of Satsuma Mandarin Fruit during Maturation"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.2503/JJSHS.53.141"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q125337"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Citrus reticulata"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104383662"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Leaf Volatile Oil Composition of Mandarin(Citrus reticulata)from Nigeria"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1990.9697892"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q125337"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Citrus reticulata"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q34135642"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2010-09-02T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Taste and aroma of fresh and stored mandarins"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/JSFA.4146"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q125337"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Citrus reticulata"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104853946"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-04-26T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Extrações de óleos de sementes de citros e suas atividades sobre a formiga cortadeira Atta sexdens e seu fungo simbionte"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1590/S0100-40422002000700009"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q125337"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Citrus reticulata"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374445"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "On the Genuineness of Essential Oils. Part XXX. Detection of Distilled Essential Oils Added to Cold-pressed Mandarin Essential Oils"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1992.9698061"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q125337"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Citrus reticulata"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104968695"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1990-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The volatiles of six Teucrium species from the iberian peninsula and the balearic islands"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/0031-9422(90)85421-B"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15372434"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Teucrium oxylepis"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q115783919"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2002-07-26T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Antimicrobial and Cytotoxic Activities of Origanum Essential Oils"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/JF950540T"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1227336"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Origanum dictamnus"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q28286164"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-02-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oil from Origanum dictamnus"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962640"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1227336"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Origanum dictamnus"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79580316"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1993-04-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "New Monoterpenes from Cunila spicata"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-959637"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15314250"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Cunila spicata"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q50187037"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1991-06-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Studies on the genotoxic properties of essential oils with Bacillus subtilis rec-assay and Salmonella/microsome reversion assay"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-960081"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q157283"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Satureja hortensis"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q50187037"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1991-06-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Studies on the Genotoxic Properties of Essential Oils withBacillus subtilis rec-Assay andSalmonella/Microsome Reversion Assay"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-960081"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q157283"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Satureja hortensis"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374459"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oil ofMinthostachys mollisGrisebach from Venezuela"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1995.9698503"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q10752270"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Minthostachys mollis"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104383668"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2006-08-26T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Identification of the Volatile Constituents from Scuppernong Berries (Vitis rotundifolia)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1111/J.1365-2621.1984.TB13669.X"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2701573"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Vitis rotundifolia"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247601"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-18T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Volatile constituents of the muscadine grape (Vitis rotundifolia)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/JF00112A014"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2701573"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Vitis rotundifolia"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q61704802"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2006-06-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Biochemical activities of Iranian Mentha piperita L. and Myrtus communis L. essential oils"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/J.PHYTOCHEM.2006.04.025"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15597913"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Piper callosum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374377"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-11-15T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of essential oils from two endemic Sideritis species of Turkey"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1007/BF02238211"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15367048"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Sideritis brevidens"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374766"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of the Essential Oil ofSalvia sahendicaBoiss. & Buhse."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1997.9700820"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15361680"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Salvia sahendica"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104968458"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1992-03-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oil Constituents ofOcimum kilimandscharicumGuerke"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1992.9698032"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q4689983"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Ocimum kilimandscharicum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q61704802"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2006-06-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Biochemical activities of Iranian Mentha piperita L. and Myrtus communis L. essential oils"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/J.PHYTOCHEM.2006.04.025"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q161235"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Mentha pulegium"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374534"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-10T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical Composition and Fungitoxic Properties to Phytopathogenic Fungi of Essential Oils of Selected Aromatic Plants Growing Wild in Turkey"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/JF00056A055"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q161235"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Mentha pulegium"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q50187037"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1991-06-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Studies on the genotoxic properties of essential oils with Bacillus subtilis rec-assay and Salmonella/microsome reversion assay"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-960081"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q160186"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Satureja montana"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q50187037"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1991-06-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Studies on the Genotoxic Properties of Essential Oils withBacillus subtilis rec-Assay andSalmonella/Microsome Reversion Assay"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-960081"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q160186"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Satureja montana"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247561"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2006-10-18T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "In vitro antimycotic activity of some natural products againstSaprolegnia ferax"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/PTR.2650090215"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q160186"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Satureja montana"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q46978240"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1997-06-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition and antimalarial activity in vitro of the essential oil of Tetradenia riparia"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-957672"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q10380975"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Tetradenia riparia"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q46978240"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1997-06-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition and Antimalarial Activityin Vitroof the Essential Oil ofTetradenia riparia"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-957672"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q10380975"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Tetradenia riparia"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q46141982"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2009-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical constituents from the seeds of Zanthoxylum alatum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10286020802514622"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q6170892"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Zanthoxylum armatum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374255"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-17T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Hydroxyalk-(4Z)-enoic Acids and Volatile Components from the Seeds of Zanthoxylum armatum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/NP50094A002"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q6170892"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Zanthoxylum armatum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q115783997"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical Composition of the Pericarp Oil of Zanthoxylum armatum DC."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1991.9697990"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q6170892"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Zanthoxylum armatum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374971"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-12-02T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Constituents of the essential oil from the fruits ofZanthoxylum rhetsoides Drake from Vietnam and from the aerial parts ofZanthoxylum alatum Roxb. from India"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/(SICI)1099-1026(199907/08)14:4<225::AID-FFJ818>3.0.CO;2-1"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q6170892"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Zanthoxylum armatum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374258"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2018-08-30T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical Composition of the Essential Oil of Hyptis spicigera Lam. from Burkina Faso"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1993.9698206"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3144432"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Hyptis spicigera"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247656"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2002-07-25T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of essential oil from leaves of Eucalyptus delegatensis"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/S0031-9422(00)84946-8"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2687372"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Eucalyptus delegatensis"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q115783929"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The Essential Oil of Amomum villosum Lour."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1989.9697780"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q81735130"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Wurfbainia villosa"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104968695"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1990-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The volatiles of six Teucrium species from the iberian peninsula and the balearic islands"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/0031-9422(90)85421-B"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q161748"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Teucrium scorodonia"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374293"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1992-03-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of the Essential Oil ofOriganum sipyleumof Turkish Origin"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1992.9698035"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15348630"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Origanum sipyleum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247584"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-17T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Constituents of the Essential Oil of Xanthium cavanillesii"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/NP50041A038"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q857159"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Xanthium strumarium"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q61704802"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2006-06-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Biochemical activities of Iranian Mentha piperita L. and Myrtus communis L. essential oils"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/J.PHYTOCHEM.2006.04.025"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q161927"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Piper cubeba"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374367"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2002-07-25T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of essential oils from turkish Salvia species"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/S0031-9422(00)84802-5"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15358061"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Salvia absconditiflora"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374159"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of the Essential Oil of Salvia cryptantha Montbret et Aucher ex Benth. from Turkey"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1995.9698479"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15358061"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Salvia absconditiflora"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247086"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of Nepeta nuda. Identification of a new nepetalactone diastereoisomer"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/S0031-9422(00)84709-3"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1721165"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Nepeta nuda"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q46020573"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2009-06-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Characterization of volatile substances in apples from Rosaceae family by headspace solid-phase microextraction followed by GC-qMS"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/JSSC.200900024"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104819"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Malus"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374430"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2018-08-30T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The Essential Oil of Young Flower Shoots of Phaeomeria speciosa Koord."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1993.9698191"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3442435"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Etlingera elatior"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374226"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical Analysis, Bacteriostatic and Fungistatic Properties of the Essential Oil of the Atoumau from Martinique (Alpinia speciosaK. Schum.)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1993.9698218"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3442435"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Etlingera elatior"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q73131856"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2000-11-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Myorelaxant and antispasmodic effects of the essential oil of Alpinia speciosa on rat ileum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/1099-1573(200011)14:7<549::AID-PTR623>3.0.CO;2-T"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3442435"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Etlingera elatior"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q70716074"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1984-09-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential oils of some Amazonian zingiberaceae, 3. Genera Alpinia and Rengalmia"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/NP50035A037"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3442435"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Etlingera elatior"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374269"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Constituents of the Flower Oil ofAlpinia speciosaK. Schum. from Vietnam"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1994.9698417"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3442435"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Etlingera elatior"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q53895388"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1985-12-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of the essential oil of Ocimum canum grown in Rwanda"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1007/BF01959201"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3240154"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Ocimum americanum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q52770313"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2014-04-23T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Antibacterial activity of essential oils of edible spices, Ocimum canum and Xylopia aethiopica"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1111/1750-3841.12457"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3240154"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Ocimum americanum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374180"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Volatile Leaf Oils of Caribbean Myrtaceae. I. Three Varieties of Pimenta racemosa (Miller) J. Moore of the Dominican Republic and the Commercial Bay Oil"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1991.9697952"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q812057"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Pimenta racemosa"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374437"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oils of Plants from Hispaniola: 3. The Leaf Oil ofCanella winterana(Canellaceae)."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1990.9697854"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2706419"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Canella winterana"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374222"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-10T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Volatile compounds isolated from edible Korean chamchwi (Aster scaber Thunb)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/JF00034A033"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q12618577"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Aster scaber"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79898770"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1986-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil in lamina and petiole of Heracleum dissectum leaves"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2007-969171"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q10894182"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Heracleum dissectum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247161"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-17T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of the Essential Oil from Heracleum dissectum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/NP50041A034"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q10894182"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Heracleum dissectum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79567293"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1991-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Volatile Constituents of the Rhizome of Homalomena occulta"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-960126"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q6851075"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Homalomena occulta"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374462"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oil ofCymbopogon khasianus(Munro ex Hack.) Bor from Northeastern India"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1995.9698585"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q10909957"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Cymbopogon khasianus"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q115783912"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2006-10-18T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Antimicrobial activity of essential oils of Brazilian plants"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/PTR.2650040210"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q9600748"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Lippia sidoides"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374362"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oil of Salvia caespitosa Montbret et Aucher ex Benth."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1995.9698508"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q769905"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Salvia caespitosa"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247097"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2003-02-10T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Terpenes of leaf oils from Cupressaceae"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/0305-1978(85)90081-X"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q311982"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Juniperus taxifolia"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247724"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1978-07-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Volatile constituents of prickly pear (Opuntia ficus indica Mill., de Castilla variety)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/JF60218A053"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q144412"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Opuntia ficus-indica"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q58423796"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1991-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Analysis of the Essential Oil ofThymus riatarum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1991.9697905"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15373340"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Thymus riatarum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247706"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-10T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Components of almond hulls: possible navel orangeworm attractants and growth inhibitors"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/JF60228A025"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165137"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Prunus avium"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374750"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Darwinia citriodora(Myrtaceae), a New Source of Methyl Myrtenate and Methyl Geranate"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.2001.9699606"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3016631"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Darwinia citriodora"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247714"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The Effect of Kinetin on Flower and Oil Production inRosa damascena"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1993.9698225"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q578904"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Rosa × damascena"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q43930584"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1991-04-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Contact dermatitis from geraniol in Bulgarian rose oil"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1111/J.1600-0536.1991.TB01726.X"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q578904"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Rosa × damascena"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247521"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oils and Chromosome Numbers From ItalianAchilleaSpecies"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1989.9697751"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2823129"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Achillea nana"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374521"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2003-05-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential oil composition of four turkish species of Sideritis"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/0031-9422(95)00601-X"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15366052"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Sideritis argyrea"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q38954299"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2000-09-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Antifungal activity of volatile constituents of Eugenia dysenterica leaf oil."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/S0378-8741(00)00214-2"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q291005"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Eugenia dysenterica"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247496"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2011-07-13T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of oxygenated compounds in peel oil from Citrus iyo and its variation during storage."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1271/BBB1961.47.1841"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q130288"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Citrus iyo"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374628"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oil of the Herb ofStachys rectaL., Lamiaceae from Serbia"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.2000.9699564"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q163769"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Stachys recta"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374638"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-12-02T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The Volatile Constituents ofStachys recta L. andStachys balansae L. from Turkey"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/(SICI)1099-1026(199705)12:3<215::AID-FFJ624>3.0.CO;2-O"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q163769"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Stachys recta"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q56521926"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1985-03-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Volatile components of Rooibos tea (Aspalathus linearis)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/JF00062A024"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q272181"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Aspalathus linearis"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247515"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-08-29T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical composition and antibacterial activity of essential oils from six Moroccan plants"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.5897/JMPR10.078"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q691698"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Cymbopogon nardus"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374793"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2002-08-25T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oils of wild and cultivatedCymbopogon validus (Stapf) Stapf ex Burtt Davy andElionurus muticus (Spreng.) Kunth from Zimbabwe"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/(SICI)1099-1026(200003/04)15:2<100::AID-FFJ874>3.0.CO;2-Y"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q691698"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Cymbopogon nardus"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374583"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2003-05-13T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil composition of Cunila microcephala and Cunila fasciculata"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/S0031-9422(96)00726-1"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15313908"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Cunila fasciculata"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q133964"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Boswellia sacra"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q83685943"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1969-09-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Constituents of black pepper. Oxygenated compounds"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/JF60165A026"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q43084"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Piper nigrum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247159"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2007-05-30T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The Volatile Leaf Oils of Two Rare Junipers from Western Mexico:Juniperus durangensis and Juniperus jaliscana"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/NP50040A037"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1679764"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Juniperus jaliscana"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q58423779"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1995-03-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oil of Sideritis lycia Boiss. et Heldr"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1995.9698496"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374190"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Sideritis lyciae"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374273"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential Oil Composition of Three Labiatae Endemic to Turkey (Micromeria fruticosa (L.) Druce subsp. giresunica P. H. Davis, Sideritis lycia Boiss. et Heldr. and S. arguta Boiss. et Heldr.)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1996.9701048"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374190"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Sideritis lyciae"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q105102200"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1995-05-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential oil and glycosidically bound volatiles of lemonscented thyme,Thymus ×citriodorus (Pers.) Schreb"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/FFJ.2730100317"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q131224"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Thymus"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q120085082"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1993-11-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The Essential Oil of Thymus bornmuelleri Velen."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1993.9698309"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q131224"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Thymus"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374465"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical Investigation of the Fruit Peel Oil ofCitrus medicaL. var.sarcodactylis(Noot.) Swingle from Vietnam"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1996.9700547"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q150064"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Citrus medica"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q43277788"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2009-07-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "A comparison of citrus blossom volatiles"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/J.PHYTOCHEM.2009.07.031"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q150064"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Citrus medica"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104954773"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1995-11-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Volatile leaf oils of some South-western and Southern Australian species of the genus Eucalyptus part VI—subgenus symphyomyrtus, section adnataria"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/FFJ.2730100605"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q5405528"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Eucalyptus behriana"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79661092"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1998-05-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential oil constituents from Japanese and Indian Curcuma aromatica rhizomes"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-957458"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1911231"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Curcuma aromatica"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374265"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2002-07-25T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Essential oils of some amazonian Mikania species"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/S0031-9422(00)80558-0"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15561235"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Mikania congesta"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374287"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1991-11-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of the Essential Oil ofMicromeria congesta"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1991.9697971"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15350802"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Clinopodium congestum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247097"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2003-02-10T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Terpenes of leaf oils from Cupressaceae"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/0305-1978(85)90081-X"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1683350"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Thuja standishii"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104247629"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2005-03-11T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Safrole, the Main Component of the Essential Oil from Piper auritum of Panama"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1021/NP50038A026"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q585844"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Piper auritum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374303"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Composition of Leaf Oil ofPiper auritumH.B.K. Grown in Cuba"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1998.9700913"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q585844"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Piper auritum"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q46235986"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1991-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Volatile Constituents of Monodora tenuifolia Fruit Oil."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-960128"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15363810"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Monodora tenuifolia"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q50829154"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Boswellia carteri"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q59160917"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2001-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Uruguayan essential oils. Composition of leaf oil ofMyrcianthes cisplatensis (Camb.) Berg. (?Guayabo colorado?) (Myrtaceae)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/1099-1026(200103/04)16:2<97::AID-FFJ952>3.0.CO;2-C"
+     },
+     "taxon": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15377288"
+     },
+     "taxonName": {
+      "type": "literal",
+      "value": "Myrcianthes cisplatensis"
+     }
+    }
+   ]
+  }
+ }
+}

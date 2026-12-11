@@ -1,0 +1,992 @@
+{
+ "demande": "https://www.ebi.ac.uk/europepmc/annotations_api/annotationsByArticleIds?articleIds=MED%3A1624938%2CMED%3A27117114%2CMED%3A19091760&type=Chemicals%2COrganisms&format=JSON",
+ "enregistre_le": "2026-12-11",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json"
+ },
+ "corps": [
+  {
+   "source": "MED",
+   "extId": "1624938",
+   "annotations": [
+    {
+     "prefix": "Transgenic medicinal",
+     "exact": "plants",
+     "postfix": ": Agrobacterium-mediated forei",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-0b8f861318ef7be30cf118ee4fd81476",
+     "type": "Organisms",
+     "section": "Title (http://purl.org/dc/elements/1.1/title)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Transgenic medicinal plants:",
+     "exact": "Agrobacterium",
+     "postfix": "-mediated foreign gene transfe",
+     "tags": [
+      {
+       "name": "polymonas",
+       "uri": "http://identifiers.org/taxonomy/357"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-73a91cd3f1cf31bc95acdfdde972cd74",
+     "type": "Organisms",
+     "section": "Title (http://purl.org/dc/elements/1.1/title)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Agrobacterium-Ti/",
+     "postfix": "Ri plasmids are natural",
+     "tags": [
+      {
+       "name": "puccinia ribis-nigri-paniculatae",
+       "uri": "http://identifiers.org/taxonomy/2771888"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-221b66026c95bd32959f75e045f9b685",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "in pharmaceutically important",
+     "exact": "plants",
+     "postfix": "in the last",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-d393c7cbe5c8b5126134446566a7a701",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "The production of",
+     "exact": "opines",
+     "postfix": "is a natural",
+     "tags": [
+      {
+       "name": "opine",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_82803"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-a91dc391325190c8a40f642cc7fd5401",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "biosynthetic machinery of",
+     "exact": "plant",
+     "postfix": "cells for the",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-578565e4bd7d9b8487edaa6bf5b82e91",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Ri plasmid of",
+     "exact": "Agrobacterium rhizogenes",
+     "postfix": "rhizogenes have been",
+     "tags": [
+      {
+       "name": "rhizobium sp. lmg 9509",
+       "uri": "http://identifiers.org/taxonomy/359"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-7563101b97081f18253358ee3dfb6fa4",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "roots of differentiated",
+     "exact": "plants",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-b4b36dbcf3b87c0ebc1f20e8d01a2043",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "root cultures and/or",
+     "exact": "plants",
+     "postfix": "regenerated from hairy",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-b9a96f276f20cad95d42b9099ab7654c",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "in leaves of",
+     "exact": "plants",
+     "postfix": ", the shooty teratomas",
+     "tags": [
+      {
+       "name": "plants",
+       "uri": "http://identifiers.org/taxonomy/3193"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-c71830a856f15d69da1127e76b43a89f",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "shooty mutant of",
+     "exact": "Agrobacterium tumefaciens",
+     "postfix": "tumefaciens have been",
+     "tags": [
+      {
+       "name": "agrobacterium tumefaciens",
+       "uri": "http://identifiers.org/taxonomy/260551"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-4381b298bceeb3348277cd26bd014c1f",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "genes into medicinal",
+     "exact": "plant",
+     "postfix": "cells with Agrobacterium",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-4465c2abf9e8194fbdc1169503f603bb",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "plant cells with",
+     "exact": "Agrobacterium",
+     "postfix": "vector systems.",
+     "tags": [
+      {
+       "name": "polymonas",
+       "uri": "http://identifiers.org/taxonomy/357"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-b995ca86cd68dac707177b7137ce84c1",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "expressed in medicinal",
+     "exact": "plant",
+     "postfix": "cells.",
+     "tags": [
+      {
+       "name": "mosquito plant",
+       "uri": "http://identifiers.org/taxonomy/180016"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/1624938#europepmc-64214f54c6fafa35c5ff2ca8ef608135",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    }
+   ]
+  },
+  {
+   "source": "MED",
+   "extId": "27117114",
+   "annotations": [
+    {
+     "prefix": "therapeutic properties of",
+     "exact": "Boswellia",
+     "postfix": "resin and describe",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-ccfde906037a1b9d991eea5737ce402f",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "mono- (13%) and",
+     "exact": "diterpenes",
+     "postfix": "(40%) as well",
+     "tags": [
+      {
+       "name": "diterpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35190"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-80c33345b8778c410dcc927b3dbb05b3",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "as well as",
+     "exact": "ethyl",
+     "postfix": "acetate (21.4%), octyl",
+     "tags": [
+      {
+       "name": "ethyl",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_62801"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-b4ab06443835b5301041f967e14129ee",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "well as ethyl",
+     "exact": "acetate",
+     "postfix": "(21.4%), octyl acetate",
+     "tags": [
+      {
+       "name": "acetate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_30089"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-2e5c3192c94b9e37c175c17eaa36b331",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "ethyl acetate (21.4%),",
+     "exact": "octyl",
+     "postfix": "acetate (13.4%) and",
+     "tags": [
+      {
+       "name": "octyl octanoate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_174371"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-15698a29dea6c4c4ea7a249861aa487d",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "acetate (21.4%), octyl",
+     "exact": "acetate",
+     "postfix": "(13.4%) and methylanisole",
+     "tags": [
+      {
+       "name": "acetate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_30089"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-2a105bd128421dfec2b888be432d5ee6",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "acetate (13.4%) and",
+     "exact": "methylanisole",
+     "postfix": "(7.6%).",
+     "tags": [
+      {
+       "name": "methylaniline",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_25275"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-e62753f0893ee46c8b58d53c8eacbe6f",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "biological activity among",
+     "exact": "terpenes",
+     "postfix": "is characteristic of",
+     "tags": [
+      {
+       "name": "terpene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_35186"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-c977336a29de621bf5c8212294788eb6",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "is characteristic of 11-",
+     "exact": "keto",
+     "postfix": "-ß-acetyl-beta-boswellic acid,",
+     "tags": [
+      {
+       "name": "keto mycolate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_87711"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-874f05796b12c770f1a01ae7ba00fec1",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "s characteristic of 11-keto-ß-",
+     "exact": "acetyl",
+     "postfix": "-beta-boswellic acid, acetyl-1",
+     "tags": [
+      {
+       "name": "acetyl",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_46887"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-0ae530faa50ce07d5fc3edff8136d702",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "stic of 11-keto-ß-acetyl-beta-",
+     "exact": "boswellic acid",
+     "postfix": "acid, acetyl-11-keto-ß-boswell",
+     "tags": [
+      {
+       "name": "boswellic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_192014"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-5d56bc1230822874a2d7ae315db4543f",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "-ß-acetyl-beta-boswellic acid,",
+     "exact": "acetyl",
+     "postfix": "-11-keto-ß-boswellic acid and ",
+     "tags": [
+      {
+       "name": "acetyl",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_46887"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-bf928c98aac24fb994ff793a6eb758c3",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "eta-boswellic acid, acetyl-11-",
+     "exact": "keto",
+     "postfix": "-ß-boswellic acid and acetyl-α",
+     "tags": [
+      {
+       "name": "keto mycolate",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_87711"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-161b6cc0d48b7cab1a86eb8305029d2c",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "wellic acid, acetyl-11-keto-ß-",
+     "exact": "boswellic acid",
+     "postfix": "acid and acetyl-α-boswellic",
+     "tags": [
+      {
+       "name": "boswellic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_192014"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-b98baf9573ac35492272c3e1ee9d7842",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "l-11-keto-ß-boswellic acid and",
+     "exact": "acetyl",
+     "postfix": "-α-boswellic acid.",
+     "tags": [
+      {
+       "name": "acetyl",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_46887"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-dfa86eac2dbd046d64a644ff4fffa80a",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "ß-boswellic acid and acetyl-α-",
+     "exact": "boswellic acid",
+     "postfix": "acid.",
+     "tags": [
+      {
+       "name": "boswellic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_192014"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-027b0b4fd598fc866b6c3d15d40a4409",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "properties, extracts from",
+     "exact": "Boswellia serrata",
+     "postfix": "serrata and Boswellia",
+     "tags": [
+      {
+       "name": "boswellia serrata",
+       "uri": "http://identifiers.org/taxonomy/613112"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-60eb64c9605ea24e6b4e4877ad8e1bab",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Boswellia serrata and",
+     "exact": "Boswellia carterii",
+     "postfix": "carterii are reported",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-14bb6e01721d4c6f324f63e730e6b47e",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "elastase and degrading",
+     "exact": "glycosaminoglycans",
+     "postfix": ".",
+     "tags": [
+      {
+       "name": "glycosaminoglycan",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_18085"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-96b4c4b9c255fb0c4865574e9e2825ac",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Boswellia",
+     "postfix": "preparations inhibit 5-lipoxyg",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-99e965e5cfd686781e51514b64016064",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the release of",
+     "exact": "leukotrienes",
+     "postfix": ", thus having an",
+     "tags": [
+      {
+       "name": "leukotriene",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_25029"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-daf1eaad41f77a8c95c37db185423f00",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "In addition,",
+     "exact": "boswellic acids",
+     "postfix": "acids have an",
+     "tags": [
+      {
+       "name": "cinnamic acids",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_23252"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/27117114#europepmc-72e14657642e5321ece74fc2393f6d80",
+     "type": "Chemicals",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    }
+   ]
+  },
+  {
+   "source": "MED",
+   "extId": "19091760",
+   "pmcid": "PMC2605614",
+   "annotations": [
+    {
+     "prefix": "",
+     "exact": "Frankincense",
+     "postfix": ", also known as",
+     "tags": [
+      {
+       "name": "frankincense",
+       "uri": "http://identifiers.org/taxonomy/173701"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-714aecde29ff63b0a0c3c315892b3352",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "resin from the",
+     "exact": "trees",
+     "postfix": "of the genus",
+     "tags": [
+      {
+       "name": "mulberry trees",
+       "uri": "http://identifiers.org/taxonomy/3497"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-bd25d16d24da919325fc1479f5e27751",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "of the genus",
+     "exact": "Boswellia",
+     "postfix": ", native to",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-479fa91f403e2316328011f23633b2cb",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "clinical effectiveness of",
+     "exact": "Boswellia serrata",
+     "postfix": "serrata have been",
+     "tags": [
+      {
+       "name": "boswellia serrata",
+       "uri": "http://identifiers.org/taxonomy/613112"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-dd8a97ad689e964c17af52a556b7d540",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "clinical trials of",
+     "exact": "B serrata",
+     "postfix": "serrata extracts.",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-6f0bfaeb351a7b0f2e21792bbb977a01",
+     "type": "Organisms",
+     "section": "Introduction (http://purl.org/orb/Introduction)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "oswellia.mp, Boswelli/mesch, “",
+     "exact": "Boswellia",
+     "postfix": "serrata”.mp, Frankincense.mp) ",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-79d91a78693d93191239fe05c339152c",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "be randomised, include",
+     "exact": "human",
+     "postfix": "patients with any",
+     "tags": [
+      {
+       "name": "human",
+       "uri": "http://identifiers.org/taxonomy/9606"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-6ebd92eda4d491c8bf9059904e2d435e",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "condition, and use",
+     "exact": "B serrata",
+     "postfix": "serrata extracts as",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-e10782070645150f1d660abf1179f470",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "of preparations containing",
+     "exact": "B serrata",
+     "postfix": "serrata in combination",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-47f76c0e6da589465c35736324f40a41",
+     "type": "Organisms",
+     "section": "Methods (http://purl.org/orb/Methods)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "oral administration of",
+     "exact": "B serrata",
+     "postfix": "serrata extracts.",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-102f3200a9f6d2f36d1dfc803665cef6",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "",
+     "exact": "Boswellia",
+     "postfix": "extracts showed some",
+     "tags": [
+      {
+       "name": "boswellia",
+       "uri": "http://identifiers.org/taxonomy/80276"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-066fd0641b4dd1bbffb2717391409a06",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Adverse effects of",
+     "exact": "B serrata",
+     "postfix": "serrata were minor",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-031f4a7ff56e25f2bed5c11d875655a5",
+     "type": "Organisms",
+     "section": "Results (http://purl.org/orb/Results)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "to indicate that",
+     "exact": "B serrata",
+     "postfix": "serrata extracts are",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-a087d0c10aec6443435d58576d764329",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "herbal mixtures containing",
+     "exact": "B serrata",
+     "postfix": "serrata , which",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-51ed3b05171a478672d4bf54b6a13bf9",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "4 5 14",
+     "exact": "B serrata",
+     "postfix": "serrata has been",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-668d63f86134915d2ea556b2e4b0a1d6",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "α and β",
+     "exact": "boswellic acid",
+     "postfix": "acid, as well",
+     "tags": [
+      {
+       "name": "boswellic acid",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_192014"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-2073d32cce7ec5de953e1e5afd959999",
+     "type": "Chemicals",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "well as other",
+     "exact": "pentacyclic triterpenic acids",
+     "postfix": "triterpenic acids.",
+     "tags": [
+      {
+       "name": "phenylacetic acids",
+       "uri": "http://purl.obolibrary.org/obo/CHEBI_25978"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-5f970bb42560c55bb57bb65738bde4d2",
+     "type": "Chemicals",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "optimal dose of",
+     "exact": "B serrata",
+     "postfix": "serrata extracts are",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-01b1d2a858ae3d0341bbb43a805ad87d",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "Dozens of",
+     "exact": "B serrata",
+     "postfix": "serrata preparations for",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-9bcd9900fae66021bb95a5e6102fce23",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "safety profile of",
+     "exact": "B serrata",
+     "postfix": "serrata seems good.",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-ef0502e7c577d2d8b13b0d708797199d",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "or explicitly for",
+     "exact": "B serrata",
+     "postfix": "serrata products are",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-7e7bce78fbdb95920b3ba7713208854c",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the effectiveness of",
+     "exact": "B serrata",
+     "postfix": "serrata extracts.",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/PMC/PMC2605614#europepmc-6e09831df6a63315e9e2861d9af3bb67",
+     "type": "Organisms",
+     "section": "Discussion (http://purl.org/orb/Discussion)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "of extracts of",
+     "exact": "Boswellia serrata",
+     "postfix": "serrata (frankincense).<h4>Des",
+     "tags": [
+      {
+       "name": "boswellia serrata",
+       "uri": "http://identifiers.org/taxonomy/613112"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/19091760#europepmc-234e7272ece89a3f0ee589e5d95f8bf0",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "clinical trials of",
+     "exact": "B serrata",
+     "postfix": "serrata extract as",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/19091760#europepmc-f66dfddebe1dd879ab5b718651036258",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "treatment for any",
+     "exact": "human",
+     "postfix": "medical condition were",
+     "tags": [
+      {
+       "name": "human",
+       "uri": "http://identifiers.org/taxonomy/9606"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/19091760#europepmc-d537d40d601b0387f7f691cf43e3fc4f",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "and studies of",
+     "exact": "B serrata",
+     "postfix": "serrata preparations combined",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/19091760#europepmc-2fe614b150b08c466989787dd488b4e5",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "trials indicated that",
+     "exact": "B serrata",
+     "postfix": "serrata extracts were",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/19091760#europepmc-8969f385957f1d90a70c5945073ccdf1",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    },
+    {
+     "prefix": "the effectiveness of",
+     "exact": "B serrata",
+     "postfix": "serrata extracts is",
+     "tags": [
+      {
+       "name": "wu 32027",
+       "uri": "http://identifiers.org/taxonomy/1812778"
+      }
+     ],
+     "id": "http://europepmc.org/article/MED/19091760#europepmc-6ff9cd7faeba61785246df228649f046",
+     "type": "Organisms",
+     "section": "Abstract (http://purl.org/dc/terms/abstract)",
+     "provider": "Europe PMC"
+    }
+   ],
+   "fullTextIdList": [
+    "PMC2605614"
+   ]
+  }
+ ]
+}
