@@ -816,6 +816,18 @@ situatedSmells.list	publique	publiques	/odeurs-situees				réponse lue	publique
 smilesEnrichment.getReferenceStats	publique	aucune					réponse lue	publique
 smilesEnrichment.getSmilesStats	admin	admin		/admin/smiles-batch			non mesurée (réservée)	réservée
 smilesEnrichment.preview	publique	aucune					réponse lue	publique
+sourcesTed.documents.filtres	admin	admin		/admin/sources/documents			non mesurée (réservée)	réservée
+sourcesTed.documents.lire	admin	admin		/admin/sources/documents /admin/sources/enonces			non mesurée (réservée)	réservée
+sourcesTed.documents.liste	admin	admin		/admin/sources/documents			non mesurée (réservée)	réservée
+sourcesTed.enonces.filtres	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée
+sourcesTed.enonces.lire	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée
+sourcesTed.enonces.liste	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée
+sourcesTed.entrees.fiche	admin	admin		/admin/sources/enonces /admin/sources/entrees/:id			non mesurée (réservée)	réservée
+sourcesTed.entrees.listeImportees	admin	admin		/admin/sources/fiches			non mesurée (réservée)	réservée
+sourcesTed.imports	admin	admin		/admin/sources/import			non mesurée (réservée)	réservée
+sourcesTed.journal	admin	admin		/admin/sources/import			non mesurée (réservée)	réservée
+sourcesTed.rapprochements.liste	admin	admin		/admin/sources/rapprochements			non mesurée (réservée)	réservée
+sourcesTed.rapprochements.resume	admin	admin		/admin/sources/rapprochements			non mesurée (réservée)	réservée
 sparql.artworksBatch	admin	admin		/admin/sparql-explorer			non mesurée (réservée)	réservée
 sparql.artworksForMolecule	admin	admin		/admin/sparql-explorer			non mesurée (réservée)	réservée
 sparql.collectionsForPlant	publique	aucune					réponse lue	publique
