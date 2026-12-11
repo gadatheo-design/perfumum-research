@@ -7,6 +7,8 @@
  * Étape 3 : relire et valider les documents et les énoncés ; la fiche d'une
  * Entrée. Chaque écriture archive d'abord la ligne. Aucune ne rend un
  * document public.
+ * Étape 4 : rapprochements proposés (« Candidate »), appliqués seulement
+ * quand un administrateur les accepte.
  */
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
@@ -28,6 +30,14 @@ import {
   STATUTS_DOCUMENT,
   STATUTS_VALIDATION,
 } from "../sources/relecture";
+import {
+  ConflitRapprochement,
+  DECISIONS,
+  deciderRapprochement,
+  listeRapprochements,
+  proposerRapprochements,
+  resumeRapprochements,
+} from "../sources/rapprochements";
 
 /** 40 Mo de texte : le paquet du 11.12 en fait quelques-uns. */
 const TEXTE_PAQUET = z.string().min(2).max(40_000_000);
@@ -99,8 +109,47 @@ const entreesRouter = router({
   fiche: adminProcedure.input(ID).query(({ input }) => withMysqlConnection(conn => ficheEntree(conn, input.id))),
 });
 
+const rapprochementsRouter = router({
+  /** Cherche des rapprochements et écrit les nouveaux, « Candidate » ; ne touche à aucun énoncé. */
+  proposer: adminProcedure.mutation(() => withMysqlConnection(conn => proposerRapprochements(conn))),
+  resume: adminProcedure.query(() => withMysqlConnection(conn => resumeRapprochements(conn))),
+  liste: adminProcedure
+    .input(
+      z.object({
+        statut: FILTRE,
+        cibleType: FILTRE,
+        methode: FILTRE,
+        enonceId: z.number().int().positive().optional(),
+        q: FILTRE,
+        ...PAGE,
+      })
+    )
+    .query(({ input }) => withMysqlConnection(conn => listeRapprochements(conn, input))),
+  /** Accepter applique le rapprochement à l'énoncé (ligne archivée d'abord) ; rejeter ne le touche pas. */
+  decider: adminProcedure
+    .input(
+      ID.extend({
+        decision: z.enum(DECISIONS),
+        justification: z.string().trim().min(1).max(5000),
+        confiance: z.enum(["Haute", "Moyenne", "Basse"]).nullable().optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const { id, ...decision } = input;
+      try {
+        const fait = await withMysqlConnection(conn => deciderRapprochement(conn, id, decision, ctx.user.id));
+        if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Rapprochement introuvable." });
+        return { ok: true as const };
+      } catch (error) {
+        if (error instanceof ConflitRapprochement) throw new TRPCError({ code: "CONFLICT", message: error.message });
+        throw error;
+      }
+    }),
+});
+
 export const sourcesTedRouter = router({
   documents: documentsRouter,
+  rapprochements: rapprochementsRouter,
   enonces: enoncesRouter,
   entrees: entreesRouter,
 
