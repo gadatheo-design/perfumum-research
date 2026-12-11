@@ -104,6 +104,19 @@ function Detail({ id }: { id: number }) {
               </dd>
             </>
           )}
+          {(["sujet", "objet"] as const).map(c =>
+            d[`${c}RefId`] != null ? (
+              <div key={c} className="contents">
+                <dt className="text-muted-foreground">{c === "sujet" ? "Sujet rapproché" : "Objet rapproché"}</dt>
+                <dd>
+                  {String(d[`${c}Type`] ?? "")} n° {String(d[`${c}RefId`])}{" "}
+                  <Badge variant="outline" className="border-emerald-400 text-emerald-800">
+                    validé
+                  </Badge>
+                </dd>
+              </div>
+            ) : null
+          )}
           <dt className="text-muted-foreground">Vérification</dt>
           <dd>
             {d.dateVerification ?? d.dateVerificationTexte ?? "—"}
@@ -240,6 +253,9 @@ export default function SourcesEnonces() {
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
             <Link href="/admin/sources/documents" className="text-primary hover:underline">
               Les documents
+            </Link>
+            <Link href="/admin/sources/rapprochements" className="text-primary hover:underline">
+              Les rapprochements proposés
             </Link>
             <Link href="/admin/sources/import" className="text-primary hover:underline">
               L'import

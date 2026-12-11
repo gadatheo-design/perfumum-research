@@ -293,6 +293,9 @@ export default function SourcesImport() {
             <Link href="/admin/sources/enonces" className="text-primary hover:underline">
               Les énoncés
             </Link>
+            <Link href="/admin/sources/rapprochements" className="text-primary hover:underline">
+              Les rapprochements proposés
+            </Link>
           </div>
         </div>
 
