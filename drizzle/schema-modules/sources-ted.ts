@@ -110,11 +110,19 @@ export const entreesNotion = mysqlTable("entrees_notion", {
   statutDoi: varchar("statut_doi", { length: 100 }),
   aRegarder: text("a_regarder"),
   idSurLeSite: varchar("id_sur_le_site", { length: 50 }),
+  /**
+   * Fiche créée par l'import : masquée de toute lecture publique tant que
+   * publique = 0 (décision de Ted, 11.12). Sans effet sur une fiche reliée.
+   */
+  publique: tinyint("publique").notNull().default(0),
+  publieeLe: timestamp("publiee_le"),
+  publieePar: int("publiee_par"),
   importId: int("import_id"),
   creeLe: timestamp("cree_le").defaultNow().notNull(),
   modifieLe: timestamp("modifie_le").defaultNow().onUpdateNow().notNull(),
 }, table => ({
   entreeUq: uniqueIndex("entrees_notion_entree_uq").on(table.bibliographyEntryId),
+  masqueesIdx: index("entrees_notion_masquees_idx").on(table.creeeParImport, table.publique),
 }));
 
 export const enonces = mysqlTable("enonces", {

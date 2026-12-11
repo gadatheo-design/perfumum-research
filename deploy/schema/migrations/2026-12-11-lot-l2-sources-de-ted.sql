@@ -105,6 +105,10 @@ CREATE TABLE IF NOT EXISTS `document_entree_liens` (
 -- Ce que le paquet dit d'une fiche de bibliography_entries, et si l'import
 -- l'a créée (methode « Notion (Ted) ») ou seulement reliée. La fiche elle-même
 -- n'est jamais réécrite.
+-- Une fiche créée par l'import (creee_par_import = 1) reste masquée de toute
+-- lecture publique tant que publique = 0 ; publiee_le et publiee_par disent
+-- quand et par qui elle a été publiée. Une fiche seulement reliée n'est jamais
+-- masquée.
 CREATE TABLE IF NOT EXISTS `entrees_notion` (
   `id` int NOT NULL AUTO_INCREMENT,
   `bibliography_entry_id` int NOT NULL,
@@ -124,11 +128,15 @@ CREATE TABLE IF NOT EXISTS `entrees_notion` (
   `statut_doi` varchar(100) DEFAULT NULL,
   `a_regarder` text DEFAULT NULL,
   `id_sur_le_site` varchar(50) DEFAULT NULL,
+  `publique` tinyint(1) NOT NULL DEFAULT '0',
+  `publiee_le` timestamp NULL DEFAULT NULL,
+  `publiee_par` int DEFAULT NULL,
   `import_id` int DEFAULT NULL,
   `cree_le` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `modifie_le` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `entrees_notion_entree_uq` (`bibliography_entry_id`)
+  UNIQUE KEY `entrees_notion_entree_uq` (`bibliography_entry_id`),
+  KEY `entrees_notion_masquees_idx` (`creee_par_import`, `publique`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 -- Énoncés : le corpus canonique d'assertions de Ted. Les statuts du paquet
