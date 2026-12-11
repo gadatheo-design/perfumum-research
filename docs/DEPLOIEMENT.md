@@ -216,8 +216,10 @@ Dans les réglages avancés du service (« Disks » → « Add Disk ») :
 | `ADMIN_NAME` | `Administrateur` | Nom affiché pour le compte administrateur. |
 | `PUBLIC_CONTACT_EMAIL` | `recherche@example.org` | Adresse de contact transmise aux API scientifiques et au service de géocodage (Nominatim). |
 | `GEOCODING_PROVIDER` | `nominatim` | Recherche des coordonnées des terroirs. `nominatim` (valeur par défaut) ou `disabled`. |
+| `OPENALEX_API_KEY` | `cle-fictive-a-remplacer` | Facultative. Clé d'OpenAlex, la source des articles (gratuite : [openalex.org/settings/api](https://openalex.org/settings/api)). Sans elle, l'usage léger reste gratuit ; avec elle, le budget est de 1 $ par jour et le débit de 30 requêtes par seconde. À saisir comme un secret : elle ne s'écrit jamais dans le dépôt. |
+| `OPENALEX_PUBLIC_MIN_BUDGET_USD` | `0.02` | Facultative. Sous ce budget restant, une page publique qui interroge OpenAlex répond depuis le cache ou annonce que la source est indisponible ; l'administration garde le reste. `0.02` par défaut. |
 
-La page **Administration → État des services** (`/admin/services`) montre ce qui est actif : modèle de langage, génération d'images, notifications, stockage, cartes, géocodage.
+La page **Administration → État des services** (`/admin/services`) montre ce qui est actif : modèle de langage, génération d'images, notifications, stockage, cartes, géocodage. Elle montre aussi OpenAlex : clé présente ou non, budget du jour utilisé et restant (lu auprès d'OpenAlex quand la clé est là ; sans clé, d'après la dernière réponse reçue).
 
 #### À ne pas définir
 
