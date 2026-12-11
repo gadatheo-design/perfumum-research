@@ -30,7 +30,8 @@ export type Domaine =
   | "statistiques de visite"
   | "notifications"
   | "journaux"
-  | "gestion interne";
+  | "gestion interne"
+  | "notes de travail";
 
 /** Tables réservées : aucune procédure publique ne les lit. */
 export const TABLES_RESERVEES: Record<string, Domaine> = {
@@ -56,6 +57,20 @@ export const TABLES_RESERVEES: Record<string, Domaine> = {
   gestion_agenda: "gestion interne",
   gestion_budget: "gestion interne",
   gestion_mentorat: "gestion interne",
+  // Lot L2 : les sources de Ted. Rien n'en est public dans ce lot.
+  documents_travail: "notes de travail",
+  document_entree_liens: "notes de travail",
+  entrees_notion: "notes de travail",
+  enonces: "notes de travail",
+  enonce_document_liens: "notes de travail",
+  enonce_entree_liens: "notes de travail",
+  termes: "notes de travail",
+  lieux_periodes: "notes de travail",
+  theme_axe: "notes de travail",
+  rapprochements_proposes: "notes de travail",
+  sources_imports: "journaux",
+  sources_import_journal: "journaux",
+  archive_valeurs: "journaux",
 };
 
 /**

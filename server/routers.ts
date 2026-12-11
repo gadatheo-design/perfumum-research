@@ -156,6 +156,7 @@ import { visualizationsRouter } from "./routers/visualizations";
 import { leafEconomiesRouter } from "./routers/leaf-economies";
 import { olfactiveArchivesRouter } from "./routers/olfactive-archives";
 import { bibliographySourcesRouter } from "./routers/bibliography-sources";
+import { sourcesTedRouter } from "./routers/sources-ted";
 import { plantContributionsRouter } from "./routers/plant-contributions";
 import { genomicLinksRouter } from "./routers/genomic-links";
 import { parcoursOlfactifRouter } from "./routers/parcours-olfactif";
@@ -798,6 +799,8 @@ export const appRouter = router({
   // BIBLIOGRAPHY SOURCES (Publications scientifiques OpenAlex))
   // ============================================================================
   bibliographySources: bibliographySourcesRouter,
+  // Lot L2 : les sources de Ted (import, documents, énoncés), administration seulement.
+  sourcesTed: sourcesTedRouter,
 
   // ============================================================================
   // RESEARCH AXES (Axes de recherche)

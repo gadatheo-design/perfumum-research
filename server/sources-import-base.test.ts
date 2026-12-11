@@ -158,7 +158,7 @@ describe("import des sources de Ted", () => {
         { methode: "Notion (Ted)", creee_par_import: 1, entry_key: expect.stringMatching(/^notion-ted-/) },
         { methode: "Notion (Ted)", creee_par_import: 0, entry_key: FICHE_EXISTANTE_CLE },
       ]);
-      const [enonces] = await conn.query("SELECT cle, statut, confiance, methode, date_verification FROM enonces WHERE cle LIKE 'corpus-v0.1#T%' ORDER BY cle");
+      const [enonces] = await conn.query("SELECT cle, statut, confiance, methode, DATE_FORMAT(date_verification, '%Y-%m-%d') AS date_verification FROM enonces WHERE cle LIKE 'corpus-v0.1#T%' ORDER BY cle");
       expect(enonces).toEqual([
         { cle: "corpus-v0.1#T1", statut: "Canonique", confiance: "Haute", methode: "notion", date_verification: "2026-12-01" },
         { cle: "corpus-v0.1#T2", statut: "À vérifier", confiance: null, methode: "notion", date_verification: null },
