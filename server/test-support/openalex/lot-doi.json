@@ -1,0 +1,181 @@
+{
+ "demande": "https://api.openalex.org/works?filter=doi:10.5530/pc.2015.3.7%7C10.1021/np50080a001%7C10.9999/doi-qui-n-existe-pas&per_page=100&select=id,doi,title,publication_year,ids,primary_location,open_access",
+ "enregistre_le": "2026-12-11",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.0001",
+  "x-ratelimit-credits-used": "1",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4884913",
+  "x-ratelimit-remaining-usd": "488.4913",
+  "x-ratelimit-reset": "50381"
+ },
+ "corps": {
+  "meta": {
+   "count": 2,
+   "db_response_time_ms": 780,
+   "page": 1,
+   "per_page": 100,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works where DOI is (10.1021/np50080a001 or 10.5530/pc.2015.3.7 or 10.9999/doi-qui-n-existe-pas)",
+    "x_new_oql": "get works where DOI is (10.1021/np50080a001 or 10.5530/pc.2015.3.7 or 10.9999/doi-qui-n-existe-pas)",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "join": "or",
+       "filters": [
+        {
+         "column_id": "doi",
+         "value": "10.1021/np50080a001"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.5530/pc.2015.3.7"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.9999/doi-qui-n-existe-pas"
+        }
+       ]
+      }
+     ]
+    },
+    "url": "/works?filter=doi:10.1021%2Fnp50080a001|10.5530%2Fpc.2015.3.7|10.9999%2Fdoi-qui-n-existe-pas&per_page=100",
+    "order": "most cited (age-adjusted) first",
+    "order_default": true
+   },
+   "cost_usd": 0.0001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W1989484918",
+    "doi": "https://doi.org/10.1021/np50080a001",
+    "title": "Transgenic Medicinal Plants: Agrobacterium-Mediated Foreign Gene Transfer and Production of Secondary Metabolites",
+    "publication_year": 1992,
+    "ids": {
+     "openalex": "https://openalex.org/W1989484918",
+     "doi": "https://doi.org/10.1021/np50080a001",
+     "mag": "1989484918",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/1624938"
+    },
+    "primary_location": {
+     "id": "doi:10.1021/np50080a001",
+     "doi": "https://doi.org/10.1021/np50080a001",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1021/np50080a001",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S166799026",
+      "display_name": "Journal of Natural Products",
+      "issn_l": "0163-3864",
+      "issn": [
+       "0163-3864",
+       "1520-6025"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "anvur-scientific",
+       "cwts-core",
+       "dongbi-b",
+       "doyens",
+       "jufo-1",
+       "ki-jl-1",
+       "medline",
+       "norway-2",
+       "poland-100",
+       "russia-white-list-1"
+      ],
+      "host_organization": "https://openalex.org/P4310320006",
+      "host_organization_name": "American Chemical Society",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320006"
+      ],
+      "host_organization_lineage_names": [
+       "American Chemical Society"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Journal of Natural Products",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed",
+     "oa_url": null,
+     "any_repository_has_fulltext": false
+    }
+   },
+   {
+    "id": "https://openalex.org/W1874180550",
+    "doi": "https://doi.org/10.5530/pc.2015.3.7",
+    "title": "Effects of Lavender and Linalool on Neurotransmission and Contraction of Smooth Muscle",
+    "publication_year": 2015,
+    "ids": {
+     "openalex": "https://openalex.org/W1874180550",
+     "doi": "https://doi.org/10.5530/pc.2015.3.7",
+     "mag": "1874180550"
+    },
+    "primary_location": {
+     "id": "doi:10.5530/pc.2015.3.7",
+     "doi": "https://doi.org/10.5530/pc.2015.3.7",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.5530/pc.2015.3.7",
+     "pdf_url": "https://www.phcogfirst.com/sites/default/files/10.5530pc.2015.3.7.pdf",
+     "source": {
+      "id": "https://openalex.org/S186430747",
+      "display_name": "Pharmacognosy Communications",
+      "issn_l": "2249-0159",
+      "issn": [
+       "2249-0159",
+       "2249-0167"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core"
+      ],
+      "host_organization": "https://openalex.org/P4360969232",
+      "host_organization_name": "EManuscript Services",
+      "host_organization_lineage": [
+       "https://openalex.org/P4360969232"
+      ],
+      "host_organization_lineage_names": [
+       "EManuscript Services"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Pharmacognosy Communications",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "bronze",
+     "oa_url": "https://www.phcogfirst.com/sites/default/files/10.5530pc.2015.3.7.pdf",
+     "any_repository_has_fulltext": true
+    }
+   }
+  ],
+  "group_by": []
+ }
+}

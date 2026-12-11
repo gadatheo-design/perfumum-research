@@ -1,0 +1,105 @@
+{
+ "demande": "https://api.openalex.org/authors?search=al-harrasi&per_page=2&select=id,display_name,works_count,cited_by_count,last_known_institutions,orcid",
+ "enregistre_le": "2026-12-11",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.001",
+  "x-ratelimit-credits-used": "10",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4880915",
+  "x-ratelimit-remaining-usd": "488.0915",
+  "x-ratelimit-reset": "50288"
+ },
+ "corps": {
+  "meta": {
+   "count": 174,
+   "db_response_time_ms": 87,
+   "page": 1,
+   "per_page": 2,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get authors where text has al-harrasi",
+    "x_new_oql": "get authors where text has al-harrasi",
+    "oqo": {
+     "get_rows": "authors",
+     "filter_rows": [
+      {
+       "column_id": "text.search",
+       "value": "al-harrasi",
+       "operator": "has"
+      }
+     ]
+    },
+    "url": "/authors?filter=text.search:al-harrasi&per_page=2",
+    "order": "best matches first",
+    "order_default": true
+   },
+   "cost_usd": 0.001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/A5076140757",
+    "display_name": "Ahmed Al‐Harrasi",
+    "works_count": 1287,
+    "cited_by_count": 25821,
+    "last_known_institutions": [
+     {
+      "id": "https://openalex.org/I197347611",
+      "ror": "https://ror.org/047dqcg40",
+      "display_name": "Korea University",
+      "country_code": "KR",
+      "type": "education",
+      "lineage": [
+       "https://openalex.org/I197347611"
+      ]
+     },
+     {
+      "id": "https://openalex.org/I199693650",
+      "ror": "https://ror.org/01xjqrm90",
+      "display_name": "Umm al-Qura University",
+      "country_code": "SA",
+      "type": "education",
+      "lineage": [
+       "https://openalex.org/I199693650"
+      ]
+     },
+     {
+      "id": "https://openalex.org/I209803261",
+      "ror": "https://ror.org/01pxe3r04",
+      "display_name": "University of Nizwa",
+      "country_code": "OM",
+      "type": "education",
+      "lineage": [
+       "https://openalex.org/I209803261"
+      ]
+     }
+    ],
+    "orcid": "https://orcid.org/0000-0002-0815-5942"
+   },
+   {
+    "id": "https://openalex.org/A5085129425",
+    "display_name": "Maryam Alharrasi",
+    "works_count": 47,
+    "cited_by_count": 10045,
+    "last_known_institutions": [
+     {
+      "id": "https://openalex.org/I47818738",
+      "ror": "https://ror.org/04wq8zb47",
+      "display_name": "Sultan Qaboos University",
+      "country_code": "OM",
+      "type": "education",
+      "lineage": [
+       "https://openalex.org/I47818738"
+      ]
+     }
+    ],
+    "orcid": "https://orcid.org/0000-0002-8168-025X"
+   }
+  ],
+  "group_by": []
+ }
+}

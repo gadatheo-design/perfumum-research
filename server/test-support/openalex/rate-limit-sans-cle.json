@@ -1,0 +1,12 @@
+{
+ "demande": "https://api.openalex.org/rate-limit",
+ "enregistre_le": "2026-12-11",
+ "statut": 401,
+ "entetes": {
+  "content-type": "application/json"
+ },
+ "corps": {
+  "error": "Authentication required",
+  "message": "You must provide a valid API key to check rate limit status"
+ }
+}
