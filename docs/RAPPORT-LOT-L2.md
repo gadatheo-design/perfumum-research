@@ -81,16 +81,16 @@ Toutes en `utf8mb4_bin`, créées par `CREATE TABLE IF NOT EXISTS`. Les clés é
 
 | Vérification | Résultat |
 |---|---|
-| `pnpm test` (sans base) | 146 fichiers, 1 928 tests verts, 1 ignoré (déjà ignoré dans `main`) — avant la poussée de `8b40aa7e` ; relancé avant la dernière poussée : voir ci-dessous |
+| `pnpm test` (sans base) | 146 fichiers, 1 928 tests verts, 1 ignoré (déjà ignoré dans `main`) avant la poussée de `8b40aa7e` ; 148 fichiers, 1 936 tests verts avant celle de `7d36dfe2` |
 | `pnpm test:sources` (base de test MySQL 8 : migration, axes, import, relecture, rapprochements) | 5 fichiers, 25 tests verts |
 | `pnpm check` | sans erreur |
 | Types des pages nouvelles (`client/src/pages/admin/Sources*.tsx`, `Admin.tsx`), hors du périmètre de `pnpm check` | vérifiés avec une configuration temporaire étendant `tsconfig.check.json` : sans erreur |
 | `pnpm rubriques --verifier`, `pnpm redirections --verifier` | à jour |
 | `pnpm fil-ariane` | refait : 408 pages |
 | Migration sur TiDB 8.5 (conteneur local) | jouée deux fois, puis retour : OK |
-| `pnpm build:standalone` | RESULTAT_BUILD |
-| `pnpm test:standalone` (garde-fou et garde de l'administration : chaque page `/admin`, dont les cinq nouvelles, sans session, avec un compte ordinaire, avec un administrateur) | RESULTAT_STANDALONE |
-| `pnpm test:smoke` (champs sensibles, avec les 13 tables ajoutées aux tables réservées) | RESULTAT_SMOKE |
+| `pnpm build:standalone` | réussie |
+| `pnpm test:standalone` (garde-fou et garde de l'administration : chaque page `/admin`, dont les cinq nouvelles, sans session, avec un compte ordinaire, avec un administrateur) | 2 fichiers, 156 tests verts. Sans session : 136 pages `/admin`, toutes renvoyées à la connexion, aucune donnée reçue ; compte ordinaire : 136 écrans « Accès réservé » ; 265 pages publiques ouvertes sans refus |
+| `pnpm test:smoke` (champs sensibles, avec les 13 tables ajoutées aux tables réservées) | 4 fichiers, 31 tests verts |
 
 L'intégration continue joue `pnpm test:sources` après le test de fumée (workflow `api-smoke.yml`, étape « Sources de Ted (lot L2) »).
 
