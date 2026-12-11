@@ -8,6 +8,7 @@ import { or, lt } from "drizzle-orm";
 import { invokeLLM } from "../_core/llm";
 import { molecules, plants } from "../../drizzle/schema";
 import { sqlInt, SQL_OFFSET_MAX } from "../db/sqlInt";
+import { estMasquee, etHorsMasquees, idsDesFichesMasquees } from "../db/fichesMasquees";
 import { getOpenAlexClient, rebuildAbstract, type OpenAlexWork } from "../_core/openalex";
 
 /** Champs lus par les trois procédures publiques qui interrogent OpenAlex (`is_oa` n'est pas un champ de `select=` : il se lit dans `open_access`). */
@@ -38,14 +39,17 @@ export const bibliographyRouter = router({
     getById: publicProcedure
       .input(z.number())
       .query(async ({ input }) => {
-        return db.getBibliographyEntryById(input);
+        const entry = await db.getBibliographyEntryById(input);
+        // Lot L2 : une fiche masquée (import des sources de Ted, pas encore publiée) n'existe pas pour le public.
+        return entry && !(await estMasquee(entry.id)) ? entry : null;
       }),
     
     // Obtenir une référence par clé
     getByKey: publicProcedure
       .input(z.string())
       .query(async ({ input }) => {
-        return db.getBibliographyEntryByKey(input);
+        const entry = await db.getBibliographyEntryByKey(input);
+        return entry && !(await estMasquee(entry.id)) ? entry : null;
       }),
     
     // Créer une nouvelle référence
@@ -197,7 +201,7 @@ export const bibliographyRouter = router({
       .input(z.number())
       .query(async ({ input }) => {
         const entry = await db.getBibliographyEntryById(input);
-        if (!entry) return null;
+        if (!entry || (await estMasquee(entry.id))) return null;
         return db.exportToChicago(entry);
       }),
     
@@ -242,6 +246,7 @@ export const bibliographyRouter = router({
            FROM bibliography_entries be
            INNER JOIN bibliography_entity_links bel ON bel.bibliography_id = be.id
            WHERE bel.entity_type = 'molecule' AND bel.entity_id = ${input.moleculeId}
+           ${etHorsMasquees("be.id", await idsDesFichesMasquees())}
            LIMIT 20`
         );
         // MySQL2 execute returns [rows, fields]
@@ -260,6 +265,7 @@ export const bibliographyRouter = router({
            FROM bibliography_entries be
            INNER JOIN bibliography_entity_links bel ON bel.bibliography_id = be.id
            WHERE bel.entity_type = 'plant' AND bel.entity_id = ${input.plantId}
+           ${etHorsMasquees("be.id", await idsDesFichesMasquees())}
            LIMIT 20`
         );
         // MySQL2 execute returns [rows, fields]
@@ -595,6 +601,7 @@ export const bibliographyRouter = router({
            FROM bibliography_entries be
            INNER JOIN bibliography_entity_links bel ON bel.bibliography_id = be.id
            WHERE bel.entity_type = 'terroir' AND bel.entity_id = ${input.terroirId}
+           ${etHorsMasquees("be.id", await idsDesFichesMasquees())}
            LIMIT 20`
         );
         return Array.isArray(result) ? result[0] as Record<string, unknown>[] : [];
@@ -612,6 +619,7 @@ export const bibliographyRouter = router({
            FROM bibliography_entries be
            INNER JOIN bibliography_axis_links bel ON bel.bibliography_id = be.id
            WHERE bel.axis_id = ${input.axisId}
+           ${etHorsMasquees("be.id", await idsDesFichesMasquees())}
            ORDER BY be.relevance_score DESC
            LIMIT 50`
         );

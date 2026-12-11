@@ -12,6 +12,7 @@ import { router, publicProcedure, protectedProcedure, adminProcedure } from "../
 import mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
 import { sqlInt } from "../db/sqlInt";
+import { fichesMasquees } from "../db/fichesMasquees";
 
 const CROSSREF_BASE = "https://api.crossref.org/works";
 const CROSSREF_EMAIL = "perfumum-research@contact.fr"; // Polite pool CrossRef
@@ -185,6 +186,11 @@ export const crossrefRouter = router({
       limit: z.number().min(1).max(100).default(50),
     }))
     .query(async ({ input }) => {
+      // Lot L2 : une fiche masquée (créée par l'import, pas encore publiée)
+      // n'est ni le nœud source ni une cible du réseau public.
+      const masquees = await fichesMasquees();
+      const vide = { nodes: [], links: [], stats: { totalNodes: 0, totalLinks: 0 } };
+      if (masquees.has(input.bibliographyEntryId)) return vide;
       const conn = await getDb();
       try {
         // Nœud source
@@ -192,11 +198,11 @@ export const crossrefRouter = router({
           "SELECT id, entry_key, title, authors, year, doi FROM bibliography_entries WHERE id = ? LIMIT 1",
           [input.bibliographyEntryId]
         );
-        if (!sourceRows.length) return { nodes: [], links: [], stats: { totalNodes: 0, totalLinks: 0 } };
+        if (!sourceRows.length) return vide;
         const source = sourceRows[0];
 
         // Citations directes (depth 1)
-        const [citations] = await conn.execute<mysql.RowDataPacket[]>(
+        const [citationsLues] = await conn.execute<mysql.RowDataPacket[]>(
           `SELECT bcc.*, be.title as be_title, be.authors as be_authors, be.year as be_year
            FROM bibliography_cross_citations bcc
            LEFT JOIN bibliography_entries be ON be.id = bcc.target_id
@@ -205,6 +211,7 @@ export const crossrefRouter = router({
            LIMIT ${sqlInt(input.limit, { min: 1, max: 100 })}`,
           [input.bibliographyEntryId]
         );
+        const citations = citationsLues.filter(c => !masquees.has(Number(c.target_id)));
 
         // Construire les nœuds et liens
         const nodes: Record<string, unknown>[] = [
@@ -264,6 +271,7 @@ export const crossrefRouter = router({
               targetIds
             );
             for (const cit of depth2Citations) {
+              if (masquees.has(Number(cit.source_id)) || masquees.has(Number(cit.target_id))) continue;
               const sourceNodeId = `be_${cit.source_id}`;
               const targetNodeId = cit.target_id ? `be_${cit.target_id}` : `doi_${cit.target_doi}`;
               if (!nodeIds.has(targetNodeId)) {

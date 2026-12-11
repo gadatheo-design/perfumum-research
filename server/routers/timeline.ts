@@ -10,6 +10,7 @@ import { publicProcedure, router } from "../_core/trpc";
 import * as mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
 import { getOpenAlexClient } from "../_core/openalex";
+import { etHorsMasqueesMysql, idsDesFichesMasquees } from "../db/fichesMasquees";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -58,6 +59,7 @@ async function getDbTimelineEvents(filters: {
   entityId?: number;
   limit: number;
 }): Promise<TimelineEvent[]> {
+  const masque = etHorsMasqueesMysql("be.id", await idsDesFichesMasquees());
   const conn = await getMysqlConnection();
   try {
     let sql = `
@@ -66,7 +68,8 @@ async function getDbTimelineEvents(filters: {
       FROM bibliography_entries be
       WHERE be.year IS NOT NULL AND be.year > 1600 AND be.year <= YEAR(NOW()) + 1
     `;
-    const params: (string | number)[] = [];
+    const params: (string | number)[] = [...masque.params];
+    sql += masque.clause;
     if (filters.yearFrom) { sql += ` AND be.year >= ?`; params.push(filters.yearFrom); }
     if (filters.yearTo)   { sql += ` AND be.year <= ?`; params.push(filters.yearTo); }
     if (filters.entityType === "molecule" && filters.entityId) {
@@ -207,11 +210,12 @@ export const timelineRouter = router({
   getByPhase: publicProcedure
     .input((val: unknown) => { if (typeof val !== "string") throw new Error("Expected string"); return val; })
     .query(async ({ input }) => {
+      const masque = etHorsMasqueesMysql("id", await idsDesFichesMasquees());
       const conn = await getMysqlConnection();
       try {
         const [rows] = await conn.execute<mysql.RowDataPacket[]>(
-          "SELECT * FROM bibliography_entries WHERE entry_type = ? ORDER BY year DESC LIMIT 50",
-          [input]
+          `SELECT * FROM bibliography_entries WHERE entry_type = ?${masque.clause} ORDER BY year DESC LIMIT 50`,
+          [input, ...masque.params]
         );
         return rows;
       } catch { return []; } finally { await conn.end(); }
@@ -219,20 +223,23 @@ export const timelineRouter = router({
   getByYear: publicProcedure
     .input((val: unknown) => { if (typeof val !== "number") throw new Error("Expected number"); return val; })
     .query(async ({ input }) => {
+      const masque = etHorsMasqueesMysql("id", await idsDesFichesMasquees());
       const conn = await getMysqlConnection();
       try {
         const [rows] = await conn.execute<mysql.RowDataPacket[]>(
-          "SELECT * FROM bibliography_entries WHERE year = ? ORDER BY title LIMIT 50",
-          [input]
+          `SELECT * FROM bibliography_entries WHERE year = ?${masque.clause} ORDER BY title LIMIT 50`,
+          [input, ...masque.params]
         );
         return rows;
       } catch { return []; } finally { await conn.end(); }
     }),
   stats: publicProcedure.query(async () => {
+    const masque = etHorsMasqueesMysql("id", await idsDesFichesMasquees());
     const conn = await getMysqlConnection();
     try {
       const [rows] = await conn.execute<mysql.RowDataPacket[]>(
-        "SELECT COUNT(*) AS total, MIN(year) AS min_year, MAX(year) AS max_year FROM bibliography_entries WHERE year IS NOT NULL"
+        `SELECT COUNT(*) AS total, MIN(year) AS min_year, MAX(year) AS max_year FROM bibliography_entries WHERE year IS NOT NULL${masque.clause}`,
+        masque.params
       );
       return rows[0] || { total: 0, min_year: null, max_year: null };
     } catch { return { total: 0, min_year: null, max_year: null }; } finally { await conn.end(); }
@@ -343,13 +350,16 @@ export const timelineRouter = router({
    */
   getTimelineStats: publicProcedure
     .query(async () => {
+      const masque = etHorsMasqueesMysql("id", await idsDesFichesMasquees());
       const conn = await getMysqlConnection();
       try {
         const [totalRows] = await conn.execute<mysql.RowDataPacket[]>(
-          "SELECT COUNT(*) AS total, MIN(year) AS min_year, MAX(year) AS max_year FROM bibliography_entries WHERE year IS NOT NULL AND year > 1600"
+          `SELECT COUNT(*) AS total, MIN(year) AS min_year, MAX(year) AS max_year FROM bibliography_entries WHERE year IS NOT NULL AND year > 1600${masque.clause}`,
+          masque.params
         );
         const [decadeRows] = await conn.execute<mysql.RowDataPacket[]>(
-          "SELECT FLOOR(year/10)*10 AS decade, COUNT(*) AS cnt FROM bibliography_entries WHERE year IS NOT NULL AND year > 1600 GROUP BY decade ORDER BY cnt DESC LIMIT 10"
+          `SELECT FLOOR(year/10)*10 AS decade, COUNT(*) AS cnt FROM bibliography_entries WHERE year IS NOT NULL AND year > 1600${masque.clause} GROUP BY decade ORDER BY cnt DESC LIMIT 10`,
+          masque.params
         );
         const totals = totalRows[0] || {};
         return {
