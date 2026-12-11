@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EMPTY_SELECT_VALUE, fromSelectValue, toSelectValue } from "@/lib/selectEmptyValue";
+import { Eye, EyeOff } from "lucide-react";
 
 export const STATUT_DOCUMENT_LIBELLE: Record<string, string> = {
   a_classer: "à classer",
@@ -60,6 +61,21 @@ export function BadgeProvenanceEnonce({ methode, valide }: { methode: string; va
         </Badge>
       )}
     </span>
+  );
+}
+
+/** Une fiche créée par l'import : masquée (hors des réponses publiques) ou publiée (lot L2, suite). */
+export function BadgeVisibilite({ masquee }: { masquee: boolean }) {
+  return masquee ? (
+    <Badge variant="outline" className="border-amber-400 bg-amber-50 text-amber-900" title="Hors de toute réponse publique jusqu'à sa publication">
+      <EyeOff className="mr-1 h-3 w-3" />
+      masquée
+    </Badge>
+  ) : (
+    <Badge variant="outline" className="border-emerald-400 text-emerald-800">
+      <Eye className="mr-1 h-3 w-3" />
+      publiée
+    </Badge>
   );
 }
 

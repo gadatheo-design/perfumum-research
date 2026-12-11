@@ -3,15 +3,19 @@
  *
  * Une fiche de la bibliographie (bibliography_entries), ce que le paquet de
  * Ted en dit (entrees_notion), ses documents de travail et ses énoncés.
- * Lecture seule : la fiche n'est jamais réécrite par l'import ni par cette page.
+ * La fiche n'est jamais réécrite par l'import ni par cette page. Seule sa
+ * publication change (lot L2, suite) : une fiche créée par l'import reste
+ * masquée jusqu'à « Publier la fiche » ; la ligne d'entrees_notion est
+ * archivée avant, la date et l'auteur sont notés.
  */
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
 import { BookOpen, Loader2 } from "lucide-react";
 import { Link, useParams } from "wouter";
-import { BadgeOrigineDocument, BadgeStatutEnonce, STATUT_DOCUMENT_LIBELLE } from "./sources/commun";
+import { BadgeOrigineDocument, BadgeStatutEnonce, BadgeVisibilite, STATUT_DOCUMENT_LIBELLE } from "./sources/commun";
 
 function Ligne({ titre, valeur }: { titre: string; valeur: React.ReactNode }) {
   if (valeur == null || valeur === "") return null;
@@ -28,6 +32,8 @@ export default function SourcesEntree() {
   const id = /^\d+$/.test(params.id ?? "") ? Number(params.id) : 0;
   const fiche = trpc.sourcesTed.entrees.fiche.useQuery({ id }, { enabled: id > 0 });
   const f = fiche.data;
+  const utils = trpc.useUtils();
+  const publier = trpc.sourcesTed.entrees.publier.useMutation({ onSuccess: () => utils.sourcesTed.entrees.invalidate() });
 
   return (
     <div className="min-h-screen bg-background p-4 md:p-8">
@@ -35,7 +41,7 @@ export default function SourcesEntree() {
         <Breadcrumbs
           customItems={[
             { label: "Administration", path: "/admin" },
-            { label: "Import des sources de Ted", path: "/admin/sources/import" },
+            { label: "Fiches créées par l'import", path: "/admin/sources/fiches" },
             { label: "Fiche d'une Entrée" },
           ]}
         />
@@ -57,7 +63,10 @@ export default function SourcesEntree() {
                 <CardTitle className="text-lg">La fiche de la bibliographie</CardTitle>
                 <CardDescription className="flex flex-wrap gap-2">
                   {f.notion?.creeeParImport ? (
-                    <Badge variant="secondary">importée · {f.notion.methode}</Badge>
+                    <>
+                      <Badge variant="secondary">importée · {f.notion.methode}</Badge>
+                      <BadgeVisibilite masquee={f.notion.masquee} />
+                    </>
                   ) : (
                     <Badge variant="outline">déjà sur le site{f.notion ? ` · reliée par ${f.notion.rapprocheePar ?? "le paquet"}` : ""}</Badge>
                   )}
@@ -84,6 +93,30 @@ export default function SourcesEntree() {
                     }
                   />
                 </dl>
+                {f.notion?.creeeParImport && (
+                  <div className="mt-4 space-y-2 border-t pt-4">
+                    <p className="text-sm text-muted-foreground">
+                      {f.notion.masquee
+                        ? "Masquée : cette fiche n'apparaît dans aucune page publique, aucun compte, aucun export, tant qu'elle n'est pas publiée."
+                        : "Publiée : elle apparaît sur le site comme toute autre fiche."}
+                      {f.notion.publieeLe
+                        ? ` Dernier changement le ${new Date(f.notion.publieeLe).toLocaleString("fr-FR")}${f.notion.publieePar ? ` (compte ${f.notion.publieePar})` : ""}.`
+                        : ""}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        variant={f.notion.masquee ? "default" : "outline"}
+                        disabled={publier.isPending}
+                        onClick={() => publier.mutate({ id: f.fiche.id, publique: f.notion!.masquee })}
+                      >
+                        {publier.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {f.notion.masquee ? "Publier la fiche" : "Masquer la fiche"}
+                      </Button>
+                    </div>
+                    {publier.error && <p className="text-sm text-destructive">{publier.error.message}</p>}
+                  </div>
+                )}
               </CardContent>
             </Card>
 

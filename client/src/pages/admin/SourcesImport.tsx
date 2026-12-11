@@ -284,7 +284,8 @@ export default function SourcesImport() {
           <p className="text-muted-foreground">
             Le paquet « perfumum-lot-notion/1 » tiré de l'export Notion de Ted : Entrées, documents de travail, énoncés, termes et
             lieux-périodes. L'aperçu n'écrit rien. « Appliquer » écrit dans les tables des sources ; une fiche bibliographique déjà
-            présente est reliée, jamais réécrite ; une valeur remplacée est d'abord archivée ; aucun document n'est public.
+            présente est reliée, jamais réécrite ; une valeur remplacée est d'abord archivée ; aucun document n'est public. Une fiche
+            créée par l'import reste masquée jusqu'à sa publication.
           </p>
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
             <Link href="/admin/sources/documents" className="text-primary hover:underline">
@@ -295,6 +296,9 @@ export default function SourcesImport() {
             </Link>
             <Link href="/admin/sources/rapprochements" className="text-primary hover:underline">
               Les rapprochements proposés
+            </Link>
+            <Link href="/admin/sources/fiches" className="text-primary hover:underline">
+              Les fiches créées par l'import
             </Link>
           </div>
         </div>
