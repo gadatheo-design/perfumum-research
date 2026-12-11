@@ -27,6 +27,10 @@ export async function nettoyerVariante(conn: PoolConnection, nom: string): Promi
   if (enonceIds.length) {
     await conn.query("DELETE FROM enonce_document_liens WHERE enonce_id IN (?)", [enonceIds]);
     await conn.query("DELETE FROM enonce_entree_liens WHERE enonce_id IN (?)", [enonceIds]);
+    await conn.query(
+      "DELETE FROM archive_valeurs WHERE table_nom = 'rapprochements_proposes' AND ligne_id IN (SELECT id FROM rapprochements_proposes WHERE objet_table = 'enonces' AND objet_id IN (?))",
+      [enonceIds]
+    );
     await conn.query("DELETE FROM rapprochements_proposes WHERE objet_table = 'enonces' AND objet_id IN (?)", [enonceIds]);
     await conn.query("DELETE FROM archive_valeurs WHERE table_nom = 'enonces' AND ligne_id IN (?)", [enonceIds]);
     await conn.query("DELETE FROM enonces WHERE id IN (?)", [enonceIds]);
