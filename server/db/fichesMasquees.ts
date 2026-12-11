@@ -25,13 +25,19 @@ function tableAbsente(error: unknown): boolean {
   return e?.cause ? tableAbsente(e.cause) : false;
 }
 
+/**
+ * La seule lecture d'entrees_notion faite pendant une procédure publique : des
+ * identifiants, jamais rendus. Le test des champs sensibles la reconnaît à ce
+ * texte exact (server/test-support/champs-sensibles.ts, REQUETES_PERMISES).
+ */
+export const REQUETE_FICHES_MASQUEES =
+  "SELECT bibliography_entry_id AS id FROM entrees_notion WHERE creee_par_import = 1 AND publique = 0";
+
 /** Les identifiants des fiches masquées ; vide si la table n'existe pas. */
 export async function idsDesFichesMasquees(): Promise<number[]> {
   try {
     return await withMysqlConnection(async conn => {
-      const [rows] = await conn.query(
-        "SELECT bibliography_entry_id AS id FROM entrees_notion WHERE creee_par_import = 1 AND publique = 0"
-      );
+      const [rows] = await conn.query(REQUETE_FICHES_MASQUEES);
       return (rows as Array<{ id: unknown }>).map(r => Number(r.id)).filter(Number.isSafeInteger);
     });
   } catch (error) {
