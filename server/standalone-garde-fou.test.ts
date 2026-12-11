@@ -1351,13 +1351,12 @@ describe("lot E, étape 3 : les redirections", () => {
  * lit sa propre adresse pour savoir s'il crée ou s'il modifie.
  */
 describe("lot E, étape 4 : les outils de travail sous /admin", () => {
-  it("/admin affiche en tête les onze entrées du menu d'administration", async () => {
+  it("/admin affiche en tête les dix entrées du menu d'administration", async () => {
     const plan = lirePlan(fs.readFileSync(path.join(root, "docs", "plan-du-site.tsv"), "utf8"));
     const attendu = plan.lignes
       .filter(ligne => estGardee(ligne) && ligne.rubrique === RUBRIQUE_ADMIN && ligne.sort === "menu")
       .map(ligne => ({ adresse: ligne.adresseCanonique, titre: ligne.titre }));
-    // Dix au lot E ; le pilote de la littérature reliée (lot L) est la onzième.
-    expect(attendu).toHaveLength(11);
+    expect(attendu).toHaveLength(10);
 
     const page = await context!.newPage();
     const errors = consoleErrorsOf(page);
@@ -2076,9 +2075,10 @@ describe("lot E, retouches de l'étape 7 : sur téléphone", () => {
  * réseau du serveur coupé. L'administrateur choisit une plante, lance le
  * pilote et télécharge les candidats. Ce passage vérifie aussi les requêtes
  * du pilote sur le vrai schéma : la méthode D (liens déjà en base) lit la
- * base de test et rend le lien de la plante n° 2 ; les méthodes qui
- * interrogent une source externe disent qu'elle est injoignable, sans
- * erreur dans la console. La garde (page fermée sans session et à un compte
+ * base de test et rend les deux liens de la plante n° 2 (une fiche de la
+ * bibliographie, une référence génomique), en disant que le DOI de la
+ * fiche n'a pas pu être contrôlé ; les méthodes qui interrogent une source
+ * externe disent qu'elle est injoignable, sans erreur dans la console. La garde (page fermée sans session et à un compte
  * ordinaire) est vérifiée par server/garde-admin.test.ts, qui lit App.tsx.
  */
 describe("lot L : le pilote de la littérature reliée", () => {
@@ -2109,12 +2109,20 @@ describe("lot L : le pilote de la littérature reliée", () => {
         A: { etat: "source injoignable", candidats: 0 },
         B: { etat: "source injoignable", candidats: 0 },
         C: { etat: "sans objet", candidats: 0 },
-        // Le lien est lu en base ; son DOI n'a pas pu être contrôlé, OpenAlex étant injoignable.
-        D: { etat: "source injoignable", candidats: 1 },
+        // Les liens sont lus en base ; le DOI de la fiche n'a pas pu être contrôlé, OpenAlex étant injoignable.
+        D: { etat: "source injoignable", candidats: 2 },
         E: { etat: "sans objet", candidats: 0 },
       });
-      expect(await page.locator('[data-pilote="candidat"]').count()).toBe(1);
+      expect(await page.locator('[data-pilote="candidat"]').count()).toBe(2);
+      const liens = await page.locator('[data-pilote="candidat"]').allInnerTexts();
+      expect(liens.some(texte => texte.includes("oui (bibliography_entity_links, supporting"))).toBe(true);
+      expect(liens.some(texte => texte.includes("oui (genomic_plant_links"))).toBe(true);
+      expect(liens.every(texte => texte.includes("déjà en base"))).toBe(true);
 
+      if (artefacts) {
+        fs.mkdirSync(artefacts, { recursive: true });
+        await page.screenshot({ path: path.join(artefacts, "lot-l-pilote-plante-2.png"), fullPage: true });
+      }
       const [telechargement] = await Promise.all([
         page.waitForEvent("download"),
         page.getByRole("button", { name: "Télécharger les candidats (TSV)" }).click(),
@@ -2124,7 +2132,7 @@ describe("lot L : le pilote de la littérature reliée", () => {
       const lignes = tsv.replace(/\n$/, "").split("\n");
       expect(lignes[0]).toMatch(/^# PERFUMUM — pilote de la littérature reliée/);
       const donnees = lignes.filter(ligne => !ligne.startsWith("# "));
-      expect(donnees).toHaveLength(2);
+      expect(donnees).toHaveLength(3);
       expect(donnees[0].split("\t")[0]).toBe("methode");
       for (const ligne of donnees) expect(ligne.split("\t")).toHaveLength(19);
 
