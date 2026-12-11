@@ -254,7 +254,9 @@ export type OpenAlexClient = ReturnType<typeof createOpenAlexClient>;
 
 export function createOpenAlexClient(options: OpenAlexClientOptions = {}) {
   const apiKey = options.apiKey === undefined ? process.env.OPENALEX_API_KEY?.trim() || null : options.apiKey;
-  const fetchImpl = options.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
+  // Lu à chaque appel, pas à la création : un test peut remplacer le `fetch` global après coup.
+  // Le délai est posé plus bas, sur le seul appel au réseau du client (`request`).
+  const fetchImpl = options.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(input, init));
   const now = options.now ?? Date.now;
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)));
   const timeoutMs = options.timeoutMs ?? Math.max(1_000, positiveNumber(process.env.OPENALEX_TIMEOUT_MS, DEFAULT_TIMEOUT_MS));
