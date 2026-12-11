@@ -58,6 +58,7 @@ async function nettoyer() {
   await sql("DELETE FROM bibliography_axis_links WHERE bibliography_id IN (?)", [ids]);
   await sql("DELETE FROM reference_citations WHERE citing_id IN (?) OR cited_id IN (?)", [ids, ids]);
   await sql("DELETE FROM story_elements WHERE entity_type = 'reference' AND entity_id IN (?)", [ids]);
+  await sql("DELETE FROM bibliography_cross_citations WHERE source_id IN (?) OR target_id IN (?)", [ids, ids]);
   await sql("DELETE FROM bibliography_entries WHERE id IN (?)", [ids]);
 }
 
@@ -82,7 +83,14 @@ async function quiLaMontre(): Promise<string[]> {
     ["referenceCitations.getCitedBy(1)", () => p.referenceCitations.getCitedBy(1)],
   ];
   const slug = (await sql("SELECT slug FROM storylines WHERE id = 1"))[0]?.slug as string | undefined;
-  if (slug) directs.push(["storylines.getBySlug(1)", () => p.storylines.getBySlug({ slug })]);
+  if (slug) {
+    directs.push(["storylines.getBySlug(1)", () => p.storylines.getBySlug({ slug })]);
+    directs.push(["storylines.getElementsWithImages(1)", () => p.storylines.getElementsWithImages({ storylineSlug: slug })]);
+  }
+  directs.push(
+    ["crossref.getCitationNetwork(1)", () => p.crossref.getCitationNetwork({ bibliographyEntryId: 1, depth: 2, limit: 100 })],
+    ["crossref.getCitationNetwork(fiche)", () => p.crossref.getCitationNetwork({ bibliographyEntryId: ficheId, depth: 1, limit: 100 })],
+  );
   for (const [nom, appel] of directs) {
     try {
       if (JSON.stringify((await appel()) ?? null).includes(JETON)) montrent.push(nom);
@@ -116,7 +124,15 @@ beforeAll(async () => {
   }
   await sql("INSERT INTO bibliography_axis_links (bibliography_id, axis_id) VALUES (?, 1)", [ficheId]);
   await sql("INSERT INTO reference_citations (citing_id, cited_id) VALUES (?, 1), (1, ?)", [ficheId, ficheId]);
-  await sql("INSERT INTO story_elements (storyline_id, entity_type, entity_id) VALUES (1, 'reference', ?)", [ficheId]);
+  await sql("INSERT INTO story_elements (storyline_id, entity_type, entity_id, image_url) VALUES (1, 'reference', ?, ?)", [
+    ficheId,
+    `/files/${JETON}.jpg`,
+  ]);
+  await sql(
+    `INSERT INTO bibliography_cross_citations (source_id, target_doi, target_id, target_title, cited_by_count)
+     VALUES (1, ?, ?, ?, 999999), (?, ?, 1, NULL, 0)`,
+    [DOI, ficheId, TITRE, ficheId, `10.5555/cible-${JETON}`]
+  );
 
   // Une fiche existante, seulement reliée par l'import : jamais masquée.
   await sql("INSERT INTO bibliography_entries (entry_key, entry_type, title, doi) VALUES (?, 'article', ?, ?)", [
@@ -140,7 +156,16 @@ describe("une fiche créée par l'import reste masquée jusqu'à sa publication"
   it("avant d'être masquée, le harnais la trouve", async () => {
     avant = await quiLaMontre();
     comptesAvant = await comptes();
-    expect(avant).toEqual(expect.arrayContaining(["bibliography.list", "bibliography.getById(fiche)", "bibliography.list(search)"]));
+    expect(avant).toEqual(
+      expect.arrayContaining([
+        "bibliography.list",
+        "bibliography.getById(fiche)",
+        "bibliography.list(search)",
+        "crossref.getCitationNetwork(1)",
+        "crossref.getCitationNetwork(fiche)",
+        "storylines.getElementsWithImages(1)",
+      ])
+    );
   }, 30 * 60_000);
 
   it("masquée, aucune procédure publique de lecture ne la rend, et les comptes ne la comptent pas", async () => {
