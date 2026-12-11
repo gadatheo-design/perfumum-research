@@ -79,3 +79,22 @@ export function paquetSynthetique(): PaquetSynthetique {
 }
 
 export const texteDuPaquet = (paquet: PaquetSynthetique) => JSON.stringify(paquet, null, 2);
+
+/**
+ * Le même paquet, avec d'autres clés, DOI et titres : pour qu'une suite
+ * n'aille pas reconnaître les fiches qu'une autre, lancée en parallèle,
+ * vient de créer.
+ */
+export function paquetVariante(nom: string): PaquetSynthetique {
+  const texte = JSON.stringify(paquetSynthetique())
+    .replaceAll("l2test-", `${nom}-`)
+    .replaceAll("l2-test.", `${nom}.`)
+    .replaceAll("L2-TEST.", `${nom.toUpperCase()}.`)
+    .replaceAll("corpus-v0.1#T", `corpus-v0.1#${nom}-`);
+  const paquet = JSON.parse(texte);
+  for (const e of paquet.entrees) e.titre = `${e.titre} (${nom})`;
+  for (const t of paquet.termes) t.Titre = `${t.Titre} ${nom}`;
+  for (const l of paquet.lieux_periodes) l.Nom = `${l.Nom} ${nom}`;
+  paquet.origine = `paquet synthétique de test (${nom})`;
+  return paquet;
+}
