@@ -24,6 +24,7 @@ export const DB_DEPENDENT_TESTS = [
   "server/api-corrections-lot-b.test.ts",
   "server/api-smoke.test.ts",
   "server/auto-linking.test.ts",
+  "server/axes-ted-base.test.ts",
   "server/bibliography-axis.test.ts",
   "server/bibliography-citations.test.ts",
   "server/bibliography-import.test.ts",
