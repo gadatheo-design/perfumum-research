@@ -203,7 +203,7 @@ export function lancerLecture(lotId: number, opts: OptionsLecture): void {
 
 // ─── 2. L'aperçu ─────────────────────────────────────────────────────────────
 
-type Rapport = {
+export type Rapport = {
   plantId: number;
   moleculeId: number;
   composeQid: string;
@@ -307,22 +307,7 @@ async function planDuLotus(conn: PoolConnection, lectureLotId: number): Promise<
 
   const index = await indexDesFiches(conn);
   const plantes = [...new Set(rapports.map(r => r.plantId))];
-  const couplesExistants = new Set(
-    (await parPaquets(plantes, 500, paquet => requete(conn, `SELECT plant_id, molecule_id FROM plant_molecules WHERE plant_id IN (${paquet.map(() => "?").join(", ")})`, paquet))).map(r =>
-      cleCouple(Number(r.plant_id), Number(r.molecule_id))
-    )
-  );
-  const liensExistants = new Set(
-    (
-      await parPaquets(plantes, 500, paquet =>
-        requete(
-          conn,
-          `SELECT entite_id, entite_id2, bibliography_entry_id FROM litterature_liens WHERE methode = 'A' AND entite_type = 'couple' AND entite_id IN (${paquet.map(() => "?").join(", ")})`,
-          paquet
-        )
-      )
-    ).map(r => `${r.entite_id}:${r.entite_id2}:${r.bibliography_entry_id}`)
-  );
+  const { couplesExistants, liensExistants } = await etatDesCouples(conn, plantes);
 
   const couples = new Set<string>();
   const couplesAppliquables = new Set<string>();
@@ -474,66 +459,17 @@ export async function executerApplication(lotId: number, lectureLotId: number, o
         }
 
         const statut = plan.mode === "automatique" ? "automatique" : "proposé";
-        const couples = plan.couplesExistants;
-        const poses = new Set<string>();
-        let enAttente: unknown[][] = [];
-        const vider = async () => {
-          if (!enAttente.length) return;
-          await conn.query(
-            `INSERT INTO litterature_liens (entite_type, entite_id, entite_id2, bibliography_entry_id, methode, source, relation, plant_id, molecule_id, couple_cree, reference_wikidata, statut, motif, detail, lot_id)
-             VALUES ${enAttente.map(() => "('couple', ?, ?, ?, 'A', 'LOTUS', 'rapporte la présence', ?, ?, ?, ?, ?, ?, ?, ?)").join(", ")}`,
-            enAttente.flat()
-          );
-          enAttente = [];
-        };
-        let fait = 0;
-        for (const r of plan.rapports) {
-          fait += 1;
-          if (fait % 500 === 0) noterAvancement(lotId, sorte, { fait, message: "Liens en cours d'écriture" });
-          const fiche = (r.doi ? plan.index.parDoi.get(r.doi) : undefined) ?? (r.referenceQid ? plan.index.parQid.get(r.referenceQid) : undefined);
-          if (fiche === undefined) {
-            comptes.references_sans_fiche += 1;
-            continue;
-          }
-          const couple = cleCouple(r.plantId, r.moleculeId);
-          const cle = `${couple}:${fiche}`;
-          if (poses.has(cle)) continue;
-          poses.add(cle);
-          if (plan.liensExistants.has(cle)) {
-            comptes.liens_deja_la += 1;
-            continue;
-          }
-          let coupleCree = 0;
-          if (statut === "automatique" && !couples.has(couple)) {
-            await conn.query("INSERT INTO plant_molecules (plant_id, molecule_id, source, notes) VALUES (?, ?, ?, ?)", [
-              r.plantId,
-              r.moleculeId,
-              SOURCE_PLANT_MOLECULES,
-              `Créé automatiquement par le lot L3 (lot ${lotId}, ${date}) : LOTUS par Wikidata, ${r.composeQid} trouvé dans ${r.planteQid}, référence ${r.referenceQid || r.doi}.`,
-            ]);
-            couples.add(couple);
-            coupleCree = 1;
-            comptes.couples_crees += 1;
-            await journal.noter("créé", "couple", couple, `plant_molecules : plante ${r.plantId}, molécule ${r.moleculeId} (${r.composeNom || r.composeQid}), source « ${SOURCE_PLANT_MOLECULES} »`);
-          }
-          enAttente.push([
-            r.plantId,
-            r.moleculeId,
-            fiche,
-            r.plantId,
-            r.moleculeId,
-            coupleCree,
-            r.referenceQid || null,
-            statut,
-            statut === "proposé" ? "méthode A en mode « proposé »" : null,
-            `Wikidata P703 : ${r.composeQid} trouvé dans ${r.planteQid} ; rapproché par ${r.rapprochePar} ; référence ${r.referenceQid || "sans QID"}${r.doi ? ` (DOI ${r.doi})` : ""}`.slice(0, 2000),
-            lotId,
-          ]);
-          if (statut === "automatique") comptes.liens_automatiques += 1;
-          else comptes.liens_proposes += 1;
-          if (enAttente.length >= 500) await vider();
-        }
-        await vider();
+        await poserLiensA(conn, plan.rapports, {
+          lotId,
+          date,
+          mode: plan.mode,
+          index: plan.index,
+          couplesExistants: plan.couplesExistants,
+          liensExistants: plan.liensExistants,
+          journal,
+          comptes,
+          avancer: fait => noterAvancement(lotId, sorte, { fait, message: "Liens en cours d'écriture" }),
+        });
         await journal.noter(
           "fin",
           "lot",
@@ -554,6 +490,113 @@ export async function executerApplication(lotId: number, lectureLotId: number, o
   } finally {
     liberer(sorte);
   }
+}
+
+/**
+ * Pose les liens de la méthode A pour des énoncés rapprochés : la fiche de l'article (par DOI, puis
+ * par identifiant Wikidata de la référence), le couple dans plant_molecules s'il manque (en mode
+ * automatique seulement), puis le lien. Un lien déjà posé n'est pas réécrit.
+ */
+export async function poserLiensA(
+  conn: PoolConnection,
+  rapports: readonly Rapport[],
+  ctx: {
+    lotId: number;
+    date: string;
+    mode: ModeMethode;
+    index: Awaited<ReturnType<typeof indexDesFiches>>;
+    couplesExistants: Set<string>;
+    liensExistants: Set<string>;
+    journal: Journal;
+    comptes: Record<string, number>;
+    avancer?: (fait: number) => void;
+  }
+): Promise<void> {
+  const { lotId, date, index, journal, comptes } = ctx;
+  for (const cle of ["couples_crees", "liens_automatiques", "liens_proposes", "liens_deja_la", "references_sans_fiche"]) comptes[cle] ??= 0;
+  const statut = ctx.mode === "automatique" ? "automatique" : "proposé";
+  const couples = ctx.couplesExistants;
+  const poses = new Set<string>();
+  let enAttente: unknown[][] = [];
+  const vider = async () => {
+    if (!enAttente.length) return;
+    await conn.query(
+      `INSERT INTO litterature_liens (entite_type, entite_id, entite_id2, bibliography_entry_id, methode, source, relation, plant_id, molecule_id, couple_cree, reference_wikidata, statut, motif, detail, lot_id)
+       VALUES ${enAttente.map(() => "('couple', ?, ?, ?, 'A', 'LOTUS', 'rapporte la présence', ?, ?, ?, ?, ?, ?, ?, ?)").join(", ")}`,
+      enAttente.flat()
+    );
+    enAttente = [];
+  };
+  let fait = 0;
+  for (const r of rapports) {
+    fait += 1;
+    if (fait % 500 === 0) ctx.avancer?.(fait);
+    const fiche = (r.doi ? index.parDoi.get(r.doi) : undefined) ?? (r.referenceQid ? index.parQid.get(r.referenceQid) : undefined);
+    if (fiche === undefined) {
+      comptes.references_sans_fiche += 1;
+      continue;
+    }
+    const couple = cleCouple(r.plantId, r.moleculeId);
+    const cle = `${couple}:${fiche}`;
+    if (poses.has(cle)) continue;
+    poses.add(cle);
+    if (ctx.liensExistants.has(cle)) {
+      comptes.liens_deja_la += 1;
+      continue;
+    }
+    ctx.liensExistants.add(cle);
+    let coupleCree = 0;
+    if (statut === "automatique" && !couples.has(couple)) {
+      await conn.query("INSERT INTO plant_molecules (plant_id, molecule_id, source, notes) VALUES (?, ?, ?, ?)", [
+        r.plantId,
+        r.moleculeId,
+        SOURCE_PLANT_MOLECULES,
+        `Créé automatiquement par le lot L3 (lot ${lotId}, ${date}) : LOTUS par Wikidata, ${r.composeQid} trouvé dans ${r.planteQid}, référence ${r.referenceQid || r.doi}.`,
+      ]);
+      couples.add(couple);
+      coupleCree = 1;
+      comptes.couples_crees += 1;
+      await journal.noter("créé", "couple", couple, `plant_molecules : plante ${r.plantId}, molécule ${r.moleculeId} (${r.composeNom || r.composeQid}), source « ${SOURCE_PLANT_MOLECULES} »`);
+    }
+    enAttente.push([
+      r.plantId,
+      r.moleculeId,
+      fiche,
+      r.plantId,
+      r.moleculeId,
+      coupleCree,
+      r.referenceQid || null,
+      statut,
+      statut === "proposé" ? "méthode A en mode « proposé »" : null,
+      `Wikidata P703 : ${r.composeQid} trouvé dans ${r.planteQid} ; rapproché par ${r.rapprochePar} ; référence ${r.referenceQid || "sans QID"}${r.doi ? ` (DOI ${r.doi})` : ""}`.slice(0, 2000),
+      lotId,
+    ]);
+    if (statut === "automatique") comptes.liens_automatiques += 1;
+    else comptes.liens_proposes += 1;
+    if (enAttente.length >= 500) await vider();
+  }
+  await vider();
+}
+
+/** Les couples de plant_molecules et les liens A déjà posés, pour ces plantes. */
+export async function etatDesCouples(conn: PoolConnection, plantes: number[]): Promise<{ couplesExistants: Set<string>; liensExistants: Set<string> }> {
+  const couplesExistants = new Set(
+    (await parPaquets(plantes, 500, paquet => requete(conn, `SELECT plant_id, molecule_id FROM plant_molecules WHERE plant_id IN (${paquet.map(() => "?").join(", ")})`, paquet))).map(r =>
+      cleCouple(Number(r.plant_id), Number(r.molecule_id))
+    )
+  );
+  const liensExistants = new Set(
+    (
+      await parPaquets(plantes, 500, paquet =>
+        requete(
+          conn,
+          `SELECT entite_id, entite_id2, bibliography_entry_id FROM litterature_liens WHERE methode = 'A' AND entite_type = 'couple' AND entite_id IN (${paquet.map(() => "?").join(", ")})`,
+          paquet
+        )
+      )
+    ).map(r => `${r.entite_id}:${r.entite_id2}:${r.bibliography_entry_id}`)
+  );
+  return { couplesExistants, liensExistants };
 }
 
 export function lancerApplication(lotId: number, lectureLotId: number, opts: OptionsApplication): void {
