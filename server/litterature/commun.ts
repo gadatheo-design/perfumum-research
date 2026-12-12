@@ -150,21 +150,29 @@ export class Journal {
 
 /**
  * Les tables du lot L3 existent-elles ? (La migration n'est peut-être pas encore appliquée.)
- * La lecture publique ne demande que `litterature_liens` : elle ne nomme aucune table réservée.
+ * Une requête vide par table, sans lire information_schema (MySQL y lève en interne une erreur
+ * d'accès aux tables système, que le test de fumée compte). La lecture publique ne demande que
+ * `litterature_liens` : elle ne nomme aucune table réservée.
  */
 export async function tablesL3Presentes(tables: readonly string[] = ["litterature_liens", "litterature_lots"]): Promise<boolean> {
   try {
     return await withMysqlConnection(async conn => {
-      const rows = await requete(
-        conn,
-        `SELECT COUNT(*) AS n FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN (${tables.map(() => "?").join(", ")})`,
-        [...tables]
-      );
-      return Number(rows[0]?.n) === tables.length;
+      for (const table of tables) {
+        if (!/^litterature_[a-z_]+$/.test(table)) throw new Error(`Table inattendue : ${table}`);
+        await conn.query(`SELECT 1 FROM \`${table}\` LIMIT 0`);
+      }
+      return true;
     });
-  } catch {
-    return false;
+  } catch (err) {
+    if (tableAbsente(err)) return false;
+    throw err;
   }
+}
+
+function tableAbsente(err: unknown): boolean {
+  const e = err as { code?: string; errno?: number; cause?: unknown };
+  if (e?.code === "ER_NO_SUCH_TABLE" || e?.errno === 1146) return true;
+  return e?.cause ? tableAbsente(e.cause) : false;
 }
 
 export function auteursDe(authorships: unknown): string | null {
