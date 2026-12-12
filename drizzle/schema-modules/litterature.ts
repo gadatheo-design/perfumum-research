@@ -112,10 +112,10 @@ export const litteratureLotusEnonces = mysqlTable("litterature_lotus_enonces", {
   doi: varchar("doi", { length: 100 }),
   titre: varchar("titre", { length: 500 }),
   annee: int("annee"),
-  moleculeId: int("molecule_id"),
-  rapprochePar: varchar("rapproche_par", { length: 30 }),
+  moleculeId: int("molecule_id").notNull(),
+  rapprochePar: varchar("rapproche_par", { length: 30 }).notNull(),
 }, table => ({
-  uq: uniqueIndex("litterature_lotus_enonces_uq").on(table.lotId, table.plantId, table.composeQid, table.referenceQid),
+  uq: uniqueIndex("litterature_lotus_enonces_uq").on(table.lotId, table.plantId, table.composeQid, table.referenceQid, table.moleculeId),
   moleculeIdx: index("litterature_lotus_enonces_molecule_idx").on(table.lotId, table.moleculeId),
 }));
 

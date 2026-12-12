@@ -130,8 +130,9 @@ CREATE TABLE IF NOT EXISTS `litterature_lotus_lectures` (
   CONSTRAINT `litterature_lotus_lectures_lot_fk` FOREIGN KEY (`lot_id`) REFERENCES `litterature_lots` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
--- Les énoncés P703 lus (composé trouvé dans la plante, avec sa référence),
--- et la molécule de la base à laquelle ils sont rapprochés, s'il y en a une.
+-- Les énoncés P703 lus (composé trouvé dans la plante, avec sa référence)
+-- que l'on a pu rapprocher d'une molécule de la base (par identifiant Wikidata,
+-- puis par InChIKey). Les autres ne sont que comptés (litterature_lotus_lectures).
 CREATE TABLE IF NOT EXISTS `litterature_lotus_enonces` (
   `id` int NOT NULL AUTO_INCREMENT,
   `lot_id` int NOT NULL,
@@ -143,10 +144,10 @@ CREATE TABLE IF NOT EXISTS `litterature_lotus_enonces` (
   `doi` varchar(100) DEFAULT NULL,
   `titre` varchar(500) DEFAULT NULL,
   `annee` int DEFAULT NULL,
-  `molecule_id` int DEFAULT NULL,
-  `rapproche_par` varchar(30) DEFAULT NULL,
+  `molecule_id` int NOT NULL,
+  `rapproche_par` varchar(30) NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `litterature_lotus_enonces_uq` (`lot_id`, `plant_id`, `compose_qid`, `reference_qid`),
+  UNIQUE KEY `litterature_lotus_enonces_uq` (`lot_id`, `plant_id`, `compose_qid`, `reference_qid`, `molecule_id`),
   KEY `litterature_lotus_enonces_molecule_idx` (`lot_id`, `molecule_id`),
   CONSTRAINT `litterature_lotus_enonces_lot_fk` FOREIGN KEY (`lot_id`) REFERENCES `litterature_lots` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
