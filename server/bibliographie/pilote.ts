@@ -284,10 +284,25 @@ function articleDe(work: OpenAlexWork): Article {
   };
 }
 
-/** Deux titres disent-ils le même article ? Mots communs rapportés au plus court des deux. */
+/**
+ * Une parenthèse finale du type « (Auteur, année) » — un nom, puis une année de quatre chiffres,
+ * éventuellement suivie d'une lettre (« 1998a ») — ajoutée au titre par une note de lecture.
+ */
+const PARENTHESE_AUTEUR_ANNEE = /\s*\((?=[^()]*\p{L}[^()]*\d)[^()]*?[\p{L}.,&\s]\s*(?:1[5-9]|20)\d{2}[a-z]?\s*\)\s*$/u;
+
+/** Retire une parenthèse finale « (Auteur, année) » ; un titre qui n'est que cela reste tel quel. */
+export function retirerParentheseAuteurAnnee(titre: string): string {
+  const sans = titre.replace(PARENTHESE_AUTEUR_ANNEE, "").trim();
+  return sans ? sans : titre.trim();
+}
+
+/**
+ * Deux titres disent-ils le même article ? Mots communs rapportés au plus court des deux.
+ * Une parenthèse finale « (Auteur, année) » est d'abord retirée des deux titres (lot L2, suite 2).
+ */
 export function titresConcordants(a: string, b: string): boolean {
-  const na = normaliser(a);
-  const nb = normaliser(b);
+  const na = normaliser(retirerParentheseAuteurAnnee(a));
+  const nb = normaliser(retirerParentheseAuteurAnnee(b));
   if (!na || !nb) return false;
   if (na === nb) return true;
   if (na.length >= 20 && nb.length >= 20 && (na.includes(nb) || nb.includes(na))) return true;
