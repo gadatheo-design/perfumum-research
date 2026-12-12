@@ -20,8 +20,8 @@ const MIGRATION_L2 = path.join(DOSSIER, "2026-12-11-lot-l2-sources-de-ted.sql");
 const SCHEMA_REEL = path.join(root, "deploy/schema/schema-2026-11-14.sql");
 
 const TABLES = [
-  "litterature_file",
   "litterature_fiches",
+  "litterature_file",
   "litterature_jugements",
   "litterature_liens",
   "litterature_lot_journal",
@@ -58,7 +58,7 @@ async function tablesPresentes(conn: mysql.Connection): Promise<string[]> {
     "SELECT table_name AS t FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN (?) ORDER BY table_name",
     [TABLES]
   );
-  return (rows as { t: string }[]).map(r => r.t);
+  return (rows as { t: string }[]).map(r => r.t).sort();
 }
 
 async function nombreDeTables(conn: mysql.Connection): Promise<number> {
