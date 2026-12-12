@@ -8,7 +8,8 @@ import type { TrpcContext } from "../../_core/context";
 import { createOpenAlexClient, type OpenAlexClient } from "../../_core/openalex";
 import { withMysqlConnection } from "../../db/mysqlPool";
 import { rejouer } from "../pilote/rejouer";
-import { ENREGISTREMENT_LOT_DOI } from "./donnees";
+import { ENREGISTREMENT_LOT_DOI, enregistrementDuPassage } from "./donnees";
+import { PASSAGES_ENREGISTRES } from "../pilote/rejouer";
 
 export async function sql(requete: string, params: unknown[] = []): Promise<Array<Record<string, any>>> {
   return withMysqlConnection(async conn => {
@@ -39,33 +40,53 @@ export function rejouerLeReseau(): { appels: string[]; inconnues: string[] } {
   return { appels: r.appels, inconnues: r.inconnues };
 }
 
+type EnregistrementLotDoi = { demande: string; statut: number; entetes: Record<string, string>; corps: { results: Array<{ doi: string }> } };
+
+const lire = (fichier: string) => JSON.parse(fs.readFileSync(fichier, "utf8")) as EnregistrementLotDoi;
+
 /**
- * Le client OpenAlex de « Appliquer » : il ne répond que par l'enregistrement du lot de DOI. Une
- * demande qui porte une partie de ses DOI (mêmes champs) reçoit la partie correspondante de la
- * réponse enregistrée ; toute autre demande échoue. `sauf` retire des articles de la réponse
- * (pour qu'un DOI soit « introuvable »).
+ * Un `fetch` qui répond aux lots de DOI par des enregistrements : une demande qui porte une partie
+ * de leurs DOI (mêmes champs) reçoit la partie correspondante des réponses enregistrées. Une autre
+ * demande passe à `autre` (ou échoue). `sauf` retire des articles des réponses (DOI « introuvable »).
  */
-export function openalexLotDoi(sauf: string[] = []): { client: OpenAlexClient; appels: string[] } {
-  const enregistrement = JSON.parse(fs.readFileSync(ENREGISTREMENT_LOT_DOI, "utf8")) as {
-    demande: string;
-    statut: number;
-    entetes: Record<string, string>;
-    corps: { results: Array<{ doi: string }> };
-  };
-  const appels: string[] = [];
-  const faux = (async (input: RequestInfo | URL) => {
+function fetchDesLotsDeDoi(enregistrements: EnregistrementLotDoi[], sauf: string[], appels: string[], autre?: typeof fetch): typeof fetch {
+  const enregistres = new Set(enregistrements.flatMap(e => dois(e.demande) ?? []));
+  const champs = sansFiltre(enregistrements[0].demande);
+  const articles = enregistrements.flatMap(e => e.corps.results);
+  return (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
-    appels.push(url);
     const demandes = dois(url);
-    const enregistres = dois(enregistrement.demande);
-    if (!demandes || !enregistres || demandes.some(doi => !enregistres.includes(doi)) || sansFiltre(url) !== sansFiltre(enregistrement.demande)) {
-      throw new Error(`Demande non enregistrée : ${decodeURIComponent(url)}`);
+    if (demandes && sansFiltre(url) === champs) {
+      appels.push(url);
+      if (demandes.some(doi => !enregistres.has(doi))) throw new Error(`Demande non enregistrée : ${decodeURIComponent(url)}`);
+      const results = articles.filter(w => demandes.some(doi => w.doi.endsWith(doi)) && !sauf.some(doi => w.doi.endsWith(doi)));
+      const corps = { ...enregistrements[0].corps, meta: { count: results.length }, results };
+      return new Response(JSON.stringify(corps), { status: enregistrements[0].statut, headers: enregistrements[0].entetes });
     }
-    const results = enregistrement.corps.results.filter(w => demandes.some(doi => w.doi.endsWith(doi)) && !sauf.some(doi => w.doi.endsWith(doi)));
-    const corps = { ...enregistrement.corps, results };
-    return new Response(JSON.stringify(corps), { status: enregistrement.statut, headers: enregistrement.entetes });
+    if (autre) return autre(input, init);
+    appels.push(url);
+    throw new Error(`Demande non enregistrée : ${decodeURIComponent(url)}`);
   }) as typeof fetch;
+}
+
+/** Le client OpenAlex de « Appliquer » (méthode A en masse) : le lot de DOI enregistré, rien d'autre. */
+export function openalexLotDoi(sauf: string[] = []): { client: OpenAlexClient; appels: string[] } {
+  const appels: string[] = [];
+  const faux = fetchDesLotsDeDoi([lire(ENREGISTREMENT_LOT_DOI)], sauf, appels);
   return { client: createOpenAlexClient({ apiKey: null, fetch: faux, sleep: async () => undefined }), appels };
+}
+
+/**
+ * Le réseau de « Enregistrer les candidats » : les réponses enregistrées du pilote (Wikidata, Europe
+ * PMC par le `fetch` global ; OpenAlex par le client) et les lots de DOI enregistrés des passages.
+ */
+export function reseauDesCandidats(): { client: OpenAlexClient; appelsLotDoi: string[]; inconnues: string[] } {
+  const r = rejouer();
+  vi.stubGlobal("fetch", r.fetch);
+  const appelsLotDoi: string[] = [];
+  const enregistrements = PASSAGES_ENREGISTRES.map(p => enregistrementDuPassage(p.type, p.id)).filter(f => fs.existsSync(f)).map(lire);
+  const faux = fetchDesLotsDeDoi(enregistrements, [], appelsLotDoi, r.fetch);
+  return { client: createOpenAlexClient({ apiKey: null, fetch: faux, sleep: async () => undefined }), appelsLotDoi, inconnues: r.inconnues };
 }
 
 /** Les DOI du filtre d'une demande « /works?filter=doi:a|b ». */

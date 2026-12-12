@@ -1,0 +1,457 @@
+{
+ "demande": "https://api.openalex.org/works?filter=doi%3A10.1002%2Fffj.1942%7C10.1038%2F37741%7C10.1136%2Fbmj.a2813%7C10.1177%2F014107689108401011%7C10.1211%2Fjpp.61.10.0003%7C10.1515%2Fznc-2003-3-416%7C10.4103%2F0250-474x.27818%7C10.4103%2F2225-4110.119723%7C10.5604%2F17322693.1200553&per_page=100&select=id%2Cdoi%2Ctitle%2Cdisplay_name%2Cpublication_year%2Cprimary_location%2Copen_access%2Cids%2Cauthorships",
+ "enregistre_le": "2026-12-12",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.0001",
+  "x-ratelimit-credits-used": "1",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4910782",
+  "x-ratelimit-remaining-usd": "491.0782",
+  "x-ratelimit-reset": "30363"
+ },
+ "corps": {
+  "meta": {
+   "count": 9,
+   "db_response_time_ms": 32,
+   "page": 1,
+   "per_page": 100,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works where DOI is (10.1002/ffj.1942 or 10.1038/37741 or 10.1136/bmj.a2813 or 10.1177/014107689108401011 or 10.1211/jpp.61.10.0003 or 10.1515/znc-2003-3-416 or 10.4103/0250-474x.27818 or 10.4103/2225-4110.119723 or 10.5604/17322693.1200553)",
+    "x_new_oql": "get works where DOI is (10.1002/ffj.1942 or 10.1038/37741 or 10.1136/bmj.a2813 or 10.1177/014107689108401011 or 10.1211/jpp.61.10.0003 or 10.1515/znc-2003-3-416 or 10.4103/0250-474x.27818 or 10.4103/2225-4110.119723 or 10.5604/17322693.1200553)",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "join": "or",
+       "filters": [
+        {
+         "column_id": "doi",
+         "value": "10.1002/ffj.1942"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1038/37741"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1136/bmj.a2813"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1177/014107689108401011"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1211/jpp.61.10.0003"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1515/znc-2003-3-416"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.4103/0250-474x.27818"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.4103/2225-4110.119723"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.5604/17322693.1200553"
+        }
+       ]
+      }
+     ]
+    },
+    "url": "/works?filter=doi:10.1002%2Fffj.1942|10.1038%2F37741|10.1136%2Fbmj.a2813|10.1177%2F014107689108401011|10.1211%2Fjpp.61.10.0003|10.1515%2Fznc-2003-3-416|10.4103%2F0250-474x.27818|10.4103%2F2225-4110.119723|10.5604%2F17322693.1200553&per_page=100",
+    "order": "most cited (age-adjusted) first",
+    "order_default": true
+   },
+   "cost_usd": 0.0001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W2342832305",
+    "doi": "https://doi.org/10.5604/17322693.1200553",
+    "title": "Frankincense – therapeutic properties",
+    "display_name": "Frankincense – therapeutic properties",
+    "publication_year": 2016,
+    "ids": {
+     "openalex": "https://openalex.org/W2342832305",
+     "doi": "https://doi.org/10.5604/17322693.1200553",
+     "mag": "2342832305",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/27117114"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Postępy Higieny i Medycyny Doświadczalnej"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "diamond"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Ali Ridha Mustafa Al-Yasiry"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Bożena Kiczorowska"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2088632404",
+    "doi": "https://doi.org/10.1211/jpp.61.10.0003",
+    "title": "Boswellia resin: from religious ceremonies to medical uses; a review of in-vitro, in-vivo and clinical trials",
+    "display_name": "Boswellia resin: from religious ceremonies to medical uses; a review of in-vitro, in-vivo and clinical trials",
+    "publication_year": 2009,
+    "ids": {
+     "openalex": "https://openalex.org/W2088632404",
+     "doi": "https://doi.org/10.1211/jpp.61.10.0003",
+     "mag": "2088632404",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/19814859"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Journal of Pharmacy and Pharmacology"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Arieh Moussaieff"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Raphael Mechoulam"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W1997160312",
+    "doi": "https://doi.org/10.4103/2225-4110.119723",
+    "title": "Frankincense (乳香 Rǔ Xiāng; Boswellia Species): From the Selection of Traditional Applications to the Novel Phytotherapy for the Prevention and Treatment of Serious Diseases",
+    "display_name": "Frankincense (乳香 Rǔ Xiāng; Boswellia Species): From the Selection of Traditional Applications to the Novel Phytotherapy for the Prevention and Treatment of Serious Diseases",
+    "publication_year": 2013,
+    "ids": {
+     "openalex": "https://openalex.org/W1997160312",
+     "doi": "https://doi.org/10.4103/2225-4110.119723",
+     "mag": "1997160312",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/24716181",
+     "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/3924999"
+    },
+    "primary_location": {
+     "license": "cc-by-nc-nd",
+     "source": {
+      "display_name": "Journal of Traditional and Complementary Medicine"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "hybrid"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Rafie Hamidpour"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Soheila Hamidpour"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Mohsen Hamidpour"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Mina Shahlari"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W1964270055",
+    "doi": "https://doi.org/10.1136/bmj.a2813",
+    "title": "Frankincense: systematic review",
+    "display_name": "Frankincense: systematic review",
+    "publication_year": 2008,
+    "ids": {
+     "openalex": "https://openalex.org/W1964270055",
+     "doi": "https://doi.org/10.1136/bmj.a2813",
+     "mag": "1964270055",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/19091760",
+     "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/2605614"
+    },
+    "primary_location": {
+     "license": "cc-by-nc",
+     "source": {
+      "display_name": "BMJ"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "hybrid"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "E Ernst"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W4236044129",
+    "doi": "https://doi.org/10.1038/37741",
+    "title": "Archaeological frankincense",
+    "display_name": "Archaeological frankincense",
+    "publication_year": 1997,
+    "ids": {
+     "openalex": "https://openalex.org/W4236044129",
+     "doi": "https://doi.org/10.1038/37741"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Nature"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Richard P. Evershed"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Pim F. van Bergen"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Torren M. Peakman"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Elizabeth C. Leigh-Firbank"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Mark Horton"
+      }
+     },
+     {
+      "author": {
+       "display_name": "D. Edwards"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Megumi Biddle"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Birthe Kjølbye-Biddle"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Peter A Rowley-Conwy"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2088130246",
+    "doi": "https://doi.org/10.1515/znc-2003-3-416",
+    "title": "Chemistry and Immunomodulatory Activity of Frankincense Oil",
+    "display_name": "Chemistry and Immunomodulatory Activity of Frankincense Oil",
+    "publication_year": 2003,
+    "ids": {
+     "openalex": "https://openalex.org/W2088130246",
+     "doi": "https://doi.org/10.1515/znc-2003-3-416",
+     "mag": "2088130246",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/12710734"
+    },
+    "primary_location": {
+     "license": "cc-by-nc-nd",
+     "source": {
+      "display_name": "Zeitschrift für Naturforschung C"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "hybrid"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Botros R. Mikhaeil"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Galal T. Maatooq"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Farid Abd-Elreheim Badria"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Mohamed M. Amer"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W1794151308",
+    "doi": "https://doi.org/10.1177/014107689108401011",
+    "title": "Frankincense and Myrrh as Remedies in Children",
+    "display_name": "Frankincense and Myrrh as Remedies in Children",
+    "publication_year": 1991,
+    "ids": {
+     "openalex": "https://openalex.org/W1794151308",
+     "doi": "https://doi.org/10.1177/014107689108401011",
+     "mag": "1794151308",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/1744842",
+     "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/1295557"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Journal of the Royal Society of Medicine"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "green"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Colin A Michie"
+      }
+     },
+     {
+      "author": {
+       "display_name": "E Cooper"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2059808287",
+    "doi": "https://doi.org/10.1002/ffj.1942",
+    "title": "The volatile constituents of frankincense – a review",
+    "display_name": "The volatile constituents of frankincense – a review",
+    "publication_year": 2009,
+    "ids": {
+     "openalex": "https://openalex.org/W2059808287",
+     "doi": "https://doi.org/10.1002/ffj.1942",
+     "mag": "2059808287"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Flavour and Fragrance Journal"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Michaela Mertens"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Andrea Buettner"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Eva Kirchhoff"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2004734320",
+    "doi": "https://doi.org/10.4103/0250-474x.27818",
+    "title": "Evaluation of olibanum resin as microencapsulating agent for controlled drug delivery",
+    "display_name": "Evaluation of olibanum resin as microencapsulating agent for controlled drug delivery",
+    "publication_year": 2006,
+    "ids": {
+     "openalex": "https://openalex.org/W2004734320",
+     "doi": "https://doi.org/10.4103/0250-474x.27818",
+     "mag": "2004734320"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Indian Journal of Pharmaceutical Sciences"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "K. P. R. Chowdary"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Prithwiraj Mohapatra"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Murali Krishna"
+      }
+     }
+    ]
+   }
+  ],
+  "group_by": []
+ }
+}

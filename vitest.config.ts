@@ -79,6 +79,7 @@ export const DB_DEPENDENT_TESTS = [
   "server/sources-publication-base.test.ts",
   "server/litterature-migration-base.test.ts",
   "server/litterature-lotus-base.test.ts",
+  "server/litterature-candidats-base.test.ts",
   "server/fiches-masquees.test.ts",
   "server/standalone-garde-fou.test.ts",
   "server/synergies.test.ts",

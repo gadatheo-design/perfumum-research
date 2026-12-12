@@ -28,3 +28,6 @@ export const DOI_DEJA_EN_BASE = "10.1055/s-2006-962745";
 export const DOIS_A_LIRE = ["10.1016/j.fitote.2020.104694", "10.1080/10286020.2010.548808", "10.1080/10412905.1991.9700500"];
 
 export const ENREGISTREMENT_LOT_DOI = path.join(DOSSIER_LITTERATURE, "openalex-lot-doi-lotus.json");
+
+/** Un enregistrement du lot de DOI par passage du pilote (« Enregistrer les candidats »). */
+export const enregistrementDuPassage = (type: string, id: number) => path.join(DOSSIER_LITTERATURE, `openalex-lot-doi-${type}-${id}.json`);
