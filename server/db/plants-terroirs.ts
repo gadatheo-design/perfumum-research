@@ -794,6 +794,10 @@ export interface CrossSearchFilters {
   
   // Options
   includeRelations?: boolean;
+  /** Lignes rendues au plus par liste (lot P) : CROSS_SEARCH_LISTE_MAX par défaut et au plus. */
+  limit?: number;
+  /** Décalage de chaque liste, pour en lire la suite. */
+  offsets?: { terroirs?: number; plants?: number; molecules?: number };
 }
 
 export interface CrossSearchResult {
@@ -835,6 +839,8 @@ export interface CrossSearchResult {
     totalPlantMoleculeLinks: number;
     /** Vrai quand `relations` ne porte pas toutes les liaisons comptées. */
     relationsTronquees: boolean;
+    /** Vrai quand une liste ne porte pas toutes les lignes comptées (limite ou décalage). */
+    listesTronquees: boolean;
   };
 }
 

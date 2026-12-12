@@ -272,16 +272,18 @@ describe("research.getTransformationRecipeImpacts : une page de liaisons et leur
 describe("advancedSearch.crossSearch : 1 000 lignes au plus par liste, toutes comptées", () => {
   it("borne chaque liste, garde les totaux exacts et suit le décalage de chaque type", async () => {
     const full = await caller.advancedSearch.crossSearch({});
-    expect(full.stats.listesTronquees).toBe(false);
+    const totals = { terroirs: full.stats.totalTerroirs, plants: full.stats.totalPlants, molecules: full.stats.totalMolecules };
     for (const key of ["terroirs", "plants", "molecules"] as const) {
-      expect(full[key].length).toBeLessThanOrEqual(1000);
+      expect(full[key].length).toBe(Math.min(1000, totals[key]));
     }
+    expect(full.stats.listesTronquees).toBe(Object.values(totals).some(total => total > 1000));
     const one = await caller.advancedSearch.crossSearch({ limit: 1 });
     expect(one.molecules.length).toBe(Math.min(1, full.molecules.length));
     expect(one.stats.totalMolecules).toBe(full.stats.totalMolecules);
     expect(one.stats.totalPlants).toBe(full.stats.totalPlants);
     expect(one.stats.listesTronquees).toBe(full.stats.totalMolecules > 1 || full.stats.totalPlants > 1 || full.stats.totalTerroirs > 1);
     if (full.molecules.length > 1) {
+      // La suite d'une liste ne déplace pas les autres.
       const next = await caller.advancedSearch.crossSearch({ limit: 1, offsets: { molecules: 1 } });
       expect(next.molecules[0].id).toBe(full.molecules[1].id);
       expect(next.plants.map((plant: { id: number }) => plant.id)).toEqual(one.plants.map((plant: { id: number }) => plant.id));
