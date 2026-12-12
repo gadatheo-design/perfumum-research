@@ -153,7 +153,7 @@ L'entité en cours reste alors en attente.
 | b9bb4882 | Contrôle, décisions, retrait (`litterature.controle.*`, `litterature.retrait.*`, `litterature.liens.*`). | 32 cas sur base verts. |
 | ec7596fa | Pages `/admin/bibliographie/lotus`, `/admin/bibliographie/file`, `/admin/bibliographie/controle` ; bouton du pilote ; trois lignes au plan du site ; fil d'Ariane refait. | `pnpm test` vert ; `pnpm fil-ariane`, `pnpm rubriques --verifier`, `pnpm redirections --verifier`. |
 | dfafebdb | La présence des tables se vérifie par une requête vide sur chacune, plus par `information_schema` (MySQL y lève en interne l'erreur 3554, que le test de fumée compte). Seule une table absente rend « absente » ; toute autre erreur remonte. | `pnpm test:smoke` échouait avant (« 3554 ER_NO_SYSTEM_TABLE_ACCESS ×6 » sur `litterature.parEntite`) ; vert après. |
-| (ce commit) | Rapport, `CLAUDE.md` (commande `pnpm test:litterature`, note du lot L3, ligne du tableau des lots). | — |
+| adfa0740 | Rapport, `CLAUDE.md` (commande `pnpm test:litterature`, note du lot L3, ligne du tableau des lots). | — |
 
 ### Le plan du site
 
@@ -174,8 +174,8 @@ Elles sont au tableau de bord, dans la section « Bibliographie & Liaisons ». L
 | `pnpm test:sources` | Vert : 6 fichiers, 30 tests. |
 | `pnpm check` | Vert. |
 | `pnpm build:standalone` | Vert. |
-| `pnpm test:standalone` | En cours au moment de ce commit ; résultat reporté au commit suivant. |
-| `pnpm test:smoke` | Rouge avant dfafebdb (erreur 3554 sur `litterature.parEntite`), vert après sur `server/api-smoke.test.ts` ; suite complète relancée, résultat reporté au commit suivant. |
+| `pnpm test:standalone` | Vert : 2 fichiers, 158 tests (site construit en mode autonome, Chromium, garde de l'administration comprise). |
+| `pnpm test:smoke` | Rouge avant dfafebdb (erreur 3554 sur `litterature.parEntite`) ; vert après : 5 fichiers, 37 tests. |
 | `pnpm fil-ariane` | 413 pages écrites (trois de plus). |
 | `pnpm rubriques --verifier` | À jour : 7 rubriques, 197 pages. |
 | `pnpm redirections --verifier` | À jour : 205 redirections. |
