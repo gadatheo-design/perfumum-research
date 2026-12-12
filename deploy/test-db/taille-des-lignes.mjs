@@ -8,7 +8,8 @@
  * Le chargeur allonge les textes libres de chaque ligne jusqu'à cette taille.
  *
  * Seuls les textes libres s'allongent (description, notes, résumé…) : ni un
- * identifiant, ni un nom, ni un code, ni une colonne que le code interprète
+ * identifiant, ni un nom, ni un code, ni une étiquette (famille, classe,
+ * profil olfactif, origine), ni une colonne que le code interprète
  * (numéro CAS, adresse, DOI…), ni une colonne d'index unique. Le JSON n'est
  * touché que dans une colonne de vecteur (`embedding_vector`…), quand les
  * textes ne suffisent pas : elle reçoit un tableau de nombres, ce que le code
@@ -38,9 +39,27 @@ function capacite(colonne) {
   return colonne.len ?? 0;
 }
 
+/**
+ * Mots d'un nom de colonne qui disent une étiquette, même rangée en `text` :
+ * famille, classe, profil olfactif, origine… Sur la vraie base, ces colonnes
+ * ont peu de valeurs distinctes, et les pages en tirent leurs listes de
+ * filtres. Allongées, chaque ligne synthétique y ajouterait une valeur longue.
+ */
+const MOTS_D_ETIQUETTE = new Set([
+  "family", "famille", "class", "classe", "category", "categorie", "genus", "genre", "species", "subspecies",
+  "order", "ordre", "kingdom", "division", "origin", "origine", "region", "country", "pays", "profile", "profil",
+  "tag", "tags", "emotion", "gamme",
+]);
+
+/** Mots d'un nom de colonne, qu'il soit écrit en camelCase ou en snake_case. */
+function mots(nom) {
+  return nom.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase().split(/_+/).filter(Boolean);
+}
+
 function estLibre(colonne, ecartees) {
   if (!TEXTES.has(colonne.type) || ecartees.has(colonne.c)) return false;
   if (/(_id|Id)$/.test(colonne.c) || NON_LIBRES.test(colonne.c)) return false;
+  if (mots(colonne.c).some(mot => MOTS_D_ETIQUETTE.has(mot))) return false;
   // Un varchar court est un code ou une étiquette, pas un texte.
   return capacite(colonne) >= 100;
 }
