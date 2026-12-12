@@ -17,7 +17,7 @@
     "test:all": "vitest run --config vitest.all.config.ts",
     "test:db:load": "node deploy/test-db/load.mjs",
     "inventaire:procedures": "tsx tools/inventaire-procedures.ts",
-    "test:poids": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/poids-des-reponses.test.ts server/poids-des-pages.test.ts server/pages-de-liste.test.ts",
+    "test:poids": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/base-a-l-echelle.test.ts server/poids-des-reponses.test.ts server/poids-des-pages.test.ts server/pages-de-liste.test.ts",
     "mesure:reponses": "tsx tools/mesure-reponses.ts",
     "mesure:pages": "tsx tools/mesure-pages.ts",
     "redirections": "tsx tools/redirections.ts",
