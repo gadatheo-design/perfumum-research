@@ -124,6 +124,27 @@ describe("allonger une ligne synthétique", () => {
     expect(ligne[3]).toBe("[]");
   });
 
+  it("n'allonge pas une étiquette rangée en texte : famille, classe, profil olfactif, origine", () => {
+    // Sur la vraie base, ces colonnes ont peu de valeurs distinctes : les pages
+    // en tirent leurs listes de filtres. Allongées, chaque ligne de la base
+    // synthétique y apporterait sa propre valeur longue.
+    const etiquettes = [
+      { c: "id", type: "int", len: null },
+      { c: "family", type: "text", len: null },
+      { c: "chemicalFamily", type: "text", len: null },
+      { c: "olfactiveProfile", type: "text", len: null },
+      { c: "sourceOrigin", type: "text", len: null },
+      { c: "genus", type: "varchar", len: 100 },
+      { c: "order_name", type: "varchar", len: 100 },
+      { c: "class", type: "varchar", len: 100 },
+      { c: "notes", type: "text", len: null },
+    ];
+    const depart = [7, "family-7", "chemicalFamily-7", "olfactiveProfile-7", "sourceOrigin-7", "genus-7", "order_name-7", "class-7", "notes-7"];
+    const ligne = allongerLigne(etiquettes, depart, 2000);
+    expect(ligne.slice(0, 8)).toEqual(depart.slice(0, 8));
+    expect(tailleJson(etiquettes, ligne)).toBeGreaterThanOrEqual(2000);
+  });
+
   it("laisse une colonne écartée telle quelle", () => {
     const ligne = allongerLigne(colonnes, valeurs(), 3000, { ecartees: new Set(["description"]) });
     expect(ligne[2]).toBe("description-7");
