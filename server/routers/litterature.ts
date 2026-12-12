@@ -9,7 +9,7 @@
  */
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { adminProcedure, router } from "../_core/trpc";
+import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 import { withMysqlConnection } from "../db/mysqlPool";
 import { SQL_OFFSET_MAX, sqlInt } from "../db/sqlInt";
 import { requete, tablesL3Presentes, texte } from "../litterature/commun";
@@ -18,6 +18,7 @@ import { avancementDe, estEnCours, liberer, reserver } from "../litterature/trav
 import { enregistrerCandidats } from "../litterature/candidats";
 import { changerBudget, etatDeLaFile, faireTournerLaFile, remplirParConsultations, remplirParListe } from "../litterature/file";
 import { ecrireReglage, lireReglages, METHODES_L3 } from "../litterature/commun";
+import { litteratureDeLEntite, SECTIONS } from "../litterature/affichage";
 
 async function exigerLesTables(): Promise<void> {
   if (!(await tablesL3Presentes())) {
@@ -248,6 +249,20 @@ const reglagesRouter = router({
 });
 
 export const litteratureRouter = router({
+  /**
+   * Lecture publique : la section « Littérature » d'une fiche plante, molécule ou axe. Liens
+   * automatiques ou validés seulement, fiches masquées exclues, 20 par page.
+   */
+  parEntite: publicProcedure
+    .input(
+      z.object({
+        type: z.enum(["plante", "molecule", "axe"]),
+        id: z.number().int().positive(),
+        section: z.enum(SECTIONS),
+        page: z.number().int().min(1).max(500).default(1),
+      })
+    )
+    .query(({ input }) => litteratureDeLEntite(input)),
   lotus: lotusRouter,
   candidats: candidatsRouter,
   file: fileRouter,

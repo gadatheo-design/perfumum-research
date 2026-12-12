@@ -148,5 +148,14 @@ export function casAffichage(): void {
       const r = await lire("plante", 1, "reperes");
       expect(r).toMatchObject({ total: 0, liens: [], comptes: { reperes: 0, rapporte: 0, suggestions: 0 } });
     });
+
+    it("sans les tables du lot L3 (migration pas encore appliquée), la lecture publique répond vide, sans erreur", async () => {
+      await sql("RENAME TABLE litterature_liens TO litterature_liens_affichage_tmp");
+      try {
+        expect(await lire("plante", PLANTE, "reperes")).toMatchObject({ total: 0, liens: [] });
+      } finally {
+        await sql("RENAME TABLE litterature_liens_affichage_tmp TO litterature_liens");
+      }
+    });
   });
 }

@@ -148,15 +148,19 @@ export class Journal {
   }
 }
 
-/** Les tables du lot L3 existent-elles ? (La migration n'est peut-être pas encore appliquée.) */
-export async function tablesL3Presentes(): Promise<boolean> {
+/**
+ * Les tables du lot L3 existent-elles ? (La migration n'est peut-être pas encore appliquée.)
+ * La lecture publique ne demande que `litterature_liens` : elle ne nomme aucune table réservée.
+ */
+export async function tablesL3Presentes(tables: readonly string[] = ["litterature_liens", "litterature_lots"]): Promise<boolean> {
   try {
     return await withMysqlConnection(async conn => {
       const rows = await requete(
         conn,
-        "SELECT COUNT(*) AS n FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('litterature_liens', 'litterature_lots')"
+        `SELECT COUNT(*) AS n FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN (${tables.map(() => "?").join(", ")})`,
+        [...tables]
       );
-      return Number(rows[0]?.n) === 2;
+      return Number(rows[0]?.n) === tables.length;
     });
   } catch {
     return false;
