@@ -14,7 +14,7 @@
  */
 import { chromium, type Browser, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { closeAllPools } from "./db/mysqlPool";
+import { closeAllPools, withMysqlConnection } from "./db/mysqlPool";
 import { moleculeCount, SCALE_MIN_MOLECULES } from "./test-support/poids-des-reponses";
 import { startStandaloneSite, type StandaloneSite } from "./test-support/site-autonome";
 
@@ -134,7 +134,12 @@ describe("pages de liste dans le navigateur, base à l'échelle", () => {
 
       await expect.poll(() => cards.count(), { timeout: 30_000, message: "terroirs au premier affichage" }).toBe(48);
       await next.click();
-      await expect.poll(() => cards.count(), { timeout: 30_000, message: "terroirs après « Afficher les suivantes »" }).toBe(96);
+      // La vraie base a 93 terroirs (relevé du 12.12) : la seconde page n'est pas pleine.
+      const terroirs = await withMysqlConnection(async connection => {
+        const [rows] = (await connection.query("SELECT COUNT(*) AS n FROM terroirs")) as unknown as [{ n: number }[]];
+        return Number(rows[0]?.n ?? 0);
+      });
+      await expect.poll(() => cards.count(), { timeout: 30_000, message: "terroirs après « Afficher les suivantes »" }).toBe(Math.min(96, terroirs));
 
       // Une recherche : le serveur filtre les terroirs.
       await page.getByPlaceholder(/Rechercher/i).first().fill("name-37");
