@@ -92,6 +92,10 @@ const SourcesEntree = React.lazy(() => import('./pages/admin/SourcesEntree'));
 const SourcesRapprochements = React.lazy(() => import('./pages/admin/SourcesRapprochements'));
 const SourcesFiches = React.lazy(() => import('./pages/admin/SourcesFiches'));
 const BibliographiePilote = React.lazy(() => import('./pages/admin/BibliographiePilote'));
+// Lot L3 : liens automatiques de la littérature
+const LitteratureLotus = React.lazy(() => import('./pages/admin/LitteratureLotus'));
+const LitteratureFile = React.lazy(() => import('./pages/admin/LitteratureFile'));
+const LitteratureControle = React.lazy(() => import('./pages/admin/LitteratureControle'));
 const AdminMoleculesIndex = React.lazy(() => import('./pages/admin/AdminMoleculesIndex'));
 const AdminPlantsIndex = React.lazy(() => import('./pages/admin/AdminPlantsIndex'));
 const AdminAccords = React.lazy(() => import('./pages/admin/AdminAccords'));
@@ -615,6 +619,9 @@ function Router() {
       <Route path="/admin/sources/rapprochements" component={SourcesRapprochements} />
       <Route path="/admin/sources/fiches" component={SourcesFiches} />
       <Route path="/admin/bibliographie/pilote" component={BibliographiePilote} />
+      <Route path="/admin/bibliographie/lotus" component={LitteratureLotus} />
+      <Route path="/admin/bibliographie/file" component={LitteratureFile} />
+      <Route path="/admin/bibliographie/controle" component={LitteratureControle} />
       <LazyRouteRaw path="/outils/editeur-formulation" component={EditeurFormulation} />
 
       <Route path="/admin/molecules" component={AdminMoleculesIndex} />

@@ -22,6 +22,7 @@
     "fil-ariane": "tsx tools/fil-ariane.ts",
     "test:smoke": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/api-smoke.test.ts server/api-corrections-lot-b.test.ts server/pages-lot-e0.test.ts server/champs-sensibles.test.ts server/fiches-masquees.test.ts",
     "test:sources": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/sources-migration-base.test.ts server/axes-ted-base.test.ts server/sources-import-base.test.ts server/sources-relire-base.test.ts server/sources-rapprochements-base.test.ts server/sources-publication-base.test.ts",
+    "test:litterature": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/litterature-migration-base.test.ts server/litterature-base.test.ts",
     "test:standalone": "vitest run --config vitest.integration.config.ts --no-file-parallelism server/standalone-garde-fou.test.ts server/garde-admin.test.ts",
     "db:push": "drizzle-kit generate && drizzle-kit migrate",
     "physical-tests:zip": "zip -qr deliverables/perfumum-essais-physiques-autonomes.zip deliverables/essais-physiques-autonomes"

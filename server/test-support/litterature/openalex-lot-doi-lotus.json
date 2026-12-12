@@ -1,0 +1,228 @@
+{
+ "demande": "https://api.openalex.org/works?filter=doi%3A10.1016%2Fj.fitote.2020.104694%7C10.1080%2F10286020.2010.548808%7C10.1080%2F10412905.1991.9700500&per_page=100&select=id%2Cdoi%2Ctitle%2Cdisplay_name%2Cpublication_year%2Cprimary_location%2Copen_access%2Cids%2Cauthorships",
+ "enregistre_le": "2026-12-12",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.0001",
+  "x-ratelimit-credits-used": "1",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4910786",
+  "x-ratelimit-remaining-usd": "491.0786",
+  "x-ratelimit-reset": "30364"
+ },
+ "corps": {
+  "meta": {
+   "count": 3,
+   "db_response_time_ms": 15,
+   "page": 1,
+   "per_page": 100,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works where DOI is (10.1016/j.fitote.2020.104694 or 10.1080/10286020.2010.548808 or 10.1080/10412905.1991.9700500)",
+    "x_new_oql": "get works where DOI is (10.1016/j.fitote.2020.104694 or 10.1080/10286020.2010.548808 or 10.1080/10412905.1991.9700500)",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "join": "or",
+       "filters": [
+        {
+         "column_id": "doi",
+         "value": "10.1016/j.fitote.2020.104694"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1080/10286020.2010.548808"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1080/10412905.1991.9700500"
+        }
+       ]
+      }
+     ]
+    },
+    "url": "/works?filter=doi:10.1016%2Fj.fitote.2020.104694|10.1080%2F10286020.2010.548808|10.1080%2F10412905.1991.9700500&per_page=100",
+    "order": "most cited (age-adjusted) first",
+    "order_default": true
+   },
+   "cost_usd": 0.0001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W3044680255",
+    "doi": "https://doi.org/10.1016/j.fitote.2020.104694",
+    "title": "Boswellia carteri extract and 3-O-acetyl-alpha-boswellic acid suppress T cell function",
+    "display_name": "Boswellia carteri extract and 3-O-acetyl-alpha-boswellic acid suppress T cell function",
+    "publication_year": 2020,
+    "ids": {
+     "openalex": "https://openalex.org/W3044680255",
+     "doi": "https://doi.org/10.1016/j.fitote.2020.104694",
+     "mag": "3044680255",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/32712132"
+    },
+    "primary_location": {
+     "license": "cc-by-nc-nd",
+     "source": {
+      "display_name": "Fitoterapia"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "hybrid"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Amy Marisa Zimmermann-Klemd"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Jakob Klaus Reinhardt"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Thanasan Nilsu"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Anna Morath"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Chiara Madlen Falanga"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Wolfgang W A Schamel"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Roman Huber"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Matthias O. Hamburger"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Carsten Gründemann"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2001656429",
+    "doi": "https://doi.org/10.1080/10286020.2010.548808",
+    "title": "Two new triterpenoids from the resin of Boswellia carterii",
+    "display_name": "Two new triterpenoids from the resin of Boswellia carterii",
+    "publication_year": 2011,
+    "ids": {
+     "openalex": "https://openalex.org/W2001656429",
+     "doi": "https://doi.org/10.1080/10286020.2010.548808",
+     "mag": "2001656429",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/21409679"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Journal of Asian Natural Products Research"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Feng Wang"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Zhan‐Lin Li"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Hong-Hua Cui"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Huiming Hua"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Yongkui Jing"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Shengwang Liang"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W1993362888",
+    "doi": "https://doi.org/10.1080/10412905.1991.9700500",
+    "title": "Differentiation between Resins Boswellia carterii and Boswellia frereana(Frankincense) of Somali Origin",
+    "display_name": "Differentiation between Resins Boswellia carterii and Boswellia frereana(Frankincense) of Somali Origin",
+    "publication_year": 1991,
+    "ids": {
+     "openalex": "https://openalex.org/W1993362888",
+     "doi": "https://doi.org/10.1080/10412905.1991.9700500",
+     "mag": "1993362888"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Journal of Essential Oil Research"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Giuseppe Chiàvari"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Guido C. Galletti"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Roberta Piccaglia"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Mohamed Ahmed Mohamud"
+      }
+     }
+    ]
+   }
+  ],
+  "group_by": []
+ }
+}

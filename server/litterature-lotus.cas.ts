@@ -1,0 +1,275 @@
+/**
+ * Lot L3, étape 2 : la méthode A en masse (LOTUS par Wikidata), sur la base de test.
+ *
+ * - la lecture de LOTUS garde les énoncés rapprochés et n'écrit rien dans les données du site ;
+ *   relancée, elle ne relit pas une plante déjà lue ;
+ * - l'aperçu compte (couples, fiches, DOI à lire, coût) et n'écrit rien ;
+ * - « Appliquer » lit les DOI absents dans OpenAlex (un appel par lot de 100), crée leurs fiches
+ *   (publiques, avec leur provenance), crée les couples absents de plant_molecules (étiquetés
+ *   LOTUS) sans toucher aux couples présents ni aux fiches existantes, pose les liens
+ *   « rapporte la présence » au statut automatique, et tient un journal ;
+ * - un DOI inconnu d'OpenAlex est noté, sans fiche ni lien ; appliquer de nouveau ne crée aucun
+ *   doublon ;
+ * - en mode « proposé », aucun couple n'est créé et les liens attendent la décision de Ted ;
+ * - tout est réservé à l'administration.
+ *
+ * Réseau : Wikidata par la réponse enregistrée du pilote, OpenAlex par l'enregistrement du lot de
+ * DOI (tools/enregistrer-reponses-litterature.ts). Aucune donnée réelle de Ted.
+ */
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { lecteurDuSite, lireReferentiel, type Referentiel } from "./bibliographie/base";
+import { estMasquee } from "./db/fichesMasquees";
+import { apercuLotus, executerApplication, lireLotus, preparerApplication, preparerLecture } from "./litterature/lotusEnMasse";
+import { appRouter } from "./routers";
+import { contexte, inserer, openalexLotDoi, rejouerLeReseau, sql } from "./test-support/litterature/base";
+import { DOI_DEJA_EN_BASE, DOIS_A_LIRE, LIMITE_ENREGISTREE, MOLECULES_LOTUS, QID_BOSWELLIA } from "./test-support/litterature/donnees";
+
+const JETON = "l3lotus-5b2e";
+const ids = { plante: 0, plante2: 0, fiche: 0, molecules: {} as Record<string, number> };
+const lots: number[] = [];
+const sansPause = { pauseMs: 0, sleep: async () => undefined, limite: LIMITE_ENREGISTREE, referentiel: undefined as Referentiel | undefined };
+
+/** Le référentiel des molécules de l'essai seulement : d'autres suites écrivent des molécules en même temps. */
+async function referentielDeLEssai(): Promise<Referentiel> {
+  return lireReferentiel(async (requete, params) => {
+    const lignes = await lecteurDuSite(requete, params);
+    return /FROM molecules/.test(requete) ? lignes.filter(l => String(l.name ?? "").includes(JETON)) : lignes;
+  });
+}
+
+async function compter() {
+  const [pm] = await sql("SELECT COUNT(*) AS n FROM plant_molecules");
+  const [be] = await sql("SELECT COUNT(*) AS n FROM bibliography_entries");
+  const [ll] = await sql("SELECT COUNT(*) AS n FROM litterature_liens");
+  const [lf] = await sql("SELECT COUNT(*) AS n FROM litterature_fiches");
+  return { plant_molecules: Number(pm.n), bibliography_entries: Number(be.n), litterature_liens: Number(ll.n), litterature_fiches: Number(lf.n) };
+}
+
+async function nettoyer() {
+  const plantes = (await sql("SELECT id FROM plants WHERE name LIKE ?", [`%${JETON}%`])).map(r => Number(r.id));
+  const molecules = (await sql("SELECT id FROM molecules WHERE name LIKE ?", [`%${JETON}%`])).map(r => Number(r.id));
+  const lotsDuTest = plantes.length
+    ? (await sql("SELECT DISTINCT lot_id FROM litterature_liens WHERE plant_id IN (?) UNION SELECT DISTINCT lot_id FROM litterature_lotus_lectures WHERE plant_id IN (?)", [plantes, plantes])).map(r => Number(r.lot_id))
+    : [];
+  const tousLesLots = [...new Set([...lotsDuTest, ...lots])];
+  if (tousLesLots.length) {
+    const fiches = (await sql("SELECT bibliography_entry_id AS id FROM litterature_fiches WHERE lot_id IN (?)", [tousLesLots])).map(r => Number(r.id));
+    await sql("DELETE FROM litterature_jugements WHERE lien_id IN (SELECT id FROM litterature_liens WHERE lot_id IN (?))", [tousLesLots]);
+    await sql("DELETE FROM litterature_liens WHERE lot_id IN (?)", [tousLesLots]);
+    await sql("DELETE FROM litterature_fiches WHERE lot_id IN (?)", [tousLesLots]);
+    if (fiches.length) await sql("DELETE FROM bibliography_entries WHERE id IN (?)", [fiches]);
+    await sql("DELETE FROM litterature_lotus_enonces WHERE lot_id IN (?)", [tousLesLots]);
+    await sql("DELETE FROM litterature_lotus_lectures WHERE lot_id IN (?)", [tousLesLots]);
+    await sql("DELETE FROM litterature_lot_journal WHERE lot_id IN (?)", [tousLesLots]);
+    await sql("DELETE FROM litterature_lots WHERE id IN (?)", [tousLesLots]);
+  }
+  if (plantes.length) await sql("DELETE FROM plant_molecules WHERE plant_id IN (?)", [plantes]);
+  if (plantes.length) await sql("DELETE FROM plants WHERE id IN (?)", [plantes]);
+  if (molecules.length) await sql("DELETE FROM molecules WHERE id IN (?)", [molecules]);
+  await sql("DELETE FROM bibliography_entries WHERE entry_key LIKE ?", [`${JETON}%`]);
+  await sql("DELETE FROM archive_valeurs WHERE table_nom = 'litterature_reglages' AND ligne_cle = 'mode_A' AND origine = 'lot L3'");
+  await sql("DELETE FROM litterature_reglages WHERE cle = 'mode_A'");
+}
+
+/** La méthode A en masse. Joué par server/litterature-base.test.ts, après les autres cas du lot L3. */
+export function casLotusEnMasse(): void {
+  beforeAll(async () => {
+    await nettoyer();
+    ids.plante = await inserer("INSERT INTO plants (name, latin_name, category, wikidata_qid) VALUES (?, 'Boswellia sacra', 'resine', ?)", [`Encens ${JETON}`, QID_BOSWELLIA]);
+    // Une seconde plante au même identifiant Wikidata : elle sert l'essai du mode « proposé ».
+    ids.plante2 = await inserer("INSERT INTO plants (name, latin_name, category, wikidata_qid) VALUES (?, 'Boswellia sacra', 'resine', ?)", [`Encens bis ${JETON}`, QID_BOSWELLIA]);
+    for (const m of MOLECULES_LOTUS) {
+      ids.molecules[m.cle] = await inserer("INSERT INTO molecules (name, wikidata_qid, inchi_key) VALUES (?, ?, ?)", [`${m.nom} ${JETON}`, m.qid, m.inchikey]);
+    }
+    // Le limonène est déjà relié à la plante : ce couple-là ne doit pas changer.
+    await sql("INSERT INTO plant_molecules (plant_id, molecule_id, role, source) VALUES (?, ?, 'majeur', 'essai')", [ids.plante, ids.molecules.limonene]);
+    sansPause.referentiel = await referentielDeLEssai();
+    ids.fiche = await inserer("INSERT INTO bibliography_entries (entry_key, title, year, doi) VALUES (?, ?, 1987, ?)", [
+      `${JETON}-fiche`,
+      `Une fiche déjà là ${JETON}`,
+      `https://doi.org/${DOI_DEJA_EN_BASE.toUpperCase()}`,
+    ]);
+  }, 60_000);
+
+  afterAll(async () => {
+    vi.unstubAllGlobals();
+    await nettoyer();
+  }, 60_000);
+
+  describe("méthode A en masse : lire LOTUS, aperçu, appliquer", () => {
+    let lecture = 0;
+
+    it("la lecture garde les énoncés rapprochés d'une molécule de la base, sans rien écrire dans les données du site", async () => {
+      const avant = await compter();
+      const reseau = rejouerLeReseau();
+      lecture = await preparerLecture({ userId: 7, plantes: [ids.plante] });
+      lots.push(lecture);
+      const comptes = await lireLotus(lecture, { userId: 7, ...sansPause });
+      expect(reseau.inconnues).toEqual([]);
+      expect(reseau.appels.every(url => url.startsWith("https://query.wikidata.org/sparql?"))).toBe(true);
+      expect(reseau.appels).toHaveLength(1);
+      expect(comptes).toMatchObject({ plantes_a_lire: 1, plantes_lues: 1, plantes_en_erreur: 0, enonces_rapproches: 7 });
+      expect(comptes.enonces_lus).toBeGreaterThan(100);
+      const rapproches = await sql("SELECT molecule_id, rapproche_par, COUNT(*) AS n FROM litterature_lotus_enonces WHERE lot_id = ? GROUP BY molecule_id, rapproche_par ORDER BY molecule_id", [lecture]);
+      expect(rapproches.map(r => [Number(r.molecule_id), r.rapproche_par, Number(r.n)])).toEqual([
+        [ids.molecules.limonene, "identifiant Wikidata", 2],
+        [ids.molecules.linalol, "identifiant Wikidata", 1],
+        [ids.molecules.elemolique, "InChIKey", 2],
+        [ids.molecules.pinene, "InChIKey", 2],
+      ]);
+      expect(await compter()).toEqual(avant);
+      const [lot] = await sql("SELECT etat FROM litterature_lots WHERE id = ?", [lecture]);
+      expect(lot.etat).toBe("fini");
+    });
+
+    it("relancée, la lecture ne relit pas une plante déjà lue", async () => {
+      const reseau = rejouerLeReseau();
+      const comptes = await lireLotus(lecture, { userId: 7, ...sansPause });
+      expect(reseau.appels).toEqual([]);
+      expect(comptes.enonces_rapproches).toBe(7);
+    });
+
+    it("l'aperçu compte couples, fiches, DOI à lire et coût, et n'écrit rien", async () => {
+      const avant = await compter();
+      const apercu = await apercuLotus(lecture);
+      expect(apercu.mode).toBe("automatique");
+      expect(apercu.comptes).toMatchObject({
+        plantes_lues: 1,
+        enonces_rapproches: 7,
+        couples: 4,
+        couples_existants: 1,
+        couples_a_creer: 3,
+        references: 4,
+        fiches_existantes: 1,
+        dois_a_lire: 3,
+        liens_nouveaux_au_plus: 7,
+        liens_deja_la: 0,
+      });
+      expect(apercu.appelsOpenAlexEstimes).toBe(1);
+      expect(apercu.coutEstimeUsd).toBeCloseTo(0.0001, 6);
+      expect(apercu.exemples.length).toBeGreaterThan(0);
+      expect(apercu.exemples[0].plante).toContain("Boswellia sacra");
+      expect(await compter()).toEqual(avant);
+    });
+
+    it("« Appliquer » crée les fiches, les couples absents (LOTUS) et les liens automatiques ; un DOI inconnu d'OpenAlex est noté et passé", async () => {
+      const ficheAvant = (await sql("SELECT * FROM bibliography_entries WHERE id = ?", [ids.fiche]))[0];
+      const coupleAvant = (await sql("SELECT * FROM plant_molecules WHERE plant_id = ? AND molecule_id = ?", [ids.plante, ids.molecules.limonene]))[0];
+      // OpenAlex ne connaît pas (dans cet essai) le second article de l'acide élémolique.
+      const openalex = openalexLotDoi([DOIS_A_LIRE[1]]);
+      const lotId = await preparerApplication(lecture, 7);
+      lots.push(lotId);
+      const res = await executerApplication(lotId, lecture, { userId: 7, openalex: openalex.client, now: () => new Date("2026-12-12T10:00:00Z") });
+      expect(openalex.appels).toHaveLength(1);
+      expect(res.appelsOpenAlex).toBe(1);
+      expect(res.comptes).toMatchObject({ fiches_creees: 2, dois_introuvables: 1, couples_crees: 3, liens_automatiques: 6, liens_proposes: 0, liens_deja_la: 0, references_sans_fiche: 1 });
+
+      // Les fiches créées : métadonnées d'OpenAlex, provenance, publiques.
+      const creees = await sql(
+        "SELECT b.id, b.doi, b.title, b.year, b.journal, b.authors, b.notes, f.methode, f.lot_id, f.openalex_id FROM litterature_fiches f JOIN bibliography_entries b ON b.id = f.bibliography_entry_id WHERE f.lot_id = ? ORDER BY b.doi",
+        [lotId]
+      );
+      expect(creees.map(f => f.doi)).toEqual([DOIS_A_LIRE[0], DOIS_A_LIRE[2]]);
+      expect(creees[0]).toMatchObject({ year: 2020, journal: "Fitoterapia", methode: "A", lot_id: lotId, openalex_id: "W3044680255" });
+      expect(creees[0].title).toMatch(/Boswellia carteri extract/);
+      expect(creees[0].notes).toMatch(/lot L3 \(méthode A, lot \d+, 2026-12-12\)/);
+      for (const f of creees) expect(await estMasquee(f.id)).toBe(false);
+
+      // La fiche existante et le couple existant sont intacts.
+      expect((await sql("SELECT * FROM bibliography_entries WHERE id = ?", [ids.fiche]))[0]).toEqual(ficheAvant);
+      expect((await sql("SELECT * FROM plant_molecules WHERE plant_id = ? AND molecule_id = ?", [ids.plante, ids.molecules.limonene]))[0]).toEqual(coupleAvant);
+
+      // Les couples créés : étiquetés LOTUS, avec le lot et la date.
+      const couples = await sql("SELECT molecule_id, source, notes FROM plant_molecules WHERE plant_id = ? AND molecule_id <> ? ORDER BY molecule_id", [ids.plante, ids.molecules.limonene]);
+      expect(couples.map(c => Number(c.molecule_id))).toEqual([ids.molecules.linalol, ids.molecules.elemolique, ids.molecules.pinene].sort((a, b) => a - b));
+      for (const c of couples) {
+        expect(c.source).toBe("LOTUS (Wikidata)");
+        expect(c.notes).toMatch(new RegExp(`lot L3 \\(lot ${lotId}, 2026-12-12\\)`));
+      }
+
+      // Les liens : « rapporte la présence », automatiques, avec la référence Wikidata.
+      const liens = await sql("SELECT * FROM litterature_liens WHERE lot_id = ? ORDER BY molecule_id, bibliography_entry_id", [lotId]);
+      expect(liens).toHaveLength(6);
+      for (const l of liens) {
+        expect(l).toMatchObject({ entite_type: "couple", entite_id: ids.plante, plant_id: ids.plante, methode: "A", source: "LOTUS", relation: "rapporte la présence", statut: "automatique" });
+        expect(l.entite_id2).toBe(l.molecule_id);
+        expect(l.reference_wikidata).toMatch(/^Q\d+$/);
+      }
+      expect(liens.filter(l => l.couple_cree === 1)).toHaveLength(3);
+      expect(liens.filter(l => l.molecule_id === ids.molecules.limonene).every(l => l.couple_cree === 0)).toBe(true);
+      expect(liens.some(l => l.bibliography_entry_id === ids.fiche)).toBe(true);
+
+      // Le journal.
+      const journal = await sql("SELECT action, objet, cle FROM litterature_lot_journal WHERE lot_id = ? ORDER BY rang", [lotId]);
+      expect(journal.filter(j => j.action === "créée" && j.objet === "fiche")).toHaveLength(2);
+      expect(journal.filter(j => j.action === "créé" && j.objet === "couple")).toHaveLength(3);
+      expect(journal.filter(j => j.action === "introuvable").map(j => j.cle)).toEqual([DOIS_A_LIRE[1]]);
+      const [lot] = await sql("SELECT etat, nature, methode, appels_openalex, cout_usd FROM litterature_lots WHERE id = ?", [lotId]);
+      expect(lot).toMatchObject({ etat: "fini", nature: "lotus-application", methode: "A", appels_openalex: 1 });
+      expect(Number(lot.cout_usd)).toBeCloseTo(0.0001, 4);
+    });
+
+    it("appliquer de nouveau ne crée aucun doublon ; le DOI connu entre-temps reçoit sa fiche et son lien", async () => {
+      const openalex = openalexLotDoi();
+      const lotId = await preparerApplication(lecture, 7);
+      lots.push(lotId);
+      const res = await executerApplication(lotId, lecture, { userId: 7, openalex: openalex.client });
+      // Seul le DOI resté sans fiche est demandé.
+      expect(openalex.appels).toHaveLength(1);
+      expect(decodeURIComponent(openalex.appels[0])).toContain(`filter=doi:${DOIS_A_LIRE[1]}&`);
+      expect(res.comptes).toMatchObject({ fiches_creees: 1, dois_introuvables: 0, couples_crees: 0, liens_automatiques: 1, liens_deja_la: 6, references_sans_fiche: 0 });
+      const [n] = await sql("SELECT COUNT(*) AS n FROM litterature_liens WHERE entite_type = 'couple' AND entite_id = ?", [ids.plante]);
+      expect(Number(n.n)).toBe(7);
+
+      // Une troisième fois : rien de nouveau, aucun appel à OpenAlex.
+      const encore = openalexLotDoi();
+      const lot3 = await preparerApplication(lecture, 7);
+      lots.push(lot3);
+      const res3 = await executerApplication(lot3, lecture, { userId: 7, openalex: encore.client });
+      expect(encore.appels).toEqual([]);
+      expect(res3.comptes).toMatchObject({ fiches_creees: 0, couples_crees: 0, liens_automatiques: 0, liens_deja_la: 7 });
+    });
+
+    it("en mode « proposé », aucun couple n'est créé et les liens attendent la décision", async () => {
+      await sql("INSERT INTO litterature_reglages (cle, valeur) VALUES ('mode_A', 'proposé') ON DUPLICATE KEY UPDATE valeur = 'proposé'");
+      try {
+        rejouerLeReseau();
+        const lecture2 = await preparerLecture({ userId: 7, plantes: [ids.plante2] });
+        lots.push(lecture2);
+        await lireLotus(lecture2, { userId: 7, ...sansPause });
+        const apercu = await apercuLotus(lecture2);
+        expect(apercu.mode).toBe("proposé");
+        expect(apercu.comptes.couples_a_creer).toBe(0);
+        const avant = await compter();
+        const lotId = await preparerApplication(lecture2, 7);
+        lots.push(lotId);
+        const res = await executerApplication(lotId, lecture2, { userId: 7, openalex: openalexLotDoi().client });
+        expect(res.comptes.couples_crees).toBe(0);
+        expect(res.comptes.liens_automatiques).toBe(0);
+        expect(res.comptes.liens_proposes).toBeGreaterThan(0);
+        expect((await compter()).plant_molecules).toBe(avant.plant_molecules);
+        const statuts = await sql("SELECT DISTINCT statut, motif FROM litterature_liens WHERE lot_id = ?", [lotId]);
+        expect(statuts).toEqual([{ statut: "proposé", motif: "méthode A en mode « proposé »" }]);
+      } finally {
+        await sql("DELETE FROM litterature_reglages WHERE cle = 'mode_A'");
+      }
+    });
+
+    it("tout est réservé à l'administration", async () => {
+      const appels = [
+        (c: ReturnType<typeof appRouter.createCaller>) => c.litterature.lotus.lectures(),
+        (c: ReturnType<typeof appRouter.createCaller>) => c.litterature.lotus.apercu({ lotId: lecture }),
+        (c: ReturnType<typeof appRouter.createCaller>) => c.litterature.lotus.lancerLecture({ plantes: [ids.plante] }),
+        (c: ReturnType<typeof appRouter.createCaller>) => c.litterature.lotus.appliquer({ lotId: lecture }),
+      ];
+      for (const appel of appels) {
+        await expect(appel(appRouter.createCaller(contexte(null)))).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+        await expect(appel(appRouter.createCaller(contexte("user")))).rejects.toMatchObject({ code: "FORBIDDEN" });
+      }
+      const apercu = await appRouter.createCaller(contexte("admin")).litterature.lotus.apercu({ lotId: lecture });
+      expect(apercu.comptes.enonces_rapproches).toBe(7);
+      const lectures = await appRouter.createCaller(contexte("admin")).litterature.lotus.lectures();
+      expect(lectures.some(l => l.id === lecture && l.etat === "fini")).toBe(true);
+    });
+  });
+}
