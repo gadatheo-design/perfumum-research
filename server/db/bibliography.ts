@@ -6,6 +6,7 @@
 
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
+import { horsMasqueesDrizzle, idsDesFichesMasquees } from "./fichesMasquees";
 import { 
   InsertUser, 
   users, 
@@ -274,6 +275,9 @@ export async function getAllBibliographyEntries(filters?: {
   if (!db) return { entries: [], total: 0 };
   
   const conditions: SQL[] = [];
+  // Lot L2 : les fiches créées par l'import des sources de Ted restent masquées jusqu'à leur publication.
+  const masquees = horsMasqueesDrizzle(bibliographyEntries.id, await idsDesFichesMasquees());
+  if (masquees) conditions.push(masquees);
   
   if (filters?.entryType) {
     conditions.push(eq(bibliographyEntries.entryType, filters.entryType as any));
@@ -425,8 +429,10 @@ export async function deleteBibliographyEntry(id: number) {
 export async function getBibliographyStats() {
   const db = await getDb();
   if (!db) return null;
+  // Lot L2 : une fiche masquée n'est pas comptée.
+  const visibles = horsMasqueesDrizzle(bibliographyEntries.id, await idsDesFichesMasquees());
   
-  const [totalCount] = await db.select({ count: count() }).from(bibliographyEntries);
+  const [totalCount] = await db.select({ count: count() }).from(bibliographyEntries).where(visibles);
   
   const byType = await db
     .select({
@@ -434,6 +440,7 @@ export async function getBibliographyStats() {
       count: count(),
     })
     .from(bibliographyEntries)
+    .where(visibles)
     .groupBy(bibliographyEntries.entryType);
   
   const byDomain = await db
@@ -442,6 +449,7 @@ export async function getBibliographyStats() {
       count: count(),
     })
     .from(bibliographyEntries)
+    .where(visibles)
     .groupBy(bibliographyEntries.researchDomain);
   
   const byReadStatus = await db
@@ -450,6 +458,7 @@ export async function getBibliographyStats() {
       count: count(),
     })
     .from(bibliographyEntries)
+    .where(visibles)
     .groupBy(bibliographyEntries.readStatus);
   
   const byYear = await db
@@ -458,6 +467,7 @@ export async function getBibliographyStats() {
       count: count(),
     })
     .from(bibliographyEntries)
+    .where(visibles)
     .groupBy(bibliographyEntries.year)
     .orderBy(desc(bibliographyEntries.year))
     .limit(20);
@@ -468,7 +478,7 @@ export async function getBibliographyStats() {
       minYear: sql<number>`MIN(${bibliographyEntries.year})`,
       maxYear: sql<number>`MAX(${bibliographyEntries.year})`,
     })
-    .from(bibliographyEntries);
+    .from(bibliographyEntries).where(visibles);
   
   return {
     total: totalCount.count,
@@ -560,7 +570,10 @@ export async function getBibliographyByAxis(axisId: number) {
   const entries = await db
     .select()
     .from(bibliographyEntries)
-    .where(inArray(bibliographyEntries.id, bibIds));
+    .where(and(
+      inArray(bibliographyEntries.id, bibIds),
+      horsMasqueesDrizzle(bibliographyEntries.id, await idsDesFichesMasquees()),
+    ));
   
   // Joindre les informations de relevance
   return entries.map(entry => {
@@ -1106,6 +1119,9 @@ export async function getCitationGraph(filters?: {
 export async function getCitationsOf(citedId: number) {
   const db = await getDb();
   if (!db) return [];
+  // Lot L2 : ni la fiche demandée ni une fiche de la réponse ne peut être masquée.
+  const masquees = await idsDesFichesMasquees();
+  if (masquees.includes(citedId)) return [];
   
   const citations = await db
     .select({
@@ -1114,7 +1130,7 @@ export async function getCitationsOf(citedId: number) {
     })
     .from(referenceCitations)
     .innerJoin(bibliographyEntries, eq(referenceCitations.citingId, bibliographyEntries.id))
-    .where(eq(referenceCitations.citedId, citedId))
+    .where(and(eq(referenceCitations.citedId, citedId), horsMasqueesDrizzle(bibliographyEntries.id, masquees)))
     .orderBy(desc(bibliographyEntries.year));
   
   return citations.map(c => ({
@@ -1129,6 +1145,9 @@ export async function getCitationsOf(citedId: number) {
 export async function getCitedBy(citingId: number) {
   const db = await getDb();
   if (!db) return [];
+  // Lot L2 : ni la fiche demandée ni une fiche de la réponse ne peut être masquée.
+  const masquees = await idsDesFichesMasquees();
+  if (masquees.includes(citingId)) return [];
   
   const citations = await db
     .select({
@@ -1137,7 +1156,7 @@ export async function getCitedBy(citingId: number) {
     })
     .from(referenceCitations)
     .innerJoin(bibliographyEntries, eq(referenceCitations.citedId, bibliographyEntries.id))
-    .where(eq(referenceCitations.citingId, citingId))
+    .where(and(eq(referenceCitations.citingId, citingId), horsMasqueesDrizzle(bibliographyEntries.id, masquees)))
     .orderBy(desc(bibliographyEntries.year));
   
   return citations.map(c => ({

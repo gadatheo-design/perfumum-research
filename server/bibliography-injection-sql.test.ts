@@ -40,6 +40,19 @@ vi.mock("./db", async importOriginal => ({
   createBibliographyEntry: vi.fn(async () => ({ id: 4242 })),
 }));
 
+// Lot L2 : les lectures publiques écartent les fiches masquées. Leur liste se lit
+// d'ordinaire en base ; ici elle est vide, sauf dans le test qui la remplit.
+const masquees = vi.hoisted(() => ({ ids: [] as number[] }));
+vi.mock("./db/fichesMasquees", async importOriginal => {
+  const original = await importOriginal<typeof import("./db/fichesMasquees")>();
+  return {
+    ...original,
+    idsDesFichesMasquees: vi.fn(async () => [...masquees.ids]),
+    fichesMasquees: vi.fn(async () => new Set(masquees.ids)),
+    estMasquee: vi.fn(async (id: unknown) => masquees.ids.includes(Number(id))),
+  };
+});
+
 import * as db from "./db";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
@@ -189,6 +202,24 @@ describe("les autres requêtes du routeur : valeurs de l'entrée en paramètres 
     expect(sent).toHaveLength(1);
     expect(sent[0].sql).not.toContain("9876");
     expect(sent[0].params).toEqual([9876]);
+  });
+
+  it.each([
+    ["getByMolecule", { moleculeId: 9876 }],
+    ["getByPlant", { plantId: 9876 }],
+    ["getByTerroir", { terroirId: 9876 }],
+    ["getByResearchAxis", { axisId: 9876 }],
+  ] as const)("%s : les fiches masquées sont écartées par des paramètres liés", async (name, input) => {
+    masquees.ids = [5551, 5552];
+    try {
+      await (visitor.bibliography[name] as (i: unknown) => Promise<unknown>)(input);
+    } finally {
+      masquees.ids = [];
+    }
+    expect(sent).toHaveLength(1);
+    expect(sent[0].sql).toMatch(/NOT IN \(\?, \?\)/);
+    for (const value of ["9876", "5551", "5552"]) expect(sent[0].sql).not.toContain(value);
+    expect(sent[0].params).toEqual([9876, 5551, 5552]);
   });
 });
 

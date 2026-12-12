@@ -49,3 +49,8 @@ jobs:
         run: pnpm test:db:load
       - name: Test de fumée
         run: pnpm test:smoke
+      # Lot L2 : migration, script des axes et import des sources de Ted, sur
+      # des paquets synthétiques. Ces suites écrivent dans la base jetable :
+      # elles passent après le test de fumée.
+      - name: Sources de Ted (lot L2)
+        run: pnpm test:sources

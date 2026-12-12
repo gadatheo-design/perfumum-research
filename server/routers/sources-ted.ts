@@ -1,0 +1,289 @@
+/**
+ * Lot L2 : les sources de Ted, dans l'administration. Tout est réservé
+ * (adminProcedure) ; rien de ce routeur n'est public.
+ *
+ * Étape 2 : l'import du paquet « perfumum-lot-notion/1 » en deux temps
+ * (aperçu, qui n'écrit rien ; application, avec un journal).
+ * Étape 3 : relire et valider les documents et les énoncés ; la fiche d'une
+ * Entrée. Chaque écriture archive d'abord la ligne. Aucune ne rend un
+ * document public.
+ * Étape 4 : rapprochements proposés (« Candidate »), appliqués seulement
+ * quand un administrateur les accepte.
+ */
+import { z } from "zod";
+import { TRPCError } from "@trpc/server";
+import { adminProcedure, router } from "../_core/trpc";
+import { withMysqlConnection } from "../db/mysqlPool";
+import { sqlInt } from "../db/sqlInt";
+import { apercuImport, appliquerImport, EmpreinteDifferente, PaquetIllisible } from "../sources/import";
+import {
+  changerStatutEnonce,
+  ficheEntree,
+  filtresDocuments,
+  filtresEnonces,
+  lireDocument,
+  lireEnonce,
+  listeDocuments,
+  listeEnonces,
+  modifierDocument,
+  ORIGINES_DOCUMENT,
+  STATUTS_DOCUMENT,
+  STATUTS_VALIDATION,
+} from "../sources/relecture";
+import {
+  ConflitRapprochement,
+  DECISIONS,
+  deciderRapprochement,
+  listeRapprochements,
+  proposerRapprochements,
+  resumeRapprochements,
+} from "../sources/rapprochements";
+import {
+  apercuPublicationParDoi,
+  appliquerPublicationParDoi,
+  FicheNonImportee,
+  listeImportees,
+  publierFiche,
+} from "../sources/publication";
+
+/** 40 Mo de texte : le paquet du 11.12 en fait quelques-uns. */
+const TEXTE_PAQUET = z.string().min(2).max(40_000_000);
+
+const ID = z.object({ id: z.number().int().positive() });
+const FILTRE = z.string().trim().max(255).optional();
+const PAGE = { limite: z.number().int().min(1).max(500).optional(), decalage: z.number().int().min(0).optional() };
+
+const documentsRouter = router({
+  filtres: adminProcedure.query(() => withMysqlConnection(conn => filtresDocuments(conn))),
+  liste: adminProcedure
+    .input(z.object({ type: FILTRE, nature: FILTRE, statut: FILTRE, origine: FILTRE, q: FILTRE, ...PAGE }))
+    .query(({ input }) => withMysqlConnection(conn => listeDocuments(conn, input))),
+  lire: adminProcedure.input(ID).query(({ input }) => withMysqlConnection(conn => lireDocument(conn, input.id))),
+  /** Statut (à classer, intégré, exclu) et origine. Ne touche jamais `public`. */
+  modifier: adminProcedure
+    .input(
+      ID.extend({
+        statut: z.enum(STATUTS_DOCUMENT).optional(),
+        origine: z.enum(ORIGINES_DOCUMENT).nullable().optional(),
+        origineIa: z.string().trim().max(255).nullable().optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const { id, ...changement } = input;
+      const fait = await withMysqlConnection(conn => modifierDocument(conn, id, changement, ctx.user.id));
+      if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Document introuvable ou rien à changer." });
+      return { ok: true as const };
+    }),
+});
+
+const enoncesRouter = router({
+  filtres: adminProcedure.query(() => withMysqlConnection(conn => filtresEnonces(conn))),
+  liste: adminProcedure
+    .input(
+      z.object({
+        statut: FILTRE,
+        typeRelation: FILTRE,
+        documentId: z.number().int().positive().optional(),
+        entreeId: z.number().int().positive().optional(),
+        q: FILTRE,
+        ...PAGE,
+      })
+    )
+    .query(({ input }) => withMysqlConnection(conn => listeEnonces(conn, input))),
+  lire: adminProcedure.input(ID).query(({ input }) => withMysqlConnection(conn => lireEnonce(conn, input.id))),
+  /** Canonique, À vérifier ou Rejetée, avec une date et une justification. */
+  changerStatut: adminProcedure
+    .input(
+      ID.extend({
+        statut: z.enum(STATUTS_VALIDATION),
+        date: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .refine(d => !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d), "date invalide"),
+        justification: z.string().trim().min(1).max(5000),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const { id, ...changement } = input;
+      const fait = await withMysqlConnection(conn => changerStatutEnonce(conn, id, changement, ctx.user.id));
+      if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Énoncé introuvable." });
+      return { ok: true as const };
+    }),
+});
+
+const entreesRouter = router({
+  /** Une fiche de la bibliographie, ses documents et ses énoncés ; null si elle n'existe pas. */
+  fiche: adminProcedure.input(ID).query(({ input }) => withMysqlConnection(conn => ficheEntree(conn, input.id))),
+  /** Les fiches créées par l'import : masquées ou publiées, DOI vérifié dans le paquet ou non. */
+  listeImportees: adminProcedure
+    .input(
+      z.object({
+        visibilite: z.enum(["masquees", "publiees"]).optional(),
+        doi: z.enum(["verifie", "non_verifie"]).optional(),
+        q: FILTRE,
+        ...PAGE,
+      })
+    )
+    .query(({ input }) => withMysqlConnection(conn => listeImportees(conn, input))),
+  /** Publier ou masquer une fiche créée par l'import ; la ligne d'entrees_notion est archivée d'abord. */
+  publier: adminProcedure
+    .input(ID.extend({ publique: z.boolean() }))
+    .mutation(async ({ input, ctx }) => {
+      try {
+        const fait = await withMysqlConnection(conn => publierFiche(conn, input.id, input.publique, ctx.user.id));
+        if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Cette fiche ne vient pas des sources de Ted." });
+        return { ok: true as const };
+      } catch (error) {
+        if (error instanceof FicheNonImportee) throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+        throw error;
+      }
+    }),
+  /** Lit les DOI des fiches masquées auprès d'OpenAlex et les classe ; N'ÉCRIT RIEN. Mutation : lancée par un bouton, elle dure. */
+  apercuPublicationParDoi: adminProcedure
+    .input(z.object({ ids: z.array(z.number().int().positive()).max(5000).optional() }))
+    .mutation(({ input }) => withMysqlConnection(conn => apercuPublicationParDoi(conn, { ids: input.ids }))),
+  /** Relit les DOI et ne publie que les fiches concordantes. */
+  appliquerPublicationParDoi: adminProcedure
+    .input(z.object({ ids: z.array(z.number().int().positive()).min(1).max(5000) }))
+    .mutation(({ input, ctx }) =>
+      withMysqlConnection(conn => appliquerPublicationParDoi(conn, { ids: input.ids, userId: ctx.user.id }))
+    ),
+});
+
+const rapprochementsRouter = router({
+  /** Cherche des rapprochements et écrit les nouveaux, « Candidate » ; ne touche à aucun énoncé. */
+  proposer: adminProcedure.mutation(() => withMysqlConnection(conn => proposerRapprochements(conn))),
+  resume: adminProcedure.query(() => withMysqlConnection(conn => resumeRapprochements(conn))),
+  liste: adminProcedure
+    .input(
+      z.object({
+        statut: FILTRE,
+        cibleType: FILTRE,
+        methode: FILTRE,
+        enonceId: z.number().int().positive().optional(),
+        q: FILTRE,
+        ...PAGE,
+      })
+    )
+    .query(({ input }) => withMysqlConnection(conn => listeRapprochements(conn, input))),
+  /** Accepter applique le rapprochement à l'énoncé (ligne archivée d'abord) ; rejeter ne le touche pas. */
+  decider: adminProcedure
+    .input(
+      ID.extend({
+        decision: z.enum(DECISIONS),
+        justification: z.string().trim().min(1).max(5000),
+        confiance: z.enum(["Haute", "Moyenne", "Basse"]).nullable().optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const { id, ...decision } = input;
+      try {
+        const fait = await withMysqlConnection(conn => deciderRapprochement(conn, id, decision, ctx.user.id));
+        if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Rapprochement introuvable." });
+        return { ok: true as const };
+      } catch (error) {
+        if (error instanceof ConflitRapprochement) throw new TRPCError({ code: "CONFLICT", message: error.message });
+        throw error;
+      }
+    }),
+});
+
+export const sourcesTedRouter = router({
+  documents: documentsRouter,
+  rapprochements: rapprochementsRouter,
+  enonces: enoncesRouter,
+  entrees: entreesRouter,
+
+  /** Lit le paquet et la base ; N'ÉCRIT RIEN. Mutation : le paquet est gros. */
+  apercu: adminProcedure
+    .input(z.object({ texte: TEXTE_PAQUET, nomFichier: z.string().max(255).optional() }))
+    .mutation(async ({ input, ctx }) =>
+      withMysqlConnection(conn => apercuImport(conn, input.texte, { userId: ctx.user.id }))
+    ),
+
+  /** Écrit le paquet dont l'aperçu a donné l'empreinte. */
+  appliquer: adminProcedure
+    .input(
+      z.object({
+        texte: TEXTE_PAQUET,
+        empreinte: z.string().regex(/^[0-9a-f]{64}$/),
+        nomFichier: z.string().max(255).optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      try {
+        return await withMysqlConnection(conn =>
+          appliquerImport(conn, input.texte, {
+            empreinteAttendue: input.empreinte,
+            userId: ctx.user.id,
+            nomFichier: input.nomFichier ?? null,
+          })
+        );
+      } catch (error) {
+        if (error instanceof EmpreinteDifferente) throw new TRPCError({ code: "CONFLICT", message: error.message });
+        if (error instanceof PaquetIllisible) throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+        throw error;
+      }
+    }),
+
+  /** Les derniers imports, du plus récent au plus ancien. */
+  imports: adminProcedure
+    .input(z.object({ limite: z.number().int().min(1).max(200).default(50) }).optional())
+    .query(async ({ input }) => {
+      const limite = sqlInt(input?.limite ?? 50, { min: 1, max: 200 });
+      return withMysqlConnection(async conn => {
+        const [rows] = await conn.query(
+          `SELECT i.id, i.empreinte, i.format, i.paquet_cree_le AS paquetCreeLe, i.paquet_origine AS paquetOrigine,
+                  i.nom_fichier AS nomFichier, i.statut, i.comptes, i.applique_par AS appliquePar, i.debut, i.fin,
+                  (SELECT COUNT(*) FROM sources_import_journal j WHERE j.import_id = i.id) AS lignesJournal
+             FROM sources_imports i ORDER BY i.id DESC LIMIT ${limite}`
+        );
+        return rows as Array<{
+          id: number;
+          empreinte: string;
+          format: string;
+          paquetCreeLe: string | null;
+          paquetOrigine: string | null;
+          nomFichier: string | null;
+          statut: string;
+          comptes: unknown;
+          appliquePar: number | null;
+          debut: Date;
+          fin: Date | null;
+          lignesJournal: number;
+        }>;
+      });
+    }),
+
+  /** Le journal d'un import. */
+  journal: adminProcedure.input(z.object({ importId: z.number().int().positive() })).query(async ({ input }) =>
+    withMysqlConnection(async conn => {
+      const [imports] = await conn.query(
+        `SELECT id, empreinte, format, paquet_cree_le AS paquetCreeLe, paquet_origine AS paquetOrigine,
+                nom_fichier AS nomFichier, statut, comptes, applique_par AS appliquePar, debut, fin
+           FROM sources_imports WHERE id = ?`,
+        [input.importId]
+      );
+      const [lignes] = await conn.query(
+        "SELECT rang, action, objet, cle, detail FROM sources_import_journal WHERE import_id = ? ORDER BY rang",
+        [input.importId]
+      );
+      return {
+        import: ((imports as Record<string, unknown>[])[0] ?? null) as null | {
+          id: number;
+          empreinte: string;
+          format: string;
+          paquetCreeLe: string | null;
+          paquetOrigine: string | null;
+          nomFichier: string | null;
+          statut: string;
+          comptes: unknown;
+          appliquePar: number | null;
+          debut: Date;
+          fin: Date | null;
+        },
+        lignes: lignes as Array<{ rang: number; action: string; objet: string; cle: string | null; detail: string | null }>,
+      };
+    })
+  ),
+});
