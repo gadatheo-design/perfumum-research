@@ -1,8 +1,10 @@
 # Rapport du lot P — des pages rapides
 
-Branche `claude/ecstatic-thompson-un2jx4`, partie de `main` (`319dfd8`, après la fusion des pull requests #7 et #8). Pull request en brouillon : #10, « Lot P — des pages rapides ». Rapport écrit le 10.12.2026.
+Branche `claude/ecstatic-thompson-un2jx4`, partie de `main` (`319dfd8`, après la fusion des pull requests #7 et #8). Pull request en brouillon : #10, « Lot P — des pages rapides ». Rapport écrit le 10.12.2026, complété le 12.12 (section « Suite du 12.12 » : fusion de `main`, mesure sur les volumes réels).
 
 ## L'essentiel
+
+> **Suite du 12.12.** Avec les volumes réels relevés par Cowork, deux lectures publiques dépassaient 2 Mo ; elles sont réglées et aucune ne dépasse plus 2 Mo. Les chiffres de cette section-ci sont ceux du 10.12 ; ceux du 12.12 sont dans la section « Suite du 12.12 ».
 
 - **Aucune procédure publique ne renvoie plus de 2 Mo** sur la base de test à l'échelle : 11 avant, 0 après. 724 lectures publiques sont appelées, sans argument, avec la plus grande limite acceptée, puis avec toutes leurs options : 823 réponses pesées. 21 appels ne rendent rien à peser (15 dépendent d'une source externe, coupée dans la session ; 5 répondent « ligne introuvable » ; 1 n'a pas d'argument valide). La plus lourde pèse 1,7 Mo (`advancedSearch.crossSearch`).
 - **La recherche de l'en-tête** fait un appel, `search.rapide` : 20 résultats par type et le total. Elle ne télécharge plus aucune liste.
@@ -424,6 +426,220 @@ SELECT COUNT(*) AS total,
        SUM(concentration REGEXP '^[0-9]' AND (concentration + 0 < 0.0001 OR concentration + 0 > 0.1)) AS hors_des_curseurs
   FROM molecules;
 ```
+
+## Suite du 12.12 : mise à jour sur `main`, mesure sur les volumes réels
+
+Demandée après la relecture de Cowork du 12.12. Même branche, même pull request (#10).
+
+### En bref
+
+- **`main` est fusionné dans la branche** (lot E étape 7, lots L et L2, requêtes paramétrées), avec trois conflits réglés en gardant les deux côtés.
+- **La base à l'échelle porte maintenant les comptes réels** relevés par Cowork : 24 tables, de 49 011 descripteurs Pyrfume à 0 ligne pour `molecule_recettes`, et la taille moyenne d'une ligne pour 21 d'entre elles.
+- **Avec ces volumes, deux lectures publiques dépassaient 2 Mo** : `research.getTransformationRecipeImpacts` (4,3 Mo) et `advancedSearch.crossSearch` (2,8 Mo). Les deux sont réglées : une page de liaisons avec son total pour la première, 1 000 lignes au plus par liste pour la seconde, totaux exacts. **Aucune lecture publique ne dépasse 2 Mo** : 724 procédures, 825 réponses pesées.
+- **Les quatre pages de liste restent sous 500 Ko** : Molécules 454 Ko, Plantes 15 Ko, Recettes 23 Ko, Conservation 125 Ko (Parcours olfactif : 321 Ko).
+- **La plus proche de la limite est `bibliography.list`** : 1,77 Mo pour les 1 687 fiches, sans plafond. Elle dépassera 2 Mo vers 1 900 fiches. Non changée ; à décider (plus bas).
+
+### La fusion de `main` : conflits et résolution
+
+Commit `b045120`, fusion de `main` (`62ea70a`) dans la branche (`5df198d`).
+
+| Fichier | Conflit | Résolution |
+|---|---|---|
+| `package.json` | `test:smoke` : `main` y avait ajouté `server/fiches-masquees.test.ts` (lot L2), la branche ses sept suites du lot P. `main` ajoutait aussi `fil-ariane` et `test:sources`. | Les deux listes réunies ; `fil-ariane` et `test:sources` gardés. Overrides pnpm inchangés des deux côtés. |
+| `CLAUDE.md` | Les deux côtés avaient ajouté des notes « À savoir » et des lignes au tableau des lots. | Toutes les notes gardées. Tableau des lots dans l'ordre A, B, E0, D0, E (ligne de `main` : étape 7 fusionnée), L, L2, P, D, C. |
+| `docs/admin/procedures-publiques.tsv` | Fichier généré, modifié des deux côtés. | Refait par `pnpm inventaire:procedures` sur l'arbre fusionné : 724 lectures publiques ; 713 procédures publiques, 324 réservées, 11 exceptions listées. |
+
+Sans conflit de texte, mais vérifié :
+
+- **Les six fichiers communs avec la pull request #9** (`GlobalSearch.tsx`, `PlantsContent.tsx`, `Molecules.tsx`, `ParcoursOlfactif.tsx`, `GlobalSearchAdvanced.tsx`, `linkifyMolecules.tsx`) : git les a fusionnés seul. Les liens repointés par la #9 sont présents (`/molecules/<id>`, `/plantes/<id>`, `/recette/<id>`, `/profils-terpeniques`, `/programmes-recherche/resines-cbd`) ; il ne reste ni `/molecule/<id>` ni `/plants/<id>`. Les chargements paginés du lot P sont gardés.
+- **Client OpenAlex (lot L) et requêtes paramétrées (#12)** : aucun fichier du lot P ne les touche.
+- **Fiches masquées (lot L2)** : aucune procédure modifiée par le lot P ne lit `bibliography_entries`. `server/fiches-masquees.test.ts` passe, sur MySQL 8 (dans `pnpm test:smoke`) et sur TiDB 8.5.0.
+- **Plan du site** : le lot P ne le modifie pas ; `server/plan-du-site.test.ts` et les tests qui comptent ses lignes passent dans `pnpm test`.
+
+Vérifications refaites sur l'arbre fusionné, avant d'aller plus loin : `pnpm check` sans erreur ; `pnpm test` 164 fichiers, 2 106 tests passés, 1 ignoré ; `pnpm build:standalone` passe ; `pnpm test:smoke` 12 fichiers, 118 tests ; `pnpm test:sources` 6 fichiers, 30 tests ; `pnpm test:standalone` 2 fichiers, 158 tests ; `POIDS_EXIGER_ECHELLE=1 pnpm test:poids` vert (ancien profil) ; suites du lot et fiches masquées sur TiDB 8.5.0, 5 fichiers, 56 tests.
+
+### Le profil corrigé
+
+`deploy/test-db/echelle-reelle.json`, champ `origine` : « Comptes de la copie de la vraie base du 14.11.2026, relevés par Cowork le 12.12.2026 : nombre de lignes et taille moyenne d'une ligne (toutes les colonnes, en JSON), comptes seulement, aucun contenu. »
+
+| Table | Profil du 10.12 | Profil du 12.12 | Octets par ligne visés |
+|---|---|---|---|
+| `pyrfume_olfactory_descriptors` | 300 | 49 011 | 211 |
+| `plant_molecules` | 40 000 (estimé) | 31 484 | 357 |
+| `bibliography_entity_links` | 300 | 11 151 | 209 |
+| `molecules` | 7 473 | 7 473 | 3 185 |
+| `transformation_recipe_impacts` | 300 | 7 458 | 447 |
+| `pyrfume_molecule_mapping` | 300 | 7 373 | 275 |
+| `molecules_recettes` | 12 300 (estimé) | 4 326 | 240 |
+| `plants` | 3 782 | 3 782 | 2 432 |
+| `olfactive_emissions` | 300 | 1 967 | 636 |
+| `molecule_analytical_methods` | 300 | 1 906 | 320 |
+| `plant_terroirs` | 300 | 1 758 | 296 |
+| `bibliography_entries` | 300 | 1 687 | 1 049 |
+| `pyrfume_embeddings` | 300 | 1 042 | 1 083 |
+| `citations` | 300 | 741 | 366 |
+| `analytics_events` | 300 | 714 | 282 |
+| `tps_molecule_links` | 300 | 682 | 164 |
+| `raw_materials` | 300 | 631 | 2 505 |
+| `bibliography_cross_citations` | 300 | 622 | 350 |
+| `recettes` | 492 | 492 | 1 101 |
+| `recette_molecules` | 12 300 (estimé) | 406 | 133 |
+| `tps_genes` | 300 | 307 | 355 |
+| `terroirs` | 300 | 93 | — |
+| `accords` | 300 | 32 | — |
+| `molecule_recettes` | 12 300 (estimé) | 0 | — |
+
+Les autres tables gardent 300 lignes, ce qu'aucune ne dépasse sur la vraie base. La base à l'échelle compte 215 539 lignes (174 148 avec l'ancien profil).
+
+**La taille des lignes.** Le chargeur (`deploy/test-db/taille-des-lignes.mjs`) allonge les textes libres de chaque ligne, à parts égales, jusqu'à la taille visée, en respectant la longueur déclarée de chaque colonne. Ne s'allongent ni un identifiant, ni un nom, ni un code, ni une colonne que le code interprète (numéro CAS, adresse, DOI…), ni une colonne d'index unique, ni une étiquette rangée en texte. Deux ajustements ont été faits en chemin, chacun avec son test :
+
+1. `pyrfume_embeddings` n'a pas de texte libre : son poids réel est un vecteur. Sa colonne `embedding_vector` reçoit un tableau de nombres.
+2. Une première version allongeait aussi `molecules.family`, `chemicalFamily` et `olfactiveProfile`, des étiquettes rangées en `text`. Chaque molécule synthétique apportait alors une famille longue et unique aux listes de filtres : `/molecules` passait à 1,3 Mo et `/parcours-olfactif` à 0,9 Mo, ce que la vraie base ne ferait pas (une famille y a peu de valeurs distinctes). Un nom de colonne qui contient famille, classe, catégorie, genre, ordre, origine, région, pays, profil, étiquette ou émotion n'est plus allongé ; la ligne garde sa taille par ses autres textes.
+
+`server/base-a-l-echelle.test.ts` (dans `pnpm test:poids`) vérifie la base chargée : chaque compte à 2 % près, et la taille moyenne de chaque table à 90 % au moins de la cible. 46 tests, tous verts.
+
+**Limite qui demeure** : le contenu reste synthétique. Les valeurs distinctes d'une étiquette sont plus nombreuses que dans la vraie base (une par ligne), ce qui surestime les listes de filtres ; les noms sont courts (11 octets en moyenne), ce qui sous-estime une liste de noms. Seule la mesure de Cowork sur une copie de la vraie base tranche.
+
+### Mesures avant et après correction
+
+Trois états, sur la base à l'échelle : le profil du 10.12 (fichiers versionnés le 10.12), le profil du 12.12 avant les correctifs de cette suite, et l'état final. Plus lourde réponse de chaque procédure, en Mo.
+
+| Procédure | 10.12 | 12.12, avant | Après | Pages |
+|---|---|---|---|---|
+| `research.getTransformationRecipeImpacts` | 0,15 | **4,26** (7 458 lignes) | 0,11 (200 lignes au plus) | `/transformations-moleculaires` |
+| `advancedSearch.crossSearch` | 1,65 | **2,81** (7 474 molécules) | 0,41 (1 000 par liste) | `/`, `/recherche-croisee` |
+| `bibliography.list` | 0,28 | 1,77 | 1,77 (1 687 fiches) | `/bibliographie`, `/graphe-relations`, `/reseau-axes`, `/axes-recherche/:code` |
+| `visualizations.getChemicalClassVsOlfactiveFamily` | 0,54 | 1,70 | 0,54 | `/visualisations-correlation` |
+| `crossLinks.getSimilarMolecules` | 1,02 | 1,43 | 1,46 | `/molecules/:id` |
+| `network.getMoleculePlantTerroirNetwork` | 1,40 | 1,40 | 1,38 | `/reseau-molecules-plantes`, `/vue-connexions` |
+| `advancedSearch.moleculesByPlant` | 1,10 | 1,36 | 1,37 | `/relations-molecule-plante` |
+| `molecules.listPage` (500 lignes) | 0,90 | 1,29 | 1,31 | 60 écrans (`useAllMolecules`) |
+| `advancedSearch.rawMaterialsByMolecule` | 0,91 | 1,22 | 1,23 | `/relations-molecule-plante` |
+| `ghostVarietyExtended.searchMolecules` | 0,59 | 1,17 | 0,59 | `/herbier-des-disparus/:id` |
+| `plants.getWithGPS` | 1,08 | 1,13 | 1,11 | `/carte-plantes-gps` |
+| `network.getNetworkEntities` | 1,13 | 1,12 | 1,10 | `/graphe-terroir-plante-molecule` |
+| `ifraRestrictions.list` | 0,84 | 1,08 | 1,10 | `/ifra` |
+| `molecules.catalogueFacets` | 0,27 | 1,08 | 0,27 | `/molecules` |
+
+Compte : au-dessus de 2 Mo, 0 (10.12), 2 (12.12 avant), **0 après** ; au-dessus de 1 Mo, 6, 18, 12. Le fichier complet est `docs/perf/reponses-publiques.tsv`.
+
+Les tables que la relecture demandait de surveiller :
+
+- **`pyrfume_*`** : `pyrfume.*` ne rend une table entière nulle part en public ; la plus lourde lecture reste sous 0,1 Mo.
+- **`transformation_recipe_impacts`** : c'était le premier dépassement, réglé.
+- **`raw_materials`** (631 lignes de 2,5 Ko) : `rawMaterials.getAll` pèse 0,79 Mo ; les pages `/matieres-premieres` et `/comparaison-extractions` passent de 320 Ko à 810 Ko au premier affichage.
+- **`olfactive_emissions`**, **`bibliography_entity_links`** : aucune de leurs lectures publiques ne dépasse 20 Ko. À côté, `bibliography.exportBibTeX` (publique, toutes les fiches en BibTeX) pèse 0,76 Mo.
+- **`bibliography.list`** : 1,77 Mo, voir plus bas.
+
+Les deux correctifs :
+
+- **`research.getTransformationRecipeImpacts`** rend une page : 50 liaisons par défaut, 200 au plus, avec `total`, `limit` et `offset` ; les filtres passent en paramètres liés et les identifiants doivent être des entiers positifs. L'onglet « Impacts recettes » de `/transformations-moleculaires` affiche le total (« Total liaisons ») et feuillette la liste par 50, « Précédentes » / « Suivantes ». Toutes les liaisons restent lisibles.
+- **`advancedSearch.crossSearch`** rend 1 000 lignes au plus par liste (terroirs, plantes, molécules), avec un décalage par type (`offsets`) ; `stats` garde les totaux exacts et dit par `listesTronquees` quand une liste est coupée. La fonction ne lit plus que les colonnes dont elle se sert, et les terroirs de chaque plante une seule fois (elle faisait 31 484 × 1 758 comparaisons sur la vraie base). La page `/recherche-croisee` compte avec les totaux et feuillette chaque onglet par tranches de 1 000 ; le panneau de l'accueil, qui montre six lignes par type, n'en demande que six. Sans filtre, toutes les molécules restent lisibles, 1 000 à la fois.
+
+### Page par page
+
+Premier affichage, sur la base à l'échelle, profil du 10.12 puis état final :
+
+| Page | 10.12 | Après | Réponse la plus lourde après |
+|---|---|---|---|
+| `/molecules` | 438 Ko | 454 Ko | `molecules.catalogueFacets`, 275 Ko |
+| `/plantes` | 14 Ko | 15 Ko | `plants.catalogue`, 14 Ko |
+| `/recettes` | 18 Ko | 23 Ko | `recettes.catalogue`, 22 Ko |
+| `/conservation` | 57 Ko | 125 Ko | `plantVarieties.getExclusiveMolecules`, 114 Ko |
+| `/parcours-olfactif` | 324 Ko | 321 Ko | `parcoursOlfactif.getFilterOptions`, 153 Ko |
+| `/recherche-croisee` | 1 851 Ko | 569 Ko | `advancedSearch.crossSearch`, 415 Ko |
+| `/transformations-moleculaires` | 70 Ko | 70 Ko | l'onglet des liaisons n'est pas ouvert au premier affichage |
+| `/bibliographie` | 519 Ko | 2 040 Ko | `bibliography.list`, 1 810 Ko |
+
+Avec la première version du profil (étiquettes allongées), `/molecules` pesait 1 296 Ko et `/parcours-olfactif` 926 Ko ; c'était le profil, pas les pages (voir plus haut).
+
+**55 pages publiques chargent plus de 500 Ko** au premier affichage (52 avec le profil du 10.12). Quatre passent au-dessus : `/matieres-premieres` et `/comparaison-extractions` (`rawMaterials.getAll`, 631 matières de 2,5 Ko), `/evolution-recettes` et `/laboratoire/recettes` (`recettes.list`, 552 Ko). Une passe en dessous (`/analyses`). Les pages qui calculent sur toutes les molécules montent, jusqu'à 120 % : leurs colonnes demandées comptent des textes libres, plus longs maintenant. La plus lourde reste `/graphe-plante-molecule` (8,5 Mo, 31 484 liaisons au lieu de 40 000). La liste complète est `docs/perf/pages-publiques.tsv`.
+
+### Ce qui dépasse encore 2 Mo
+
+**Aucune réponse publique.** Les plus proches :
+
+- **`bibliography.list` : 1,77 Mo** pour 1 687 fiches, toutes rendues : la procédure accepte une `limit` sans plafond et n'en impose aucune. À 1 049 octets par fiche, elle passera 2 Mo vers 1 900 fiches, soit environ 220 de plus que l'import du 12.12. Elle n'est pas changée ici : ses quatre pages (`/bibliographie`, `/graphe-relations`, `/reseau-axes`, `/axes-recherche/:code`) filtrent et comptent sur toutes les fiches dans le navigateur, et les passer au serveur est un travail par page. Elle porte le filtre des fiches masquées (lot L2), qui reste en place. À décider avant le prochain import (plus bas).
+- **`crossLinks.getSimilarMolecules` : 1,46 Mo** avec la plus grande limite acceptée (sans plafond, déjà relevé au 10.12).
+- **`network.getMoleculePlantTerroirNetwork` : 1,38 Mo**, `advancedSearch.moleculesByPlant` : 1,37 Mo.
+
+**Pages au-dessus de 2 Mo au premier affichage**, en somme de leurs réponses (aucune réponse seule ne dépasse 2 Mo) : 28 pages, surtout les écrans qui chargent toutes les molécules par pages de 500 (`useAllMolecules`), les deux graphes de liaisons et `/graphe-relations`, `/reseau-axes` (qui lisent `bibliography.list`). `/bibliographie` est juste en dessous (2 040 Ko). Ce n'est pas le critère du brief ; c'est le point 1 de « Ce qui reste ouvert ».
+
+### Ce qui est fait, commit par commit
+
+| Commit | Objet |
+|---|---|
+| `b045120` | Fusion de `main` : conflits de `package.json`, `CLAUDE.md`, inventaire refait. |
+| `3dca23e` | Tests rouges : la base à l'échelle porte les volumes réels et la taille des lignes (`server/profil-echelle.test.ts`, `server/base-a-l-echelle.test.ts`, ajouté à `pnpm test:poids` et à `DB_DEPENDENT_TESTS`). |
+| `c467593` | Profil aux comptes réels, allongement des lignes, vecteur des embeddings. |
+| `3de1248` | Tests rouges : liaisons transformation-recette et recherche croisée bornées. |
+| `affec4b` | Liaisons transformation-recette : une page de 50 et leur total. |
+| `cde011a` | Recherche croisée : 1 000 lignes au plus par liste, toutes comptées. Corrige aussi le test rouge, qui supposait moins de 1 000 lignes par liste. |
+| `0df9ac8` | Test rouge : le chargeur n'allonge pas les étiquettes rangées en texte. |
+| `2f5b274` | Base à l'échelle : les étiquettes ne s'allongent plus. |
+| `f9f613a` | Test du parcours olfactif : la seconde page suit le nombre de terroirs (93 dans la vraie base, 300 dans l'ancien profil). |
+| (ce commit) | Mesures refaites, `CLAUDE.md`, cette section. |
+
+Chaque test rouge a été poussé avant son correctif (règle 9).
+
+### Vérifications
+
+Sur l'arbre final, en local (MySQL 8 et TiDB 8.5.0 dans Docker) :
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm check` | Aucune erreur. |
+| `pnpm test` | 165 fichiers, 2 160 tests passés, 1 ignoré. |
+| `pnpm build:standalone`, `pnpm build` | Passent. |
+| `pnpm test:smoke` (MySQL 8) | 12 fichiers, 121 tests passés, fiches masquées comprises. |
+| `pnpm test:sources` | 6 fichiers, 30 tests passés. |
+| `pnpm test:standalone` | 2 fichiers, 158 tests passés : aucune requête vers Manus, garde de l'administration, chaque page publique ouverte sans session (dont `/transformations-moleculaires` et `/recherche-croisee`). |
+| `POIDS_EXIGER_ECHELLE=1 pnpm test:poids` (base à l'échelle, profil du 12.12) | 4 fichiers, 62 tests passés : profil vérifié (46 tests), 724 lectures publiques, 825 réponses pesées, aucune au-dessus de 2 Mo, les cinq pages de liste sous 500 Ko, parcours du Parcours olfactif dans Chromium. |
+| Suites du lot et fiches masquées sur TiDB 8.5.0 | 5 fichiers, 59 tests passés. |
+| `server/reponses-bornees.test.ts` | 24 tests, verts sur la petite base, la base à l'échelle et TiDB. |
+| `node deploy/verifier-tidb.mjs` sur TiDB 8.5.0 | « OK » aux deux lignes de l'ordre alphabétique naturel ; 22 OK, 2 écarts (`getExclusiveMolecules`, qui attend les chiffres de la vraie base, comme au 10.12). |
+| `pnpm mesure:reponses`, `pnpm mesure:pages` | Refaits sur la base à l'échelle ; fichiers versionnés. |
+| `pnpm inventaire:procedures` | Rejoué : inventaire inchangé. |
+| Intégration continue | Voir la pull request. |
+
+Un incident de méthode : une première série de mesures a été faussée parce que j'ai lancé la seconde pendant que la première finissait ; en s'arrêtant, la première a arrêté la base sous la seconde. Les mesures de ce rapport viennent d'une série lancée seule, sans erreur.
+
+### Ce qui n'a pas pu être vérifié
+
+- **La vraie base** : les comptes sont réels, le contenu synthétique. Les poids réels dépendent de la longueur des noms et du nombre de valeurs distinctes ; Cowork peut rejouer les requêtes 1 et 2 sur une copie qui ne quitte pas sa machine.
+- **TiDB Cloud** : la collation est essayée sur TiDB 8.5.0 en conteneur. La marche à suivre plus bas le vérifie sur la base déployée.
+- **`pnpm test:integration` en entier** : non relancé ; il garde ses échecs connus, qui attendent des données réelles. `server/crossSearch.test.ts` garde ses trois échecs (« France », « alcohol », « lavande »), les mêmes sans ma modification.
+- **Le mode Manus** : `pnpm build` passe ; aucune page n'a été ouverte dans ce mode.
+
+### Réponses de Cowork aux requêtes 3, 5, 6 et 7
+
+- **Requête 3** (volumes) : reprise dans le profil (plus haut). Les estimations du 10.12 étaient hautes pour les liaisons (40 000 au lieu de 31 484 ; 12 300 au lieu de 4 326 et 406) et basses pour les autres tables.
+- **Requête 5** : 491 molécules contiennent « lin ». La recherche rapide en rend 20 par type et le total.
+- **Requête 6** : l'ordre attendu commence par « (±)-Epoxyisophorone », puis les noms en « (+)- ». La requête 6 est la clé de tri de `ordreNaturel()` : c'est donc l'ordre que rendent les listes publiques sur la vraie base, la ponctuation avant les lettres.
+- **Requête 7** : sur 7 473 molécules, 7 383 n'ont pas de concentration (la page les montre toujours) ; 85 ont une valeur qui commence par un chiffre, dont **17 hors des curseurs par défaut** (0,0001 à 0,1 %) : la page Molécules ne les montre pas tant qu'on ne touche pas au curseur. C'était le cas avant le lot ; je ne l'ai pas changé. À décider (plus bas).
+
+### Ce qui reste ouvert, et décisions pour vous
+
+1. **`bibliography.list`** : la plafonner et passer ses quatre pages au serveur avant le prochain import, ou attendre la mesure de Cowork. Sans changement, la réponse passera 2 Mo vers 1 900 fiches.
+2. **Les 17 molécules cachées par les curseurs par défaut** de `/molecules` : élargir la plage par défaut (aucune molécule cachée tant qu'on ne filtre pas), ou garder le comportement actuel.
+3. **55 pages au-dessus de 500 Ko**, dont 28 au-dessus de 2 Mo en somme : déjà ouvert au 10.12 (point 1 de « Ce qui reste ouvert »). Les volumes réels l'aggravent pour les écrans qui calculent sur toutes les molécules.
+4. **`rawMaterials.getAll`** (0,79 Mo, 631 matières entières) : deux pages au-dessus de 500 Ko.
+
+### Après la fusion : marche à suivre pour Ted
+
+La fusion de la pull request déclenche le déploiement sur Render. Une fois le déploiement terminé :
+
+1. Ouvrir le service sur Render, onglet **Shell**.
+2. Lancer :
+
+   ```bash
+   node deploy/verifier-tidb.mjs
+   ```
+
+3. Lire les deux lignes qui commencent par « ordre alphabétique naturel ». Chacune doit commencer par **« OK »**. La première compare six noms écrits dans la requête à l'ordre attendu ; la seconde affiche les premières molécules de la base, à lire.
+4. Si l'une dit « ÉCART », ne rien changer et transmettre la ligne : elle dit ce que TiDB Cloud a renvoyé. Le script ne fait que lire (des `SELECT`, des `SHOW`, des `EXPLAIN`) et n'affiche ni l'adresse de la base ni son hôte.
+
+Les lignes « ÉCART » de `getExclusiveMolecules` sont attendues tant que les chiffres de référence n'ont pas été relevés sur la vraie base.
 
 ## Annexe — écrans qui chargent une liste entière, et colonnes demandées
 

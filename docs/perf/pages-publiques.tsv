@@ -1,5 +1,5 @@
 route	adresse	reponses	octets	octets_transferes	la_plus_lourde	octets_de_la_plus_lourde	defaut
-/	/	6	417933	26570	advancedSearch.getCrossSearchFilterOptions	159994	
+/	/	6	422703	26457	advancedSearch.getCrossSearchFilterOptions	157102	
 /a-propos	/a-propos	0	0	0		0	
 /absorbe-x	/absorbe-x	0	0	0		0	
 /absorbe-x/guide-laboratoire	/absorbe-x/guide-laboratoire	0	0	0		0	
@@ -9,16 +9,16 @@ route	adresse	reponses	octets	octets_transferes	la_plus_lourde	octets_de_la_plus
 /absorbe-x/odeurs-perdues	/absorbe-x/odeurs-perdues	0	0	0		0	
 /absorbe-x/patrimoine	/absorbe-x/patrimoine	0	0	0		0	
 /absorbe-x/quantique	/absorbe-x/quantique	0	0	0		0	
-/accords-dedies	/accords-dedies	2	283235	13691	aromaticAccords.list	194600	
+/accords-dedies	/accords-dedies	2	203863	9475	aromaticAccords.list	194600	
 /accords-experimentaux	/accords-experimentaux	1	110028	6368	experimentalAccords.list	110028	
 /affirmations-et-preuves	/affirmations-et-preuves	1	34128	2302	research.getClaims	34128	
-/alternatives-durables	/alternatives-durables	3	1062655	51215	sustainableAlternatives.listThreatenedWithAlternatives	846893	
-/analyses	/analyses	1	695234	43054	molecule.getAllRelationships	695234	
+/alternatives-durables	/alternatives-durables	3	1093337	58778	sustainableAlternatives.listThreatenedWithAlternatives	877575	
+/analyses	/analyses	1	244182	14248	molecule.getAllRelationships	244182	
 /analyses-pedologiques	/analyses-pedologiques	2	263084	10993	tobacco.getSoilAnalyses	262995	
-/anciennes/accords	/anciennes/accords	1	88634	5463	accords.list	88634	
-/anciennes/plantes	/anciennes/plantes	9	1520808	88635	plants.listPage	185640	
-/anciennes/terroirs	/anciennes/terroirs	10	1179601	67052	terroirs.getAll	239096	
-/anciennes/varietes	/anciennes/varietes	6	1252679	51864	plantVarieties.getWithFilters	869028	
+/anciennes/accords	/anciennes/accords	1	9262	779	accords.list	9262	
+/anciennes/plantes	/anciennes/plantes	9	1584860	97508	plants.listPage	193231	
+/anciennes/terroirs	/anciennes/terroirs	10	1185606	78508	plantTerroirs.getAll	149007	
+/anciennes/varietes	/anciennes/varietes	6	1282509	57856	plantVarieties.getWithFilters	889796	
 /arbre-genealogique	/arbre-genealogique	1	104813	6966	genealogy.getGraphData	104813	
 /archives	/archives	0	0	0		0	
 /archives-olfactives	/archives-olfactives	3	55029	3290	olfactiveArchives.listTraditions	33043	
@@ -28,20 +28,20 @@ route	adresse	reponses	octets	octets_transferes	la_plus_lourde	octets_de_la_plus
 /atlas	/atlas	1	58	58	storylines.list	58	
 /axes-recherche	/axes-recherche	3	232328	13816	researchAxes.list	231778	
 /axes-recherche/:code	/axes-recherche/code-1	3	111	55	researchEntries.getNextCode	41	
-/bibliographie	/bibliographie	5	531041	35215	bibliography.list	295833	
-/bibliographie/export	/bibliographie/export	16	1931355	108937	recettes.list	377883	
+/bibliographie	/bibliographie	5	2088800	135018	bibliography.list	1853555	
+/bibliographie/export	/bibliographie/export	16	2118610	119688	recettes.list	565138	
 /bibliographie/frise	/bibliographie/frise	2	245	147	timeline.getTimelineData	144	
-/bio-mineralis	/bio-mineralis	1	88634	5463	accords.list	88634	
+/bio-mineralis	/bio-mineralis	1	9262	779	accords.list	9262	
 /botanique-critique	/botanique-critique	0	0	0		0	
 /calculateur	/calculateur	0	0	0		0	
 /calendrier-recherche	/calendrier-recherche	2	144695	10861	milestones.listResearch	144367	
 /carte-europeana	/carte-europeana	2	6301	2117	europeana.thematicConfig	5152	
-/carte-interactive-terroirs	/carte-interactive-terroirs	3	263999	13975	terroirs.getAll	239096	
+/carte-interactive-terroirs	/carte-interactive-terroirs	3	221967	13271	plantTerroirs.getAll	149007	
 /carte-origines-molecules	/carte-origines-molecules	1	202848	9010	geographicOrigins.listWithMoleculeCount	202848	
-/carte-plantes-gps	/carte-plantes-gps	1	1134299	61521	plants.getWithGPS	1134299	
-/carte-terroirs	/carte-terroirs	3	336456	15761	terroirs.getAll	239096	
-/carte-terroirs-plantes	/carte-terroirs-plantes	3	263999	13975	terroirs.getAll	239096	
-/carte-terroirs-recherche	/carte-terroirs-recherche	8	1329499	91048	plants.listPage	176629	
+/carte-plantes-gps	/carte-plantes-gps	1	1166325	62308	plants.getWithGPS	1166325	
+/carte-terroirs	/carte-terroirs	3	170215	7158	dashboard.getKoppenStats	97255	
+/carte-terroirs-plantes	/carte-terroirs-plantes	3	221967	13271	plantTerroirs.getAll	149007	
+/carte-terroirs-recherche	/carte-terroirs-recherche	8	1393551	95334	plants.listPage	184435	
 /carte-varietes	/carte-varietes	1	324995	16547	plantVarieties.getAll	324995	
 /chemotypes	/chemotypes	2	298532	15468	chemotypes.getAll	286074	
 /chimie-tabac	/chimie-tabac	0	0	0		0	
@@ -49,35 +49,35 @@ route	adresse	reponses	octets	octets_transferes	la_plus_lourde	octets_de_la_plus
 /chronologie-botanique	/chronologie-botanique	0	0	0		0	
 /cigarettes-historiques	/cigarettes-historiques	1	184721	9884	research.getHistoricCigarettes	184721	
 /collaborations	/collaborations	0	0	0		0	
-/comparaison-avancee	/comparaison-avancee	15	2054522	104816	molecules.listPage	137618	
-/comparaison-extractions	/comparaison-extractions	1	327189	20366	rawMaterials.getAll	327189	
-/comparaison-molecules	/comparaison-molecules	17	3116751	150696	recettes.list	377883	
+/comparaison-avancee	/comparaison-avancee	15	3038643	151026	molecules.listPage	203384	
+/comparaison-extractions	/comparaison-extractions	1	827074	53203	rawMaterials.getAll	827074	
+/comparaison-molecules	/comparaison-molecules	17	4288127	196196	recettes.list	565138	
 /comparaison-molecules-avancee	/comparaison-molecules-avancee	15	1429539	42923	molecules.listPage	95746	
-/comparaison-molecules-simple	/comparaison-molecules-simple	15	3358634	190392	molecules.listPage	224938	
-/comparaison-plantes	/comparaison-plantes	8	1313874	82809	plants.listPage	174640	
-/comparaison-radar	/comparaison-radar	15	2054522	104816	molecules.listPage	137618	
-/comparaison-recettes	/comparaison-recettes	16	2432406	129478	recettes.list	377883	
+/comparaison-molecules-simple	/comparaison-molecules-simple	15	6909944	288312	molecules.listPage	462316	
+/comparaison-plantes	/comparaison-plantes	8	1393939	96271	plants.listPage	184945	
+/comparaison-radar	/comparaison-radar	15	3038643	151026	molecules.listPage	203384	
+/comparaison-recettes	/comparaison-recettes	16	3603782	186858	recettes.list	565138	
 /comparaison-spectres	/comparaison-spectres	1	120497	8350	tobacco.getMsSpectra	120497	
 /comparaison-terpenes	/comparaison-terpenes	1	163828	8912	terpeneComparison.list	163828	
 /comparateur	/comparateur	0	0	0		0	
-/comparateur-avance	/comparateur-avance	16	2320898	123925	recettes.list	377883	
+/comparateur-avance	/comparateur-avance	16	3492274	172524	recettes.list	565138	
 /comparateur-landraces	/comparateur-landraces	2	414369	22478	tobacco.getLandraces	272631	
-/comparateur-terpenes	/comparateur-terpenes	15	3789812	168317	molecules.listPage	253821	
+/comparateur-terpenes	/comparateur-terpenes	15	8324316	313937	molecules.listPage	556913	
 /composes-perique	/composes-perique	1	33	37	research.getPeriqueCompounds	33	
 /connexion	/connexion	0	0	0		0	
-/conservation	/conservation	3	58224	7541	plantVarieties.getExclusiveMolecules	48057	
+/conservation	/conservation	3	127729	16151	plantVarieties.getExclusiveMolecules	117292	
 /contact	/contact	0	0	0		0	
 /contribuer	/contribuer	0	0	0		0	
 /corpus-burkina	/corpus-burkina	1	33	37	plants.getByOrigin	33	
-/correlations	/correlations	4	40579	3814	correlations.getCrossDomainMolecules	31752	
+/correlations	/correlations	4	53103	4144	correlations.getCrossDomainMolecules	44264	
 /etudes	/etudes	0	0	0		0	
 /etudes-climatiques	/etudes-climatiques	1	235730	9500	climateStudies.list	235730	
 /etudes-climatiques/:id	/etudes-climatiques/1	1	801	357	climateStudies.getById	801	
-/evolution-recettes	/evolution-recettes	1	377885	24329	recettes.list	377885	
+/evolution-recettes	/evolution-recettes	1	565140	35496	recettes.list	565140	
 /explorateur-genomique	/explorateur-genomique	1	188368	12691	v3References.getAll	188368	
 /explorer-par-odeur	/explorer-par-odeur	0	0	0		0	
 /extraction-procedes	/extraction-procedes	1	30608	9407	extractionProcesses.getWithMolecules	30608	
-/famille/:name	/famille/name-1	6	442184	9304	plants.getFamiliesWithCategories	309521	requête refusée par le serveur (400) : plants.getByFamily
+/famille/:name	/famille/name-1	6	442184	9303	plants.getFamiliesWithCategories	309521	requête refusée par le serveur (400) : plants.getByFamily
 /familles	/familles	0	0	0		0	
 /familles-chimiques	/familles-chimiques	1	105597	6688	chemicalFamilies.listWithCount	105597	
 /familles/liste	/familles/liste	1	82138	5964	families.list	82138	
@@ -86,55 +86,55 @@ route	adresse	reponses	octets	octets_transferes	la_plus_lourde	octets_de_la_plus
 /feuille-de-route	/feuille-de-route	0	0	0		0	
 /fils-narratifs	/fils-narratifs	1	58	58	storylines.list	58	
 /fils-narratifs/:slug	/fils-narratifs/slug-1	2	1347	446	storylines.getBySlug	1311	
-/flux-recettes	/flux-recettes	1	187392	12831	recettes.listWithRadar	187392	
+/flux-recettes	/flux-recettes	1	234256	13955	recettes.listWithRadar	234256	
 /galerie-botaniques	/galerie-botaniques	0	0	0		0	
 /galerie-olfactive	/galerie-olfactive	1	250	199	europeana.freeSearch	250	
-/gammes	/gammes	24	1215702	71545	recettes.list	377883	
+/gammes	/gammes	24	1402957	82723	recettes.list	565138	
 /gammes/colombie	/gammes/colombie	0	0	0		0	
 /gammes/colombie/recette/:id	/gammes/colombie/recette/1	0	0	0		0	
-/gammes/pheromones	/gammes/pheromones	15	2248338	110398	molecules.listPage	150597	
-/gammes/raretes	/gammes/raretes	45	2293669	78539	molecules.listPage	153523	
+/gammes/pheromones	/gammes/pheromones	15	3831406	166653	molecules.listPage	256416	
+/gammes/raretes	/gammes/raretes	45	3876737	157278	molecules.listPage	259342	
 /gammes/signatures	/gammes/signatures	0	0	0		0	
 /genealogie-varietes/:genus	/genealogie-varietes/genus-1	0	0	0		0	
-/genes-tps	/genes-tps	3	191598	12182	research.getTpsGenes	104866	
+/genes-tps	/genes-tps	3	196054	13015	research.getTpsGenes	109322	
 /glossaire	/glossaire	1	87424	5932	glossary.list	87424	
 /glossaire-visuel-radar	/glossaire-visuel-radar	0	0	0		0	
-/graphe-axes-thematiques	/graphe-axes-thematiques	27	4110907	286203	recettes.list	377883	
-/graphe-familles-chimiques	/graphe-familles-chimiques	2	596323	31244	network.getRelationships	490725	
+/graphe-axes-thematiques	/graphe-axes-thematiques	27	5164079	328417	recettes.list	565138	
+/graphe-familles-chimiques	/graphe-familles-chimiques	2	563457	30023	network.getRelationships	457859	
 /graphe-molecules-familles-chimiques	/graphe-molecules-familles-chimiques	2	216417	13810	chemicalFamilies.listAll	138395	
-/graphe-molecules-recettes	/graphe-molecules-recettes	16	2904744	152977	recettes.getAllWithMolecules	261393	
-/graphe-plante-molecule	/graphe-plante-molecule	41	11112870	608550	plantMoleculeLinks.listPage	279052	
+/graphe-molecules-recettes	/graphe-molecules-recettes	16	5364597	218809	molecules.listPage	348569	
+/graphe-plante-molecule	/graphe-plante-molecule	33	8750015	476514	plantMoleculeLinks.listPage	279065	
 /graphe-publications-molecules	/graphe-publications-molecules	1	157	108	research.getPublicationMoleculeLinks	157	
 /graphe-references	/graphe-references	2	97732	6762	graphVisualization.getGraphData	96839	
 /graphe-references-axes	/graphe-references-axes	4	657842	31819	v3References.list	188366	
-/graphe-relations	/graphe-relations	27	4262806	276319	recettes.list	377883	
-/graphe-terroir-plante-molecule	/graphe-terroir-plante-molecule	5	1490621	119042	network.getNetworkEntities	1180221	
-/heatmap-correlations	/heatmap-correlations	1	187392	12831	recettes.listWithRadar	187392	
+/graphe-relations	/graphe-relations	27	6873700	425903	bibliography.list	1853555	
+/graphe-terroir-plante-molecule	/graphe-terroir-plante-molecule	5	1466115	117689	network.getNetworkEntities	1154093	
+/heatmap-correlations	/heatmap-correlations	1	234256	13955	recettes.listWithRadar	234256	
 /herbier-des-disparus	/herbier-des-disparus	2	246855	14462	ghostVarieties.list	246197	
 /herbier-des-disparus/:id	/herbier-des-disparus/1	2	2374	813	ghostVarietyLinks.getComplete	2338	
 /hub-analyse	/hub-analyse	3	510592	32087	tobacco.getLandraces	272631	
-/hub-molecules	/hub-molecules	16	3893824	229117	molecules.listPage	253737	
+/hub-molecules	/hub-molecules	16	4492771	213527	molecules.listPage	293790	
 /identification-spectre	/identification-spectre	1	120497	8350	tobacco.getMsSpectra	120497	
-/ifra	/ifra	18	1628483	130754	ifraRestrictions.list	885185	
+/ifra	/ifra	18	1896637	134356	ifraRestrictions.list	1153339	
 /installations	/installations	0	0	0		0	
 /interactions-tabac-cannabis	/interactions-tabac-cannabis	3	475954	23299	aromaticAccords.list	194600	
 /journal	/journal	0	0	0		0	
 /laboratoire	/laboratoire	0	0	0		0	
-/laboratoire/matrice-interactive	/laboratoire/matrice-interactive	17	3577185	175401	molecules.listPage	227865	
-/laboratoire/recettes	/laboratoire/recettes	1	377885	24329	recettes.list	377885	
-/laboratoire/statistiques	/laboratoire/statistiques	17	2296369	150598	molecules.listPage	142150	
+/laboratoire/matrice-interactive	/laboratoire/matrice-interactive	17	5160253	234503	molecules.listPage	333684	
+/laboratoire/recettes	/laboratoire/recettes	1	565140	35496	recettes.list	565140	
+/laboratoire/statistiques	/laboratoire/statistiques	17	3280490	176901	molecules.listPage	207916	
 /landraces-cannabis	/landraces-cannabis	3	40785	2462	landraces.getAll	28831	
 /landraces-cannabis/:slug	/landraces-cannabis/slug-1	2	1293	606	landraces.getById	1157	
 /landraces-tabac	/landraces-tabac	2	283774	15750	tobacco.getLandraces	272631	
 /landraces-tabac/:name	/landraces-tabac/name-1	4	390160	23257	tobacco.getLandraces	272631	
 /le-projet	/le-projet	0	0	0		0	
 /manifeste	/manifeste	0	0	0		0	
-/matieres-premieres	/matieres-premieres	3	329232	20801	rawMaterials.getAll	327187	
+/matieres-premieres	/matieres-premieres	3	829122	53653	rawMaterials.getAll	827072	
 /matieres-premieres-rares	/matieres-premieres-rares	1	123738	5194	research.getAromaticRarities	123738	
 /matieres-premieres-rares/:id	/matieres-premieres-rares/1	1	59	54	research.getAromaticRarityById	59	
-/matieres-premieres/:id	/matieres-premieres/1	6	937563	53695	recettes.list	377883	
-/matieres-premieres/:id/dossier	/matieres-premieres/1/dossier	5	10573	2682	crossLinks.getSimilarRawMaterials	5547	
-/matrice-synergies	/matrice-synergies	16	2011989	102560	molecules.listPage	130150	
+/matieres-premieres/:id	/matieres-premieres/1	6	958817	56345	recettes.list	565138	
+/matieres-premieres/:id/dossier	/matieres-premieres/1/dossier	5	12910	2824	crossLinks.getSimilarRawMaterials	6691	
+/matrice-synergies	/matrice-synergies	16	2996110	140539	molecules.listPage	195916	
 /mes-favoris	/mes-favoris	0	0	0		0	
 /methode	/methode	0	0	0		0	
 /methodes-analytiques	/methodes-analytiques	1	162456	8331	analyticalMethods.list	162456	
@@ -145,41 +145,41 @@ route	adresse	reponses	octets	octets_transferes	la_plus_lourde	octets_de_la_plus
 /methodologie/gc-ms	/methodologie/gc-ms	0	0	0		0	
 /methodologie/pyrolyse	/methodologie/pyrolyse	0	0	0		0	
 /methodologie/recherche	/methodologie/recherche	0	0	0		0	
-/molecules	/molecules	4	448468	30240	molecules.catalogueFacets	282067	
+/molecules	/molecules	4	465341	30706	molecules.catalogueFacets	282067	
 /molecules-disparues	/molecules-disparues	3	103	45	researchEntries.getByCode	33	
-/molecules/:id	/molecules/1	16	17874	3589	crossLinks.getSimilarMolecules	9799	
+/molecules/:id	/molecules/1	16	22475	3800	crossLinks.getSimilarMolecules	13329	
 /mon-tableau-de-bord	/mon-tableau-de-bord	2	165	148	plants.getCertificationStats	118	
 /muscs	/muscs	1	69910	4779	molecules.getAllPerfumeLinks	69910	
 /nicotiana	/nicotiana	2	436	361	phylogeny.getPhylogeneticTree	218	
 /nicotiana/especes/:speciesId	/nicotiana/especes/1	0	0	0		0	
 /nicotiana/phylogenie	/nicotiana/phylogenie	0	0	0		0	
-/nouveautes	/nouveautes	1	163	120	dashboard.getStats	163	
+/nouveautes	/nouveautes	1	161	125	dashboard.getStats	161	
 /odeurs-situees	/odeurs-situees	1	129458	7448	situatedSmells.list	129458	
 /odeurs-situees/:id	/odeurs-situees/1	1	457	236	situatedSmells.getById	457	
 /origines-geographiques	/origines-geographiques	1	197448	8832	geographicOrigins.list	197448	
 /osmotheque	/osmotheque	1	79	69	molecules.getOsmotheque	79	
 /outils	/outils	0	0	0		0	
-/outils/calculateur-cout	/outils/calculateur-cout	15	2122390	137158	molecules.listPage	142150	
+/outils/calculateur-cout	/outils/calculateur-cout	15	3106511	163678	molecules.listPage	207916	
 /outils/dilution	/outils/dilution	0	0	0		0	
-/outils/editeur-formulation	/outils/editeur-formulation	15	1943014	98767	molecules.listPage	130150	
-/outils/formulation-par-synergies	/outils/formulation-par-synergies	17	2136163	81186	formulationTool.list	141454	
-/outils/generateur-formules	/outils/generateur-formules	17	1816621	64428	synergies.getAllForGenerator	561191	
-/outils/historique-formules	/outils/historique-formules	2	394	335	formulas.getHistory	197	
-/parcours-olfactif	/parcours-olfactif	5	331835	18295	parcoursOlfactif.getFilterOptions	159975	
+/outils/editeur-formulation	/outils/editeur-formulation	15	2927135	136620	molecules.listPage	195916	
+/outils/formulation-par-synergies	/outils/formulation-par-synergies	17	3120284	151176	molecules.listPage	190874	
+/outils/generateur-formules	/outils/generateur-formules	17	2809647	131869	synergies.getAllForGenerator	561191	
+/outils/historique-formules	/outils/historique-formules	2	394	334	formulas.getHistory	197	
+/parcours-olfactif	/parcours-olfactif	5	328940	17910	parcoursOlfactif.getFilterOptions	157083	
 /parcours-olfactif/:code	/parcours-olfactif/code-1	2	1686	813	curatedJourneys.getItems	1107	
 /parfums	/parfums	1	69910	4779	molecules.getAllPerfumeLinks	69910	
 /patrimoine-et-conservation	/patrimoine-et-conservation	1	188368	12691	v3References.list	188368	
-/patrimoine-menace	/patrimoine-menace	2	1114493	54291	plantsConservation.listThreatened	962620	
+/patrimoine-menace	/patrimoine-menace	2	1150470	61270	plantsConservation.listThreatened	998597	
 /phylogenetique	/phylogenetique	1	309523	4980	plants.getFamiliesWithCategories	309523	
-/plantes	/plantes	2	14345	1365	plants.catalogue	13913	
-/plantes/:id	/plantes/1	19	47860	7262	plantStatistics.getPlantMoleculesWithIfra	27520	
-/plantes/par-molecule	/plantes/par-molecule	8	665135	31255	plants.listPage	88403	
-/profils-radar-enrichis	/profils-radar-enrichis	1	187392	12831	recettes.listWithRadar	187392	
+/plantes	/plantes	2	15205	1477	plants.catalogue	14773	
+/plantes/:id	/plantes/1	19	52250	7132	plantStatistics.getPlantMoleculesWithIfra	31135	
+/plantes/par-molecule	/plantes/par-molecule	8	681148	38482	plants.listPage	90288	
+/profils-radar-enrichis	/profils-radar-enrichis	1	234256	13955	recettes.listWithRadar	234256	
 /profils-terpeniques	/profils-terpeniques	1	141737	7242	tobacco.getTerpeneProfiles	141737	
 /programmes-recherche	/programmes-recherche	0	0	0		0	
-/programmes-recherche/resines-cbd	/programmes-recherche/resines-cbd	2	108358	8949	recettes.list	54421	
-/programmes-recherche/resines-cbd/:id	/programmes-recherche/resines-cbd/1	3	52460	5544	recettes.getMolecules	51652	
-/programmes-recherche/tabacs-niche	/programmes-recherche/tabacs-niche	1	97869	6062	tabacs.listWithTerroir	97869	
+/programmes-recherche/resines-cbd	/programmes-recherche/resines-cbd	2	161790	11993	recettes.list	81467	
+/programmes-recherche/resines-cbd/:id	/programmes-recherche/resines-cbd/1	3	27711	2989	recettes.getMolecules	26484	
+/programmes-recherche/tabacs-niche	/programmes-recherche/tabacs-niche	1	89853	4735	tabacs.listWithTerroir	89853	
 /projet/chronologie	/projet/chronologie	0	0	0		0	
 /projets	/projets	0	0	0		0	
 /protocoles	/protocoles	3	14872	1355	protocols.getAll	13974	
@@ -194,21 +194,21 @@ route	adresse	reponses	octets	octets_transferes	la_plus_lourde	octets_de_la_plus
 /prototypes/c3	/prototypes/c3	2	113	60	molecules.search	55	
 /prototypes/c4	/prototypes/c4	3	169	61	molecules.search	55	
 /pyrolyse	/pyrolyse	1	73184	4230	molecules.listAllPyrolysis	73184	
-/recette/:id	/recette/1	15	21370	3787	recette.getById	11530	
-/recettes	/recettes	1	18797	1616	recettes.catalogue	18797	
+/recette/:id	/recette/1	17	31600	4214	recette.getById	6833	
+/recettes	/recettes	1	23307	1850	recettes.catalogue	23307	
 /recettes-cigarillos	/recettes-cigarillos	3	48525	2089	recipes.getAll	23232	
 /recettes-cigarillos/:slug	/recettes-cigarillos/slug-1	3	1270	551	recipes.getById	1011	
 /recettes-finales	/recettes-finales	1	189342	12090	finalRecipes.list	189342	
 /recettes-finales/:id	/recettes-finales/1	1	639	337	finalRecipes.getById	639	
 /recettes-radicales	/recettes-radicales	0	0	0		0	
-/recettes-tagetes-lucida	/recettes-tagetes-lucida	2	622754	39563	recettes.list	377883	
-/recherche	/recherche	24	3417969	215957	molecules.listPage	161112	
+/recettes-tagetes-lucida	/recettes-tagetes-lucida	2	810009	50577	recettes.list	565138	
+/recherche	/recherche	24	4449847	259756	molecules.listPage	226870	
 /recherche-compose	/recherche-compose	1	52628	3872	tobacco.getAllChromatogramPeaks	52628	
-/recherche-croisee	/recherche-croisee	2	1895251	121664	advancedSearch.crossSearch	1735254	
+/recherche-croisee	/recherche-croisee	2	582980	41369	advancedSearch.crossSearch	425875	
 /recherche-globale	/recherche-globale	0	0	0		0	
 /recherche-molecule	/recherche-molecule	1	260611	5751	molecules.getGlobalStats	260611	
 /recherche-percepts	/recherche-percepts	4	7467	1108	flavornet.getMoleculesWithPercepts	5899	
-/recherche-profil-moleculaire	/recherche-profil-moleculaire	23	2068404	95170	plants.listPage	104781	
+/recherche-profil-moleculaire	/recherche-profil-moleculaire	23	2100430	104030	plants.listPage	108575	
 /recherche-radicale	/recherche-radicale	1	127236	5770	rechercheRadicale.list	127236	
 /recherche-scientifique	/recherche-scientifique	0	0	0		0	
 /recherche-scientifique/courbes-volatilite	/recherche-scientifique/courbes-volatilite	0	0	0		0	
@@ -218,17 +218,17 @@ route	adresse	reponses	octets	octets_transferes	la_plus_lourde	octets_de_la_plus
 /recherche-scientifique/pyrolyse-combustion	/recherche-scientifique/pyrolyse-combustion	0	0	0		0	
 /recherche-scientifique/synergies-moleculaires	/recherche-scientifique/synergies-moleculaires	1	70376	3087	synergies.getGraphData	70376	
 /recherche/fondements-theoriques	/recherche/fondements-theoriques	0	0	0		0	
-/references	/references	18	1042810	60434	v3References.getAll	188366	
+/references	/references	18	2026931	91780	v3References.getAll	188366	
 /references-par-axe	/references-par-axe	2	284844	20337	v3References.getAll	188366	
-/relations-molecule-plante	/relations-molecule-plante	1	168	116	contentStats.getAll	168	
-/reseau	/reseau	1	490727	23957	network.getRelationships	490727	
-/reseau-axes	/reseau-axes	602	847534	79470	bibliography.list	295833	
+/relations-molecule-plante	/relations-molecule-plante	1	167	120	contentStats.getAll	167	
+/reseau	/reseau	1	457861	22820	network.getRelationships	457861	
+/reseau-axes	/reseau-axes	602	2438679	185913	bibliography.list	1853555	
 /reseau-liaisons	/reseau-liaisons	1	25500	2092	completude.getNetworkData	25500	
 /reseau-liaisons-references	/reseau-liaisons-references	1	73211	5221	referenceEntityLinks.getGraphData	73211	
-/reseau-molecules-plantes	/reseau-molecules-plantes	1	1470289	115091	network.getMoleculePlantTerroirNetwork	1470289	
-/reseau-plantes-molecules	/reseau-plantes-molecules	40	11092634	605637	plantMoleculeLinks.listPage	279052	
-/reseau-plantes-terroirs	/reseau-plantes-terroirs	3	732250	35146	networkGraph.getFilteredNetworkData	493049	
-/reseau-recettes	/reseau-recettes	1	18751	1632	recette.getNetwork	18751	
+/reseau-molecules-plantes	/reseau-molecules-plantes	1	1444618	113417	network.getMoleculePlantTerroirNetwork	1444618	
+/reseau-plantes-molecules	/reseau-plantes-molecules	32	8728616	473539	plantMoleculeLinks.listPage	279065	
+/reseau-plantes-terroirs	/reseau-plantes-terroirs	3	560546	25414	networkGraph.getFilteredNetworkData	487586	
+/reseau-recettes	/reseau-recettes	1	17761	1666	recette.getNetwork	17761	
 /resines-encens	/resines-encens	20	47952	11390	resinMaturation.getResinProfiles	46849	
 /rubriques/:nom	/rubriques/1	0	0	0		0	
 /san-andres	/san-andres	1	323598	20073	leafEconomies.list	323598	
@@ -236,8 +236,8 @@ route	adresse	reponses	octets	octets_transferes	la_plus_lourde	octets_de_la_plus
 /san-andres/profils-terpeniques	/san-andres/profils-terpeniques	1	244870	15649	terpProfiles.list	244870	
 /san-andres/profils-terpeniques/comparaison	/san-andres/profils-terpeniques/comparaison	1	244870	15649	terpProfiles.list	244870	
 /spectres-masse	/spectres-masse	1	120497	8350	tobacco.getMsSpectra	120497	
-/statistiques	/statistiques	18	2337566	155602	molecules.listPage	156528	
-/structures	/structures	3	6440	940	molecules.listWithSmiles	5686	
+/statistiques	/statistiques	18	3321687	179812	molecules.listPage	222294	
+/structures	/structures	3	7967	1031	molecules.listWithSmiles	7213	
 /suggestions-synergies	/suggestions-synergies	1	4367	386	synergies.getSuggestions	4367	
 /synergies	/synergies	3	170247	11570	synergies.getAllMoleculeSynergies	88050	
 /synergies-heatmap	/synergies-heatmap	1	88052	4201	synergies.getAllMoleculeSynergies	88052	
@@ -246,21 +246,21 @@ route	adresse	reponses	octets	octets_transferes	la_plus_lourde	octets_de_la_plus
 /systeme	/systeme	0	0	0		0	
 /tabac/:id	/tabac/1	3	82332	7225	synergies.list	81960	
 /tabacotheque	/tabacotheque	2	53120	2840	tobacco.getVarietiesWithMoleculeCount	52965	
-/tabacs-naturels	/tabacs-naturels	1	97869	6062	tabacs.listWithTerroir	97869	
-/tabacs-originaux	/tabacs-originaux	1	97869	6062	tabacs.listWithTerroir	97869	
-/tabacs-resines	/tabacs-resines	1	97869	6062	tabacs.listWithTerroir	97869	
-/terpene/:id	/terpene/1	4	61968	6367	recettes.list	53934	
+/tabacs-naturels	/tabacs-naturels	1	89853	4735	tabacs.listWithTerroir	89853	
+/tabacs-originaux	/tabacs-originaux	1	89853	4735	tabacs.listWithTerroir	89853	
+/tabacs-resines	/tabacs-resines	1	89853	4735	tabacs.listWithTerroir	89853	
+/terpene/:id	/terpene/1	4	91966	7833	recettes.list	80320	
 /terrains	/terrains	0	0	0		0	
-/terroirs/:id	/terroirs/1	4	2153	864	rawMaterials.getByTerroir	1115	
+/terroirs/:id	/terroirs/1	4	11220	1918	rawMaterials.getByTerroir	9190	
 /tests-extraction	/tests-extraction	1	140606	9179	extractionTests.list	140606	
 /tests-extraction/:id	/tests-extraction/1	1	488	242	extractionTests.getById	488	
-/traditions-olfactives	/traditions-olfactives	1	154198	7484	civilisations.list	154198	
-/traditions-olfactives/:id	/traditions-olfactives/1	1	2124	603	civilisation.getById	2124	
+/traditions-olfactives	/traditions-olfactives	1	153916	8200	civilisations.list	153916	
+/traditions-olfactives/:id	/traditions-olfactives/1	1	2934	659	civilisation.getById	2934	
 /transformations-moleculaires	/transformations-moleculaires	4	71918	4165	research.getMolecularTransformations	71116	
 /varietes-fantomes	/varietes-fantomes	0	0	0		0	
-/varietes/:id	/varietes/1	3	28152	4011	plantVarieties.getWithMolecules	27617	
-/visualisation/gcms	/visualisation/gcms	1	42074	3120	p5data.molecules	42074	
+/varietes/:id	/varietes/1	3	32291	3866	plantVarieties.getWithMolecules	31756	
+/visualisation/gcms	/visualisation/gcms	1	63015	3458	p5data.molecules	63015	
 /visualisations	/visualisations	0	0	0		0	
 /visualisations-correlation	/visualisations-correlation	4	2098561	148075	visualizations.getMolecularWeightVsBoilingPoint	892384	
-/voies-biosynthetiques	/voies-biosynthetiques	17	480991	33045	research.getTpsGeneMoleculeLinks	145176	
-/vue-connexions	/vue-connexions	4	1522008	120522	network.getMoleculePlantTerroirNetwork	1470287	
+/voies-biosynthetiques	/voies-biosynthetiques	17	486471	33801	research.getTpsGeneMoleculeLinks	146200	
+/vue-connexions	/vue-connexions	4	1662113	126680	network.getMoleculePlantTerroirNetwork	1444616	
