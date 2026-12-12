@@ -14,8 +14,9 @@
  * change que lorsqu'un administrateur accepte, et sa ligne est d'abord
  * archivée. Aucune table existante n'est écrite.
  *
- * La recherche des DOI d'Entrées sans DOI attend le client OpenAlex du lot L1,
- * absent de main au 11.12 : le résumé le dit, et rien n'est proposé.
+ * La recherche des DOI d'Entrées sans DOI par le titre est dans
+ * ./doiParTitre.ts (suite 2 du lot L2, 12.12) : ses propositions entrent dans
+ * la même table, sur bibliography_entries, avec la méthode « openalex-titre ».
  */
 import type { PoolConnection, ResultSetHeader } from "mysql2/promise";
 import { sqlInt } from "../db/sqlInt";
@@ -33,9 +34,8 @@ export const ORIGINE_DECISION = "administration : rapprochements des sources";
 export const PROPOSITIONS_PAR_CHAMP = 5;
 
 export const RECHERCHE_DOI = {
-  disponible: false as boolean,
-  raison:
-    "Le client OpenAlex du lot L1 n'est pas encore dans main : la recherche des DOI par titre, auteur et année se fera quand il y sera.",
+  disponible: true as boolean,
+  raison: "La recherche des DOI par le titre (OpenAlex) se lance plus bas, dans « DOI par le titre ».",
 };
 
 const SYNONYMES_DE_TYPE: Record<string, TypeObjet> = {
@@ -377,9 +377,10 @@ export async function resumeRapprochements(conn: PoolConnection) {
       WHERE (be.doi IS NULL OR be.doi = '') AND (en.doi IS NULL OR en.doi = '')`
   );
   return {
-    parStatut: await compter(conn, "SELECT statut AS valeur, COUNT(*) AS n FROM rapprochements_proposes GROUP BY statut ORDER BY valeur"),
-    parCibleType: await compter(conn, "SELECT cible_type AS valeur, COUNT(*) AS n FROM rapprochements_proposes GROUP BY cible_type ORDER BY valeur"),
-    parMethode: await compter(conn, "SELECT methode AS valeur, COUNT(*) AS n FROM rapprochements_proposes GROUP BY methode ORDER BY valeur"),
+    // Les comptes servent de filtres à la liste des énoncés : les DOI par le titre (sur les fiches) ont leur section.
+    parStatut: await compter(conn, "SELECT statut AS valeur, COUNT(*) AS n FROM rapprochements_proposes WHERE objet_table = 'enonces' GROUP BY statut ORDER BY valeur"),
+    parCibleType: await compter(conn, "SELECT cible_type AS valeur, COUNT(*) AS n FROM rapprochements_proposes WHERE objet_table = 'enonces' GROUP BY cible_type ORDER BY valeur"),
+    parMethode: await compter(conn, "SELECT methode AS valeur, COUNT(*) AS n FROM rapprochements_proposes WHERE objet_table = 'enonces' GROUP BY methode ORDER BY valeur"),
     typesRelation: types.map(t => ({ ...t, ancien: estAncienType(t.valeur), cotes: typesDesCotes(t.valeur) })),
     entreesSansDoi: Number(sansDoi),
     rechercheDoi: RECHERCHE_DOI,

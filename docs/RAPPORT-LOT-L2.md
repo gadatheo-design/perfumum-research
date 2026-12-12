@@ -4,7 +4,8 @@ Lot L, étape L2, branche `claude/great-davinci-1c085f`, partie de `main` au com
 
 Deux temps :
 - **étapes 0 à 4** (brief du 11.12) : tables, import, relecture, rapprochements, script des axes ;
-- **suite du 11.12** (relecture de Cowork, décision de Ted) : `main` fusionné (lots L, pull request #11, et correctif d'injection SQL, pull request #12), puis **une fiche créée par l'import reste masquée jusqu'à ce que Ted la publie**. Voir « Suite du 11.12 » plus bas.
+- **suite du 11.12** (relecture de Cowork, décision de Ted) : `main` fusionné (lots L, pull request #11, et correctif d'injection SQL, pull request #12), puis **une fiche créée par l'import reste masquée jusqu'à ce que Ted la publie**. Voir « Suite du 11.12 » plus bas. La pull request #13 est fusionnée dans `main` le 12.12 ;
+- **suite 2 du 12.12** (nouvelle pull request, « Lot L2 — DOI par le titre ») : retrouver le DOI des fiches qui n'en ont pas, par leur titre, et la parenthèse « (Auteur, année) » dans la règle de concordance. Voir « Suite 2 » plus bas.
 
 ## En bref
 
@@ -100,6 +101,84 @@ Vérifiées et laissées telles quelles :
 | `695ab0ad` Champs sensibles | `REQUETES_PERMISES` : la requête des fiches masquées, à son texte exact. | `pnpm test:smoke` | 5 fichiers, 37 tests verts |
 | `5bc01e06` Inventaire des procédures | `pnpm inventaire:procedures` : douze lectures `sourcesTed`, toutes réservées (l'inventaire n'avait pas été rejoué aux étapes 2 à 4). | — | — |
 
+## Suite 2 (12.12) : retrouver le DOI des fiches qui n'en ont pas, par leur titre
+
+Après la fusion de la pull request #13 et l'import sur TiDB (186 fiches créées, 59 publiées par « Publier les fiches dont le DOI est vérifié »), il reste des fiches masquées : environ 110 sans DOI (titre tiré de Notion), E0002 (le titre de Notion porte « (Kaiser, 2004) » en plus) et E0055 (DOI inconnu d'OpenAlex). Branche `claude/great-davinci-1c085f`, repartie de `main` au commit `62ea70a5`, pull request en brouillon « Lot L2 — DOI par le titre ». **Aucune migration** : `rapprochements_proposes`, `entrees_notion` et `archive_valeurs` suffisent.
+
+### Ce qui change
+
+- **La règle de concordance** (`titresConcordants`, `server/bibliographie/pilote.ts`) retire d'abord, des deux titres, une parenthèse finale du type « (Auteur, année) » : un nom, puis une année de quatre chiffres, éventuellement suivie d'une lettre (« (Kaiser, 2004) », « (Dupont et al., 1998a) », « (Dupont & Martin 1998) »). Une parenthèse d'une autre forme (« (Rosa damascena) », « (2004) ») ou qui n'est pas à la fin reste. Le pilote, la publication par DOI et la recherche par le titre suivent la même règle. **E0002** devrait donc passer « concordant » au prochain aperçu de « Publier les fiches dont le DOI est vérifié ».
+- **Chercher le DOI par le titre** (`server/sources/doiParTitre.ts`). Pour chaque fiche créée par l'import, masquée, sans DOI, et pas encore cherchée :
+  - le titre nettoyé : parenthèse finale « (Auteur, année) », mentions entre crochets « [titre provisoire…] », « [à vérifier] », « [sic] » retirées, autres crochets ôtés (leur contenu reste) ; ponctuation retirée et texte en minuscules (en capitales, AND, OR et NOT sont des opérateurs d'OpenAlex) ;
+  - une recherche OpenAlex par le client (`searchWorks`, accès réservé), filtrée par l'année ± 1 si la fiche en a une, 5 résultats au plus ; un résultat sans DOI est écarté ;
+  - chaque résultat est classé : **« probable »** si le titre concorde (`titresConcordants`, sur le titre nettoyé) et si l'année est à ± 1 ; **« à relire »** sinon (une fiche sans année n'a donc que des « à relire »). Si la fiche a des auteurs, le nom du premier (« Kaiser, R. » → Kaiser ; « R. Kaiser » → Kaiser) est cherché parmi les auteurs d'OpenAlex : l'indice dit « retrouvé » ou « absent », et range les candidats d'une même classe ;
+  - **rien n'est écrit sur la fiche** : chaque résultat devient une ligne de `rapprochements_proposes` — `objet_table` « bibliography_entries », champ « doi », `cible_type` « DOI », cible = le DOI, libellé = « titre · année · premiers auteurs » (trois, puis « et al. »), méthode « openalex-titre », indice = le classement et ses raisons (« probable · titre concordant · année 2015 (écart 0) · premier auteur « Poyton » retrouvé · rang OpenAlex 1 sur 4 ») ; toujours « Candidate », confiance vide ;
+  - une recherche **sans résultat** laisse une ligne « Aucun » (`cible_type` « Aucun »), qui ne se décide pas : sans elle, chercher une seconde fois referait l'appel (le cache du client se perd à chaque redémarrage) ;
+  - **chercher deux fois ne refait rien** : une fiche qui a déjà des lignes « openalex-titre » n'est plus cherchée (ni appel, ni ligne ; de plus `INSERT IGNORE` sur la clé unique) ;
+  - la recherche se fait **par appels de 20 fiches au plus**, que la page relance tant qu'il en reste : chaque appel reste court ;
+  - elle **s'arrête** avant un appel si le budget du jour d'OpenAlex (lu dans les en-têtes des réponses) passe sous le seuil que le client garde aux pages publiques (`OPENALEX_PUBLIC_MIN_BUDGET_USD`, 0,02 $ par défaut), et dès que le client refuse (budget épuisé, OpenAlex injoignable) ; elle dit pourquoi, et une fiche interrompue n'a aucune ligne (elle sera cherchée au lancement suivant).
+- **Avant de lancer**, la page dit le nombre de fiches masquées sans DOI, celles déjà cherchées, le nombre de recherches à faire et leur coût estimé (**0,001 $ l'une**, d'après la documentation d'OpenAlex : une recherche vaut 10 crédits de 0,0001 $ ; les réponses enregistrées portent bien `cost_usd: 0.001`), et le budget du jour s'il est connu. Pour ~110 fiches : environ 0,11 $.
+- **Accepter ou rejeter**, sur `/admin/sources/rapprochements`, section « DOI par le titre » (aucune page nouvelle, aucune ligne au plan) : fiche par fiche, le titre de Ted et ses candidats, du plus probable au moins probable, chacun avec son lien vers l'article (`https://doi.org/<DOI>`), sa classe, son indice, et une justification obligatoire. Filtres : à décider, DOI accepté, aucun résultat ; recherche par titre ou clé.
+  - **Accepter** : la proposition, la ligne d'`entrees_notion` et la ligne de `bibliography_entries` sont archivées (`archive_valeurs`, origine « administration : DOI par le titre »), puis la fiche reçoit le DOI. **Le titre reste celui de Ted** ; le titre et l'année d'OpenAlex vont dans `entrees_notion.titre_openalex` et `annee_openalex`. La fiche compte alors comme « DOI vérifié » dans `/admin/sources/fiches`.
+  - Refusé (409) : pour une fiche qui existait avant l'import (jamais réécrite) ; pour un second candidat de la même fiche (un seul accepté) ; si la fiche a déjà un DOI ; si le DOI est déjà celui d'une autre fiche (les deux fiches disent sans doute le même article : à relier, pas à doubler) ; si le DOI a plus de 100 caractères (la colonne n'en prend pas plus) ; pour une ligne « Aucun ».
+  - **La fiche ne devient pas publique** : elle passe ensuite par « Publier les fiches dont le DOI est vérifié », qui relit le DOI dans OpenAlex et ne publie que si le titre concorde. Un candidat « à relire » accepté à tort y sera donc arrêté (« DOI d'un autre article »).
+  - **Rejeter** ne touche pas la fiche. Rejeter un candidat déjà accepté la remet comme avant (sans DOI, `titre_openalex` et `annee_openalex` repris de l'archive faite à l'acceptation), lignes archivées d'abord — refusé si la fiche a été publiée entre-temps : la masquer d'abord.
+- **Procédures** : `sourcesTed.rapprochements.doiParTitre.estimation`, `.chercher`, `.liste`, `.decider`, toutes `adminProcedure` (401 sans session, 403 sans rôle administrateur). Rien de nouveau n'est public ; aucun appel à `invokeLLM`.
+- **Le résumé des rapprochements** ne dit plus que la recherche des DOI attend le lot L1 ; ses comptes (qui servent de filtres à la liste des énoncés) ne prennent que les propositions sur les énoncés.
+- **Réponses enregistrées** : `server/test-support/openalex/doi-titre-a.json`, `-b.json`, `-c.json`, enregistrées le 12.12 par `tools/enregistrer-reponses-doi-titre.ts` (réseau, sans clé) pour trois fiches synthétiques (`server/test-support/sources/doi-titre.ts`) : deux titres d'articles publics déjà lus par les tests du lot L, écrits comme une note de lecture (« (Poyton, 2015) », « [à vérifier] »), et un titre inventé qui ne trouve rien. Aucune donnée de Ted.
+
+### Commit par commit
+
+| Commit | Ce qui est fait | Vérification | Résultat |
+|---|---|---|---|
+| `e9d83f52` Test : la parenthèse « (Auteur, année) » | `server/bibliographie/titres-concordants.test.ts` : le cas de forme réelle (« Vanishing flora—lost chemistry: scents of endangered plants (Kaiser, 2004) » contre « Vanishing Flora – Lost Chemistry: The Scents of Endangered Plants around the World ») doit concorder ; deux articles différents, avec ou sans parenthèse, ne concordent pas ; les règles d'avant restent ; `retirerParentheseAuteurAnnee` ne retire que la bonne forme, à la fin. | `vitest` | 5 tests sur 7 échouaient (le cas Kaiser : 7 mots communs sur 9, sous le seuil de 0,8) |
+| `22a5ef08` Concordance des titres | `retirerParentheseAuteurAnnee`, appliquée aux deux titres. | `server/bibliographie/` | 3 fichiers, 44 tests verts (dont les 23 du pilote, inchangés) |
+| `3369aae1` Tests : DOI par le titre | `server/sources-doi-titre.test.ts` (sans base, 10 tests) et `server/sources-doi-titre-base.test.ts` (base, 14 tests, ajouté à `pnpm test:sources` et à `DB_DEPENDENT_TESTS`), sur les réponses enregistrées. Sans base : titre nettoyé, demande (année ± 1, 5 résultats), premier auteur, libellé et sa relecture, classement. Sur la base : estimation sans appel ni écriture ; **chercher n'écrit rien sur la fiche** (lignes de `bibliography_entries` et d'`entrees_notion` identiques, aucune archive), 3 appels, 0,003 $, propositions « Candidate » à confiance vide, « probable » d'abord ; ligne « Aucun » pour le titre inventé ; **chercher deux fois ne refait rien** (aucun appel, aucune ligne) ; la liste ; **accepter** (deux archives, DOI donné, titre de Ted gardé, `titre_openalex` et `annee_openalex` remplis, fiche toujours masquée et absente du détail public) ; second candidat refusé ; rejeter sans toucher la fiche ; DOI déjà porté par une autre fiche refusé ; fiche d'avant l'import ni réécrite ni cherchée ; ligne « Aucun » indécidable ; rejeter après acceptation remet la fiche, refusé si elle est publiée ; **arrêt sur budget bas** (en-têtes : 0,01 $ restants) après un seul appel ; **OpenAlex injoignable** : arrêt dit, rien d'écrit ; 401 et 403 sur les quatre procédures. | `vitest` | échouaient : `server/sources/doiParTitre.ts` absent |
+| `b1477b22` DOI par le titre | `server/sources/doiParTitre.ts`, procédures, outil d'enregistrement. | les deux fichiers de test | 10 + 14 tests verts |
+| `4384f1b2` Test : le résumé | `server/sources-rapprochements-base.test.ts` : recherche des DOI disponible ; les comptes ne prennent que les énoncés. | `pnpm test:sources` | échouait avant `f81a489d` |
+| `f81a489d` La section « DOI par le titre » | `client/src/pages/admin/sources/DoiParTitre.tsx`, en tête de `/admin/sources/rapprochements` ; le résumé mis à jour. | `pnpm test:sources`, `pnpm check` | 7 fichiers, 44 tests verts ; types sans erreur |
+| `483814c4` Inventaire des procédures | `pnpm inventaire:procedures` : `doiParTitre.estimation` et `.liste`, réservées. | — | — |
+
+### Vérifications
+
+Sur le dernier commit, base de test rechargée par `pnpm test:db:load` :
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` (sans base) | 159 fichiers, 2 072 tests verts, 1 ignoré (déjà ignoré dans `main`) |
+| `pnpm test:sources` (migration, axes, import, relecture, rapprochements, publication, **DOI par le titre**) | 7 fichiers, 44 tests verts |
+| `pnpm check` | sans erreur |
+| `pnpm build:standalone` | réussie |
+| `pnpm test:standalone` | 2 fichiers, 158 tests verts. Sans session : 138 pages `/admin`, toutes renvoyées à la connexion, aucune donnée reçue ; compte ordinaire : 138 écrans « Accès réservé » ; 265 pages publiques ouvertes sans refus |
+| `pnpm test:smoke` (dont `server/fiches-masquees.test.ts`) | 5 fichiers, 37 tests verts |
+| `pnpm fil-ariane --verifier` | à jour : 410 pages (aucune page nouvelle) |
+| `pnpm rubriques --verifier`, `pnpm redirections --verifier` | à jour : 7 rubriques, 197 pages ; 205 redirections |
+| `pnpm inventaire:procedures` | rejoué : deux lectures ajoutées, réservées ; aucune procédure publique nouvelle |
+
+### Ce qui n'a pas pu être vérifié
+
+- **La recherche sur les vraies fiches.** Testée sur trois réponses enregistrées, pas sur les ~110 titres de Ted (ils ne sont pas dans le dépôt). Combien sortiront « probable » dépend de la qualité des titres : ceux tirés d'une page Notion, parfois approximatifs, donneront surtout des « à relire », ou rien.
+- **E0002 et E0055 sur la vraie base.** La nouvelle règle fait concorder un titre de la forme d'E0002 (test sur un titre inventé de même forme) ; le prochain aperçu de la publication le dira pour la vraie fiche. E0055 a un DOI : il n'est pas cherché par le titre, et reste à décider à la main (corriger son DOI sur la fiche, ou la publier telle quelle).
+- **Le coût réel.** Estimé à 0,001 $ par recherche d'après la documentation et les réponses enregistrées ; la page affiche le coût lu dans les réponses, après coup.
+
+### Ce qui reste ouvert
+
+1. **Chercher de nouveau une fiche** dont Ted aurait corrigé le titre : non prévu (une fiche déjà cherchée ne l'est plus). Il faudrait retirer ses lignes « openalex-titre » encore « Candidate » ; rien n'est supprimé dans ce lot (règle 7).
+2. **Un réimport du paquet** réécrit `entrees_notion` avec les valeurs du paquet (valeurs d'avant archivées) : `titre_openalex` et `annee_openalex` d'une fiche dont le DOI a été accepté reviendraient à vide. Le DOI, lui, reste sur la fiche (l'import ne réécrit jamais une fiche) et la publication par DOI continue de la lire ; seul le filtre « DOI vérifié » de `/admin/sources/fiches` ne la compterait plus.
+3. **Le premier auteur** ne fait que ranger et informer, comme le brief le dit (« probable » = titre et année). Si Ted veut qu'un auteur absent fasse « à relire », c'est une ligne à changer dans `classerResultat`.
+4. Le point 3 de « Ce qui reste ouvert » plus haut (recherche du DOI) est réglé par cette suite.
+
+### Marche à suivre pour Ted
+
+Après la fusion de cette pull request (aucune migration à appliquer) :
+
+1. **Lancer la recherche.** Administration → « Rapprochements proposés » (`/admin/sources/rapprochements`), section « DOI par le titre ». La page dit combien de fiches masquées n'ont pas de DOI, combien de recherches restent à faire et leur coût estimé (environ 0,11 $ pour 110 fiches). Cliquez **« Lancer la recherche »** : elle avance par lots de 20 et affiche le bilan (fiches cherchées, avec ou sans résultat, propositions « probables », coût). Elle s'arrête seule si le budget OpenAlex du jour devient bas, et le dit ; relancez le lendemain. « Arrêter après ce lot » l'interrompt proprement. La relancer ne refait jamais une fiche déjà cherchée.
+2. **Relire.** Le filtre « à décider » montre, fiche par fiche, votre titre et ses candidats, « probable » d'abord. Ouvrez le lien de l'article pour vérifier.
+3. **Accepter** le bon candidat (un seul par fiche), avec une justification ; **rejeter** les autres si vous le souhaitez (sans effet sur la fiche). Votre titre est gardé ; celui d'OpenAlex est noté à part. Une erreur se corrige en rejetant le candidat accepté, tant que la fiche n'est pas publiée.
+4. **Publier.** Sur `/admin/sources/fiches`, « Lire les DOI (aperçu) », puis « Appliquer » : comme pour les 59 premières, seules les fiches dont le titre concorde avec celui d'OpenAlex sont publiées. E0002 devrait y passer « concordant ». Les autres restent masquées et se publient une à une depuis leur fiche.
+
+Requêtes à rejouer sur une copie de la vraie base : 15 à 17, en fin de rapport.
+
 ## Les tables
 
 Toutes en `utf8mb4_bin`, créées par `CREATE TABLE IF NOT EXISTS`. Les clés étrangères ne relient que des tables nouvelles entre elles ; un lien vers `bibliography_entries` est une colonne indexée, sans clé étrangère (comme le reste du schéma).
@@ -179,7 +258,7 @@ L'intégration continue joue `pnpm test:sources` après le test de fumée (workf
 
 1. **Validation de Ted, avant le script des axes** : créer AX11 « Art olfactif et installations » ; renommer le second AX1 (« Variétés fantômes ») en AX12 ; et le fichier de correspondance thème → axe (`deploy/axes/correspondance-themes-axes.tsv`, vide dans le dépôt). Le script s'applique après, pas avant.
 2. **Les fiches ajoutées sont masquées** (réglé dans la suite du 11.12, décision de Ted) : la colonne de visibilité est dans `entrees_notion`, une table nouvelle ; `bibliography_entries` n'est pas touchée. Une nouvelle procédure publique qui lirait `bibliography_entries` devra passer par `server/db/fichesMasquees.ts` : `server/fiches-masquees.test.ts` le vérifiera si elle est dans le harnais du test de fumée (toute procédure publique de lecture y est, avec un argument minimal).
-3. **Recherche du DOI des Entrées qui n'en ont pas** (étape 4) : le client OpenAlex est maintenant dans `main` ; la recherche par titre, auteur et année reste à brancher dans les rapprochements. 121 des 186 fiches nouvelles n'ont qu'un titre (56 tirés des références canoniques de Ted, 65 du titre d'une page) : elles restent masquées jusqu'à ce que Ted les publie une à une.
+3. **Recherche du DOI des Entrées qui n'en ont pas** (étape 4) : réglé par la suite 2 (recherche par le titre, l'année et le premier auteur, voir plus haut). Avant elle : 121 des 186 fiches nouvelles n'ont qu'un titre (56 tirés des références canoniques de Ted, 65 du titre d'une page) : elles restent masquées jusqu'à ce que Ted les publie une à une.
 4. **Hors périmètre, relevé sans corriger** : le schéma Drizzle de `research_axes` déclare `axis_code` unique et ignore `code`, contrairement à la base ; les couleurs d'axes écrites en dur pour AX1–AX6 (`BibliographiePage.tsx`, `ReseauAxes.tsx`) donneront la couleur par défaut à AX11 et AX12.
 5. **Trois pages d'association** : retirées de la version 2 du paquet par Cowork ; rien à exclure. La page des documents permet toujours de marquer un document « exclu ».
 6. **`publiee_le` et `publiee_par`** disent le dernier changement de publication (publiée ou masquée de nouveau) ; l'historique complet est dans `archive_valeurs`.
@@ -311,4 +390,19 @@ SELECT COUNT(*) FROM entrees_notion n JOIN bibliography_entries b ON b.id = n.bi
 -- 14. Après une publication : qui, quand, et l'archive
 SELECT publiee_par, DATE(publiee_le), COUNT(*) FROM entrees_notion WHERE publiee_le IS NOT NULL GROUP BY 1, 2;
 SELECT COUNT(*) FROM archive_valeurs WHERE table_nom = 'entrees_notion' AND origine = 'administration : publication des fiches';
+
+-- 15. Suite 2 : les fiches à chercher par le titre (créées par l'import, masquées, sans DOI, pas encore cherchées)
+SELECT COUNT(*) FROM entrees_notion n JOIN bibliography_entries b ON b.id = n.bibliography_entry_id
+ WHERE n.creee_par_import = 1 AND n.publique = 0 AND (b.doi IS NULL OR b.doi = '')
+   AND NOT EXISTS (SELECT 1 FROM rapprochements_proposes r WHERE r.objet_table = 'bibliography_entries'
+                    AND r.objet_id = b.id AND r.champ = 'doi' AND r.methode = 'openalex-titre');
+
+-- 16. Après la recherche : propositions par type, classe et statut
+SELECT cible_type, SUBSTRING_INDEX(indice, ' · ', 1) AS classe, statut, COUNT(*) FROM rapprochements_proposes
+ WHERE methode = 'openalex-titre' GROUP BY 1, 2, 3;
+
+-- 17. Après les acceptations : fiches qui ont reçu un DOI, et leurs archives
+SELECT COUNT(*) FROM rapprochements_proposes WHERE methode = 'openalex-titre' AND statut = 'Acceptée';
+SELECT table_nom, COUNT(*) FROM archive_valeurs WHERE origine = 'administration : DOI par le titre' GROUP BY table_nom;
+-- et la requête 4 (un DOI porté par plusieurs fiches) doit rester vide.
 ```
