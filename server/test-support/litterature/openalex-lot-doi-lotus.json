@@ -1,0 +1,1151 @@
+{
+ "demande": "https://api.openalex.org/works?filter=doi%3A10.1016%2Fj.fitote.2020.104694%7C10.1080%2F10286020.2010.548808%7C10.1080%2F10412905.1991.9700500&per_page=100&select=id%2Cdoi%2Ctitle%2Cdisplay_name%2Cpublication_year%2Cprimary_location%2Copen_access%2Cids%2Cauthorships",
+ "enregistre_le": "2026-12-12",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.0001",
+  "x-ratelimit-credits-used": "1",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4912949",
+  "x-ratelimit-remaining-usd": "491.2949",
+  "x-ratelimit-reset": "30749"
+ },
+ "corps": {
+  "meta": {
+   "count": 3,
+   "db_response_time_ms": 16,
+   "page": 1,
+   "per_page": 100,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works where DOI is (10.1016/j.fitote.2020.104694 or 10.1080/10286020.2010.548808 or 10.1080/10412905.1991.9700500)",
+    "x_new_oql": "get works where DOI is (10.1016/j.fitote.2020.104694 or 10.1080/10286020.2010.548808 or 10.1080/10412905.1991.9700500)",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "join": "or",
+       "filters": [
+        {
+         "column_id": "doi",
+         "value": "10.1016/j.fitote.2020.104694"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1080/10286020.2010.548808"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1080/10412905.1991.9700500"
+        }
+       ]
+      }
+     ]
+    },
+    "url": "/works?filter=doi:10.1016%2Fj.fitote.2020.104694|10.1080%2F10286020.2010.548808|10.1080%2F10412905.1991.9700500&per_page=100",
+    "order": "most cited (age-adjusted) first",
+    "order_default": true
+   },
+   "cost_usd": 0.0001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W3044680255",
+    "doi": "https://doi.org/10.1016/j.fitote.2020.104694",
+    "title": "Boswellia carteri extract and 3-O-acetyl-alpha-boswellic acid suppress T cell function",
+    "display_name": "Boswellia carteri extract and 3-O-acetyl-alpha-boswellic acid suppress T cell function",
+    "publication_year": 2020,
+    "primary_location": {
+     "id": "doi:10.1016/j.fitote.2020.104694",
+     "doi": "https://doi.org/10.1016/j.fitote.2020.104694",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.1016/j.fitote.2020.104694",
+     "pdf_url": "https://www.sciencedirect.com/science/article/pii/S0367326X20302768/pdf",
+     "source": {
+      "id": "https://openalex.org/S44811770",
+      "display_name": "Fitoterapia",
+      "issn_l": "0367-326X",
+      "issn": [
+       "0367-326X",
+       "1873-6971"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core",
+       "jufo-1",
+       "ki-jl-1",
+       "medline",
+       "norway-1",
+       "poland-100",
+       "russia-white-list-2"
+      ],
+      "host_organization": "https://openalex.org/P4310320990",
+      "host_organization_name": "Elsevier BV",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320990"
+      ],
+      "host_organization_lineage_names": [
+       "Elsevier BV"
+      ],
+      "type": "journal"
+     },
+     "license": "cc-by-nc-nd",
+     "license_id": "https://openalex.org/licenses/cc-by-nc-nd",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Fitoterapia",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "hybrid",
+     "oa_url": "https://www.sciencedirect.com/science/article/pii/S0367326X20302768/pdf",
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W3044680255",
+     "doi": "https://doi.org/10.1016/j.fitote.2020.104694",
+     "mag": "3044680255",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/32712132"
+    },
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5034389133",
+       "display_name": "Amy Marisa Zimmermann-Klemd",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-8641-5965",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-8641-5965"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I161046081",
+        "display_name": "University of Freiburg",
+        "ror": "https://ror.org/0245cg223",
+        "country_code": "DE",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I161046081"
+        ]
+       }
+      ],
+      "countries": [
+       "DE"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Amy M. Zimmermann-Klemd",
+      "raw_affiliation_strings": [
+       "Center for Complementary Medicine, Institute for Infection Prevention and Hospital Epidemiology, Faculty of Medicine, University of Freiburg, Freiburg, Germany"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Center for Complementary Medicine, Institute for Infection Prevention and Hospital Epidemiology, Faculty of Medicine, University of Freiburg, Freiburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I161046081"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5051146354",
+       "display_name": "Jakob Klaus Reinhardt",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-8675-1029",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-8675-1029"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I1850255",
+        "display_name": "University of Basel",
+        "ror": "https://ror.org/02s6k3f65",
+        "country_code": "CH",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I1850255"
+        ]
+       }
+      ],
+      "countries": [
+       "CH"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Jakob K. Reinhardt",
+      "raw_affiliation_strings": [
+       "Pharmaceutical Biology, Pharmacenter, University of Basel, Basel, Switzerland"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Pharmaceutical Biology, Pharmacenter, University of Basel, Basel, Switzerland",
+        "institution_ids": [
+         "https://openalex.org/I1850255"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5069534113",
+       "display_name": "Thanasan Nilsu",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-9392-8163",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-9392-8163"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [
+       "TH"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Thanasan Nilsu",
+      "raw_affiliation_strings": [
+       "Kamnoetvidya Science Academy, Wang Chan, Rayong, Thailand"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Kamnoetvidya Science Academy, Wang Chan, Rayong, Thailand",
+        "institution_ids": []
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5051326113",
+       "display_name": "Anna Morath",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I161046081",
+        "display_name": "University of Freiburg",
+        "ror": "https://ror.org/0245cg223",
+        "country_code": "DE",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I161046081"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I2801240073",
+        "display_name": "University Medical Center Freiburg",
+        "ror": "https://ror.org/03vzbgh69",
+        "country_code": "DE",
+        "type": "healthcare",
+        "lineage": [
+         "https://openalex.org/I2801240073"
+        ]
+       }
+      ],
+      "countries": [
+       "DE"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Anna Morath",
+      "raw_affiliation_strings": [
+       "Signalling Research Centres BIOSS and CIBSS, University of Freiburg, Freiburg, Germany; Institute of Biology III, Faculty of Biology, University of Freiburg, Freiburg, Germany; Spemann Graduate School of Biology and Medicine, University of Freiburg, Freiburg, Germany; Center for Chronic Immunodeficiency, Medical Center Freiburg and Faculty of Medicine, University of Freiburg, Freiburg, Germany",
+       "Center for Chronic Immunodeficiency, Medical Center Freiburg and Faculty of Medicine, University of Freiburg, Freiburg, Germany",
+       "Institute of Biology III, Faculty of Biology, University of Freiburg, Freiburg, Germany",
+       "Signalling Research Centres BIOSS and CIBSS, University of Freiburg, Freiburg, Germany",
+       "Spemann Graduate School of Biology and Medicine, University of Freiburg, Freiburg, Germany"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Signalling Research Centres BIOSS and CIBSS, University of Freiburg, Freiburg, Germany; Institute of Biology III, Faculty of Biology, University of Freiburg, Freiburg, Germany; Spemann Graduate School of Biology and Medicine, University of Freiburg, Freiburg, Germany; Center for Chronic Immunodeficiency, Medical Center Freiburg and Faculty of Medicine, University of Freiburg, Freiburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I161046081",
+         "https://openalex.org/I2801240073"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Center for Chronic Immunodeficiency, Medical Center Freiburg and Faculty of Medicine, University of Freiburg, Freiburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I161046081",
+         "https://openalex.org/I2801240073"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Institute of Biology III, Faculty of Biology, University of Freiburg, Freiburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I161046081"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Signalling Research Centres BIOSS and CIBSS, University of Freiburg, Freiburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I161046081"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Spemann Graduate School of Biology and Medicine, University of Freiburg, Freiburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I161046081"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5051963320",
+       "display_name": "Chiara Madlen Falanga",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I161046081",
+        "display_name": "University of Freiburg",
+        "ror": "https://ror.org/0245cg223",
+        "country_code": "DE",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I161046081"
+        ]
+       }
+      ],
+      "countries": [
+       "DE"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Chiara M. Falanga",
+      "raw_affiliation_strings": [
+       "Center for Complementary Medicine, Institute for Infection Prevention and Hospital Epidemiology, Faculty of Medicine, University of Freiburg, Freiburg, Germany"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Center for Complementary Medicine, Institute for Infection Prevention and Hospital Epidemiology, Faculty of Medicine, University of Freiburg, Freiburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I161046081"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5033597781",
+       "display_name": "Wolfgang W A Schamel",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-4496-3100",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-4496-3100"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I161046081",
+        "display_name": "University of Freiburg",
+        "ror": "https://ror.org/0245cg223",
+        "country_code": "DE",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I161046081"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I2801240073",
+        "display_name": "University Medical Center Freiburg",
+        "ror": "https://ror.org/03vzbgh69",
+        "country_code": "DE",
+        "type": "healthcare",
+        "lineage": [
+         "https://openalex.org/I2801240073"
+        ]
+       }
+      ],
+      "countries": [
+       "DE"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Wolfgang W. Schamel",
+      "raw_affiliation_strings": [
+       "Signalling Research Centres BIOSS and CIBSS, University of Freiburg, Freiburg, Germany; Institute of Biology III, Faculty of Biology, University of Freiburg, Freiburg, Germany; Center for Chronic Immunodeficiency, Medical Center Freiburg and Faculty of Medicine, University of Freiburg, Freiburg, Germany",
+       "Center for Chronic Immunodeficiency, Medical Center Freiburg and Faculty of Medicine, University of Freiburg, Freiburg, Germany",
+       "Institute of Biology III, Faculty of Biology, University of Freiburg, Freiburg, Germany",
+       "Signalling Research Centres BIOSS and CIBSS, University of Freiburg, Freiburg, Germany"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Signalling Research Centres BIOSS and CIBSS, University of Freiburg, Freiburg, Germany; Institute of Biology III, Faculty of Biology, University of Freiburg, Freiburg, Germany; Center for Chronic Immunodeficiency, Medical Center Freiburg and Faculty of Medicine, University of Freiburg, Freiburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I161046081",
+         "https://openalex.org/I2801240073"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Center for Chronic Immunodeficiency, Medical Center Freiburg and Faculty of Medicine, University of Freiburg, Freiburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I161046081",
+         "https://openalex.org/I2801240073"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Institute of Biology III, Faculty of Biology, University of Freiburg, Freiburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I161046081"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Signalling Research Centres BIOSS and CIBSS, University of Freiburg, Freiburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I161046081"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5047668345",
+       "display_name": "Roman Huber",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I161046081",
+        "display_name": "University of Freiburg",
+        "ror": "https://ror.org/0245cg223",
+        "country_code": "DE",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I161046081"
+        ]
+       }
+      ],
+      "countries": [
+       "DE"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Roman Huber",
+      "raw_affiliation_strings": [
+       "Center for Complementary Medicine, Institute for Infection Prevention and Hospital Epidemiology, Faculty of Medicine, University of Freiburg, Freiburg, Germany"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Center for Complementary Medicine, Institute for Infection Prevention and Hospital Epidemiology, Faculty of Medicine, University of Freiburg, Freiburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I161046081"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5084959196",
+       "display_name": "Matthias O. Hamburger",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-9331-273X",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-9331-273X"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I1850255",
+        "display_name": "University of Basel",
+        "ror": "https://ror.org/02s6k3f65",
+        "country_code": "CH",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I1850255"
+        ]
+       }
+      ],
+      "countries": [
+       "CH"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Matthias Hamburger",
+      "raw_affiliation_strings": [
+       "Pharmaceutical Biology, Pharmacenter, University of Basel, Basel, Switzerland"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Pharmaceutical Biology, Pharmacenter, University of Basel, Basel, Switzerland",
+        "institution_ids": [
+         "https://openalex.org/I1850255"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5013347788",
+       "display_name": "Carsten Gründemann",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-0240-0342",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-0240-0342"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I1850255",
+        "display_name": "University of Basel",
+        "ror": "https://ror.org/02s6k3f65",
+        "country_code": "CH",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I1850255"
+        ]
+       }
+      ],
+      "countries": [
+       "CH"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Carsten Gründemann",
+      "raw_affiliation_strings": [
+       "Translational Complementary Medicine, Department of Pharmaceutical Sciences, University of Basel, Basel, Switzerland. Electronic address: carsten.gruendemann@unibas.ch",
+       "Translational Complementary Medicine, Department of Pharmaceutical Sciences, University of Basel, Basel, Switzerland"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Translational Complementary Medicine, Department of Pharmaceutical Sciences, University of Basel, Basel, Switzerland. Electronic address: carsten.gruendemann@unibas.ch",
+        "institution_ids": [
+         "https://openalex.org/I1850255"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Translational Complementary Medicine, Department of Pharmaceutical Sciences, University of Basel, Basel, Switzerland",
+        "institution_ids": [
+         "https://openalex.org/I1850255"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2001656429",
+    "doi": "https://doi.org/10.1080/10286020.2010.548808",
+    "title": "Two new triterpenoids from the resin of Boswellia carterii",
+    "display_name": "Two new triterpenoids from the resin of Boswellia carterii",
+    "publication_year": 2011,
+    "primary_location": {
+     "id": "doi:10.1080/10286020.2010.548808",
+     "doi": "https://doi.org/10.1080/10286020.2010.548808",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1080/10286020.2010.548808",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S201142877",
+      "display_name": "Journal of Asian Natural Products Research",
+      "issn_l": "1028-6020",
+      "issn": [
+       "1028-6020",
+       "1477-2213"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core",
+       "dongbi-c",
+       "jufo-1",
+       "medline",
+       "norway-1",
+       "poland-40",
+       "russia-white-list-3"
+      ],
+      "host_organization": "https://openalex.org/P4310320547",
+      "host_organization_name": "Taylor & Francis",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320547",
+       "https://openalex.org/P4310320449"
+      ],
+      "host_organization_lineage_names": [
+       "Taylor & Francis",
+       "Informa"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Journal of Asian Natural Products Research",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed",
+     "oa_url": null,
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2001656429",
+     "doi": "https://doi.org/10.1080/10286020.2010.548808",
+     "mag": "2001656429",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/21409679"
+    },
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5100696004",
+       "display_name": "Feng Wang",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-7619-0304",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-7619-0304"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I190242452",
+        "display_name": "Guangdong Pharmaceutical University",
+        "ror": "https://ror.org/02vg7mz57",
+        "country_code": "CN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I190242452"
+        ]
+       }
+      ],
+      "countries": [
+       "CN"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Feng Wang",
+      "raw_affiliation_strings": [
+       "College of Traditional Chinese Materia Medica, Guangdong Pharmaceutical University, Guangzhou, China. wfeng1230@163.com"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "College of Traditional Chinese Materia Medica, Guangdong Pharmaceutical University, Guangzhou, China. wfeng1230@163.com",
+        "institution_ids": [
+         "https://openalex.org/I190242452"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5033347114",
+       "display_name": "Zhan‐Lin Li",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-5306-3396",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-5306-3396"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I103890011",
+        "display_name": "Shenyang Pharmaceutical University",
+        "ror": "https://ror.org/03dnytd23",
+        "country_code": "CN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I103890011"
+        ]
+       }
+      ],
+      "countries": [
+       "CN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Zhan-Lin Li",
+      "raw_affiliation_strings": [
+       "Department of Natural Products Chemistry, Shenyang Pharmaceutical University, Shenyang, 110016, China"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Department of Natural Products Chemistry, Shenyang Pharmaceutical University, Shenyang, 110016, China",
+        "institution_ids": [
+         "https://openalex.org/I103890011"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5046029715",
+       "display_name": "Hong-Hua Cui",
+       "type": null,
+       "orcid": "https://orcid.org/0009-0002-1113-4859",
+       "observed_orcids": [
+        "https://orcid.org/0009-0002-1113-4859"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I190242452",
+        "display_name": "Guangdong Pharmaceutical University",
+        "ror": "https://ror.org/02vg7mz57",
+        "country_code": "CN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I190242452"
+        ]
+       }
+      ],
+      "countries": [
+       "CN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Hong-Hua Cui",
+      "raw_affiliation_strings": [
+       "College of Traditional Chinese Materia Medica, Guangdong Pharmaceutical University, Guangzhou, 510006, China"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "College of Traditional Chinese Materia Medica, Guangdong Pharmaceutical University, Guangzhou, 510006, China",
+        "institution_ids": [
+         "https://openalex.org/I190242452"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5071177828",
+       "display_name": "Huiming Hua",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-0258-3647",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-0258-3647"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I103890011",
+        "display_name": "Shenyang Pharmaceutical University",
+        "ror": "https://ror.org/03dnytd23",
+        "country_code": "CN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I103890011"
+        ]
+       }
+      ],
+      "countries": [
+       "CN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Hui-Ming Hua",
+      "raw_affiliation_strings": [
+       "Department of Natural Products Chemistry, Shenyang Pharmaceutical University, Shenyang, 110016, China"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Department of Natural Products Chemistry, Shenyang Pharmaceutical University, Shenyang, 110016, China",
+        "institution_ids": [
+         "https://openalex.org/I103890011"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5013338910",
+       "display_name": "Yongkui Jing",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-7915-8593",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-7915-8593"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I98704320",
+        "display_name": "Icahn School of Medicine at Mount Sinai",
+        "ror": "https://ror.org/04a9tmd77",
+        "country_code": "US",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I1320796813",
+         "https://openalex.org/I98704320"
+        ]
+       }
+      ],
+      "countries": [
+       "US"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Yong-Kui Jing",
+      "raw_affiliation_strings": [
+       "Mount Sinai School of Medicine, New York, NY, 10029, USA"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Mount Sinai School of Medicine, New York, NY, 10029, USA",
+        "institution_ids": [
+         "https://openalex.org/I98704320"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5066135942",
+       "display_name": "Shengwang Liang",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-9186-1006",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-9186-1006"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I190242452",
+        "display_name": "Guangdong Pharmaceutical University",
+        "ror": "https://ror.org/02vg7mz57",
+        "country_code": "CN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I190242452"
+        ]
+       }
+      ],
+      "countries": [
+       "CN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Sheng-Wang Liang",
+      "raw_affiliation_strings": [
+       "College of Traditional Chinese Materia Medica, Guangdong Pharmaceutical University, Guangzhou, 510006, China"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "College of Traditional Chinese Materia Medica, Guangdong Pharmaceutical University, Guangzhou, 510006, China",
+        "institution_ids": [
+         "https://openalex.org/I190242452"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W1993362888",
+    "doi": "https://doi.org/10.1080/10412905.1991.9700500",
+    "title": "Differentiation between Resins Boswellia carterii and Boswellia frereana(Frankincense) of Somali Origin",
+    "display_name": "Differentiation between Resins Boswellia carterii and Boswellia frereana(Frankincense) of Somali Origin",
+    "publication_year": 1991,
+    "primary_location": {
+     "id": "doi:10.1080/10412905.1991.9700500",
+     "doi": "https://doi.org/10.1080/10412905.1991.9700500",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1080/10412905.1991.9700500",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S88454195",
+      "display_name": "Journal of Essential Oil Research",
+      "issn_l": "1041-2905",
+      "issn": [
+       "1041-2905",
+       "2163-8152"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "anvur-scientific",
+       "cwts-core",
+       "dongbi-c",
+       "jufo-1",
+       "norway-1",
+       "poland-40",
+       "russia-white-list-2"
+      ],
+      "host_organization": "https://openalex.org/P4310320547",
+      "host_organization_name": "Taylor & Francis",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320547",
+       "https://openalex.org/P4310320449"
+      ],
+      "host_organization_lineage_names": [
+       "Taylor & Francis",
+       "Informa"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Journal of Essential Oil Research",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed",
+     "oa_url": null,
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W1993362888",
+     "doi": "https://doi.org/10.1080/10412905.1991.9700500",
+     "mag": "1993362888"
+    },
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5111751611",
+       "display_name": "Giuseppe Chiàvari",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I9360294",
+        "display_name": "University of Bologna",
+        "ror": "https://ror.org/01111rn36",
+        "country_code": "IT",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I9360294"
+        ]
+       }
+      ],
+      "countries": [
+       "IT"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Giuseppe Chiavari",
+      "raw_affiliation_strings": [
+       "Dipartimento di Chimica “G. Ciamician”, Università di Bologna, via Selmi 2, 40126, Bologna, Italy",
+       "Dipartimento di Chimica 'G. Ciamician', Universitá di Bologna, via Selmi 2, 40126 Bologna Italy"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Dipartimento di Chimica “G. Ciamician”, Università di Bologna, via Selmi 2, 40126, Bologna, Italy",
+        "institution_ids": [
+         "https://openalex.org/I9360294"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Dipartimento di Chimica 'G. Ciamician', Universitá di Bologna, via Selmi 2, 40126 Bologna Italy",
+        "institution_ids": [
+         "https://openalex.org/I9360294"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5111892781",
+       "display_name": "Guido C. Galletti",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I4210155236",
+        "display_name": "National Research Council",
+        "ror": "https://ror.org/04zaypm56",
+        "country_code": "IT",
+        "type": "nonprofit",
+        "lineage": [
+         "https://openalex.org/I4210155236"
+        ]
+       }
+      ],
+      "countries": [
+       "IT"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Guido C. Galletti",
+      "raw_affiliation_strings": [
+       "Consiglio Nazionale delle Ricerche, via Filippo Re 8, 40126, Bologna, Italy"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Consiglio Nazionale delle Ricerche, via Filippo Re 8, 40126, Bologna, Italy",
+        "institution_ids": [
+         "https://openalex.org/I4210155236"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5080576069",
+       "display_name": "Roberta Piccaglia",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I4210155236",
+        "display_name": "National Research Council",
+        "ror": "https://ror.org/04zaypm56",
+        "country_code": "IT",
+        "type": "nonprofit",
+        "lineage": [
+         "https://openalex.org/I4210155236"
+        ]
+       }
+      ],
+      "countries": [
+       "IT"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Roberta Piccaglia",
+      "raw_affiliation_strings": [
+       "Consiglio Nazionale delle Ricerche, via Filippo Re 8, 40126, Bologna, Italy"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Consiglio Nazionale delle Ricerche, via Filippo Re 8, 40126, Bologna, Italy",
+        "institution_ids": [
+         "https://openalex.org/I4210155236"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5058089671",
+       "display_name": "Mohamed Ahmed Mohamud",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-2112-5940",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-2112-5940"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I2801301251",
+        "display_name": "Somali National University",
+        "ror": "https://ror.org/03f3jde70",
+        "country_code": "SO",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I2801301251"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I2802043524",
+        "display_name": "University of Somalia",
+        "ror": "https://ror.org/03dcjsm04",
+        "country_code": "SO",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I2802043524"
+        ]
+       }
+      ],
+      "countries": [
+       "SO"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Mohamed Ahmed Mohamud",
+      "raw_affiliation_strings": [
+       "Chemical Department, National University of Somalia, Mogadisho, Somalia"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Chemical Department, National University of Somalia, Mogadisho, Somalia",
+        "institution_ids": [
+         "https://openalex.org/I2801301251",
+         "https://openalex.org/I2802043524"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "group_by": []
+ }
+}
