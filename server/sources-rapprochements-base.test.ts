@@ -195,12 +195,15 @@ describe("rapprochements proposés, jamais appliqués seuls", () => {
     await expect(admin().rapprochements.decider({ id: autre.id, decision: "Acceptée", justification: "x" })).rejects.toMatchObject({ code: "CONFLICT" });
   });
 
-  it("le résumé : anciens types de relation, et la recherche des DOI qui attend le client OpenAlex", async () => {
+  it("le résumé : anciens types de relation, et la recherche des DOI par le titre, disponible (suite 2)", async () => {
     const r = await admin().rapprochements.resume();
     expect(r.typesRelation).toContainEqual(expect.objectContaining({ valeur: "Entrée ↔ Contexte", ancien: true }));
     expect(r.typesRelation).toContainEqual(expect.objectContaining({ valeur: "Taxon ↔ Molécule", ancien: false }));
     expect(r.entreesSansDoi).toBeGreaterThanOrEqual(1);
-    expect(r.rechercheDoi).toMatchObject({ disponible: false });
+    expect(r.rechercheDoi).toMatchObject({ disponible: true });
     expect(r.parStatut).toContainEqual(expect.objectContaining({ valeur: "Candidate" }));
+    // Les comptes servent de filtres à la liste des énoncés : les propositions de DOI (sur les fiches) n'y sont pas.
+    expect(r.parCibleType.map(t => t.valeur)).not.toContain("DOI");
+    expect(r.parMethode.map(t => t.valeur)).not.toContain("openalex-titre");
   });
 });
