@@ -826,6 +826,8 @@ sourcesTed.entrees.fiche	admin	admin		/admin/sources/enonces /admin/sources/entr
 sourcesTed.entrees.listeImportees	admin	admin		/admin/sources/fiches			non mesurée (réservée)	réservée
 sourcesTed.imports	admin	admin		/admin/sources/import			non mesurée (réservée)	réservée
 sourcesTed.journal	admin	admin		/admin/sources/import			non mesurée (réservée)	réservée
+sourcesTed.rapprochements.doiParTitre.estimation	admin	admin		/admin/sources/rapprochements			non mesurée (réservée)	réservée
+sourcesTed.rapprochements.doiParTitre.liste	admin	admin		/admin/sources/rapprochements			non mesurée (réservée)	réservée
 sourcesTed.rapprochements.liste	admin	admin		/admin/sources/rapprochements			non mesurée (réservée)	réservée
 sourcesTed.rapprochements.resume	admin	admin		/admin/sources/rapprochements			non mesurée (réservée)	réservée
 sparql.artworksBatch	admin	admin		/admin/sparql-explorer			non mesurée (réservée)	réservée
