@@ -242,3 +242,50 @@ describe("listes de plantes sans appelant : une page, 500 lignes au plus", () =>
     await expect(call({ limit: 501 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 });
+
+// Suite du 12.12 : sur la base à l'échelle aux volumes réels (relevés de
+// Cowork), ces deux lectures rendaient 4,3 Mo et 2,7 Mo.
+describe("research.getTransformationRecipeImpacts : une page de liaisons et leur total", () => {
+  it("rend 50 liaisons par défaut, 200 au plus, le total et le décalage", async () => {
+    const first = await caller.research.getTransformationRecipeImpacts();
+    expect(first.success).toBe(true);
+    expect(first.limit).toBe(50);
+    expect(first.offset).toBe(0);
+    expect(first.impacts.length).toBeLessThanOrEqual(50);
+    expect(first.total).toBeGreaterThanOrEqual(first.impacts.length);
+    await expect(caller.research.getTransformationRecipeImpacts({ limit: 201 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller.research.getTransformationRecipeImpacts({ transformationId: 1.5 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("les pages se suivent sans trou ni doublon", async () => {
+    const all = await caller.research.getTransformationRecipeImpacts({ limit: 200 });
+    const ids: number[] = [];
+    for (let offset = 0; offset < Math.min(all.total, 6); offset += 2) {
+      const page = await caller.research.getTransformationRecipeImpacts({ limit: 2, offset });
+      expect(page.total).toBe(all.total);
+      ids.push(...page.impacts.map((impact: { id: number }) => impact.id));
+    }
+    expect(ids).toEqual(all.impacts.slice(0, ids.length).map((impact: { id: number }) => impact.id));
+  });
+});
+
+describe("advancedSearch.crossSearch : 1 000 lignes au plus par liste, toutes comptées", () => {
+  it("borne chaque liste, garde les totaux exacts et suit le décalage de chaque type", async () => {
+    const full = await caller.advancedSearch.crossSearch({});
+    expect(full.stats.listesTronquees).toBe(false);
+    for (const key of ["terroirs", "plants", "molecules"] as const) {
+      expect(full[key].length).toBeLessThanOrEqual(1000);
+    }
+    const one = await caller.advancedSearch.crossSearch({ limit: 1 });
+    expect(one.molecules.length).toBe(Math.min(1, full.molecules.length));
+    expect(one.stats.totalMolecules).toBe(full.stats.totalMolecules);
+    expect(one.stats.totalPlants).toBe(full.stats.totalPlants);
+    expect(one.stats.listesTronquees).toBe(full.stats.totalMolecules > 1 || full.stats.totalPlants > 1 || full.stats.totalTerroirs > 1);
+    if (full.molecules.length > 1) {
+      const next = await caller.advancedSearch.crossSearch({ limit: 1, offsets: { molecules: 1 } });
+      expect(next.molecules[0].id).toBe(full.molecules[1].id);
+      expect(next.plants.map((plant: { id: number }) => plant.id)).toEqual(one.plants.map((plant: { id: number }) => plant.id));
+    }
+    await expect(caller.advancedSearch.crossSearch({ limit: 1001 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+});
