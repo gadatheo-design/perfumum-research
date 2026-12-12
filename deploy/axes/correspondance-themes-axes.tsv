@@ -1,5 +1,6 @@
 # Correspondance thème (thematic_axes.axis_code) → axe (research_axes.code), lot L2.
 # À REMPLIR ET À FAIRE VALIDER PAR TED avant tout « node deploy/axes-ted.mjs --appliquer ».
+# Validé par Ted le 12.12.2026 (proposition de Cowork du 11.12).
 #
 # Le dépôt n'a pas la liste des 27 thèmes (elle est dans la base). Pour obtenir
 # ce fichier prérempli avec les thèmes de la base, sur une copie de la vraie base :
@@ -7,3 +8,30 @@
 # puis remplir la colonne axe_code (AX1 à AX12) ; une case vide laisse le thème sans axe.
 # Colonnes séparées par une tabulation. theme_nom et remarque ne sont pas lus.
 theme_code	theme_nom	axe_code	remarque
+H1	Patrimoine Olfactif & Archives	AX4	
+H2	Durabilité & Biodiversité	AX7	
+H3	Reconstruction de Parfums Antiques	AX4	
+A1	Smell studies & critical theory	AX11	
+B1	Olfactory art & aesthetics	AX11	
+B2	Smell in space, design & urban smellscapes	AX11	
+C1	Olfactory heritage & computational humanities	AX4	
+C2	Material culture & perfumery archives	AX4	
+C3	Global scent histories beyond Eurocentrism	AX4	
+D1	Knowledge graph & datasets	AX10	
+D2	Methods (field, mapping, participatory)	AX10	
+E1	Museum protocols & olfactory museology	AX4	
+E2	Heritage science: documentation & analysis	AX4	
+F1	Ethics, politics & decolonial smell	AX7	
+F2	Community, education & practice networks	AX11	
+G1	Cannabis Genomics	AX8	
+G2	Tobacco Genomics	AX8	
+G3	Genomic Databases	AX10	
+J1	Performative smell systems / devices	AX11	
+J2	VR olfactive & multisensory interfaces	AX11	
+J3	AI for olfaction / digital smell	AX5	
+M1	Cannabis: diversité colombienne (chimio/terpènes)	AX8	
+M2	Cannabis: standardisation & nomenclature	AX8	
+M3	Cannabis: phytochemistry & biosynthesis	AX8	
+N1	Tabac: ethnobotanique & rituels	AX8	
+N2	Tabac: industrie, histoire, pouvoir	AX8	
+N3	Psychoactive ethnobotany (context only)	AX8	
