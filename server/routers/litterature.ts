@@ -16,6 +16,8 @@ import { requete, tablesL3Presentes, texte } from "../litterature/commun";
 import { apercuLotus, lancerApplication, lancerLecture, preparerApplication, preparerLecture } from "../litterature/lotusEnMasse";
 import { avancementDe, estEnCours, liberer, reserver } from "../litterature/travaux";
 import { enregistrerCandidats } from "../litterature/candidats";
+import { changerBudget, etatDeLaFile, faireTournerLaFile, remplirParConsultations, remplirParListe } from "../litterature/file";
+import { ecrireReglage, lireReglages, METHODES_L3 } from "../litterature/commun";
 
 async function exigerLesTables(): Promise<void> {
   if (!(await tablesL3Presentes())) {
@@ -200,8 +202,55 @@ const candidatsRouter = router({
     }),
 });
 
+const entiteSchema = z.object({ type: z.enum(["plante", "molecule", "axe"]), id: z.number().int().positive() });
+
+const fileRouter = router({
+  etat: admin.query(() => etatDeLaFile()),
+
+  /** Remplit la file : par les consultations (entités absentes, en fin de file) ou par une liste (en tête). */
+  remplir: admin
+    .input(
+      z.object({
+        origine: z.enum(["consultations", "liste"]),
+        types: z.array(z.enum(["plante", "molecule", "axe"])).min(1).max(3).optional(),
+        entites: z.array(entiteSchema).max(5000).optional(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      if (input.origine === "liste") return { ...(await remplirParListe(input.entites ?? [])), origine: "liste" as const };
+      return { ...(await remplirParConsultations(input.types)), deplacees: 0, origine: "consultations" as const };
+    }),
+
+  /** Lance un passage de la file maintenant, dans le budget du jour ; il tourne après la réponse. */
+  lancer: admin.mutation(async ({ ctx }) => {
+    if (estEnCours("file")) throw new TRPCError({ code: "CONFLICT", message: "Un passage de la file tourne déjà." });
+    void faireTournerLaFile({ userId: ctx.user.id }).catch(err => console.error("[litterature] file :", err));
+    return { lance: true };
+  }),
+});
+
+const reglagesRouter = router({
+  lire: admin.query(() => withMysqlConnection(conn => lireReglages(conn))),
+
+  /** Le budget quotidien de la file, en dollars (0,50 $ par défaut). L'ancienne valeur est archivée. */
+  budget: admin.input(z.object({ valeurUsd: z.number().min(0).max(5) })).mutation(async ({ ctx, input }) => {
+    await changerBudget(input.valeurUsd, ctx.user.id);
+    return withMysqlConnection(conn => lireReglages(conn));
+  }),
+
+  /** Le mode d'une méthode : « automatique », ou « proposé » pour ses nouveaux liens. L'ancienne valeur est archivée. */
+  mode: admin
+    .input(z.object({ methode: z.enum(METHODES_L3), mode: z.enum(["automatique", "proposé"]), raison: z.string().trim().min(1).max(250) }))
+    .mutation(async ({ ctx, input }) => {
+      await withMysqlConnection(conn => ecrireReglage(conn, `mode_${input.methode}`, input.mode, ctx.user.id, input.raison));
+      return withMysqlConnection(conn => lireReglages(conn));
+    }),
+});
+
 export const litteratureRouter = router({
   lotus: lotusRouter,
   candidats: candidatsRouter,
+  file: fileRouter,
+  reglages: reglagesRouter,
   lots: lotsRouter,
 });
