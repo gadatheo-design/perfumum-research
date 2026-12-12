@@ -19,6 +19,7 @@ import { enregistrerCandidats } from "../litterature/candidats";
 import { changerBudget, etatDeLaFile, faireTournerLaFile, remplirParConsultations, remplirParListe } from "../litterature/file";
 import { ecrireReglage, lireReglages, METHODES_L3 } from "../litterature/commun";
 import { litteratureDeLEntite, SECTIONS } from "../litterature/affichage";
+import { apercuRetrait, deciderLien, justesse, juger, listeDesLiens, retirerLiens, tirerEchantillon } from "../litterature/controle";
 
 async function exigerLesTables(): Promise<void> {
   if (!(await tablesL3Presentes())) {
@@ -248,6 +249,61 @@ const reglagesRouter = router({
     }),
 });
 
+const controleRouter = router({
+  /** 20 liens automatiques d'une méthode, tirés au hasard parmi ceux qui ne sont pas encore jugés. */
+  echantillon: admin
+    .input(z.object({ methode: z.enum(METHODES_L3), taille: z.number().int().min(1).max(50).default(20) }))
+    .query(({ input }) => tirerEchantillon(input.methode, input.taille)),
+
+  /** Juger un lien juste ou faux ; un jugement refait archive l'ancien. */
+  juger: admin
+    .input(z.object({ lienId: z.number().int().positive(), juste: z.boolean(), note: z.string().max(500).optional() }))
+    .mutation(async ({ ctx, input }) => {
+      await juger(input, ctx.user.id).catch(enErreurClaire);
+      return { ok: true };
+    }),
+
+  /** La justesse courante, par méthode, et l'alerte sous 90 % dès 20 jugements. */
+  justesse: admin.query(() => justesse()),
+});
+
+const cibleRetrait = z
+  .object({ lotId: z.number().int().positive().optional(), methode: z.enum(METHODES_L3).optional() })
+  .refine(c => (c.lotId === undefined) !== (c.methode === undefined), { message: "Un lot ou une méthode, l'un des deux." });
+
+const retraitRouter = router({
+  /** Ce qu'un retrait ferait : n'écrit rien. */
+  apercu: admin.input(cibleRetrait).query(({ input }) => apercuRetrait(input)),
+
+  /** Retire les liens d'un lot ou d'une méthode : chaque lien archivé, puis « retiré ». */
+  appliquer: admin
+    .input(
+      z
+        .object({ lotId: z.number().int().positive().optional(), methode: z.enum(METHODES_L3).optional(), raison: z.string().trim().min(1).max(250) })
+        .refine(c => (c.lotId === undefined) !== (c.methode === undefined), { message: "Un lot ou une méthode, l'un des deux." })
+    )
+    .mutation(({ ctx, input }) => retirerLiens({ lotId: input.lotId, methode: input.methode }, ctx.user.id, input.raison).catch(enErreurClaire)),
+});
+
+const liensRouter = router({
+  /** Les liens, filtrés par statut, méthode ou lot ; 50 par page. */
+  liste: admin
+    .input(
+      z.object({
+        statut: z.enum(["automatique", "proposé", "validé", "rejeté", "retiré"]).optional(),
+        methode: z.enum(METHODES_L3).optional(),
+        lotId: z.number().int().positive().optional(),
+        page: z.number().int().min(1).max(100_000).default(1),
+      })
+    )
+    .query(({ input }) => listeDesLiens(input)),
+
+  /** Valider ou rejeter un lien (une proposition, le plus souvent). L'ancienne ligne est archivée. */
+  decider: admin
+    .input(z.object({ lienId: z.number().int().positive(), statut: z.enum(["validé", "rejeté"]), raison: z.string().max(250) }))
+    .mutation(({ ctx, input }) => deciderLien(input, ctx.user.id).catch(enErreurClaire)),
+});
+
 export const litteratureRouter = router({
   /**
    * Lecture publique : la section « Littérature » d'une fiche plante, molécule ou axe. Liens
@@ -268,4 +324,7 @@ export const litteratureRouter = router({
   file: fileRouter,
   reglages: reglagesRouter,
   lots: lotsRouter,
+  controle: controleRouter,
+  retrait: retraitRouter,
+  liens: liensRouter,
 });
