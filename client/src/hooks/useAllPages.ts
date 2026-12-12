@@ -1,9 +1,10 @@
 /**
  * Chargement par pages des listes que le serveur ne renvoie plus d'un bloc
- * (lot B, étape 4) : molécules et liaisons plante–molécule.
+ * (lot B, étape 4 ; lot P pour les plantes) : molécules, plantes et liaisons
+ * plante–molécule.
  *
  * Pour les écrans qui ont besoin de l'ensemble (sélecteurs, comparateurs,
- * graphes) : les pages de 1 000 lignes sont demandées l'une après l'autre,
+ * graphes) : les pages (500 molécules ou plantes, 1 000 liaisons) sont demandées l'une après l'autre,
  * par petits groupes, et réunies. Préciser `fields` dès que l'écran n'utilise
  * que quelques colonnes : c'est ce qui allège vraiment le transfert.
  *
@@ -14,7 +15,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../server/routers";
 import { trpc } from "@/lib/trpc";
-import { ALL_PAGES_SIZE, loadAllPages } from "@shared/loadAllPages";
+import { ALL_PAGES_SIZE, MOLECULE_PAGES_SIZE, loadAllPages } from "@shared/loadAllPages";
 
 type Inputs = inferRouterInputs<AppRouter>;
 type Outputs = inferRouterOutputs<AppRouter>;
@@ -40,7 +41,12 @@ export type PlantMoleculeLinkField = NonNullable<
   Exclude<Inputs["plantMoleculeLinks"]["listPage"], void>["fields"]
 >[number];
 
+type PlantRow = Complete<Outputs["plants"]["listPage"]["items"][number]>;
+export type PlantField = NonNullable<Exclude<Inputs["plants"]["listPage"], void>["fields"]>[number];
+
 const PAGE_SIZE = ALL_PAGES_SIZE;
+/** Une plante entière pèse près de 2 Ko : le serveur n'en rend pas plus de 500 par page. */
+const PLANT_PAGE_SIZE = 500;
 
 interface AllOptions<K> {
   /** Colonnes voulues. Sans cette option : toutes, sauf les colonnes lourdes des molécules. */
@@ -57,9 +63,32 @@ export function useAllMolecules<K extends MoleculeField = never>(options: AllOpt
     enabled: options.enabled ?? true,
     staleTime: 5 * 60_000,
     queryFn: () =>
-      loadAllPages(offset => utils.molecules.listPage.fetch({ limit: PAGE_SIZE, offset, fields })) as Promise<
+      loadAllPages(
+        offset => utils.molecules.listPage.fetch({ limit: MOLECULE_PAGES_SIZE, offset, fields }),
+        MOLECULE_PAGES_SIZE
+      ) as Promise<
         ([K] extends [never] ? MoleculeListItem : Pick<MoleculeRow, K | "id">)[]
       >,
+  });
+}
+
+/**
+ * Toutes les plantes, triées par nom (lot P). Remplace `plants.list`, qui
+ * rendait la table entière d'un bloc, 59 colonnes par plante : toujours
+ * préciser `fields`, un sélecteur ne lit que le nom.
+ */
+export function useAllPlants<K extends PlantField = never>(options: AllOptions<K> = {}) {
+  const utils = trpc.useUtils();
+  const fields = options.fields ? ([...options.fields].sort() as PlantField[]) : undefined;
+  return useQuery({
+    queryKey: ["toutes-les-plantes", fields?.join(",") ?? "defaut"],
+    enabled: options.enabled ?? true,
+    staleTime: 5 * 60_000,
+    queryFn: () =>
+      loadAllPages(
+        offset => utils.plants.listPage.fetch({ limit: PLANT_PAGE_SIZE, offset, fields }),
+        PLANT_PAGE_SIZE
+      ) as Promise<([K] extends [never] ? PlantRow : Pick<PlantRow, K | "id">)[]>,
   });
 }
 

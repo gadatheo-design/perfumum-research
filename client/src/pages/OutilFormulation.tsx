@@ -88,7 +88,7 @@ export default function OutilFormulation() {
   });
 
   // Fetch data
-  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "notes", "intensity", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"] });
   
   // Synergy suggestions for selected molecules
   const selectedMoleculeIds = useMemo(() => selectedMolecules.map(m => m.id), [selectedMolecules]);

@@ -107,7 +107,7 @@ export default function AdminMolecules() {
   const [selectedFamilyIds, setSelectedFamilyIds] = useState<number[]>([]);
   const [familyPopoverOpen, setFamilyPopoverOpen] = useState(false);
 
-  const { data: molecules, isLoading, refetch } = useAllMolecules();
+  const { data: molecules, isLoading, refetch } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"] });
   const { data: chemicalFamilies } = trpc.chemicalFamilies?.listAll.useQuery();
   
   const updateRadarMutation = trpc.molecules?.updateRadar.useMutation({

@@ -5,6 +5,26 @@ import * as db from "../db";
 import { SQL } from "drizzle-orm";
 import { filterRecettesByRadar, getAllRecettesWithRadar, invalidateRadarCache, invalidateRadarCacheForRecette} from "../db-recettes-radar";
 import { CACHE_KEYS, CACHE_TTL, invalidateRecetteCache, withCache } from "../cache";
+import { compareRecettes, matchesRecette, TRIS_RECETTES } from "../../shared/catalogueRecettes";
+import { GAMMES } from "../../shared/gammes";
+
+/** Bornes du radar d'une recette, communes à `listWithRadar` et à `catalogue`. */
+const radarBounds = {
+  intensityMin: z.number().optional(),
+  intensityMax: z.number().optional(),
+  freshnessMin: z.number().optional(),
+  freshnessMax: z.number().optional(),
+  warmthMin: z.number().optional(),
+  warmthMax: z.number().optional(),
+  sweetnessMin: z.number().optional(),
+  sweetnessMax: z.number().optional(),
+  spicinessMin: z.number().optional(),
+  spicinessMax: z.number().optional(),
+  earthinessMin: z.number().optional(),
+  earthinessMax: z.number().optional(),
+};
+const RECETTE_CATALOGUE_LIMIT_DEFAULT = 48;
+const RECETTE_CATALOGUE_LIMIT_MAX = 200;
 
 export const recettesInlineRouter = router({
   list: publicProcedure
@@ -218,26 +238,56 @@ export const recettesInlineRouter = router({
     }),
 
   // Liste des recettes avec profil radar moyen calculé
+  /**
+   * @deprecated Lot P : renvoie toutes les recettes d'un bloc. La page
+   * Recettes ne l'appelle plus (`catalogue`). Gardée tant qu'une page
+   * l'appelle ; ne pas l'ajouter à une nouvelle page.
+   */
   listWithRadar: publicProcedure
-    .input(z.object({
-      intensityMin: z.number().optional(),
-      intensityMax: z.number().optional(),
-      freshnessMin: z.number().optional(),
-      freshnessMax: z.number().optional(),
-      warmthMin: z.number().optional(),
-      warmthMax: z.number().optional(),
-      sweetnessMin: z.number().optional(),
-      sweetnessMax: z.number().optional(),
-      spicinessMin: z.number().optional(),
-      spicinessMax: z.number().optional(),
-      earthinessMin: z.number().optional(),
-      earthinessMax: z.number().optional(),
-    }).optional())
+    .input(z.object(radarBounds).optional())
     .query(async ({ input }) => {
       const recettes = await getAllRecettesWithRadar();
       if (input) {
         return filterRecettesByRadar(recettes, input);
       }
       return recettes;
+    }),
+
+  // Page Recettes (lot P) : une page de cartes, filtrée et triée par le
+  // serveur avec les conditions de l'ancienne page
+  // (shared/catalogueRecettes.ts), et le total. Les cartes sont celles de
+  // `listWithRadar`. `cursor` vaut `offset` (useInfiniteQuery).
+  catalogue: publicProcedure
+    .input(z.object({
+      ...radarBounds,
+      search: z.string().max(200).optional(),
+      gamme: z.enum(GAMMES).optional(),
+      family: z.string().max(100).optional(),
+      prototypeCode: z.string().max(20).optional(),
+      sort: z.enum(TRIS_RECETTES).default("recent"),
+      limit: z.number().int().min(1).max(RECETTE_CATALOGUE_LIMIT_MAX).default(RECETTE_CATALOGUE_LIMIT_DEFAULT),
+      offset: z.number().int().min(0).default(0),
+      cursor: z.number().int().min(0).nullish(),
+    }).default({ sort: "recent", limit: RECETTE_CATALOGUE_LIMIT_DEFAULT, offset: 0 }))
+    .query(async ({ input }) => {
+      const { search, gamme, family, prototypeCode, sort, limit, cursor, offset: asked, ...radar } = input;
+      const offset = cursor ?? asked;
+      // Le relevé est gardé en mémoire par getAllRecettesWithRadar : ne pas le trier en place.
+      const inRadar = filterRecettesByRadar(await getAllRecettesWithRadar(), radar);
+      const kept = inRadar.filter(recette => matchesRecette(recette, { search, gamme, family, prototypeCode })).sort(compareRecettes(sort));
+      const items = kept.slice(offset, offset + limit);
+      const next = offset + items.length;
+      return {
+        items,
+        /** Recettes qui passent tous les filtres, toutes pages confondues. */
+        total: kept.length,
+        /** Recettes dans les bornes du radar, avant les autres filtres. */
+        totalAll: inRadar.length,
+        limit,
+        offset,
+        nextOffset: next < kept.length ? next : null,
+        /** Catégories présentes dans les bornes du radar : la liste déroulante « famille ». */
+        families: [...new Set(inRadar.map(recette => recette.category).filter((category): category is NonNullable<typeof category> => Boolean(category)))],
+      };
     }),
 });

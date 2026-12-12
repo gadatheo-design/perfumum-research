@@ -424,7 +424,7 @@ export default function AnalyticsDashboardAdvanced() {
   const [timeRange, setTimeRange] = useState("30");
   
   // Récupérer les données
-  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules({ fields: ["name", "casNumber", "family", "olfactiveProfile", "notes", "intensity", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles", "createdAt"] });
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
   const { data: statistics } = trpc.analytics.getStatistics.useQuery();
   const { data: dashboardStats } = trpc.analytics.getDashboardStats.useQuery({ days: parseInt(timeRange) });

@@ -6,6 +6,7 @@
 
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
+import { ordreNaturel } from "./ordreNaturel";
 import { 
   InsertUser, 
   users, 
@@ -306,7 +307,8 @@ export { getPlantContributions, getAllPendingContributionsForAdmin, getAllContri
 export async function getAllPlants() {
   const db = await getDb();
   if (!db) return [];
-  return await db.select().from(plants).orderBy(plants.name);
+  // Lot P : ordre alphabétique naturel (collation demandée dans la requête).
+  return await db.select().from(plants).orderBy(ordreNaturel(plants.name), plants.id);
 }
 
 export async function getPlantById(id: number) {
@@ -325,7 +327,23 @@ export async function getPlantsByCategory(category: string) {
 export async function getPlantsWithGPS() {
   const db = await getDb();
   if (!db) return [];
-  return await db.select().from(plants)
+  // Lot P : les colonnes que la carte lit (marqueur, fenêtre, filtres), et
+  // non plus la plante entière (6,2 Mo au 24.11 pour la table).
+  return await db
+    .select({
+      id: plants.id,
+      name: plants.name,
+      latinName: plants.latinName,
+      family: plants.family,
+      category: plants.category,
+      origin: plants.origin,
+      latitude: plants.latitude,
+      longitude: plants.longitude,
+      climaticAxis: plants.climaticAxis,
+      olfactiveSignature: plants.olfactiveSignature,
+      dominantMolecules: plants.dominantMolecules,
+    })
+    .from(plants)
     .where(and(
       isNotNull(plants.latitude),
       isNotNull(plants.longitude)

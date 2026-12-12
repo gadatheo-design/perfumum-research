@@ -1,5 +1,19 @@
 import { type CrossSearchFilters, type CrossSearchResult } from "./plants-terroirs";
 /**
+ * Liaisons rendues au plus par type dans une recherche croisée (lot P). Les
+ * totaux de `stats` comptent toutes les liaisons ; `relationsTronquees` dit
+ * quand la liste est coupée.
+ */
+export const CROSS_SEARCH_RELATIONS_MAX = 1000;
+/**
+ * Lignes rendues au plus par liste (terroirs, plantes, molécules). Les totaux
+ * de `stats` comptent toutes les lignes ; `listesTronquees` dit quand une liste
+ * est coupée, et `offsets` en lit la suite. Sans filtre, les 7 474 molécules de
+ * la vraie base pesaient 2,7 Mo (suite du 12.12).
+ */
+export const CROSS_SEARCH_LISTE_MAX = 1000;
+
+/**
  * Extracted from server/db/plants.ts
  * Module: Cross Search
  */
@@ -275,16 +289,28 @@ export async function crossSearch(filters: CrossSearchFilters): Promise<CrossSea
       plants: [],
       molecules: [],
       relations: { plantTerroirs: [], plantMolecules: [] },
-      stats: { totalTerroirs: 0, totalPlants: 0, totalMolecules: 0, totalPlantTerroirLinks: 0, totalPlantMoleculeLinks: 0 }
+      stats: { totalTerroirs: 0, totalPlants: 0, totalMolecules: 0, totalPlantTerroirLinks: 0, totalPlantMoleculeLinks: 0, relationsTronquees: false, listesTronquees: false }
     };
   }
 
-  // Récupérer toutes les données de base
-  const allTerroirs = await db.select().from(terroirs);
-  const allPlants = await db.select().from(plants);
-  const allMolecules = await db.select().from(molecules);
-  const allPlantTerroirs = await db.select().from(plantTerroirs);
-  const allPlantMolecules = await db.select().from(plantMolecules);
+  // Les colonnes que les filtres et la réponse lisent, pas les tables entières
+  // (80 colonnes par plante, colonnes lourdes des molécules).
+  const allTerroirs = await db.select({
+    id: terroirs.id, name: terroirs.name, country: terroirs.country, region: terroirs.region,
+    subRegion: terroirs.subRegion, climateType: terroirs.climateType,
+  }).from(terroirs);
+  const allPlants = await db.select({
+    id: plants.id, name: plants.name, latinName: plants.latinName, category: plants.category,
+    family: plants.family, olfactiveSignature: plants.olfactiveSignature,
+  }).from(plants);
+  const allMolecules = await db.select({
+    id: molecules.id, name: molecules.name, family: molecules.family, chemicalClass: molecules.chemicalClass,
+    olfactiveProfile: molecules.olfactiveProfile, casNumber: molecules.casNumber,
+  }).from(molecules);
+  const allPlantTerroirs = await db.select({ plantId: plantTerroirs.plantId, terroirId: plantTerroirs.terroirId }).from(plantTerroirs);
+  const allPlantMolecules = await db.select({
+    plantId: plantMolecules.plantId, moleculeId: plantMolecules.moleculeId, percentage: plantMolecules.percentage,
+  }).from(plantMolecules);
 
   // Créer des maps pour les lookups rapides
   const terroirMap = new Map(allTerroirs.map(t => [t.id, t]));
@@ -427,6 +453,15 @@ export async function crossSearch(filters: CrossSearchFilters): Promise<CrossSea
     }
   });
 
+  // Les terroirs de chaque plante, lus une fois (et non une fois par liaison
+  // plante-molécule : 31 484 × 1 758 comparaisons sur la vraie base).
+  const terroirsOfPlant = new Map<number, typeof allPlantTerroirs>();
+  for (const pt of allPlantTerroirs) {
+    const list = terroirsOfPlant.get(pt.plantId);
+    if (list) list.push(pt);
+    else terroirsOfPlant.set(pt.plantId, [pt]);
+  }
+
   // Compter les relations plante-molécule
   allPlantMolecules.forEach(pm => {
     if (plantIdsSet.has(pm.plantId) && moleculeIdsSet.has(pm.moleculeId)) {
@@ -434,7 +469,7 @@ export async function crossSearch(filters: CrossSearchFilters): Promise<CrossSea
       moleculePlantCounts.set(pm.moleculeId, (moleculePlantCounts.get(pm.moleculeId) || 0) + 1);
       
       // Compter les molécules par terroir (via les plantes)
-      allPlantTerroirs.filter(pt => pt.plantId === pm.plantId).forEach(pt => {
+      (terroirsOfPlant.get(pm.plantId) ?? []).forEach(pt => {
         if (terroirIdsSet.has(pt.terroirId)) {
           if (!terroirMoleculeCounts.has(pt.terroirId)) {
             terroirMoleculeCounts.set(pt.terroirId, new Set());
@@ -475,42 +510,67 @@ export async function crossSearch(filters: CrossSearchFilters): Promise<CrossSea
     plantCount: moleculePlantCounts.get(m.id) || 0,
   }));
 
-  // Construire les relations si demandé
-  const relations = {
-    plantTerroirs: filters.includeRelations 
-      ? allPlantTerroirs
-          .filter(pt => plantIdsSet.has(pt.plantId) && terroirIdsSet.has(pt.terroirId))
-          .map(pt => ({
-            plantId: pt.plantId,
-            terroirId: pt.terroirId,
-            plantName: plantMap.get(pt.plantId)?.name || '',
-            terroirName: terroirMap.get(pt.terroirId)?.name || '',
-          }))
-      : [],
-    plantMolecules: filters.includeRelations
-      ? allPlantMolecules
-          .filter(pm => plantIdsSet.has(pm.plantId) && moleculeIdsSet.has(pm.moleculeId))
-          .map(pm => ({
-            plantId: pm.plantId,
-            moleculeId: pm.moleculeId,
-            plantName: plantMap.get(pm.plantId)?.name || '',
-            moleculeName: moleculeMap.get(pm.moleculeId)?.name || '',
-            percentage: pm.percentage ? Number(pm.percentage) : undefined,
-          }))
-      : [],
+  // Les liaisons, si elles sont demandées : toutes comptées, 1 000 au plus
+  // rendues par type (lot P). Les pages qui les demandent n'affichent que les
+  // deux totaux ; rendues en entier, elles pesaient 4 Mo sur la base à l'échelle.
+  let totalPlantTerroirLinks = 0;
+  let totalPlantMoleculeLinks = 0;
+  const relations: CrossSearchResult["relations"] = { plantTerroirs: [], plantMolecules: [] };
+  if (filters.includeRelations) {
+    for (const pt of allPlantTerroirs) {
+      if (!plantIdsSet.has(pt.plantId) || !terroirIdsSet.has(pt.terroirId)) continue;
+      totalPlantTerroirLinks++;
+      if (relations.plantTerroirs.length < CROSS_SEARCH_RELATIONS_MAX) {
+        relations.plantTerroirs.push({
+          plantId: pt.plantId,
+          terroirId: pt.terroirId,
+          plantName: plantMap.get(pt.plantId)?.name || '',
+          terroirName: terroirMap.get(pt.terroirId)?.name || '',
+        });
+      }
+    }
+    for (const pm of allPlantMolecules) {
+      if (!plantIdsSet.has(pm.plantId) || !moleculeIdsSet.has(pm.moleculeId)) continue;
+      totalPlantMoleculeLinks++;
+      if (relations.plantMolecules.length < CROSS_SEARCH_RELATIONS_MAX) {
+        relations.plantMolecules.push({
+          plantId: pm.plantId,
+          moleculeId: pm.moleculeId,
+          plantName: plantMap.get(pm.plantId)?.name || '',
+          moleculeName: moleculeMap.get(pm.moleculeId)?.name || '',
+          percentage: pm.percentage ? Number(pm.percentage) : undefined,
+        });
+      }
+    }
+  }
+
+  const limit = Math.min(CROSS_SEARCH_LISTE_MAX, Math.max(1, Math.trunc(filters.limit ?? CROSS_SEARCH_LISTE_MAX)));
+  const page = <T,>(rows: T[], offset = 0) => {
+    const start = Math.max(0, Math.trunc(offset));
+    return rows.slice(start, start + limit);
   };
+  const pageTerroirs = page(resultTerroirs, filters.offsets?.terroirs);
+  const pagePlants = page(resultPlants, filters.offsets?.plants);
+  const pageMolecules = page(resultMolecules, filters.offsets?.molecules);
 
   return {
-    terroirs: resultTerroirs,
-    plants: resultPlants,
-    molecules: resultMolecules,
+    terroirs: pageTerroirs,
+    plants: pagePlants,
+    molecules: pageMolecules,
     relations,
     stats: {
       totalTerroirs: resultTerroirs.length,
       totalPlants: resultPlants.length,
       totalMolecules: resultMolecules.length,
-      totalPlantTerroirLinks: relations.plantTerroirs.length,
-      totalPlantMoleculeLinks: relations.plantMolecules.length,
+      totalPlantTerroirLinks,
+      totalPlantMoleculeLinks,
+      relationsTronquees:
+        totalPlantTerroirLinks > relations.plantTerroirs.length ||
+        totalPlantMoleculeLinks > relations.plantMolecules.length,
+      listesTronquees:
+        pageTerroirs.length < resultTerroirs.length ||
+        pagePlants.length < resultPlants.length ||
+        pageMolecules.length < resultMolecules.length,
     },
   };
 }

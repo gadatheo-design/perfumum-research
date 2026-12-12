@@ -5,6 +5,7 @@
 
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
+import { ordreNaturel } from "./ordreNaturel";
 import { 
   InsertUser, 
   users, 
@@ -269,7 +270,8 @@ import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiv
 export async function getAllTerroirs() {
   const db = await getDb();
   if (!db) return [];
-  return db.select().from(terroirs).orderBy(terroirs.name);
+  // Lot P : ordre alphabétique naturel (collation demandée dans la requête).
+  return db.select().from(terroirs).orderBy(ordreNaturel(terroirs.name), terroirs.id);
 }
 
 export async function getTerroirsByCountry(country: string) {
@@ -792,6 +794,10 @@ export interface CrossSearchFilters {
   
   // Options
   includeRelations?: boolean;
+  /** Lignes rendues au plus par liste (lot P) : CROSS_SEARCH_LISTE_MAX par défaut et au plus. */
+  limit?: number;
+  /** Décalage de chaque liste, pour en lire la suite. */
+  offsets?: { terroirs?: number; plants?: number; molecules?: number };
 }
 
 export interface CrossSearchResult {
@@ -831,6 +837,10 @@ export interface CrossSearchResult {
     totalMolecules: number;
     totalPlantTerroirLinks: number;
     totalPlantMoleculeLinks: number;
+    /** Vrai quand `relations` ne porte pas toutes les liaisons comptées. */
+    relationsTronquees: boolean;
+    /** Vrai quand une liste ne porte pas toutes les lignes comptées (limite ou décalage). */
+    listesTronquees: boolean;
   };
 }
 

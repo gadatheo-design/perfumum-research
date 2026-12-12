@@ -954,7 +954,12 @@ export async function getRecentActivity(limit: number = 10) {
  * Calcule la distance euclidienne entre deux profils radar
  * Plus la distance est petite, plus les profils sont similaires
  */
-function calculateRadarSimilarity(mol1: Molecule, mol2: Molecule): number {
+type RadarProfile = Pick<
+  Molecule,
+  "radarIntensity" | "radarFreshness" | "radarWarmth" | "radarSweetness" | "radarSpiciness" | "radarEarthiness"
+>;
+
+function calculateRadarSimilarity(mol1: RadarProfile, mol2: RadarProfile): number {
   const axes = [
     'radarIntensity',
     'radarFreshness',
@@ -990,27 +995,42 @@ export async function getSimilarMolecules(moleculeId: number, limit: number = 3)
 
   if (!reference[0]) return [];
 
-  // Récupérer toutes les autres molécules avec profils radar
-  const allMolecules = await db
-    .select()
+  // Lot P : le classement ne lit que le profil radar. La table entière était
+  // chargée à chaque appel, colonnes lourdes comprises ; seules les molécules
+  // retenues sont maintenant lues en entier.
+  const profiles = await db
+    .select({
+      id: molecules.id,
+      radarIntensity: molecules.radarIntensity,
+      radarFreshness: molecules.radarFreshness,
+      radarWarmth: molecules.radarWarmth,
+      radarSweetness: molecules.radarSweetness,
+      radarSpiciness: molecules.radarSpiciness,
+      radarEarthiness: molecules.radarEarthiness,
+    })
     .from(molecules)
-    .where(sql`${molecules.radarIntensity} IS NOT NULL`);
+    .where(sql`${molecules.radarIntensity} IS NOT NULL`)
+    .orderBy(asc(molecules.id));
 
-  // Calculer similarité pour chaque molécule
-  const withSimilarity = allMolecules
-    .filter((mol) => mol.id !== moleculeId)
-    .map((mol) => ({
-      // Sans remise en type, l'étalement d'un `Record<string, unknown>`
-      // n'apporte aucune propriété connue : le résultat sortait comme
-      // `{ similarityScore }` seul, et la fiche terpène lisait `.name`,
-      // `.family`, `.olfactiveProfile` sur un type qui ne les déclarait pas.
-      ...(parseMoleculeJsonFields(mol as Record<string, unknown>) as typeof mol),
-      similarityScore: calculateRadarSimilarity(reference[0], mol),
-    }))
+  const ranked = profiles
+    .filter(profile => profile.id !== moleculeId)
+    .map(profile => ({ id: profile.id, similarityScore: calculateRadarSimilarity(reference[0], profile) }))
     .sort((a, b) => b.similarityScore - a.similarityScore)
     .slice(0, limit);
+  if (ranked.length === 0) return [];
 
-  return withSimilarity;
+  const rows = await db.select().from(molecules).where(inArray(molecules.id, ranked.map(entry => entry.id)));
+  const byId = new Map(rows.map(row => [row.id, row]));
+
+  return ranked.flatMap(({ id, similarityScore }) => {
+    const mol = byId.get(id);
+    if (!mol) return [];
+    // Sans remise en type, l'étalement d'un `Record<string, unknown>`
+    // n'apporte aucune propriété connue : le résultat sortait comme
+    // `{ similarityScore }` seul, et la fiche terpène lisait `.name`,
+    // `.family`, `.olfactiveProfile` sur un type qui ne les déclarait pas.
+    return [{ ...(parseMoleculeJsonFields(mol as Record<string, unknown>) as typeof mol), similarityScore }];
+  });
 }
 
 export async function getMoleculeUsageStats(moleculeId: number) {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { pageInput, toPage, sliceToPage } from "../_core/pagination";
+import { moleculePageInput, pageInput, toPage, sliceToPage } from "../_core/pagination";
 import { getMoleculesPage } from "../db/molecules";
 import { getPlantMoleculeLinksPage } from "../db/molecules-plant-sources";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
@@ -7,8 +7,70 @@ import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 import { molecules, plants, terroirs } from "../../drizzle/schema";
+import {
+  PARCOURS_LIMIT_DEFAULT,
+  PARCOURS_LIMIT_MAX,
+  getParcoursFilterOptions,
+  getParcoursMoleculesPage,
+  getParcoursPlantsPage,
+  getParcoursTerroirsPage,
+  getParcoursTotals,
+} from "../db/parcours-olfactif";
+import { getPlantsPage, PLANT_PAGE_LIMIT_DEFAULT, PLANT_PAGE_LIMIT_MAX } from "../db/plants-page";
+
+// Pagination des trois niveaux de la page (lot P) : 48 lignes par défaut, 200
+// au plus. `cursor` double `offset` pour useInfiniteQuery.
+const parcoursPaging = {
+  limit: z.number().int().min(1).max(PARCOURS_LIMIT_MAX).default(PARCOURS_LIMIT_DEFAULT),
+  offset: z.number().int().min(0).default(0),
+  cursor: z.number().int().min(0).nullish(),
+};
 
 export const parcoursOlfactifRouter = router({
+  // Lot P : les trois niveaux de la page Parcours olfactif, servis page par
+  // page, filtrés et rangés par le serveur (server/db/parcours-olfactif.ts).
+  terroirs: publicProcedure
+    .input(z.object({
+      search: z.string().max(200).optional(),
+      climate: z.string().max(100).optional(),
+      country: z.string().max(100).optional(),
+      ...parcoursPaging,
+    }).default({ limit: PARCOURS_LIMIT_DEFAULT, offset: 0 }))
+    .query(async ({ input }) => {
+      const { limit, offset, cursor, ...filters } = input;
+      return getParcoursTerroirsPage({ filters, limit, offset: cursor ?? offset });
+    }),
+
+  plantesDuTerroir: publicProcedure
+    .input(z.object({
+      terroirId: z.number().int().positive(),
+      category: z.string().max(100).optional(),
+      family: z.string().max(255).optional(),
+      search: z.string().max(200).optional(),
+      ...parcoursPaging,
+    }))
+    .query(async ({ input }) => {
+      const { terroirId, limit, offset, cursor, ...filters } = input;
+      return getParcoursPlantsPage({ terroirId, filters, limit, offset: cursor ?? offset });
+    }),
+
+  moleculesDeLaPlante: publicProcedure
+    .input(z.object({
+      plantId: z.number().int().positive(),
+      family: z.string().max(255).optional(),
+      gamme: z.string().max(255).optional(),
+      search: z.string().max(200).optional(),
+      ...parcoursPaging,
+    }))
+    .query(async ({ input }) => {
+      const { plantId, limit, offset, cursor, ...filters } = input;
+      return getParcoursMoleculesPage({ plantId, filters, limit, offset: cursor ?? offset });
+    }),
+
+  // Terroirs, plantes, molécules, liaisons : les nombres que la page comptait
+  // après avoir tout téléchargé.
+  totaux: publicProcedure.query(async () => getParcoursTotals()),
+
   // Récupérer les terroirs avec filtres
   getTerroirsWithFilters: publicProcedure
     .input(z.object({
@@ -37,38 +99,27 @@ export const parcoursOlfactifRouter = router({
       return filtered;
     }),
 
-  // Récupérer les plantes avec filtres
+  // Récupérer les plantes avec filtres.
+  // Lot P : une page (100 plantes par défaut, 500 au plus) et le total ; la
+  // procédure, sans appelant, rendait la table entière. Mêmes filtres,
+  // appliqués par la base.
   getPlantsWithFilters: publicProcedure
     .input(z.object({
-      category: z.string().optional(),
-      family: z.string().optional(),
-      search: z.string().optional(),
+      category: z.string().max(100).optional(),
+      family: z.string().max(200).optional(),
+      search: z.string().max(200).optional(),
+      limit: z.number().int().min(1).max(PLANT_PAGE_LIMIT_MAX).default(PLANT_PAGE_LIMIT_DEFAULT),
+      offset: z.number().int().min(0).default(0),
     }))
     .query(async ({ input }) => {
-      const allPlants = await db.getAllPlants();
-      let filtered = allPlants;
-      
-      if (input.category) {
-        filtered = filtered.filter((p) => p.category === input.category);
-      }
-      if (input.family) {
-        filtered = filtered.filter((p) => p.family === input.family);
-      }
-      if (input.search) {
-        const search = input.search.toLowerCase();
-        filtered = filtered.filter((p) => 
-          p.name.toLowerCase().includes(search) ||
-          (p.latinName && p.latinName.toLowerCase().includes(search)) ||
-          (p.olfactiveSignature && p.olfactiveSignature.toLowerCase().includes(search))
-        );
-      }
-      return filtered;
+      const { items, total } = await getPlantsPage(input);
+      return toPage(items, total, input.limit, input.offset);
     }),
 
   // Récupérer les molécules avec filtres
   getMoleculesWithFilters: publicProcedure
     .input(z.object({
-      ...pageInput,
+      ...moleculePageInput,
       family: z.string().optional(),
       gamme: z.string().optional(),
       search: z.string().optional(),
@@ -86,28 +137,9 @@ export const parcoursOlfactifRouter = router({
     }),
 
   // Récupérer les options de filtres disponibles
-  getFilterOptions: publicProcedure.query(async () => {
-    const terroirs = await db.getAllTerroirs();
-    const plants = await db.getAllPlants();
-    const molecules = await db.getAllMolecules();
-
-    // Extraire les valeurs uniques pour les filtres
-    const climates = Array.from(new Set(terroirs.map((t) => t.climateType).filter(Boolean))) as string[];
-    const countries = Array.from(new Set(terroirs.map((t) => t.country).filter(Boolean))) as string[];
-    const plantCategories = Array.from(new Set(plants.map((p) => p.category).filter(Boolean))) as string[];
-    const olfactiveFamilies = Array.from(new Set(plants.map((p) => p.family).filter(Boolean))) as string[];
-    const moleculeFamilies = Array.from(new Set(molecules.map(m => m.family).filter(Boolean))) as string[];
-    const gammes = Array.from(new Set(molecules.map(m => m.chemicalClass).filter(Boolean))) as string[];
-
-    return {
-      climates: climates.sort(),
-      countries: countries.sort(),
-      plantCategories: plantCategories.sort(),
-      olfactiveFamilies: olfactiveFamilies.sort(),
-      moleculeFamilies: moleculeFamilies.sort(),
-      gammes: gammes.sort(),
-    };
-  }),
+  // Lot P : une requête DISTINCT par liste ; la procédure chargeait trois tables
+  // entières pour en tirer six listes.
+  getFilterOptions: publicProcedure.query(async () => getParcoursFilterOptions()),
 
   // Récupérer les liaisons plante-molécule enrichies
   getEnrichedPlantMoleculeLinks: publicProcedure

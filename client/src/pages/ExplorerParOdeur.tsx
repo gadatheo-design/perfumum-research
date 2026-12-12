@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useAllMolecules } from "@/hooks/useAllPages";
+import { useAllMolecules, useAllPlants } from "@/hooks/useAllPages";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Badge } from "@/components/ui/badge";
@@ -145,7 +145,7 @@ export default function ExplorerParOdeur() {
   );
 
   // Charger les plantes de la famille sélectionnée
-  const { data: allPlants } = trpc.plants.list.useQuery(undefined, { enabled: !!descriptor });
+  const { data: allPlants } = useAllPlants({ fields: ["name", "family", "notes", "conservationStatus"], enabled: !!descriptor });
 
   const filteredPlants = useMemo(() => {
     if (!allPlants || !descriptor) return [];

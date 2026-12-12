@@ -1,5 +1,5 @@
 import { Header } from "@/components/layout/Header";
-import { useAllMolecules } from "@/hooks/useAllPages";
+import { useAllMolecules, useAllPlants } from "@/hooks/useAllPages";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CacheStatsWidget } from "@/components/CacheStatsWidget";
@@ -24,8 +24,8 @@ export default function GestionPage() {
   const isAdmin = user?.role === "admin";
 
   // Statistiques globales
-  const { data: molecules } = useAllMolecules();
-  const { data: plants } = trpc.plants?.list.useQuery();
+  const { data: molecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
+  const { data: plants } = useAllPlants({ fields: ["name", "family", "category", "origin", "dominantMolecules", "chemotypes", "notes"] });
   const { data: recettes } = trpc.recettes?.list.useQuery();
 
   const stats = {

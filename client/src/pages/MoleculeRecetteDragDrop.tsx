@@ -47,7 +47,7 @@ export default function MoleculeRecetteDragDrop() {
   const utils = trpc.useUtils();
 
   // Queries
-  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
   const { data: existingRelations } = trpc.molecules?.getAllRecetteRelationsWithNames.useQuery();
 

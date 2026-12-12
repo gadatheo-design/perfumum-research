@@ -16,6 +16,7 @@ import * as mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
 
 import { sqlInt } from "../db/sqlInt";
+import { CROSS_SEARCH_LISTE_MAX } from "../db/plants-cross-search";
 export const advancedSearchRouter = router({
   // ── Recherche par plante source ──────────────────────────────────────────
   moleculesByPlant: publicProcedure
@@ -45,6 +46,13 @@ export const advancedSearchRouter = router({
       chemicalClasses: z.array(z.string()).optional(),
       searchQuery: z.string().optional(),
       includeRelations: z.boolean().optional(),
+      // Lignes par liste et décalage de chaque liste (lot P, suite du 12.12).
+      limit: z.number().int().min(1).max(CROSS_SEARCH_LISTE_MAX).optional(),
+      offsets: z.object({
+        terroirs: z.number().int().min(0).max(1_000_000).optional(),
+        plants: z.number().int().min(0).max(1_000_000).optional(),
+        molecules: z.number().int().min(0).max(1_000_000).optional(),
+      }).optional(),
     }).optional())
     .query(async ({ input }) => {
       return db.crossSearch(input || {});

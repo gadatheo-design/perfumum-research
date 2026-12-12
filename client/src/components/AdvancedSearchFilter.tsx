@@ -228,6 +228,9 @@ interface AdvancedSearchFilterProps {
   compact?: boolean;
 }
 
+/** Lignes montrées par type dans le panneau de résultats. */
+const APERCU_PAR_TYPE = 6;
+
 export function AdvancedSearchFilter({ onResults, compact = false }: AdvancedSearchFilterProps) {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTER_STATE);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -256,6 +259,9 @@ export function AdvancedSearchFilter({ onResults, compact = false }: AdvancedSea
       moleculeFamilies: filters.moleculeFamilies.length > 0 ? filters.moleculeFamilies : undefined,
       chemicalClasses: filters.chemicalClasses.length > 0 ? filters.chemicalClasses : undefined,
       includeRelations: true,
+      // Le panneau montre six lignes par type et les totaux (lot P) : il ne
+      // demande que ces six lignes.
+      limit: APERCU_PAR_TYPE,
     },
     {
       enabled: hasSearched,
@@ -679,7 +685,7 @@ function SearchResultsPanel({ results, filters }: { results: any; filters: Filte
           <ResultColumn
             title="Molécules"
             icon={<FlaskConical className="w-4 h-4 text-violet-500" />}
-            items={molecules.slice(0, 6)}
+            items={molecules.slice(0, APERCU_PAR_TYPE)}
             renderItem={(m: any) => (
               <Link
                 href={`/molecules/${m.id}`}
@@ -711,7 +717,7 @@ function SearchResultsPanel({ results, filters }: { results: any; filters: Filte
           <ResultColumn
             title="Plantes"
             icon={<Leaf className="w-4 h-4 text-emerald-500" />}
-            items={plants.slice(0, 6)}
+            items={plants.slice(0, APERCU_PAR_TYPE)}
             renderItem={(p: any) => (
               <Link
                 href={`/plantes/${p.id}`}
@@ -743,7 +749,7 @@ function SearchResultsPanel({ results, filters }: { results: any; filters: Filte
           <ResultColumn
             title="Terroirs"
             icon={<MapPin className="w-4 h-4 text-blue-500" />}
-            items={terroirs.slice(0, 6)}
+            items={terroirs.slice(0, APERCU_PAR_TYPE)}
             renderItem={(t: any) => (
               <div className="flex items-start gap-2 p-2 rounded-md hover:bg-accent transition-colors">
                 <div className="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1.5 flex-shrink-0" />

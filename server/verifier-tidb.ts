@@ -18,6 +18,7 @@
  *
  * Une ligne par contrôle : « OK » ou « ÉCART », avec la valeur lue.
  */
+import { COLLATION_NATURELLE, cleNaturelleSql } from "./db/ordreNaturel";
 import {
   crossDomainMoleculesSql,
   endangeredPlantsSql,
@@ -187,6 +188,29 @@ export function timedQueries(): { procedure: string; statements: Statement[] }[]
   ];
 }
 
+// ── Ordre alphabétique naturel (lot P) ───────────────────────────────────────
+
+/** Noms d'essai, dans l'ordre naturel attendu. */
+export const ORDRE_NATUREL_ATTENDU = ["acétone", "α-Pinène", "Benzaldéhyde", "β-Caryophyllène", "Éthanol", "zingérone"];
+
+/**
+ * Requête d'essai de la collation : elle ne lit aucune table, seulement des
+ * noms écrits dans son texte, rangés par la clé que les listes emploient
+ * (server/db/ordreNaturel.ts). La colonne triée est sélectionnée et la
+ * requête porte un LIMIT : c'est la forme où TiDB 8.5.0 oublie une collation
+ * écrite une seule fois.
+ */
+export function naturalOrderProbeSql(): string {
+  const written = ["zingérone", "Éthanol", "α-Pinène", "Benzaldéhyde", "acétone", "β-Caryophyllène"];
+  const rows = written.map((name, index) => `SELECT '${name}'${index === 0 ? " AS name" : ""}`).join(" UNION ALL ");
+  return `SELECT name FROM (${rows}) AS essai_ordre ORDER BY ${cleNaturelleSql("name")} LIMIT 10`;
+}
+
+/** Les premières molécules dans l'ordre naturel : à lire, pas à compter. */
+export function firstMoleculesSql(): string {
+  return `SELECT name FROM molecules ORDER BY ${cleNaturelleSql("name")}, id LIMIT 8`;
+}
+
 /** Toutes les instructions que ce module peut envoyer (pour le test de lecture seule). */
 export function allStatements(): string[] {
   return [
@@ -198,6 +222,8 @@ export function allStatements(): string[] {
     endangeredPlantsSql(ENDANGERED_STATUSES.length),
     ...indexQueries().map(q => `EXPLAIN ${q.statement.sql}`),
     ...timedQueries().flatMap(t => t.statements.map(s => s.sql)),
+    naturalOrderProbeSql(),
+    firstMoleculesSql(),
   ];
 }
 
@@ -319,6 +345,21 @@ export async function runChecks(
   }
   line(true, "durée lotusEnrichment.getStats", "aucune requête SQL (un appel externe, non rejoué ici)");
   line(true, "durée iucnEnrichment.*", "aucune requête SQL (constantes)");
+
+  // 6. Ordre alphabétique naturel (lot P) : la collation demandée par les listes.
+  try {
+    const names = (await rowsOf({ sql: naturalOrderProbeSql() })).map(row => String(row.name));
+    const same = names.length === ORDRE_NATUREL_ATTENDU.length && names.every((name, i) => name === ORDRE_NATUREL_ATTENDU[i]);
+    line(same, `ordre alphabétique naturel, collation ${COLLATION_NATURELLE}`, `${names.join(", ")} (attendu ${ORDRE_NATUREL_ATTENDU.join(", ")})`);
+  } catch (error) {
+    line(false, `ordre alphabétique naturel, collation ${COLLATION_NATURELLE}`, reason(error));
+  }
+  try {
+    const names = (await rowsOf({ sql: firstMoleculesSql() })).map(row => String(row.name));
+    line(true, "ordre alphabétique naturel, premières molécules", names.join(", ") || "aucune molécule");
+  } catch (error) {
+    line(false, "ordre alphabétique naturel, premières molécules", reason(error));
+  }
 
   return tally;
 }

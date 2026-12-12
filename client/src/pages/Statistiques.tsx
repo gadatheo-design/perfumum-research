@@ -18,7 +18,7 @@ const COLORS = {
 
 export default function Statistiques() {
   const { data: synergies, isLoading: loadingSynergies } = trpc.synergies?.list.useQuery();
-  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "concentration", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const { data: tabacs, isLoading: loadingTabacs } = trpc.tabacs?.list.useQuery();
 
   // Synergies distribution by type

@@ -113,7 +113,7 @@ export default function ReferencesV3() {
   const { data: references, isLoading: loadingRefs } = trpc.v3References.getAll.useQuery();
   const { data: axes, isLoading: loadingAxes } = trpc.thematicAxes.getAll.useQuery();
   const { data: graphData, isLoading: loadingGraph } = trpc.axisGraph.getData.useQuery();
-  const { data: molecules } = useAllMolecules();
+  const { data: molecules } = useAllMolecules({ fields: ["name", "olfactiveProfile", "notes"] });
   const createLinkMutation = trpc.referenceEntityLinks.create.useMutation();
 
   // Filter references

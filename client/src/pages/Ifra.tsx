@@ -49,7 +49,7 @@ export default function Ifra() {
   const { data: restrictions, isLoading: loadingRestrictions } = trpc.ifraRestrictions.list.useQuery();
   const { data: categories } = trpc.ifraCategories.list.useQuery();
   const { data: stats } = trpc.ifraCategories.getStats.useQuery();
-  const { data: allMolecules } = useAllMolecules();
+  const { data: allMolecules } = useAllMolecules({ fields: ["name", "casNumber", "concentration"] });
 
   // Calcul de conformité simple (une molécule)
   const { data: complianceResult } = trpc.ifraCategories.checkCompliance.useQuery(

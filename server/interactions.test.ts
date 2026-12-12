@@ -134,7 +134,7 @@ describe("Molecular Interactions API", () => {
   describe("formulationTool.generateSuggestions", () => {
     it("should return suggestions for a valid molecule ID", async () => {
       // First get a molecule ID from the database
-      const molecules = (await caller.molecules.listPage({ limit: 1000 })).items;
+      const molecules = (await caller.molecules.listPage({ limit: 500 })).items;
       
       if (molecules.length > 0) {
         const moleculeId = molecules[0].id;

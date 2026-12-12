@@ -24,7 +24,7 @@ export default function MatriceInteractive() {
 
   // Fetch data
   const { data: tabacs, isLoading: loadingTabacs } = trpc.tabacs?.list.useQuery();
-  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules({ fields: ["name", "family", "chemicalFormula", "olfactiveProfile", "notes", "intensity", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles", "createdAt", "updatedAt"] });
   const { data: synergies, isLoading: loadingSynergies } = trpc.synergies?.list.useQuery();
 
   // Extract unique families from molecules

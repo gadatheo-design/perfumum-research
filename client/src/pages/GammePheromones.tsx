@@ -13,7 +13,7 @@ import { trpc } from "@/lib/trpc";
 
 export default function GammePheromones() {
   // Récupérer les molécules phéromones depuis la base de données
-  const { data: molecules, isLoading } = useAllMolecules();
+  const { data: molecules, isLoading } = useAllMolecules({ fields: ["name", "family", "chemicalFormula", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   
   const pheromones = molecules?.filter((m: { family: string | null; name: string }) => 
     m.family === 'Phéromone' || 

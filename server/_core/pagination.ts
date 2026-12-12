@@ -4,6 +4,7 @@
  * lignes ; `total` permet à l'appelant de savoir ce qu'il reste.
  */
 import { z } from "zod";
+import { MOLECULE_PAGES_SIZE } from "../../shared/loadAllPages";
 
 export const PAGE_LIMIT_DEFAULT = 100;
 export const PAGE_LIMIT_MAX = 1000;
@@ -11,6 +12,15 @@ export const PAGE_LIMIT_MAX = 1000;
 /** Champs `limit` et `offset` à étaler dans le schéma d'entrée d'une procédure. */
 export const pageInput = {
   limit: z.number().int().min(1).max(PAGE_LIMIT_MAX).default(PAGE_LIMIT_DEFAULT),
+  offset: z.number().int().min(0).default(0),
+};
+
+/** Plafond des pages de molécules : des lignes larges (lot P). */
+export const MOLECULE_PAGE_LIMIT_MAX = MOLECULE_PAGES_SIZE;
+
+/** `limit` et `offset` d'une procédure qui rend des molécules. */
+export const moleculePageInput = {
+  limit: z.number().int().min(1).max(MOLECULE_PAGE_LIMIT_MAX).default(PAGE_LIMIT_DEFAULT),
   offset: z.number().int().min(0).default(0),
 };
 

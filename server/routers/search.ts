@@ -4,8 +4,23 @@ import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 import { CACHE_KEYS, CACHE_TTL, withCache } from "../cache";
+import { QUICK_SEARCH_LIMIT, QUICK_SEARCH_QUERY_MAX, quickSearch } from "../db/recherche-rapide";
 
 export const searchRouter = router({
+  // Recherche de l'en-tête (lot P) : faite par la base, dans les noms, les
+  // synonymes et le numéro CAS. Vingt résultats par type au plus, et le total.
+  rapide: publicProcedure
+    .input(z.object({
+      query: z.string().trim().min(1).max(QUICK_SEARCH_QUERY_MAX),
+      limit: z.number().int().min(1).max(QUICK_SEARCH_LIMIT).default(QUICK_SEARCH_LIMIT),
+    }))
+    .query(async ({ input }) => {
+      return await withCache(
+        `search:rapide:${input.limit}:${input.query.toLowerCase()}`,
+        () => quickSearch(input.query, input.limit),
+        CACHE_TTL.SHORT
+      );
+    }),
   global: publicProcedure
     .input(z.object({ query: z.string(), limit: z.number().optional() }))
     .query(async ({ input }) => {

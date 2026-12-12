@@ -2,6 +2,7 @@ import { EMPTY_SELECT_VALUE, fromSelectValue, toSelectValue } from "@/lib/select
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { useAllPlants } from "@/hooks/useAllPages";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -79,7 +80,7 @@ export default function Gallery() {
     selectedCategory ? { category: selectedCategory } : undefined
   );
   const { data: stats } = trpc.gallery.getStats.useQuery();
-  const { data: plants } = trpc.plants?.list.useQuery();
+  const { data: plants } = useAllPlants({ fields: ["name", "category", "dominantMolecules"] });
   
   // Mutations
   const uploadMutation = trpc.upload.galleryImage.useMutation({

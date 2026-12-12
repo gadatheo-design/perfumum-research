@@ -188,7 +188,11 @@ export default function MonDashboard() {
   );
 
   // Récupérer les détails des molécules favorites pour calculer le profil radar moyen
-  const { data: allMolecules } = useAllMolecules();
+  // Lot P : seules les six colonnes du radar servent, et seulement quand il y a des favoris.
+  const { data: allMolecules } = useAllMolecules({
+    fields: ["radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"],
+    enabled: favoriteMolecules.length > 0,
+  });
   const moleculesDetails = useMemo(() => {
     if (!allMolecules || favoriteMolecules.length === 0) return [];
     return allMolecules?.filter((m: any) => favoriteMolecules.includes(m.id));
