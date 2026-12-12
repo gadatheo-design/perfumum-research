@@ -1,0 +1,184 @@
+/**
+ * Lot L3 : liens automatiques de la littérature, d'après le pilote.
+ *
+ * Toute écriture est une adminProcedure. Les lectures publiques ne servent que l'affichage de la
+ * section « Littérature » des fiches plante, molécule et axe (`parEntite`).
+ *
+ * Tant que la migration du lot L3 n'est pas appliquée, les procédures d'administration répondent
+ * PRECONDITION_FAILED (jamais une erreur 500) ; la lecture publique répond une liste vide.
+ */
+import { z } from "zod";
+import { TRPCError } from "@trpc/server";
+import { adminProcedure, router } from "../_core/trpc";
+import { withMysqlConnection } from "../db/mysqlPool";
+import { SQL_OFFSET_MAX, sqlInt } from "../db/sqlInt";
+import { requete, tablesL3Presentes, texte } from "../litterature/commun";
+import { apercuLotus, lancerApplication, lancerLecture, preparerApplication, preparerLecture } from "../litterature/lotusEnMasse";
+import { avancementDe, estEnCours } from "../litterature/travaux";
+
+async function exigerLesTables(): Promise<void> {
+  if (!(await tablesL3Presentes())) {
+    throw new TRPCError({
+      code: "PRECONDITION_FAILED",
+      message: "La migration du lot L3 (liens de littérature) n'est pas appliquée sur cette base : voir docs/RAPPORT-LOT-L3.md.",
+    });
+  }
+}
+
+const admin = adminProcedure.use(async ({ next }) => {
+  await exigerLesTables();
+  return next();
+});
+
+const comptesDe = (valeur: unknown): Record<string, unknown> => {
+  if (!valeur) return {};
+  if (typeof valeur === "string") {
+    try {
+      return JSON.parse(valeur) as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  }
+  return valeur as Record<string, unknown>;
+};
+
+function enErreurClaire(err: unknown): never {
+  if (err instanceof TRPCError) throw err;
+  throw new TRPCError({ code: "BAD_REQUEST", message: err instanceof Error ? err.message : String(err) });
+}
+
+const lotusRouter = router({
+  /** Les lectures de LOTUS, la plus récente d'abord, avec leur avancement. */
+  lectures: admin.query(async () => {
+    const rows = await withMysqlConnection(conn =>
+      requete(
+        conn,
+        `SELECT l.id, l.etat, l.comptes, l.note, l.cree_le, l.fini_le,
+                (SELECT COUNT(*) FROM litterature_lotus_lectures x WHERE x.lot_id = l.id AND x.etat = 'lu') AS lues,
+                (SELECT COUNT(*) FROM litterature_lotus_lectures x WHERE x.lot_id = l.id AND x.etat = 'erreur') AS erreurs
+         FROM litterature_lots l WHERE l.nature = 'lotus-lecture' ORDER BY l.id DESC LIMIT ${sqlInt(20, { min: 1, max: 20 })}`
+      )
+    );
+    return rows.map(r => {
+      const id = Number(r.id);
+      const avancement = avancementDe(id);
+      return {
+        id,
+        etat: texte(r.etat),
+        comptes: comptesDe(r.comptes),
+        note: texte(r.note),
+        creeLe: r.cree_le instanceof Date ? r.cree_le.toISOString() : texte(r.cree_le),
+        finiLe: r.fini_le instanceof Date ? r.fini_le.toISOString() : r.fini_le ? texte(r.fini_le) : null,
+        lues: Number(r.lues),
+        erreurs: Number(r.erreurs),
+        avancement: avancement ? { fait: avancement.fait, total: avancement.total, message: avancement.message, erreur: avancement.erreur } : null,
+      };
+    });
+  }),
+
+  /** Lance une lecture de LOTUS (toutes les plantes qui ont un identifiant Wikidata, ou une liste). */
+  lancerLecture: admin
+    .input(z.object({ plantes: z.array(z.number().int().positive()).max(5000).optional() }))
+    .mutation(async ({ ctx, input }) => {
+      if (estEnCours("lotus-lecture")) throw new TRPCError({ code: "CONFLICT", message: "Une lecture de LOTUS tourne déjà." });
+      const lotId = await preparerLecture({ userId: ctx.user.id, plantes: input.plantes });
+      lancerLecture(lotId, { userId: ctx.user.id });
+      return { lotId };
+    }),
+
+  /** Reprend une lecture interrompue (redémarrage du service, erreur) : les plantes déjà lues sont sautées. */
+  reprendreLecture: admin.input(z.object({ lotId: z.number().int().positive() })).mutation(async ({ ctx, input }) => {
+    if (estEnCours("lotus-lecture")) throw new TRPCError({ code: "CONFLICT", message: "Une lecture de LOTUS tourne déjà." });
+    lancerLecture(input.lotId, { userId: ctx.user.id });
+    return { lotId: input.lotId };
+  }),
+
+  /** L'aperçu d'une lecture : il n'écrit rien. */
+  apercu: admin.input(z.object({ lotId: z.number().int().positive() })).query(async ({ input }) => {
+    try {
+      return await apercuLotus(input.lotId);
+    } catch (err) {
+      enErreurClaire(err);
+    }
+  }),
+
+  /** Applique une lecture : fiches, couples, liens. Rend le lot d'application, qui tourne ensuite. */
+  appliquer: admin.input(z.object({ lotId: z.number().int().positive() })).mutation(async ({ ctx, input }) => {
+    if (estEnCours("lotus-application")) throw new TRPCError({ code: "CONFLICT", message: "Une application de LOTUS tourne déjà." });
+    let lotId: number;
+    try {
+      lotId = await preparerApplication(input.lotId, ctx.user.id);
+    } catch (err) {
+      enErreurClaire(err);
+    }
+    lancerApplication(lotId, input.lotId, { userId: ctx.user.id });
+    return { lotId };
+  }),
+});
+
+const lotsRouter = router({
+  /** Les lots d'écriture, le plus récent d'abord. */
+  liste: admin
+    .input(z.object({ page: z.number().int().min(1).max(1000).default(1) }).default({ page: 1 }))
+    .query(async ({ input }) => {
+      const parPage = 30;
+      const rows = await withMysqlConnection(conn =>
+        requete(
+          conn,
+          `SELECT l.id, l.nature, l.methode, l.entite_type, l.entite_id, l.etat, l.comptes, l.cout_usd, l.appels_openalex, l.note, l.cree_le, l.fini_le,
+                  (SELECT COUNT(*) FROM litterature_liens x WHERE x.lot_id = l.id) AS liens
+           FROM litterature_lots l ORDER BY l.id DESC LIMIT ${sqlInt(parPage, { min: 1, max: 1000 })} OFFSET ${sqlInt((input.page - 1) * parPage, { min: 0, max: SQL_OFFSET_MAX })}`
+        )
+      );
+      const [total] = await withMysqlConnection(conn => requete(conn, "SELECT COUNT(*) AS n FROM litterature_lots"));
+      return {
+        total: Number(total?.n ?? 0),
+        parPage,
+        lots: rows.map(r => {
+          const id = Number(r.id);
+          const avancement = avancementDe(id);
+          return {
+            id,
+            nature: texte(r.nature),
+            methode: texte(r.methode) || null,
+            entiteType: texte(r.entite_type) || null,
+            entiteId: r.entite_id === null ? null : Number(r.entite_id),
+            etat: texte(r.etat),
+            comptes: comptesDe(r.comptes),
+            coutUsd: Number(r.cout_usd ?? 0),
+            appelsOpenAlex: Number(r.appels_openalex ?? 0),
+            note: texte(r.note),
+            creeLe: r.cree_le instanceof Date ? r.cree_le.toISOString() : texte(r.cree_le),
+            finiLe: r.fini_le instanceof Date ? r.fini_le.toISOString() : r.fini_le ? texte(r.fini_le) : null,
+            liens: Number(r.liens),
+            avancement: avancement ? { fait: avancement.fait, total: avancement.total, message: avancement.message, erreur: avancement.erreur } : null,
+          };
+        }),
+      };
+    }),
+
+  /** Le journal d'un lot, par pages de 200 lignes. */
+  journal: admin
+    .input(z.object({ lotId: z.number().int().positive(), page: z.number().int().min(1).max(10_000).default(1) }))
+    .query(async ({ input }) => {
+      const parPage = 200;
+      const rows = await withMysqlConnection(conn =>
+        requete(
+          conn,
+          `SELECT rang, action, objet, cle, detail FROM litterature_lot_journal WHERE lot_id = ? ORDER BY rang LIMIT ${sqlInt(parPage, { min: 1, max: 1000 })} OFFSET ${sqlInt((input.page - 1) * parPage, { min: 0, max: SQL_OFFSET_MAX })}`,
+          [input.lotId]
+        )
+      );
+      const [total] = await withMysqlConnection(conn => requete(conn, "SELECT COUNT(*) AS n FROM litterature_lot_journal WHERE lot_id = ?", [input.lotId]));
+      return {
+        total: Number(total?.n ?? 0),
+        parPage,
+        lignes: rows.map(r => ({ rang: Number(r.rang), action: texte(r.action), objet: texte(r.objet), cle: texte(r.cle) || null, detail: texte(r.detail) || null })),
+      };
+    }),
+});
+
+export const litteratureRouter = router({
+  lotus: lotusRouter,
+  lots: lotsRouter,
+});
