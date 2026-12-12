@@ -292,6 +292,13 @@ export async function enrichPlantsWikidata(
 }
 
 /**
+ * L'adresse de la fiche de chaque type, telle que le site la sert
+ * (docs/plan-du-site.tsv) : `/molecule/<id>` et `/plants/<id>` ne font plus
+ * que rediriger. Un test vérifie que l'identifiant mène à une page servie.
+ */
+const JSON_LD_PAGES = { molecule: '/molecules', plant: '/plantes' } as const;
+
+/**
  * Génère un export JSON-LD compatible NOSE/Europeana
  * pour une molécule avec son QID Wikidata
  */
@@ -313,7 +320,7 @@ export function generateJsonLd(entity: {
       'skos': 'http://www.w3.org/2004/02/skos/core#',
     },
     '@type': entity.type === 'molecule' ? 'schema:ChemicalSubstance' : 'schema:Taxon',
-    '@id': entity.wikidataQid ? `wd:${entity.wikidataQid}` : `https://perfumum.org/${entity.type}/${entity.id}`,
+    '@id': entity.wikidataQid ? `wd:${entity.wikidataQid}` : `https://perfumum.org${JSON_LD_PAGES[entity.type]}/${entity.id}`,
     'schema:name': entity.name,
     'perfumum:id': entity.id,
   };

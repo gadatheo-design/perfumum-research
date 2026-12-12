@@ -21,7 +21,7 @@ export function FamillesContent() {
       accords: ["Os + Pluie", "Cuir Fossilisé", "Os Carbonisé", "Pétrichor Anthropique", "Sève/Chair/Roche", "Nécro-Géo Sacré"],
       variationCount: 6,
       color: "bg-bio-mineralis",
-      linkPath: "/gammes/biolab",
+      linkPath: "/gammes?tab=bio-lab",
     },
     {
       name: "Pétrichor",
@@ -31,7 +31,7 @@ export function FamillesContent() {
       accords: ["Pétrichor Clair", "Pétrichor Noir", "Argile Humide", "Bois Humide", "Racine", "Mousse", "Désert", "Marin", "Glaciaire", "Urbain", "Sacré"],
       variationCount: 60,
       color: "bg-petrichor text-white",
-      linkPath: "/gammes/petrichor",
+      linkPath: "/gammes?tab=petrichor",
     },
     {
       name: "Volcanique",
@@ -41,7 +41,7 @@ export function FamillesContent() {
       accords: ["Basalte Chaud", "Basalte Froid", "Vapeur", "Soufre", "Poussière Tectonique", "Magma Blanc", "Pierre Poreuse"],
       variationCount: 36,
       color: "bg-volcanique text-white",
-      linkPath: "/gammes/volcanique",
+      linkPath: "/gammes?tab=volcanique",
     },
     {
       name: "Solar-Mineralis",

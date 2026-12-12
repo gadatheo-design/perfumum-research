@@ -1043,7 +1043,7 @@ export default function ParcoursOlfactif() {
                                 <p><span className="text-muted-foreground">Origine:</span> {selectedPlant.origin}</p>
                               )}
                             </div>
-                            <Link href={`/plants/${selectedPlant.id}`}>
+                            <Link href={`/plantes/${selectedPlant.id}`}>
                               <Button variant="link" size="sm" className="mt-2 p-0 h-auto">
                                 Voir la fiche complète →
                               </Button>

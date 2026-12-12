@@ -309,8 +309,8 @@ export default function GammesBioLab() {
         {/* Voir aussi */}
         <VoirAussi 
           items={[
-            { title: "Gamme Glaciaire", description: "Fraîcheur et ozone", href: "/gammes/glaciaire", badge: "7 variations" },
-            { title: "Gamme Volcanique", description: "Géologie incandescente", href: "/gammes/volcanique", badge: "36 variations" },
+            { title: "Gamme Glaciaire", description: "Fraîcheur et ozone", href: "/gammes?tab=glaciaire", badge: "7 variations" },
+            { title: "Gamme Volcanique", description: "Géologie incandescente", href: "/gammes?tab=volcanique", badge: "36 variations" },
             { title: "Chimie du Tabac", description: "Esters aromatiques", href: "/chimie-tabac", badge: "13 molécules" },
             { title: "Synergies moléculaires", description: "Interactions terpènes-niches", href: "/synergies-terpenes-niches" },
           ]} 

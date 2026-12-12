@@ -20,7 +20,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/accords" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+                <Link href="/recettes?tab=accords" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
                   Accords
                 </Link>
               </li>
@@ -30,17 +30,17 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/plants" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+                <Link href="/plantes" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
                   Plantes
                 </Link>
               </li>
               <li>
-                <Link href="/terroirs" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+                <Link href="/plantes?tab=terroirs" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
                   Terroirs
                 </Link>
               </li>
               <li>
-                <Link href="/leaf-economies" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+                <Link href="/san-andres" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
                   San Andrés
                 </Link>
               </li>
@@ -52,7 +52,7 @@ export function Footer() {
             <h3 className="font-semibold text-sm mb-3">Outils</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/recherche-avancee" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+                <Link href="/recherche" className="text-xs text-muted-foreground hover:text-foreground transition-colors">
                   Recherche avancée
                 </Link>
               </li>

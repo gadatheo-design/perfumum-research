@@ -48,7 +48,7 @@ export function SearchSidebar() {
             { label: "Molécules", href: "/molecules" },
             { label: "Recettes", href: "/recettes" },
             { label: "Plantes", href: "/plantes" },
-            { label: "Accords", href: "/accords" },
+            { label: "Accords", href: "/recettes?tab=accords" },
           ].map((item) => (
             <Link
               key={item.href}

@@ -17,7 +17,7 @@ interface GammeInfo {
 const gammes: Record<GammeType, GammeInfo> = {
   petrichor: {
     name: "Pétrichor",
-    href: "/gammes/petrichor",
+    href: "/gammes?tab=petrichor",
     icon: Droplets,
     iconBg: "bg-green-50",
     iconColor: "text-green-600",
@@ -26,7 +26,7 @@ const gammes: Record<GammeType, GammeInfo> = {
   },
   volcanique: {
     name: "Volcanique",
-    href: "/gammes/volcanique",
+    href: "/gammes?tab=volcanique",
     icon: Flame,
     iconBg: "bg-red-50",
     iconColor: "text-red-600",
@@ -35,7 +35,7 @@ const gammes: Record<GammeType, GammeInfo> = {
   },
   civilisations: {
     name: "Traditions Olfactives",
-    href: "/gammes/mossi",
+    href: "/gammes?tab=mossi",
     icon: Globe2,
     iconBg: "bg-amber-50",
     iconColor: "text-amber-600",
@@ -44,7 +44,7 @@ const gammes: Record<GammeType, GammeInfo> = {
   },
   glaciaire: {
     name: "Glaciaire",
-    href: "/gammes/glaciaire",
+    href: "/gammes?tab=glaciaire",
     icon: Snowflake,
     iconBg: "bg-cyan-50",
     iconColor: "text-cyan-600",
@@ -53,7 +53,7 @@ const gammes: Record<GammeType, GammeInfo> = {
   },
   biolab: {
     name: "Bio-Lab",
-    href: "/gammes/biolab",
+    href: "/gammes?tab=bio-lab",
     icon: FlaskConical,
     iconBg: "bg-pink-50",
     iconColor: "text-pink-600",
@@ -80,7 +80,7 @@ const gammes: Record<GammeType, GammeInfo> = {
   },
   traditions: {
     name: "Traditions",
-    href: "/gammes/mossi",
+    href: "/gammes?tab=mossi",
     icon: Globe2,
     iconBg: "bg-amber-50",
     iconColor: "text-amber-600",

@@ -368,7 +368,7 @@ export default function VueDetailConnexions() {
                       <CardContent>
                         <div className="text-3xl font-bold text-amber-600">{stats.uniqueTerroirs}</div>
                         <p className="text-sm text-muted-foreground">régions documentées</p>
-                        <Link href="/terroirs">
+                        <Link href="/plantes?tab=terroirs">
                           <Button variant="ghost" size="sm" className="mt-2 gap-1 text-amber-600 hover:text-amber-700">
                             Explorer <ChevronRight className="w-4 h-4" />
                           </Button>

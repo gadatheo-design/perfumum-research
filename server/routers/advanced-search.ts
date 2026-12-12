@@ -10,6 +10,7 @@
  */
 import { z } from "zod";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { OPENALEX_BASE_URL } from "../_core/openalex";
 import * as db from "../db";
 import * as mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
@@ -149,7 +150,7 @@ SELECT ?molecule ?cas ?inchi ?taxon WHERE {
           id: "openalex",
           label: "OpenAlex",
           description: "Publications scientifiques, citations, auteurs ORCID",
-          endpoint: "https://api.openalex.org",
+          endpoint: OPENALEX_BASE_URL,
           status: "planned" as const,
           rapport: "R7",
           capabilities: ["publications", "citations", "authors_orcid"],

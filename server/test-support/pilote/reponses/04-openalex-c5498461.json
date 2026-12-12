@@ -1,0 +1,2691 @@
+{
+ "demande": "https://api.openalex.org/works?filter=title_and_abstract.search%3A%22Boswellia+carteri%22%2Ctype%3Aarticle%7Creview%2Chas_abstract%3Atrue&per_page=5&select=id%2Cdoi%2Ctitle%2Cdisplay_name%2Cpublication_year%2Cprimary_location%2Copen_access%2Cids%2Cabstract_inverted_index",
+ "enregistre_le": "2026-12-11",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.001",
+  "x-ratelimit-credits-used": "10",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4922332",
+  "x-ratelimit-remaining-usd": "492.2332",
+  "x-ratelimit-reset": "47693"
+ },
+ "corps": {
+  "meta": {
+   "count": 57,
+   "db_response_time_ms": 16,
+   "page": 1,
+   "per_page": 5,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works with (stemmed \"Boswellia carteri\") in the title or abstract where it has an abstract and type is ([article](article) or [review](review))",
+    "x_new_oql": "get works with (stemmed \"Boswellia carteri\") in the title or abstract where it has an abstract and type is ([article](article) or [review](review))",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "column_id": "has_abstract",
+       "value": true
+      },
+      {
+       "column_id": "title_and_abstract.search",
+       "value": "\"Boswellia carteri\"",
+       "operator": "has"
+      },
+      {
+       "join": "or",
+       "filters": [
+        {
+         "column_id": "type",
+         "value": "article"
+        },
+        {
+         "column_id": "type",
+         "value": "review"
+        }
+       ]
+      }
+     ]
+    },
+    "url": "/works?filter=has_abstract:true,title_and_abstract.search:%22Boswellia carteri%22,type:article|review&per_page=5",
+    "order": "best matches first",
+    "order_default": true
+   },
+   "cost_usd": 0.001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W2997260234",
+    "doi": "https://doi.org/10.22207/jpam.13.4.53",
+    "title": "Antifungal Potential of Aqueous Extract of Boswellia carteri",
+    "display_name": "Antifungal Potential of Aqueous Extract of Boswellia carteri",
+    "publication_year": 2019,
+    "primary_location": {
+     "id": "doi:10.22207/jpam.13.4.53",
+     "doi": "https://doi.org/10.22207/jpam.13.4.53",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.22207/jpam.13.4.53",
+     "pdf_url": "https://microbiologyjournal.org/download/29615/",
+     "source": {
+      "id": "https://openalex.org/S2476582842",
+      "display_name": "Journal of Pure and Applied Microbiology",
+      "issn_l": "0973-7510",
+      "issn": [
+       "0973-7510",
+       "2581-690X"
+      ],
+      "is_oa": true,
+      "is_in_doaj": true,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core",
+       "doaj",
+       "jufo-1",
+       "norway-1",
+       "poland-20",
+       "russia-white-list-4"
+      ],
+      "host_organization": "https://openalex.org/P4353108566",
+      "host_organization_name": "Dr. M.N. Khan",
+      "host_organization_lineage": [
+       "https://openalex.org/P4353108566"
+      ],
+      "host_organization_lineage_names": [
+       "Dr. M.N. Khan"
+      ],
+      "type": "journal"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Journal of Pure and Applied Microbiology",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "gold",
+     "oa_url": "https://microbiologyjournal.org/download/29615/",
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2997260234",
+     "doi": "https://doi.org/10.22207/jpam.13.4.53",
+     "mag": "2997260234"
+    },
+    "abstract_inverted_index": {
+     "To": [
+      0
+     ],
+     "assess": [
+      1
+     ],
+     "the": [
+      2,
+      6,
+      22,
+      64,
+      70,
+      74,
+      80,
+      88,
+      92,
+      102,
+      107,
+      110,
+      141,
+      153,
+      167
+     ],
+     "antifungal": [
+      3,
+      75
+     ],
+     "activity": [
+      4,
+      35
+     ],
+     "of": [
+      5,
+      10,
+      21,
+      26,
+      63,
+      84,
+      90,
+      98,
+      101,
+      109,
+      120,
+      149,
+      169
+     ],
+     "crude": [
+      7,
+      23,
+      81,
+      146
+     ],
+     "aqueous": [
+      8,
+      24,
+      82,
+      111,
+      147
+     ],
+     "extract": [
+      9,
+      25,
+      65,
+      83,
+      112,
+      148
+     ],
+     "B.": [
+      11,
+      27,
+      85,
+      150
+     ],
+     "carteri": [
+      12,
+      28,
+      86,
+      151
+     ],
+     ".": [
+      13
+     ],
+     "Three": [
+      14
+     ],
+     "independent": [
+      15
+     ],
+     "concentrations": [
+      16
+     ],
+     "(1%,": [
+      17
+     ],
+     "2.5%,": [
+      18
+     ],
+     "and": [
+      19,
+      44,
+      135,
+      161
+     ],
+     "5%)": [
+      20
+     ],
+     "were": [
+      29,
+      49
+     ],
+     "tested": [
+      30,
+      103
+     ],
+     "for": [
+      31,
+      51,
+      73,
+      165
+     ],
+     "their": [
+      32
+     ],
+     "in": [
+      33
+     ],
+     "vitro": [
+      34
+     ],
+     "against": [
+      36
+     ],
+     "selected": [
+      37,
+      93
+     ],
+     "fungal": [
+      38,
+      94,
+      143
+     ],
+     "strains.": [
+      39
+     ],
+     "The": [
+      40,
+      96,
+      145
+     ],
+     "treated": [
+      41,
+      123
+     ],
+     "(5%": [
+      42
+     ],
+     "concentration)": [
+      43
+     ],
+     "untreated": [
+      45,
+      142
+     ],
+     "A.": [
+      46,
+      121
+     ],
+     "alternata": [
+      47,
+      122
+     ],
+     "samples": [
+      48
+     ],
+     "analyzed": [
+      50
+     ],
+     "morphological": [
+      52,
+      128
+     ],
+     "changes": [
+      53,
+      129
+     ],
+     "using": [
+      54
+     ],
+     "scanning": [
+      55
+     ],
+     "electron": [
+      56
+     ],
+     "microscopy": [
+      57
+     ],
+     "(SEM).": [
+      58
+     ],
+     "Fourier-Transform": [
+      59
+     ],
+     "Infrared": [
+      60
+     ],
+     "(FTIR)": [
+      61
+     ],
+     "spectrometry": [
+      62
+     ],
+     "was": [
+      66
+     ],
+     "done": [
+      67
+     ],
+     "to": [
+      68,
+      116,
+      140,
+      155
+     ],
+     "identify": [
+      69
+     ],
+     "phytoconstituents": [
+      71
+     ],
+     "responsible": [
+      72
+     ],
+     "activity.": [
+      76
+     ],
+     "Results": [
+      77
+     ],
+     "showed": [
+      78,
+      126
+     ],
+     "that": [
+      79
+     ],
+     "inhibited": [
+      87
+     ],
+     "growth": [
+      89,
+      100,
+      168
+     ],
+     "all": [
+      91
+     ],
+     "species.": [
+      95
+     ],
+     "percentage": [
+      97
+     ],
+     "mycelial": [
+      99
+     ],
+     "fungi": [
+      104
+     ],
+     "decreased": [
+      105
+     ],
+     "as": [
+      106,
+      158
+     ],
+     "concentration": [
+      108
+     ],
+     "increased": [
+      113
+     ],
+     "from": [
+      114
+     ],
+     "1%": [
+      115
+     ],
+     "5%.": [
+      117
+     ],
+     "SEM-based": [
+      118
+     ],
+     "studies": [
+      119
+     ],
+     "with": [
+      124
+     ],
+     "5%": [
+      125
+     ],
+     "significant": [
+      127
+     ],
+     "including": [
+      130
+     ],
+     "shrunken": [
+      131
+     ],
+     "hyphae,": [
+      132
+     ],
+     "membrane": [
+      133
+     ],
+     "disintegration,": [
+      134
+     ],
+     "distorted": [
+      136
+     ],
+     "conidial": [
+      137
+     ],
+     "structures": [
+      138
+     ],
+     "compared": [
+      139
+     ],
+     "cells.": [
+      144
+     ],
+     "has": [
+      152
+     ],
+     "potential": [
+      154
+     ],
+     "be": [
+      156
+     ],
+     "used": [
+      157
+     ],
+     "a": [
+      159
+     ],
+     "natural": [
+      160
+     ],
+     "effective": [
+      162
+     ],
+     "fungicidal": [
+      163
+     ],
+     "agent": [
+      164
+     ],
+     "controlling": [
+      166
+     ],
+     "pathogenic": [
+      170
+     ],
+     "fungi.": [
+      171
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W2065174183",
+    "doi": "https://doi.org/10.1186/1472-6882-9-6",
+    "title": "Frankincense oil derived from Boswellia carteri induces tumor cell specific cytotoxicity",
+    "display_name": "Frankincense oil derived from Boswellia carteri induces tumor cell specific cytotoxicity",
+    "publication_year": 2009,
+    "primary_location": {
+     "id": "doi:10.1186/1472-6882-9-6",
+     "doi": "https://doi.org/10.1186/1472-6882-9-6",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.1186/1472-6882-9-6",
+     "pdf_url": "https://bmccomplementmedtherapies.biomedcentral.com/counter/pdf/10.1186/1472-6882-9-6",
+     "source": {
+      "id": "https://openalex.org/S163220592",
+      "display_name": "BMC Complementary and Alternative Medicine",
+      "issn_l": "1472-6882",
+      "issn": [
+       "1472-6882"
+      ],
+      "is_oa": true,
+      "is_in_doaj": true,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core",
+       "doaj",
+       "ki-jl-1",
+       "poland-100",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310320256",
+      "host_organization_name": "BioMed Central",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320256",
+       "https://openalex.org/P4310319965"
+      ],
+      "host_organization_lineage_names": [
+       "BioMed Central",
+       "Springer Nature"
+      ],
+      "type": "journal"
+     },
+     "license": "cc-by",
+     "license_id": "https://openalex.org/licenses/cc-by",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "BMC Complementary and Alternative Medicine",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "gold",
+     "oa_url": "https://bmccomplementmedtherapies.biomedcentral.com/counter/pdf/10.1186/1472-6882-9-6",
+     "any_repository_has_fulltext": true
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2065174183",
+     "doi": "https://doi.org/10.1186/1472-6882-9-6",
+     "mag": "2065174183",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/19296830",
+     "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/2664784"
+    },
+    "abstract_inverted_index": {
+     "BACKGROUND:": [
+      0
+     ],
+     "Originating": [
+      1
+     ],
+     "from": [
+      2,
+      33,
+      192
+     ],
+     "Africa,": [
+      3
+     ],
+     "India,": [
+      4
+     ],
+     "and": [
+      5,
+      16,
+      23,
+      75,
+      95,
+      117,
+      162,
+      196,
+      202
+     ],
+     "the": [
+      6,
+      45
+     ],
+     "Middle": [
+      7
+     ],
+     "East,": [
+      8
+     ],
+     "frankincense": [
+      9,
+      49,
+      69,
+      105,
+      126,
+      148,
+      168,
+      213
+     ],
+     "oil": [
+      10,
+      30,
+      50,
+      70,
+      127,
+      149,
+      187,
+      214,
+      222
+     ],
+     "has": [
+      11
+     ],
+     "been": [
+      12
+     ],
+     "important": [
+      13
+     ],
+     "both": [
+      14
+     ],
+     "socially": [
+      15
+     ],
+     "economically": [
+      17
+     ],
+     "as": [
+      18
+     ],
+     "an": [
+      19,
+      225
+     ],
+     "ingredient": [
+      20
+     ],
+     "in": [
+      21,
+      78,
+      89,
+      109,
+      131,
+      139,
+      164,
+      172,
+      178
+     ],
+     "incense": [
+      22
+     ],
+     "perfumes": [
+      24
+     ],
+     "for": [
+      25,
+      71,
+      155,
+      229
+     ],
+     "thousands": [
+      26
+     ],
+     "of": [
+      27,
+      44,
+      48,
+      63,
+      104,
+      124,
+      183
+     ],
+     "years.": [
+      28
+     ],
+     "Frankincense": [
+      29,
+      83,
+      186,
+      221
+     ],
+     "is": [
+      31,
+      51
+     ],
+     "prepared": [
+      32
+     ],
+     "aromatic": [
+      34
+     ],
+     "hardened": [
+      35
+     ],
+     "gum": [
+      36
+     ],
+     "resins": [
+      37
+     ],
+     "obtained": [
+      38
+     ],
+     "by": [
+      39,
+      115,
+      212
+     ],
+     "tapping": [
+      40
+     ],
+     "Boswellia": [
+      41
+     ],
+     "trees.": [
+      42
+     ],
+     "One": [
+      43
+     ],
+     "main": [
+      46
+     ],
+     "components": [
+      47
+     ],
+     "boswellic": [
+      52
+     ],
+     "acid,": [
+      53
+     ],
+     "a": [
+      54,
+      122,
+      181
+     ],
+     "component": [
+      55
+     ],
+     "known": [
+      56
+     ],
+     "to": [
+      57,
+      67,
+      189,
+      215
+     ],
+     "have": [
+      58
+     ],
+     "anti-neoplastic": [
+      59
+     ],
+     "properties.": [
+      60
+     ],
+     "The": [
+      61
+     ],
+     "goal": [
+      62
+     ],
+     "this": [
+      64
+     ],
+     "study": [
+      65
+     ],
+     "was": [
+      66,
+      87,
+      113
+     ],
+     "evaluate": [
+      68
+     ],
+     "its": [
+      72
+     ],
+     "anti-tumor": [
+      73
+     ],
+     "activity": [
+      74
+     ],
+     "signaling": [
+      76
+     ],
+     "pathways": [
+      77,
+      207
+     ],
+     "bladder": [
+      79,
+      91,
+      98,
+      110,
+      132,
+      194,
+      217,
+      230
+     ],
+     "cancer": [
+      80,
+      92,
+      111,
+      198,
+      218,
+      231
+     ],
+     "cells.": [
+      81,
+      101,
+      141,
+      166
+     ],
+     "METHODS:": [
+      82
+     ],
+     "oil-induced": [
+      84,
+      169
+     ],
+     "cell": [
+      85,
+      129,
+      156,
+      159,
+      170,
+      199,
+      219
+     ],
+     "viability": [
+      86,
+      130
+     ],
+     "investigated": [
+      88
+     ],
+     "human": [
+      90
+     ],
+     "J82": [
+      93,
+      135,
+      165,
+      173
+     ],
+     "cells": [
+      94,
+      112,
+      136,
+      174,
+      195
+     ],
+     "immortalized": [
+      96
+     ],
+     "normal": [
+      97,
+      193
+     ],
+     "urothelial": [
+      99
+     ],
+     "UROtsa": [
+      100,
+      140
+     ],
+     "Temporal": [
+      102
+     ],
+     "regulation": [
+      103
+     ],
+     "oil-activated": [
+      106
+     ],
+     "gene": [
+      107,
+      143
+     ],
+     "expression": [
+      108,
+      144
+     ],
+     "identified": [
+      114
+     ],
+     "microarray": [
+      116
+     ],
+     "bioinformatics": [
+      118,
+      203
+     ],
+     "analysis.": [
+      119
+     ],
+     "RESULTS:": [
+      120
+     ],
+     "Within": [
+      121
+     ],
+     "range": [
+      123
+     ],
+     "concentration,": [
+      125
+     ],
+     "suppressed": [
+      128
+     ],
+     "transitional": [
+      133
+     ],
+     "carcinoma": [
+      134
+     ],
+     "but": [
+      137
+     ],
+     "not": [
+      138,
+      176
+     ],
+     "Comprehensive": [
+      142
+     ],
+     "analysis": [
+      145,
+      204
+     ],
+     "confirmed": [
+      146
+     ],
+     "that": [
+      147,
+      152,
+      208
+     ],
+     "activates": [
+      150
+     ],
+     "genes": [
+      151
+     ],
+     "are": [
+      153
+     ],
+     "responsible": [
+      154
+     ],
+     "cycle": [
+      157
+     ],
+     "arrest,": [
+      158
+     ],
+     "growth": [
+      160
+     ],
+     "suppression,": [
+      161
+     ],
+     "apoptosis": [
+      163
+     ],
+     "However,": [
+      167
+     ],
+     "death": [
+      171
+     ],
+     "did": [
+      175
+     ],
+     "result": [
+      177
+     ],
+     "DNA": [
+      179
+     ],
+     "fragmentation,": [
+      180
+     ],
+     "hallmark": [
+      182
+     ],
+     "apoptosis.": [
+      184
+     ],
+     "CONCLUSION:": [
+      185
+     ],
+     "appears": [
+      188
+     ],
+     "distinguish": [
+      190
+     ],
+     "cancerous": [
+      191
+     ],
+     "suppress": [
+      197
+     ],
+     "viability.": [
+      200
+     ],
+     "Microarray": [
+      201
+     ],
+     "proposed": [
+      205
+     ],
+     "multiple": [
+      206
+     ],
+     "can": [
+      209
+     ],
+     "be": [
+      210
+     ],
+     "activated": [
+      211
+     ],
+     "induce": [
+      216
+     ],
+     "death.": [
+      220
+     ],
+     "might": [
+      223
+     ],
+     "represent": [
+      224
+     ],
+     "alternative": [
+      226
+     ],
+     "intravesical": [
+      227
+     ],
+     "agent": [
+      228
+     ],
+     "treatment.": [
+      232
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W2077801717",
+    "doi": "https://doi.org/10.1248/bpb.29.1976",
+    "title": "Cancer Chemopreventive Effects and Cytotoxic Activities of the Triterpene Acids from the Resin of Boswellia carteri",
+    "display_name": "Cancer Chemopreventive Effects and Cytotoxic Activities of the Triterpene Acids from the Resin of Boswellia carteri",
+    "publication_year": 2006,
+    "primary_location": {
+     "id": "doi:10.1248/bpb.29.1976",
+     "doi": "https://doi.org/10.1248/bpb.29.1976",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.1248/bpb.29.1976",
+     "pdf_url": "https://www.jstage.jst.go.jp/article/bpb/29/9/29_9_1976/_pdf",
+     "source": {
+      "id": "https://openalex.org/S165235614",
+      "display_name": "Biological and Pharmaceutical Bulletin",
+      "issn_l": "0918-6158",
+      "issn": [
+       "0918-6158",
+       "1347-5215"
+      ],
+      "is_oa": false,
+      "is_in_doaj": true,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core",
+       "doaj",
+       "dongbi-c",
+       "jufo-1",
+       "medline",
+       "norway-1",
+       "poland-70",
+       "russia-white-list-2"
+      ],
+      "host_organization": "https://openalex.org/P4310313382",
+      "host_organization_name": "Pharmaceutical Society of Japan",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310313382"
+      ],
+      "host_organization_lineage_names": [
+       "Pharmaceutical Society of Japan"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Biological and Pharmaceutical Bulletin",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "bronze",
+     "oa_url": "https://www.jstage.jst.go.jp/article/bpb/29/9/29_9_1976/_pdf",
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2077801717",
+     "doi": "https://doi.org/10.1248/bpb.29.1976",
+     "mag": "2077801717",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/16946522"
+    },
+    "abstract_inverted_index": {
+     "15": [
+      57
+     ],
+     "Fifteen": [
+      0
+     ],
+     "triterpene": [
+      1,
+      55
+     ],
+     "acids,": [
+      2
+     ],
+     "viz.,": [
+      3
+     ],
+     "seven": [
+      4,
+      120
+     ],
+     "of": [
+      5,
+      12,
+      20,
+      29,
+      45,
+      48,
+      61,
+      72,
+      87,
+      138,
+      167,
+      172
+     ],
+     "the": [
+      6,
+      13,
+      21,
+      30,
+      42,
+      46,
+      70,
+      114,
+      173
+     ],
+     "beta-boswellic": [
+      7
+     ],
+     "acids": [
+      8,
+      15,
+      23
+     ],
+     "(ursane-type)": [
+      9
+     ],
+     "(1-7),": [
+      10
+     ],
+     "two": [
+      11,
+      19,
+      35
+     ],
+     "alpha-boswellic": [
+      14
+     ],
+     "(oleanane-type)": [
+      16
+     ],
+     "(8,": [
+      17
+     ],
+     "9),": [
+      18
+     ],
+     "lupeolic": [
+      22
+     ],
+     "(lupane-type)": [
+      24
+     ],
+     "(10,": [
+      25
+     ],
+     "11),": [
+      26
+     ],
+     "and": [
+      27,
+      34,
+      84,
+      96,
+      107,
+      125,
+      145,
+      158
+     ],
+     "four": [
+      28
+     ],
+     "tirucallane-type": [
+      31
+     ],
+     "(12-14,": [
+      32
+     ],
+     "16),": [
+      33
+     ],
+     "cembrane-type": [
+      36
+     ],
+     "diterpenes": [
+      37
+     ],
+     "(17,": [
+      38
+     ],
+     "18),": [
+      39
+     ],
+     "isolated": [
+      40
+     ],
+     "from": [
+      41
+     ],
+     "MeOH": [
+      43
+     ],
+     "extract": [
+      44
+     ],
+     "resin": [
+      47
+     ],
+     "Boswellia": [
+      49
+     ],
+     "carteri": [
+      50
+     ],
+     "(Burseraceae),": [
+      51
+     ],
+     "together": [
+      52
+     ],
+     "with": [
+      53,
+      164
+     ],
+     "a": [
+      54,
+      91
+     ],
+     "acid": [
+      56
+     ],
+     "(the": [
+      58
+     ],
+     "acetyl": [
+      59
+     ],
+     "derivative": [
+      60
+     ],
+     "14),": [
+      62
+     ],
+     "were": [
+      63
+     ],
+     "examined": [
+      64
+     ],
+     "for": [
+      65
+     ],
+     "their": [
+      66
+     ],
+     "inhibitory": [
+      67,
+      129,
+      149
+     ],
+     "effects": [
+      68,
+      130
+     ],
+     "on": [
+      69,
+      85,
+      131
+     ],
+     "induction": [
+      71
+     ],
+     "Epstein-Barr": [
+      73
+     ],
+     "virus": [
+      74
+     ],
+     "early": [
+      75
+     ],
+     "antigen": [
+      76
+     ],
+     "(EBV-EA)": [
+      77
+     ],
+     "by": [
+      78,
+      118
+     ],
+     "12-O-tetradecanoylphorbol-13-acetate": [
+      79
+     ],
+     "(TPA)": [
+      80
+     ],
+     "in": [
+      81,
+      109
+     ],
+     "Raji": [
+      82
+     ],
+     "cells": [
+      83,
+      177
+     ],
+     "activation": [
+      86,
+      116,
+      137
+     ],
+     "(+/-)-(E)-methyl-2[(E)-hydroxyimino]-5-nitro-6-methoxy-3-hexemide": [
+      88
+     ],
+     "(NOR": [
+      89
+     ],
+     "1),": [
+      90
+     ],
+     "nitrogen": [
+      92
+     ],
+     "oxide": [
+      93
+     ],
+     "(NO)": [
+      94
+     ],
+     "donor,": [
+      95
+     ],
+     "cytotoxic": [
+      97,
+      162
+     ],
+     "activities": [
+      98,
+      163
+     ],
+     "against": [
+      99,
+      113,
+      136,
+      170
+     ],
+     "three": [
+      100,
+      174
+     ],
+     "human": [
+      101,
+      175
+     ],
+     "neuroblastoma": [
+      102,
+      176
+     ],
+     "cell": [
+      103
+     ],
+     "lines,": [
+      104
+     ],
+     "IMR-32,": [
+      105
+     ],
+     "NB-39,": [
+      106
+     ],
+     "SK-N-SH": [
+      108
+     ],
+     "vitro.": [
+      110
+     ],
+     "On": [
+      111
+     ],
+     "evaluation": [
+      112,
+      135
+     ],
+     "EBV-EA": [
+      115,
+      132
+     ],
+     "induced": [
+      117
+     ],
+     "TPA,": [
+      119
+     ],
+     "compounds,": [
+      121,
+      142,
+      153
+     ],
+     "2,": [
+      122
+     ],
+     "10,": [
+      123
+     ],
+     "11,": [
+      124
+     ],
+     "13-16,": [
+      126
+     ],
+     "showed": [
+      127,
+      147
+     ],
+     "potent": [
+      128,
+      148,
+      161
+     ],
+     "induction.": [
+      133
+     ],
+     "Upon": [
+      134
+     ],
+     "NOR": [
+      139
+     ],
+     "1,": [
+      140
+     ],
+     "five": [
+      141
+     ],
+     "7,": [
+      143
+     ],
+     "13,": [
+      144
+     ],
+     "14-16,": [
+      146
+     ],
+     "effects.": [
+      150
+     ],
+     "Further,": [
+      151
+     ],
+     "fifteen": [
+      152
+     ],
+     "1-7,": [
+      154
+     ],
+     "9-11,": [
+      155
+     ],
+     "13-15,": [
+      156
+     ],
+     "17,": [
+      157
+     ],
+     "18,": [
+      159
+     ],
+     "exhibited": [
+      160
+     ],
+     "IC(50)": [
+      165
+     ],
+     "values": [
+      166
+     ],
+     "4.1-82.4": [
+      168
+     ],
+     "muM": [
+      169
+     ],
+     "all": [
+      171
+     ],
+     "tested.": [
+      178
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W2567109393",
+    "doi": "https://doi.org/10.2298/zmspn1630019s",
+    "title": "Succeptibility of some fungi to Boswellia carteri Birdw. essential oil",
+    "display_name": "Succeptibility of some fungi to Boswellia carteri Birdw. essential oil",
+    "publication_year": 2016,
+    "primary_location": {
+     "id": "doi:10.2298/zmspn1630019s",
+     "doi": "https://doi.org/10.2298/zmspn1630019s",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.2298/zmspn1630019s",
+     "pdf_url": "http://www.doiserbia.nb.rs/ft.aspx?id=0352-49061630019S",
+     "source": {
+      "id": "https://openalex.org/S57514026",
+      "display_name": "Zbornik Matice srpske za prirodne nauke",
+      "issn_l": "0352-4906",
+      "issn": [
+       "0352-4906",
+       "2406-0828"
+      ],
+      "is_oa": true,
+      "is_in_doaj": true,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "ddh",
+       "doaj"
+      ],
+      "host_organization": "https://openalex.org/P4310321382",
+      "host_organization_name": "Matica srpska",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310321382"
+      ],
+      "host_organization_lineage_names": [
+       "Matica srpska"
+      ],
+      "type": "journal"
+     },
+     "license": "cc-by-nc-nd",
+     "license_id": "https://openalex.org/licenses/cc-by-nc-nd",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Zbornik Matice srpske za prirodne nauke",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "diamond",
+     "oa_url": "http://www.doiserbia.nb.rs/ft.aspx?id=0352-49061630019S",
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2567109393",
+     "doi": "https://doi.org/10.2298/zmspn1630019s",
+     "mag": "2567109393"
+    },
+    "abstract_inverted_index": {
+     "100": [
+      66
+     ],
+     "Antifungal": [
+      0
+     ],
+     "activity": [
+      1
+     ],
+     "of": [
+      2,
+      5,
+      58,
+      65,
+      75,
+      83,
+      97,
+      114
+     ],
+     "commercial": [
+      3
+     ],
+     "sample": [
+      4
+     ],
+     "Boswellia": [
+      6
+     ],
+     "carteri": [
+      7
+     ],
+     "essential": [
+      8,
+      33,
+      71,
+      109
+     ],
+     "oil": [
+      9,
+      34,
+      44,
+      63,
+      72,
+      110,
+      122
+     ],
+     "against": [
+      10
+     ],
+     "selected": [
+      11
+     ],
+     "micromycetes": [
+      12
+     ],
+     "was": [
+      13,
+      60,
+      103,
+      117
+     ],
+     "evaluated": [
+      14
+     ],
+     "in": [
+      15,
+      125
+     ],
+     "vitro": [
+      16
+     ],
+     "using": [
+      17
+     ],
+     "a": [
+      18
+     ],
+     "microatmosphere": [
+      19
+     ],
+     "method.": [
+      20
+     ],
+     "When": [
+      21
+     ],
+     "compared": [
+      22
+     ],
+     "with": [
+      23
+     ],
+     "biocide": [
+      24
+     ],
+     "Sanosil": [
+      25
+     ],
+     "S003,": [
+      26
+     ],
+     "used": [
+      27,
+      124
+     ],
+     "as": [
+      28,
+      79,
+      81
+     ],
+     "positive": [
+      29
+     ],
+     "control,": [
+      30
+     ],
+     "the": [
+      31,
+      104,
+      126
+     ],
+     "tested": [
+      32,
+      70
+     ],
+     "showed": [
+      35
+     ],
+     "moderate": [
+      36
+     ],
+     "antifungal": [
+      37
+     ],
+     "activity.": [
+      38
+     ],
+     "The": [
+      39,
+      69
+     ],
+     "most": [
+      40
+     ],
+     "susceptible": [
+      41,
+      106
+     ],
+     "fungi": [
+      42,
+      99
+     ],
+     "to": [
+      43,
+      92,
+      108
+     ],
+     "treatment": [
+      45
+     ],
+     "were": [
+      46
+     ],
+     "Stachybotrys": [
+      47
+     ],
+     "chartarum": [
+      48,
+      77
+     ],
+     "and": [
+      49,
+      95
+     ],
+     "Trichotecium": [
+      50
+     ],
+     "roseum.": [
+      51
+     ],
+     "For": [
+      52
+     ],
+     "both": [
+      53
+     ],
+     "fungi,": [
+      54
+     ],
+     "mycelia": [
+      55
+     ],
+     "growth": [
+      56,
+      113
+     ],
+     "inhibition": [
+      57,
+      74
+     ],
+     "85%": [
+      59
+     ],
+     "recorded": [
+      61
+     ],
+     "at": [
+      62
+     ],
+     "concentration": [
+      64
+     ],
+     "?L": [
+      67
+     ],
+     "mL-1.": [
+      68
+     ],
+     "caused": [
+      73
+     ],
+     "S.": [
+      76
+     ],
+     "sporulation": [
+      78
+     ],
+     "well": [
+      80
+     ],
+     "depigmentation": [
+      82
+     ],
+     "conidi?,": [
+      84
+     ],
+     "which": [
+      85
+     ],
+     "is": [
+      86
+     ],
+     "very": [
+      87
+     ],
+     "significant": [
+      88
+     ],
+     "since": [
+      89
+     ],
+     "melanin": [
+      90
+     ],
+     "contributes": [
+      91
+     ],
+     "virulence,": [
+      93
+     ],
+     "survival": [
+      94
+     ],
+     "endurance": [
+      96
+     ],
+     "pathogenic": [
+      98
+     ],
+     "spores.": [
+      100
+     ],
+     "Aspergillus": [
+      101
+     ],
+     "niger": [
+      102
+     ],
+     "least": [
+      105
+     ],
+     "isolate": [
+      107
+     ],
+     "treatment.": [
+      111
+     ],
+     "Mycelial": [
+      112
+     ],
+     "this": [
+      115
+     ],
+     "fungus": [
+      116
+     ],
+     "not": [
+      118
+     ],
+     "inhibited": [
+      119
+     ],
+     "by": [
+      120
+     ],
+     "any": [
+      121
+     ],
+     "concentrations": [
+      123
+     ],
+     "experiment.": [
+      127
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W2797016572",
+    "doi": "https://doi.org/10.4103/pm.pm_140_17",
+    "title": "Optimal processing conditions of Boswellia carteri Birdw. using response surface methodology",
+    "display_name": "Optimal processing conditions of Boswellia carteri Birdw. using response surface methodology",
+    "publication_year": 2018,
+    "primary_location": {
+     "id": "doi:10.4103/pm.pm_140_17",
+     "doi": "https://doi.org/10.4103/pm.pm_140_17",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.4103/pm.pm_140_17",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S40318847",
+      "display_name": "Pharmacognosy Magazine",
+      "issn_l": "0973-1296",
+      "issn": [
+       "0973-1296",
+       "0976-4062"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core",
+       "dongbi-d",
+       "poland-70"
+      ],
+      "host_organization": "https://openalex.org/P4310320017",
+      "host_organization_name": "SAGE Publishing",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320017"
+      ],
+      "host_organization_lineage_names": [
+       "SAGE Publishing"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Pharmacognosy Magazine",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "green",
+     "oa_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5909322/pdf/",
+     "any_repository_has_fulltext": true
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2797016572",
+     "doi": "https://doi.org/10.4103/pm.pm_140_17",
+     "mag": "2797016572",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/29720838",
+     "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/5909322"
+    },
+    "abstract_inverted_index": {
+     "10": [
+      131
+     ],
+     "11": [
+      290
+     ],
+     "BACKGROUND:": [
+      0
+     ],
+     "Boswellia": [
+      1,
+      234
+     ],
+     "carteri": [
+      2,
+      47,
+      104,
+      122,
+      213,
+      235,
+      266
+     ],
+     "Bridw.": [
+      3
+     ],
+     "is": [
+      4
+     ],
+     "being": [
+      5
+     ],
+     "widely": [
+      6
+     ],
+     "used": [
+      7
+     ],
+     "for": [
+      8,
+      15,
+      42,
+      130,
+      165,
+      171,
+      176,
+      207,
+      247,
+      263,
+      276,
+      281
+     ],
+     "its": [
+      9
+     ],
+     "anti-inflammatory": [
+      10
+     ],
+     "properties,": [
+      11,
+      21
+     ],
+     "as": [
+      12,
+      14,
+      71,
+      142,
+      270
+     ],
+     "well": [
+      13
+     ],
+     "wound": [
+      16
+     ],
+     "healing,": [
+      17
+     ],
+     "antimicrobial,": [
+      18
+     ],
+     "and": [
+      19,
+      22,
+      66,
+      74,
+      98,
+      118,
+      147,
+      174,
+      222,
+      242,
+      255,
+      279
+     ],
+     "immunomodulatory": [
+      20
+     ],
+     "boswellic": [
+      23,
+      293,
+      297
+     ],
+     "acids": [
+      24
+     ],
+     "(BAs)": [
+      25
+     ],
+     "are": [
+      26
+     ],
+     "considered": [
+      27
+     ],
+     "to": [
+      28,
+      195,
+      224
+     ],
+     "be": [
+      29
+     ],
+     "the": [
+      30,
+      43,
+      75,
+      81,
+      180,
+      183,
+      187,
+      196,
+      204,
+      208,
+      259
+     ],
+     "main": [
+      31
+     ],
+     "active": [
+      32
+     ],
+     "constituents.": [
+      33
+     ],
+     "OBJECTIVES:": [
+      34
+     ],
+     "To": [
+      35
+     ],
+     "investigate": [
+      36
+     ],
+     "optimal": [
+      37,
+      205
+     ],
+     "conditions": [
+      38,
+      160,
+      206,
+      262
+     ],
+     "of": [
+      39,
+      45,
+      50,
+      61,
+      77,
+      94,
+      116,
+      186,
+      211,
+      227,
+      233,
+      313,
+      317,
+      325
+     ],
+     "stir-baking": [
+      40,
+      209
+     ],
+     "process": [
+      41,
+      210
+     ],
+     "resin": [
+      44,
+      105,
+      123,
+      214,
+      232,
+      267
+     ],
+     "B.": [
+      46,
+      103,
+      121,
+      212,
+      265
+     ],
+     "with": [
+      48
+     ],
+     "vinegar": [
+      49
+     ],
+     "using": [
+      51,
+      108,
+      126,
+      244
+     ],
+     "response": [
+      52,
+      82,
+      188
+     ],
+     "surface": [
+      53,
+      304
+     ],
+     "methodology": [
+      54
+     ],
+     "(RSM).": [
+      55
+     ],
+     "MATERIALS": [
+      56
+     ],
+     "AND": [
+      57
+     ],
+     "METHODS:": [
+      58
+     ],
+     "The": [
+      59,
+      92,
+      200,
+      231
+     ],
+     "concentration": [
+      60
+     ],
+     "acetic": [
+      62,
+      128,
+      143,
+      166,
+      240,
+      272
+     ],
+     "acid,": [
+      63,
+      273
+     ],
+     "heating": [
+      64,
+      67,
+      148,
+      172,
+      177,
+      253,
+      256,
+      277,
+      282
+     ],
+     "temperature,": [
+      65
+     ],
+     "time": [
+      68,
+      257
+     ],
+     "were": [
+      69,
+      80,
+      85,
+      106,
+      124,
+      151,
+      163,
+      215,
+      268
+     ],
+     "set": [
+      70
+     ],
+     "influential": [
+      72
+     ],
+     "factors,": [
+      73
+     ],
+     "yields": [
+      76
+     ],
+     "chemical": [
+      78
+     ],
+     "compounds": [
+      79
+     ],
+     "values": [
+      83
+     ],
+     "which": [
+      84,
+      192,
+      219
+     ],
+     "optimally": [
+      86
+     ],
+     "designed": [
+      87
+     ],
+     "by": [
+      88,
+      154,
+      217
+     ],
+     "a": [
+      89
+     ],
+     "Box-Behnken": [
+      90,
+      300
+     ],
+     "design.": [
+      91
+     ],
+     "amounts": [
+      93,
+      115
+     ],
+     "11-keto-β-boswellic": [
+      95
+     ],
+     "acid": [
+      96,
+      100,
+      129,
+      144,
+      167,
+      241
+     ],
+     "(KBA)": [
+      97
+     ],
+     "α-boswellic": [
+      99
+     ],
+     "(αBA)": [
+      101
+     ],
+     "in": [
+      102,
+      120,
+      135,
+      238
+     ],
+     "quantified": [
+      107
+     ],
+     "high-performance": [
+      109
+     ],
+     "liquid": [
+      110,
+      309
+     ],
+     "chromatography": [
+      111
+     ],
+     "analysis.": [
+      112,
+      157
+     ],
+     "RESULTS:": [
+      113
+     ],
+     "Maximum": [
+      114
+     ],
+     "KBA": [
+      117
+     ],
+     "αBA": [
+      119
+     ],
+     "obtained": [
+      125
+     ],
+     "6%": [
+      127
+     ],
+     "min": [
+      132,
+      170,
+      275
+     ],
+     "at": [
+      133
+     ],
+     "90°C": [
+      134
+     ],
+     "preliminary": [
+      136
+     ],
+     "test.": [
+      137
+     ],
+     "Two": [
+      138
+     ],
+     "factor": [
+      139
+     ],
+     "interactions,": [
+      140
+     ],
+     "such": [
+      141
+     ],
+     "concentration-heating": [
+      145
+     ],
+     "temperature": [
+      146,
+      254
+     ],
+     "temperature-heating": [
+      149
+     ],
+     "time,": [
+      150,
+      173,
+      278
+     ],
+     "significantly": [
+      152
+     ],
+     "observed": [
+      153
+     ],
+     "multiple": [
+      155
+     ],
+     "regression": [
+      156
+     ],
+     "Optimal": [
+      158
+     ],
+     "processing": [
+      159,
+      226,
+      264
+     ],
+     "from": [
+      161
+     ],
+     "RSM": [
+      162
+     ],
+     "5.83%": [
+      164,
+      271
+     ],
+     "concentration,": [
+      168
+     ],
+     "9.56": [
+      169,
+      274
+     ],
+     "89.87°C": [
+      175,
+      280
+     ],
+     "temperature.": [
+      178,
+      283
+     ],
+     "Under": [
+      179
+     ],
+     "modified": [
+      181
+     ],
+     "conditions,": [
+      182
+     ],
+     "experimental": [
+      184
+     ],
+     "value": [
+      185
+     ],
+     "was": [
+      189,
+      193,
+      220,
+      236,
+      258
+     ],
+     "11.25": [
+      190
+     ],
+     "mg/g,": [
+      191
+     ],
+     "similar": [
+      194
+     ],
+     "predicted": [
+      197
+     ],
+     "value.": [
+      198
+     ],
+     "CONCLUSIONS:": [
+      199
+     ],
+     "results": [
+      201
+     ],
+     "suggest": [
+      202
+     ],
+     "that": [
+      203
+     ],
+     "determined": [
+      216,
+      269
+     ],
+     "RSM,": [
+      218
+     ],
+     "reliable": [
+      221
+     ],
+     "applicable": [
+      223
+     ],
+     "practical": [
+      225
+     ],
+     "herbal": [
+      228
+     ],
+     "medicine.": [
+      229
+     ],
+     "SUMMARY:": [
+      230
+     ],
+     "macerated": [
+      237
+     ],
+     "aqueous": [
+      239
+     ],
+     "heated": [
+      243
+     ],
+     "an": [
+      245
+     ],
+     "oven": [
+      246
+     ],
+     "stir": [
+      248
+     ],
+     "baking": [
+      249
+     ],
+     "processThe": [
+      250
+     ],
+     "interaction": [
+      251
+     ],
+     "between": [
+      252
+     ],
+     "most": [
+      260
+     ],
+     "significantOptimal": [
+      261
+     ],
+     "Abbreviations": [
+      284
+     ],
+     "used:": [
+      285
+     ],
+     "BAs:": [
+      286
+     ],
+     "Boswellic": [
+      287
+     ],
+     "acids;": [
+      288
+     ],
+     "KBA:": [
+      289
+     ],
+     "keto": [
+      291
+     ],
+     "β": [
+      292
+     ],
+     "acid;": [
+      294,
+      298
+     ],
+     "αBA:": [
+      295
+     ],
+     "α": [
+      296
+     ],
+     "BBD:": [
+      299
+     ],
+     "design;": [
+      301
+     ],
+     "RSM:": [
+      302
+     ],
+     "Response": [
+      303
+     ],
+     "method;": [
+      305
+     ],
+     "HPLC:": [
+      306
+     ],
+     "High": [
+      307
+     ],
+     "performance": [
+      308
+     ],
+     "chromatography;": [
+      310
+     ],
+     "LOD:": [
+      311
+     ],
+     "Limits": [
+      312,
+      316
+     ],
+     "determination;": [
+      314
+     ],
+     "LOQ:": [
+      315
+     ],
+     "quantification;": [
+      318
+     ],
+     "RSD:": [
+      319
+     ],
+     "Relative": [
+      320
+     ],
+     "standard": [
+      321
+     ],
+     "deviation;": [
+      322
+     ],
+     "ANOVA:": [
+      323
+     ],
+     "Analysis": [
+      324
+     ],
+     "variance.": [
+      326
+     ]
+    }
+   }
+  ],
+  "group_by": []
+ }
+}

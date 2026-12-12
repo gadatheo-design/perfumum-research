@@ -341,7 +341,7 @@ export function TerroirsMap({ terroirs, className, onTerroirSelect }: TerroirsMa
                   Voir le terroir
                 </Button>
               </Link>
-              <Link href={`/plants?origin=${encodeURIComponent(selectedTerroir.name)}`} className="flex-1">
+              <Link href={`/plantes?origin=${encodeURIComponent(selectedTerroir.name)}`} className="flex-1">
                 <Button variant="outline" size="sm" className="w-full">
                   <Leaf className="h-3 w-3 mr-1" />
                   Plantes

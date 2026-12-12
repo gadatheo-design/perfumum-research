@@ -296,7 +296,7 @@ export default function OlfactiveStats() {
                   </div>
                   
                   <div className="mt-6 pt-4 border-t">
-                    <Link href="/percepts">
+                    <Link href="/recherche-percepts">
                       <Button variant="outline" className="w-full">
                         Rechercher par percept
                         <ArrowRight className="h-4 w-4 ml-2" />

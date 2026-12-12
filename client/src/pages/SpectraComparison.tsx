@@ -294,7 +294,7 @@ export default function SpectraComparison() {
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Link href="/" className="hover:text-primary">Accueil</Link>
             <span>/</span>
-            <Link href="/ms-spectra" className="hover:text-primary">Spectres MS</Link>
+            <Link href="/spectres-masse" className="hover:text-primary">Spectres MS</Link>
             <span>/</span>
             <span className="text-foreground">Comparaison</span>
           </div>
@@ -573,7 +573,7 @@ export default function SpectraComparison() {
                   `${allSpectra?.length || 0} spectres disponibles dans la base de données`
                 )}
               </span>
-              <Link href="/ms-spectra" className="text-primary hover:underline">
+              <Link href="/spectres-masse" className="text-primary hover:underline">
                 Voir tous les spectres →
               </Link>
             </div>
@@ -587,19 +587,19 @@ export default function SpectraComparison() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <Link href="/identify-spectrum">
+              <Link href="/identification-spectre">
                 <Button variant="outline" className="w-full justify-start">
                   <Zap className="h-4 w-4 mr-2" />
                   Identifier un spectre inconnu
                 </Button>
               </Link>
-              <Link href="/gcms-chromatograms">
+              <Link href="/chromatogrammes-gcms">
                 <Button variant="outline" className="w-full justify-start">
                   <BarChart3 className="h-4 w-4 mr-2" />
                   Chromatogrammes GC-MS
                 </Button>
               </Link>
-              <Link href="/search-compound">
+              <Link href="/recherche-compose">
                 <Button variant="outline" className="w-full justify-start">
                   <Search className="h-4 w-4 mr-2" />
                   Recherche par composé

@@ -85,6 +85,13 @@ const LiaisonRecettesMolecules = React.lazy(() => import('./pages/admin/LiaisonR
 const MoleculeOriginsAdmin = React.lazy(() => import('./pages/admin/MoleculeOriginsAdmin'));
 const TerroirsGeocode = React.lazy(() => import('./pages/admin/TerroirsGeocode'));
 const ServicesStatus = React.lazy(() => import('./pages/admin/ServicesStatus'));
+const SourcesImport = React.lazy(() => import('./pages/admin/SourcesImport'));
+const SourcesDocuments = React.lazy(() => import('./pages/admin/SourcesDocuments'));
+const SourcesEnonces = React.lazy(() => import('./pages/admin/SourcesEnonces'));
+const SourcesEntree = React.lazy(() => import('./pages/admin/SourcesEntree'));
+const SourcesRapprochements = React.lazy(() => import('./pages/admin/SourcesRapprochements'));
+const SourcesFiches = React.lazy(() => import('./pages/admin/SourcesFiches'));
+const BibliographiePilote = React.lazy(() => import('./pages/admin/BibliographiePilote'));
 const AdminMoleculesIndex = React.lazy(() => import('./pages/admin/AdminMoleculesIndex'));
 const AdminPlantsIndex = React.lazy(() => import('./pages/admin/AdminPlantsIndex'));
 const AdminAccords = React.lazy(() => import('./pages/admin/AdminAccords'));
@@ -601,6 +608,13 @@ function Router() {
       <Route path="/admin/molecule-origins" component={MoleculeOriginsAdmin} />
       <Route path="/admin/terroirs-geocode" component={TerroirsGeocode} />
       <Route path="/admin/services" component={ServicesStatus} />
+      <Route path="/admin/sources/import" component={SourcesImport} />
+      <Route path="/admin/sources/documents" component={SourcesDocuments} />
+      <Route path="/admin/sources/enonces" component={SourcesEnonces} />
+      <Route path="/admin/sources/entrees/:id" component={SourcesEntree} />
+      <Route path="/admin/sources/rapprochements" component={SourcesRapprochements} />
+      <Route path="/admin/sources/fiches" component={SourcesFiches} />
+      <Route path="/admin/bibliographie/pilote" component={BibliographiePilote} />
       <LazyRouteRaw path="/outils/editeur-formulation" component={EditeurFormulation} />
 
       <Route path="/admin/molecules" component={AdminMoleculesIndex} />

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { safeJsonArray } from "@/lib/utils";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -100,8 +101,8 @@ const ENTITY_ICONS: Record<string, string> = {
 };
 
 const ENTITY_LINKS: Record<string, (id: number) => string> = {
-  plant: (id) => `/plants/${id}`,
-  molecule: (id) => `/molecule/${id}`,
+  plant: (id) => `/plantes/${id}`,
+  molecule: (id) => `/molecules/${id}`,
   recipe: (id) => `/recette/${id}`,
 };
 
@@ -338,9 +339,8 @@ export default function StorylineDetail() {
   const availableAxes = Object.keys(byAxis).filter(a => byAxis[a].length > 0);
 
   // Connexions croisées
-  const crossIds: number[] = s.cross_storyline_ids
-    ? JSON.parse(s.cross_storyline_ids)
-    : [];
+  // Colonne de texte qui porte une liste JSON, ou rien : jamais de JSON.parse nu.
+  const crossIds = safeJsonArray<number>(s.cross_storyline_ids);
 
   // Statistiques par niveau Odeuropa
   const levelCounts = {

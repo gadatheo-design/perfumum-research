@@ -252,7 +252,7 @@ export default function AdminValidation() {
               )}
 
               {/* Lien vers les contributions plantes */}
-              <div className="flex items-center justify-between p-4 bg-amber-500/5 border border-amber-500/20 rounded-lg">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-amber-500/5 border border-amber-500/20 rounded-lg">
                 <div className="flex items-center gap-3">
                   <Leaf className="h-5 w-5 text-amber-600" />
                   <div>

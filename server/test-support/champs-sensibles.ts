@@ -22,6 +22,8 @@
  * laissent sortir.
  */
 
+import { REQUETE_FICHES_MASQUEES } from "../db/fichesMasquees";
+
 export type Domaine =
   | "fournisseurs"
   | "stock et inventaire"
@@ -30,7 +32,8 @@ export type Domaine =
   | "statistiques de visite"
   | "notifications"
   | "journaux"
-  | "gestion interne";
+  | "gestion interne"
+  | "notes de travail";
 
 /** Tables réservées : aucune procédure publique ne les lit. */
 export const TABLES_RESERVEES: Record<string, Domaine> = {
@@ -56,6 +59,20 @@ export const TABLES_RESERVEES: Record<string, Domaine> = {
   gestion_agenda: "gestion interne",
   gestion_budget: "gestion interne",
   gestion_mentorat: "gestion interne",
+  // Lot L2 : les sources de Ted. Rien n'en est public dans ce lot.
+  documents_travail: "notes de travail",
+  document_entree_liens: "notes de travail",
+  entrees_notion: "notes de travail",
+  enonces: "notes de travail",
+  enonce_document_liens: "notes de travail",
+  enonce_entree_liens: "notes de travail",
+  termes: "notes de travail",
+  lieux_periodes: "notes de travail",
+  theme_axe: "notes de travail",
+  rapprochements_proposes: "notes de travail",
+  sources_imports: "journaux",
+  sources_import_journal: "journaux",
+  archive_valeurs: "journaux",
 };
 
 /**
@@ -199,8 +216,19 @@ export function sensitiveFieldsIn(output: unknown): string[] {
   return [...found].sort();
 }
 
+/**
+ * Requêtes qui lisent une table réservée sans rien en rendre, permises à toute
+ * procédure publique. Reconnues au texte exact : une autre lecture de la même
+ * table reste signalée.
+ */
+export const REQUETES_PERMISES: Record<string, string> = {
+  [REQUETE_FICHES_MASQUEES]:
+    "lot L2 : les lectures publiques de la bibliographie écartent les fiches créées par l'import et pas encore publiées ; la requête ne lit que des identifiants, qui ne sortent pas (server/db/fichesMasquees.ts)",
+};
+
 /** Tables réservées citées par une requête SQL. */
 export function reservedTablesIn(sql: string): string[] {
+  if (sql.trim() in REQUETES_PERMISES) return [];
   const found: string[] = [];
   for (const table of Object.keys(TABLES_RESERVEES)) {
     if (new RegExp(`(^|[^A-Za-z0-9_])${table}([^A-Za-z0-9_]|$)`).test(sql)) found.push(table);

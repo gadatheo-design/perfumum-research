@@ -73,9 +73,9 @@ const updates: Update[] = [
     description: "Enrichissement des fiches molécules avec données IUPAC, CAS et classes chimiques",
     type: "feature",
     items: [
-      { text: "7 méthodes d'extraction documentées (distillation, CO2, etc.)", link: "/extraction-methods" },
+      { text: "7 méthodes d'extraction documentées (distillation, CO2, etc.)", link: "/methodes-extraction" },
       { text: "Champs IUPAC et CAS ajoutés aux molécules", link: "/molecules" },
-      { text: "20 terroirs géographiques importés (rose Bulgarie, bergamote Calabre...)", link: "/terroirs" },
+      { text: "20 terroirs géographiques importés (rose Bulgarie, bergamote Calabre...)", link: "/plantes?tab=terroirs" },
       { text: "Restrictions IFRA par catégorie de produit", link: "/ifra" },
     ],
   },
@@ -99,10 +99,10 @@ const updates: Update[] = [
     description: "9 recettes finales (parfum, encens, espace) et base botanique étendue",
     type: "content",
     items: [
-      { text: "3 recettes parfum (Salted Exposure, Vent Social, Architecture du Temps)", link: "/final-recipes" },
-      { text: "3 recettes encens (Wind Purge, Bois Social, Disappearance)", link: "/final-recipes" },
-      { text: "3 protocoles espace (Circulating Climate, Leaf Presence, Temporal Layer)", link: "/final-recipes" },
-      { text: "Plantes San Andrés importées (Pimenta racemosa, Lippia alba, etc.)", link: "/plants" },
+      { text: "3 recettes parfum (Salted Exposure, Vent Social, Architecture du Temps)", link: "/recettes-finales" },
+      { text: "3 recettes encens (Wind Purge, Bois Social, Disappearance)", link: "/recettes-finales" },
+      { text: "3 protocoles espace (Circulating Climate, Leaf Presence, Temporal Layer)", link: "/recettes-finales" },
+      { text: "Plantes San Andrés importées (Pimenta racemosa, Lippia alba, etc.)", link: "/plantes" },
     ],
   },
   {
@@ -112,7 +112,7 @@ const updates: Update[] = [
     description: "Intégration complète du programme de recherche San Andrés",
     type: "feature",
     items: [
-      { text: "6 échantillons botaniques initiaux (SA-LE-001 à SA-LE-006)", link: "/leaf-economies" },
+      { text: "6 échantillons botaniques initiaux (SA-LE-001 à SA-LE-006)", link: "/san-andres" },
       { text: "Timeline botanique (T0-T4) avec scroll horizontal", link: "/chronologie-botanique" },
       { text: "Page Botanique critique avec texte théorique", link: "/botanique-critique" },
       { text: "Variétés fantômes (tabac et cannabis)", link: "/varietes-fantomes" },
@@ -126,8 +126,8 @@ const updates: Update[] = [
     description: "Filtres multi-critères et optimisation mobile complète",
     type: "feature",
     items: [
-      { text: "Page de recherche avancée avec filtres", link: "/recherche-avancee" },
-      { text: "Filtres par famille olfactive, origine, période", link: "/recherche-avancee" },
+      { text: "Page de recherche avancée avec filtres", link: "/recherche" },
+      { text: "Filtres par famille olfactive, origine, période", link: "/recherche" },
       { text: "Responsive mobile validé (375px, 768px, 1024px)", link: "/" },
       { text: "Navigation mobile optimisée", link: "/" },
     ],
@@ -343,7 +343,7 @@ export default function Nouveautes() {
                 Fonctionnalités récentes
               </h2>
               <div className="grid md:grid-cols-3 gap-4">
-                <Link href="/leaf-economies" className="block">
+                <Link href="/san-andres" className="block">
                   <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer border-primary/20 hover:border-primary/40">
                     <CardHeader className="pb-2">
                       <Leaf className="h-8 w-8 text-emerald-500 mb-2" />
@@ -365,7 +365,7 @@ export default function Nouveautes() {
                     </CardContent>
                   </Card>
                 </Link>
-                <Link href="/terroirs" className="block">
+                <Link href="/plantes?tab=terroirs" className="block">
                   <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer border-primary/20 hover:border-primary/40">
                     <CardHeader className="pb-2">
                       <Map className="h-8 w-8 text-amber-500 mb-2" />

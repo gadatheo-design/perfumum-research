@@ -3,6 +3,20 @@ import { publicProcedure, protectedProcedure, router, adminProcedure } from "../
 import { getDb } from "../db";
 import { sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
+import { fichesMasquees } from "../db/fichesMasquees";
+
+/**
+ * Un élément de récit de type « reference » qui désigne une fiche masquée
+ * (lot L2 : fiche créée par l'import des sources de Ted, pas encore publiée)
+ * ne sort pas d'une lecture publique.
+ */
+function sansReferencesMasquees<T>(elements: T[], masquees: Set<number>): T[] {
+  if (!masquees.size) return elements;
+  return elements.filter(e => {
+    const el = e as { entity_type?: unknown; entity_id?: unknown };
+    return !(el.entity_type === "reference" && masquees.has(Number(el.entity_id)));
+  });
+}
 
 // Helper : récupère la connexion DB ou lance une erreur tRPC
 async function requireDb() {
@@ -109,7 +123,7 @@ export const storylinesRouter = router({
         FROM story_elements se WHERE se.storyline_id = ${storyline.id}
         ORDER BY se.sequence_order ASC, se.id ASC
       `) as unknown as [any[]];
-      return { ...storyline, elements: elements as unknown[] };
+      return { ...storyline, elements: sansReferencesMasquees(elements as unknown[], await fichesMasquees()) };
     }),
 
   // Récupérer les fils narratifs liés à une plante
@@ -352,7 +366,7 @@ export const storylinesRouter = router({
           AND se.image_url IS NOT NULL
         ORDER BY se.sequence_order ASC
       `) as unknown as [any[]];
-      return rows as unknown[];
+      return sansReferencesMasquees(rows as unknown[], await fichesMasquees());
     }),
 
   // Mettre à jour les coordonnées GPS d'un storyline (protegé)

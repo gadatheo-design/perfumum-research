@@ -11,6 +11,9 @@
  * 2. Sème TEST_DB_ROWS lignes (3 par défaut) dans chaque table, à partir des
  *    types lus dans information_schema : aucune donnée réelle.
  * 3. Ajoute quelques cas particuliers (doublon, identifiant absent).
+ * 4. Joue les migrations de deploy/schema/migrations/ (ordre des noms, sans
+ *    les fichiers « -retour.sql ») : les tables qu'elles créent restent
+ *    vides, comme sur la vraie base au moment où la migration y est jouée.
  *
  * Base à l'échelle (lot P) : TEST_DB_ECHELLE=reelle sème le nombre de lignes
  * de deploy/test-db/echelle-reelle.json (7 473 molécules, 3 782 plantes,
@@ -21,7 +24,7 @@
  * Garde-fou : le nom de la base doit se terminer par « _test ». Ce script
  * efface tout ; il ne doit jamais pouvoir viser une base réelle.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import mysql from "mysql2/promise";
 
@@ -286,11 +289,22 @@ for (const special of SPECIAL_CASES) {
 }
 
 await conn.query("SET FOREIGN_KEY_CHECKS=1");
+
+// ── 4. Migrations ────────────────────────────────────────────────────────────
+// Après le semis : une table créée par une migration naît vide.
+const migrationsDir = path.resolve(root, "deploy/schema/migrations");
+const migrations = existsSync(migrationsDir)
+  ? readdirSync(migrationsDir).filter(f => f.endsWith(".sql") && !f.endsWith("-retour.sql")).sort()
+  : [];
+for (const file of migrations) {
+  await conn.query(readFileSync(path.join(migrationsDir, file), "utf8"));
+}
 await conn.end();
 
 console.log(
   `Schéma : ${path.relative(root, schemaFile)} — ${tables.size} tables, ${seeded} lignes semées dans « ${dbName} ».`
 );
+if (migrations.length) console.log(`Migrations jouées : ${migrations.join(", ")}.`);
 if (failures.length) {
   console.error(`${failures.length} insertion(s) refusée(s) :\n  ${failures.join("\n  ")}`);
   process.exit(1);

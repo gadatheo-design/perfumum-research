@@ -485,7 +485,7 @@ export default function PatrimoineMenace() {
                 <span className="font-semibold text-orange-800 dark:text-orange-200">Menace principale :</span>
                 <span className="text-orange-700 dark:text-orange-300"> Surexploitation pour la médecine adaptogène. Récolte des rhizomes = mort de la plante. Population en déclin sévère en Sibérie et Himalaya.</span>
               </div>
-              <Link href="/plants/1080001">
+              <Link href="/plantes/1080001">
                 <Button variant="outline" size="sm" className="w-full text-xs">
                   <BookOpen className="h-3.5 w-3.5 mr-1" />
                   Voir la fiche complète
@@ -540,7 +540,7 @@ export default function PatrimoineMenace() {
                 <span className="font-semibold text-red-800 dark:text-red-200">Menace principale :</span>
                 <span className="text-red-700 dark:text-red-300"> CITES Annexe II. Récolte illégale des rhizomes pour la parfumerie et l'Ayurveda. Mentionné dans la Bible (onction de Jésus). Quasi-éteint dans certaines zones.</span>
               </div>
-              <Link href="/plants/180003">
+              <Link href="/plantes/180003">
                 <Button variant="outline" size="sm" className="w-full text-xs">
                   <BookOpen className="h-3.5 w-3.5 mr-1" />
                   Voir la fiche complète
@@ -596,7 +596,7 @@ export default function PatrimoineMenace() {
                 <span className="font-semibold text-blue-800 dark:text-blue-200">Menace principale :</span>
                 <span className="text-blue-700 dark:text-blue-300"> Dégradation des tourbières boréales par le changement climatique. <em>P. brachytyla</em> (Chine) : 7 nouveaux sesquiterpènes isolés (brachytylols A–C) — source unique de molécules inédites.</span>
               </div>
-              <Link href="/plants/660756">
+              <Link href="/plantes/660756">
                 <Button variant="outline" size="sm" className="w-full text-xs">
                   <BookOpen className="h-3.5 w-3.5 mr-1" />
                   Voir la fiche complète

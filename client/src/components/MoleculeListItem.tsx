@@ -61,7 +61,7 @@ export function MoleculeListItem({
   
   return (
     <PrefetchLink 
-      to={`/molecule/${molecule.id}`}
+      to={`/molecules/${molecule.id}`}
       prefetchType="molecule"
       prefetchId={molecule.id}
       className="block group"

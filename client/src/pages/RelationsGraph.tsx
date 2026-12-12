@@ -115,7 +115,7 @@ export default function RelationsGraph() {
           label: plant.commonNameFr || plant.scientificName || `Plante ${plant.id}`,
           type: "plant",
           category: plant.family,
-          url: `/plants/${plant.id}`,
+          url: `/plantes/${plant.id}`,
           metadata: {
             "Nom scientifique": plant.scientificName,
             "Famille": plant.family,

@@ -663,9 +663,9 @@ export default function SynergiesGraphVisualization() {
               <div className="lg:col-span-3">
                 <Card>
                   <CardHeader className="pb-3 border-b">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <CardTitle className="text-lg">Graphe de Force</CardTitle>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <Button variant="outline" size="sm" onClick={() => handleZoom("out")}>
                           <ZoomOut className="h-4 w-4" />
                         </Button>

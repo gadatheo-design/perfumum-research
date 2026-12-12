@@ -24,10 +24,10 @@ export function useKeyboardNavigation() {
           const handleSecondKey = (e: KeyboardEvent) => {
             switch (e.key.toLowerCase()) {
               case "t":
-                setLocation("/terpenes");
+                setLocation("/profils-terpeniques");
                 break;
               case "r":
-                setLocation("/resines-cbd");
+                setLocation("/programmes-recherche/resines-cbd");
                 break;
               case "g":
                 setLocation("/graphe-molecules-recettes");

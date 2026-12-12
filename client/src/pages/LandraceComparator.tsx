@@ -439,7 +439,7 @@ export default function LandraceComparator() {
             {/* Liens vers les fiches détaillées */}
             <div className="flex flex-wrap gap-4 justify-center">
               {selectedLandraces.map(landrace => (
-                <Link key={landrace.id} href={`/tobacco-landraces/${landrace.id}`}>
+                <Link key={landrace.id} href={`/landraces-tabac/${encodeURIComponent(landrace.name)}`}>
                   <Button variant="outline">
                     <Leaf className="h-4 w-4 mr-2" />
                     Voir la fiche {landrace.name}

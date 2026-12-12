@@ -408,13 +408,13 @@ export function MegaMenu() {
         },
         {
           label: "Plantes & Variétés",
-          path: "/plants",
+          path: "/plantes",
           icon: <Leaf className="h-4 w-4" />,
           description: "431 espèces botaniques",
         },
         {
           label: "Terroirs",
-          path: "/terroirs",
+          path: "/plantes?tab=terroirs",
           icon: <Map className="h-4 w-4" />,
           description: "Origines géographiques",
         },
@@ -439,7 +439,7 @@ export function MegaMenu() {
         },
         {
           label: "Arbre Généalogique",
-          path: "/genealogy",
+          path: "/arbre-genealogique",
           icon: <GitBranch className="h-4 w-4" />,
           description: "Lignées & croisements",
           badge: "NEW",
@@ -467,7 +467,7 @@ export function MegaMenu() {
         },
         {
           label: "Structures SMILES",
-          path: "/smiles",
+          path: "/structures",
           icon: <ScanLine className="h-4 w-4" />,
           description: "Visualisation moléculaire 2D",
           badge: "NEW",
@@ -516,7 +516,7 @@ export function MegaMenu() {
       items: [
         {
           label: "Recherche avancée",
-          path: "/recherche-avancee",
+          path: "/recherche",
           icon: <Search className="h-4 w-4" />,
           description: "Filtres multi-critères",
         },
@@ -542,7 +542,7 @@ export function MegaMenu() {
         },
         {
           label: "Leaf Economies",
-          path: "/leaf-economies",
+          path: "/san-andres",
           icon: <TreePine className="h-4 w-4" />,
           description: "Programme San Andrés",
           badge: "NEW",
@@ -618,7 +618,7 @@ export function MegaMenu() {
         },
         {
           label: "Statistiques Olfactives",
-          path: "/stats-olfactives",
+          path: "/statistiques",
           icon: <BarChart3 className="h-4 w-4" />,
           description: "Répartition percepts & IFRA",
           badge: "NEW",
@@ -631,7 +631,7 @@ export function MegaMenu() {
         },
         {
           label: "Recherche par Percept",
-          path: "/percepts",
+          path: "/recherche-percepts",
           icon: <Waves className="h-4 w-4" />,
           description: "Explorer par descripteur",
         },

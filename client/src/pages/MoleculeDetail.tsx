@@ -385,7 +385,7 @@ function PyrolysisSection({ moleculeName }: { moleculeName: string }) {
         <p className="text-sm text-muted-foreground">
           Explorez toutes les transformations pyrolytiques documentées dans notre base de données.
         </p>
-        <Link href="/pyrolysis">
+        <Link href="/pyrolyse">
           <Button variant="outline" className="mt-2">
             <Flame className="h-4 w-4 mr-2" />
             Voir toutes les transformations pyrolytiques
@@ -604,7 +604,7 @@ function PlantSourcesSection({ moleculeId }: { moleculeId: number }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {plantSources?.map((source) => (
               <div key={source.plant.id} className="relative group">
-                <Link href={`/plants/${source.plant.id}`}>
+                <Link href={`/plantes/${source.plant.id}`}>
                   <div className="p-4 bg-muted/50 rounded-lg border hover:border-primary/50 transition-colors cursor-pointer">
                     <div className="flex items-start justify-between">
                       <div>
@@ -683,13 +683,13 @@ function PlantSourcesSection({ moleculeId }: { moleculeId: number }) {
           Explorez toutes les plantes et variétés documentées dans notre base de données.
         </p>
         <div className="flex gap-2 mt-2">
-          <Link href="/plants">
+          <Link href="/plantes">
             <Button variant="outline">
               <Leaf className="h-4 w-4 mr-2" />
               Voir toutes les plantes
             </Button>
           </Link>
-          <Link href="/varietes">
+          <Link href="/plantes?tab=varietes">
             <Button variant="outline">
               <Beaker className="h-4 w-4 mr-2" />
               Voir les variétés
@@ -722,7 +722,7 @@ export default function MoleculeDetail() {
   useBreadcrumbSegments(
     molecule ? [
       { label: "Molécules", path: "/molecules" },
-      { label: molecule?.name, path: `/molecule/${id}` },
+      { label: molecule?.name, path: `/molecules/${id}` },
     ] : null,
     [molecule?.name, id]
   );
@@ -1641,7 +1641,7 @@ export default function MoleculeDetail() {
                 <p className="text-sm text-muted-foreground">
                   Explorez tous les terroirs de production documentés dans notre base de données.
                 </p>
-                <Link href="/terroirs">
+                <Link href="/plantes?tab=terroirs">
                   <Button variant="outline" className="mt-2">
                     <Globe className="h-4 w-4 mr-2" />
                     Voir tous les terroirs

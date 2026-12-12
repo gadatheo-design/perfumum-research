@@ -30,6 +30,11 @@ export interface NavSection {
 export interface NavGroup {
   /** Le nom de la rubrique, tel que le plan l'écrit. */
   trigger: string;
+  /**
+   * Le titre court, pour la barre de l'en-tête seulement : sept titres complets n'y tiennent pas à 1024 px
+   * (lot E, étape 7). Partout ailleurs — panneau du groupe, menu mobile, accueil, page de rubrique — le titre complet.
+   */
+  court: string;
   /** La page de la rubrique : `/rubriques/<nom>`. */
   href: string;
   icon: string;
@@ -58,6 +63,7 @@ export const ADMIN_ENTRY: NavItem = { href: "/admin", label: "Administration", b
 export const NAV_GROUPS: NavGroup[] = [
   {
     trigger: "Découvrir",
+    court: "Découvrir",
     href: "/rubriques/decouvrir",
     icon: "Compass",
     description: "Entrer dans PERFUMUM par un récit, une sensation, une image, un lieu ou un parfum connu.",
@@ -79,6 +85,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     trigger: "Plantes et terroirs",
+    court: "Plantes",
     href: "/rubriques/plantes-et-terroirs",
     icon: "Leaf",
     description: "Les plantes aromatiques, leurs variétés, leurs terroirs et leur conservation.",
@@ -115,6 +122,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     trigger: "Molécules",
+    court: "Molécules",
     href: "/rubriques/molecules",
     icon: "Atom",
     description: "Les molécules odorantes : catalogue, familles, synergies, biosynthèse et analyses.",
@@ -151,6 +159,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     trigger: "Matières et formules",
+    court: "Matières",
     href: "/rubriques/matieres-et-formules",
     icon: "FlaskConical",
     description: "Ce qu'on tire des plantes et ce qu'on en compose : matières premières, extraction, recettes, accords et gammes.",
@@ -187,6 +196,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     trigger: "Traditions et patrimoine",
+    court: "Traditions",
     href: "/rubriques/traditions-et-patrimoine",
     icon: "Archive",
     description: "Les usages, les archives et ce qui a disparu ou menace de disparaître.",
@@ -228,6 +238,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     trigger: "Relations",
+    court: "Relations",
     href: "/rubriques/relations",
     icon: "BarChart3",
     description: "Chercher, comparer, relier et mesurer à travers les plantes, les molécules, les matières et les recettes.",
@@ -264,6 +275,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     trigger: "Projet et sources",
+    court: "Projet",
     href: "/rubriques/projet-et-sources",
     icon: "Info",
     description: "Le projet, sa méthode, la recherche en cours et les sources.",

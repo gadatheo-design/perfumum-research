@@ -235,7 +235,7 @@ export function RegulatoryProfile({
         )}
         {showLink && moleculeId && (
           <Link 
-            href={`/molecule/${moleculeId}`}
+            href={`/molecules/${moleculeId}`}
             className="text-primary hover:underline flex items-center gap-1"
           >
             Voir la fiche complète <ExternalLink className="h-3 w-3" />

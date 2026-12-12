@@ -267,7 +267,7 @@ export default function RawMaterialsInventory() {
                   Molécules
                 </Button>
               </Link>
-              <Link href="/ms-spectra">
+              <Link href="/spectres-masse">
                 <Button variant="outline" size="sm">
                   <Droplets className="h-4 w-4 mr-2" />
                   Spectres MS

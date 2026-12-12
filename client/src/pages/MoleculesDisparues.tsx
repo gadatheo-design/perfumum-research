@@ -558,7 +558,7 @@ export function MoleculesDisparues() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                     {[
                       { label: "Plantes CITES", href: "/patrimoine-menace", desc: "Espèces menacées liées aux molécules rares" },
-                      { label: "Raretés Aromatiques", href: "/aromatic-rarities", desc: "45 RAR documentées (RAR-301 à RAR-345)" },
+                      { label: "Raretés Aromatiques", href: "/matieres-premieres-rares", desc: "45 RAR documentées (RAR-301 à RAR-345)" },
                       { label: "Odeurs Perdues", href: "/absorbe-x/odeurs-perdues", desc: "Base ABSORBE X — reconstructions olfactives" },
                     ].map((link) => (
                       <Link key={link.href} href={link.href}>

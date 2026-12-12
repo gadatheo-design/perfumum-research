@@ -572,7 +572,7 @@ export default function RawMaterialDetail() {
                     {molecules?.slice(0, 10).map((mol: any) => (
                       <Link 
                         key={mol.id}
-                        href={`/ms-spectra?search=${encodeURIComponent(mol.molecule?.name || mol.name || '')}`}
+                        href={`/spectres-masse?search=${encodeURIComponent(mol.molecule?.name || mol.name || '')}`}
                       >
                         <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors cursor-pointer">
                           <div className="flex items-center gap-3">
@@ -591,12 +591,12 @@ export default function RawMaterialDetail() {
                       </Link>
                     ))}
                     <div className="flex justify-center gap-4 pt-4">
-                      <Link href="/compare-spectra">
+                      <Link href="/comparaison-spectres">
                         <Button variant="outline">
                           Comparer les spectres
                         </Button>
                       </Link>
-                      <Link href="/identify-spectrum">
+                      <Link href="/identification-spectre">
                         <Button variant="outline">
                           Identifier un spectre
                         </Button>
@@ -609,7 +609,7 @@ export default function RawMaterialDetail() {
                     <p className="text-muted-foreground mb-4">
                       Aucune molécule liée - les spectres MS seront disponibles après liaison
                     </p>
-                    <Link href="/ms-spectra">
+                    <Link href="/spectres-masse">
                       <Button variant="outline">
                         Explorer les spectres MS
                       </Button>
@@ -625,19 +625,19 @@ export default function RawMaterialDetail() {
                 <CardTitle>Outils d'analyse</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Link href="/gcms-chromatograms">
+                <Link href="/chromatogrammes-gcms">
                   <Button variant="outline" className="w-full justify-start">
                     <BarChart3 className="w-4 h-4 mr-2" />
                     Chromatogrammes GC-MS
                   </Button>
                 </Link>
-                <Link href="/ms-spectra">
+                <Link href="/spectres-masse">
                   <Button variant="outline" className="w-full justify-start">
                     <Atom className="w-4 h-4 mr-2" />
                     Bibliothèque de spectres
                   </Button>
                 </Link>
-                <Link href="/analysis-hub">
+                <Link href="/hub-analyse">
                   <Button variant="outline" className="w-full justify-start">
                     <Beaker className="w-4 h-4 mr-2" />
                     Hub Analyse

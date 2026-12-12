@@ -1,0 +1,63 @@
+{
+ "demande": "https://api.openalex.org/works?filter=title_and_abstract.search%3A%22Boswellia+bhaw-dajiana%22%2Ctype%3Aarticle%7Creview%2Chas_abstract%3Atrue&per_page=5&select=id%2Cdoi%2Ctitle%2Cdisplay_name%2Cpublication_year%2Cprimary_location%2Copen_access%2Cids%2Cabstract_inverted_index",
+ "enregistre_le": "2026-12-11",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.001",
+  "x-ratelimit-credits-used": "10",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4922322",
+  "x-ratelimit-remaining-usd": "492.2322",
+  "x-ratelimit-reset": "47693"
+ },
+ "corps": {
+  "meta": {
+   "count": 0,
+   "db_response_time_ms": 32,
+   "page": 1,
+   "per_page": 5,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works with (stemmed \"Boswellia bhaw-dajiana\") in the title or abstract where it has an abstract and type is ([article](article) or [review](review))",
+    "x_new_oql": "get works with (stemmed \"Boswellia bhaw-dajiana\") in the title or abstract where it has an abstract and type is ([article](article) or [review](review))",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "column_id": "has_abstract",
+       "value": true
+      },
+      {
+       "column_id": "title_and_abstract.search",
+       "value": "\"Boswellia bhaw-dajiana\"",
+       "operator": "has"
+      },
+      {
+       "join": "or",
+       "filters": [
+        {
+         "column_id": "type",
+         "value": "article"
+        },
+        {
+         "column_id": "type",
+         "value": "review"
+        }
+       ]
+      }
+     ]
+    },
+    "url": "/works?filter=has_abstract:true,title_and_abstract.search:%22Boswellia bhaw-dajiana%22,type:article|review&per_page=5",
+    "order": "best matches first",
+    "order_default": true
+   },
+   "cost_usd": 0.001
+  },
+  "results": [],
+  "group_by": []
+ }
+}

@@ -360,7 +360,7 @@ export default function VarietyDetail() {
         <Breadcrumbs 
           currentLabel={variety.name}
           customItems={[
-            { label: "Variétés", path: "/varietes" },
+            { label: "Variétés", path: "/plantes?tab=varietes" },
             { label: variety.name }
           ]}
         />
@@ -373,9 +373,9 @@ export default function VarietyDetail() {
               Retour aux variétés
             </Button>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {plantGenus && (
-              <Link href={`/phylogenetic?tab=genus&genus=${encodeURIComponent(plantGenus)}`}>
+              <Link href={`/phylogenetique?tab=genus&genus=${encodeURIComponent(plantGenus)}`}>
                 <Button variant="outline" size="sm" className="gap-2">
                   <Dna className="w-4 h-4" />
                   Arbre phylogénétique {plantGenus}
@@ -528,7 +528,7 @@ export default function VarietyDetail() {
                           <CardContent>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                               {gcmsMols.map((mol: any, idx: number) => (
-                                <Link key={idx} href={`/molecule/${mol.molecule.id}`}>
+                                <Link key={idx} href={`/molecules/${mol.molecule.id}`}>
                                   <div className="flex items-center justify-between p-3 rounded-lg border hover:bg-muted/50 cursor-pointer transition-colors">
                                     <div>
                                       <div className="font-medium">{mol.molecule.name}</div>
@@ -573,7 +573,7 @@ export default function VarietyDetail() {
                           <CardContent>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                               {lotusMols.map((mol: any, idx: number) => (
-                                <Link key={idx} href={`/molecule/${mol.molecule.id}`}>
+                                <Link key={idx} href={`/molecules/${mol.molecule.id}`}>
                                   <div className="flex items-center justify-between p-3 rounded-lg border border-emerald-500/20 hover:bg-emerald-500/5 cursor-pointer transition-colors">
                                     <div>
                                       <div className="font-medium">{mol.molecule.name}</div>

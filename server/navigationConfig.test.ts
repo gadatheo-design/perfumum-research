@@ -20,7 +20,7 @@ import { RUBRIQUES_PUBLIQUES, estGardee, lirePlan } from "./test-support/plan-du
 
 type Entree = { href: string; label: string; badge?: string };
 type Section = { title: string; icon: string; items?: Entree[] };
-type Groupe = { trigger: string; description: string; href?: string; featured?: Entree; sections: Section[] };
+type Groupe = { trigger: string; court?: string; description: string; href?: string; featured?: Entree; sections: Section[] };
 
 const root = path.resolve(import.meta.dirname, "..");
 const lire = (fichier: string) => fs.readFileSync(path.join(root, fichier), "utf8");
@@ -192,5 +192,41 @@ describe("les lecteurs du menu", () => {
   it("dans l'en-tête et dans le menu mobile, le titre d'un groupe est un lien vers sa page de rubrique", () => {
     expect(lire("client/src/components/MegaMenuOptimized.tsx")).toMatch(/href=\{group\.href\}/);
     expect(lire("client/src/components/MobileMenu.tsx")).toMatch(/href=\{section\.groupHref\}/);
+  });
+});
+
+/**
+ * Lot E, étape 7 : le menu de l'en-tête s'affiche dès 1024 px. Sept titres
+ * complets n'y tiennent pas : la barre porte un titre court, le panneau garde
+ * le titre complet. Le garde-fou le mesure dans Chromium, à 1024 et à 1280 px.
+ */
+describe("l'en-tête dès 1024 px : un titre court dans la barre", () => {
+  const TITRES_COURTS = ["Découvrir", "Plantes", "Molécules", "Matières", "Traditions", "Relations", "Projet"];
+  const megaMenu = lire("client/src/components/MegaMenuOptimized.tsx");
+  const entete = lire("client/src/components/layout/Header.tsx");
+
+  it("chaque groupe a son titre court, qui commence son titre complet", () => {
+    expect(groupes.map(groupe => groupe.court)).toEqual(TITRES_COURTS);
+    for (const groupe of groupes) expect(groupe.trigger.startsWith(groupe.court ?? "\u0000"), groupe.trigger).toBe(true);
+  });
+
+  it("la barre affiche le titre court ; le bouton se nomme du titre complet, que le panneau affiche en tête", () => {
+    expect(megaMenu).toMatch(/<span>\{group\.court\}<\/span>/);
+    expect(megaMenu).toMatch(/aria-label=\{group\.trigger\}/);
+    expect(megaMenu).toMatch(/data-titre-de-groupe>[\s\S]{0,240}\{group\.trigger\}/);
+  });
+
+  it("le menu s'affiche à partir de « lg » (1024 px), et le menu mobile se cache au même seuil", () => {
+    expect(megaMenu).toMatch(/aria-label="Menu principal" className="hidden lg:flex/);
+    // Plus aucun seuil à 1280 px dans l'en-tête : le bouton du menu mobile et la recherche réduite se cachent à 1024 px.
+    expect(megaMenu).not.toMatch(/\bxl:/);
+    expect(entete).not.toMatch(/\bxl:/);
+    expect(entete).toMatch(/aria-label="Ouvrir le menu"/);
+    expect(lire("client/src/components/MobileBottomNav.tsx")).toMatch(/className="lg:hidden fixed bottom-0/);
+  });
+
+  it("ailleurs, le titre complet reste : menu mobile, bloc de l'accueil, pages de rubrique", () => {
+    expect(lire("client/src/components/MobileMenu.tsx")).not.toMatch(/\.court\b/);
+    expect(lire("client/src/components/BlocRubriques.tsx")).not.toMatch(/\.court\b/);
   });
 });

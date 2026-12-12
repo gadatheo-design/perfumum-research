@@ -98,7 +98,7 @@ export default function PlantForm() {
         title: "Plante créée",
         description: `${formData.name} a été ajoutée avec succès.`,
       });
-      navigate(`/plants/${data.id}`);
+      navigate(`/plantes/${data.id}`);
     },
     onError: (error) => {
       toast({
@@ -115,7 +115,7 @@ export default function PlantForm() {
         title: "Plante mise à jour",
         description: `${formData.name} a été modifiée avec succès.`,
       });
-      navigate(`/plants/${params.id}`);
+      navigate(`/plantes/${params.id}`);
     },
     onError: (error) => {
       toast({
@@ -207,7 +207,7 @@ export default function PlantForm() {
     <div className="min-h-screen bg-background p-4 md:p-8">
       <div className="container max-w-4xl">
         <Breadcrumbs customItems={[
-          { label: "Plantes", path: "/plants" },
+          { label: "Plantes", path: "/plantes" },
           { label: isEdit ? "Modifier" : "Nouvelle plante" }
         ]} />
 
@@ -219,7 +219,7 @@ export default function PlantForm() {
               {isEdit ? "Modifier la plante" : "Nouvelle plante"}
             </h1>
           </div>
-          <Button variant="outline" onClick={() => navigate("/plants")}>
+          <Button variant="outline" onClick={() => navigate("/plantes")}>
             <ArrowLeft className="h-4 w-4 mr-2" />
             Retour
           </Button>
@@ -637,7 +637,7 @@ export default function PlantForm() {
             <Button 
               type="button" 
               variant="outline" 
-              onClick={() => navigate("/plants")}
+              onClick={() => navigate("/plantes")}
             >
               Annuler
             </Button>

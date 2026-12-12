@@ -274,7 +274,7 @@ export default function Reseau() {
     (_: any, node: Node) => {
       const { type, entityId } = node.data;
       if (type === "molecule") {
-        setLocation(`/molecule/${entityId}`);
+        setLocation(`/molecules/${entityId}`);
       } else if (type === "recette") {
         setLocation(`/recette/${entityId}`);
       } else if (type === "civilisation") {

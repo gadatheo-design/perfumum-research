@@ -209,7 +209,7 @@ export default function EnrichmentDashboard() {
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <Button 
                     onClick={handleBatchEnrich} 
                     disabled={isEnriching || !unenrichedMolecules?.length}
@@ -350,7 +350,7 @@ export default function EnrichmentDashboard() {
                 {unenrichedMolecules?.map((molecule) => (
                   <Link 
                     key={molecule.id} 
-                    href={`/molecule/${molecule.id}`}
+                    href={`/molecules/${molecule.id}`}
                     className="p-2 bg-muted/50 rounded hover:bg-muted transition-colors text-sm truncate"
                   >
                     {molecule.name}

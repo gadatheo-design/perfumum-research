@@ -77,7 +77,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Graphe Synergies Moléculaires",
       description: "Visualisation des synergies et compatibilités entre molécules",
-      path: "/graphe-synergies",
+      path: "/synergies",
       icon: <Sparkles className="h-6 w-6" />,
       tags: ["D3.js", "Synergies", "Chimie"],
       isNew: true
@@ -132,7 +132,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Arbre Taxonomique",
       description: "Visualisation D3.js tree layout horizontal de la taxonomie botanique (famille → genre → espèce) avec navigation vers les fiches plantes",
-      path: "/plants",
+      path: "/plantes",
       icon: <TreePine className="h-6 w-6" />,
       tags: ["D3.js", "Taxonomie", "Wikidata P171", "Botanique"],
       isNew: true
@@ -348,7 +348,7 @@ const VISUALIZATIONS: Record<string, VisualizationItem[]> = {
     {
       title: "Comparaison Plantes",
       description: "Comparer les caractéristiques des plantes",
-      path: "/compare-plants",
+      path: "/comparaison-plantes",
       icon: <Leaf className="h-6 w-6" />,
       tags: ["Comparaison", "Plantes", "Botanique"]
     }

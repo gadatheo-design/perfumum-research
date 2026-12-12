@@ -379,7 +379,7 @@ export default function RechercheProfilMoleculaire() {
                         </p>
                       )}
 
-                      <Link href={`/plants/${plant.id}`}>
+                      <Link href={`/plantes/${plant.id}`}>
                         <Button variant="ghost" size="sm" className="w-full mt-2">
                           Voir la fiche complète
                           <ChevronRight className="h-4 w-4 ml-1" />

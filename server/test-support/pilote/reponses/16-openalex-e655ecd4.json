@@ -1,0 +1,2432 @@
+{
+ "demande": "https://api.openalex.org/works?search.semantic=Frankincense+and+other+aromatic+resins%3A+botany+of+Boswellia%2C+chemistry+of+boswellic+acids+and+volatile+terpenes%2C+trade+routes+and+ritual+uses+of+incense+from+antiquity+to+today.&per_page=5&select=id%2Cdoi%2Ctitle%2Cdisplay_name%2Cpublication_year%2Cprimary_location%2Copen_access%2Cids%2Cabstract_inverted_index",
+ "enregistre_le": "2026-12-11",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.001",
+  "x-ratelimit-credits-used": "10",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4922251",
+  "x-ratelimit-remaining-usd": "492.2251",
+  "x-ratelimit-reset": "47687"
+ },
+ "corps": {
+  "meta": {
+   "count": 50,
+   "db_response_time_ms": 2899,
+   "page": 1,
+   "per_page": 5,
+   "groups_count": null,
+   "cost_usd": 0.001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W1941021091",
+    "doi": null,
+    "title": "Boswellia serrata, a potential antiinflammatory agent: an overview.",
+    "display_name": "Boswellia serrata, a potential antiinflammatory agent: an overview.",
+    "publication_year": 2011,
+    "primary_location": {
+     "id": "pmh:oai:pubmedcentral.nih.gov:3309643",
+     "doi": null,
+     "is_oa": true,
+     "landing_page_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3309643/",
+     "pdf_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3309643/pdf/",
+     "source": {
+      "id": "https://openalex.org/S2764455111",
+      "display_name": "PubMed Central",
+      "issn_l": null,
+      "issn": null,
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": false,
+      "is_suspected_hijacked": false,
+      "listed_in": [],
+      "host_organization": "https://openalex.org/I1299303238",
+      "host_organization_name": "National Institutes of Health",
+      "host_organization_lineage": [
+       "https://openalex.org/I1299303238"
+      ],
+      "host_organization_lineage_names": [],
+      "type": "repository"
+     },
+     "license": "cc-by-nc-sa",
+     "license_id": "https://openalex.org/licenses/cc-by-nc-sa",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Indian J Pharm Sci",
+     "raw_type": "Text"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "green",
+     "oa_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3309643/pdf/",
+     "any_repository_has_fulltext": true
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W1941021091",
+     "mag": "1941021091",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/22457547",
+     "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/3309643"
+    },
+    "abstract_inverted_index": {
+     "The": [
+      0,
+      126,
+      170
+     ],
+     "resin": [
+      1,
+      81
+     ],
+     "of": [
+      2,
+      33,
+      43,
+      61,
+      75,
+      102,
+      115,
+      148,
+      152,
+      173,
+      202,
+      206,
+      218
+     ],
+     "Boswellia": [
+      3,
+      21,
+      116,
+      153,
+      174
+     ],
+     "species": [
+      4
+     ],
+     "has": [
+      5
+     ],
+     "been": [
+      6,
+      156
+     ],
+     "used": [
+      7,
+      158
+     ],
+     "as": [
+      8
+     ],
+     "incense": [
+      9
+     ],
+     "in": [
+      10,
+      16,
+      39,
+      68,
+      138,
+      159
+     ],
+     "religious": [
+      11
+     ],
+     "and": [
+      12,
+      15,
+      47,
+      64,
+      78,
+      96,
+      109,
+      142,
+      183,
+      196
+     ],
+     "cultural": [
+      13
+     ],
+     "ceremonies": [
+      14
+     ],
+     "medicines": [
+      17
+     ],
+     "since": [
+      18
+     ],
+     "time": [
+      19
+     ],
+     "immemorial.": [
+      20
+     ],
+     "serrata": [
+      22,
+      154,
+      175
+     ],
+     "(Salai/Salai": [
+      23
+     ],
+     "guggul),": [
+      24
+     ],
+     "is": [
+      25,
+      52,
+      65,
+      87,
+      120,
+      145,
+      213
+     ],
+     "a": [
+      26
+     ],
+     "moderate": [
+      27
+     ],
+     "to": [
+      28,
+      91,
+      164
+     ],
+     "large": [
+      29
+     ],
+     "sized": [
+      30
+     ],
+     "branching": [
+      31
+     ],
+     "tree": [
+      32,
+      63
+     ],
+     "family": [
+      34
+     ],
+     "Burseraceae": [
+      35
+     ],
+     "(Genus": [
+      36
+     ],
+     "Boswellia),": [
+      37
+     ],
+     "grows": [
+      38
+     ],
+     "dry": [
+      40
+     ],
+     "mountainous": [
+      41
+     ],
+     "regions": [
+      42
+     ],
+     "India,": [
+      44,
+      99
+     ],
+     "Northern": [
+      45
+     ],
+     "Africa": [
+      46
+     ],
+     "Middle": [
+      48
+     ],
+     "East.": [
+      49
+     ],
+     "Oleo": [
+      50
+     ],
+     "gum-resin": [
+      51,
+      86
+     ],
+     "tapped": [
+      53
+     ],
+     "from": [
+      54
+     ],
+     "the": [
+      55,
+      59,
+      62,
+      80,
+      85,
+      100,
+      112,
+      139,
+      143,
+      214
+     ],
+     "incision": [
+      56
+     ],
+     "made": [
+      57,
+      70,
+      146
+     ],
+     "on": [
+      58
+     ],
+     "trunk": [
+      60
+     ],
+     "then": [
+      66,
+      88
+     ],
+     "stored": [
+      67
+     ],
+     "specially": [
+      69
+     ],
+     "bamboo": [
+      71
+     ],
+     "basket": [
+      72
+     ],
+     "for": [
+      73,
+      162,
+      200,
+      223
+     ],
+     "removal": [
+      74
+     ],
+     "oil": [
+      76
+     ],
+     "content": [
+      77
+     ],
+     "getting": [
+      79
+     ],
+     "solidified.": [
+      82
+     ],
+     "After": [
+      83
+     ],
+     "processing,": [
+      84
+     ],
+     "graded": [
+      89
+     ],
+     "according": [
+      90
+     ],
+     "its": [
+      92
+     ],
+     "flavour,": [
+      93
+     ],
+     "colour,": [
+      94
+     ],
+     "shape": [
+      95
+     ],
+     "size.": [
+      97
+     ],
+     "In": [
+      98
+     ],
+     "States": [
+      101
+     ],
+     "Andhra": [
+      103
+     ],
+     "Pradesh,": [
+      104,
+      107
+     ],
+     "Gujarat,": [
+      105
+     ],
+     "Madhya": [
+      106
+     ],
+     "Jharkhand": [
+      108
+     ],
+     "Chhattisgarh": [
+      110
+     ],
+     "are": [
+      111,
+      136
+     ],
+     "main": [
+      113
+     ],
+     "source": [
+      114
+     ],
+     "serrata.": [
+      117
+     ],
+     "Regionally,": [
+      118
+     ],
+     "it": [
+      119
+     ],
+     "also": [
+      121
+     ],
+     "known": [
+      122
+     ],
+     "by": [
+      123
+     ],
+     "different": [
+      124
+     ],
+     "names.": [
+      125
+     ],
+     "oleo": [
+      127
+     ],
+     "gum-resins": [
+      128
+     ],
+     "contain": [
+      129
+     ],
+     "30-60%": [
+      130
+     ],
+     "resin,": [
+      131
+     ],
+     "5-10%": [
+      132
+     ],
+     "essential": [
+      133
+     ],
+     "oils,": [
+      134
+     ],
+     "which": [
+      135
+     ],
+     "soluble": [
+      137
+     ],
+     "organic": [
+      140
+     ],
+     "solvents,": [
+      141
+     ],
+     "rest": [
+      144
+     ],
+     "up": [
+      147
+     ],
+     "polysaccharides.": [
+      149
+     ],
+     "Gum-resin": [
+      150
+     ],
+     "extracts": [
+      151
+     ],
+     "have": [
+      155
+     ],
+     "traditionally": [
+      157
+     ],
+     "folk": [
+      160
+     ],
+     "medicine": [
+      161
+     ],
+     "centuries": [
+      163
+     ],
+     "treat": [
+      165
+     ],
+     "various": [
+      166
+     ],
+     "chronic": [
+      167
+     ],
+     "inflammatory": [
+      168
+     ],
+     "diseases.": [
+      169
+     ],
+     "resinous": [
+      171
+     ],
+     "part": [
+      172
+     ],
+     "possesses": [
+      176
+     ],
+     "monoterpenes,": [
+      177
+     ],
+     "diterpenes,": [
+      178
+     ],
+     "triterpenes,": [
+      179
+     ],
+     "tetracyclic": [
+      180
+     ],
+     "triterpenic": [
+      181,
+      187
+     ],
+     "acids": [
+      182,
+      188
+     ],
+     "four": [
+      184,
+      208
+     ],
+     "major": [
+      185
+     ],
+     "pentacyclic": [
+      186
+     ],
+     "i.e.": [
+      189
+     ],
+     "β-boswellic": [
+      190
+     ],
+     "acid,": [
+      191,
+      193,
+      198
+     ],
+     "acetyl-β-boswellic": [
+      192
+     ],
+     "11-keto-β-boswellic": [
+      194
+     ],
+     "acid": [
+      195,
+      212
+     ],
+     "acetyl-11-keto-β-boswellic": [
+      197,
+      211
+     ],
+     "responsible": [
+      199,
+      222
+     ],
+     "inhibition": [
+      201
+     ],
+     "pro-inflammatory": [
+      203
+     ],
+     "enzymes.": [
+      204
+     ],
+     "Out": [
+      205
+     ],
+     "these": [
+      207
+     ],
+     "boswellic": [
+      209
+     ],
+     "acids,": [
+      210
+     ],
+     "most": [
+      215
+     ],
+     "potent": [
+      216
+     ],
+     "inhibitor": [
+      217
+     ],
+     "5-lipoxygenase,": [
+      219
+     ],
+     "an": [
+      220
+     ],
+     "enzyme": [
+      221
+     ],
+     "inflammation.": [
+      224
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W4236044129",
+    "doi": "https://doi.org/10.1038/37741",
+    "title": "Archaeological frankincense",
+    "display_name": "Archaeological frankincense",
+    "publication_year": 1997,
+    "primary_location": {
+     "id": "doi:10.1038/37741",
+     "doi": "https://doi.org/10.1038/37741",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1038/37741",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S137773608",
+      "display_name": "Nature",
+      "issn_l": "0028-0836",
+      "issn": [
+       "0028-0836",
+       "1476-4687"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "anvur-class-a",
+       "anvur-scientific",
+       "cwts-core",
+       "dongbi-a",
+       "doyens",
+       "erih-plus",
+       "jufo-3",
+       "ki-jl-3",
+       "medline",
+       "norway-2",
+       "poland-200",
+       "russia-white-list-1",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310319908",
+      "host_organization_name": "Nature Portfolio",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310319908",
+       "https://openalex.org/P4310319965"
+      ],
+      "host_organization_lineage_names": [
+       "Nature Portfolio",
+       "Springer Nature"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Nature",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed",
+     "oa_url": null,
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W4236044129",
+     "doi": "https://doi.org/10.1038/37741"
+    },
+    "abstract_inverted_index": null
+   },
+   {
+    "id": "https://openalex.org/W2342832305",
+    "doi": "https://doi.org/10.5604/17322693.1200553",
+    "title": "Frankincense – therapeutic properties",
+    "display_name": "Frankincense – therapeutic properties",
+    "publication_year": 2016,
+    "primary_location": {
+     "id": "doi:10.5604/17322693.1200553",
+     "doi": "https://doi.org/10.5604/17322693.1200553",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.5604/17322693.1200553",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S2754756021",
+      "display_name": "Postępy Higieny i Medycyny Doświadczalnej",
+      "issn_l": "0032-5449",
+      "issn": [
+       "0032-5449",
+       "1732-2693"
+      ],
+      "is_oa": true,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core",
+       "dongbi-c",
+       "norway-1",
+       "poland-40",
+       "russia-white-list-4"
+      ],
+      "host_organization": "https://openalex.org/P4310317397",
+      "host_organization_name": "Index Copernicus International S.A.",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310317397"
+      ],
+      "host_organization_lineage_names": [
+       "Index Copernicus International S.A."
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Postępy Higieny i Medycyny Doświadczalnej",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "diamond",
+     "oa_url": "https://doi.org/10.5604/17322693.1200553",
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2342832305",
+     "doi": "https://doi.org/10.5604/17322693.1200553",
+     "mag": "2342832305",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/27117114"
+    },
+    "abstract_inverted_index": {
+     "Recently,": [
+      0
+     ],
+     "increasing": [
+      1
+     ],
+     "interest": [
+      2
+     ],
+     "in": [
+      3,
+      145,
+      172
+     ],
+     "natural": [
+      4
+     ],
+     "dietary": [
+      5,
+      11
+     ],
+     "and": [
+      6,
+      34,
+      37,
+      53,
+      75,
+      87,
+      103,
+      117,
+      132,
+      154,
+      161,
+      179,
+      182,
+      211,
+      224,
+      226
+     ],
+     "therapeutic": [
+      7,
+      48,
+      126
+     ],
+     "preparations": [
+      8,
+      158
+     ],
+     "used": [
+      9
+     ],
+     "as": [
+      10,
+      78,
+      80
+     ],
+     "supplements": [
+      12
+     ],
+     "has": [
+      13,
+      113
+     ],
+     "been": [
+      14
+     ],
+     "observed.": [
+      15
+     ],
+     "One": [
+      16
+     ],
+     "of": [
+      17,
+      24,
+      50,
+      66,
+      98,
+      123,
+      125,
+      148,
+      165,
+      184,
+      190,
+      205,
+      208
+     ],
+     "them": [
+      18
+     ],
+     "is": [
+      19,
+      27,
+      68,
+      96
+     ],
+     "frankincense.": [
+      20
+     ],
+     "This": [
+      21
+     ],
+     "traditional": [
+      22
+     ],
+     "medicine": [
+      23
+     ],
+     "the": [
+      25,
+      46,
+      121,
+      146,
+      163,
+      188,
+      209
+     ],
+     "East": [
+      26
+     ],
+     "believed": [
+      28
+     ],
+     "to": [
+      29,
+      44,
+      137
+     ],
+     "have": [
+      30,
+      108,
+      196,
+      215
+     ],
+     "anti-inflammatory,": [
+      31
+     ],
+     "expectorant,": [
+      32
+     ],
+     "antiseptic,": [
+      33
+     ],
+     "even": [
+      35
+     ],
+     "anxiolytic": [
+      36
+     ],
+     "anti-neurotic": [
+      38
+     ],
+     "effects.": [
+      39,
+      119
+     ],
+     "The": [
+      40,
+      63,
+      90
+     ],
+     "present": [
+      41
+     ],
+     "study": [
+      42
+     ],
+     "aims": [
+      43
+     ],
+     "verify": [
+      45
+     ],
+     "reported": [
+      47,
+      136
+     ],
+     "properties": [
+      49
+     ],
+     "Boswellia": [
+      51,
+      130,
+      133,
+      157,
+      185
+     ],
+     "resin": [
+      52,
+      111
+     ],
+     "describe": [
+      54
+     ],
+     "its": [
+      55
+     ],
+     "chemical": [
+      56
+     ],
+     "composition": [
+      57
+     ],
+     "based": [
+      58
+     ],
+     "on": [
+      59,
+      200
+     ],
+     "available": [
+      60
+     ],
+     "scientific": [
+      61
+     ],
+     "studies.": [
+      62
+     ],
+     "main": [
+      64
+     ],
+     "component": [
+      65
+     ],
+     "frankincense": [
+      67
+     ],
+     "oil": [
+      69
+     ],
+     "(60%).": [
+      70
+     ],
+     "It": [
+      71
+     ],
+     "contains": [
+      72
+     ],
+     "mono-": [
+      73
+     ],
+     "(13%)": [
+      74
+     ],
+     "diterpenes": [
+      76
+     ],
+     "(40%)": [
+      77
+     ],
+     "well": [
+      79
+     ],
+     "ethyl": [
+      81
+     ],
+     "acetate": [
+      82,
+      85
+     ],
+     "(21.4%),": [
+      83
+     ],
+     "octyl": [
+      84
+     ],
+     "(13.4%)": [
+      86
+     ],
+     "methylanisole": [
+      88
+     ],
+     "(7.6%).": [
+      89
+     ],
+     "highest": [
+      91
+     ],
+     "biological": [
+      92
+     ],
+     "activity": [
+      93
+     ],
+     "among": [
+      94
+     ],
+     "terpenes": [
+      95
+     ],
+     "characteristic": [
+      97
+     ],
+     "11-keto-ß-acetyl-beta-boswellic": [
+      99
+     ],
+     "acid,": [
+      100
+     ],
+     "acetyl-11-keto-ß-boswellic": [
+      101
+     ],
+     "acid": [
+      102
+     ],
+     "acetyl-α-boswellic": [
+      104
+     ],
+     "acid.": [
+      105
+     ],
+     "Contemporary": [
+      106
+     ],
+     "studies": [
+      107
+     ],
+     "shown": [
+      109
+     ],
+     "that": [
+      110
+     ],
+     "indeed": [
+      112
+     ],
+     "an": [
+      114,
+      169,
+      197,
+      216
+     ],
+     "analgesic,": [
+      115
+     ],
+     "tranquilising": [
+      116
+     ],
+     "anti-bacterial": [
+      118
+     ],
+     "From": [
+      120
+     ],
+     "point": [
+      122
+     ],
+     "view": [
+      124
+     ],
+     "properties,": [
+      127
+     ],
+     "extracts": [
+      128
+     ],
+     "from": [
+      129
+     ],
+     "serrata": [
+      131
+     ],
+     "carterii": [
+      134
+     ],
+     "are": [
+      135
+     ],
+     "be": [
+      138
+     ],
+     "particularly": [
+      139
+     ],
+     "useful.": [
+      140
+     ],
+     "They": [
+      141,
+      202,
+      214
+     ],
+     "reduce": [
+      142
+     ],
+     "inflammatory": [
+      143
+     ],
+     "conditions": [
+      144
+     ],
+     "course": [
+      147
+     ],
+     "rheumatism": [
+      149
+     ],
+     "by": [
+      150
+     ],
+     "inhibiting": [
+      151
+     ],
+     "leukocyte": [
+      152
+     ],
+     "elastase": [
+      153
+     ],
+     "degrading": [
+      155
+     ],
+     "glycosaminoglycans.": [
+      156
+     ],
+     "inhibit": [
+      159,
+      203,
+      221
+     ],
+     "5-lipoxygenase": [
+      160
+     ],
+     "prevent": [
+      162
+     ],
+     "release": [
+      164
+     ],
+     "leukotrienes,": [
+      166
+     ],
+     "thus": [
+      167
+     ],
+     "having": [
+      168
+     ],
+     "anti-inflammatory": [
+      170
+     ],
+     "effect": [
+      171,
+      199,
+      218
+     ],
+     "ulcerative": [
+      173
+     ],
+     "colitis,": [
+      174
+     ],
+     "irritable": [
+      175
+     ],
+     "bowel": [
+      176
+     ],
+     "syndrome,": [
+      177
+     ],
+     "bronchitis": [
+      178
+     ],
+     "sinusitis.": [
+      180
+     ],
+     "Inhalation": [
+      181
+     ],
+     "consumption": [
+      183
+     ],
+     "olibanum": [
+      186
+     ],
+     "reduces": [
+      187
+     ],
+     "risk": [
+      189
+     ],
+     "asthma.": [
+      191
+     ],
+     "In": [
+      192
+     ],
+     "addition,": [
+      193
+     ],
+     "boswellic": [
+      194
+     ],
+     "acids": [
+      195
+     ],
+     "antiproliferative": [
+      198
+     ],
+     "tumours.": [
+      201
+     ],
+     "proliferation": [
+      204
+     ],
+     "tumour": [
+      206
+     ],
+     "cells": [
+      207
+     ],
+     "leukaemia": [
+      210
+     ],
+     "glioblastoma": [
+      212
+     ],
+     "subset.": [
+      213
+     ],
+     "anti-tumour": [
+      217
+     ],
+     "since": [
+      219
+     ],
+     "they": [
+      220
+     ],
+     "topoisomerase": [
+      222
+     ],
+     "I": [
+      223
+     ],
+     "II-alpha": [
+      225
+     ],
+     "stimulate": [
+      227
+     ],
+     "programmed": [
+      228
+     ],
+     "cell": [
+      229
+     ],
+     "death": [
+      230
+     ],
+     "(apoptosis).": [
+      231
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W2088632404",
+    "doi": "https://doi.org/10.1211/jpp.61.10.0003",
+    "title": "Boswellia resin: from religious ceremonies to medical uses; a review of in-vitro, in-vivo and clinical trials",
+    "display_name": "Boswellia resin: from religious ceremonies to medical uses; a review of in-vitro, in-vivo and clinical trials",
+    "publication_year": 2009,
+    "primary_location": {
+     "id": "doi:10.1211/jpp.61.10.0003",
+     "doi": "https://doi.org/10.1211/jpp.61.10.0003",
+     "is_oa": false,
+     "landing_page_url": "https://doi.org/10.1211/jpp.61.10.0003",
+     "pdf_url": null,
+     "source": {
+      "id": "https://openalex.org/S118304455",
+      "display_name": "Journal of Pharmacy and Pharmacology",
+      "issn_l": "0022-3573",
+      "issn": [
+       "0022-3573",
+       "2042-7158"
+      ],
+      "is_oa": false,
+      "is_in_doaj": false,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "anvur-scientific",
+       "cwts-core",
+       "dongbi-d",
+       "doyens",
+       "jufo-1",
+       "medline",
+       "norway-1",
+       "poland-70",
+       "russia-white-list-1",
+       "vabb-shw"
+      ],
+      "host_organization": "https://openalex.org/P4310311648",
+      "host_organization_name": "Oxford University Press",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310311648",
+       "https://openalex.org/P4310311647"
+      ],
+      "host_organization_lineage_names": [
+       "Oxford University Press",
+       "University of Oxford"
+      ],
+      "type": "journal"
+     },
+     "license": null,
+     "license_id": null,
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Journal of Pharmacy and Pharmacology",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed",
+     "oa_url": null,
+     "any_repository_has_fulltext": false
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W2088632404",
+     "doi": "https://doi.org/10.1211/jpp.61.10.0003",
+     "mag": "2088632404",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/19814859"
+    },
+    "abstract_inverted_index": {
+     "OBJECTIVES:": [
+      0
+     ],
+     "Despite": [
+      1
+     ],
+     "its": [
+      2,
+      104,
+      182,
+      207,
+      256
+     ],
+     "historical-religious,": [
+      3
+     ],
+     "cultural": [
+      4,
+      71
+     ],
+     "and": [
+      5,
+      14,
+      28,
+      41,
+      70,
+      102,
+      120,
+      151,
+      162,
+      172,
+      181,
+      231,
+      255
+     ],
+     "medical": [
+      6
+     ],
+     "importance,": [
+      7
+     ],
+     "Boswellia": [
+      8,
+      39,
+      59,
+      111,
+      189,
+      266,
+      276
+     ],
+     "has": [
+      9,
+      63
+     ],
+     "not": [
+      10,
+      130
+     ],
+     "been": [
+      11,
+      64
+     ],
+     "thoroughly": [
+      12
+     ],
+     "studied,": [
+      13
+     ],
+     "gaps": [
+      15
+     ],
+     "still": [
+      16
+     ],
+     "exist": [
+      17
+     ],
+     "between": [
+      18
+     ],
+     "our": [
+      19
+     ],
+     "knowledge": [
+      20
+     ],
+     "of": [
+      21,
+      25,
+      38,
+      42,
+      51,
+      58,
+      76,
+      90,
+      117,
+      135,
+      141,
+      188,
+      242,
+      282
+     ],
+     "the": [
+      22,
+      26,
+      29,
+      36,
+      43,
+      48,
+      52,
+      74,
+      88,
+      114,
+      118,
+      127,
+      131,
+      136,
+      243,
+      263
+     ],
+     "traditional": [
+      23
+     ],
+     "uses": [
+      24
+     ],
+     "resin": [
+      27,
+      40,
+      57,
+      119,
+      267,
+      277
+     ],
+     "scientific": [
+      30
+     ],
+     "data": [
+      31
+     ],
+     "available.": [
+      32
+     ],
+     "Here": [
+      33
+     ],
+     "we": [
+      34
+     ],
+     "review": [
+      35
+     ],
+     "pharmacology": [
+      37
+     ],
+     "small": [
+      44,
+      284
+     ],
+     "molecules": [
+      45,
+      285
+     ],
+     "identified": [
+      46
+     ],
+     "as": [
+      47,
+      66,
+      93,
+      95,
+      227,
+      229
+     ],
+     "active": [
+      49,
+      133
+     ],
+     "ingredients": [
+      50,
+      134
+     ],
+     "resin.": [
+      53,
+      137
+     ],
+     "KEY": [
+      54
+     ],
+     "FINDINGS:": [
+      55
+     ],
+     "The": [
+      56
+     ],
+     "species": [
+      60
+     ],
+     "('frankincense',": [
+      61
+     ],
+     "'olibanum')": [
+      62
+     ],
+     "used": [
+      65
+     ],
+     "incense": [
+      67
+     ],
+     "in": [
+      68,
+      87,
+      96,
+      149,
+      152,
+      165,
+      168,
+      170,
+      173,
+      203,
+      221,
+      234,
+      262
+     ],
+     "religious": [
+      69
+     ],
+     "ceremonies": [
+      72
+     ],
+     "since": [
+      73
+     ],
+     "beginning": [
+      75
+     ],
+     "written": [
+      77
+     ],
+     "history.": [
+      78
+     ],
+     "Its": [
+      79
+     ],
+     "medicinal": [
+      80
+     ],
+     "properties": [
+      81,
+      116
+     ],
+     "are": [
+      82,
+      185
+     ],
+     "also": [
+      83,
+      212,
+      238
+     ],
+     "widely": [
+      84
+     ],
+     "recognized,": [
+      85
+     ],
+     "mainly": [
+      86
+     ],
+     "treatment": [
+      89
+     ],
+     "inflammatory": [
+      91
+     ],
+     "conditions,": [
+      92
+     ],
+     "well": [
+      94,
+      228
+     ],
+     "some": [
+      97
+     ],
+     "cancerous": [
+      98
+     ],
+     "diseases,": [
+      99
+     ],
+     "wound": [
+      100
+     ],
+     "healing": [
+      101
+     ],
+     "for": [
+      103,
+      206
+     ],
+     "antimicrobial": [
+      105
+     ],
+     "activity.": [
+      106
+     ],
+     "Until": [
+      107
+     ],
+     "recently,": [
+      108
+     ],
+     "work": [
+      109
+     ],
+     "on": [
+      110,
+      113,
+      269,
+      275
+     ],
+     "focused": [
+      112
+     ],
+     "immunomodulatory": [
+      115
+     ],
+     "boswellic": [
+      121
+     ],
+     "acids": [
+      122
+     ],
+     "were": [
+      123,
+      156
+     ],
+     "considered": [
+      124
+     ],
+     "to": [
+      125,
+      158,
+      191
+     ],
+     "be": [
+      126,
+      192
+     ],
+     "main,": [
+      128
+     ],
+     "if": [
+      129
+     ],
+     "only,": [
+      132
+     ],
+     "Hence,": [
+      138
+     ],
+     "this": [
+      139
+     ],
+     "family": [
+      140
+     ],
+     "triterpenoids": [
+      142
+     ],
+     "was": [
+      143
+     ],
+     "investigated": [
+      144
+     ],
+     "by": [
+      145
+     ],
+     "numerous": [
+      146
+     ],
+     "groups,": [
+      147
+     ],
+     "both": [
+      148
+     ],
+     "vitro": [
+      150
+     ],
+     "vivo.": [
+      153
+     ],
+     "These": [
+      154
+     ],
+     "compounds": [
+      155
+     ],
+     "shown": [
+      157
+     ],
+     "exert": [
+      159
+     ],
+     "significant": [
+      160,
+      260
+     ],
+     "anti-inflammatory": [
+      161,
+      208
+     ],
+     "pro-apoptotic": [
+      163
+     ],
+     "activity": [
+      164
+     ],
+     "many": [
+      166
+     ],
+     "assays:": [
+      167
+     ],
+     "vitro,": [
+      169
+     ],
+     "vivo": [
+      171
+     ],
+     "clinical": [
+      174
+     ],
+     "trials.": [
+      175
+     ],
+     "We": [
+      176
+     ],
+     "recently": [
+      177
+     ],
+     "found": [
+      178
+     ],
+     "incensole": [
+      179,
+      253
+     ],
+     "acetate": [
+      180,
+      211,
+      254
+     ],
+     "derivatives,": [
+      183
+     ],
+     "which": [
+      184
+     ],
+     "major": [
+      186
+     ],
+     "components": [
+      187
+     ],
+     "resin,": [
+      190
+     ],
+     "nuclear": [
+      193
+     ],
+     "factor-kappaB": [
+      194
+     ],
+     "inhibitors,": [
+      195
+     ],
+     "thus": [
+      196,
+      250
+     ],
+     "suggesting": [
+      197
+     ],
+     "that": [
+      198,
+      252,
+      265,
+      291
+     ],
+     "they": [
+      199
+     ],
+     "are,": [
+      200
+     ],
+     "at": [
+      201
+     ],
+     "least": [
+      202
+     ],
+     "part,": [
+      204
+     ],
+     "responsible": [
+      205
+     ],
+     "effects.": [
+      209
+     ],
+     "Incensole": [
+      210
+     ],
+     "exerts": [
+      213,
+      268
+     ],
+     "a": [
+      214,
+      239,
+      259,
+      287
+     ],
+     "robust": [
+      215
+     ],
+     "neuroprotective": [
+      216
+     ],
+     "effect": [
+      217
+     ],
+     "after": [
+      218
+     ],
+     "brain": [
+      219
+     ],
+     "trauma": [
+      220
+     ],
+     "mice.": [
+      222,
+      235
+     ],
+     "Furthermore,": [
+      223
+     ],
+     "it": [
+      224
+     ],
+     "causes": [
+      225
+     ],
+     "behavioural": [
+      226
+     ],
+     "anti-depressive": [
+      230
+     ],
+     "anxiolytic": [
+      232
+     ],
+     "effects": [
+      233,
+      264
+     ],
+     "It": [
+      236,
+      249
+     ],
+     "is": [
+      237,
+      292
+     ],
+     "potent": [
+      240
+     ],
+     "agonist": [
+      241
+     ],
+     "transient": [
+      244
+     ],
+     "receptor": [
+      245
+     ],
+     "potential": [
+      246,
+      290
+     ],
+     "(TRP)V3": [
+      247
+     ],
+     "channel.": [
+      248
+     ],
+     "seems": [
+      251
+     ],
+     "derivatives": [
+      257
+     ],
+     "play": [
+      258
+     ],
+     "role": [
+      261
+     ],
+     "biological": [
+      270
+     ],
+     "systems.": [
+      271
+     ],
+     "CONCLUSIONS:": [
+      272
+     ],
+     "Altogether,": [
+      273
+     ],
+     "studies": [
+      274
+     ],
+     "have": [
+      278
+     ],
+     "provided": [
+      279
+     ],
+     "an": [
+      280
+     ],
+     "arsenal": [
+      281
+     ],
+     "bio-active": [
+      283
+     ],
+     "with": [
+      286
+     ],
+     "considerable": [
+      288
+     ],
+     "therapeutic": [
+      289
+     ],
+     "far": [
+      293
+     ],
+     "from": [
+      294
+     ],
+     "being": [
+      295
+     ],
+     "utilized.": [
+      296
+     ]
+    }
+   },
+   {
+    "id": "https://openalex.org/W1997160312",
+    "doi": "https://doi.org/10.4103/2225-4110.119723",
+    "title": "Frankincense (乳香 Rǔ Xiāng; Boswellia Species): From the Selection of Traditional Applications to the Novel Phytotherapy for the Prevention and Treatment of Serious Diseases",
+    "display_name": "Frankincense (乳香 Rǔ Xiāng; Boswellia Species): From the Selection of Traditional Applications to the Novel Phytotherapy for the Prevention and Treatment of Serious Diseases",
+    "publication_year": 2013,
+    "primary_location": {
+     "id": "doi:10.4103/2225-4110.119723",
+     "doi": "https://doi.org/10.4103/2225-4110.119723",
+     "is_oa": true,
+     "landing_page_url": "https://doi.org/10.4103/2225-4110.119723",
+     "pdf_url": "https://www.sciencedirect.com/science/article/pii/S2225411016301961/pdf",
+     "source": {
+      "id": "https://openalex.org/S2737354210",
+      "display_name": "Journal of Traditional and Complementary Medicine",
+      "issn_l": "2225-4110",
+      "issn": [
+       "2225-4110"
+      ],
+      "is_oa": false,
+      "is_in_doaj": true,
+      "is_core": true,
+      "is_suspected_hijacked": false,
+      "listed_in": [
+       "cwts-core",
+       "doaj",
+       "dongbi-b",
+       "jufo-1",
+       "ki-jl-1",
+       "norway-1",
+       "oarl",
+       "poland-100",
+       "russia-white-list-1"
+      ],
+      "host_organization": "https://openalex.org/P4310320990",
+      "host_organization_name": "Elsevier BV",
+      "host_organization_lineage": [
+       "https://openalex.org/P4310320990"
+      ],
+      "host_organization_lineage_names": [
+       "Elsevier BV"
+      ],
+      "type": "journal"
+     },
+     "license": "cc-by-nc-nd",
+     "license_id": "https://openalex.org/licenses/cc-by-nc-nd",
+     "version": "publishedVersion",
+     "is_accepted": true,
+     "is_published": true,
+     "raw_source_name": "Journal of Traditional and Complementary Medicine",
+     "raw_type": "journal-article"
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "hybrid",
+     "oa_url": "https://www.sciencedirect.com/science/article/pii/S2225411016301961/pdf",
+     "any_repository_has_fulltext": true
+    },
+    "ids": {
+     "openalex": "https://openalex.org/W1997160312",
+     "doi": "https://doi.org/10.4103/2225-4110.119723",
+     "mag": "1997160312",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/24716181",
+     "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/3924999"
+    },
+    "abstract_inverted_index": {
+     "Frankincense": [
+      0
+     ],
+     "(": [
+      1
+     ],
+     "Rǔ": [
+      2
+     ],
+     "Xiāng;": [
+      3
+     ],
+     "Boswellia": [
+      4
+     ],
+     "Species),": [
+      5
+     ],
+     "the": [
+      6,
+      10,
+      13,
+      61,
+      71,
+      84,
+      91,
+      95
+     ],
+     "resinous": [
+      7
+     ],
+     "extract": [
+      8
+     ],
+     "from": [
+      9
+     ],
+     "trees": [
+      11
+     ],
+     "of": [
+      12,
+      37,
+      64,
+      86
+     ],
+     "genus": [
+      14
+     ],
+     "Boswellia,": [
+      15
+     ],
+     "has": [
+      16
+     ],
+     "been": [
+      17
+     ],
+     "used": [
+      18,
+      113
+     ],
+     "for": [
+      19,
+      121,
+      128
+     ],
+     "centuries": [
+      20
+     ],
+     "in": [
+      21,
+      97
+     ],
+     "cultural": [
+      22
+     ],
+     "ceremonies,": [
+      23
+     ],
+     "as": [
+      24,
+      29,
+      114
+     ],
+     "a": [
+      25,
+      30,
+      35,
+      108
+     ],
+     "cosmetic": [
+      26
+     ],
+     "agent,": [
+      27
+     ],
+     "and": [
+      28,
+      54,
+      66,
+      74,
+      93,
+      99,
+      123,
+      130
+     ],
+     "traditional": [
+      31
+     ],
+     "medicine": [
+      32,
+      118
+     ],
+     "to": [
+      33,
+      111
+     ],
+     "treat": [
+      34
+     ],
+     "variety": [
+      36
+     ],
+     "ailments,": [
+      38
+     ],
+     "especially": [
+      39
+     ],
+     "inflammatory": [
+      40,
+      124
+     ],
+     "diseases": [
+      41,
+      125
+     ],
+     "including": [
+      42
+     ],
+     "asthma,": [
+      43
+     ],
+     "arthritis,": [
+      44
+     ],
+     "cerebral": [
+      45
+     ],
+     "edema,": [
+      46
+     ],
+     "chronic": [
+      47,
+      50,
+      122
+     ],
+     "pain": [
+      48
+     ],
+     "syndrome,": [
+      49
+     ],
+     "bowel": [
+      51
+     ],
+     "diseases,": [
+      52
+     ],
+     "cancer,": [
+      53
+     ],
+     "some": [
+      55
+     ],
+     "other": [
+      56
+     ],
+     "illnesses.": [
+      57
+     ],
+     "Boswellic": [
+      58
+     ],
+     "acids": [
+      59
+     ],
+     "are": [
+      60
+     ],
+     "active": [
+      62
+     ],
+     "compounds": [
+      63
+     ],
+     "frankincense": [
+      65,
+      87,
+      105
+     ],
+     "AKBA": [
+      67
+     ],
+     "(3-O-acetyl-11-keto-β-boswellic": [
+      68
+     ],
+     "acid)": [
+      69
+     ],
+     "is": [
+      70
+     ],
+     "most": [
+      72
+     ],
+     "important": [
+      73
+     ],
+     "effective": [
+      75
+     ],
+     "acid": [
+      76
+     ],
+     "among": [
+      77
+     ],
+     "them.": [
+      78
+     ],
+     "Some": [
+      79
+     ],
+     "studies": [
+      80
+     ],
+     "have": [
+      81,
+      107
+     ],
+     "shown": [
+      82
+     ],
+     "that": [
+      83,
+      104
+     ],
+     "use": [
+      85
+     ],
+     "can": [
+      88
+     ],
+     "also": [
+      89,
+      127
+     ],
+     "improve": [
+      90
+     ],
+     "learning": [
+      92
+     ],
+     "enhance": [
+      94
+     ],
+     "memory": [
+      96,
+      131
+     ],
+     "animals": [
+      98
+     ],
+     "human": [
+      100
+     ],
+     "beings.": [
+      101
+     ],
+     "It": [
+      102
+     ],
+     "seems": [
+      103
+     ],
+     "might": [
+      106
+     ],
+     "potential": [
+      109
+     ],
+     "ability": [
+      110
+     ],
+     "be": [
+      112
+     ],
+     "an": [
+      115
+     ],
+     "alternative": [
+      116
+     ],
+     "natural": [
+      117
+     ],
+     "not": [
+      119
+     ],
+     "only": [
+      120
+     ],
+     "but": [
+      126
+     ],
+     "brain": [
+      129
+     ],
+     "disorders.": [
+      132
+     ]
+    }
+   }
+  ],
+  "group_by": []
+ }
+}

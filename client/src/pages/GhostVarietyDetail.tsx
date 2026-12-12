@@ -392,14 +392,10 @@ export default function GhostVarietyDetail() {
                     Retour
                   </Link>
                 </Button>
-                {user && (
-                  <Button variant="outline" size="sm" asChild className="bg-white/10 hover:bg-white/20 border-white/30">
-                    <Link href={`/ghost-variety/edit/${variety.id}`}>
-                      <Edit className="h-4 w-4 mr-1" />
-                      Modifier
-                    </Link>
-                  </Button>
-                )}
+                {/* Retiré le 09.12.2026 (lot E, étape 7) : le bouton « Modifier », montré aux comptes
+                    connectés, menait à /ghost-variety/edit/<id>, qu'aucune route n'a jamais servie.
+                    Le formulaire des variétés disparues ne sait que créer. À rétablir avec une page
+                    de modification, sous /admin/herbier-des-disparus. */}
               </div>
             </div>
           </div>
@@ -800,7 +796,7 @@ export default function GhostVarietyDetail() {
                         </div>
                         <div className="flex items-center gap-2">
                           <Button variant="ghost" size="sm" asChild>
-                            <Link href={`/molecule/${link.moleculeId}`}>
+                            <Link href={`/molecules/${link.moleculeId}`}>
                               <ExternalLink className="h-4 w-4" />
                             </Link>
                           </Button>

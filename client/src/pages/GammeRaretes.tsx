@@ -219,7 +219,7 @@ export default function GammeRaretes() {
                   
                   <div className="grid md:grid-cols-3 gap-4">
                     {catMolecules.map((mol) => (
-                      <Link key={mol.id} href={`/molecule/${mol.id}`}>
+                      <Link key={mol.id} href={`/molecules/${mol.id}`}>
                         <div className="p-4 rounded-lg border bg-background/50 hover:bg-accent/50 transition-all cursor-pointer card-hover">
                           <div className="font-semibold text-foreground">{mol.name}</div>
                           <div className="text-sm text-muted-foreground font-mono">{mol.chemicalFormula}</div>
@@ -303,7 +303,7 @@ export default function GammeRaretes() {
                         {accord.molecules?.map((mol) => {
                           const molecule = raretesMolecules.find(m => m.name === mol);
                           return molecule ? (
-                            <Link key={mol} href={`/molecule/${molecule.id}`}>
+                            <Link key={mol} href={`/molecules/${molecule.id}`}>
                               <span className="text-xs px-2 py-1 rounded bg-background/50 hover:bg-accent cursor-pointer transition-colors">
                                 {mol}
                               </span>

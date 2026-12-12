@@ -229,7 +229,7 @@ export default function TerroirDetail() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {plants?.map((plant: any) => (
-                    <Link key={plant.id} href={`/plants/${plant.id}`}>
+                    <Link key={plant.id} href={`/plantes/${plant.id}`}>
                       <Card className="group h-full border-border/50 hover:border-green-500/50 hover:shadow-lg transition-all cursor-pointer">
                         <CardHeader className="pb-3">
                           <div className="flex items-start gap-3">

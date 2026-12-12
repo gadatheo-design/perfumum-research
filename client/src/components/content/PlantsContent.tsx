@@ -172,7 +172,7 @@ function PlantCard({ plant }: { plant: any }) {
         )}
 
         <div className="pt-2 flex justify-end">
-          <Link href={`/plants/${plant.id}`}>
+          <Link href={`/plantes/${plant.id}`}>
             <Button variant="ghost" size="sm" className="text-xs">
               Voir la fiche →
             </Button>
@@ -457,7 +457,7 @@ export function PlantsContent() {
                     )}
                   </div>
                 </div>
-                <Link href={`/plants/${plant.id}`}>
+                <Link href={`/plantes/${plant.id}`}>
                   <Button variant="ghost" size="sm">
                     Voir →
                   </Button>

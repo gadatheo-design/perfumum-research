@@ -143,3 +143,7 @@ client/.vite/
 navigation-audit-report.json
 .project-config.json
 .github/workflows/ci.yml
+
+# Lot L2 : le paquet de Ted (notes personnelles) ne doit jamais être versionné.
+*lot-notion*.json
+paquets-ted/

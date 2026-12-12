@@ -35,19 +35,19 @@ const typeConfig: Record<ItemType, {
   },
   plant: { 
     icon: <Leaf className="h-4 w-4" />, 
-    path: "/plants", 
+    path: "/plantes", 
     color: "text-emerald-500",
     label: "Plante"
   },
   terroir: { 
     icon: <MapPin className="h-4 w-4" />, 
-    path: "/terroirs", 
+    path: "/plantes?tab=terroirs", 
     color: "text-amber-500",
     label: "Terroir"
   },
   rawMaterial: { 
     icon: <Package className="h-4 w-4" />, 
-    path: "/raw-materials", 
+    path: "/matieres-premieres", 
     color: "text-blue-500",
     label: "Matière première"
   },

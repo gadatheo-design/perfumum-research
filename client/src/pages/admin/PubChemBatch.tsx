@@ -355,7 +355,7 @@ PubChem limite à 5 requêtes/seconde. Délai 1.2s recommandé. Les lots ≥200 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           {log.id > 0 && (
-                            <Link href={`/molecule/${log.id}`}>
+                            <Link href={`/molecules/${log.id}`}>
                               <span className="font-medium hover:text-primary hover:underline cursor-pointer truncate max-w-[200px]">
                                 {log.name}
                               </span>

@@ -110,7 +110,7 @@ export function MoleculeLink({
     return (
       <HoverCard openDelay={200} closeDelay={100}>
         <HoverCardTrigger asChild>
-          <Link href={`/molecule/${molecule.id}`}>
+          <Link href={`/molecules/${molecule.id}`}>
             {linkContent}
           </Link>
         </HoverCardTrigger>
@@ -147,7 +147,7 @@ export function MoleculeLink({
 
   // Sans hover card
   return (
-    <Link href={`/molecule/${molecule.id}`}>
+    <Link href={`/molecules/${molecule.id}`}>
       {linkContent}
     </Link>
   );

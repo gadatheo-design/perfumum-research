@@ -198,7 +198,7 @@ function FinalRecipeCard({ recipe }: { recipe: any }) {
         )}
 
         <div className="pt-2 flex justify-end">
-          <Link href={`/final-recipes/${recipe.id}`}>
+          <Link href={`/recettes-finales/${recipe.id}`}>
             <Button variant="ghost" size="sm" className="text-xs">
               Voir la recette →
             </Button>
@@ -257,7 +257,7 @@ export default function FinalRecipes() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <Link href="/leaf-economies">
+            <Link href="/san-andres">
               <Button variant="ghost" size="sm" className="mb-2">
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Leaf Economies

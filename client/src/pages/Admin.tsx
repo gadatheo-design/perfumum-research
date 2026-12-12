@@ -38,7 +38,12 @@ import {
   FileStack,
   TrendingUp,
   Film,
-  ShieldCheck
+  ShieldCheck,
+  FileUp,
+  FileText,
+  ScrollText,
+  GitCompareArrows,
+  EyeOff,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -597,6 +602,12 @@ export default function Admin() {
     { category: "Qualité & Doublons", title: "Rapport de Progression", description: "Tableau de bord global de l'avancement de l'enrichissement et de la qualité des données.", icon: TrendingUp, href: "/admin/progress-report", color: "text-teal-600", bgColor: "bg-teal-50" },
     { category: "Qualité & Doublons", title: "Synergies — Admin", description: "Gérer et valider les synergies moléculaires détectées automatiquement.", icon: Network, href: "/admin/synergies", color: "text-violet-600", bgColor: "bg-violet-50" },
     // Bibliographie & Liaisons
+    { category: "Bibliographie & Liaisons", title: "Import des sources de Ted", description: "Téléverser le paquet tiré de Notion (Entrées, documents de travail, énoncés, termes, lieux-périodes) : aperçu sans écriture, puis application avec journal.", icon: FileUp, href: "/admin/sources/import", color: "text-rose-600", bgColor: "bg-rose-50" },
+    { category: "Bibliographie & Liaisons", title: "Documents de travail de Ted", description: "Lire les analyses, résumés et fiches importés de Notion ; les classer (à classer, intégré, exclu) et dire qui les a écrits. Jamais publics.", icon: FileText, href: "/admin/sources/documents", color: "text-rose-600", bgColor: "bg-rose-50" },
+    { category: "Bibliographie & Liaisons", title: "Énoncés du corpus de Ted", description: "Filtrer les énoncés par statut, type de relation, document et Entrée ; changer un statut avec une date et une justification.", icon: ScrollText, href: "/admin/sources/enonces", color: "text-rose-600", bgColor: "bg-rose-50" },
+    { category: "Bibliographie & Liaisons", title: "Rapprochements proposés (sources de Ted)", description: "Sujets et objets des énoncés rapprochés d'une plante, d'une molécule, d'un thème, d'un terme ou d'un lieu-période : propositions « Candidate » à accepter ou rejeter.", icon: GitCompareArrows, href: "/admin/sources/rapprochements", color: "text-rose-600", bgColor: "bg-rose-50" },
+    { category: "Bibliographie & Liaisons", title: "Fiches créées par l'import (sources de Ted)", description: "Fiches de la bibliographie créées par l'import, masquées jusqu'à leur publication : les publier une à une, ou publier celles dont le DOI est vérifié dans OpenAlex (aperçu, puis application).", icon: EyeOff, href: "/admin/sources/fiches", color: "text-rose-600", bgColor: "bg-rose-50" },
+    { category: "Bibliographie & Liaisons", title: "Pilote de la littérature reliée", description: "Pour une plante, une molécule ou un axe : articles et phrases candidats (LOTUS, OpenAlex, Europe PMC), liens en base et contrôle des DOI. Lecture seule, export TSV.", icon: FileSearch, href: "/admin/bibliographie/pilote", color: "text-rose-600", bgColor: "bg-rose-50" },
     { category: "Bibliographie & Liaisons", title: "Enrichissement Bibliographique", description: "Lier les références bibliographiques aux molécules, plantes, recettes et terroirs.", icon: FileSearch, href: "/admin/bibliographic-enrichment", color: "text-rose-600", bgColor: "bg-rose-50" },
     { category: "Bibliographie & Liaisons", title: "Liaison Plantes de Niche", description: "Associer les plantes de niche (rares, endémiques) à leurs molécules et terroirs.", icon: Leaf, href: "/admin/niche-plant-linking", color: "text-green-600", bgColor: "bg-green-50" },
     // Imports

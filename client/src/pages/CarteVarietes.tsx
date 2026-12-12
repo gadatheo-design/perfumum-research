@@ -314,7 +314,7 @@ export default function CarteVarietes() {
       <main className="container py-8">
         {/* Navigation */}
         <div className="mb-6">
-          <Link href="/varietes">
+          <Link href="/plantes?tab=varietes">
             <Button variant="ghost" size="sm" className="gap-2">
               <ArrowLeft className="w-4 h-4" />
               Retour aux variétés

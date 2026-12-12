@@ -45,7 +45,7 @@ export function RecentActivity() {
           {activity.map((entry, index) => {
             const isRecette = entry.type === 'recette';
             const item = entry.item as any;
-            const href = isRecette ? `/recette/${item.id}` : `/molecule/${item.id}`;
+            const href = isRecette ? `/recette/${item.id}` : `/molecules/${item.id}`;
             
             return (
               <Link key={`${entry.type}-${item.id}`} href={href}>

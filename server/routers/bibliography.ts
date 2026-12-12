@@ -7,6 +7,12 @@ import * as db from "../db";
 import { or, lt } from "drizzle-orm";
 import { invokeLLM } from "../_core/llm";
 import { molecules, plants } from "../../drizzle/schema";
+import { sqlInt, SQL_OFFSET_MAX } from "../db/sqlInt";
+import { estMasquee, etHorsMasquees, idsDesFichesMasquees } from "../db/fichesMasquees";
+import { getOpenAlexClient, rebuildAbstract, type OpenAlexWork } from "../_core/openalex";
+
+/** Champs lus par les trois procédures publiques qui interrogent OpenAlex (`is_oa` n'est pas un champ de `select=` : il se lit dans `open_access`). */
+const OPENALEX_WORK_FIELDS = ["id", "doi", "title", "display_name", "authorships", "publication_year", "primary_location", "cited_by_count", "open_access"] as const;
 
 export const bibliographyRouter = router({
     // Lister toutes les références avec filtres
@@ -33,14 +39,17 @@ export const bibliographyRouter = router({
     getById: publicProcedure
       .input(z.number())
       .query(async ({ input }) => {
-        return db.getBibliographyEntryById(input);
+        const entry = await db.getBibliographyEntryById(input);
+        // Lot L2 : une fiche masquée (import des sources de Ted, pas encore publiée) n'existe pas pour le public.
+        return entry && !(await estMasquee(entry.id)) ? entry : null;
       }),
     
     // Obtenir une référence par clé
     getByKey: publicProcedure
       .input(z.string())
       .query(async ({ input }) => {
-        return db.getBibliographyEntryByKey(input);
+        const entry = await db.getBibliographyEntryByKey(input);
+        return entry && !(await estMasquee(entry.id)) ? entry : null;
       }),
     
     // Créer une nouvelle référence
@@ -192,7 +201,7 @@ export const bibliographyRouter = router({
       .input(z.number())
       .query(async ({ input }) => {
         const entry = await db.getBibliographyEntryById(input);
-        if (!entry) return null;
+        if (!entry || (await estMasquee(entry.id))) return null;
         return db.exportToChicago(entry);
       }),
     
@@ -232,13 +241,14 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) return [];
         const { sql } = await import('drizzle-orm');
-        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
+        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
            FROM bibliography_entries be
            INNER JOIN bibliography_entity_links bel ON bel.bibliography_id = be.id
            WHERE bel.entity_type = 'molecule' AND bel.entity_id = ${input.moleculeId}
+           ${etHorsMasquees("be.id", await idsDesFichesMasquees())}
            LIMIT 20`
-        ));
+        );
         // MySQL2 execute returns [rows, fields]
         return Array.isArray(result) ? result[0] as Record<string, unknown>[] : [];
       }),
@@ -250,13 +260,14 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) return [];
         const { sql } = await import('drizzle-orm');
-        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
+        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
            FROM bibliography_entries be
            INNER JOIN bibliography_entity_links bel ON bel.bibliography_id = be.id
            WHERE bel.entity_type = 'plant' AND bel.entity_id = ${input.plantId}
+           ${etHorsMasquees("be.id", await idsDesFichesMasquees())}
            LIMIT 20`
-        ));
+        );
         // MySQL2 execute returns [rows, fields]
         return Array.isArray(result) ? result[0] as Record<string, unknown>[] : [];
       }),
@@ -275,15 +286,15 @@ export const bibliographyRouter = router({
         const { sql } = await import('drizzle-orm');
 
         // 1. Récupérer les références sans liaisons
-        const unlinkedResult = await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(sql.raw(
-          `SELECT id, title, abstract, research_domain, keywords
+        const unlinkedResult = await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(
+          sql`SELECT id, title, abstract, research_domain, keywords
            FROM bibliography_entries
            WHERE NOT EXISTS (
              SELECT 1 FROM bibliography_entity_links bel WHERE bel.bibliography_id = bibliography_entries.id
            )
            ORDER BY id
-           LIMIT ${input.batchSize} OFFSET ${input.offset}`
-        ));
+           LIMIT ${sqlInt(input.batchSize, { min: 1, max: 20 })} OFFSET ${sqlInt(input.offset, { min: 0, max: SQL_OFFSET_MAX })}`
+        );
         const unlinked: Record<string,unknown>[] = Array.isArray(unlinkedResult) ? unlinkedResult[0] as Record<string,unknown>[] : [];
         if (unlinked.length === 0) return { processed: 0, linked: 0, message: 'Aucune référence non liée trouvée' };
 
@@ -350,10 +361,10 @@ export const bibliographyRouter = router({
               );
               if (plant) {
                 try {
-                  await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(sql.raw(
-                    `INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
+                  await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(
+                    sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
                      VALUES (${ref.id}, 'plant', ${plant.id}, 'primary_source', 75, 'Lié automatiquement par LLM', NOW())`
-                  ));
+                  );
                   refLinked++;
                 } catch {}
               }
@@ -366,10 +377,10 @@ export const bibliographyRouter = router({
               );
               if (mol) {
                 try {
-                  await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(sql.raw(
-                    `INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
+                  await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(
+                    sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
                      VALUES (${ref.id}, 'molecule', ${mol.id}, 'chemical', 75, 'Lié automatiquement par LLM', NOW())`
-                  ));
+                  );
                   refLinked++;
                 } catch {}
               }
@@ -469,30 +480,26 @@ export const bibliographyRouter = router({
     enrichFromTitle: publicProcedure
       .input(z.object({ title: z.string(), doi: z.string().optional() }))
       .query(async ({ input }) => {
-        let apiUrl: string;
+        // Par le client unique (server/_core/openalex.ts). OpenAlex injoignable : SERVICE_UNAVAILABLE.
+        const client = getOpenAlexClient();
+        let works: OpenAlexWork[];
         if (input.doi) {
-          const doi = input.doi.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//, '');
-          apiUrl = `https://api.openalex.org/works/https://doi.org/${encodeURIComponent(doi)}?mailto=research@perfumum.fr`;
+          // Lecture par DOI ; un DOI qu'OpenAlex ne connaît pas rend une liste vide.
+          const one = await client.getWorkByDoi(input.doi, { access: "public", select: OPENALEX_WORK_FIELDS });
+          works = one.data ? [one.data] : [];
         } else {
-          const q = encodeURIComponent(input.title.trim());
-          apiUrl = `https://api.openalex.org/works?search=${q}&per-page=5&mailto=research@perfumum.fr`;
+          const list = await client.searchWorks({ search: input.title.trim(), perPage: 5, select: OPENALEX_WORK_FIELDS }, { access: "public" });
+          works = list.data.results ?? [];
         }
-        const res = await fetch(apiUrl, { signal: outboundSignal() });
-        if (!res.ok) throw new Error(`OpenAlex: ${res.status}`);
-        const json = await res.json() as Record<string, unknown>;
-        const works: Record<string, unknown>[] = json.results
-          ? (json.results as Record<string, unknown>[])
-          : [json];
         return works.slice(0, 5).map(w => {
-          const authorships = (w.authorships as Array<{ author: { display_name: string } }> | undefined) || [];
-          const authors = authorships.map(a => a.author.display_name).join(' and ');
-          const oa = w.open_access as { oa_url?: string } | undefined;
+          const authors = (w.authorships ?? []).map(a => a.author?.display_name ?? '').join(' and ');
+          const oa = w.open_access;
           const doi = w.doi ? String(w.doi).replace('https://doi.org/', '') : null;
           return {
             title: String(w.display_name || w.title || ''),
             authors,
             year: w.publication_year ? Number(w.publication_year) : null,
-            journal: (w.primary_location as { source?: { display_name?: string } } | undefined)?.source?.display_name ?? null,
+            journal: w.primary_location?.source?.display_name ?? null,
             doi,
             url: doi ? `https://doi.org/${doi}` : null,
             pdfUrl: oa?.oa_url ?? null,
@@ -505,14 +512,15 @@ export const bibliographyRouter = router({
     // ─── Importer un article PubMed dans PERFUMUM + lien molécule ──────────────
     importFromPubMed: protectedProcedure
       .input(z.object({
-        pmid: z.string(),
+        // Un PMID n'est fait que de chiffres (le site envoie String(nombre)).
+        pmid: z.string().regex(/^\d{1,10}$/, "PMID : des chiffres seulement"),
         title: z.string(),
         firstAuthor: z.string().optional(),
         year: z.number().nullable().optional(),
         journal: z.string().optional(),
         doi: z.string().nullable().optional(),
         url: z.string(),
-        moleculeId: z.number().optional(),
+        moleculeId: z.number().int().positive().optional(),
         moleculeName: z.string().optional(),
       }))
       .mutation(async ({ input }) => {
@@ -521,11 +529,12 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
-        const existingResult = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
+        // Requêtes paramétrées : chaque valeur de l'entrée part en paramètre lié.
+        const existingResult = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
           doi
-            ? `SELECT id FROM bibliography_entries WHERE doi = ${JSON.stringify(doi)} LIMIT 1`
-            : `SELECT id FROM bibliography_entries WHERE notes LIKE '%PMID:${pmid}%' LIMIT 1`
-        ));
+            ? sql`SELECT id FROM bibliography_entries WHERE doi = ${doi} LIMIT 1`
+            : sql`SELECT id FROM bibliography_entries WHERE notes LIKE ${`%PMID:${pmid}%`} LIMIT 1`
+        );
         const existingRows = Array.isArray(existingResult) ? existingResult[0] as Record<string, unknown>[] : [];
         let entryId: number = 0;
         if (existingRows.length > 0) {
@@ -550,14 +559,14 @@ export const bibliographyRouter = router({
         }
         // Créer le lien molécule ↔ publication si moleculeId fourni
         if (moleculeId && entryId) {
-          const linkExists = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-            `SELECT id FROM bibliography_entity_links WHERE bibliography_id = ${entryId} AND entity_type = 'molecule' AND entity_id = ${moleculeId} LIMIT 1`
-          ));
+          const linkExists = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+            sql`SELECT id FROM bibliography_entity_links WHERE bibliography_id = ${entryId} AND entity_type = 'molecule' AND entity_id = ${moleculeId} LIMIT 1`
+          );
           const linkRows = Array.isArray(linkExists) ? linkExists[0] as Record<string, unknown>[] : [];
           if (linkRows.length === 0) {
-            await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-              `INSERT INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at) VALUES (${entryId}, 'molecule', ${moleculeId}, 'chemical', 70, 'Importé depuis PubMed', NOW())`
-            ));
+            await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+              sql`INSERT INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at) VALUES (${entryId}, 'molecule', ${moleculeId}, 'chemical', 70, 'Importé depuis PubMed', NOW())`
+            );
           }
         }
         return { success: true, entryId, alreadyExisted: existingRows.length > 0 };
@@ -570,13 +579,13 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) return [];
         const { sql } = await import('drizzle-orm');
-        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
+        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
            FROM bibliography_entries be
            INNER JOIN bibliography_entity_links bel ON bel.bibliography_id = be.id
            WHERE bel.entity_type = 'recette' AND bel.entity_id = ${input.recetteId}
            LIMIT 20`
-        ));
+        );
         return Array.isArray(result) ? result[0] as Record<string, unknown>[] : [];
       }),
 
@@ -587,13 +596,14 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) return [];
         const { sql } = await import('drizzle-orm');
-        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
+        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore
            FROM bibliography_entries be
            INNER JOIN bibliography_entity_links bel ON bel.bibliography_id = be.id
            WHERE bel.entity_type = 'terroir' AND bel.entity_id = ${input.terroirId}
+           ${etHorsMasquees("be.id", await idsDesFichesMasquees())}
            LIMIT 20`
-        ));
+        );
         return Array.isArray(result) ? result[0] as Record<string, unknown>[] : [];
       }),
 
@@ -604,14 +614,15 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) return [];
         const { sql } = await import('drizzle-orm');
-        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore, bel.relevance as linkRelevance, bel.notes as linkNotes
+        const result = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`SELECT be.id, be.entry_key, be.title, be.authors, be.year, be.journal, be.doi, be.url, be.abstract, be.research_domain as researchDomain, be.relevance_score as relevanceScore, bel.relevance as linkRelevance, bel.notes as linkNotes
            FROM bibliography_entries be
            INNER JOIN bibliography_axis_links bel ON bel.bibliography_id = be.id
            WHERE bel.axis_id = ${input.axisId}
+           ${etHorsMasquees("be.id", await idsDesFichesMasquees())}
            ORDER BY be.relevance_score DESC
            LIMIT 50`
-        ));
+        );
         return Array.isArray(result) ? result[0] as Record<string, unknown>[] : [];
       }),
 
@@ -628,10 +639,10 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
-        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-           VALUES (${input.bibliographyId}, 'recette', ${input.recetteId}, ${JSON.stringify(input.linkType || 'formulation')}, ${input.relevanceScore || 70}, ${JSON.stringify(input.notes || '')}, NOW())`
-        ));
+        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
+           VALUES (${input.bibliographyId}, 'recette', ${input.recetteId}, ${input.linkType || 'formulation'}, ${input.relevanceScore || 70}, ${input.notes || ''}, NOW())`
+        );
         return { success: true };
       }),
 
@@ -648,10 +659,10 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
-        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-           VALUES (${input.bibliographyId}, 'terroir', ${input.terroirId}, ${JSON.stringify(input.linkType || 'geographic')}, ${input.relevanceScore || 70}, ${JSON.stringify(input.notes || '')}, NOW())`
-        ));
+        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
+           VALUES (${input.bibliographyId}, 'terroir', ${input.terroirId}, ${input.linkType || 'geographic'}, ${input.relevanceScore || 70}, ${input.notes || ''}, NOW())`
+        );
         return { success: true };
       }),
 
@@ -668,10 +679,10 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
-        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-           VALUES (${input.bibliographyId}, 'plant', ${input.plantId}, ${JSON.stringify(input.linkType || 'primary_source')}, ${input.relevanceScore || 75}, ${JSON.stringify(input.notes || '')}, NOW())`
-        ));
+        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
+           VALUES (${input.bibliographyId}, 'plant', ${input.plantId}, ${input.linkType || 'primary_source'}, ${input.relevanceScore || 75}, ${input.notes || ''}, NOW())`
+        );
         return { success: true };
       }),
 
@@ -688,10 +699,10 @@ export const bibliographyRouter = router({
         const dbConn = await db.getDb();
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
-        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(sql.raw(
-          `INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-           VALUES (${input.bibliographyId}, 'molecule', ${input.moleculeId}, ${JSON.stringify(input.linkType || 'chemical')}, ${input.relevanceScore || 75}, ${JSON.stringify(input.notes || '')}, NOW())`
-        ));
+        await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
+          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
+           VALUES (${input.bibliographyId}, 'molecule', ${input.moleculeId}, ${input.linkType || 'chemical'}, ${input.relevanceScore || 75}, ${input.notes || ''}, NOW())`
+        );
         return { success: true };
       }),
 
@@ -766,34 +777,20 @@ export const bibliographyRouter = router({
         if (yearFrom) filters.push(`from_publication_date:${yearFrom}-01-01`);
         if (yearTo) filters.push(`to_publication_date:${yearTo}-12-31`);
         if (openAccessOnly) filters.push(`is_oa:true`);
-        const filterStr = filters.length > 0 ? `&filter=${filters.join(",")}` : "";
-        const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&per-page=${limit}&sort=${sortBy}:desc${filterStr}&mailto=research@perfumum.fr&select=id,doi,title,authorships,publication_year,primary_location,cited_by_count,is_oa,open_access,abstract_inverted_index`;
-        const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
-        if (!res.ok) throw new Error(`OpenAlex API error: ${res.status}`);
-        const json = await res.json() as {
-          results?: Array<{
-            id?: string; doi?: string; title?: string;
-            authorships?: Array<{ author?: { display_name?: string } }>;
-            publication_year?: number;
-            primary_location?: { source?: { display_name?: string } };
-            cited_by_count?: number;
-            is_oa?: boolean;
-            open_access?: { oa_url?: string };
-            abstract_inverted_index?: Record<string, number[]>;
-          }>;
-          meta?: { count?: number };
-        };
+        const answer = await getOpenAlexClient().searchWorks(
+          {
+            search: query,
+            perPage: limit,
+            sort: `${sortBy}:desc`,
+            filter: filters.length > 0 ? filters.join(",") : undefined,
+            select: [...OPENALEX_WORK_FIELDS, "abstract_inverted_index"],
+          },
+          { access: "public" }
+        );
+        const json = answer.data;
         const results = (json.results ?? []).map(w => {
-          // Reconstruire l'abstract depuis l'index inversé
-          let abstract: string | null = null;
-          if (w.abstract_inverted_index) {
-            const words: [string, number][] = [];
-            for (const [word, positions] of Object.entries(w.abstract_inverted_index)) {
-              for (const pos of positions) words.push([word, pos]);
-            }
-            words.sort((a, b) => a[1] - b[1]);
-            abstract = words.map(([w]) => w).join(" ").substring(0, 800);
-          }
+          // Le résumé, rebâti depuis l'index inversé ; 800 caractères au plus, comme avant.
+          const abstract = rebuildAbstract(w.abstract_inverted_index)?.substring(0, 800) ?? null;
           const authors = (w.authorships ?? []).map(a => a.author?.display_name ?? "").filter(Boolean).slice(0, 5).join(", ");
           const doi = w.doi ? w.doi.replace("https://doi.org/", "") : null;
           return {
@@ -804,7 +801,7 @@ export const bibliographyRouter = router({
             year: w.publication_year ?? null,
             journal: w.primary_location?.source?.display_name ?? null,
             citedByCount: w.cited_by_count ?? 0,
-            isOA: w.is_oa ?? false,
+            isOA: w.open_access?.is_oa ?? false,
             oaUrl: w.open_access?.oa_url ?? null,
             abstract,
             url: doi ? `https://doi.org/${doi}` : (w.id ?? null),
@@ -901,28 +898,18 @@ export const bibliographyRouter = router({
         if (!dbConn) return { results: [], total: 0, moleculeName: "" };
         const { sql } = await import("drizzle-orm");
         const molResult = await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
-          sql.raw(`SELECT name, cas_number, iupac_name FROM molecules WHERE id = ${input.moleculeId} LIMIT 1`)
+          sql`SELECT name, cas_number, iupac_name FROM molecules WHERE id = ${input.moleculeId} LIMIT 1`
         );
         const molRows = Array.isArray(molResult) ? molResult[0] as Record<string, unknown>[] : [];
         if (!molRows[0]) return { results: [], total: 0, moleculeName: "" };
         const mol = molRows[0];
         const searchTerms = [mol.name, mol.iupac_name, mol.cas_number].filter(Boolean).slice(0, 2);
         const query = searchTerms.join(" ");
-        const url = `https://api.openalex.org/works?search=${encodeURIComponent(String(query))}&per-page=${input.limit}&sort=cited_by_count:desc&filter=type:article&mailto=research@perfumum.fr&select=id,doi,title,authorships,publication_year,primary_location,cited_by_count,is_oa,open_access`;
-        const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
-        if (!res.ok) return { results: [], total: 0, moleculeName: String(mol.name) };
-        const json = await res.json() as {
-          results?: Array<{
-            id?: string; doi?: string; title?: string;
-            authorships?: Array<{ author?: { display_name?: string } }>;
-            publication_year?: number;
-            primary_location?: { source?: { display_name?: string } };
-            cited_by_count?: number;
-            is_oa?: boolean;
-            open_access?: { oa_url?: string };
-          }>;
-          meta?: { count?: number };
-        };
+        const answer = await getOpenAlexClient().searchWorks(
+          { search: String(query), perPage: input.limit, sort: "cited_by_count:desc", filter: "type:article", select: OPENALEX_WORK_FIELDS },
+          { access: "public" }
+        );
+        const json = answer.data;
         const results = (json.results ?? []).map(w => ({
           openAlexId: w.id ?? null,
           doi: w.doi ? w.doi.replace("https://doi.org/", "") : null,
@@ -931,7 +918,7 @@ export const bibliographyRouter = router({
           year: w.publication_year ?? null,
           journal: w.primary_location?.source?.display_name ?? null,
           citedByCount: w.cited_by_count ?? 0,
-          isOA: w.is_oa ?? false,
+          isOA: w.open_access?.is_oa ?? false,
           oaUrl: w.open_access?.oa_url ?? null,
           url: w.doi ? `https://doi.org/${w.doi.replace("https://doi.org/", "")}` : (w.id ?? null),
         }));

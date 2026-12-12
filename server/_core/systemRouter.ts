@@ -5,6 +5,7 @@ import { cache } from "../cache";
 import { metrics } from "../metrics";
 import { cacheMonitor } from "../cacheMonitor";
 import { getServicesStatus } from "./services";
+import { getOpenAlexClient } from "./openalex";
 
 export const systemRouter = router({
   health: publicProcedure
@@ -21,6 +22,41 @@ export const systemRouter = router({
   // notifications, stockage, cartes, géocodage). Public : aucune valeur
   // secrète, et toute page doit pouvoir griser un bouton sans connexion.
   services: publicProcedure.query(() => getServicesStatus()),
+
+  // OpenAlex, pour /admin/services : clé présente ou non, budget du jour utilisé et restant.
+  // Avec une clé, les nombres viennent de GET /rate-limit, qui ne coûte rien ; sans clé, de ce
+  // que disaient les en-têtes de la dernière réponse. La clé n'est jamais rendue. OpenAlex
+  // injoignable : une phrase dans `error`, pas une erreur — la page reste lisible.
+  openAlex: adminProcedure.query(async () => {
+    const client = getOpenAlexClient();
+    let error: string | null = null;
+    if (client.status().keyPresent) {
+      try {
+        await client.readRateLimit();
+      } catch (cause) {
+        error = cause instanceof Error ? cause.message : "OpenAlex ne répond pas";
+      }
+    }
+    const status = client.status();
+    // Après un échec, ne pas présenter un budget plus ancien comme celui de maintenant.
+    const budget = error ? null : status.budget;
+    return {
+      keyPresent: status.keyPresent,
+      requestsPerSecond: status.requestsPerSecond,
+      publicMinBudgetUsd: status.publicMinBudgetUsd,
+      cacheEntries: status.cacheEntries,
+      budget: budget
+        ? {
+            limitUsd: budget.limitUsd,
+            usedUsd: budget.usedUsd,
+            remainingUsd: budget.remainingUsd,
+            resetsAt: new Date(budget.resetsAt).toISOString(),
+            source: budget.source,
+          }
+        : null,
+      error,
+    };
+  }),
 
   notifyOwner: adminProcedure
     .input(

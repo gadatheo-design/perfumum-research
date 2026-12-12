@@ -17,7 +17,7 @@ export default function Familles() {
       accords: ["Os + Pluie", "Cuir Fossilisé", "Os Carbonisé", "Pétrichor Anthropique", "Sève/Chair/Roche", "Nécro-Géo Sacré"],
       variationCount: 6,
       color: "bg-bio-mineralis",
-      linkPath: "/gammes/biolab",
+      linkPath: "/gammes?tab=bio-lab",
     },
     {
       name: "Pétrichor",
@@ -27,7 +27,7 @@ export default function Familles() {
       accords: ["Pétrichor Clair", "Pétrichor Noir", "Argile Humide", "Bois Humide", "Racine", "Mousse", "Désert", "Marin", "Glaciaire", "Urbain", "Sacré"],
       variationCount: 60,
       color: "bg-petrichor text-white",
-      linkPath: "/gammes/petrichor",
+      linkPath: "/gammes?tab=petrichor",
     },
     {
       name: "Volcanique",
@@ -37,7 +37,7 @@ export default function Familles() {
       accords: ["Basalte Chaud", "Basalte Froid", "Vapeur", "Soufre", "Poussière Tectonique", "Magma Blanc", "Pierre Poreuse"],
       variationCount: 36,
       color: "bg-volcanique text-white",
-      linkPath: "/gammes/volcanique",
+      linkPath: "/gammes?tab=volcanique",
     },
     {
       name: "Solar-Mineralis",
@@ -238,7 +238,7 @@ export default function Familles() {
                     <div className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">Variations Totales</div>
                   </div>
                 </Link>
-                <Link href="/accords">
+                <Link href="/recettes?tab=accords">
                   <div className="group cursor-pointer p-4 rounded-lg hover:bg-muted/50 transition-colors">
                     <div className="text-4xl font-bold text-primary mb-2 group-hover:scale-110 transition-transform">120+</div>
                     <div className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">Accords Documentés</div>

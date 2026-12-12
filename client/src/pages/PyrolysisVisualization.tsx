@@ -828,7 +828,7 @@ export default function PyrolysisVisualization() {
             Explorer les molécules
           </Button>
         </Link>
-        <Link href="/biosynthetic-pathways">
+        <Link href="/voies-biosynthetiques">
           <Button variant="outline" className="gap-2">
             <Leaf className="h-4 w-4" />
             Voies biosynthétiques

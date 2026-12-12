@@ -657,7 +657,7 @@ export default function Fournisseurs() {
           {
             title: "Résines CBD",
             description: "Programme de recherche principal",
-            href: "/resines-cbd",
+            href: "/programmes-recherche/resines-cbd",
           },
           {
             title: "Protocoles maturation",

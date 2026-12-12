@@ -1,4 +1,4 @@
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { useAllMolecules } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -16,15 +16,17 @@ import { FamilyPieChart } from "@/components/charts/FamilyPieChart";
 import { OlfactiveRadarChart } from "@/components/charts/OlfactiveRadarChart";
 
 export default function Compare() {
-  const [location, setLocation] = useLocation();
+  const [, setLocation] = useLocation();
+  // La requête se lit par useSearch() : useLocation() de wouter rend le chemin seul.
+  const search = useSearch();
   
   // Parse IDs from URL query string
   const moleculeIds = useMemo(() => {
-    const params = new URLSearchParams(location.split('?')[1]);
+    const params = new URLSearchParams(search);
     const idsParam = params.get('ids');
     if (!idsParam) return [];
     return idsParam.split(',').map(id => parseInt(id)).filter(id => !isNaN(id));
-  }, [location]);
+  }, [search]);
 
   // Fetch molecules
   const { data: allMolecules, isLoading } = useAllMolecules({ fields: ["name", "family", "chemicalFormula", "olfactiveProfile", "emotionalResonance", "functionalEffect", "sourceOrigin", "concentration", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });

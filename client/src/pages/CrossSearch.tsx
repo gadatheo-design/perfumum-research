@@ -189,7 +189,7 @@ function ResultCard({
   };
   const links = {
     terroir: `/terroirs/${item.id}`,
-    plant: `/plants/${item.id}`,
+    plant: `/plantes/${item.id}`,
     molecule: `/molecules/${item.id}`,
   };
 

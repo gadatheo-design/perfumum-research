@@ -271,7 +271,7 @@ export default function MatriceInteractive() {
           {/* Filters */}
           <Card className="brutal-border mb-8">
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Filter className="h-5 w-5" />
                   <CardTitle>Filtres</CardTitle>
@@ -279,7 +279,7 @@ export default function MatriceInteractive() {
                     <Badge variant="secondary">{activeFiltersCount} actif{activeFiltersCount > 1 ? 's' : ''}</Badge>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Button
                     variant={viewMode === "grid" ? "default" : "outline"}
                     size="sm"

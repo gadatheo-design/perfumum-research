@@ -394,13 +394,13 @@ export default function GenealogyGraph() {
           <Breadcrumbs
             customItems={[
               { label: "Accueil", path: "/" },
-              { label: "Variétés", path: "/varietes" },
+              { label: "Variétés", path: "/plantes?tab=varietes" },
               { label: "Arbre Généalogique" },
             ]}
           />
-          <div className="flex items-center justify-between mt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 mt-4">
             <div className="flex items-center gap-4">
-              <Link href="/varietes">
+              <Link href="/plantes?tab=varietes">
                 <Button variant="ghost" size="sm">
                   <ArrowLeft className="h-4 w-4 mr-2" />
                   Retour
@@ -420,7 +420,7 @@ export default function GenealogyGraph() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button variant="outline" size="sm" onClick={resetZoom}>
                 <Maximize2 className="h-4 w-4 mr-2" />
                 Reset

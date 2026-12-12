@@ -1,0 +1,15 @@
+{
+ "demande": "https://api.openalex.org/works?search=linalool",
+ "enregistre_le": "2026-12-11",
+ "source": "documentation (help.openalex.org/api/authentication, « Per-second limits ») : champs « reason » et « perSecondLimit », en-tête Retry-After ; pas une réponse enregistrée",
+ "statut": 429,
+ "entetes": {
+  "content-type": "application/json",
+  "retry-after": "1"
+ },
+ "corps": {
+  "error": "Too Many Requests",
+  "reason": "requests_per_second",
+  "perSecondLimit": 10
+ }
+}

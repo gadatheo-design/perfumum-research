@@ -175,8 +175,8 @@ export function GlobalSearch() {
       { title: "Comparaison Terpènes", path: "/comparateur-terpenes", keywords: ["comparer", "comparaison", "terpène"] },
       { title: "Comparaison Radar", path: "/comparaison-radar", keywords: ["radar", "profil", "olfactif"] },
       { title: "Galerie Botaniques", path: "/galerie-botaniques", keywords: ["galerie", "image", "botanique"] },
-      { title: "Terpènes", path: "/terpenes", keywords: ["terpène", "molécule"] },
-      { title: "Résines CBD", path: "/resines-cbd", keywords: ["résine", "cbd", "recette"] },
+      { title: "Terpènes", path: "/profils-terpeniques", keywords: ["terpène", "molécule"] },
+      { title: "Résines CBD", path: "/programmes-recherche/resines-cbd", keywords: ["résine", "cbd", "recette"] },
     ];
 
     staticPages.forEach((page) => {

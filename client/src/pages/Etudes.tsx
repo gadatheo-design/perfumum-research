@@ -11,7 +11,7 @@ export default function Etudes() {
       title: "Pétrichor",
       subtitle: "Terre, Pluie, Humus",
       description: "Étude des atmosphères olfactives liées à la pluie sur terre sèche. Exploration des notes de géosmine, vétiver humide, et bois mouillé à travers 3 axes : Souterrain, Urbain, Fantôme.",
-      href: "/gammes/petrichor",
+      href: "/gammes?tab=petrichor",
       status: "En cours",
       molecules: ["Géosmine", "Vétiver", "Calone"]
     },
@@ -19,7 +19,7 @@ export default function Etudes() {
       title: "Volcanique",
       subtitle: "Cendres, Résine, Fumée",
       description: "Exploration des atmosphères volcaniques et fumées. Pyrolyse de résines, bois, et matériaux organiques. Notes de cade, birch tar, et vétiver fumé.",
-      href: "/gammes/volcanique",
+      href: "/gammes?tab=volcanique",
       status: "En cours",
       molecules: ["Cade", "Birch Tar", "Guaiacol"]
     },
@@ -27,7 +27,7 @@ export default function Etudes() {
       title: "Glaciaire",
       subtitle: "Minéral, Froid, Pureté",
       description: "Atmosphères froides et minérales. Exploration des notes ozones, métalliques, et cristallines. Étude de la perception olfactive du froid.",
-      href: "/gammes/glaciaire",
+      href: "/gammes?tab=glaciaire",
       status: "Planifié",
       molecules: ["Ambroxan", "Iso E Super", "Calone"]
     },
@@ -35,7 +35,7 @@ export default function Etudes() {
       title: "Bio-Lab",
       subtitle: "Molécule, Biotechnologie, Synthèse",
       description: "Recherche sur les molécules synthétiques et biotechnologiques. Exploration des limites de la parfumerie moléculaire et des nouvelles technologies olfactives.",
-      href: "/gammes/biolab",
+      href: "/gammes?tab=bio-lab",
       status: "Planifié",
       molecules: ["Ambroxan", "Hedione", "Iso E Super"]
     },

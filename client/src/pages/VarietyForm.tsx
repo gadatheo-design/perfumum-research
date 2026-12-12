@@ -127,7 +127,7 @@ export default function VarietyForm() {
         title: "Variété créée",
         description: `La variété "${name}" a été créée avec succès.`,
       });
-      navigate("/plantes-varietes");
+      navigate("/plantes");
     },
     onError: (error) => {
       toast({
@@ -232,7 +232,7 @@ export default function VarietyForm() {
       <main className="container py-8">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/plantes-varietes")}>
+          <Button variant="ghost" size="icon" onClick={() => navigate("/plantes")}>
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div>
@@ -707,7 +707,7 @@ export default function VarietyForm() {
             <Button 
               type="button" 
               variant="outline" 
-              onClick={() => navigate("/plantes-varietes")}
+              onClick={() => navigate("/plantes")}
             >
               Annuler
             </Button>

@@ -279,7 +279,7 @@ export default function SmilesViewer() {
                       )}
                     </div>
                     <div className="mt-3">
-                      <Link href={`/molecule/${mol.id}`}>
+                      <Link href={`/molecules/${mol.id}`}>
                         <Button variant="outline" size="sm" className="w-full">
                           <Info className="h-4 w-4 mr-2" />
                           Voir détails

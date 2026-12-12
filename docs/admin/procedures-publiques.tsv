@@ -75,6 +75,8 @@ bibliography.searchEuropePMC	admin	admin		/admin/bibliographic-enrichment			non 
 bibliography.searchOpenAlex	publique	aucune					source externe coupée	publique
 bibliography.searchOpenAlexForMolecule	publique	aucune					source externe coupée	publique
 bibliography.searchSemanticScholar	admin	admin		/admin/bibliographic-enrichment			non mesurée (réservée)	réservée
+bibliographyPilot.chercher	admin	admin		/admin/bibliographie/pilote			non mesurée (réservée)	réservée
+bibliographyPilot.progression	admin	admin		/admin/bibliographie/pilote			non mesurée (réservée)	réservée
 bibliographySources.getByExtractionMethod	publique	aucune					réponse lue	publique
 bibliographySources.getByMolecule	publique	publiques	/molecules/:id				réponse lue	publique
 bibliographySources.getByPlant	publique	publiques	/plantes/:id				réponse lue	publique
@@ -826,6 +828,18 @@ situatedSmells.list	publique	publiques	/odeurs-situees				réponse lue	publique
 smilesEnrichment.getReferenceStats	publique	aucune					réponse lue	publique
 smilesEnrichment.getSmilesStats	admin	admin		/admin/smiles-batch			non mesurée (réservée)	réservée
 smilesEnrichment.preview	publique	aucune					réponse lue	publique
+sourcesTed.documents.filtres	admin	admin		/admin/sources/documents			non mesurée (réservée)	réservée
+sourcesTed.documents.lire	admin	admin		/admin/sources/documents /admin/sources/enonces			non mesurée (réservée)	réservée
+sourcesTed.documents.liste	admin	admin		/admin/sources/documents			non mesurée (réservée)	réservée
+sourcesTed.enonces.filtres	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée
+sourcesTed.enonces.lire	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée
+sourcesTed.enonces.liste	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée
+sourcesTed.entrees.fiche	admin	admin		/admin/sources/enonces /admin/sources/entrees/:id			non mesurée (réservée)	réservée
+sourcesTed.entrees.listeImportees	admin	admin		/admin/sources/fiches			non mesurée (réservée)	réservée
+sourcesTed.imports	admin	admin		/admin/sources/import			non mesurée (réservée)	réservée
+sourcesTed.journal	admin	admin		/admin/sources/import			non mesurée (réservée)	réservée
+sourcesTed.rapprochements.liste	admin	admin		/admin/sources/rapprochements			non mesurée (réservée)	réservée
+sourcesTed.rapprochements.resume	admin	admin		/admin/sources/rapprochements			non mesurée (réservée)	réservée
 sparql.artworksBatch	admin	admin		/admin/sparql-explorer			non mesurée (réservée)	réservée
 sparql.artworksForMolecule	admin	admin		/admin/sparql-explorer			non mesurée (réservée)	réservée
 sparql.collectionsForPlant	publique	aucune					réponse lue	publique
@@ -882,7 +896,8 @@ system.cacheStats	admin	admin		/admin/gestion			non mesurée (réservée)	réser
 system.health	publique	aucune					réponse lue	publique
 system.metrics	admin	aucune					non mesurée (réservée)	réservée
 system.metricsDetailed	admin	aucune					non mesurée (réservée)	réservée
-system.services	publique	les deux	/bibliographie /matieres-premieres/:id/dossier /molecules/:id /plantes/:id	/admin/ai-batch-enrich /admin/ai-batch-enrich-molecules /admin/ai-classification /admin/ai-classification-batch /admin/bibliographic-enrichment /admin/contributions/ajouter /admin/services /admin/terroirs-geocode /admin/variety-images			réponse lue	publique
+system.openAlex	admin	admin		/admin/services			non mesurée (réservée)	réservée
+system.services	publique	les deux	/bibliographie /matieres-premieres/:id/dossier /molecules/:id /plantes/:id	/admin/ai-batch-enrich /admin/ai-batch-enrich-molecules /admin/ai-classification /admin/ai-classification-batch /admin/bibliographic-enrichment /admin/bibliographie/pilote /admin/contributions/ajouter /admin/services /admin/terroirs-geocode /admin/variety-images			réponse lue	publique
 tabacs.getById	publique	publiques	/tabac/:id		internal_notes		réponse lue	exception listée
 tabacs.getSuggestions	publique	publiques	/laboratoire/recettes		internal_notes		réponse lue	exception listée
 tabacs.getWithMolecules	publique	publiques	/tabac/:id				réponse lue	publique

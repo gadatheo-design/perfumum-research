@@ -25,6 +25,21 @@ export function safeJsonParse<T = unknown>(value: unknown, fallback: T = null as
 }
 
 /**
+ * Lit un tableau dans une colonne qui doit en porter un, en JSON : rend
+ * toujours un tableau. Une valeur absente, illisible, ou lisible mais qui
+ * n'est pas un tableau (texte, nombre, objet) donne un tableau vide, au lieu
+ * de faire planter la page qui le parcourt.
+ *
+ * Usage:
+ *   safeJsonArray<number>(storyline.cross_storyline_ids)
+ *   safeJsonArray<string>(sample.climaticAxis)
+ */
+export function safeJsonArray<T = unknown>(value: unknown): T[] {
+  const parsed = safeJsonParse<unknown>(value, []);
+  return Array.isArray(parsed) ? (parsed as T[]) : [];
+}
+
+/**
  * Normalise un champ olfactiveProfile qui peut être une string, un array JSON,
  * ou null/undefined. Retourne toujours une string lisible ou null.
  *

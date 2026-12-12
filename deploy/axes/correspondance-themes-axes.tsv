@@ -1,0 +1,9 @@
+# Correspondance thème (thematic_axes.axis_code) → axe (research_axes.code), lot L2.
+# À REMPLIR ET À FAIRE VALIDER PAR TED avant tout « node deploy/axes-ted.mjs --appliquer ».
+#
+# Le dépôt n'a pas la liste des 27 thèmes (elle est dans la base). Pour obtenir
+# ce fichier prérempli avec les thèmes de la base, sur une copie de la vraie base :
+#   DATABASE_URL=… node deploy/axes-ted.mjs --modele > deploy/axes/correspondance-themes-axes.tsv
+# puis remplir la colonne axe_code (AX1 à AX12) ; une case vide laisse le thème sans axe.
+# Colonnes séparées par une tabulation. theme_nom et remarque ne sont pas lus.
+theme_code	theme_nom	axe_code	remarque

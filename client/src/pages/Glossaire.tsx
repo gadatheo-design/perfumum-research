@@ -400,7 +400,7 @@ export function Glossaire() {
                 <div className="font-medium">Méthode ABSORBE</div>
                 <div className="text-sm text-muted-foreground">Comprendre la méthodologie de recherche</div>
               </a>
-              <a href="/recherche-avancee" className="block p-4 bg-background rounded-lg border hover:border-indigo-500/50 transition-colors">
+              <a href="/recherche" className="block p-4 bg-background rounded-lg border hover:border-indigo-500/50 transition-colors">
                 <div className="font-medium">Recherche avancée</div>
                 <div className="text-sm text-muted-foreground">Rechercher dans toute la base de données</div>
               </a>
