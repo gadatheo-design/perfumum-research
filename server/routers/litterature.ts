@@ -14,7 +14,8 @@ import { withMysqlConnection } from "../db/mysqlPool";
 import { SQL_OFFSET_MAX, sqlInt } from "../db/sqlInt";
 import { requete, tablesL3Presentes, texte } from "../litterature/commun";
 import { apercuLotus, lancerApplication, lancerLecture, preparerApplication, preparerLecture } from "../litterature/lotusEnMasse";
-import { avancementDe, estEnCours } from "../litterature/travaux";
+import { avancementDe, estEnCours, liberer, reserver } from "../litterature/travaux";
+import { enregistrerCandidats } from "../litterature/candidats";
 
 async function exigerLesTables(): Promise<void> {
   if (!(await tablesL3Presentes())) {
@@ -178,7 +179,29 @@ const lotsRouter = router({
     }),
 });
 
+const candidatsRouter = router({
+  /**
+   * « Enregistrer les candidats » d'une entité (page du pilote) : le pilote tourne (ses réponses
+   * sont gardées 24 heures), puis ses candidats deviennent des liens selon les décisions de Ted.
+   */
+  enregistrer: admin
+    .input(z.object({ type: z.enum(["plante", "molecule", "axe"]), id: z.number().int().positive() }))
+    .mutation(async ({ ctx, input }) => {
+      const sorte = `entite:${input.type}:${input.id}`;
+      if (!reserver(sorte)) throw new TRPCError({ code: "CONFLICT", message: "Cette entité est déjà en cours d'enregistrement." });
+      try {
+        const res = await enregistrerCandidats(input, { userId: ctx.user.id });
+        return { lotId: res.lotId, entite: res.entite, comptes: res.comptes, coutUsd: res.coutUsd, appelsOpenAlex: res.appelsOpenAlex };
+      } catch (err) {
+        enErreurClaire(err);
+      } finally {
+        liberer(sorte);
+      }
+    }),
+});
+
 export const litteratureRouter = router({
   lotus: lotusRouter,
+  candidats: candidatsRouter,
   lots: lotsRouter,
 });
