@@ -1,0 +1,14 @@
+/**
+ * Lot L3 : les cas sur base des liens de littérature, joués l'un après l'autre dans un seul
+ * fichier. Les suites d'intégration tournent en parallèle ; ces cas partagent des DOI et des
+ * identifiants Wikidata (réponses enregistrées du pilote) : joués en même temps, ils se
+ * gêneraient. Chaque cas installe ce qu'il lui faut et le retire à la fin.
+ */
+import { describe } from "vitest";
+import { casLotusEnMasse } from "./litterature-lotus.cas";
+import { casEnregistrerLesCandidats } from "./litterature-candidats.cas";
+import { casFileQuotidienne } from "./litterature-file.cas";
+
+describe("lot L3 — méthode A en masse", casLotusEnMasse);
+describe("lot L3 — enregistrer les candidats", casEnregistrerLesCandidats);
+describe("lot L3 — file quotidienne", casFileQuotidienne);
