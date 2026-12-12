@@ -8,7 +8,9 @@ import { describe } from "vitest";
 import { casLotusEnMasse } from "./litterature-lotus.cas";
 import { casEnregistrerLesCandidats } from "./litterature-candidats.cas";
 import { casFileQuotidienne } from "./litterature-file.cas";
+import { casAffichage } from "./litterature-affichage.cas";
 
 describe("lot L3 — méthode A en masse", casLotusEnMasse);
 describe("lot L3 — enregistrer les candidats", casEnregistrerLesCandidats);
 describe("lot L3 — file quotidienne", casFileQuotidienne);
+describe("lot L3 — section publique « Littérature »", casAffichage);
