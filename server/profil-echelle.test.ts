@@ -109,6 +109,21 @@ describe("allonger une ligne synthétique", () => {
     expect(allongerLigne(colonnes, valeurs(), 50)).toEqual(valeurs());
   });
 
+  it("remplit un vecteur de nombres quand il n'y a pas de texte libre", () => {
+    const vecteurs = [
+      { c: "id", type: "int", len: null },
+      { c: "embedding_type", type: "enum", len: null },
+      { c: "embedding_vector", type: "json", len: null },
+      { c: "metadata", type: "json", len: null },
+    ];
+    const ligne = allongerLigne(vecteurs, [1, "morgan", "[]", "[]"], 1083);
+    expect(tailleJson(vecteurs, ligne)).toBeGreaterThanOrEqual(1070);
+    expect(tailleJson(vecteurs, ligne)).toBeLessThanOrEqual(1083);
+    const lu = JSON.parse(String(ligne[2]));
+    expect(Array.isArray(lu) && lu.every((x: unknown) => typeof x === "number")).toBe(true);
+    expect(ligne[3]).toBe("[]");
+  });
+
   it("laisse une colonne écartée telle quelle", () => {
     const ligne = allongerLigne(colonnes, valeurs(), 3000, { ecartees: new Set(["description"]) });
     expect(ligne[2]).toBe("description-7");

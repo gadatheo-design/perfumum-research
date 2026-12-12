@@ -19,7 +19,10 @@
  * de deploy/test-db/echelle-reelle.json (7 473 molécules, 3 782 plantes,
  * 492 recettes…), toujours synthétiques, pour mesurer le poids des réponses
  * (pnpm mesure:reponses). Les identifiants de liaison y visent une ligne qui
- * existe. Sans cette variable, rien ne change : trois lignes par table.
+ * existe. Les textes libres d'une ligne sont allongés jusqu'à la taille
+ * moyenne d'une ligne réelle, quand le profil la donne (`octetsParLigne`,
+ * deploy/test-db/taille-des-lignes.mjs). Sans cette variable, rien ne
+ * change : trois lignes par table.
  *
  * Garde-fou : le nom de la base doit se terminer par « _test ». Ce script
  * efface tout ; il ne doit jamais pouvoir viser une base réelle.
@@ -27,6 +30,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import mysql from "mysql2/promise";
+import { allongerLigne } from "./taille-des-lignes.mjs";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
 const url = process.env.DATABASE_URL;
@@ -219,7 +223,8 @@ function scaledValue(col, n) {
     const target =
       targets.get(`${col.t}.${col.c}`) ?? BY_COLUMN_NAME.find(([pattern]) => pattern.test(col.c))?.[1];
     const rows = target && tables.has(target) ? rowsOf(target) : scale.autres;
-    return ((n - 1) % rows) + 1;
+    // Une table vide dans le profil (molecule_recettes) : la liaison vise la ligne 1.
+    return rows > 0 ? ((n - 1) % rows) + 1 : 1;
   }
   if (MEASURES.includes(col.type) && col.c !== "id" && !uniques.has(`${col.t}.${col.c}`)) {
     return value(col, ((n - 1) % 100) + 1);
@@ -236,9 +241,18 @@ for (const [table, columns] of tables) {
   if (scale) {
     // Par paquets : des dizaines de milliers de lignes, une requête pour 500.
     const rows = rowsOf(table);
+    const cible = scale.octetsParLigne?.[table];
+    // Colonnes laissées telles quelles : index unique, valeur que le code interprète.
+    const ecartees = new Set(
+      columns.filter(c => uniques.has(`${table}.${c.c}`) || byName(c, 1) !== null).map(c => c.c)
+    );
+    const ligne = n => {
+      const values = columns.map(c => scaledValue(c, n));
+      return cible ? allongerLigne(columns, values, cible, { ecartees }) : values;
+    };
     for (let first = 1; first <= rows; first += 500) {
       const batch = [];
-      for (let n = first; n < first + 500 && n <= rows; n++) batch.push(columns.map(c => scaledValue(c, n)));
+      for (let n = first; n < first + 500 && n <= rows; n++) batch.push(ligne(n));
       try {
         // IGNORE : une clé unique sur une colonne à peu de valeurs (booléen,
         // énumération) refuse les lignes suivantes ; le compte dit ce qui est entré.
