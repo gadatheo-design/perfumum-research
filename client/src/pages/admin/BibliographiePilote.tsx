@@ -10,7 +10,10 @@
  *   E. pour un axe, la recherche sémantique d'OpenAlex (des suggestions).
  * À part, « Contrôler tous les DOI » relit les DOI de toutes les fiches.
  *
- * Rien n'est écrit en base : les candidats s'affichent et se téléchargent en TSV.
+ * Le pilote n'écrit rien : les candidats s'affichent et se téléchargent en TSV. Depuis le lot L3,
+ * « Enregistrer les candidats » les écrit, selon les décisions de Ted (12.12) : A, B, C et E
+ * deviennent des liens automatiques ; les autres entités nommées dans une phrase ou reconnues dans
+ * un passage, et C sur un axe (non mesuré), restent des propositions ; D ne change rien.
  */
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +29,7 @@ import { trpc } from "@/lib/trpc";
 import type { inferRouterOutputs } from "@trpc/server";
 import { Download, FileSearch, Loader2, Play, Search } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
+import { Link } from "wouter";
 import type { AppRouter } from "../../../../server/routers";
 
 type Sorties = inferRouterOutputs<AppRouter>["bibliographyPilot"];
@@ -110,6 +114,38 @@ function Lien({ doi, openalexId }: { doi: string; openalexId: string }) {
   return <span className="text-muted-foreground">—</span>;
 }
 
+/** Lot L3 : « Enregistrer les candidats » de l'entité, selon les décisions de Ted. */
+function EnregistrerLesCandidats({ type, id }: { type: TypeEntite; id: number }) {
+  const enregistrer = trpc.litterature.candidats.enregistrer.useMutation({ retry: false });
+  const r = enregistrer.data;
+  return (
+    <div className="rounded-md border p-3 space-y-2" data-pilote="enregistrer">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground max-w-3xl">
+          Enregistrer : A, B, C et E deviennent des liens <strong>automatiques</strong>, affichés sur la fiche et étiquetés comme tels.
+          Les autres entités nommées dans une phrase ou reconnues dans un passage, et C sur un axe, restent <strong>proposées</strong>.
+          Un lien qui existe déjà n'est pas refait.
+        </p>
+        <Button onClick={() => enregistrer.mutate({ type, id })} disabled={enregistrer.isPending || !(id > 0)}>
+          {enregistrer.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" aria-hidden /> : <Play className="h-4 w-4 mr-2" aria-hidden />}
+          Enregistrer les candidats
+        </Button>
+      </div>
+      {enregistrer.error && <p className="text-sm text-red-700 dark:text-red-400">{enregistrer.error.message}</p>}
+      {r && (
+        <p className="text-sm" data-lot={r.lotId}>
+          Lot {r.lotId} : {Number(r.comptes.liens_automatiques ?? 0)} liens automatiques, {Number(r.comptes.liens_proposes ?? 0)} proposés,{" "}
+          {Number(r.comptes.liens_deja_la ?? 0)} déjà là ; {Number(r.comptes.fiches_creees ?? 0)} fiches créées, {Number(r.comptes.couples_crees ?? 0)} couples
+          plante–molécule créés. Coût {usd(r.coutUsd)}.{" "}
+          <Link className="underline" href={`/admin/bibliographie/controle?lot=${r.lotId}`}>
+            Voir les liens du lot
+          </Link>
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Resultats({ resultat }: { resultat: Resultat }) {
   const [filtre, setFiltre] = useState<string>("tous");
   const visibles = useMemo(
@@ -128,16 +164,19 @@ function Resultats({ resultat }: { resultat: Resultat }) {
             </CardTitle>
             <CardDescription>
               {resultat.appelsOpenAlex} appels à OpenAlex (au plus {resultat.maxAppelsOpenAlex}), coût {usd(resultat.coutOpenAlexUsd)} ;
-              durée {secondes(resultat.dureeMs)} (au plus {secondes(resultat.dureeMaxMs)}). Candidats à relire : rien n'est écrit en base.
+              durée {secondes(resultat.dureeMs)} (au plus {secondes(resultat.dureeMaxMs)}). Candidats à relire : le pilote n'écrit rien en base.
             </CardDescription>
           </div>
-          <Button variant="outline" onClick={() => telecharger(resultat.tsv, nomDuFichier)}>
-            <Download className="h-4 w-4 mr-2" aria-hidden />
-            Télécharger les candidats (TSV)
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => telecharger(resultat.tsv, nomDuFichier)}>
+              <Download className="h-4 w-4 mr-2" aria-hidden />
+              Télécharger les candidats (TSV)
+            </Button>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
+        <EnregistrerLesCandidats type={resultat.entite.type} id={resultat.entite.id} />
         <Table>
           <TableHeader>
             <TableRow>
