@@ -527,12 +527,24 @@ export default function MolecularTransformations() {
 }
 
 
+/** Liaisons transformation-recette affichées par page. */
+const IMPACTS_PAR_PAGE = 50;
+
 // Composant pour l'onglet Impacts Recettes
 function TransformationImpactsTab() {
-  const { data: impactsData, isLoading: impactsLoading } = trpc.research.getTransformationRecipeImpacts.useQuery({});
+  // Une page de liaisons à la fois, avec leur total (lot P) : rendues d'un
+  // bloc, les 7 458 liaisons de la vraie base pesaient 4,3 Mo.
+  const [impactsOffset, setImpactsOffset] = useState(0);
+  const { data: impactsData, isLoading: impactsLoading } = trpc.research.getTransformationRecipeImpacts.useQuery(
+    { limit: IMPACTS_PAR_PAGE, offset: impactsOffset },
+    { placeholderData: previous => previous }
+  );
   const { data: statsData, isLoading: statsLoading } = trpc.research.getTransformationImpactStats.useQuery();
 
   const impacts = impactsData?.impacts || [];
+  const impactsTotal = Number(impactsData?.total ?? impacts.length);
+  const premiereLigne = impactsTotal === 0 ? 0 : impactsOffset + 1;
+  const derniereLigne = impactsOffset + impacts.length;
   const stats = statsData?.stats;
 
   const impactTypeColors: Record<string, string> = {
@@ -600,7 +612,7 @@ function TransformationImpactsTab() {
               <CardTitle className="text-sm font-medium">Total Liaisons</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{impacts.length}</div>
+              <div className="text-2xl font-bold">{impactsTotal}</div>
             </CardContent>
           </Card>
         </div>
@@ -663,7 +675,10 @@ function TransformationImpactsTab() {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">Tous les impacts</CardTitle>
-          <CardDescription>Liste complète des liaisons transformations-recettes</CardDescription>
+          <CardDescription>
+            Liste complète des liaisons transformations-recettes
+            {impactsTotal > 0 && ` — ${premiereLigne} à ${derniereLigne} sur ${impactsTotal}`}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {impacts.length === 0 ? (
@@ -702,6 +717,29 @@ function TransformationImpactsTab() {
                   )}
                 </div>
               ))}
+            </div>
+          )}
+          {impactsTotal > IMPACTS_PAR_PAGE && (
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-4">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={impactsOffset === 0}
+                onClick={() => setImpactsOffset(Math.max(0, impactsOffset - IMPACTS_PAR_PAGE))}
+              >
+                Précédentes
+              </Button>
+              <span className="text-sm text-muted-foreground">
+                {premiereLigne} à {derniereLigne} sur {impactsTotal}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={derniereLigne >= impactsTotal}
+                onClick={() => setImpactsOffset(impactsOffset + IMPACTS_PAR_PAGE)}
+              >
+                Suivantes
+              </Button>
             </div>
           )}
         </CardContent>
