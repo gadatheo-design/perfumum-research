@@ -28,8 +28,8 @@ export async function inserer(requete: string, params: unknown[] = []): Promise<
 export function contexte(role: "admin" | "user" | null, id = 7): TrpcContext {
   return {
     user: role ? ({ id, openId: `litterature-${role}`, name: "Test littérature", role } as TrpcContext["user"]) : null,
-    req: { protocol: "https", headers: {} } as TrpcContext["req"],
-    res: { clearCookie: () => {}, cookie: () => {} } as TrpcContext["res"],
+    req: { protocol: "https", headers: {} } as unknown as TrpcContext["req"],
+    res: { clearCookie: () => {}, cookie: () => {} } as unknown as TrpcContext["res"],
   };
 }
 

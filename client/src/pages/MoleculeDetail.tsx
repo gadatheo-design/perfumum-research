@@ -28,6 +28,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TabErrorBoundary } from "@/components/TabErrorBoundary";
+import { LitteratureSection } from "@/components/LitteratureSection";
 import { EuropeanaWidget } from "@/components/EuropeanaWidget";
 import { useBreadcrumbSegments } from "@/contexts/BreadcrumbContext";
 import type { MoleculeExtended } from "@shared/domain-types";
@@ -1382,6 +1383,10 @@ export default function MoleculeDetail() {
                 <Globe className="h-3 w-3 text-cyan-600" />
                 <span className="hidden sm:inline">Europeana</span>
               </TabsTrigger>
+              <TabsTrigger value="litterature" className="flex items-center gap-1">
+                <BookOpen className="h-3 w-3" />
+                <span className="hidden sm:inline">Littérature</span>
+              </TabsTrigger>
               {scientificPubs && scientificPubs?.length > 0 && (
                 <TabsTrigger value="publications" className="flex items-center gap-1">
                   <BookOpen className="h-3 w-3 text-violet-600" />
@@ -2097,6 +2102,13 @@ export default function MoleculeDetail() {
             <TabsContent value="pyrfume" className="space-y-4 mt-6">
               <TabErrorBoundary tabLabel="Pyrfume">
                 <PyrfumeSection moleculeId={molecule?.id} />
+              </TabErrorBoundary>
+            </TabsContent>
+
+            {/* Lot L3 : liens de littérature posés automatiquement (LOTUS, OpenAlex, Europe PMC) */}
+            <TabsContent value="litterature" className="space-y-4 mt-6">
+              <TabErrorBoundary tabLabel="Littérature">
+                <LitteratureSection type="molecule" id={Number(molecule?.id ?? 0)} />
               </TabErrorBoundary>
             </TabsContent>
 
