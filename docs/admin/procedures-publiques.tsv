@@ -54,6 +54,7 @@ axisReferenceLinks.getGraphData	publique	aucune					réponse lue	publique
 axisReferenceLinks.getStats	publique	aucune					réponse lue	publique
 axisReferenceLinks.list	publique	aucune					réponse lue	publique
 batchImport.getCsvTemplate	admin	admin		/admin/galerie/import			non mesurée (réservée)	réservée
+bibliography.apercu	publique	publiques	/bibliographie				réponse lue	publique
 bibliography.enrichFromDOI	publique	les deux	/references-par-axe	/admin/bibliographic-enrichment			source externe coupée	publique
 bibliography.enrichFromTitle	publique	les deux	/references-par-axe	/admin/bibliographic-enrichment			source externe coupée	publique
 bibliography.exportAPA	admin	admin		/admin/bibliographie			non mesurée (réservée)	réservée
