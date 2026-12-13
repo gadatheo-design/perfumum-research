@@ -1,9 +1,17 @@
 import { useState, useMemo, useCallback } from "react";
+import { keepPreviousData } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { trpc } from "@/lib/trpc";
+import { useDebounce } from "@/hooks/useDebounce";
+import {
+  BIBLIOGRAPHIE_PAGE_DEFAUT,
+  LIBELLES_TRI_BIBLIOGRAPHIE,
+  TRIS_BIBLIOGRAPHIE,
+  type TriBibliographie,
+} from "@shared/catalogueBibliographie";
 import { useService } from "@/hooks/useServices";
 import { ServiceDisabledBanner } from "@/components/ServiceDisabledBanner";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -66,6 +74,7 @@ import {
   Beaker,
   Cpu,
   Home as HomeIcon,
+  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { TabErrorBoundary } from "@/components/TabErrorBoundary";
@@ -488,6 +497,7 @@ export default function BibliographiePage() {
   const [selectedEntityType, setSelectedEntityType] = useState<string>("all");
   const [selectedHasLinks, setSelectedHasLinks] = useState<string>("all"); // 'all' | 'yes' | 'no'
   const [activeTab, setActiveTab] = useState("overview");
+  const [tri, setTri] = useState<TriBibliographie>("recentes");
   
   // Récupérer les axes de recherche
   const { data: axes = [] } = trpc.researchAxes.list.useQuery({});
@@ -499,27 +509,39 @@ export default function BibliographiePage() {
     return axis?.id;
   }, [selectedAxis, axes]);
   
-  // Requêtes tRPC
-  const { data: entriesData, isLoading } = trpc.bibliography.list.useQuery({
-    search: searchQuery || undefined,
-    entryType: selectedType !== "all" ? selectedType : undefined,
-    researchDomain: selectedDomain !== "all" ? selectedDomain : undefined,
-    readStatus: selectedStatus !== "all" ? selectedStatus : undefined,
-    axisId: selectedAxisId,
-    entityType: selectedEntityType !== "all" ? selectedEntityType : undefined,
-    hasLinks: selectedHasLinks === "yes" ? true : selectedHasLinks === "no" ? false : undefined,
-  });
+  // Lot P, suite 2 (décision de Ted, 13.12) : la liste se demande au serveur
+  // page par page, 48 fiches à la fois, filtres et tri compris. Les onglets
+  // « Vue d'ensemble », « Par domaine » et « Chronologie » lisent l'aperçu,
+  // calculé par le serveur sur toutes les fiches filtrées.
+  const filtres = useMemo(
+    () => ({
+      search: searchQuery.trim() || undefined,
+      entryType: selectedType !== "all" ? selectedType : undefined,
+      researchDomain: selectedDomain !== "all" ? selectedDomain : undefined,
+      readStatus: selectedStatus !== "all" ? selectedStatus : undefined,
+      axisId: selectedAxisId,
+      entityType: selectedEntityType !== "all" ? selectedEntityType : undefined,
+      hasLinks: selectedHasLinks === "yes" ? true : selectedHasLinks === "no" ? false : undefined,
+    }),
+    [searchQuery, selectedType, selectedDomain, selectedStatus, selectedAxisId, selectedEntityType, selectedHasLinks]
+  );
+  // Une requête par pause dans la saisie.
+  const filtresEnvoyes = useDebounce(filtres, 250);
+  const liste = trpc.bibliography.list.useInfiniteQuery(
+    { ...filtresEnvoyes, tri, limit: BIBLIOGRAPHIE_PAGE_DEFAUT },
+    {
+      getNextPageParam: lastPage => lastPage.nextOffset ?? undefined,
+      placeholderData: keepPreviousData,
+    }
+  );
+  const isLoading = liste.isLoading;
+  const { data: apercu } = trpc.bibliography.apercu.useQuery(filtresEnvoyes, { placeholderData: keepPreviousData });
   
   const { data: stats } = trpc.bibliography.getStats.useQuery();
   
-  // Extraire les entrées du résultat
-  const entries = useMemo(() => {
-    if (!entriesData) return [];
-    // Handle both array and object with entries property
-    if (Array.isArray(entriesData)) return entriesData;
-    if (entriesData?.entries) return entriesData?.entries;
-    return [];
-  }, [entriesData]);
+  // Les fiches déjà reçues, et le total donné par le serveur.
+  const entries = useMemo(() => liste.data?.pages.flatMap(page => page.entries) ?? [], [liste.data]);
+  const totalTrouve = liste.data?.pages[0]?.total ?? 0;
   
   // Copier citation APA
   const copyAPA = useCallback(async (entry: any) => {
@@ -583,23 +605,16 @@ export default function BibliographiePage() {
     }
   };
   
-  // Références récentes
-  const recentEntries = useMemo(() => {
-    return [...entries]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-      .slice(0, 5);
-  }, [entries]);
-  
-  // Références par domaine pour la vue réseau
-  const entriesByDomain = useMemo(() => {
-    const grouped: Record<string, any[]> = {};
-    entries.forEach((entry: any) => {
-      const domain = entry.researchDomain || 'autre';
-      if (!grouped[domain]) grouped[domain] = [];
-      grouped[domain].push(entry);
-    });
-    return grouped;
-  }, [entries]);
+  // Références récentes, par domaine et par année : calculées par le serveur.
+  const recentEntries = apercu?.recentes ?? [];
+  const entriesByDomain = useMemo(
+    () => Object.fromEntries((apercu?.parDomaine ?? []).map(groupe => [groupe.domaine, groupe])),
+    [apercu]
+  );
+  const entriesByYear = useMemo(
+    () => new Map((apercu?.parAnnee ?? []).map(groupe => [groupe.annee, groupe])),
+    [apercu]
+  );
   
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-background to-muted/20">
@@ -845,6 +860,16 @@ export default function BibliographiePage() {
                         <SelectItem value="no">⚠️ Sans liaisons</SelectItem>
                       </SelectContent>
                     </Select>
+                    <Select value={tri} onValueChange={value => setTri(value as TriBibliographie)}>
+                      <SelectTrigger className="w-full md:w-[190px]" aria-label="Trier">
+                        <SelectValue placeholder="Trier" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {TRIS_BIBLIOGRAPHIE.map(valeur => (
+                          <SelectItem key={valeur} value={valeur}>{LIBELLES_TRI_BIBLIOGRAPHIE[valeur]}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   
                   {/* Indicateur d'axe sélectionné */}
@@ -858,7 +883,7 @@ export default function BibliographiePage() {
                       <div className="flex-1">
                         <p className="font-medium text-sm">{selectedAxis}: {axisConfig[selectedAxis].name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {entries.length} référence{entries.length > 1 ? 's' : ''} dans cet axe
+                          {totalTrouve} référence{totalTrouve > 1 ? 's' : ''} dans cet axe
                         </p>
                       </div>
                       <Button 
@@ -896,6 +921,18 @@ export default function BibliographiePage() {
                   {entries.map((entry: any) => (
                     <ReferenceCard key={entry.id} entry={entry} onCopyAPA={copyAPA} />
                   ))}
+                  {/* Lot P, suite 2 : la suite de la liste se demande au serveur. */}
+                  <div className="pt-2 text-center">
+                    <p className="text-sm text-muted-foreground mb-3">
+                      {entries.length} référence{entries.length > 1 ? "s" : ""} affichée{entries.length > 1 ? "s" : ""} sur {totalTrouve}
+                    </p>
+                    {liste.hasNextPage && (
+                      <Button variant="outline" onClick={() => liste.fetchNextPage()} disabled={liste.isFetchingNextPage}>
+                        {liste.isFetchingNextPage && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                        Afficher les suivantes
+                      </Button>
+                    )}
+                  </div>
                 </div>
               ) : (
                 <Card>
@@ -925,8 +962,9 @@ export default function BibliographiePage() {
             {/* Par domaine */}
             <TabErrorBoundary>
             <TabsContent value="domains" className="space-y-6">
-              {Object.entries(entriesByDomain).map(([domain, domainEntries]) => {
+              {Object.entries(entriesByDomain).map(([domain, groupe]) => {
                 const d = domain as ResearchDomain;
+                const domainEntries = groupe.premieres;
                 return (
                   <Card key={domain}>
                     <CardHeader className="pb-3">
@@ -936,7 +974,7 @@ export default function BibliographiePage() {
                         </div>
                         <div>
                           <CardTitle>{domainLabels[d] || domain}</CardTitle>
-                          <CardDescription>{domainEntries.length} référence{domainEntries.length > 1 ? 's' : ''}</CardDescription>
+                          <CardDescription>{groupe.nombre} référence{groupe.nombre > 1 ? 's' : ''}</CardDescription>
                         </div>
                       </div>
                     </CardHeader>
@@ -954,7 +992,7 @@ export default function BibliographiePage() {
                           </div>
                         </div>
                       ))}
-                      {domainEntries.length > 3 && (
+                      {groupe.nombre > 3 && (
                         <Button 
                           variant="ghost" 
                           className="w-full" 
@@ -963,7 +1001,7 @@ export default function BibliographiePage() {
                             setActiveTab("browse");
                           }}
                         >
-                          Voir les {domainEntries.length - 3} autres
+                          Voir les {groupe.nombre - 3} autres
                           <ChevronRight className="h-4 w-4 ml-1" />
                         </Button>
                       )}
@@ -1004,7 +1042,9 @@ export default function BibliographiePage() {
                           .sort((a: any, b: any) => (b.year || 0) - (a.year || 0))
                           .slice(0, 10)
                           .map((yearData: any) => {
-                            const yearEntries = entries.filter((e: any) => e.year === yearData.year);
+                            const groupeAnnee = entriesByYear.get(yearData.year);
+                            const yearEntries = groupeAnnee?.premieres ?? [];
+                            const nombreAnnee = groupeAnnee?.nombre ?? 0;
                             return (
                               <div key={yearData.year} className="relative pl-8 pb-6 border-l-2 border-primary/20 last:pb-0">
                                 <div className="absolute left-[-9px] top-0 w-4 h-4 rounded-full bg-primary" />
@@ -1022,9 +1062,9 @@ export default function BibliographiePage() {
                                       </p>
                                     </div>
                                   ))}
-                                  {yearEntries.length > 3 && (
+                                  {nombreAnnee > 3 && (
                                     <p className="text-sm text-muted-foreground pl-3">
-                                      + {yearEntries.length - 3} autres publications
+                                      + {nombreAnnee - 3} autres publications
                                     </p>
                                   )}
                                 </div>
