@@ -46,9 +46,9 @@ describe("deploy/axes-ted.mjs : lecture des arguments et du fichier", () => {
     expect(() => lireCorrespondance("theme\taxe\nA1\tAX1")).toThrow(/en-tête/);
   });
 
-  it("le fichier du dépôt se lit, et ne contient aucune ligne remplie tant que Ted ne l'a pas validé", () => {
+  it("le fichier du dépôt se lit (son contenu, validé par Ted : server/axes-correspondance.test.ts)", () => {
     const texte = fs.readFileSync(path.join(root, "deploy/axes/correspondance-themes-axes.tsv"), "utf8");
-    expect(lireCorrespondance(texte).filter((l: { axeCode: string | null }) => l.axeCode)).toEqual([]);
+    expect(() => lireCorrespondance(texte)).not.toThrow();
   });
 });
 
