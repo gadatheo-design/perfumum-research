@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useAllMolecules } from "@/hooks/useAllPages";
+import { useAllMolecules, useAllPlants } from "@/hooks/useAllPages";
 import { trpc } from "@/lib/trpc";
 import { ForceGraph, GraphNode, GraphLink } from "@/components/ForceGraph";
 import { Header } from "@/components/layout/Header";
@@ -32,8 +32,8 @@ export default function RelationsGraph() {
   // lot E0 la page appelait .slice() sur cet objet et plantait.
   const { data: referencesData, isLoading: refsLoading } = trpc.bibliography.list.useQuery({});
   const references = referencesData?.entries;
-  const { data: plants, isLoading: plantsLoading } = trpc.plants?.list.useQuery();
-  const { data: molecules, isLoading: moleculesLoading } = useAllMolecules();
+  const { data: plants, isLoading: plantsLoading } = useAllPlants({ fields: ["name", "family", "category", "origin", "dominantMolecules", "chemotypes", "notes"] });
+  const { data: molecules, isLoading: moleculesLoading } = useAllMolecules({ fields: ["name", "iupacName", "casNumber", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const { data: terroirs, isLoading: terroirsLoading } = trpc.terroirs?.getAll.useQuery();
   const { data: recettes, isLoading: recettesLoading } = trpc.recettes?.list.useQuery({});
   // Note: Les liens axes-références seront ajoutés quand la procédure sera disponible

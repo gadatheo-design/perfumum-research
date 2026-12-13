@@ -55,7 +55,7 @@ export default function MoleculeRecetteImportCSV() {
   const utils = trpc.useUtils();
 
   // Queries pour la validation
-  const { data: molecules } = useAllMolecules();
+  const { data: molecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const { data: recettes } = trpc.recettes?.list.useQuery();
 
   // Mutation

@@ -1,6 +1,6 @@
 import { EMPTY_SELECT_VALUE, fromSelectValue, toSelectValue } from "@/lib/selectEmptyValue";
 import { useState, useCallback, useMemo } from "react";
-import { useAllMolecules } from "@/hooks/useAllPages";
+import { useAllMolecules, useAllPlants } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -216,10 +216,9 @@ export default function CSVValidationImport() {
   const [editedData, setEditedData] = useState<Record<string, string>>({});
 
   // Queries pour la détection de doublons
-  const { data: existingMolecules } = useAllMolecules({
-    enabled: activeTab === "molecules" && step === "validation",
-  });
-  const { data: existingPlants } = trpc.plants.list.useQuery(undefined, {
+  const { data: existingMolecules } = useAllMolecules({ fields: ["name", "iupacName", "casNumber", "chemicalClass", "family", "chemicalFormula", "olfactiveProfile", "sourceOrigin", "notes", "molecularWeight", "boilingPoint", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"], enabled: activeTab === "molecules" && step === "validation" });
+  const { data: existingPlants } = useAllPlants({
+    fields: ["name"],
     enabled: activeTab === "plants" && step === "validation",
   });
 

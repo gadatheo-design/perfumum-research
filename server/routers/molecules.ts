@@ -1,6 +1,13 @@
 import { z } from "zod";
-import { pageInput, toPage, sliceToPage } from "../_core/pagination";
-import { getMoleculesPage, MOLECULE_FIELDS } from "../db/molecules";
+import { moleculePageInput, toPage, sliceToPage } from "../_core/pagination";
+import { getMoleculesPage, MOLECULE_FIELDS, searchMoleculesByNameOrFormula } from "../db/molecules";
+import {
+  CATALOGUE_LIMIT_DEFAULT,
+  CATALOGUE_LIMIT_MAX,
+  getMoleculeCatalogueFacets,
+  getMoleculeCataloguePage,
+} from "../db/catalogue-molecules";
+import { GAMMES } from "../../shared/gammes";
 import { getMysqlConnection } from "../db/mysqlPool";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
@@ -11,14 +18,17 @@ import { families, molecules } from "../../drizzle/schema";
 import { invalidateRadarCache } from "../db-recettes-radar";
 import mysql from "mysql2/promise";
 
+/** Bornes d'un curseur de la page Molécules : [minimum, maximum]. */
+const etendue = z.tuple([z.number(), z.number()]);
+
 export const moleculesRouter = router({
     // Remplace `list` et `getAll`, qui renvoyaient la table entière (19,6 Mo
-    // au 24.11) : 100 lignes par défaut, 1 000 au plus, recherche côté
+    // au 24.11) : 100 lignes par défaut, 500 au plus (lot P), recherche côté
     // serveur, choix des champs, total. Sans `fields`, les colonnes
     // d'enrichissement volumineuses ne sont pas renvoyées.
     listPage: publicProcedure
       .input(z.object({
-        ...pageInput,
+        ...moleculePageInput,
         search: z.string().trim().max(200).optional(),
         family: z.string().max(200).optional(),
         chemicalClass: z.string().max(100).optional(),
@@ -29,10 +39,52 @@ export const moleculesRouter = router({
         return toPage(items, total, input.limit, input.offset);
       }),
     
+    // Page Molécules (lot P) : une page de cartes, filtrée et triée par le
+    // serveur, avec le total. Les filtres sont ceux de l'ancienne page
+    // (shared/catalogueMolecules.ts). `cursor` vaut `offset` : c'est ce
+    // qu'envoie une liste qui se prolonge (useInfiniteQuery).
+    catalogue: publicProcedure
+      .input(z.object({
+        search: z.string().max(200).optional(),
+        family: z.string().max(200).optional(),
+        chemicalClass: z.string().max(100).optional(),
+        chemicalFamilyId: z.number().int().positive().optional(),
+        profiles: z.array(z.string().max(200)).max(50).optional(),
+        concentration: etendue.optional(),
+        gamme: z.enum(GAMMES).optional(),
+        percept: z.string().max(100).optional(),
+        ifraStatus: z.string().max(50).optional(),
+        validation: z.string().max(50).optional(),
+        radarIntensity: etendue.optional(),
+        radarFreshness: etendue.optional(),
+        radarWarmth: etendue.optional(),
+        radarSweetness: etendue.optional(),
+        radarSpiciness: etendue.optional(),
+        radarEarthiness: etendue.optional(),
+        boilingPoint: etendue.optional(),
+        molecularWeight: etendue.optional(),
+        // « carte » : colonnes affichées ; « export » : colonnes du fichier CSV.
+        vue: z.enum(["carte", "export"]).default("carte"),
+        limit: z.number().int().min(1).max(CATALOGUE_LIMIT_MAX).default(CATALOGUE_LIMIT_DEFAULT),
+        offset: z.number().int().min(0).default(0),
+        cursor: z.number().int().min(0).nullish(),
+      }).default({ vue: "carte", limit: CATALOGUE_LIMIT_DEFAULT, offset: 0 }))
+      .query(async ({ input }) => {
+        const { vue, limit, offset, cursor, ...filters } = input;
+        return getMoleculeCataloguePage({ filters, view: vue, limit, offset: cursor ?? offset });
+      }),
+
+    // Ce que proposent les filtres de la page Molécules : familles, classes
+    // chimiques et notes olfactives de tout le catalogue.
+    catalogueFacets: publicProcedure.query(async () => {
+      return await getMoleculeCatalogueFacets();
+    }),
+
     getSimilar: publicProcedure
       .input(z.object({
         id: z.number(),
-        limit: z.number().default(3),
+        // Lot P : limite plafonnée (sans plafond, un appel rendait la table entière).
+        limit: z.number().int().min(1).max(50).default(3),
       }))
       .query(async ({ input }) => {
         return await db.getSimilarMolecules(input.id, input.limit);
@@ -87,20 +139,16 @@ export const moleculesRouter = router({
         invalidateRadarCache(); // Invalider le cache radar (profils recettes affectés)
         return result;
       }),
-    // Recherche de molécules par nom
+    // Recherche de molécules par nom ou formule brute (champs de saisie).
+    // Lot P : la base cherche, 50 résultats au plus ; la table entière était
+    // chargée à chaque frappe et la limite n'avait pas de plafond.
     search: publicProcedure
       .input(z.object({
-        query: z.string(),
-        limit: z.number().default(10),
+        query: z.string().max(200),
+        limit: z.number().int().min(1).max(50).default(10),
       }))
       .query(async ({ input }) => {
-        const allMolecules = await db.getAllMolecules();
-        const queryLower = input.query.toLowerCase();
-        // Recherche par nom (correspondance partielle)
-        const matches = allMolecules.filter(m => 
-          m.name.toLowerCase().includes(queryLower) ||
-          (m.chemicalFormula && m.chemicalFormula.toLowerCase().includes(queryLower))
-        ).slice(0, input.limit);
+        const matches = await searchMoleculesByNameOrFormula(input.query, input.limit);
         return { molecules: matches, total: matches.length };
       }),
     // Molécules osmothèque (historiques avec statut réglementaire)

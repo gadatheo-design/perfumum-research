@@ -135,7 +135,7 @@ export default function NichePlantMoleculeLinking() {
     { enabled: debouncedMoleculeSearch.length >= 2 }
   );
   
-  const allMolecules = useAllMolecules();
+  const allMolecules = useAllMolecules({ fields: ["name", "casNumber", "chemicalClass", "family", "olfactiveProfile", "createdAt"] });
   
   const linkExists = trpc.contributor.checkLinkExists.useQuery(
     { plantId: selectedPlant?.id || 0, moleculeId: Array.from(selectedMolecules)[0] || 0 },

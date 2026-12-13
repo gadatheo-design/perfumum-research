@@ -36,7 +36,7 @@ import {
  * the consolidated MoleculesHub page.
  */
 export function MoleculesContent() {
-  const { data: molecules, isLoading } = useAllMolecules();
+  const { data: molecules, isLoading } = useAllMolecules({ fields: ["name", "iupacName", "casNumber", "chemicalClass", "family", "chemicalFormula", "olfactiveProfile", "concentration", "molecularWeight", "boilingPoint", "volatility", "intensity", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "pubchemCid", "chebiId", "validationStatus"] });
   const { data: chemicalFamiliesData } = trpc.chemicalFamilies.listWithCount.useQuery();
   const trackEvent = trpc.analytics.trackEvent.useMutation();
   const [, setLocation] = useLocation();

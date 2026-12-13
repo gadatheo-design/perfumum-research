@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { useAllMolecules } from "@/hooks/useAllPages";
+import { useAllMolecules, useAllPlants } from "@/hooks/useAllPages";
 import { motion, AnimatePresence } from "framer-motion";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Header } from "@/components/layout/Header";
@@ -451,8 +451,8 @@ export default function Gammes() {
   
   // Récupérer les données pour les statistiques
   const { data: recettes = [], isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
-  const { data: molecules = [], isLoading: loadingMolecules } = useAllMolecules();
-  const { data: plants = [], isLoading: loadingPlants } = trpc.plants?.list.useQuery();
+  const { data: molecules = [], isLoading: loadingMolecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
+  const { data: plants = [], isLoading: loadingPlants } = useAllPlants({ fields: ["name", "family", "category", "origin", "dominantMolecules", "chemotypes", "notes"] });
   
   const isLoading = loadingRecettes || loadingMolecules || loadingPlants;
   

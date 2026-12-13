@@ -117,6 +117,64 @@ function synthesizeInput(name: string): { found: boolean; input?: unknown } {
   return { found: false };
 }
 
+/**
+ * Argument « au plus large » d'une procédure paginée : son argument minimal,
+ * avec la plus grande limite que sa validation accepte. Absent quand la
+ * procédure n'a pas de champ `limit`. Sert à peser la plus grosse page qu'un
+ * visiteur peut demander (lot P).
+ */
+export function widestInput(name: string): { limit: number; input: unknown } | undefined {
+  const procedures = (appRouter as unknown as {
+    _def: { procedures: Record<string, { _def: { inputs?: ZodLike[] } }> };
+  })._def.procedures;
+  const schema = procedures[name]._def.inputs?.[0];
+  if (!schema || typeof schema.safeParse !== "function") return undefined;
+  const minimal = synthesizeInput(name);
+  const base = minimal.found && minimal.input && typeof minimal.input === "object" ? minimal.input : {};
+  // La procédure a-t-elle un champ `limit` ? Une limite absurde est refusée, ou ignorée.
+  if (schema.safeParse({ ...base, limit: "x" }).success) return undefined;
+  for (const limit of [100_000, 10_000, 5_000, 2_000, 1_000, 500, 250, 200, 100, 50, 20, 10]) {
+    const input = { ...base, limit };
+    if (schema.safeParse(input).success) return { limit, input };
+  }
+  return undefined;
+}
+
+function unwrap(schema: ZodLike | undefined): ZodLike | undefined {
+  let current = schema;
+  for (let depth = 0; current && depth < 6; depth++) {
+    const type = current.def?.type;
+    if (type !== "optional" && type !== "default" && type !== "nullable" && type !== "prefault") break;
+    current = current.def?.innerType as ZodLike | undefined;
+  }
+  return current;
+}
+
+/**
+ * Le même appel, toutes les options booléennes du schéma à `true`
+ * (`includeRelations`, `withDetails`…), ou `undefined` si le schéma n'en a
+ * pas. Une option peut multiplier le poids d'une réponse sans toucher à
+ * `limit` : `advancedSearch.crossSearch` passait de 1,6 à 5,7 Mo (lot P).
+ */
+export function optionsInput(name: string): { keys: string[]; input: unknown } | undefined {
+  const procedures = (appRouter as unknown as {
+    _def: { procedures: Record<string, { _def: { inputs?: ZodLike[] } }> };
+  })._def.procedures;
+  const schema = procedures[name]._def.inputs?.[0];
+  if (!schema || typeof schema.safeParse !== "function") return undefined;
+  const object = unwrap(schema);
+  if (object?.def?.type !== "object") return undefined;
+  const shape = (object.def.shape ?? {}) as Record<string, ZodLike>;
+  const keys = Object.keys(shape).filter(key => unwrap(shape[key])?.def?.type === "boolean");
+  if (keys.length === 0) return undefined;
+  const widest = widestInput(name);
+  const minimal = synthesizeInput(name);
+  const base = widest?.input ?? (minimal.found && minimal.input && typeof minimal.input === "object" ? minimal.input : {});
+  const input = { ...(base as Record<string, unknown>), ...Object.fromEntries(keys.map(key => [key, true])) };
+  if (!schema.safeParse(input).success) return undefined;
+  return { keys, input };
+}
+
 function errorChain(error: unknown): string {
   const parts: string[] = [];
   let current: unknown = error;
@@ -150,9 +208,30 @@ export function createPublicContext(): TrpcContext {
   };
 }
 
+/** Contexte d'un administrateur : pour lire, dans un test, une procédure réservée qui sert de référence. */
+export function createAdminContext(): TrpcContext {
+  const now = new Date("2026-01-01T12:00:00Z");
+  return {
+    ...createPublicContext(),
+    user: {
+      id: 999_001,
+      openId: "test-admin",
+      name: "Administrateur de test",
+      email: "admin@exemple.test",
+      loginMethod: "test",
+      role: "admin",
+      createdAt: now,
+      updatedAt: now,
+      lastSignedIn: now,
+    } as TrpcContext["user"],
+  };
+}
+
 export async function callProcedure(
   name: string,
-  context: TrpcContext = createPublicContext()
+  context: TrpcContext = createPublicContext(),
+  /** Argument imposé : la procédure est appelée une fois, avec lui. */
+  forced?: { input: unknown }
 ): Promise<Outcome & { withArgument: boolean; output?: unknown }> {
   const caller = appRouter.createCaller(context);
   const fn = name
@@ -195,6 +274,7 @@ export async function callProcedure(
     }
   };
 
+  if (forced) return { ...(await attempt(forced.input)), withArgument: true, output };
   const bare = await attempt(undefined);
   if (bare.kind !== "argument") return { ...bare, withArgument: false, output };
   const empty = await attempt({});

@@ -11,7 +11,7 @@ import { trpc } from "@/lib/trpc";
 import { linkifyMoleculeNames } from "@/lib/linkifyMolecules";
 
 export default function GammesVolcanique() {
-  const { data: molecules } = useAllMolecules();
+  const { data: molecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
 
   const axes = [
     {

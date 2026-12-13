@@ -1,6 +1,7 @@
 import { EMPTY_SELECT_VALUE, fromSelectValue, toSelectValue } from "@/lib/selectEmptyValue";
 import { useState, useMemo, useCallback } from "react";
-import { useAllMolecules, useAllPlantMoleculeLinks } from "@/hooks/useAllPages";
+import { keepPreviousData } from "@tanstack/react-query";
+import { useDebounce } from "@/hooks/useDebounce";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 // Lot E, étape 2 (06.12.2026) : la page est publique. Elle rendait DashboardLayout, qui exige une session.
@@ -39,15 +40,31 @@ import {
   Mountain,
   Sun,
   Thermometer,
-  TreePine
+  TreePine,
+  Loader2
 } from "lucide-react";
+
+// Lot P : chaque niveau (terroirs, plantes d'un terroir, molécules d'une
+// plante) est demandé au serveur page par page.
+const PAGE_SIZE = 48;
+
+/**
+ * Pendant qu'un filtre change, la liste précédente reste affichée ; quand on
+ * change de terroir ou de plante, non : ce serait la liste d'un autre.
+ */
+function keepWhileSameParent(key: "terroirId" | "plantId", id: number | undefined) {
+  return <T,>(previous: T | undefined, previousQuery?: { queryKey: readonly unknown[] }): T | undefined => {
+    const input = (previousQuery?.queryKey[1] as { input?: Record<string, unknown> } | undefined)?.input;
+    return input?.[key] === id ? previous : undefined;
+  };
+}
 
 // Types pour le parcours
 interface Terroir {
   id: number;
   name: string;
   country: string;
-  region?: string;
+  region?: string | null;
   climate?: string;
   latitude?: number;
   longitude?: number;
@@ -56,20 +73,20 @@ interface Terroir {
 interface Plant {
   id: number;
   name: string;
-  latinName?: string;
-  family?: string;
-  origin?: string;
-  category?: string;
+  latinName?: string | null;
+  family?: string | null;
+  origin?: string | null;
+  category?: string | null;
   olfactiveFamily?: string;
 }
 
 interface Molecule {
   id: number;
   name: string;
-  family?: string;
+  family?: string | null;
   gamme?: string;
-  olfactiveProfile?: string;
-  casNumber?: string;
+  olfactiveProfile?: string | null;
+  casNumber?: string | null;
 }
 
 interface CuratedJourney {
@@ -157,115 +174,65 @@ export default function ParcoursOlfactif() {
   }>>([{ level: 'terroirs' }]);
 
   // Queries
-  const { data: terroirs, isLoading: loadingTerroirs } = trpc.terroirs?.getAll.useQuery();
-  const { data: allPlants, isLoading: loadingPlants } = trpc.plants.list.useQuery();
-  const { data: allMolecules, isLoading: loadingMolecules } = useAllMolecules();
-  const { data: plantTerroirs } = trpc.plantTerroirs?.getAll.useQuery();
-  const { data: plantMolecules } = useAllPlantMoleculeLinks();
+  // Lot P : la page téléchargeait les terroirs, les plantes, les molécules et
+  // les deux tables de liaisons pour les croiser ici. Le serveur rend le
+  // niveau affiché, filtré, avec ses compteurs.
+  const sentSearch = useDebounce(searchQuery, 250);
+  const search = sentSearch || undefined;
+  const getNextPageParam = (lastPage: { nextOffset: number | null }) => lastPage.nextOffset ?? undefined;
+
+  const terroirsQuery = trpc.parcoursOlfactif.terroirs.useInfiniteQuery(
+    {
+      search,
+      climate: selectedClimate || undefined,
+      country: selectedCountry || undefined,
+      limit: PAGE_SIZE,
+    },
+    { getNextPageParam, placeholderData: keepPreviousData }
+  );
+  const plantsQuery = trpc.parcoursOlfactif.plantesDuTerroir.useInfiniteQuery(
+    {
+      terroirId: selectedTerroir?.id ?? 0,
+      category: selectedPlantCategory || undefined,
+      family: selectedOlfactiveFamily || undefined,
+      search,
+      limit: PAGE_SIZE,
+    },
+    { getNextPageParam, placeholderData: keepWhileSameParent("terroirId", selectedTerroir?.id), enabled: !!selectedTerroir }
+  );
+  const moleculesQuery = trpc.parcoursOlfactif.moleculesDeLaPlante.useInfiniteQuery(
+    {
+      plantId: selectedPlant?.id ?? 0,
+      family: selectedMoleculeFamily || undefined,
+      gamme: selectedGamme || undefined,
+      search,
+      limit: PAGE_SIZE,
+    },
+    { getNextPageParam, placeholderData: keepWhileSameParent("plantId", selectedPlant?.id), enabled: !!selectedPlant }
+  );
+  const { data: totals, isLoading: loadingTotals } = trpc.parcoursOlfactif.totaux.useQuery();
   const { data: filterOptions } = trpc.parcoursOlfactif.getFilterOptions.useQuery();
   const { data: curatedJourneys, isLoading: loadingJourneys } = trpc.curatedJourneys?.listPublished.useQuery();
   const { data: featuredJourneys } = trpc.curatedJourneys?.getFeatured.useQuery();
 
-  // Filtrer les terroirs
-  const filteredTerroirs = useMemo(() => {
-    if (!terroirs) return [];
-    let filtered = [...terroirs];
-    
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(t => 
-        t.name.toLowerCase().includes(query) ||
-        t.country?.toLowerCase().includes(query) ||
-        t.region?.toLowerCase().includes(query)
-      );
-    }
-    if (selectedClimate) {
-      filtered = filtered.filter(t => t.climateType === selectedClimate);
-    }
-    if (selectedCountry) {
-      filtered = filtered.filter(t => t.country === selectedCountry);
-    }
-    
-    return filtered;
-  }, [terroirs, searchQuery, selectedClimate, selectedCountry]);
+  // Les lignes déjà reçues de chaque niveau, et le total donné par le serveur.
+  const filteredTerroirs = useMemo(
+    () => terroirsQuery.data?.pages.flatMap(page => page.items) ?? [],
+    [terroirsQuery.data]
+  );
+  const terroirsFound = terroirsQuery.data?.pages[0]?.total ?? 0;
 
-  // Filtrer les plantes
-  const filteredPlants = useMemo(() => {
-    if (!allPlants) return [];
-    let filtered = [...allPlants];
-    
-    if (searchQuery && viewLevel === 'terroirs') {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(p => 
-        p.name.toLowerCase().includes(query) ||
-        p.latinName?.toLowerCase().includes(query)
-      );
-    }
-    if (selectedPlantCategory) {
-      filtered = filtered.filter(p => p.category === selectedPlantCategory);
-    }
-    if (selectedOlfactiveFamily) {
-      filtered = filtered.filter(p => p.family === selectedOlfactiveFamily);
-    }
-    
-    return filtered;
-  }, [allPlants, searchQuery, viewLevel, selectedPlantCategory, selectedOlfactiveFamily]);
+  const plantsForTerroir = useMemo(
+    () => (selectedTerroir ? plantsQuery.data?.pages.flatMap(page => page.items) ?? [] : []),
+    [selectedTerroir, plantsQuery.data]
+  );
+  const plantsFound = selectedTerroir ? plantsQuery.data?.pages[0]?.total ?? 0 : 0;
 
-  // Plantes d'un terroir sélectionné (avec filtres)
-  const plantsForTerroir = useMemo(() => {
-    if (!selectedTerroir || !plantTerroirs || !allPlants) return [];
-    
-    const plantIds = plantTerroirs
-      .filter(pt => pt.terroirId === selectedTerroir.id)
-      .map(pt => pt.plantId);
-    
-    let plants = allPlants?.filter(p => plantIds.includes(p.id));
-    
-    // Appliquer les filtres
-    if (selectedPlantCategory) {
-      plants = plants.filter(p => p.category === selectedPlantCategory);
-    }
-    if (selectedOlfactiveFamily) {
-      plants = plants.filter(p => p.family === selectedOlfactiveFamily);
-    }
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      plants = plants.filter(p => 
-        p.name.toLowerCase().includes(query) ||
-        p.latinName?.toLowerCase().includes(query)
-      );
-    }
-    
-    return plants;
-  }, [selectedTerroir, plantTerroirs, allPlants, selectedPlantCategory, selectedOlfactiveFamily, searchQuery]);
-
-  // Molécules d'une plante sélectionnée (avec filtres)
-  const moleculesForPlant = useMemo(() => {
-    if (!selectedPlant || !plantMolecules || !allMolecules) return [];
-    
-    const moleculeIds = plantMolecules
-      .filter((pm: any) => pm.plantId === selectedPlant.id)
-      .map((pm: any) => pm.moleculeId);
-    
-    let molecules = allMolecules?.filter(m => moleculeIds.includes(m.id));
-    
-    // Appliquer les filtres
-    if (selectedMoleculeFamily) {
-      molecules = molecules.filter(m => m.family === selectedMoleculeFamily);
-    }
-    if (selectedGamme) {
-      molecules = molecules.filter(m => m.chemicalClass === selectedGamme);
-    }
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      molecules = molecules.filter(m => 
-        m.name.toLowerCase().includes(query) ||
-        m.olfactiveProfile?.toLowerCase().includes(query)
-      );
-    }
-    
-    return molecules;
-  }, [selectedPlant, plantMolecules, allMolecules, selectedMoleculeFamily, selectedGamme, searchQuery]);
+  const moleculesForPlant = useMemo(
+    () => (selectedPlant ? moleculesQuery.data?.pages.flatMap(page => page.items) ?? [] : []),
+    [selectedPlant, moleculesQuery.data]
+  );
+  const moleculesFound = selectedPlant ? moleculesQuery.data?.pages[0]?.total ?? 0 : 0;
 
   // Navigation
   const navigateToTerroir = useCallback((terroir: Terroir) => {
@@ -320,18 +287,23 @@ export default function ParcoursOlfactif() {
     setSelectedGamme('');
   }, []);
 
-  // Statistiques
+  // Statistiques : comptées par la base.
   const stats = useMemo(() => {
     return {
-      totalTerroirs: terroirs?.length || 0,
-      totalPlants: allPlants?.length || 0,
-      totalMolecules: allMolecules?.length || 0,
-      totalLinks: (plantTerroirs?.length || 0) + (plantMolecules?.length || 0),
-      filteredTerroirs: filteredTerroirs.length,
+      totalTerroirs: totals?.terroirs || 0,
+      totalPlants: totals?.plants || 0,
+      totalMolecules: totals?.molecules || 0,
+      totalLinks: totals?.links || 0,
+      filteredTerroirs: terroirsFound,
     };
-  }, [terroirs, allPlants, allMolecules, plantTerroirs, plantMolecules, filteredTerroirs]);
+  }, [totals, terroirsFound]);
 
-  const isLoading = loadingTerroirs || loadingPlants || loadingMolecules;
+  const isLoading = terroirsQuery.isLoading || loadingTotals;
+
+  // Niveau affiché : sa requête, pour « Afficher les suivantes » et l'attente.
+  const levelQuery = viewLevel === 'terroirs' ? terroirsQuery : viewLevel === 'plants' ? plantsQuery : moleculesQuery;
+  const levelShown = viewLevel === 'terroirs' ? filteredTerroirs.length : viewLevel === 'plants' ? plantsForTerroir.length : moleculesForPlant.length;
+  const levelFound = viewLevel === 'terroirs' ? terroirsFound : viewLevel === 'plants' ? plantsFound : moleculesFound;
 
   // Compter les filtres actifs
   const activeFiltersCount = useMemo(() => {
@@ -609,9 +581,9 @@ export default function ParcoursOlfactif() {
                   >
                     <Home className="h-4 w-4" />
                     Terroirs
-                    {viewLevel === 'terroirs' && filteredTerroirs.length !== stats.totalTerroirs && (
+                    {viewLevel === 'terroirs' && terroirsFound !== stats.totalTerroirs && (
                       <Badge variant="secondary" className="ml-1">
-                        {filteredTerroirs.length}/{stats.totalTerroirs}
+                        {terroirsFound}/{stats.totalTerroirs}
                       </Badge>
                     )}
                   </Button>
@@ -688,7 +660,7 @@ export default function ParcoursOlfactif() {
                     </div>
                     <div>
                       <p className="text-2xl font-bold">
-                        {viewLevel === 'terroirs' ? filteredTerroirs.length : stats.totalTerroirs}
+                        {viewLevel === 'terroirs' ? terroirsFound : stats.totalTerroirs}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {viewLevel === 'terroirs' && activeFiltersCount > 0 ? 'Terroirs filtrés' : 'Terroirs'}
@@ -706,7 +678,7 @@ export default function ParcoursOlfactif() {
                     </div>
                     <div>
                       <p className="text-2xl font-bold">
-                        {viewLevel === 'plants' ? plantsForTerroir.length : stats.totalPlants}
+                        {viewLevel === 'plants' ? plantsFound : stats.totalPlants}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {viewLevel === 'plants' ? 'Plantes du terroir' : 'Plantes'}
@@ -724,7 +696,7 @@ export default function ParcoursOlfactif() {
                     </div>
                     <div>
                       <p className="text-2xl font-bold">
-                        {viewLevel === 'molecules' ? moleculesForPlant.length : stats.totalMolecules}
+                        {viewLevel === 'molecules' ? moleculesFound : stats.totalMolecules}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {viewLevel === 'molecules' ? 'Molécules de la plante' : 'Molécules'}
@@ -801,10 +773,11 @@ export default function ParcoursOlfactif() {
                             </div>
                           ) : (
                             filteredTerroirs.map((terroir: any) => {
-                              const plantCount = plantTerroirs?.filter(pt => pt.terroirId === terroir.id).length || 0;
+                              const plantCount = terroir.plantCount;
                               return (
                                 <Card
                                   key={terroir.id}
+                                  data-parcours="carte"
                                   className="cursor-pointer hover:ring-2 hover:ring-orange-500/50 transition-all group"
                                   onClick={() => navigateToTerroir(terroir)}
                                 >
@@ -843,7 +816,9 @@ export default function ParcoursOlfactif() {
                       {/* Vue Plantes */}
                       {viewLevel === 'plants' && (
                         <div className="space-y-3">
-                          {plantsForTerroir.length === 0 ? (
+                          {plantsQuery.isLoading ? (
+                            <Skeleton className="h-24" />
+                          ) : plantsForTerroir.length === 0 ? (
                             <Alert>
                               <Info className="h-4 w-4" />
                               <AlertTitle>Aucune plante liée</AlertTitle>
@@ -867,10 +842,11 @@ export default function ParcoursOlfactif() {
                             </Alert>
                           ) : (
                             plantsForTerroir.map((plant: any) => {
-                              const moleculeCount = plantMolecules?.filter((pm: any) => pm.plantId === plant.id).length || 0;
+                              const moleculeCount = plant.moleculeCount;
                               return (
                                 <Card
                                   key={plant.id}
+                                  data-parcours="carte"
                                   className="cursor-pointer hover:ring-2 hover:ring-green-500/50 transition-all group"
                                   onClick={() => navigateToPlant(plant)}
                                 >
@@ -918,7 +894,9 @@ export default function ParcoursOlfactif() {
                       {/* Vue Molécules */}
                       {viewLevel === 'molecules' && (
                         <div className="space-y-3">
-                          {moleculesForPlant.length === 0 ? (
+                          {moleculesQuery.isLoading ? (
+                            <Skeleton className="h-24" />
+                          ) : moleculesForPlant.length === 0 ? (
                             <Alert>
                               <Info className="h-4 w-4" />
                               <AlertTitle>Aucune molécule liée</AlertTitle>
@@ -944,6 +922,7 @@ export default function ParcoursOlfactif() {
                             moleculesForPlant.map((molecule: any) => (
                               <Card
                                 key={molecule.id}
+                                data-parcours="carte"
                                 className={`cursor-pointer hover:ring-2 hover:ring-blue-500/50 transition-all group ${
                                   selectedMolecule?.id === molecule.id ? 'ring-2 ring-blue-500' : ''
                                 }`}
@@ -980,6 +959,23 @@ export default function ParcoursOlfactif() {
                               </Card>
                             ))
                           )}
+                        </div>
+                      )}
+
+                      {/* Lot P : la suite du niveau affiché se demande au serveur. */}
+                      {levelQuery.hasNextPage && (
+                        <div className="flex flex-col items-center gap-2 py-4">
+                          <p className="text-sm text-muted-foreground">
+                            {levelShown} affichés sur {levelFound}
+                          </p>
+                          <Button
+                            variant="outline"
+                            onClick={() => levelQuery.fetchNextPage()}
+                            disabled={levelQuery.isFetchingNextPage}
+                          >
+                            {levelQuery.isFetchingNextPage && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                            Afficher les suivantes
+                          </Button>
                         </div>
                       )}
                     </ScrollArea>

@@ -3,6 +3,7 @@ import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { TerroirsMap } from "@/components/TerroirsMap";
 import { trpc } from "@/lib/trpc";
+import { useAllPlants } from "@/hooks/useAllPages";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -499,7 +500,7 @@ export default function Terroirs() {
   const [activeTab, setActiveTab] = useState("grid");
   
   const { data: terroirs, isLoading } = trpc.terroirs?.getAll.useQuery();
-  const { data: plants = [] } = trpc.plants?.list.useQuery();
+  const { data: plants = [] } = useAllPlants({ fields: ["name", "family", "category", "origin", "latitude", "longitude", "dominantMolecules", "chemotypes", "notes"] });
   const { data: plantTerroirs = [] } = trpc.plantTerroirs?.getAll.useQuery();
   
   // Extraire les pays uniques

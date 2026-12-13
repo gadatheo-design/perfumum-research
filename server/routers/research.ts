@@ -8,9 +8,14 @@ import { z } from "zod";
 import { getDb } from "../db";
 import { sqlLike, sqlLiteral } from "../db/sqlEscape";
 import { sql } from "drizzle-orm";
+import { sqlInt } from "../db/sqlInt";
 
 // Import the tables from schema
 import type { InferSelectModel } from "drizzle-orm";
+
+/** Liaisons transformation-recette par page, par défaut et au plus (lot P). */
+export const TRANSFORMATION_IMPACTS_PAR_PAGE = 50;
+export const TRANSFORMATION_IMPACTS_MAX = 200;
 
 // ─── Type helpers pour les résultats de requêtes SQL brutes ──────────────────
 /** Ligne générique retournée par db.execute(sql.raw(...)) */
@@ -1146,39 +1151,44 @@ export const researchRouter = router({
   /**
    * Get transformation impacts on recipes
    */
+  // Une page de liaisons et leur total (lot P, suite du 12.12) : la table
+  // compte 7 458 liaisons dans la vraie base, rendues d'un bloc elles pesaient
+  // 4,3 Mo. La page « Transformations moléculaires » les feuillette.
   getTransformationRecipeImpacts: publicProcedure
     .input(
       z.object({
-        transformationId: z.number().optional(),
-        recetteId: z.number().optional(),
+        transformationId: z.number().int().positive().optional(),
+        recetteId: z.number().int().positive().optional(),
         impactType: z.enum(['major', 'moderate', 'minor', 'trace']).optional(),
+        limit: z.number().int().min(1).max(TRANSFORMATION_IMPACTS_MAX).default(TRANSFORMATION_IMPACTS_PAR_PAGE),
+        offset: z.number().int().min(0).max(1_000_000).default(0),
       }).optional()
     )
     .query(async ({ input }) => {
+      const limit = input?.limit ?? TRANSFORMATION_IMPACTS_PAR_PAGE;
+      const offset = input?.offset ?? 0;
       try {
         const db = await getDb();
         if (!db) {
-          return { success: false, impacts: [], error: "Database connection failed" };
+          return { success: false, impacts: [], total: 0, limit, offset, error: "Database connection failed" };
         }
 
-        let whereClause = '';
-        const conditions: string[] = [];
-        
-        if (input?.transformationId) {
-          conditions.push(`tri.transformation_id = ${input.transformationId}`);
-        }
-        if (input?.recetteId) {
-          conditions.push(`tri.recette_id = ${input.recetteId}`);
-        }
-        if (input?.impactType) {
-          conditions.push(`tri.impact_type = ${sqlLiteral(input.impactType)}`);
-        }
-        
-        if (conditions.length > 0) {
-          whereClause = `WHERE ${conditions.join(' AND ')}`;
-        }
+        const conditions = [];
+        if (input?.transformationId) conditions.push(sql`tri.transformation_id = ${input.transformationId}`);
+        if (input?.recetteId) conditions.push(sql`tri.recette_id = ${input.recetteId}`);
+        if (input?.impactType) conditions.push(sql`tri.impact_type = ${input.impactType}`);
+        const where = conditions.length > 0 ? sql`WHERE ${sql.join(conditions, sql` AND `)}` : sql``;
+        const from = sql`
+          FROM transformation_recipe_impacts tri
+          JOIN molecular_transformations mt ON tri.transformation_id = mt.id
+          JOIN recettes r ON tri.recette_id = r.id
+          ${where}`;
 
-        const [result] = await db.execute(sql.raw(`
+        const [countRows] = (await db.execute(sql`SELECT COUNT(*) AS total ${from}`)) as unknown as [SqlRow[]];
+        const total = Number(countRows?.[0]?.total ?? 0);
+
+        // Entiers validés, écrits dans la requête : MySQL 8 refuse `LIMIT ?` préparé.
+        const [result] = (await db.execute(sql`
           SELECT 
             tri.id,
             tri.transformation_id,
@@ -1196,10 +1206,7 @@ export const researchRouter = router({
             mt.temperature_optimal,
             r.name as recette_name,
             r.category as recette_category
-          FROM transformation_recipe_impacts tri
-          JOIN molecular_transformations mt ON tri.transformation_id = mt.id
-          JOIN recettes r ON tri.recette_id = r.id
-          ${whereClause}
+          ${from}
           ORDER BY 
             CASE tri.impact_type 
               WHEN 'major' THEN 1 
@@ -1207,14 +1214,17 @@ export const researchRouter = router({
               WHEN 'minor' THEN 3 
               WHEN 'trace' THEN 4 
             END,
-            mt.source_molecule_name
+            mt.source_molecule_name,
+            tri.id
+          LIMIT ${sql.raw(String(sqlInt(limit, { min: 1, max: TRANSFORMATION_IMPACTS_MAX })))}
+          OFFSET ${sql.raw(String(sqlInt(offset, { min: 0, max: 1_000_000 })))}
         `)) as unknown as [SqlRow[]];
 
         const impacts = result as SqlRow[];
-        return { success: true, impacts };
+        return { success: true, impacts, total, limit, offset };
       } catch (error: unknown) {
         console.error("Error getting transformation recipe impacts:", error);
-        return { success: false, impacts: [], error: (error instanceof Error ? error.message : String(error)) };
+        return { success: false, impacts: [], total: 0, limit, offset, error: (error instanceof Error ? error.message : String(error)) };
       }
     }),
 

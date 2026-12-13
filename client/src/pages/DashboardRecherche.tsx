@@ -16,7 +16,7 @@ import { getGammeFromCategory } from "@/lib/gammeMapping";
 
 export default function DashboardRecherche() {
   const { data: recettes } = trpc.recettes?.list.useQuery();
-  const { data: molecules } = useAllMolecules();
+  const { data: molecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const { data: synergies } = trpc.synergies?.list.useQuery();
   const { data: prototypes } = trpc.prototypes?.list.useQuery();
 
