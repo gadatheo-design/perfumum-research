@@ -3,7 +3,7 @@ import { useState, useMemo } from "react";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/useDebounce";
 import { loadAllPages } from "@shared/loadAllPages";
-import { olfactiveText as getOlfactiveText } from "@shared/catalogueMolecules";
+import { bornesDuCurseur, CURSEURS_PAR_DEFAUT, olfactiveText as getOlfactiveText } from "@shared/catalogueMolecules";
 import { ViewToggle, useViewMode } from "@/components/ViewToggle";
 import { MoleculeListItem } from "@/components/MoleculeListItem";
 import { Link } from "wouter";
@@ -162,8 +162,10 @@ export default function Molecules() {
   const olfactiveProfiles = facets?.olfactiveProfiles ?? [];
 
   // Filtres envoyés au serveur. Les conditions sont celles de l'ancienne page
-  // (shared/catalogueMolecules.ts) ; les bornes des curseurs partent toujours,
-  // comme elle les appliquait toujours.
+  // (shared/catalogueMolecules.ts). Un curseur n'envoie ses bornes que si la
+  // personne l'a déplacé : à sa position de départ, il n'écarte aucune
+  // molécule (décision de Ted, 13.12 ; la plage de concentration cachait 17
+  // molécules de la vraie base).
   const filters = useMemo(() => {
     const chemicalFamilyId = parseInt(chemicalFamilyFilter);
     return {
@@ -172,19 +174,19 @@ export default function Molecules() {
       chemicalClass: chemicalClassFilter !== "all" ? chemicalClassFilter : undefined,
       chemicalFamilyId: chemicalFamilyFilter !== "all" && !isNaN(chemicalFamilyId) ? chemicalFamilyId : undefined,
       profiles: selectedProfiles.length > 0 ? selectedProfiles : undefined,
-      concentration: concentrationRange,
+      concentration: bornesDuCurseur(concentrationRange, CURSEURS_PAR_DEFAUT.concentration),
       gamme: selectedGamme ?? undefined,
       percept: selectedPercept !== "all" ? selectedPercept : undefined,
       ifraStatus: ifraStatusFilter !== "all" ? ifraStatusFilter : undefined,
       validation: validationFilter !== "all" ? validationFilter : undefined,
-      radarIntensity: radarIntensityRange,
-      radarFreshness: radarFreshnessRange,
-      radarWarmth: radarWarmthRange,
-      radarSweetness: radarSweetnessRange,
-      radarSpiciness: radarSpicinessRange,
-      radarEarthiness: radarEarthinessRange,
-      boilingPoint: boilingPointRange,
-      molecularWeight: molecularWeightRange,
+      radarIntensity: bornesDuCurseur(radarIntensityRange, CURSEURS_PAR_DEFAUT.radar),
+      radarFreshness: bornesDuCurseur(radarFreshnessRange, CURSEURS_PAR_DEFAUT.radar),
+      radarWarmth: bornesDuCurseur(radarWarmthRange, CURSEURS_PAR_DEFAUT.radar),
+      radarSweetness: bornesDuCurseur(radarSweetnessRange, CURSEURS_PAR_DEFAUT.radar),
+      radarSpiciness: bornesDuCurseur(radarSpicinessRange, CURSEURS_PAR_DEFAUT.radar),
+      radarEarthiness: bornesDuCurseur(radarEarthinessRange, CURSEURS_PAR_DEFAUT.radar),
+      boilingPoint: bornesDuCurseur(boilingPointRange, CURSEURS_PAR_DEFAUT.boilingPoint),
+      molecularWeight: bornesDuCurseur(molecularWeightRange, CURSEURS_PAR_DEFAUT.molecularWeight),
     };
   }, [searchQuery, familyFilter, chemicalClassFilter, chemicalFamilyFilter, selectedProfiles, concentrationRange, selectedGamme,
       selectedPercept, ifraStatusFilter, validationFilter,
