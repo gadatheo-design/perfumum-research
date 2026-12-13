@@ -187,6 +187,24 @@ Elles sont au tableau de bord, dans la section « Bibliographie & Liaisons ». L
 | `pnpm rubriques --verifier` | À jour : 7 rubriques, 197 pages. |
 | `pnpm redirections --verifier` | À jour : 205 redirections. |
 
+### Après la mise à jour sur `main` (13.12, code de 7545a4e5 ; les commits suivants ne changent que l'inventaire et la documentation)
+
+| Commande | Résultat |
+|---|---|
+| `pnpm check` | Vert. |
+| `pnpm test` | Vert : 168 fichiers, 2 178 tests (1 ignoré). |
+| `pnpm test:litterature` | Vert : 2 fichiers, 34 tests. |
+| `pnpm test:sources` | Vert : 6 fichiers, 30 tests. |
+| `pnpm build:standalone` | Vert. |
+| `pnpm test:standalone` | Vert : 2 fichiers, 158 tests. |
+| `pnpm test:smoke` | Vert : 12 fichiers, 121 tests. |
+| `POIDS_EXIGER_ECHELLE=1 pnpm test:poids` | Vert : 4 fichiers, 63 tests, sur la base à l'échelle (113 460 liens de littérature projetés). 725 procédures publiques de lecture, 826 réponses pesées, aucune au-dessus de 2 Mo. |
+| `pnpm fil-ariane` | 413 pages, rien à réécrire. |
+| `pnpm rubriques --verifier` | À jour : 7 rubriques, 197 pages. |
+| `pnpm redirections --verifier` | À jour : 205 redirections. |
+
+Chaque suite sur base est jouée sur une base de test rechargée (`pnpm test:db:load`) ; le test du poids, sur une base à part chargée avec `TEST_DB_ECHELLE=reelle`.
+
 Les tests ne touchent jamais le réseau. Ils rejouent des réponses enregistrées :
 
 - Wikidata et Europe PMC, enregistrées pour le pilote ;
