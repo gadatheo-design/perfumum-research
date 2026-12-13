@@ -28,7 +28,7 @@ export default function MatriceSynergies() {
   const [filterLevel, setFilterLevel] = useState<CompatibilityLevel | "all">("all");
   
   // Charger tous les terpènes avec profils radar
-  const { data: allMolecules } = useAllMolecules();
+  const { data: allMolecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const { data: allSynergies } = trpc.terpeneSynergies.listAll.useQuery();
   
   const terpenes = allMolecules?.filter(m => 

@@ -15,12 +15,22 @@
  *    les fichiers « -retour.sql ») : les tables qu'elles créent restent
  *    vides, comme sur la vraie base au moment où la migration y est jouée.
  *
+ * Base à l'échelle (lot P) : TEST_DB_ECHELLE=reelle sème le nombre de lignes
+ * de deploy/test-db/echelle-reelle.json (7 473 molécules, 3 782 plantes,
+ * 492 recettes…), toujours synthétiques, pour mesurer le poids des réponses
+ * (pnpm mesure:reponses). Les identifiants de liaison y visent une ligne qui
+ * existe. Les textes libres d'une ligne sont allongés jusqu'à la taille
+ * moyenne d'une ligne réelle, quand le profil la donne (`octetsParLigne`,
+ * deploy/test-db/taille-des-lignes.mjs). Sans cette variable, rien ne
+ * change : trois lignes par table.
+ *
  * Garde-fou : le nom de la base doit se terminer par « _test ». Ce script
  * efface tout ; il ne doit jamais pouvoir viser une base réelle.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import mysql from "mysql2/promise";
+import { allongerLigne } from "./taille-des-lignes.mjs";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
 const url = process.env.DATABASE_URL;
@@ -44,6 +54,20 @@ if (!schemaFile) {
   process.exit(2);
 }
 const ROWS = Math.max(1, Number(process.env.TEST_DB_ROWS) || 3);
+
+// Base à l'échelle : nombre de lignes par table, lu dans un profil.
+const SCALE_NAME = process.env.TEST_DB_ECHELLE;
+let scale = null;
+if (SCALE_NAME) {
+  const scaleFile = path.resolve(import.meta.dirname, `echelle-${SCALE_NAME}.json`);
+  if (!/^[a-z0-9-]+$/.test(SCALE_NAME) || !existsSync(scaleFile)) {
+    console.error(`TEST_DB_ECHELLE=${SCALE_NAME} : profil deploy/test-db/echelle-${SCALE_NAME}.json introuvable.`);
+    process.exit(2);
+  }
+  scale = JSON.parse(readFileSync(scaleFile, "utf8"));
+}
+/** Nombre de lignes semées dans une table. */
+const rowsOf = table => (scale ? (scale.tables[table] ?? scale.autres) : ROWS);
 
 const conn = await mysql.createConnection({ uri: url, multipleStatements: true });
 const q = name => "`" + name.replaceAll("`", "``") + "`";
@@ -85,15 +109,20 @@ function byName(col, n) {
   if (/(^|_)smiles$/.test(c)) return ["CCO", "CC(C)=CCCC(C)=CC=O", "CC1=CCC(CC1)C(C)=C"][(n - 1) % 3];
   if (/qid$/.test(c)) return `Q${1000 + n}`;
   if (/^cas(_number)?$/.test(c)) return `${100 + n}-0${n}-${n}`;
-  if (/inchi_?key$/.test(c)) return `AAAAAAAAAAAAAA-BBBBBBBBBB-${String.fromCharCode(64 + n)}`;
+  if (/inchi_?key$/.test(c)) return `AAAAAAAAAAAAAA-BBBBBBBBBB-${String.fromCharCode(65 + ((n - 1) % 26))}`;
   if (/email/.test(c)) return `personne${n}@exemple.test`;
   if (/(url|link|href)$/.test(c)) return `https://exemple.test/${col.t}/${n}`;
   if (/^doi$/.test(c)) return `10.0000/exemple.${n}`;
   if (/latin_name|scientific_name/.test(c)) return `Exemplum fictum${n}`;
   if (/^(iso_)?country_code$/.test(c)) return ["FR", "CO", "BF"][(n - 1) % 3];
   if (/color|couleur/.test(c) && col.len && col.len <= 9) return "#6366f1";
+  // La page Molécules lit un nombre dans ce texte et ne garde que 0,0001 à 0,1 par défaut.
+  if (c === "concentration") return `0.0${((n - 1) % 9) + 1}%`;
   return null;
 }
+
+/** Jour du mois, valable quel que soit le rang de la ligne. */
+const day = n => String(((n - 1) % 28) + 1).padStart(2, "0");
 
 function value(col, n) {
   const named = ["varchar", "char", "text", "mediumtext", "longtext"].includes(col.type)
@@ -116,11 +145,11 @@ function value(col, n) {
     }
     case "timestamp":
     case "datetime":
-      return `2026-01-0${n} 12:00:00`;
+      return `2026-01-${day(n)} 12:00:00`;
     case "date":
-      return `2026-01-0${n}`;
+      return `2026-01-${day(n)}`;
     case "year":
-      return 2020 + n;
+      return 2020 + (n % 100);
     case "time":
       return "12:00:00";
     case "json":
@@ -158,12 +187,84 @@ for (const col of cols) {
   tables.get(col.t).push(col);
 }
 
+// Base à l'échelle : un identifiant de liaison vise une ligne qui existe.
+// La table visée vient de la clé étrangère, sinon du nom de la colonne.
+const targets = new Map();
+if (scale) {
+  const [fks] = await conn.query(
+    `SELECT table_name AS t, column_name AS c, referenced_table_name AS ref
+       FROM information_schema.key_column_usage
+      WHERE table_schema = ? AND referenced_table_name IS NOT NULL`,
+    [dbName]
+  );
+  for (const fk of fks) targets.set(`${fk.t}.${fk.c}`, fk.ref);
+}
+// Base à l'échelle : une mesure (pourcentage, note, axe d'un radar) reste entre
+// 1 et 100, comme dans la vraie base, au lieu de suivre le rang de la ligne.
+// Les colonnes d'un index unique gardent le rang : elles doivent rester distinctes.
+const uniques = new Set();
+if (scale) {
+  const [indexed] = await conn.query(
+    `SELECT table_name AS t, column_name AS c
+       FROM information_schema.statistics
+      WHERE table_schema = ? AND non_unique = 0`,
+    [dbName]
+  );
+  for (const index of indexed) uniques.add(`${index.t}.${index.c}`);
+}
+const MEASURES = ["int", "bigint", "smallint", "mediumint", "decimal", "float", "double"];
+const BY_COLUMN_NAME = [
+  [/^(plant|plante)(_id|Id)$/, "plants"],
+  [/^molecule\d?(_id|Id)$|^molecule[12]_id$/, "molecules"],
+  [/^(recette|recipe)(_id|Id)$/, "recettes"],
+];
+function scaledValue(col, n) {
+  if (col.type === "int" && col.c !== "id" && /(_id|Id)$/.test(col.c)) {
+    const target =
+      targets.get(`${col.t}.${col.c}`) ?? BY_COLUMN_NAME.find(([pattern]) => pattern.test(col.c))?.[1];
+    const rows = target && tables.has(target) ? rowsOf(target) : scale.autres;
+    // Une table vide dans le profil (molecule_recettes) : la liaison vise la ligne 1.
+    return rows > 0 ? ((n - 1) % rows) + 1 : 1;
+  }
+  if (MEASURES.includes(col.type) && col.c !== "id" && !uniques.has(`${col.t}.${col.c}`)) {
+    return value(col, ((n - 1) % 100) + 1);
+  }
+  return value(col, n);
+}
+
 let seeded = 0;
 const failures = [];
 for (const [table, columns] of tables) {
   if (table === "__drizzle_migrations") continue;
   const names = columns.map(c => q(c.c)).join(", ");
   const marks = columns.map(() => "?").join(", ");
+  if (scale) {
+    // Par paquets : des dizaines de milliers de lignes, une requête pour 500.
+    const rows = rowsOf(table);
+    const cible = scale.octetsParLigne?.[table];
+    // Colonnes laissées telles quelles : index unique, valeur que le code interprète.
+    const ecartees = new Set(
+      columns.filter(c => uniques.has(`${table}.${c.c}`) || byName(c, 1) !== null).map(c => c.c)
+    );
+    const ligne = n => {
+      const values = columns.map(c => scaledValue(c, n));
+      return cible ? allongerLigne(columns, values, cible, { ecartees }) : values;
+    };
+    for (let first = 1; first <= rows; first += 500) {
+      const batch = [];
+      for (let n = first; n < first + 500 && n <= rows; n++) batch.push(ligne(n));
+      try {
+        // IGNORE : une clé unique sur une colonne à peu de valeurs (booléen,
+        // énumération) refuse les lignes suivantes ; le compte dit ce qui est entré.
+        const [result] = await conn.query(`INSERT IGNORE INTO ${q(table)} (${names}) VALUES ?`, [batch]);
+        seeded += result.affectedRows;
+      } catch (error) {
+        failures.push(`${table} (lignes ${first}…) : ${error.message}`);
+        break;
+      }
+    }
+    continue;
+  }
   for (let n = 1; n <= ROWS; n++) {
     try {
       await conn.query(
@@ -184,7 +285,7 @@ for (const [table, columns] of tables) {
 const SPECIAL_CASES = [
   // Deux molécules de même nom (moleculeManager.getDuplicateGroups), dont une
   // sans QID Wikidata, ni numéro CAS, ni SMILES.
-  { table: "molecules", from: 1, set: { id: ROWS + 1, wikidata_qid: null, smiles: null, cas_number: null } },
+  { table: "molecules", from: 1, set: { id: rowsOf("molecules") + 1, wikidata_qid: null, smiles: null, cas_number: null } },
 ];
 for (const special of SPECIAL_CASES) {
   const columns = tables.get(special.table);

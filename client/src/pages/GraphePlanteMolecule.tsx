@@ -40,7 +40,13 @@ export default function GraphePlanteMolecule() {
   const [activeTab, setActiveTab] = useState("graph");
   
   // Récupérer toutes les liaisons plante-molécule
-  const { data: links, isLoading, refetch } = useAllPlantMoleculeLinks();
+  // Lot P : les colonnes que la page et le graphe lisent, pas les notes ni la source de chaque liaison.
+  const { data: links, isLoading, refetch } = useAllPlantMoleculeLinks({
+    fields: [
+      "plantName", "plantLatinName", "plantFamily", "moleculeName", "moleculeFamily",
+      "percentageMin", "percentageMax", "percentageTypical", "isSignature", "role",
+    ],
+  });
   
   // Statistiques de couverture
   const { data: stats } = trpc.linkingCoverage.getPlantMoleculeAuditStats.useQuery();

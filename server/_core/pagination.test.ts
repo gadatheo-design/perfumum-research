@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { PAGE_LIMIT_DEFAULT, PAGE_LIMIT_MAX, pageInput, sliceToPage, toPage } from "./pagination";
+import { MOLECULE_PAGES_SIZE } from "../../shared/loadAllPages";
+import {
+  MOLECULE_PAGE_LIMIT_MAX,
+  PAGE_LIMIT_DEFAULT,
+  PAGE_LIMIT_MAX,
+  moleculePageInput,
+  pageInput,
+  sliceToPage,
+  toPage,
+} from "./pagination";
 
 describe("pagination", () => {
   const schema = z.object(pageInput);
@@ -12,6 +21,15 @@ describe("pagination", () => {
     expect(schema.safeParse({ limit: PAGE_LIMIT_MAX + 1 }).success).toBe(false);
     expect(schema.safeParse({ limit: 0 }).success).toBe(false);
     expect(schema.safeParse({ offset: -1 }).success).toBe(false);
+  });
+
+  it("molécules, des lignes larges : 500 par page au plus, et le client demande des pages de cette taille (lot P)", () => {
+    const molecules = z.object(moleculePageInput);
+    expect(MOLECULE_PAGE_LIMIT_MAX).toBe(500);
+    expect(molecules.parse({})).toEqual({ limit: PAGE_LIMIT_DEFAULT, offset: 0 });
+    expect(molecules.safeParse({ limit: 500 }).success).toBe(true);
+    expect(molecules.safeParse({ limit: 501 }).success).toBe(false);
+    expect(MOLECULE_PAGES_SIZE).toBe(MOLECULE_PAGE_LIMIT_MAX);
   });
 
   it("annonce la page suivante tant qu'il reste des lignes", () => {

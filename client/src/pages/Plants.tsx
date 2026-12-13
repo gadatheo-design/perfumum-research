@@ -3,6 +3,7 @@ import { useState } from "react";
 import { safeJsonParse } from "@/lib/utils";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { useAllPlants } from "@/hooks/useAllPages";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -198,7 +199,7 @@ export default function Plants() {
   const [selectedAxis, setSelectedAxis] = useState<string>("all");
   const [selectedFamily, setSelectedFamily] = useState<string>("all");
 
-  const { data: plants, isLoading } = trpc.plants?.list.useQuery();
+  const { data: plants, isLoading } = useAllPlants({ fields: ["name", "latinName", "family", "category", "origin", "olfactiveSignature", "dominantMolecules", "chemotypes", "climaticAxis", "botanicalStates", "notes", "imageUrl"] });
   const { data: families } = trpc.plants?.listFamilies.useQuery();
 
   // Filter plants
@@ -515,7 +516,7 @@ function BotanicalGallery() {
   const { data: dbImages, isLoading, refetch } = trpc.gallery.list.useQuery();
   
   // Récupérer les plantes pour le lien
-  const { data: plants } = trpc.plants?.list.useQuery();
+  const { data: plants } = useAllPlants({ fields: ["name", "latinName", "family", "category", "origin", "olfactiveSignature", "dominantMolecules", "chemotypes", "climaticAxis", "botanicalStates", "notes", "imageUrl"] });
 
   // Mutation pour uploader une image
   const uploadMutation = trpc.upload.galleryImage.useMutation({

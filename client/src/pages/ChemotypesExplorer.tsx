@@ -21,6 +21,7 @@ import {
   Filter,
   Info
 } from "lucide-react";
+import { useAllPlants } from "@/hooks/useAllPages";
 
 interface Chemotype {
   name: string;
@@ -45,10 +46,10 @@ export default function ChemotypesExplorer() {
   const [expandedPlant, setExpandedPlant] = useState<number | null>(null);
 
   // Récupérer les plantes avec chémotypes
-  // `plants.list` ne prend aucun argument et renvoie directement le tableau
-  // des plantes. Le code lisait `plantsData.plants`, toujours `undefined` :
-  // la page n'affichait jamais un seul chémotype.
-  const { data: plantsData, isLoading } = trpc.plants.list.useQuery();
+  // Le code lisait `plantsData.plants`, toujours `undefined` : la page
+  // n'affichait jamais un seul chémotype. Lot P : seules les colonnes lues
+  // sont demandées, par pages (la table entière pesait 6,2 Mo).
+  const { data: plantsData, isLoading } = useAllPlants({ fields: ["name", "latinName", "family", "chemotypes"] });
 
   // Filtrer et transformer les données
   const plantsWithChemotypes = useMemo(() => {

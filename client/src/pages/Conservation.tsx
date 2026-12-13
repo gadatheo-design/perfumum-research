@@ -1,7 +1,10 @@
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
+import { keepPreviousData } from "@tanstack/react-query";
 import { trpc } from "@/lib/trpc";
+import { useDebounce } from "@/hooks/useDebounce";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -121,6 +124,8 @@ function CITESBadge({ appendix }: { appendix: string | null }) {
 }
 
 const STATUS_ORDER = ["EX", "EW", "CR", "EN", "VU", "NT", "DD", "LC"];
+/** Cartes demandées au serveur à chaque fois (lot P) ; « Afficher les suivantes » en ajoute autant. */
+const PAGE_SIZE = 48;
 
 // ─── Section molécules exclusives ───────────────────────────────────────────
 function ExclusiveMoleculesSection() {
@@ -277,51 +282,40 @@ export default function Conservation() {
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterCites, setFilterCites] = useState<string>("all");
 
-  const { data: plantsData, isLoading } = trpc.plants.list.useQuery();
-
-  const threatened = useMemo(() => {
-    if (!plantsData) return [];
-    return (plantsData as any[]).filter(
-      (p) =>
-        p.conservation_status &&
-        p.conservation_status !== "NE" &&
-        p.conservation_status !== "LC"
-    );
-  }, [plantsData]);
-
-  const filtered = useMemo(() => {
-    return threatened
-      .filter((p) => {
-        const matchSearch =
-          !search ||
-          p.name.toLowerCase().includes(search.toLowerCase()) ||
-          ((p as any).latin_name || "").toLowerCase().includes(search.toLowerCase());
-        const matchStatus =
-          filterStatus === "all" || p.conservation_status === filterStatus;
-        const matchCites =
-          filterCites === "all" ||
-          (filterCites === "yes"
-            ? p.cites_appendix && p.cites_appendix !== "NONE" && p.cites_appendix !== "NULL"
-            : !p.cites_appendix || p.cites_appendix === "NONE" || p.cites_appendix === "NULL");
-        return matchSearch && matchStatus && matchCites;
-      })
-      .sort((a: any, b: any) => {
-        const ia = STATUS_ORDER.indexOf(a.conservation_status || "");
-        const ib = STATUS_ORDER.indexOf(b.conservation_status || "");
-        if (ia !== ib) return ia - ib;
-        return a.name.localeCompare(b.name);
-      });
-  }, [threatened, search, filterStatus, filterCites]);
-
-  // Stats
-  const stats = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const p of threatened) {
-      const s = p.conservation_status || "DD";
-      counts[s] = (counts[s] || 0) + 1;
+  // Lot P : la page ne télécharge plus toutes les plantes. Le serveur choisit
+  // les espèces menacées (statut UICN autre que NE et LC), les filtre, les
+  // trie de la plus menacée à la moins menacée et renvoie une page de cartes
+  // avec le total (plants.catalogueConservation). Les décomptes par statut
+  // viennent de plants.catalogueFacets.
+  const { data: facets } = trpc.plants.catalogueFacets.useQuery(undefined, { staleTime: 5 * 60_000 });
+  const filters = useMemo(
+    () => ({
+      search: search || undefined,
+      status: filterStatus !== "all" ? filterStatus : undefined,
+      cites: filterCites === "yes" || filterCites === "no" ? (filterCites as "yes" | "no") : undefined,
+    }),
+    [search, filterStatus, filterCites]
+  );
+  // Une requête par pause dans la saisie.
+  const sentFilters = useDebounce(filters, 250);
+  const catalogue = trpc.plants.catalogueConservation.useInfiniteQuery(
+    { ...sentFilters, limit: PAGE_SIZE },
+    {
+      getNextPageParam: lastPage => lastPage.nextOffset ?? undefined,
+      placeholderData: keepPreviousData,
     }
-    return counts;
-  }, [threatened]);
+  );
+  const isLoading = catalogue.isLoading;
+
+  // Les cartes déjà reçues, et le total donné par le serveur.
+  const filtered = useMemo(
+    () => catalogue.data?.pages.flatMap(page => page.items) ?? [],
+    [catalogue.data]
+  );
+  const totalFound = catalogue.data?.pages[0]?.total ?? 0;
+
+  // Espèces menacées par statut UICN : compté par le serveur.
+  const stats: Record<string, number> = facets?.conservation ?? {};
 
   return (
     <div className="min-h-screen bg-background">
@@ -401,7 +395,7 @@ export default function Conservation() {
           </Select>
         </div>
         <p className="text-sm text-muted-foreground mt-3">
-          {filtered.length} espèce{filtered.length > 1 ? "s" : ""} affichée{filtered.length > 1 ? "s" : ""}
+          {totalFound} espèce{totalFound > 1 ? "s" : ""} affichée{totalFound > 1 ? "s" : ""}
           {filterStatus !== "all" || filterCites !== "all" || search ? " (filtrées)" : ""}
         </p>
       </div>
@@ -424,7 +418,7 @@ export default function Conservation() {
             {filtered.map((plant: any) => {
               const cfg = UICN_CONFIG[plant.conservation_status || ""] || UICN_CONFIG["DD"];
               return (
-                <Link key={plant.id} href={`/matieres-premieres/${plant.id}`}>
+                <Link key={plant.id} href={`/matieres-premieres/${plant.id}`} className="w-full">
                   <Card className={`group cursor-pointer hover:shadow-md transition-all border-l-4 h-full ${cfg.border}`}>
                     <CardContent className="p-4 flex flex-col gap-3 h-full">
                       {/* Top row */}
@@ -471,6 +465,18 @@ export default function Conservation() {
                 </Link>
               );
             })}
+          </div>
+        )}
+
+        {/* Lot P : la suite de la liste se demande au serveur, 48 cartes à la fois. */}
+        {!isLoading && catalogue.hasNextPage && (
+          <div className="pt-8 text-center">
+            <p className="text-sm text-muted-foreground mb-3">
+              {filtered.length} espèces affichées sur {totalFound}
+            </p>
+            <Button variant="outline" onClick={() => catalogue.fetchNextPage()} disabled={catalogue.isFetchingNextPage}>
+              Afficher les suivantes
+            </Button>
           </div>
         )}
       </div>

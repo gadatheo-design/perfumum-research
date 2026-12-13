@@ -112,7 +112,7 @@ export default function AdminMoleculesIndex() {
   // Edit fields
   const [editFields, setEditFields] = useState<Partial<FullMolecule>>({});
 
-  const { data: molecules, isLoading, refetch } = useAllMolecules();
+  const { data: molecules, isLoading, refetch } = useAllMolecules({ fields: ["name", "iupacName", "casNumber", "family", "chemicalFormula", "olfactiveProfile", "notes", "therapeuticProperties", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "pubchemCid", "smiles", "chebiId", "wikidataQid"] });
 
   // Full molecule data for editing
   const { data: fullMolecule, isLoading: isLoadingFull } = trpc.moleculesAdmin?.getFullById.useQuery(

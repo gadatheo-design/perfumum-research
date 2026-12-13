@@ -104,7 +104,7 @@ function MoleculeSelector({
   const [searchQuery, setSearchQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
 
-  const { data: molecules, isLoading } = useAllMolecules();
+  const { data: molecules, isLoading } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "notes", "intensity", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
 
   const filteredMolecules = useMemo(() => {
     if (!molecules) return [];

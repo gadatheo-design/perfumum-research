@@ -1,0 +1,63 @@
+name: Poids des réponses et des pages
+
+# Lot P — charge le schéma réel dans MySQL 8 et le sème À L'ÉCHELLE de la
+# vraie base (7 473 molécules, 3 782 plantes, 492 recettes : lignes
+# synthétiques, deploy/test-db/echelle-reelle.json), puis :
+#   - pèse la réponse de chaque procédure publique de lecture : aucune ne
+#     dépasse 2 Mo (server/poids-des-reponses.test.ts) ;
+#   - ouvre les pages de liste dans Chromium : moins de 500 Ko de données au
+#     premier affichage (server/poids-des-pages.test.ts).
+# Aucune donnée réelle, aucun secret, aucune requête hors de la machine.
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: poids-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  poids:
+    name: Réponses de moins de 2 Mo, pages de liste de moins de 500 Ko (MySQL 8, Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: perfumum-test
+          MYSQL_DATABASE: perfumum_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pperfumum-test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      # Base jetable du service ci-dessus : ce mot de passe n'est pas un secret.
+      DATABASE_URL: mysql://root:perfumum-test@127.0.0.1:3306/perfumum_test
+      # Sans base à l'échelle, les deux tests échouent au lieu de se taire.
+      POIDS_EXIGER_ECHELLE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Charger le schéma et les lignes synthétiques, à l'échelle
+        run: pnpm test:db:load
+        env:
+          TEST_DB_ECHELLE: reelle
+      - name: Construire le site en mode autonome
+        run: pnpm build:standalone
+      - name: Installer Chromium
+        run: pnpm exec playwright-core install --with-deps chromium
+      - name: Poids des réponses et des pages
+        run: pnpm test:poids

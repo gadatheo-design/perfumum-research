@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useAllMolecules } from "@/hooks/useAllPages";
+import { useAllMolecules, useAllPlants } from "@/hooks/useAllPages";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -55,8 +55,8 @@ export default function RechercheProfilMoleculaire() {
   const [searchMode, setSearchMode] = useState<"any" | "all">("any");
 
   // Données
-  const { data: plants, isLoading: plantsLoading } = trpc.plants?.list.useQuery();
-  const { data: molecules, isLoading: moleculesLoading } = useAllMolecules();
+  const { data: plants, isLoading: plantsLoading } = useAllPlants({ fields: ["name", "latinName", "family", "olfactiveSignature", "dominantMolecules", "climaticAxis"] });
+  const { data: molecules, isLoading: moleculesLoading } = useAllMolecules({ fields: ["name", "family", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"] });
 
   // Filtrer les molécules pour l'autocomplétion
   const filteredMolecules = useMemo(() => {

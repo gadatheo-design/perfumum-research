@@ -10,7 +10,7 @@
  * qui y poussent, et les molécules qu'elles contiennent.
  */
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
@@ -276,6 +276,35 @@ function StatsBar({ stats }: { stats: any }) {
 }
 
 // Composant principal
+/** Lignes lues par liste à chaque appel (au plus CROSS_SEARCH_LISTE_MAX côté serveur). */
+const LIGNES_PAR_LISTE = 1000;
+type Offsets = { terroirs: number; plants: number; molecules: number };
+const AUCUN_DECALAGE: Offsets = { terroirs: 0, plants: 0, molecules: 0 };
+
+/** Position dans une liste coupée en tranches, et de quoi lire la suivante. */
+function SuiteDeListe({ total, decalage, lignes, onDecalage }: {
+  total: number;
+  decalage: number;
+  lignes: number;
+  onDecalage: (decalage: number) => void;
+}) {
+  if (total <= LIGNES_PAR_LISTE) return null;
+  const fin = decalage + lignes;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
+      <Button variant="outline" size="sm" disabled={decalage === 0} onClick={() => onDecalage(Math.max(0, decalage - LIGNES_PAR_LISTE))}>
+        Précédentes
+      </Button>
+      <span className="text-sm text-muted-foreground">
+        {decalage + 1} à {fin} sur {total}
+      </span>
+      <Button variant="outline" size="sm" disabled={fin >= total} onClick={() => onDecalage(decalage + LIGNES_PAR_LISTE)}>
+        Suivantes
+      </Button>
+    </div>
+  );
+}
+
 export default function CrossSearch() {
   const [filters, setFilters] = useState<FilterState>(initialFilters);
   const [activeTab, setActiveTab] = useState<"all" | "terroirs" | "plants" | "molecules">("all");
@@ -294,6 +323,14 @@ export default function CrossSearch() {
   // Récupérer les options de filtres
   const { data: filterOptions, isLoading: loadingOptions } = trpc.advancedSearch.getCrossSearchFilterOptions.useQuery();
 
+  // Chaque liste arrive par tranches de LIGNES_PAR_LISTE lignes (lot P) : sans
+  // filtre, les 7 474 molécules de la vraie base pesaient 2,7 Mo. Une
+  // nouvelle recherche repart de la première tranche.
+  const [offsets, setOffsets] = useState<Offsets>(AUCUN_DECALAGE);
+  useEffect(() => {
+    setOffsets(AUCUN_DECALAGE);
+  }, [filters.terroirCountries, filters.terroirClimates, filters.plantCategories, filters.plantFamilies, filters.moleculeFamilies, filters.chemicalClasses, debouncedSearch]);
+
   // Effectuer la recherche croisée
   const { data: searchResults, isLoading: loadingResults } = trpc.advancedSearch.crossSearch.useQuery({
     terroirCountries: filters.terroirCountries.length > 0 ? filters.terroirCountries : undefined,
@@ -304,7 +341,10 @@ export default function CrossSearch() {
     chemicalClasses: filters.chemicalClasses.length > 0 ? filters.chemicalClasses : undefined,
     searchQuery: debouncedSearch || undefined,
     includeRelations: true,
+    limit: LIGNES_PAR_LISTE,
+    offsets,
   });
+  const stats = searchResults?.stats;
 
   // Vérifier si des filtres sont actifs
   const hasActiveFilters = useMemo(() => {
@@ -548,7 +588,7 @@ export default function CrossSearch() {
                   <span className="hidden sm:inline">Terroirs</span>
                   {searchResults && (
                     <Badge variant="secondary" className="ml-1">
-                      {searchResults?.terroirs.length}
+                      {stats?.totalTerroirs}
                     </Badge>
                   )}
                 </TabsTrigger>
@@ -557,7 +597,7 @@ export default function CrossSearch() {
                   <span className="hidden sm:inline">Plantes</span>
                   {searchResults && (
                     <Badge variant="secondary" className="ml-1">
-                      {searchResults?.plants.length}
+                      {stats?.totalPlants}
                     </Badge>
                   )}
                 </TabsTrigger>
@@ -566,7 +606,7 @@ export default function CrossSearch() {
                   <span className="hidden sm:inline">Molécules</span>
                   {searchResults && (
                     <Badge variant="secondary" className="ml-1">
-                      {searchResults?.molecules.length}
+                      {stats?.totalMolecules}
                     </Badge>
                   )}
                 </TabsTrigger>
@@ -587,7 +627,7 @@ export default function CrossSearch() {
                       <div>
                         <h3 className="font-medium mb-3 flex items-center gap-2 text-emerald-600">
                           <MapPin className="h-4 w-4" />
-                          Terroirs ({searchResults?.terroirs.length})
+                          Terroirs ({stats?.totalTerroirs})
                         </h3>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <AnimatePresence mode="popLayout">
@@ -604,13 +644,13 @@ export default function CrossSearch() {
                             ))}
                           </AnimatePresence>
                         </div>
-                        {searchResults?.terroirs.length > 4 && (
+                        {(stats?.totalTerroirs ?? 0) > 4 && (
                           <Button
                             variant="ghost"
                             className="w-full mt-2"
                             onClick={() => setActiveTab("terroirs")}
                           >
-                            Voir tous les terroirs ({searchResults?.terroirs.length})
+                            Voir tous les terroirs ({stats?.totalTerroirs})
                             <ChevronRight className="h-4 w-4 ml-1" />
                           </Button>
                         )}
@@ -622,7 +662,7 @@ export default function CrossSearch() {
                       <div>
                         <h3 className="font-medium mb-3 flex items-center gap-2 text-green-600">
                           <Leaf className="h-4 w-4" />
-                          Plantes ({searchResults?.plants.length})
+                          Plantes ({stats?.totalPlants})
                         </h3>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <AnimatePresence mode="popLayout">
@@ -639,13 +679,13 @@ export default function CrossSearch() {
                             ))}
                           </AnimatePresence>
                         </div>
-                        {searchResults?.plants.length > 4 && (
+                        {(stats?.totalPlants ?? 0) > 4 && (
                           <Button
                             variant="ghost"
                             className="w-full mt-2"
                             onClick={() => setActiveTab("plants")}
                           >
-                            Voir toutes les plantes ({searchResults?.plants.length})
+                            Voir toutes les plantes ({stats?.totalPlants})
                             <ChevronRight className="h-4 w-4 ml-1" />
                           </Button>
                         )}
@@ -657,7 +697,7 @@ export default function CrossSearch() {
                       <div>
                         <h3 className="font-medium mb-3 flex items-center gap-2 text-purple-600">
                           <Atom className="h-4 w-4" />
-                          Molécules ({searchResults?.molecules.length})
+                          Molécules ({stats?.totalMolecules})
                         </h3>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <AnimatePresence mode="popLayout">
@@ -673,13 +713,13 @@ export default function CrossSearch() {
                             ))}
                           </AnimatePresence>
                         </div>
-                        {searchResults?.molecules.length > 4 && (
+                        {(stats?.totalMolecules ?? 0) > 4 && (
                           <Button
                             variant="ghost"
                             className="w-full mt-2"
                             onClick={() => setActiveTab("molecules")}
                           >
-                            Voir toutes les molécules ({searchResults?.molecules.length})
+                            Voir toutes les molécules ({stats?.totalMolecules})
                             <ChevronRight className="h-4 w-4 ml-1" />
                           </Button>
                         )}
@@ -688,9 +728,9 @@ export default function CrossSearch() {
 
                     {/* État vide */}
                     {searchResults && 
-                     searchResults?.terroirs.length === 0 && 
-                     searchResults?.plants.length === 0 && 
-                     searchResults?.molecules.length === 0 && (
+                     stats?.totalTerroirs === 0 && 
+                     stats?.totalPlants === 0 && 
+                     stats?.totalMolecules === 0 && (
                       <div className="text-center py-12">
                         <Search className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
                         <h3 className="text-lg font-medium mb-2">Aucun résultat</h3>
@@ -727,6 +767,12 @@ export default function CrossSearch() {
                         </AnimatePresence>
                       </div>
                     </ScrollArea>
+                    <SuiteDeListe
+                      total={stats?.totalTerroirs ?? 0}
+                      decalage={offsets.terroirs}
+                      lignes={searchResults?.terroirs.length ?? 0}
+                      onDecalage={decalage => setOffsets(prev => ({ ...prev, terroirs: decalage }))}
+                    />
                   </TabsContent>
                   </TabErrorBoundary>
 
@@ -749,6 +795,12 @@ export default function CrossSearch() {
                         </AnimatePresence>
                       </div>
                     </ScrollArea>
+                    <SuiteDeListe
+                      total={stats?.totalPlants ?? 0}
+                      decalage={offsets.plants}
+                      lignes={searchResults?.plants.length ?? 0}
+                      onDecalage={decalage => setOffsets(prev => ({ ...prev, plants: decalage }))}
+                    />
                   </TabsContent>
                   </TabErrorBoundary>
 
@@ -770,6 +822,12 @@ export default function CrossSearch() {
                         </AnimatePresence>
                       </div>
                     </ScrollArea>
+                    <SuiteDeListe
+                      total={stats?.totalMolecules ?? 0}
+                      decalage={offsets.molecules}
+                      lignes={searchResults?.molecules.length ?? 0}
+                      onDecalage={decalage => setOffsets(prev => ({ ...prev, molecules: decalage }))}
+                    />
                   </TabsContent>
                   </TabErrorBoundary>
                 </>

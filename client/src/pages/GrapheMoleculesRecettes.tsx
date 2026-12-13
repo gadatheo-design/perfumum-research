@@ -41,7 +41,7 @@ export default function GrapheMoleculesRecettes() {
   
   // Charger les données réelles via tRPC
   const { data: recettesData, isLoading: recettesLoading } = trpc.recettes.getAllWithMolecules.useQuery();
-  const { data: allMolecules } = useAllMolecules();
+  const { data: allMolecules } = useAllMolecules({ fields: ["name", "family", "chemicalFormula", "olfactiveProfile", "notes", "therapeuticProperties", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const terpenes = allMolecules?.filter((m: any) => [1, 2, 3, 4, 5, 6, 7].includes(m.id)) || [];
   
   useEffect(() => {

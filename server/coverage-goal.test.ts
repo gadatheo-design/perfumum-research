@@ -129,7 +129,7 @@ describe("Coverage Goal Features", () => {
 
   describe("molecules router", () => {
     it("should list all molecules", async () => {
-      const molecules = (await client.molecules.listPage.query({ limit: 1000 })).items;
+      const molecules = (await client.molecules.listPage.query({ limit: 500 })).items;
       
       expect(molecules).toBeDefined();
       expect(Array.isArray(molecules)).toBe(true);
@@ -143,7 +143,7 @@ describe("Coverage Goal Features", () => {
 
   describe("plants router", () => {
     it("should list all plants", async () => {
-      const plants = await client.plants.list.query();
+      const plants = (await client.plants.listPage.query({ limit: 500 })).items;
       
       expect(plants).toBeDefined();
       expect(Array.isArray(plants)).toBe(true);

@@ -19,7 +19,7 @@ import { trpc } from "@/lib/trpc";
 
 export default function AnalyticsDashboard() {
   // Récupérer les statistiques
-  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules({ fields: ["family", "olfactiveProfile", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"] });
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
 
   // Calculer les statistiques par famille

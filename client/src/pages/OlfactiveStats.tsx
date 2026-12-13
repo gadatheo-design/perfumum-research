@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 
 export default function OlfactiveStats() {
-  const { data: molecules } = useAllMolecules();
+  const { data: molecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "concentration", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles", "ifraStatus"] });
   const { data: flavornetStats } = trpc.flavornet.getEnrichmentStats.useQuery();
   const { data: ifraStats } = trpc.ifra.getEnrichmentStats.useQuery();
   const { data: availablePercepts } = trpc.flavornet.getUniquePercepts.useQuery();

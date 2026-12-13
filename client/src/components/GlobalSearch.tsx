@@ -12,6 +12,7 @@ import {
   Beaker,
   Droplets,
   Users,
+  Leaf,
   FileText,
   Clock,
   ArrowRight,
@@ -20,7 +21,7 @@ import {
 
 interface SearchResult {
   id: number;
-  type: "molecule" | "recette" | "civilisation" | "page";
+  type: "molecule" | "plante" | "recette" | "civilisation" | "page";
   title: string;
   subtitle?: string;
   path: string;
@@ -29,6 +30,8 @@ interface SearchResult {
 
 const STORAGE_KEY = "perfumum_search_history";
 const MAX_HISTORY = 5;
+/** Résultats demandés au serveur pour chaque type (son maximum). */
+const RESULTS_PER_TYPE = 20;
 
 // Fonction pour mettre en surbrillance le texte recherché
 function HighlightText({ text, query }: { text: string; query: string }) {
@@ -48,6 +51,11 @@ function HighlightText({ text, query }: { text: string; query: string }) {
       )}
     </>
   );
+}
+
+/** « 20 sur 132 » quand le serveur en a trouvé plus qu'il n'en renvoie, sinon le nombre affiché. */
+function countLabel(shown: number, total: number | undefined): string {
+  return total !== undefined && total > shown ? `${shown} sur ${total}` : String(shown);
 }
 
 export function GlobalSearch() {
@@ -111,24 +119,12 @@ export function GlobalSearch() {
     }
   }, [isOpen]);
 
-  // Recherche dans les molécules
-  // Recherche faite par le serveur (nom, nom IUPAC, CAS, famille, profil
-  // olfactif) : cinq lignes reviennent, au lieu de la table entière.
-  const { data: moleculePage, isLoading: loadingMolecules } = trpc.molecules.listPage.useQuery(
-    { search: debouncedQuery, limit: 5, fields: ["id", "name", "family"] },
-    { enabled: debouncedQuery.length > 0, placeholderData: previous => previous }
-  );
-
-  // Recherche dans les recettes (toutes les catégories)
-  const { data: recettes, isLoading: loadingRecettes } = trpc.recettes.list.useQuery(
-    {},
-    { enabled: debouncedQuery.length > 0 }
-  );
-  
-  // Recherche dans les accords
-  const { data: accords, isLoading: loadingAccords } = trpc.accords.list.useQuery(
-    undefined,
-    { enabled: debouncedQuery.length > 0 }
+  // Recherche faite par le serveur (lot P) : noms, synonymes, numéro CAS,
+  // sans casse ni accents. Vingt résultats par type reviennent, avec le
+  // total ; aucune liste n'est téléchargée pour être filtrée ici.
+  const { data: found, isLoading: loadingSearch } = trpc.search.rapide.useQuery(
+    { query: debouncedQuery.trim(), limit: RESULTS_PER_TYPE },
+    { enabled: debouncedQuery.trim().length > 0, placeholderData: previous => previous }
   );
 
   // Filtrer les résultats selon la query
@@ -136,10 +132,7 @@ export function GlobalSearch() {
 
   if (query.length > 0) {
     // Molécules
-    const filteredMolecules = moleculePage?.items ?? [];
-
-    filteredMolecules.forEach((m) => {
-      if (m.id === undefined) return;
+    (found?.molecules.items ?? []).forEach((m) => {
       results.push({
         id: m.id,
         type: "molecule",
@@ -150,13 +143,20 @@ export function GlobalSearch() {
       });
     });
 
-    // Recettes
-    const filteredRecettes = recettes?.filter((r) =>
-      r.name.toLowerCase().includes(query.toLowerCase()) ||
-      r.description?.toLowerCase().includes(query.toLowerCase())
-    ) || [];
+    // Plantes
+    (found?.plants.items ?? []).forEach((p) => {
+      results.push({
+        id: p.id,
+        type: "plante",
+        title: p.name ?? "",
+        subtitle: p.latinName || undefined,
+        path: `/plantes/${p.id}`,
+        icon: <Leaf className="h-4 w-4" />,
+      });
+    });
 
-    filteredRecettes.slice(0, 5).forEach((r) => {
+    // Recettes
+    (found?.recettes.items ?? []).forEach((r) => {
       results.push({
         id: r.id,
         type: "recette",
@@ -195,7 +195,7 @@ export function GlobalSearch() {
     });
   }
 
-  const isLoading = loadingMolecules || loadingRecettes || loadingAccords;
+  const isLoading = loadingSearch && debouncedQuery.trim().length > 0;
   
   // Liste plate de tous les résultats pour la navigation clavier
   const allResults = useMemo(() => results, [results]);
@@ -254,6 +254,7 @@ export function GlobalSearch() {
   // Grouper les résultats par type
   const groupedResults = {
     molecules: results.filter((r) => r.type === "molecule"),
+    plantes: results.filter((r) => r.type === "plante"),
     recettes: results.filter((r) => r.type === "recette"),
     pages: results.filter((r) => r.type === "page"),
   };
@@ -266,7 +267,7 @@ export function GlobalSearch() {
           <Search className="h-5 w-5 text-muted-foreground" />
           <Input
             ref={inputRef}
-            placeholder="Rechercher molécules, recettes, pages..."
+            placeholder="Rechercher molécules, plantes, recettes, pages..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -351,7 +352,7 @@ export function GlobalSearch() {
                   <div>
                     <div className="px-2 py-1 text-xs font-semibold text-muted-foreground flex items-center gap-2">
                       <Beaker className="h-3 w-3" />
-                      Molécules ({groupedResults.molecules.length})
+                      Molécules ({countLabel(groupedResults.molecules.length, found?.molecules.total)})
                     </div>
                     <div className="space-y-1">
                       {groupedResults.molecules.map((result, idx) => {
@@ -381,12 +382,47 @@ export function GlobalSearch() {
                   </div>
                 )}
 
+                {groupedResults.plantes.length > 0 && (
+                  <div>
+                    <Separator className="my-2" />
+                    <div className="px-2 py-1 text-xs font-semibold text-muted-foreground flex items-center gap-2">
+                      <Leaf className="h-3 w-3" />
+                      Plantes ({countLabel(groupedResults.plantes.length, found?.plants.total)})
+                    </div>
+                    <div className="space-y-1">
+                      {groupedResults.plantes.map((result, idx) => {
+                        const globalIndex = groupedResults.molecules.length + idx;
+                        return (
+                        <button
+                          key={`${result.type}-${result.id}`}
+                          onClick={() => handleSelect(result)}
+                          className={`w-full flex items-center justify-between gap-3 px-2 py-2 rounded transition-colors text-left group ${selectedIndex === globalIndex ? 'bg-primary/10 ring-1 ring-primary/30' : 'hover:bg-muted'}`}
+                        >
+                          <div className="flex items-center gap-3 flex-1 min-w-0">
+                            {result.icon}
+                            <div className="flex-1 min-w-0">
+                              <div className="text-sm font-medium truncate">
+                                <HighlightText text={result.title} query={query} />
+                              </div>
+                              {result.subtitle && (
+                                <div className="text-xs text-muted-foreground italic truncate">{result.subtitle}</div>
+                              )}
+                            </div>
+                          </div>
+                          <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
                 {groupedResults.recettes.length > 0 && (
                   <div>
                     <Separator className="my-2" />
                     <div className="px-2 py-1 text-xs font-semibold text-muted-foreground flex items-center gap-2">
                       <Droplets className="h-3 w-3" />
-                      Recettes ({groupedResults.recettes.length})
+                      Recettes ({countLabel(groupedResults.recettes.length, found?.recettes.total)})
                     </div>
                     <div className="space-y-1">
                       {groupedResults.recettes.map((result) => (

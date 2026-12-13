@@ -48,7 +48,8 @@ export function usePrefetch() {
 
       timeoutRef.current = setTimeout(() => {
         prefetchedCache.add(key);
-        utils.plants.list.prefetch();
+        // Première page seulement : la table entière (6,2 Mo) n'est plus servie d'un bloc.
+        utils.plants.listPage.prefetch();
       }, PREFETCH_DELAY);
     },
     [utils]
@@ -99,7 +100,8 @@ export function usePrefetch() {
 
     timeoutRef.current = setTimeout(() => {
       prefetchedCache.add(key);
-      utils.plants.list.prefetch();
+      // Première page seulement : la table entière (6,2 Mo) n'est plus servie d'un bloc.
+        utils.plants.listPage.prefetch();
     }, PREFETCH_DELAY);
   }, [utils]);
 

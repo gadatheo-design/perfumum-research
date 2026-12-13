@@ -608,25 +608,35 @@ export async function getAllRecettesWithMolecules() {
     .from(recettes)
     .where(eq(recettes.category, "resine_cbd"));
   
-  const result = await Promise.all(
-    recettesCBD.map(async (recette) => {
-      const mols = await db
-        .select({
-          molecule: molecules,
-          proportion: moleculesRecettes.proportion,
-        })
-        .from(moleculesRecettes)
-        .innerJoin(molecules, eq(moleculesRecettes.moleculeId, molecules.id))
-        .where(eq(moleculesRecettes.recetteId, recette.id));
-      
-      return {
-        recette,
-        molecules: mols,
-      };
+  if (recettesCBD.length === 0) return [];
+
+  // Lot P : une seule requête pour toutes les liaisons (il y en avait une par
+  // recette), et la molécule réduite à son identité. La réponse portait
+  // chaque molécule entière autant de fois qu'elle est liée (5,3 Mo au 24.11).
+  const links = await db
+    .select({
+      recetteId: moleculesRecettes.recetteId,
+      molecule: {
+        id: molecules.id,
+        name: molecules.name,
+        casNumber: molecules.casNumber,
+        family: molecules.family,
+      },
+      proportion: moleculesRecettes.proportion,
     })
-  );
-  
-  return result;
+    .from(moleculesRecettes)
+    .innerJoin(molecules, eq(moleculesRecettes.moleculeId, molecules.id))
+    .where(inArray(moleculesRecettes.recetteId, recettesCBD.map(recette => recette.id)))
+    .orderBy(asc(moleculesRecettes.recetteId), asc(moleculesRecettes.id));
+
+  const byRecette = new Map<number, { molecule: (typeof links)[number]["molecule"]; proportion: (typeof links)[number]["proportion"] }[]>();
+  for (const { recetteId, molecule, proportion } of links) {
+    const list = byRecette.get(recetteId) ?? [];
+    list.push({ molecule, proportion });
+    byRecette.set(recetteId, list);
+  }
+
+  return recettesCBD.map(recette => ({ recette, molecules: byRecette.get(recette.id) ?? [] }));
 }
 
 

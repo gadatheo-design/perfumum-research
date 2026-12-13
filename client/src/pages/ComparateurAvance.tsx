@@ -40,7 +40,7 @@ export default function ComparateurAvance() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedEntities, setSelectedEntities] = useState<SelectedEntity[]>([]);
   
-  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
   
   const filteredMolecules = useMemo(() => {

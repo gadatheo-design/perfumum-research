@@ -9,7 +9,7 @@ import { MoleculeListLinks } from "@/components/MoleculeLink";
 
 export default function GammeRaretes() {
   // Récupérer les molécules de la gamme Raretés
-  const { data: molecules } = useAllMolecules();
+  const { data: molecules } = useAllMolecules({ fields: ["name", "family", "chemicalFormula", "olfactiveProfile", "notes", "volatility", "intensity", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"] });
   
   const raretesMolecules = molecules?.filter(m => 
     ["Oud (Agarwood)", "Absolue d'Iris (Orris Butter)", "Ambre Gris (Ambergris)", 
