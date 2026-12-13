@@ -418,6 +418,17 @@ linkingCoverage.getPlantMoleculeAuditStats	publique	les deux	/graphe-plante-mole
 linkingCoverage.getStats	admin	admin		/admin/liaisons /admin/liaisons/objectif-couverture			non mesurée (réservée)	réservée
 linkingCoverage.previewAutoLink	admin	admin		/admin/liaisons			non mesurée (réservée)	réservée
 linkingCoverage.previewPlantMoleculeAutoLink	admin	admin		/admin/liaisons			non mesurée (réservée)	réservée
+litterature.controle.echantillon	admin	admin		/admin/bibliographie/controle			non mesurée (réservée)	réservée
+litterature.controle.justesse	admin	admin		/admin/bibliographie/controle			non mesurée (réservée)	réservée
+litterature.file.etat	admin	admin		/admin/bibliographie/file			non mesurée (réservée)	réservée
+litterature.liens.liste	admin	admin		/admin/bibliographie/controle			non mesurée (réservée)	réservée
+litterature.lots.journal	admin	admin		/admin/bibliographie/controle /admin/bibliographie/file /admin/bibliographie/lotus			non mesurée (réservée)	réservée
+litterature.lots.liste	admin	admin		/admin/bibliographie/controle /admin/bibliographie/lotus			non mesurée (réservée)	réservée
+litterature.lotus.apercu	admin	admin		/admin/bibliographie/lotus			non mesurée (réservée)	réservée
+litterature.lotus.lectures	admin	admin		/admin/bibliographie/lotus			non mesurée (réservée)	réservée
+litterature.parEntite	publique	publiques	/axes-recherche/:code /molecules/:id /plantes/:id				réponse lue	publique
+litterature.reglages.lire	admin	admin		/admin/bibliographie/file			non mesurée (réservée)	réservée
+litterature.retrait.apercu	admin	admin		/admin/bibliographie/controle			non mesurée (réservée)	réservée
 lotus.getStats	admin	admin		/admin/lotus-batch			non mesurée (réservée)	réservée
 lotus.previewPlant	publique	aucune					réponse lue	publique
 lotusEnrichment.getGenusSpecies	admin	admin		/admin/lotus-batch-genus			non mesurée (réservée)	réservée
