@@ -2,6 +2,8 @@
 
 Branche `claude/lot-l3-liens-litterature`, partie de `main` (62ea70a5) le 12.12.2026. Pull request en brouillon : « Lot L3 — liens automatiques de la littérature ». Non fusionnée.
 
+**Migration : le fichier n'a pas changé depuis le 12.12** (`deploy/schema/migrations/2026-12-12-lot-l3-liens-litterature.sql`, dernier commit `ae99c51d`). La suite du 13.12 ne le modifie pas : c'est cette version que Ted applique sur TiDB.
+
 ## En bref
 
 - Ted a jugé le pilote le 12.12 (145 candidats tirés au hasard, règle fixée avant le jugement). Les méthodes A (LOTUS par Wikidata, 30/30), B (OpenAlex, phrases exactes, 29/30), C (annotations Europe PMC, 30/30) et E (recherche sémantique sur un axe, 25/25, AX8 seulement) posent désormais des liens **automatiques, étiquetés comme tels**. D (liens déjà en base) ne change pas.
@@ -154,6 +156,11 @@ L'entité en cours reste alors en attente.
 | ec7596fa | Pages `/admin/bibliographie/lotus`, `/admin/bibliographie/file`, `/admin/bibliographie/controle` ; bouton du pilote ; trois lignes au plan du site ; fil d'Ariane refait. | `pnpm test` vert ; `pnpm fil-ariane`, `pnpm rubriques --verifier`, `pnpm redirections --verifier`. |
 | dfafebdb | La présence des tables se vérifie par une requête vide sur chacune, plus par `information_schema` (MySQL y lève en interne l'erreur 3554, que le test de fumée compte). Seule une table absente rend « absente » ; toute autre erreur remonte. | `pnpm test:smoke` échouait avant (« 3554 ER_NO_SYSTEM_TABLE_ACCESS ×6 » sur `litterature.parEntite`) ; vert après. |
 | adfa0740 | Rapport, `CLAUDE.md` (commande `pnpm test:litterature`, note du lot L3, ligne du tableau des lots). | — |
+| dc4b1b58 | Rapport : résultats du garde-fou et du test de fumée. | — |
+| 4d52aa9c | **Suite du 13.12.** `main` fusionnée dans la branche, après les pull requests #15 (correspondance des axes) et #10 (lot P). Un seul conflit, dans `CLAUDE.md` (tableau des lots) : les deux lignes gardées, P puis L3. Le plan du site n'a pas bougé dans `main` : toujours 491 lignes. | `pnpm fil-ariane` (413 pages, rien à réécrire), `pnpm rubriques --verifier`, `pnpm redirections --verifier` : à jour. |
+| b84a5004 | Tests des liens de littérature de la base à l'échelle : `server/projection-litterature.test.ts` (sans base) et un cas dans `server/base-a-l-echelle.test.ts`. Échouent : module absent. | Échec attendu. |
+| 7545a4e5 | Base à l'échelle : 30 liens de littérature par plante (`deploy/test-db/projection-litterature.mjs`, appelé par le chargeur après les migrations, seulement avec `TEST_DB_ECHELLE`). | 5 tests sans base verts ; base à l'échelle chargée (113 460 liens) ; `POIDS_EXIGER_ECHELLE=1 pnpm test:poids` vert. |
+| b77b465c | Inventaire des procédures rejoué (`pnpm inventaire:procedures`, base de test avec les deux migrations) : onze lignes de plus. `litterature.parEntite` est la seule publique, sans champ sensible ni table réservée ; les dix autres sont réservées. | — |
 
 ### Le plan du site
 
@@ -187,6 +194,28 @@ Les tests ne touchent jamais le réseau. Ils rejouent des réponses enregistrée
 
 Aucune donnée de Ted n'est dans le dépôt.
 
+## Suite du 13.12 : le poids de l'onglet « Littérature »
+
+Le lot P a ajouté le test du poids (`pnpm test:poids`) : sur une base « à l'échelle », aucune lecture publique ne renvoie plus de 2 Mo. Mais `litterature_liens` naît d'une migration du lot L3 : elle n'est ni sur la copie du 14.11, ni dans le relevé de Cowork, et le chargeur laisse vide une table créée par une migration. L'onglet aurait été pesé sur une table vide.
+
+Le chargeur y sème donc, à l'échelle seulement, un **volume projeté, pas relevé** :
+
+- 30 liens par plante, soit 113 460 lignes pour 3 782 plantes : 10 « rapporté dans » (A, sur le couple plante–molécule), 10 B et 10 C « repérés automatiquement » ;
+- tous au statut « automatique », donc publics ;
+- les liens B et C avec un extrait d'environ 1 600 caractères et la licence `cc-by`, le cas le plus lourd : la page rend alors le résumé entier.
+
+Le profil relevé (`deploy/test-db/echelle-reelle.json`) n'est pas touché : il ne change qu'avec des comptes de la vraie base. La projection est écrite à part, dans `deploy/test-db/projection-litterature.mjs`.
+
+Mesure sur cette base, pour la plante 1 et la molécule 1 :
+
+| Appel | Liens | Poids |
+|---|---|---|
+| plante, « Articles repérés automatiquement », page 1 | 20 (une page pleine) | 11,1 Ko |
+| plante, « Rapporté dans » | 10 | 4,8 Ko |
+| molécule, « Rapporté dans » | 6 | 3,0 Ko |
+
+Les résumés de la base à l'échelle sont courts (ceux de `bibliography_entries`, allongés à la taille moyenne relevée). Le pire cas est borné par construction : 20 liens par page, un extrait coupé à 320 caractères, un résumé coupé à 20 000 caractères. Cela fait environ 420 Ko de résumés et d'extraits en caractères latins, et 1,6 Mo dans le cas extrême où chaque caractère pèserait quatre octets. C'est sous 2 Mo, mais sans grande marge dans ce cas extrême : à surveiller si l'on allonge la page ou le résumé.
+
 ## Ce qui n'a pas pu être vérifié
 
 - **L'export LOTUS de Zenodo** : hôte refusé par le réseau de cet environnement. Le choix de l'étape 0 ne repose donc pas sur une mesure de cette voie.
@@ -200,7 +229,7 @@ Aucune donnée de Ted n'est dans le dépôt.
 - **La justesse d'E** n'a été mesurée que sur l'axe AX8. Elle s'applique à tous les axes, comme le veut la décision ; le contrôle par échantillon dira si cela tient.
 - **D ne change pas** dans ce lot, comme demandé.
 - **Les liens créés en masse le 4 mars** (10 923 dans `bibliography_entity_links`) ne sont pas touchés.
-- **Hors périmètre, relevé sans corriger** : le doublon AX1 de `research_axes` (lot L2, script des axes en attente de Ted) porte des axes sur lesquels E peut tourner ; un passage de la file sur les deux AX1 fera deux séries de suggestions.
+- **Hors périmètre, relevé sans corriger** : le doublon AX1 de `research_axes` (lot L2 ; la correspondance des axes est validée et fusionnée par la pull request #15, mais le script ne s'applique qu'à la main sur la base) porte des axes sur lesquels E peut tourner ; un passage de la file sur les deux AX1 fera deux séries de suggestions.
 
 ## Marche à suivre pour Ted
 
