@@ -17,13 +17,21 @@ name: Image Docker
 #     (claude/ma-branche → claude-ma-branche) ;
 #   - sha-<commit complet>, qui ne bouge jamais : c'est elle qu'il faut
 #     utiliser pour un retour en arrière.
-# `latest` reste réservée à main.
 #
-# Déploiement automatique (lot E0), sur main seulement : si le secret
-# RENDER_DEPLOY_HOOK_URL existe, le travail « Déployer sur Render » attend que
-# le garde-fou du mode autonome soit vert sur le même commit, puis demande à
-# Render de déployer l'image sha-<commit> qui vient d'être publiée. Sans le
-# secret, il ne fait rien. Détail : docs/DEPLOIEMENT.md, étape 9.
+# `latest` n'est pas posée ici : elle désigne la dernière version de main
+# validée par le garde-fou. C'est l'image inscrite dans les réglages de
+# Render, qui la reprend quand il redéploie de lui-même (variable modifiée,
+# « Manual Deploy », reprise après une suspension).
+#
+# Travail « Déployer sur Render », sur main seulement :
+#   1. attendre que le garde-fou du mode autonome soit vert sur le même
+#      commit (s'il échoue, rien n'est marqué ni déployé) ;
+#   2. marquer l'image sha-<commit> comme latest ;
+#   3. si le secret RENDER_DEPLOY_HOOK_URL existe, demander à Render de
+#      déployer l'image sha-<commit>.
+# Les étapes 1 et 2 tournent même sans le secret. Une exécution remplacée par
+# une plus récente est annulée (concurrency) : elle ne marque jamais latest.
+# Détail : docs/DEPLOIEMENT.md, étapes 3 et 9.
 
 on:
   push:
@@ -76,7 +84,6 @@ jobs:
             type=ref,event=branch
             type=semver,pattern={{version}}
             type=sha,format=long
-            type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Construire (et publier hors pull request)
         uses: docker/build-push-action@v6
@@ -110,15 +117,18 @@ jobs:
             echo "${{ steps.meta.outputs.tags }}"
             echo '```'
             echo ""
-            echo "Pour déployer sur le VPS :"
+            echo "Sur main, l'étiquette latest n'est posée qu'après le garde-fou,"
+            echo "par le travail « Déployer sur Render »."
+            echo ""
+            echo "Pour déployer cette image sur le VPS :"
             echo '```bash'
-            echo "# dans .env : APP_IMAGE=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"
+            echo "# dans .env : APP_IMAGE=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ github.sha }}"
             echo "docker compose pull app && docker compose up -d app"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
   deployer:
-    name: Déployer sur Render (main, si le hook est configuré)
+    name: Déployer sur Render (main ; latest après le garde-fou)
     needs: build
     # main seulement. Les branches de travail publient une image d'essai, que
     # personne ne déploie d'office ; une pull request ne publie rien.
@@ -130,6 +140,8 @@ jobs:
       contents: read
       # Lire l'état du garde-fou sur le même commit.
       actions: read
+      # Marquer l'image validée comme latest sur GHCR.
+      packages: write
 
     steps:
       - name: Le hook est-il configuré ?
@@ -147,13 +159,27 @@ jobs:
           fi
 
       - uses: actions/checkout@v4
-        if: steps.hook.outputs.present == 'oui'
 
       - name: Attendre le garde-fou sur ce commit
-        if: steps.hook.outputs.present == 'oui'
+        # Toujours, même sans le hook : latest n'est posée qu'après lui. S'il
+        # échoue, les étapes suivantes ne tournent pas.
         env:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/attendre-garde-fou.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+
+      - name: Authentification au registre
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Marquer l'image validée comme latest
+        # Aucune reconstruction : latest devient un second nom de l'image
+        # sha-<commit> déjà publiée. Un nom d'image s'écrit en minuscules.
+        run: |
+          docker buildx imagetools create --tag "${REGISTRY}/${IMAGE_NAME,,}:latest" "${REGISTRY}/${IMAGE_NAME,,}:sha-${GITHUB_SHA}"
+          echo "latest → sha-${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Demander le déploiement à Render
         if: steps.hook.outputs.present == 'oui'
