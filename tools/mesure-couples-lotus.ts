@@ -64,7 +64,11 @@ function avecIdentifiant(name: string, id: number, entite: "plante" | "molécule
   const minimal = synthesizeInput(name);
   if (!minimal.found) return undefined;
   const input = minimal.input;
-  if (typeof input === "number") return id;
+  // Un identifiant seul : la plante pour une procédure de plantes, la molécule pour une procédure de molécules.
+  if (typeof input === "number") {
+    const vers = /molecul/i.test(name) ? "molécule" : /plant/i.test(name) ? "plante" : null;
+    return vers === null || vers === entite ? id : undefined;
+  }
   if (!input || typeof input !== "object" || Array.isArray(input)) return undefined;
   const vise = entite === "plante" ? CHAMP_PLANTE : CHAMP_MOLECULE;
   let remplace = false;

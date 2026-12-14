@@ -14,7 +14,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { TRPCError } from "@trpc/server";
-import { COUPLES_PAGE_DEFAUT, COUPLES_PAGE_MAX } from "./db/couplesParPages";
+import { COUPLES_PAGE_DEFAUT, COUPLES_PAGE_MAX, LIENS_DU_GRAPHE_MAX, liensPlanteMolecule } from "./db/couplesParPages";
 import { appRouter } from "./routers";
 import { createPublicContext } from "./test-support/appel-procedures";
 import { sql } from "./test-support/litterature/base";
@@ -168,6 +168,29 @@ describe("couples plante–molécule par pages", () => {
       expect(r.resume[cle]).toBeGreaterThanOrEqual(0);
       expect(r.resume[cle]).toBeLessThanOrEqual(attendu.length);
     }
+  });
+
+  // À K = 5, networkGraph.getFilteredNetworkData rendait 3,08 Mo (34 813 liens plante–molécule).
+  it("les liens plante–molécule du graphe : une seule requête, bornés, avec le total exact", async () => {
+    const tous = await liensPlanteMolecule([molecule], 10_000);
+    const attendu = await attendus("molécule");
+    expect(tous.total).toBe(attendu.length);
+    expect(tous.tronques).toBe(false);
+    expect(tous.liens.map(l => l.plantId).sort((a, b) => a - b)).toEqual(attendu);
+    const deux = await liensPlanteMolecule([molecule], 2);
+    expect(deux.liens).toHaveLength(2);
+    expect(deux.total).toBe(attendu.length);
+    expect(deux.tronques).toBe(true);
+    expect(await liensPlanteMolecule([], 10)).toEqual({ liens: [], total: 0, tronques: false });
+  });
+
+  it("networkGraph.getFilteredNetworkData dit le total de ses liens plante–molécule, et n'en rend pas plus que le plafond", async () => {
+    const r = await appelant().networkGraph.getFilteredNetworkData({});
+    expect(LIENS_DU_GRAPHE_MAX).toBeLessThanOrEqual(10_000);
+    const pm = r.links.filter((l: { type: string }) => l.type === "plant-molecule");
+    expect(pm.length).toBeLessThanOrEqual(LIENS_DU_GRAPHE_MAX);
+    expect(r.liensPlanteMolecule).toEqual({ total: expect.any(Number), rendus: pm.length, tronques: pm.length < r.liensPlanteMolecule.total });
+    expect(pm.some((l: { target: string }) => l.target === `molecule-${molecule}`)).toBe(true);
   });
 
   it("plants.getMolecules accepte encore un identifiant seul (ancienne forme), et rend une page", async () => {
