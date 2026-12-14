@@ -9,6 +9,10 @@
  *   à la fiche, garde le titre de Ted et met celui d'OpenAlex dans titre_openalex ; la fiche reste
  *   masquée. Un seul candidat accepté par fiche ; une fiche qui existait avant n'est jamais réécrite ;
  * - la recherche s'arrête si le budget du jour devient bas, ou si OpenAlex ne répond pas ;
+ * - un DOI déjà porté par une autre fiche (souvent une fiche « l3-… » de LOTUS) : la liste le dit,
+ *   accepter est refusé, « Relier à la fiche existante » fait passer à cette fiche la ligne de Ted
+ *   et ses liens (archivés d'abord), sans jamais la réécrire ; la fiche de l'import reste masquée,
+ *   avec une note ; un réimport du paquet suit la réunion (lot L2, suite du 14.12) ;
  * - tout est réservé à l'administration.
  *
  * Aucune demande ne part sur le réseau : OpenAlex répond par les réponses enregistrées
@@ -20,7 +24,10 @@ import type { TrpcContext } from "./_core/context";
 import { resetOpenAlexClient } from "./_core/openalex";
 import { withMysqlConnection } from "./db/mysqlPool";
 import { appRouter } from "./routers";
+import { idsDesFichesMasquees } from "./db/fichesMasquees";
 import { chercherDoiParTitre, COUT_RECHERCHE_USD, deciderDoi, estimationDoiParTitre, METHODE_DOI_TITRE } from "./sources/doiParTitre";
+import { lireEtatBase, planifierImport } from "./sources/import";
+import { FORMAT_PAQUET, lirePaquet } from "./sources/paquet";
 import { FICHES_DOI_TITRE, openalexDoiTitre } from "./test-support/sources/doi-titre";
 
 const JETON = "l2doititre-5f3a1";
@@ -43,7 +50,12 @@ async function sql(requete: string, params: unknown[] = []) {
 }
 
 /** Une fiche synthétique ; `importee` : créée par l'import (sinon : seulement reliée). */
-async function creerFiche(suffixe: string, f: { titre: string; annee: number | null; auteurs: string | null; doi?: string | null }, importee = true) {
+async function creerFiche(
+  suffixe: string,
+  f: { titre: string; annee: number | null; auteurs: string | null; doi?: string | null },
+  importee = true,
+  clePaquet = "E9200"
+) {
   await sql("INSERT INTO bibliography_entries (entry_key, entry_type, title, authors, year, doi) VALUES (?, 'article', ?, ?, ?, ?)", [
     cle(suffixe),
     f.titre,
@@ -53,18 +65,35 @@ async function creerFiche(suffixe: string, f: { titre: string; annee: number | n
   ]);
   const id = Number((await sql("SELECT id FROM bibliography_entries WHERE entry_key = ?", [cle(suffixe)]))[0].id);
   await sql(
-    "INSERT INTO entrees_notion (bibliography_entry_id, cle_paquet, methode, creee_par_import, rapprochee_par, titre, auteurs, annee) VALUES (?, 'E9200', 'Notion (Ted)', ?, ?, ?, ?, ?)",
-    [id, importee ? 1 : 0, importee ? "creation" : "titre", f.titre, f.auteurs, f.annee]
+    "INSERT INTO entrees_notion (bibliography_entry_id, cle_paquet, methode, creee_par_import, rapprochee_par, titre, auteurs, annee) VALUES (?, ?, 'Notion (Ted)', ?, ?, ?, ?, ?)",
+    [id, clePaquet, importee ? 1 : 0, importee ? "creation" : "titre", f.titre, f.auteurs, f.annee]
   );
   return id;
 }
 
 async function nettoyer() {
-  const anciens = (await sql("SELECT id FROM bibliography_entries WHERE entry_key LIKE ?", [`notion-ted-${JETON}-%`])).map(r => Number(r.id));
+  const docs = (await sql("SELECT id FROM documents_travail WHERE notion_id LIKE ?", [`doc-${JETON}%`])).map(r => Number(r.id));
+  const enoncesTest = (await sql("SELECT id FROM enonces WHERE cle LIKE ?", [`enonce-${JETON}%`])).map(r => Number(r.id));
+  if (docs.length) {
+    await sql("DELETE FROM archive_valeurs WHERE table_nom = 'document_entree_liens' AND ligne_id IN (SELECT id FROM document_entree_liens WHERE document_id IN (?))", [docs]);
+    await sql("DELETE FROM document_entree_liens WHERE document_id IN (?)", [docs]);
+    await sql("DELETE FROM documents_travail WHERE id IN (?)", [docs]);
+  }
+  if (enoncesTest.length) {
+    await sql("DELETE FROM archive_valeurs WHERE table_nom = 'enonce_entree_liens' AND ligne_id IN (SELECT id FROM enonce_entree_liens WHERE enonce_id IN (?))", [enoncesTest]);
+    await sql("DELETE FROM enonce_entree_liens WHERE enonce_id IN (?)", [enoncesTest]);
+    await sql("DELETE FROM enonces WHERE id IN (?)", [enoncesTest]);
+  }
+  const anciens = (
+    await sql("SELECT id FROM bibliography_entries WHERE entry_key LIKE ? OR entry_key LIKE ?", [`notion-ted-${JETON}-%`, `l3-${JETON}-%`])
+  ).map(r => Number(r.id));
   if (!anciens.length) return;
   const propositions = (await sql("SELECT id FROM rapprochements_proposes WHERE objet_table = 'bibliography_entries' AND objet_id IN (?)", [anciens])).map(r => Number(r.id));
   if (propositions.length) await sql("DELETE FROM archive_valeurs WHERE table_nom = 'rapprochements_proposes' AND ligne_id IN (?)", [propositions]);
   await sql("DELETE FROM archive_valeurs WHERE table_nom IN ('entrees_notion', 'bibliography_entries') AND ligne_cle LIKE ?", [`notion-ted-${JETON}-%`]);
+  const lignesNotion = (await sql("SELECT id FROM entrees_notion WHERE bibliography_entry_id IN (?)", [anciens])).map(r => Number(r.id));
+  if (lignesNotion.length) await sql("DELETE FROM archive_valeurs WHERE table_nom = 'entrees_notion' AND ligne_id IN (?)", [lignesNotion]);
+  await sql("DELETE FROM archive_valeurs WHERE table_nom = 'bibliography_entries' AND ligne_id IN (?)", [anciens]);
   await sql("DELETE FROM rapprochements_proposes WHERE objet_table = 'bibliography_entries' AND objet_id IN (?)", [anciens]);
   await sql("DELETE FROM entrees_notion WHERE bibliography_entry_id IN (?)", [anciens]);
   await sql("DELETE FROM bibliography_entries WHERE id IN (?)", [anciens]);
@@ -211,7 +240,7 @@ describe("accepter ou rejeter", () => {
     await creerFiche("porteur", { titre: `Une fiche qui porte déjà ce DOI ${JETON}`, annee: 2019, auteurs: null, doi: String(second.cible_cle) }, false);
     await expect(admin().decider({ id: Number(second.id), decision: "Acceptée", justification: "x" })).rejects.toMatchObject({
       code: "CONFLICT",
-      message: expect.stringContaining("déjà celui de la fiche"),
+      message: expect.stringMatching(/déjà celui de la fiche n° \d+.*déjà reliée à l'Entrée E9200/),
     });
     expect((await sql("SELECT doi FROM bibliography_entries WHERE id = ?", [ids.c]))[0].doi).toBeNull();
   });
@@ -253,6 +282,164 @@ describe("accepter ou rejeter", () => {
   });
 });
 
+describe("un DOI déjà en base : relier à la fiche existante (suite du 14.12)", () => {
+  const DOI_LOTUS = "10.5555/l2-reunion.0001";
+  const r: Record<string, number> = {};
+  const lignesNotion = (id: number) => sql("SELECT * FROM entrees_notion WHERE bibliography_entry_id = ? ORDER BY id", [id]);
+  const fiche = async (id: number) => (await sql("SELECT * FROM bibliography_entries WHERE id = ?", [id]))[0];
+
+  beforeAll(async () => {
+    // La fiche de Ted, créée par l'import, masquée, sans DOI, avec un document et un énoncé.
+    r.ted = await creerFiche("reunion", { titre: `Volatils d'une fleur imaginaire (Fictif, 2018) ${JETON}`, annee: 2018, auteurs: "Fictif, A." }, true, "E9201");
+    r.notion = Number((await lignesNotion(r.ted))[0].id);
+    // La fiche que la méthode A du lot L3 a créée pour le même article : publique, avec le DOI.
+    await sql("INSERT INTO bibliography_entries (entry_key, entry_type, title, authors, year, doi, notes) VALUES (?, 'article', ?, 'A. Fictif', 2018, ?, 'Créée par la méthode A (LOTUS).')", [
+      `l3-${JETON}-porteur`,
+      `Volatiles of an imaginary flower ${JETON}`,
+      DOI_LOTUS,
+    ]);
+    r.lotus = Number((await sql("SELECT id FROM bibliography_entries WHERE entry_key = ?", [`l3-${JETON}-porteur`]))[0].id);
+    await sql(
+      "INSERT INTO rapprochements_proposes (objet_table, objet_id, champ, cible_type, cible_cle, cible_libelle, methode, indice) VALUES ('bibliography_entries', ?, 'doi', 'DOI', ?, ?, ?, 'probable : titre concordant, année 0')",
+      [r.ted, DOI_LOTUS, `Volatiles of an imaginary flower ${JETON} · 2018 · A. Fictif`, METHODE_DOI_TITRE]
+    );
+    r.candidat = Number((await candidats(r.ted))[0].id);
+    await sql("INSERT INTO documents_travail (notion_id, titre) VALUES (?, 'Analyse fictive')", [`doc-${JETON}`]);
+    r.doc = Number((await sql("SELECT id FROM documents_travail WHERE notion_id = ?", [`doc-${JETON}`]))[0].id);
+    await sql("INSERT INTO enonces (cle, assertion, methode) VALUES (?, 'Une assertion fictive.', 'Notion')", [`enonce-${JETON}`]);
+    r.enonce = Number((await sql("SELECT id FROM enonces WHERE cle = ?", [`enonce-${JETON}`]))[0].id);
+    await sql("INSERT INTO document_entree_liens (document_id, bibliography_entry_id) VALUES (?, ?)", [r.doc, r.ted]);
+    await sql("INSERT INTO enonce_entree_liens (enonce_id, bibliography_entry_id) VALUES (?, ?)", [r.enonce, r.ted]);
+  }, 60_000);
+
+  it("la liste dit le doublon : déjà en base, la fiche, son titre, qui l'a créée", async () => {
+    const liste = await admin().liste({ q: cle("reunion") });
+    const [c] = liste.fiches.find(f => f.id === r.ted)!.candidats;
+    expect(c.doi).toBe(DOI_LOTUS);
+    expect(c.porteur).toEqual({
+      id: r.lotus,
+      entryKey: `l3-${JETON}-porteur`,
+      titre: `Volatiles of an imaginary flower ${JETON}`,
+      origine: "méthode A du lot L3 (LOTUS)",
+      relieeA: null,
+    });
+    // Un candidat dont le DOI n'est porté par aucune autre fiche n'a pas de porteur.
+    const autre = (await admin().liste({ q: cle("a") })).fiches.find(f => f.id === ids.a)!;
+    expect(autre.candidats.every(x => x.porteur === null)).toBe(true);
+  });
+
+  it("accepter est refusé, et le refus dit quoi faire", async () => {
+    await expect(admin().decider({ id: r.candidat, decision: "Acceptée", justification: "x" })).rejects.toMatchObject({
+      code: "CONFLICT",
+      message: expect.stringContaining(`Relier à la fiche existante n° ${r.lotus}`),
+    });
+  });
+
+  it("relier : la ligne de Ted et ses liens passent à la fiche existante, archivés d'abord ; la fiche existante n'est pas réécrite", async () => {
+    const lotusAvant = await fiche(r.lotus);
+    await admin().relier({ id: r.candidat, justification: "même article que la fiche de LOTUS" });
+
+    expect(await fiche(r.lotus)).toEqual(lotusAvant);
+    const [deplacee] = await sql("SELECT * FROM entrees_notion WHERE id = ?", [r.notion]);
+    expect(deplacee).toMatchObject({
+      bibliography_entry_id: r.lotus,
+      cle_paquet: "E9201",
+      creee_par_import: 0,
+      rapprochee_par: "réunion",
+      titre: `Volatils d'une fleur imaginaire (Fictif, 2018) ${JETON}`,
+      titre_openalex: `Volatiles of an imaginary flower ${JETON}`,
+      annee_openalex: 2018,
+    });
+    expect((await sql("SELECT bibliography_entry_id AS f FROM document_entree_liens WHERE document_id = ?", [r.doc])).map(x => Number(x.f))).toEqual([r.lotus]);
+    expect((await sql("SELECT bibliography_entry_id AS f FROM enonce_entree_liens WHERE enonce_id = ?", [r.enonce])).map(x => Number(x.f))).toEqual([r.lotus]);
+
+    const archives = await sql("SELECT table_nom, ligne_id, valeurs, origine FROM archive_valeurs WHERE raison LIKE ? ORDER BY id", [`%réunion%${r.candidat}%`]);
+    expect(archives.map(a => a.table_nom).sort()).toEqual([
+      "bibliography_entries",
+      "document_entree_liens",
+      "enonce_entree_liens",
+      "entrees_notion",
+      "rapprochements_proposes",
+    ]);
+    expect(archives.every(a => a.origine === "administration : DOI par le titre")).toBe(true);
+    expect(archives.find(a => a.table_nom === "entrees_notion")!.valeurs).toMatchObject({ bibliography_entry_id: r.ted, creee_par_import: 1 });
+    expect(archives.find(a => a.table_nom === "bibliography_entries")!).toMatchObject({ ligne_id: r.ted });
+
+    const [decide] = await sql("SELECT statut, justification FROM rapprochements_proposes WHERE id = ?", [r.candidat]);
+    expect(decide.statut).toBe("Acceptée");
+    expect(decide.justification).toMatch(new RegExp(`^Relié à la fiche existante n° ${r.lotus}`));
+  });
+
+  it("la fiche de l'import reste masquée, sans DOI, avec une note ; la fiche existante reste publique", async () => {
+    const ted = await fiche(r.ted);
+    expect(ted.doi).toBeNull();
+    expect(ted.notes).toMatch(new RegExp(`Réunie avec la fiche n° ${r.lotus} \\(l3-${JETON}-porteur\\) le \\d{4}-\\d{2}-\\d{2}`));
+    const [masque] = await lignesNotion(r.ted);
+    expect(masque).toMatchObject({ creee_par_import: 1, publique: 0, rapprochee_par: "réunie", cle_paquet: null });
+    expect(masque.a_regarder).toContain(`fiche n° ${r.lotus}`);
+
+    const masquees = await idsDesFichesMasquees();
+    expect(masquees).toContain(r.ted);
+    expect(masquees).not.toContain(r.lotus);
+    const visiteur = appRouter.createCaller(contexte(null)).bibliography;
+    expect(await visiteur.getById(r.ted)).toBeNull();
+    expect(await visiteur.getById(r.lotus)).toMatchObject({ id: r.lotus });
+    // Plus de candidat à décider pour cette fiche : elle n'est plus dans « à décider ».
+    const aDecider = await admin().liste({ etat: "a_decider", q: cle("reunion") });
+    expect(aDecider.fiches).toEqual([]);
+  });
+
+  it("relier une seconde fois, ou rejeter après la réunion, est refusé et ne change rien", async () => {
+    const avant = await instantane([r.ted, r.lotus]);
+    await expect(admin().relier({ id: r.candidat, justification: "encore" })).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(admin().decider({ id: r.candidat, decision: "Rejetée", justification: "non" })).rejects.toMatchObject({
+      code: "CONFLICT",
+      message: expect.stringContaining("réunie"),
+    });
+    expect(await instantane([r.ted, r.lotus])).toEqual(avant);
+  });
+
+  it("un réimport du paquet relie l'Entrée à la fiche existante : ni fiche ni lien en double", async () => {
+    const { paquet } = lirePaquet(
+      JSON.stringify({
+        format: FORMAT_PAQUET,
+        cree_le: "2026-12-14T10:00:00Z",
+        origine: "test",
+        entrees: [{ cle: "E9201", doi: null, titre: `Volatils d'une fleur imaginaire (Fictif, 2018) ${JETON}`, auteurs: "Fictif, A.", annee: 2018 }],
+      })
+    );
+    const plan = await withMysqlConnection(async conn => planifierImport(paquet!, await lireEtatBase(conn)));
+    const e = plan.entrees.find(x => x.cle === "E9201")!;
+    expect(e).toMatchObject({ ficheId: r.lotus, par: "réunion", creer: false });
+    expect(e.notionAvant?.id).toBe(r.notion);
+  });
+
+  it("refusé si aucune autre fiche ne porte ce DOI, ou si la fiche existante est déjà reliée à une Entrée de Ted", async () => {
+    // Un candidat dont le DOI n'est porté par aucune autre fiche.
+    const sansPorteur = await creerFiche("sans-porteur", { titre: `Une fiche sans doublon ${JETON}`, annee: 2020, auteurs: null }, true, "E9202");
+    await sql(
+      "INSERT INTO rapprochements_proposes (objet_table, objet_id, champ, cible_type, cible_cle, cible_libelle, methode, indice) VALUES ('bibliography_entries', ?, 'doi', 'DOI', '10.5555/l2-reunion.libre', 'Libre · 2020 · X', ?, 'probable')",
+      [sansPorteur, METHODE_DOI_TITRE]
+    );
+    const [libre] = await candidats(sansPorteur);
+    await expect(admin().relier({ id: Number(libre.id), justification: "x" })).rejects.toMatchObject({
+      code: "CONFLICT",
+      message: expect.stringContaining("aucune autre fiche"),
+    });
+    // Le second candidat de la fiche c : son DOI est porté par une fiche déjà reliée à une Entrée de Ted.
+    const [, second] = await candidats(ids.c);
+    const avant = await instantane([ids.c]);
+    const liste = await admin().liste({ q: cle("c") });
+    const porteur = liste.fiches.find(f => f.id === ids.c)!.candidats.find(x => x.id === Number(second.id))!.porteur!;
+    expect(porteur.relieeA).toBe("E9200");
+    await expect(admin().relier({ id: Number(second.id), justification: "x" })).rejects.toMatchObject({
+      code: "CONFLICT",
+      message: expect.stringContaining("déjà reliée à l'Entrée E9200"),
+    });
+    expect(await instantane([ids.c])).toEqual(avant);
+  });
+});
+
 describe("limites", () => {
   it("la recherche s'arrête quand le budget du jour devient bas", async () => {
     const x = await creerFiche("budget-a", FICHES_DOI_TITRE[0]);
@@ -285,6 +472,7 @@ describe("limites", () => {
       await expect(p.chercher({})).rejects.toMatchObject({ code });
       await expect(p.liste({})).rejects.toMatchObject({ code });
       await expect(p.decider({ id: 1, decision: "Rejetée", justification: "x" })).rejects.toMatchObject({ code });
+      await expect(p.relier({ id: 1, justification: "x" })).rejects.toMatchObject({ code });
     }
   });
 });
