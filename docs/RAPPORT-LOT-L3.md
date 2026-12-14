@@ -254,7 +254,22 @@ Les résumés de la base à l'échelle sont courts (ceux de `bibliography_entrie
 | ebe444e7 | Fusion de `main` (#17, #18). Conflit dans `CLAUDE.md` résolu comme ci-dessus. | `pnpm fil-ariane`, `pnpm rubriques --verifier`, `pnpm redirections --verifier` : à jour ; inventaire inchangé. |
 | 82835dbc | Cas de la bibliographie paginée avec les fiches du lot L3 et les fiches masquées. | `server/litterature-base.test.ts` : 37 verts (5 nouveaux). |
 
-Résultats des vérifications : ci-dessous, une fois toutes jouées.
+Vérifications du 14.12, sur le code de 82835dbc (le commit suivant ne change que le rapport) :
+
+| Commande | Résultat |
+|---|---|
+| `pnpm check` | Vert. |
+| `pnpm build:standalone` | Vert. |
+| `pnpm test` | Vert : 170 fichiers, 2 198 tests (1 ignoré). |
+| `pnpm test:litterature` | Vert : 2 fichiers, 39 tests (5 de plus : la bibliographie paginée). |
+| `pnpm test:sources` | Vert : 6 fichiers, 30 tests. |
+| `pnpm test:smoke` | Vert : 13 fichiers, 128 tests. |
+| `pnpm test:standalone` | Vert : 2 fichiers, 158 tests. |
+| `POIDS_EXIGER_ECHELLE=1 pnpm test:poids` | Vert : 4 fichiers, 65 tests, sur la base à l'échelle rechargée (3 000 fiches, 113 460 liens de littérature projetés). 726 procédures publiques de lecture, 828 réponses pesées, aucune au-dessus de 2 Mo. |
+| `pnpm fil-ariane` | 413 pages, rien à réécrire. |
+| `pnpm rubriques --verifier` | À jour : 7 rubriques, 197 pages. |
+| `pnpm redirections --verifier` | À jour : 205 redirections. |
+| Intégration continue sur 3a18db93 | 16 contrôles verts, 2 sautés (déploiement sur Render, qui ne tourne que sur `main`). |
 
 ## Ce qui n'a pas pu être vérifié
 
