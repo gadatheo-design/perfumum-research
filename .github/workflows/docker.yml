@@ -28,7 +28,10 @@ name: Image Docker
 #      commit (s'il échoue, rien n'est marqué ni déployé) ;
 #   2. marquer l'image sha-<commit> comme latest ;
 #   3. si le secret RENDER_DEPLOY_HOOK_URL existe, demander à Render de
-#      déployer l'image sha-<commit>.
+#      déployer l'image sha-<commit> ;
+#   4. si la variable du dépôt RENDER_SITE_URL existe, lire /healthz sur le
+#      site jusqu'à y trouver ce commit. Une réponse 2xx du hook ne prouve pas
+#      qu'un déploiement a eu lieu (12 et 13.12) : seul le site le dit.
 # Les étapes 1 et 2 tournent même sans le secret. Une exécution remplacée par
 # une plus récente est annulée (concurrency) : elle ne marque jamais latest.
 # Détail : docs/DEPLOIEMENT.md, étapes 3 et 9.
@@ -191,3 +194,16 @@ jobs:
           # s'écrit en minuscules.
           image="${REGISTRY}/${IMAGE_NAME,,}:sha-${GITHUB_SHA}"
           .github/scripts/deployer-sur-render.sh "$image" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Vérifier la version en ligne
+        # L'adresse du site est une variable du dépôt, pas un secret : elle se
+        # lit sans le hook. Sans elle, rien n'est vérifié, et le résumé le dit.
+        env:
+          RENDER_SITE_URL: ${{ vars.RENDER_SITE_URL }}
+        run: |
+          if [ -z "$RENDER_SITE_URL" ]; then
+            echo "Variable RENDER_SITE_URL absente : version en ligne non vérifiée." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          set -o pipefail
+          .github/scripts/verifier-en-ligne.sh "$RENDER_SITE_URL" "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
