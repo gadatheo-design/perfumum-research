@@ -221,7 +221,22 @@ Après la méthode A en masse du lot L3 (environ 5 100 fiches « l3-… », publ
 
 ### Vérifications
 
-VERIFICATIONS_A_REMPLIR
+Sur le dernier commit du code (`1d1b7080`), base de test rechargée par `pnpm test:db:load` avant chaque suite sur base :
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm check` | sans erreur |
+| `pnpm test` (sans base) | 174 fichiers, 2 247 tests verts, 1 ignoré (déjà ignoré dans `main`) |
+| `pnpm test:litterature` (lot L3, règle de concordance) | 2 fichiers, 42 tests verts |
+| `pnpm test:sources` (dont **DOI par le titre**, 22 cas) | 7 fichiers, 52 tests verts |
+| `pnpm test:smoke` (dont `server/fiches-masquees.test.ts`) | 13 fichiers, 128 tests verts |
+| `pnpm build:standalone` | réussie |
+| `pnpm test:standalone` | 2 fichiers, 158 tests verts ; compte ordinaire : 141 pages `/admin`, toutes « Accès réservé » ; 265 pages publiques ouvertes sans session, aucun refus |
+| `POIDS_EXIGER_ECHELLE=1 pnpm test:poids` (base à l'échelle, K = 1) | 4 fichiers, 65 tests verts, 1 ignoré |
+| `pnpm fil-ariane` | à jour : 413 pages |
+| `pnpm rubriques --verifier`, `pnpm redirections --verifier` | à jour : 7 rubriques, 197 pages ; 205 redirections |
+| `pnpm inventaire:procedures` | rejoué, inchangé : `relier` est une mutation réservée, aucune procédure publique nouvelle |
+| CI de la pull request | verte sur `1d1b7080` ; rouge, comme attendu, sur `fc6e2f8c` (les tests avant le correctif : 9 échecs) |
 
 ### Ce qui n'a pas pu être vérifié
 
