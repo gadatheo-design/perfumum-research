@@ -19,7 +19,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { lecteurDuSite, lireReferentiel, type Referentiel } from "./bibliographie/base";
 import { estMasquee } from "./db/fichesMasquees";
-import { apercuLotus, executerApplication, lireLotus, preparerApplication, preparerLecture } from "./litterature/lotusEnMasse";
+import { apercuLotus, executerApplication, lireLotus, preparerApplication, preparerLecture, relireLesErreurs } from "./litterature/lotusEnMasse";
+import { sparqlQuery } from "./utils/sparql";
 import { appRouter } from "./routers";
 import { contexte, inserer, openalexLotDoi, rejouerLeReseau, sql } from "./test-support/litterature/base";
 import { DOI_DEJA_EN_BASE, DOIS_A_LIRE, LIMITE_ENREGISTREE, MOLECULES_LOTUS, QID_BOSWELLIA } from "./test-support/litterature/donnees";
@@ -270,6 +271,68 @@ export function casLotusEnMasse(): void {
       expect(apercu.comptes.enonces_rapproches).toBe(7);
       const lectures = await appRouter.createCaller(contexte("admin")).litterature.lotus.lectures();
       expect(lectures.some(l => l.id === lecture && l.etat === "fini")).toBe(true);
+    });
+  });
+
+  // Lot L3, 14.12 : sur les 11 premières plantes lues en production, 2 étaient en erreur.
+  describe("plantes en erreur : listées avec leur sorte, puis relues seules", () => {
+    let lecture = 0;
+    const admin = () => appRouter.createCaller(contexte("admin")).litterature.lotus;
+    const enonces = async (plante: number) =>
+      Number((await sql("SELECT COUNT(*) AS n FROM litterature_lotus_enonces WHERE lot_id = ? AND plant_id = ?", [lecture, plante]))[0].n);
+
+    it("une plante dont Wikidata ne répond pas est notée en erreur, et listée avec la sorte de son erreur", async () => {
+      lecture = await preparerLecture({ userId: 7, plantes: [ids.plante, ids.plante2] });
+      lots.push(lecture);
+      rejouerLeReseau();
+      let appels = 0;
+      const comptes = await lireLotus(lecture, {
+        userId: 7,
+        ...sansPause,
+        lireSparql: async q => {
+          appels++;
+          if (appels === 1) throw new Error("Wikidata SPARQL timed out after 25000ms (3 attempts)");
+          return sparqlQuery(q, { maxRetries: 0, timeoutMs: 25_000 });
+        },
+      });
+      expect(comptes).toMatchObject({ plantes_a_lire: 2, plantes_lues: 1, plantes_en_erreur: 1 });
+      expect(await enonces(ids.plante)).toBe(0);
+      expect(await enonces(ids.plante2)).toBe(7);
+      const liste = await admin().plantesEnErreur({ lotId: lecture });
+      expect(liste).toEqual([
+        expect.objectContaining({ plantId: ids.plante, qid: QID_BOSWELLIA, sorte: "délai", erreur: expect.stringContaining("timed out") }),
+      ]);
+      const ligne = (await admin().lectures()).find(l => l.id === lecture);
+      expect(ligne).toMatchObject({ etat: "fini", lues: 1, erreurs: 1, actions: { reprendre: false, relireErreurs: true } });
+    });
+
+    it("« Relire les plantes en erreur » relit cette plante seule, sans doublon ni écriture hors des tables de travail", async () => {
+      const avant = await compter();
+      const [{ comptes: comptesAvant }] = await sql("SELECT comptes FROM litterature_lots WHERE id = ?", [lecture]);
+      const reseau = rejouerLeReseau();
+      const comptes = await relireLesErreurs(lecture, { userId: 7, ...sansPause });
+      expect(reseau.appels).toHaveLength(1);
+      expect(comptes).toMatchObject({ plantes_a_lire: 2, plantes_lues: 2, plantes_en_erreur: 0, enonces_rapproches: 14 });
+      expect(await enonces(ids.plante)).toBe(7);
+      expect(await enonces(ids.plante2)).toBe(7);
+      expect(await compter()).toEqual(avant);
+      // La portée de la lecture ne change pas : ses deux plantes, pas la seule relue.
+      const [{ comptes: comptesApres }] = await sql("SELECT comptes FROM litterature_lots WHERE id = ?", [lecture]);
+      const portee = (c: unknown) => (typeof c === "string" ? JSON.parse(c) : c).plantes;
+      expect(portee(comptesApres)).toEqual(portee(comptesAvant));
+      expect(await admin().plantesEnErreur({ lotId: lecture })).toEqual([]);
+    });
+
+    it("sans plante en erreur, la relecture est refusée ; tout est réservé à l'administration", async () => {
+      await expect(relireLesErreurs(lecture, { userId: 7, ...sansPause })).rejects.toThrow(/aucune plante en erreur/i);
+      await expect(admin().relireErreurs({ lotId: lecture })).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+      for (const appel of [
+        (c: ReturnType<typeof appRouter.createCaller>) => c.litterature.lotus.plantesEnErreur({ lotId: lecture }),
+        (c: ReturnType<typeof appRouter.createCaller>) => c.litterature.lotus.relireErreurs({ lotId: lecture }),
+      ]) {
+        await expect(appel(appRouter.createCaller(contexte(null)))).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+        await expect(appel(appRouter.createCaller(contexte("user")))).rejects.toMatchObject({ code: "FORBIDDEN" });
+      }
     });
   });
 }

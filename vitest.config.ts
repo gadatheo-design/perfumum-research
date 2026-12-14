@@ -36,6 +36,7 @@ export const DB_DEPENDENT_TESTS = [
   "server/climate-tl.test.ts",
   "server/conservation.test.ts",
   "server/contributor.test.ts",
+  "server/couples-par-pages.test.ts",
   "server/coverage-goal.test.ts",
   "server/crossSearch.test.ts",
   "server/csv-import.test.ts",

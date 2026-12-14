@@ -28,6 +28,12 @@
  * volume projeté : litterature_liens, 30 liens par plante (lot L3,
  * deploy/test-db/projection-litterature.mjs).
  *
+ * Couples LOTUS projetés (lot L3, 14.12) : avec TEST_DB_ECHELLE=reelle,
+ * TEST_DB_COUPLES_FACTEUR=K porte plant_molecules à K fois le relevé, en
+ * ajoutant des couples étiquetés « LOTUS (Wikidata) », comme ceux que crée
+ * « Appliquer » de la méthode A (deploy/test-db/projection-couples.mjs).
+ * Le profil relevé n'est pas touché. Sans la variable, rien ne change.
+ *
  * Garde-fou : le nom de la base doit se terminer par « _test ». Ce script
  * efface tout ; il ne doit jamais pouvoir viser une base réelle.
  */
@@ -36,6 +42,7 @@ import path from "node:path";
 import mysql from "mysql2/promise";
 import { allongerLigne } from "./taille-des-lignes.mjs";
 import { semerLitterature } from "./projection-litterature.mjs";
+import { facteurDesCouples, semerCouples } from "./projection-couples.mjs";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
 const url = process.env.DATABASE_URL;
@@ -331,6 +338,21 @@ if (scale && migrations.length) {
     fiches: rowsOf("bibliography_entries"),
   });
 }
+// plant_molecules multiplié par TEST_DB_COUPLES_FACTEUR (couples LOTUS projetés).
+const facteurCouples = facteurDesCouples(process.env.TEST_DB_COUPLES_FACTEUR);
+if (facteurCouples && !scale) {
+  console.error("TEST_DB_COUPLES_FACTEUR ne vaut qu'avec TEST_DB_ECHELLE=reelle.");
+  process.exit(1);
+}
+let couplesProjetes = 0;
+if (scale && facteurCouples) {
+  couplesProjetes = await semerCouples(conn, {
+    facteur: facteurCouples,
+    couplesReleves: rowsOf("plant_molecules"),
+    plantes: rowsOf("plants"),
+    molecules: rowsOf("molecules"),
+  });
+}
 await conn.end();
 
 console.log(
@@ -338,6 +360,10 @@ console.log(
 );
 if (migrations.length) console.log(`Migrations jouées : ${migrations.join(", ")}.`);
 if (projetees) console.log(`Base à l'échelle : ${projetees} liens de littérature projetés (30 par plante).`);
+if (couplesProjetes)
+  console.log(
+    `Base à l'échelle : ${couplesProjetes} couples LOTUS projetés (plant_molecules × ${facteurCouples}).`
+  );
 if (failures.length) {
   console.error(`${failures.length} insertion(s) refusée(s) :\n  ${failures.join("\n  ")}`);
   process.exit(1);

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { pageInput, toPage, sliceToPage } from "../_core/pagination";
 import { getPlantMoleculeLinksPage, PLANT_MOLECULE_LINK_FIELDS } from "../db/molecules-plant-sources";
+import { couplesPageInput, moleculesDeLaPlante, plantesDeLaMolecule } from "../db/couplesParPages";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -19,15 +20,16 @@ export const plantMoleculeLinksRouter = router({
       const { items, total } = await getPlantMoleculeLinksPage(input);
       return toPage(items, total, input.limit, input.offset);
     }),
+  // Par pages, avec le total (lot L3, 14.12).
   getByPlant: publicProcedure
-    .input(z.object({ plantId: z.number() }))
+    .input(z.object({ plantId: z.number(), ...couplesPageInput }))
     .query(async ({ input }) => {
-      return db.getPlantMolecules(input.plantId);
+      return moleculesDeLaPlante(input.plantId, input);
     }),
   getByMolecule: publicProcedure
-    .input(z.object({ moleculeId: z.number() }))
+    .input(z.object({ moleculeId: z.number(), ...couplesPageInput }))
     .query(async ({ input }) => {
-      return db.getPlantsByMolecule(input.moleculeId);
+      return plantesDeLaMolecule(input.moleculeId, input);
     }),
   getSignatureMolecules: publicProcedure
     .input(z.object({ plantId: z.number() }))

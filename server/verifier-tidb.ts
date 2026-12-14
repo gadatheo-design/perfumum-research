@@ -16,7 +16,9 @@
  * Il n'affiche ni DATABASE_URL, ni hôte, ni utilisateur, ni nom de base :
  * tout texte passe par `scrub()` avant d'être écrit.
  *
- * Une ligne par contrôle : « OK » ou « ÉCART », avec la valeur lue.
+ * Une ligne par contrôle : « OK » ou « ÉCART », avec la valeur lue. Une ligne
+ * « INFO » dit une valeur sans la juger (molécules exclusives avec les couples
+ * de LOTUS, lot L3) : elle ne compte ni comme OK ni comme écart.
  */
 import { COLLATION_NATURELLE, cleNaturelleSql } from "./db/ordreNaturel";
 import {
@@ -24,6 +26,7 @@ import {
   endangeredPlantsSql,
   ENDANGERED_STATUSES,
   EXCLUSIVE_DEFAULT_STATUSES,
+  couplesCreesParL3Sql,
   exclusiveMoleculesSql,
 } from "./db/verifiableQueries";
 
@@ -218,6 +221,9 @@ export function allStatements(): string[] {
     "SELECT @@session.group_concat_max_len AS valeur",
     "SHOW WARNINGS",
     exclusiveMoleculesSql(EXCLUSIVE_DEFAULT_STATUSES.length),
+    TABLE_L3_SQL,
+    exclusiveMoleculesSql(EXCLUSIVE_DEFAULT_STATUSES.length, { horsLotL3: true }),
+    couplesCreesParL3Sql(),
     crossDomainMoleculesSql(200),
     endangeredPlantsSql(ENDANGERED_STATUSES.length),
     ...indexQueries().map(q => `EXPLAIN ${q.statement.sql}`),
@@ -234,7 +240,14 @@ export interface QueryConnection {
   query(sql: string, params?: unknown[]): Promise<[unknown, unknown]>;
 }
 
-/** Chiffres de la copie du 14.11.2026. */
+/** La table des liens du lot L3 existe-t-elle ? (Sa migration est appliquée sur TiDB depuis le 14.12.) */
+const TABLE_L3_SQL = "SHOW TABLES LIKE 'litterature_liens'";
+
+/**
+ * Chiffres de la copie du 14.11.2026. Les molécules exclusives sont vérifiées sur le socle : les
+ * couples que le lot L3 n'a pas créés. Avec les couples de LOTUS, la valeur change : elle est dite
+ * à part, en ligne INFO.
+ */
 export const EXPECTED = {
   groupConcatMaxLen: 1_048_576,
   exclusiveMolecules: 135,
@@ -266,6 +279,8 @@ export async function runChecks(
     tally[ok ? "ok" : "ecarts"]++;
     print(scrub(`${ok ? "OK   " : "ÉCART"}  ${label} : ${value}`, databaseUrl));
   };
+  /** Une valeur dite pour information : ni OK, ni écart. */
+  const info = (label: string, value: string) => print(scrub(`INFO   ${label} : ${value}`, databaseUrl));
   const rowsOf = async ({ sql, params }: Statement): Promise<Row[]> => {
     const [rows] = await conn.query(readOnly(sql), params);
     return rows as Row[];
@@ -286,13 +301,27 @@ export async function runChecks(
     line(false, "@@session.group_concat_max_len", reason(error));
   }
 
-  // 2. Molécules exclusives.
+  // 2. Molécules exclusives : le socle contre le relevé du 14.11 ; avec LOTUS, pour information.
   try {
-    const rows = await rowsOf({ sql: exclusiveMoleculesSql(EXCLUSIVE_DEFAULT_STATUSES.length), params: [...EXCLUSIVE_DEFAULT_STATUSES] });
+    const statuts = [...EXCLUSIVE_DEFAULT_STATUSES];
+    const rows = await rowsOf({ sql: exclusiveMoleculesSql(statuts.length), params: statuts });
     const cut = await truncations();
     const single = rows.filter(r => Number(r.total_plant_count) === 1).length;
-    line(rows.length === EXPECTED.exclusiveMolecules, "getExclusiveMolecules, molécules", `${rows.length} (attendu ${EXPECTED.exclusiveMolecules})`);
-    line(single === EXPECTED.exclusiveWithOnePlant, "getExclusiveMolecules, reliées à une seule plante", `${single} (attendu ${EXPECTED.exclusiveWithOnePlant})`);
+    const tableL3 = (await rowsOf({ sql: TABLE_L3_SQL })).length > 0;
+    const socle = tableL3 ? await rowsOf({ sql: exclusiveMoleculesSql(statuts.length, { horsLotL3: true }), params: statuts }) : rows;
+    const socleSingle = socle.filter(r => Number(r.total_plant_count) === 1).length;
+    const libelle = "getExclusiveMolecules, socle (hors couples créés par le lot L3)";
+    line(socle.length === EXPECTED.exclusiveMolecules, `${libelle}, molécules`, `${socle.length} (attendu ${EXPECTED.exclusiveMolecules})`);
+    line(socleSingle === EXPECTED.exclusiveWithOnePlant, `${libelle}, reliées à une seule plante`, `${socleSingle} (attendu ${EXPECTED.exclusiveWithOnePlant})`);
+    if (tableL3) {
+      const [crees] = await rowsOf({ sql: couplesCreesParL3Sql() });
+      info(
+        `getExclusiveMolecules, avec les couples du lot L3 (${Number(crees?.couples_crees ?? 0)} couples créés)`,
+        `${rows.length} molécules, ${single} reliées à une seule plante (change avec LOTUS : pas un écart)`
+      );
+    } else {
+      info("getExclusiveMolecules, avec les couples du lot L3", "table litterature_liens absente : aucun couple du lot L3, le socle est toute la table");
+    }
     line(cut === 0, "getExclusiveMolecules, avertissements 1260", `${cut} (attendu 0)`);
   } catch (error) {
     line(false, "getExclusiveMolecules", reason(error));

@@ -7,6 +7,10 @@
  * 3. Appliquer : les métadonnées des articles par OpenAlex (lots de 100 DOI), les fiches qui
  *    manquent, les couples plante–molécule qui manquent (étiquetés LOTUS), et les liens
  *    « rapporte la présence ». Le journal du lot dit tout ce qui est écrit.
+ *
+ * Une plante dont Wikidata n'a pas répondu reste « en erreur » (14.12) : la liste dit la sorte de
+ * chaque erreur ; « Reprendre » (lecture pas finie) et « Relire les plantes en erreur » (lecture
+ * finie) les relisent.
  */
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,7 +18,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
-import { Eye, Loader2, Play, RotateCw } from "lucide-react";
+import { AlertTriangle, Eye, Loader2, Play, RotateCw } from "lucide-react";
+import { SORTES_D_ERREUR_LOTUS } from "@shared/lectureLotus";
 import { useState } from "react";
 import { EnTeteLitterature, Erreur, JournalDuLot, dateHeure, usd } from "./litterature/commun";
 
@@ -34,6 +39,52 @@ const LIBELLES: Record<string, string> = {
   liens_nouveaux_au_plus: "Liens nouveaux (au plus)",
   liens_deja_la: "Liens déjà là",
 };
+
+function PlantesEnErreur({ lotId }: { lotId: number }) {
+  const liste = trpc.litterature.lotus.plantesEnErreur.useQuery({ lotId }, { retry: false });
+  if (liste.isLoading) return <Loader2 className="h-4 w-4 animate-spin" aria-label="Chargement" />;
+  if (liste.error) return <Erreur erreur={liste.error} />;
+  const plantes = liste.data ?? [];
+  if (plantes.length === 0) return <p className="text-sm text-muted-foreground">Aucune plante en erreur dans la lecture {lotId}.</p>;
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium">
+        Lecture {lotId} : {plantes.length} plante{plantes.length > 1 ? "s" : ""} en erreur
+      </p>
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Plante</TableHead>
+              <TableHead>Wikidata</TableHead>
+              <TableHead>Sorte</TableHead>
+              <TableHead>Message</TableHead>
+              <TableHead>Lue le</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {plantes.map(p => (
+              <TableRow key={p.plantId}>
+                <TableCell>
+                  {p.nom || "—"} <span className="text-xs text-muted-foreground">({p.plantId})</span>
+                </TableCell>
+                <TableCell className="text-xs">{p.qid}</TableCell>
+                <TableCell>
+                  <Badge variant="outline" title={SORTES_D_ERREUR_LOTUS[p.sorte]}>
+                    {p.sorte}
+                  </Badge>
+                  <div className="text-xs text-muted-foreground mt-1">{SORTES_D_ERREUR_LOTUS[p.sorte]}</div>
+                </TableCell>
+                <TableCell className="text-xs max-w-md break-words">{p.erreur}</TableCell>
+                <TableCell className="text-xs">{p.luLe ? dateHeure(p.luLe) : "—"}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}
 
 function Apercu({ lectureLotId, onApplique }: { lectureLotId: number; onApplique: (lotId: number) => void }) {
   const apercu = trpc.litterature.lotus.apercu.useQuery({ lotId: lectureLotId }, { retry: false });
@@ -113,6 +164,13 @@ export default function LitteratureLotus() {
   const lots = trpc.litterature.lots.liste.useQuery({ page: 1 }, { refetchInterval: 5000, retry: false });
   const lancer = trpc.litterature.lotus.lancerLecture.useMutation({ onSuccess: () => utils.litterature.lotus.lectures.invalidate() });
   const reprendre = trpc.litterature.lotus.reprendreLecture.useMutation({ onSuccess: () => utils.litterature.lotus.lectures.invalidate() });
+  const relire = trpc.litterature.lotus.relireErreurs.useMutation({
+    onSuccess: () => {
+      utils.litterature.lotus.lectures.invalidate();
+      utils.litterature.lotus.plantesEnErreur.invalidate();
+    },
+  });
+  const [erreursDe, setErreursDe] = useState<number | null>(null);
   const [apercuDe, setApercuDe] = useState<number | null>(null);
   const [journalDe, setJournalDe] = useState<number | null>(null);
   const applications = (lots.data?.lots ?? []).filter(l => l.nature === "lotus-application");
@@ -143,7 +201,7 @@ export default function LitteratureLotus() {
                 Lancer une lecture
               </Button>
             </div>
-            <Erreur erreur={lancer.error ?? reprendre.error ?? lectures.error} />
+            <Erreur erreur={lancer.error ?? reprendre.error ?? relire.error ?? lectures.error} />
             {(lectures.data ?? []).length > 0 && (
               <div className="overflow-x-auto">
                 <Table>
@@ -162,7 +220,7 @@ export default function LitteratureLotus() {
                         <TableCell>{l.id}</TableCell>
                         <TableCell>
                           <Badge variant="outline">{l.etat}</Badge>
-                          {l.avancement && (
+                          {l.avancement && l.tourne && (
                             <div className="mt-1 w-40">
                               <Progress value={l.avancement.total ? (100 * l.avancement.fait) / l.avancement.total : 0} />
                               <span className="text-xs text-muted-foreground">
@@ -173,6 +231,11 @@ export default function LitteratureLotus() {
                         </TableCell>
                         <TableCell>
                           {l.lues} lues, {l.erreurs} en erreur
+                          {l.erreurs > 0 && (
+                            <Button size="sm" variant="link" className="h-auto p-0 ml-2" onClick={() => setErreursDe(erreursDe === l.id ? null : l.id)}>
+                              {erreursDe === l.id ? "masquer" : "voir"}
+                            </Button>
+                          )}
                         </TableCell>
                         <TableCell className="text-xs">{dateHeure(l.creeLe)}</TableCell>
                         <TableCell>
@@ -180,9 +243,14 @@ export default function LitteratureLotus() {
                             <Button size="sm" variant="outline" onClick={() => setApercuDe(l.id)}>
                               <Eye className="h-4 w-4 mr-1" aria-hidden /> Aperçu
                             </Button>
-                            {l.etat !== "fini" && !l.avancement && (
+                            {l.actions.reprendre && (
                               <Button size="sm" variant="outline" onClick={() => reprendre.mutate({ lotId: l.id })} disabled={reprendre.isPending}>
                                 <RotateCw className="h-4 w-4 mr-1" aria-hidden /> Reprendre
+                              </Button>
+                            )}
+                            {l.actions.relireErreurs && (
+                              <Button size="sm" variant="outline" onClick={() => relire.mutate({ lotId: l.id })} disabled={relire.isPending}>
+                                <AlertTriangle className="h-4 w-4 mr-1" aria-hidden /> Relire les plantes en erreur
                               </Button>
                             )}
                           </div>
@@ -193,6 +261,7 @@ export default function LitteratureLotus() {
                 </Table>
               </div>
             )}
+            {erreursDe !== null && <PlantesEnErreur lotId={erreursDe} />}
           </CardContent>
         </Card>
 

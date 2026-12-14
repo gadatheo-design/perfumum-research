@@ -13,7 +13,8 @@ import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 import { withMysqlConnection } from "../db/mysqlPool";
 import { SQL_OFFSET_MAX, sqlInt } from "../db/sqlInt";
 import { requete, tablesL3Presentes, texte } from "../litterature/commun";
-import { apercuLotus, lancerApplication, lancerLecture, preparerApplication, preparerLecture } from "../litterature/lotusEnMasse";
+import { apercuLotus, lancerApplication, lancerLecture, lancerRelecture, plantesEnErreur, preparerApplication, preparerLecture, refusDeRelecture } from "../litterature/lotusEnMasse";
+import { actionsDeLaLecture } from "../../shared/lectureLotus";
 import { avancementDe, estEnCours, liberer, reserver } from "../litterature/travaux";
 import { enregistrerCandidats } from "../litterature/candidats";
 import { changerBudget, etatDeLaFile, faireTournerLaFile, remplirParConsultations, remplirParListe } from "../litterature/file";
@@ -67,6 +68,7 @@ const lotusRouter = router({
     return rows.map(r => {
       const id = Number(r.id);
       const avancement = avancementDe(id);
+      const tourne = !!avancement && avancement.fin === null;
       return {
         id,
         etat: texte(r.etat),
@@ -77,6 +79,8 @@ const lotusRouter = router({
         lues: Number(r.lues),
         erreurs: Number(r.erreurs),
         avancement: avancement ? { fait: avancement.fait, total: avancement.total, message: avancement.message, erreur: avancement.erreur } : null,
+        tourne,
+        actions: actionsDeLaLecture({ etat: texte(r.etat), erreurs: Number(r.erreurs), tourne }),
       };
     });
   }),
@@ -95,6 +99,22 @@ const lotusRouter = router({
   reprendreLecture: admin.input(z.object({ lotId: z.number().int().positive() })).mutation(async ({ ctx, input }) => {
     if (estEnCours("lotus-lecture")) throw new TRPCError({ code: "CONFLICT", message: "Une lecture de LOTUS tourne déjà." });
     lancerLecture(input.lotId, { userId: ctx.user.id });
+    return { lotId: input.lotId };
+  }),
+
+  /** Les plantes en erreur d'une lecture, avec la sorte de leur erreur (14.12). */
+  plantesEnErreur: admin.input(z.object({ lotId: z.number().int().positive() })).query(async ({ input }) => plantesEnErreur(input.lotId)),
+
+  /**
+   * Relit les plantes en erreur d'une lecture finie, elles seules (14.12). Refusée pendant une
+   * lecture ou une application : l'aperçu et l'application lisent les énoncés de la lecture.
+   */
+  relireErreurs: admin.input(z.object({ lotId: z.number().int().positive() })).mutation(async ({ ctx, input }) => {
+    if (estEnCours("lotus-lecture")) throw new TRPCError({ code: "CONFLICT", message: "Une lecture de LOTUS tourne déjà." });
+    if (estEnCours("lotus-application")) throw new TRPCError({ code: "CONFLICT", message: "Une application de LOTUS tourne : attendre sa fin." });
+    const refus = await refusDeRelecture(input.lotId);
+    if (refus) throw new TRPCError({ code: "PRECONDITION_FAILED", message: refus });
+    lancerRelecture(input.lotId, { userId: ctx.user.id });
     return { lotId: input.lotId };
   }),
 

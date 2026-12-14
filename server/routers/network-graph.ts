@@ -2,6 +2,7 @@ import { z } from "zod";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
+import { LIENS_DU_GRAPHE_MAX, liensPlanteMolecule } from "../db/couplesParPages";
 import { SQL } from "drizzle-orm";
 
 export const networkGraphRouter = router({
@@ -147,7 +148,7 @@ export const networkGraphRouter = router({
     }))
     .query(async ({ input }) => {
       const dbInstance = await db.getDb();
-      if (!dbInstance) return { nodes: [], links: [] };
+      if (!dbInstance) return { nodes: [], links: [], liensPlanteMolecule: { total: 0, rendus: 0, tronques: false } };
       
       const nodes: Array<{
         id: string;
@@ -230,28 +231,27 @@ export const networkGraphRouter = router({
         }
       }
       
-      // Récupérer les relations plantes-molécules
+      // Récupérer les relations plantes-molécules : une requête, au plus LIENS_DU_GRAPHE_MAX
+      // liens, avec le total (lot L3, 14.12 : avec LOTUS, une molécule courante est rapportée
+      // dans des milliers de plantes ; la lecture plante par plante faisait 3 782 requêtes).
+      let liensPM = { total: 0, rendus: 0, tronques: false };
       if (input.showPlants && input.showMolecules) {
         const plantIds = new Set(nodes.filter(n => n.type === 'plant').map(n => parseInt(n.id.split('-')[1])));
-        const moleculeIds = new Set(nodes.filter(n => n.type === 'molecule').map(n => parseInt(n.id.split('-')[1])));
-        
-        // Récupérer les molécules de chaque plante
-        for (const plantId of Array.from(plantIds)) {
-          const plantMols = await db.getPlantMolecules(plantId);
-          plantMols.forEach((pm: Record<string,unknown>) => {
-            const pmMol2 = pm.molecule as Record<string,unknown> | undefined;
-            if (pmMol2 && moleculeIds.has(pmMol2.id as number)) {
-              links.push({
-                source: `plant-${plantId}`,
-                target: `molecule-${pmMol2.id}`,
-                type: 'plant-molecule',
-                value: Number(pm.percentageTypical) || 1,
-              });
-            }
+        const moleculeIds = nodes.filter(n => n.type === 'molecule').map(n => parseInt(n.id.split('-')[1]));
+        // Le filtre de catégorie retire des plantes : leurs liens aussi, avant le plafond.
+        const lus = await liensPlanteMolecule(moleculeIds, LIENS_DU_GRAPHE_MAX, input.categoryFilter);
+        const rendus = lus.liens.filter(l => plantIds.has(l.plantId));
+        for (const l of rendus) {
+          links.push({
+            source: `plant-${l.plantId}`,
+            target: `molecule-${l.moleculeId}`,
+            type: 'plant-molecule',
+            value: Number(l.percentageTypical) || 1,
           });
         }
+        liensPM = { total: lus.total, rendus: rendus.length, tronques: rendus.length < lus.total };
       }
       
-      return { nodes, links };
+      return { nodes, links, liensPlanteMolecule: liensPM };
     }),
 });

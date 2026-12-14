@@ -36,6 +36,7 @@ import {
 } from "./commun";
 import { ficheDepuisOpenAlex, indexDesFiches } from "./fiches";
 import { lancerEnFond, liberer, noterAvancement, reserver } from "./travaux";
+import { sorteDErreurLotus, type SorteDErreurLotus } from "../../shared/lectureLotus";
 
 export const LIMITE_LOTUS_PAR_PLANTE = 3_000;
 export const PAUSE_ENTRE_PLANTES_MS = 2_000;
@@ -50,6 +51,8 @@ export type OptionsLecture = {
   sleep?: (ms: number) => Promise<void>;
   lireSparql?: (requete: string) => Promise<Binding[]>;
   referentiel?: Referentiel;
+  /** Ne relire que les plantes en erreur de ce lot (« Relire les plantes en erreur »). */
+  seulementErreurs?: boolean;
 };
 
 const dormir = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
@@ -113,6 +116,13 @@ export async function lireLotus(lotId: number, opts: OptionsLecture): Promise<Co
     const dejaLues = new Set(
       (await withMysqlConnection(conn => requete(conn, "SELECT plant_id FROM litterature_lotus_lectures WHERE lot_id = ? AND etat = 'lu'", [lotId]))).map(r => Number(r.plant_id))
     );
+    // « Relire les plantes en erreur » : celles-là seules ; la portée du lot ne change pas.
+    const enErreur = opts.seulementErreurs
+      ? new Set(
+          (await withMysqlConnection(conn => requete(conn, "SELECT plant_id FROM litterature_lotus_lectures WHERE lot_id = ? AND etat = 'erreur'", [lotId]))).map(r => Number(r.plant_id))
+        )
+      : null;
+    const aLire = enErreur ? plantes.filter(p => enErreur.has(p.id)) : plantes;
     const referentiel = opts.referentiel ?? (await lireReferentiel(lecteurDuSite));
     const limite = opts.limite ?? LIMITE_LOTUS_PAR_PLANTE;
     const pause = opts.pauseMs ?? PAUSE_ENTRE_PLANTES_MS;
@@ -120,10 +130,18 @@ export async function lireLotus(lotId: number, opts: OptionsLecture): Promise<Co
     const lireSparql = opts.lireSparql ?? (q => sparqlQuery(q, { maxRetries: 2, timeoutMs: 25_000 }));
 
     await withMysqlConnection(conn => conn.query("UPDATE litterature_lots SET etat = 'en cours', fini_le = NULL WHERE id = ?", [lotId]));
-    noterAvancement(lotId, sorte, { total: plantes.length, fait: dejaLues.size, message: "Lecture de LOTUS", debut: Date.now(), fin: null, erreur: null });
+    let fait = enErreur ? 0 : dejaLues.size;
+    noterAvancement(lotId, sorte, {
+      total: aLire.length,
+      fait,
+      message: enErreur ? "Relecture des plantes en erreur" : "Lecture de LOTUS",
+      debut: Date.now(),
+      fin: null,
+      erreur: null,
+    });
 
     let premier = true;
-    for (const plante of plantes) {
+    for (const plante of aLire) {
       if (dejaLues.has(plante.id)) continue;
       if (!premier) await sleep(pause);
       premier = false;
@@ -177,7 +195,8 @@ export async function lireLotus(lotId: number, opts: OptionsLecture): Promise<Co
         );
       });
       dejaLues.add(plante.id);
-      noterAvancement(lotId, sorte, { fait: dejaLues.size, message: `${plante.qid} : ${enonces.length} énoncés${erreur ? ` (erreur : ${erreur})` : ""}` });
+      fait++;
+      noterAvancement(lotId, sorte, { fait, message: `${plante.qid} : ${enonces.length} énoncés${erreur ? ` (erreur : ${erreur})` : ""}` });
     }
 
     return await withMysqlConnection(async conn => {
@@ -199,6 +218,61 @@ export async function lireLotus(lotId: number, opts: OptionsLecture): Promise<Co
 /** Lance la lecture sans l'attendre (la page suit l'avancement). */
 export function lancerLecture(lotId: number, opts: OptionsLecture): void {
   lancerEnFond(lotId, "lotus-lecture", () => lireLotus(lotId, opts));
+}
+
+// ─── 1 bis. Les plantes en erreur (14.12) ────────────────────────────────────
+
+export type PlanteEnErreur = { plantId: number; nom: string; qid: string; erreur: string; sorte: SorteDErreurLotus; luLe: string | null };
+
+/** Les plantes en erreur d'une lecture, avec la sorte de leur erreur. N'écrit rien. */
+export async function plantesEnErreur(lotId: number): Promise<PlanteEnErreur[]> {
+  const rows = await withMysqlConnection(conn =>
+    requete(
+      conn,
+      `SELECT x.plant_id, x.plante_qid, x.erreur, x.lu_le, p.name
+         FROM litterature_lotus_lectures x LEFT JOIN plants p ON p.id = x.plant_id
+        WHERE x.lot_id = ? AND x.etat = 'erreur' ORDER BY x.plant_id`,
+      [lotId]
+    )
+  );
+  return rows.map(r => ({
+    plantId: Number(r.plant_id),
+    nom: texte(r.name),
+    qid: texte(r.plante_qid),
+    erreur: texte(r.erreur),
+    sorte: sorteDErreurLotus(texte(r.erreur)),
+    luLe: r.lu_le instanceof Date ? r.lu_le.toISOString() : r.lu_le ? texte(r.lu_le) : null,
+  }));
+}
+
+/** Pourquoi une relecture des erreurs serait refusée ; null si elle peut se faire. */
+export async function refusDeRelecture(lotId: number): Promise<string | null> {
+  return withMysqlConnection(async conn => {
+    const [lot] = await requete(conn, "SELECT etat FROM litterature_lots WHERE id = ? AND nature = 'lotus-lecture'", [lotId]);
+    if (!lot) return `Lecture de LOTUS ${lotId} introuvable.`;
+    if (texte(lot.etat) !== "fini") return "La lecture n'est pas finie : la reprendre, ce qui relit aussi ses plantes en erreur.";
+    const [n] = await requete(conn, "SELECT COUNT(*) AS n FROM litterature_lotus_lectures WHERE lot_id = ? AND etat = 'erreur'", [lotId]);
+    if (Number(n?.n ?? 0) === 0) return "Aucune plante en erreur dans cette lecture.";
+    return null;
+  });
+}
+
+/**
+ * Relit les plantes en erreur d'une lecture finie, elles seules. N'écrit que dans les tables de
+ * travail (litterature_lotus_enonces, sans doublon : INSERT IGNORE sur la clé unique ;
+ * litterature_lotus_lectures, l'état de la plante) et le lot. Les énoncés nouveaux entrent dans
+ * le prochain aperçu ; une application déjà faite ne les a pas vus : relancer « Appliquer », qui
+ * ne recrée rien de ce qui existe.
+ */
+export async function relireLesErreurs(lotId: number, opts: OptionsLecture): Promise<ComptesLecture> {
+  const refus = await refusDeRelecture(lotId);
+  if (refus) throw new Error(refus);
+  return lireLotus(lotId, { ...opts, plantes: undefined, seulementErreurs: true });
+}
+
+/** Lance la relecture des erreurs sans l'attendre. */
+export function lancerRelecture(lotId: number, opts: OptionsLecture): void {
+  lancerEnFond(lotId, "lotus-lecture", () => relireLesErreurs(lotId, opts));
 }
 
 // ─── 2. L'aperçu ─────────────────────────────────────────────────────────────

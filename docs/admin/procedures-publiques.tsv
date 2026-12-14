@@ -427,6 +427,7 @@ litterature.lots.journal	admin	admin		/admin/bibliographie/controle /admin/bibli
 litterature.lots.liste	admin	admin		/admin/bibliographie/controle /admin/bibliographie/lotus			non mesurée (réservée)	réservée
 litterature.lotus.apercu	admin	admin		/admin/bibliographie/lotus			non mesurée (réservée)	réservée
 litterature.lotus.lectures	admin	admin		/admin/bibliographie/lotus			non mesurée (réservée)	réservée
+litterature.lotus.plantesEnErreur	admin	admin		/admin/bibliographie/lotus			non mesurée (réservée)	réservée
 litterature.parEntite	publique	publiques	/axes-recherche/:code /molecules/:id /plantes/:id				réponse lue	publique
 litterature.reglages.lire	admin	admin		/admin/bibliographie/file			non mesurée (réservée)	réservée
 litterature.retrait.apercu	admin	admin		/admin/bibliographie/controle			non mesurée (réservée)	réservée

@@ -65,6 +65,7 @@ import {
   Legend,
 } from "chart.js";
 import { Radar } from "react-chartjs-2";
+import { SuiteDeLaListe } from "@/components/SuiteDeLaListe";
 import { TabErrorBoundary } from "@/components/TabErrorBoundary";
 
 // Register Chart.js components
@@ -135,10 +136,20 @@ export default function VarietyDetail() {
   const [varietySearch, setVarietySearch] = useState("");
 
   // Fetch variety with molecules
-  const { data: varietyData, isLoading } = trpc.plantVarieties.getWithMolecules.useQuery(
-    { varietyId },
-    { enabled: varietyId > 0 }
+  // Les molécules de la plante parente arrivent par pages (lot L3, 14.12 : avec LOTUS, une
+  // plante peut porter des milliers de couples).
+  const varietyQuery = trpc.plantVarieties.getWithMolecules.useInfiniteQuery(
+    { varietyId, limit: 48 },
+    { enabled: varietyId > 0, getNextPageParam: (page) => page?.molecules.nextOffset ?? undefined }
   );
+  const isLoading = varietyQuery.isLoading;
+  const varietyData = useMemo(() => {
+    const pages = varietyQuery.data?.pages;
+    const premiere = pages?.[0];
+    if (!premiere) return premiere;
+    return { ...premiere, molecules: pages.flatMap((page) => page?.molecules.items ?? []) };
+  }, [varietyQuery.data]);
+  const totalMolecules = varietyQuery.data?.pages[0]?.molecules.total ?? 0;
 
   // Genealogy queries & mutations
   const { data: genealogyData, refetch: refetchGenealogy } = trpc.genealogy.getTreeWithNames.useQuery(
@@ -600,6 +611,14 @@ export default function VarietyDetail() {
                     </>
                   );
                 })()}
+                <SuiteDeLaListe
+                  affiches={molecules?.length ?? 0}
+                  total={totalMolecules}
+                  aSuite={!!varietyQuery.hasNextPage}
+                  chargement={varietyQuery.isFetchingNextPage}
+                  onSuite={() => varietyQuery.fetchNextPage()}
+                  libelle="Afficher les molécules suivantes"
+                />
 
                 {(!dominantMolecules || dominantMolecules.length === 0) && (!molecules || molecules.length === 0) && (
                   <Card>

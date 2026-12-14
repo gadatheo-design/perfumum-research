@@ -32,6 +32,7 @@ import { LitteratureSection } from "@/components/LitteratureSection";
 import { EuropeanaWidget } from "@/components/EuropeanaWidget";
 import { useBreadcrumbSegments } from "@/contexts/BreadcrumbContext";
 import type { MoleculeExtended } from "@shared/domain-types";
+import { pageSuivante, SuiteDeLaListe } from "@/components/SuiteDeLaListe";
 import { PerfumesTab, Structure3DTab, SynergiesTab, RecetteSynergiesSection, PyrfumeSection, SimilarMolecules, MoleculeNomenclatureTab, MoleculeOverviewTab, MoleculeScientificTab, MoleculeTransformationsTab, MoleculeBiosynthesisTab, MoleculeKGTab } from '@/components/molecule';
 
 // Composant carte article PubMed avec bouton d'import dans PERFUMUM
@@ -563,7 +564,15 @@ function AddPlantSourceModal({ moleculeId, onSuccess }: { moleculeId: number; on
 
 // Composant pour afficher les plantes sources d'une molécule
 function PlantSourcesSection({ moleculeId }: { moleculeId: number }) {
-  const { data: plantSources, isLoading, refetch } = trpc.plantMoleculeLinks.getByMolecule.useQuery({ moleculeId });
+  // Par pages (lot L3, 14.12 : avec LOTUS, une molécule courante est rapportée dans des
+  // milliers de plantes).
+  const plantesQuery = trpc.plantMoleculeLinks.getByMolecule.useInfiniteQuery(
+    { moleculeId, limit: 48 },
+    { getNextPageParam: pageSuivante }
+  );
+  const plantSources = plantesQuery.data?.pages.flatMap((page) => page.items);
+  const totalPlantes = plantesQuery.data?.pages[0]?.total ?? 0;
+  const { isLoading, refetch } = plantesQuery;
   const { toast } = useToast();
   const utils = trpc.useUtils();
 
@@ -594,8 +603,8 @@ function PlantSourcesSection({ moleculeId }: { moleculeId: number }) {
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <Leaf className="h-5 w-5 text-primary" />
             Plantes Sources
-            {plantSources && plantSources?.length > 0 && (
-              <Badge variant="secondary">{plantSources?.length}</Badge>
+            {totalPlantes > 0 && (
+              <Badge variant="secondary">{totalPlantes}</Badge>
             )}
           </h2>
           <AddPlantSourceModal moleculeId={moleculeId} onSuccess={() => {}} />
@@ -669,6 +678,16 @@ function PlantSourcesSection({ moleculeId }: { moleculeId: number }) {
               </div>
             ))}
           </div>
+        ) : null}
+        {plantSources && plantSources?.length > 0 ? (
+          <SuiteDeLaListe
+            affiches={plantSources.length}
+            total={totalPlantes}
+            aSuite={!!plantesQuery.hasNextPage}
+            chargement={plantesQuery.isFetchingNextPage}
+            onSuite={() => plantesQuery.fetchNextPage()}
+            libelle="Afficher les plantes suivantes"
+          />
         ) : (
           <div className="text-center py-8 text-muted-foreground">
             <Leaf className="h-12 w-12 mx-auto mb-3 opacity-50" />
