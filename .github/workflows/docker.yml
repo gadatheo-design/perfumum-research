@@ -192,6 +192,9 @@ jobs:
           # L'étiquette sha-<commit> ne bouge jamais : ce qui est déployé est
           # exactement ce que le garde-fou vient de valider. Un nom d'image
           # s'écrit en minuscules.
+          # pipefail : sans lui, le tube vers tee rendait un refus de Render vert
+          # (HTTP 409 le 11.12, HTTP 404 les 12 et 13.12).
+          set -o pipefail
           image="${REGISTRY}/${IMAGE_NAME,,}:sha-${GITHUB_SHA}"
           .github/scripts/deployer-sur-render.sh "$image" | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -201,9 +204,9 @@ jobs:
         env:
           RENDER_SITE_URL: ${{ vars.RENDER_SITE_URL }}
         run: |
+          set -o pipefail
           if [ -z "$RENDER_SITE_URL" ]; then
             echo "Variable RENDER_SITE_URL absente : version en ligne non vérifiée." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          set -o pipefail
           .github/scripts/verifier-en-ligne.sh "$RENDER_SITE_URL" "$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
