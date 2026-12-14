@@ -62,6 +62,20 @@ describe("base à l'échelle : volumes et taille des lignes du profil", () => {
     expect(lignes).toBeLessThanOrEqual(attendu + 5);
   });
 
+  // Table née d'une migration du lot L3, hors du relevé : volume projeté
+  // (deploy/test-db/projection-litterature.mjs), 30 liens par plante.
+  it("litterature_liens : 30 liens par plante, dont une page entière de liens repérés pour la plante 1", async ctx => {
+    if (molecules < SCALE_MIN_MOLECULES) ctx.skip();
+    await withMysqlConnection(async connection => {
+      const [[total]] = (await connection.query("SELECT COUNT(*) AS n FROM litterature_liens")) as unknown as [{ n: number }[]];
+      expect(Number(total.n)).toBe(profil.tables.plants * 30);
+      const [[reperes]] = (await connection.query(
+        "SELECT COUNT(*) AS n FROM litterature_liens WHERE entite_type = 'plante' AND entite_id = 1 AND methode IN ('B', 'C') AND statut = 'automatique'"
+      )) as unknown as [{ n: number }[]];
+      expect(Number(reperes.n)).toBe(20);
+    });
+  });
+
   it.each(Object.entries(profil.octetsParLigne ?? {}))(
     "%s : la taille moyenne de ligne du profil",
     (table, attendu, ctx) => {

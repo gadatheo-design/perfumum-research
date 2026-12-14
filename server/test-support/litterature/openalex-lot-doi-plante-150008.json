@@ -1,0 +1,909 @@
+{
+ "demande": "https://api.openalex.org/works?filter=doi%3A10.1016%2Fj.fitote.2020.104694%7C10.1016%2Fj.isci.2022.104574%7C10.1055%2Fs-2006-962745%7C10.1080%2F10286020.2010.548808%7C10.1080%2F10412905.1991.9700500%7C10.1186%2F1472-6882-9-6%7C10.1248%2Fbpb.29.1976%7C10.13057%2Fbiodiv%2Fd150104%7C10.22207%2Fjpam.13.4.53%7C10.2298%2Fzmspn1630019s%7C10.4103%2Fpm.pm_140_17%7C10.5897%2Fjmpr11.1264%7C10.59628%2Fjast.v3i1.1475&per_page=100&select=id%2Cdoi%2Ctitle%2Cdisplay_name%2Cpublication_year%2Cprimary_location%2Copen_access%2Cids%2Cauthorships",
+ "enregistre_le": "2026-12-12",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.0001",
+  "x-ratelimit-credits-used": "1",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4910784",
+  "x-ratelimit-remaining-usd": "491.0784",
+  "x-ratelimit-reset": "30364"
+ },
+ "corps": {
+  "meta": {
+   "count": 13,
+   "db_response_time_ms": 40,
+   "page": 1,
+   "per_page": 100,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works where DOI is (10.1016/j.fitote.2020.104694 or 10.1016/j.isci.2022.104574 or 10.1055/s-2006-962745 or 10.1080/10286020.2010.548808 or 10.1080/10412905.1991.9700500 or 10.1186/1472-6882-9-6 or 10.1248/bpb.29.1976 or 10.13057/biodiv/d150104 or 10.22207/jpam.13.4.53 or 10.2298/zmspn1630019s or 10.4103/pm.pm_140_17 or 10.5897/jmpr11.1264 or 10.59628/jast.v3i1.1475)",
+    "x_new_oql": "get works where DOI is (10.1016/j.fitote.2020.104694 or 10.1016/j.isci.2022.104574 or 10.1055/s-2006-962745 or 10.1080/10286020.2010.548808 or 10.1080/10412905.1991.9700500 or 10.1186/1472-6882-9-6 or 10.1248/bpb.29.1976 or 10.13057/biodiv/d150104 or 10.22207/jpam.13.4.53 or 10.2298/zmspn1630019s or 10.4103/pm.pm_140_17 or 10.5897/jmpr11.1264 or 10.59628/jast.v3i1.1475)",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "join": "or",
+       "filters": [
+        {
+         "column_id": "doi",
+         "value": "10.1016/j.fitote.2020.104694"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1016/j.isci.2022.104574"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1055/s-2006-962745"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1080/10286020.2010.548808"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1080/10412905.1991.9700500"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1186/1472-6882-9-6"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1248/bpb.29.1976"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.13057/biodiv/d150104"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.22207/jpam.13.4.53"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.2298/zmspn1630019s"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.4103/pm.pm_140_17"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.5897/jmpr11.1264"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.59628/jast.v3i1.1475"
+        }
+       ]
+      }
+     ]
+    },
+    "url": "/works?filter=doi:10.1016%2Fj.fitote.2020.104694|10.1016%2Fj.isci.2022.104574|10.1055%2Fs-2006-962745|10.1080%2F10286020.2010.548808|10.1080%2F10412905.1991.9700500|10.1186%2F1472-6882-9-6|10.1248%2Fbpb.29.1976|10.13057%2Fbiodiv%2Fd150104|10.22207%2Fjpam.13.4.53|10.2298%2Fzmspn1630019s|10.4103%2Fpm.pm_140_17|10.5897%2Fjmpr11.1264|10.59628%2Fjast.v3i1.1475&per_page=100",
+    "order": "most cited (age-adjusted) first",
+    "order_default": true
+   },
+   "cost_usd": 0.0001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W2065174183",
+    "doi": "https://doi.org/10.1186/1472-6882-9-6",
+    "title": "Frankincense oil derived from Boswellia carteri induces tumor cell specific cytotoxicity",
+    "display_name": "Frankincense oil derived from Boswellia carteri induces tumor cell specific cytotoxicity",
+    "publication_year": 2009,
+    "ids": {
+     "openalex": "https://openalex.org/W2065174183",
+     "doi": "https://doi.org/10.1186/1472-6882-9-6",
+     "mag": "2065174183",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/19296830",
+     "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/2664784"
+    },
+    "primary_location": {
+     "license": "cc-by",
+     "source": {
+      "display_name": "BMC Complementary and Alternative Medicine"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "gold"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Mark Barton Frank"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Qing Yang"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Jeanette Osban"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Joseph T Azzarello"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Marcia R. Saban"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Ricardo Saban"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Richard A Ashley"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Jan C Welter"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Kar-Ming A. Fung"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Hsueh‐Kung Lin"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W4408044871",
+    "doi": "https://doi.org/10.59628/jast.v3i1.1475",
+    "title": "Boswellia sacra in South Arabian Peninsula: A Review",
+    "display_name": "Boswellia sacra in South Arabian Peninsula: A Review",
+    "publication_year": 2025,
+    "ids": {
+     "openalex": "https://openalex.org/W4408044871",
+     "doi": "https://doi.org/10.59628/jast.v3i1.1475"
+    },
+    "primary_location": {
+     "license": "cc-by-nc-nd",
+     "source": {
+      "display_name": "مجلة جامعة صنعاء للعلوم التطبيقية والتكنولوجيا"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "diamond"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Qais Yusuf M. Abdullah"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Bushra .M. Alattab"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Amani A. Al-Gaadbi"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Saad Al-Arnoot"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Khaled Hussein"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Amal A. Abu Al-rejal"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Hassan Maina Ibrahim"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Maher Ali Al.Maqtari"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Athmar Riyadh"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2077801717",
+    "doi": "https://doi.org/10.1248/bpb.29.1976",
+    "title": "Cancer Chemopreventive Effects and Cytotoxic Activities of the Triterpene Acids from the Resin of Boswellia carteri",
+    "display_name": "Cancer Chemopreventive Effects and Cytotoxic Activities of the Triterpene Acids from the Resin of Boswellia carteri",
+    "publication_year": 2006,
+    "ids": {
+     "openalex": "https://openalex.org/W2077801717",
+     "doi": "https://doi.org/10.1248/bpb.29.1976",
+     "mag": "2077801717",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/16946522"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Biological and Pharmaceutical Bulletin"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "bronze"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Toshihiro Akihisa"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Keiichi Tabata"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Norihiro Banno"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Harukuni Tokuda"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Reiko Nishihara"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Yuji Nakamura"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Yumiko Kimura"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Ken Yasukawa"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Takashi Suzuki"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2092968937",
+    "doi": "https://doi.org/10.1055/s-2006-962745",
+    "title": "The Essential Oil of Olibanum",
+    "display_name": "The Essential Oil of Olibanum",
+    "publication_year": 1987,
+    "ids": {
+     "openalex": "https://openalex.org/W2092968937",
+     "doi": "https://doi.org/10.1055/s-2006-962745",
+     "mag": "2092968937",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/17269049"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Planta Medica"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Siti Aishatun Abdul Wahab"
+      }
+     },
+     {
+      "author": {
+       "display_name": "E. Aboutabl"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Soheir M.H. El-Zalabani"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Hassan Fouad"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Herman De Pooter"
+      }
+     },
+     {
+      "author": {
+       "display_name": "B. El-Fallaha"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W3044680255",
+    "doi": "https://doi.org/10.1016/j.fitote.2020.104694",
+    "title": "Boswellia carteri extract and 3-O-acetyl-alpha-boswellic acid suppress T cell function",
+    "display_name": "Boswellia carteri extract and 3-O-acetyl-alpha-boswellic acid suppress T cell function",
+    "publication_year": 2020,
+    "ids": {
+     "openalex": "https://openalex.org/W3044680255",
+     "doi": "https://doi.org/10.1016/j.fitote.2020.104694",
+     "mag": "3044680255",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/32712132"
+    },
+    "primary_location": {
+     "license": "cc-by-nc-nd",
+     "source": {
+      "display_name": "Fitoterapia"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "hybrid"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Amy Marisa Zimmermann-Klemd"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Jakob Klaus Reinhardt"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Thanasan Nilsu"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Anna Morath"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Chiara Madlen Falanga"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Wolfgang W A Schamel"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Roman Huber"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Matthias O. Hamburger"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Carsten Gründemann"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2001656429",
+    "doi": "https://doi.org/10.1080/10286020.2010.548808",
+    "title": "Two new triterpenoids from the resin of Boswellia carterii",
+    "display_name": "Two new triterpenoids from the resin of Boswellia carterii",
+    "publication_year": 2011,
+    "ids": {
+     "openalex": "https://openalex.org/W2001656429",
+     "doi": "https://doi.org/10.1080/10286020.2010.548808",
+     "mag": "2001656429",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/21409679"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Journal of Asian Natural Products Research"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Feng Wang"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Zhan‐Lin Li"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Hong-Hua Cui"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Huiming Hua"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Yongkui Jing"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Shengwang Liang"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W4281775183",
+    "doi": "https://doi.org/10.1016/j.isci.2022.104574",
+    "title": "Genome structure and evolutionary history of frankincense producing Boswellia sacra",
+    "display_name": "Genome structure and evolutionary history of frankincense producing Boswellia sacra",
+    "publication_year": 2022,
+    "ids": {
+     "openalex": "https://openalex.org/W4281775183",
+     "doi": "https://doi.org/10.1016/j.isci.2022.104574",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/35789857",
+     "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/9249616"
+    },
+    "primary_location": {
+     "license": "cc-by-nc-nd",
+     "source": {
+      "display_name": "iScience"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "gold"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Abdul Latif Khan"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Ahmed Al‐Harrasi"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Jinpeng Wang"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Sajjad Asaf"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Jean-Jack M. Riethoven"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Tariq Shehzad"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Chia Sin Liew"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Xiaoming Song"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Daniel P. Schachtman"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Chao Liu"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Jigao Yu"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Zhikang Zhang"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Fanbo Meng"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Jiaqing Yuan"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Chendan Wei"
+      }
+     },
+     {
+      "author": {
+       "display_name": "He Guo"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Xuewen Wang"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Ahmed N. Al-Rawahi"
+      }
+     },
+     {
+      "author": {
+       "display_name": "In‐Jung Lee"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Jeffrey L. Bennetzen"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Xiyin Wang"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2030104907",
+    "doi": "https://doi.org/10.13057/biodiv/d150104",
+    "title": "Endophytic fungi associated with endogenous Boswellia sacra",
+    "display_name": "Endophytic fungi associated with endogenous Boswellia sacra",
+    "publication_year": 2013,
+    "ids": {
+     "openalex": "https://openalex.org/W2030104907",
+     "doi": "https://doi.org/10.13057/biodiv/d150104",
+     "mag": "2030104907"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Biodiversitas Journal of Biological Diversity"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "gold"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Saifeldin A. F. El-Nagerabi"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Abdulkadir E. Elshafie"
+      }
+     },
+     {
+      "author": {
+       "display_name": "SOLEIMAN S. ALKHANJARI"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2131725440",
+    "doi": "https://doi.org/10.5897/jmpr11.1264",
+    "title": "Proximate analysis of the resins and leaves of Boswellia sacra",
+    "display_name": "Proximate analysis of the resins and leaves of Boswellia sacra",
+    "publication_year": 2012,
+    "ids": {
+     "openalex": "https://openalex.org/W2131725440",
+     "doi": "https://doi.org/10.5897/jmpr11.1264",
+     "mag": "2131725440"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Journal of Medicinal Plants Research"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "diamond"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Ahmed Al‐Harrasi"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W1993362888",
+    "doi": "https://doi.org/10.1080/10412905.1991.9700500",
+    "title": "Differentiation between Resins Boswellia carterii and Boswellia frereana(Frankincense) of Somali Origin",
+    "display_name": "Differentiation between Resins Boswellia carterii and Boswellia frereana(Frankincense) of Somali Origin",
+    "publication_year": 1991,
+    "ids": {
+     "openalex": "https://openalex.org/W1993362888",
+     "doi": "https://doi.org/10.1080/10412905.1991.9700500",
+     "mag": "1993362888"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Journal of Essential Oil Research"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Giuseppe Chiàvari"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Guido C. Galletti"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Roberta Piccaglia"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Mohamed Ahmed Mohamud"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2997260234",
+    "doi": "https://doi.org/10.22207/jpam.13.4.53",
+    "title": "Antifungal Potential of Aqueous Extract of Boswellia carteri",
+    "display_name": "Antifungal Potential of Aqueous Extract of Boswellia carteri",
+    "publication_year": 2019,
+    "ids": {
+     "openalex": "https://openalex.org/W2997260234",
+     "doi": "https://doi.org/10.22207/jpam.13.4.53",
+     "mag": "2997260234"
+    },
+    "primary_location": {
+     "license": "cc-by",
+     "source": {
+      "display_name": "Journal of Pure and Applied Microbiology"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "gold"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Al-Otibi Fatimah"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Raedah Ibrahim Alharbi"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Gadah Ibraheem Albasher"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Rafa Almeer"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Nura Sulaiman Alsaggabi"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2797016572",
+    "doi": "https://doi.org/10.4103/pm.pm_140_17",
+    "title": "Optimal processing conditions of Boswellia carteri Birdw. using response surface methodology",
+    "display_name": "Optimal processing conditions of Boswellia carteri Birdw. using response surface methodology",
+    "publication_year": 2018,
+    "ids": {
+     "openalex": "https://openalex.org/W2797016572",
+     "doi": "https://doi.org/10.4103/pm.pm_140_17",
+     "mag": "2797016572",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/29720838",
+     "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/5909322"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Pharmacognosy Magazine"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "green"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Young‐Sung Ju"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Jee-Hyun Yoon"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Jung‐Hoon Kim"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Seong-Sik Ham"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Bu-Yeon Gang"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Seung-Ho Lee"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Goya Choi"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Young‐Sik Kim"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Guemsan Lee"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2567109393",
+    "doi": "https://doi.org/10.2298/zmspn1630019s",
+    "title": "Succeptibility of some fungi to Boswellia carteri Birdw. essential oil",
+    "display_name": "Succeptibility of some fungi to Boswellia carteri Birdw. essential oil",
+    "publication_year": 2016,
+    "ids": {
+     "openalex": "https://openalex.org/W2567109393",
+     "doi": "https://doi.org/10.2298/zmspn1630019s",
+     "mag": "2567109393"
+    },
+    "primary_location": {
+     "license": "cc-by-nc-nd",
+     "source": {
+      "display_name": "Zbornik Matice srpske za prirodne nauke"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "diamond"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Miloš Stupar"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Marina Kostić"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Željko D. Savković"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Nikola Unković"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Milica Ljaljević Grbić"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Jelena B. Vukojević"
+      }
+     }
+    ]
+   }
+  ],
+  "group_by": []
+ }
+}

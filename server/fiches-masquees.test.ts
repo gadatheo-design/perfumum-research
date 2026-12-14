@@ -59,6 +59,9 @@ async function nettoyer() {
   await sql("DELETE FROM reference_citations WHERE citing_id IN (?) OR cited_id IN (?)", [ids, ids]);
   await sql("DELETE FROM story_elements WHERE entity_type = 'reference' AND entity_id IN (?)", [ids]);
   await sql("DELETE FROM bibliography_cross_citations WHERE source_id IN (?) OR target_id IN (?)", [ids, ids]);
+  // Lot L3 : le lien de littérature qui mène à la fiche, et son lot.
+  await sql("DELETE FROM litterature_liens WHERE bibliography_entry_id IN (?)", [ids]);
+  await sql("DELETE FROM litterature_lots WHERE note = ?", [JETON]);
   await sql("DELETE FROM bibliography_entries WHERE id IN (?)", [ids]);
 }
 
@@ -90,6 +93,7 @@ async function quiLaMontre(): Promise<string[]> {
   directs.push(
     ["crossref.getCitationNetwork(1)", () => p.crossref.getCitationNetwork({ bibliographyEntryId: 1, depth: 2, limit: 100 })],
     ["crossref.getCitationNetwork(fiche)", () => p.crossref.getCitationNetwork({ bibliographyEntryId: ficheId, depth: 1, limit: 100 })],
+    ["litterature.parEntite(plante 1)", () => p.litterature.parEntite({ type: "plante", id: 1, section: "reperes", page: 1 })],
   );
   for (const [nom, appel] of directs) {
     try {
@@ -123,6 +127,13 @@ beforeAll(async () => {
     await sql("INSERT INTO bibliography_entity_links (bibliography_id, entity_type, entity_id) VALUES (?, ?, 1)", [ficheId, type]);
   }
   await sql("INSERT INTO bibliography_axis_links (bibliography_id, axis_id) VALUES (?, 1)", [ficheId]);
+  // Lot L3 : un article repéré automatiquement sur la plante 1 (section « Littérature »).
+  await sql("INSERT INTO litterature_lots (nature, etat, note) VALUES ('candidats', 'fini', ?)", [JETON]);
+  const lotL3 = Number((await sql("SELECT id FROM litterature_lots WHERE note = ?", [JETON]))[0].id);
+  await sql(
+    "INSERT INTO litterature_liens (entite_type, entite_id, bibliography_entry_id, methode, source, relation, statut, extrait, lot_id) VALUES ('plante', 1, ?, 'B', 'OpenAlex', 'mentionne', 'automatique', ?, ?)",
+    [ficheId, `Phrase ${JETON}.`, lotL3]
+  );
   await sql("INSERT INTO reference_citations (citing_id, cited_id) VALUES (?, 1), (1, ?)", [ficheId, ficheId]);
   await sql("INSERT INTO story_elements (storyline_id, entity_type, entity_id, image_url) VALUES (1, 'reference', ?, ?)", [
     ficheId,
@@ -164,6 +175,8 @@ describe("une fiche créée par l'import reste masquée jusqu'à sa publication"
         "crossref.getCitationNetwork(1)",
         "crossref.getCitationNetwork(fiche)",
         "storylines.getElementsWithImages(1)",
+        "litterature.parEntite",
+        "litterature.parEntite(plante 1)",
       ])
     );
   }, 30 * 60_000);

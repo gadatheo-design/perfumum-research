@@ -73,6 +73,16 @@ export const TABLES_RESERVEES: Record<string, Domaine> = {
   sources_imports: "journaux",
   sources_import_journal: "journaux",
   archive_valeurs: "journaux",
+  // Lot L3 : les tables de travail des liens de littérature. Seule litterature_liens est lue par
+  // une procédure publique (la section « Littérature » des fiches), et ne porte rien de réservé.
+  litterature_lots: "journaux",
+  litterature_lot_journal: "journaux",
+  litterature_fiches: "journaux",
+  litterature_lotus_lectures: "gestion interne",
+  litterature_lotus_enonces: "gestion interne",
+  litterature_file: "gestion interne",
+  litterature_reglages: "gestion interne",
+  litterature_jugements: "gestion interne",
 };
 
 /**

@@ -57,6 +57,7 @@ import { TabErrorBoundary } from "@/components/TabErrorBoundary";
 import { EuropeanaWidget } from "@/components/EuropeanaWidget";
 import { PlantEnrichPanel } from "@/components/PlantEnrichPanel";
 import { TaxonomyTree } from "@/components/TaxonomyTree";
+import { LitteratureSection } from "@/components/LitteratureSection";
 
 // Mapping des axes climatiques vers des couleurs
 const axisColors: Record<string, string> = {
@@ -378,6 +379,10 @@ export default function PlantDetail() {
               <span className="hidden sm:inline">Distribution</span>
             </TabsTrigger>
           )}
+          <TabsTrigger value="litterature" className="flex items-center gap-1">
+            <BookOpen className="h-3 w-3" />
+            <span className="hidden sm:inline">Littérature</span>
+          </TabsTrigger>
           {scientificPubs && scientificPubs?.length > 0 && (
             <TabsTrigger value="publications" className="flex items-center gap-1">
               <BookOpen className="h-3 w-3 text-violet-600" />
@@ -1700,6 +1705,13 @@ export default function PlantDetail() {
                 <p>Aucune donnée GBIF disponible pour cette plante.</p>
               </div>
             )}
+          </TabErrorBoundary>
+        </TabsContent>
+
+        {/* Lot L3 : liens de littérature posés automatiquement (LOTUS, OpenAlex, Europe PMC) */}
+        <TabsContent value="litterature" className="space-y-4">
+          <TabErrorBoundary tabLabel="Littérature">
+            <LitteratureSection type="plante" id={plantId} />
           </TabErrorBoundary>
         </TabsContent>
 

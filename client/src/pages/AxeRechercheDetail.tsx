@@ -69,6 +69,7 @@ import {
   Unlink,
 } from "lucide-react";
 import { TabErrorBoundary } from "@/components/TabErrorBoundary";
+import { LitteratureSection } from "@/components/LitteratureSection";
 
 // Types
 type EntryType = 'note' | 'observation' | 'hypothese' | 'resultat' | 'conclusion' | 'question' | 'idee' | 'protocole' | 'donnees' | 'analyse' | 'reference' | 'citation' | 'media' | 'lien' | 'autre';
@@ -427,6 +428,7 @@ export default function AxeRechercheDetail() {
               )}
               <TabsTrigger value="bibliography">Bibliographie ({bibliography?.length || 0})</TabsTrigger>
               <TabsTrigger value="info">Informations</TabsTrigger>
+              <TabsTrigger value="litterature">Littérature</TabsTrigger>
             </TabsList>
 
             <TabErrorBoundary>
@@ -1054,6 +1056,11 @@ export default function AxeRechercheDetail() {
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
+            </TabsContent>
+
+            {/* Lot L3 : suggestions et articles repérés automatiquement */}
+            <TabsContent value="litterature" className="space-y-4">
+              <LitteratureSection type="axe" id={Number(axis?.id ?? 0)} />
             </TabsContent>
             </TabErrorBoundary>
           </Tabs>

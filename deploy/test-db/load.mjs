@@ -24,6 +24,10 @@
  * deploy/test-db/taille-des-lignes.mjs). Sans cette variable, rien ne
  * change : trois lignes par table.
  *
+ * À l'échelle, une table née d'une migration et absente du relevé reçoit un
+ * volume projeté : litterature_liens, 30 liens par plante (lot L3,
+ * deploy/test-db/projection-litterature.mjs).
+ *
  * Garde-fou : le nom de la base doit se terminer par « _test ». Ce script
  * efface tout ; il ne doit jamais pouvoir viser une base réelle.
  */
@@ -31,6 +35,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import mysql from "mysql2/promise";
 import { allongerLigne } from "./taille-des-lignes.mjs";
+import { semerLitterature } from "./projection-litterature.mjs";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
 const url = process.env.DATABASE_URL;
@@ -313,12 +318,26 @@ const migrations = existsSync(migrationsDir)
 for (const file of migrations) {
   await conn.query(readFileSync(path.join(migrationsDir, file), "utf8"));
 }
+
+// ── 5. Base à l'échelle : tables nées d'une migration, volume projeté ───────
+// litterature_liens (lot L3) est hors du relevé : 30 liens synthétiques par
+// plante (deploy/test-db/projection-litterature.mjs), pour peser l'onglet
+// « Littérature » sur une table pleine. Sans TEST_DB_ECHELLE, elle reste vide.
+let projetees = 0;
+if (scale && migrations.length) {
+  projetees = await semerLitterature(conn, {
+    plantes: rowsOf("plants"),
+    molecules: rowsOf("molecules"),
+    fiches: rowsOf("bibliography_entries"),
+  });
+}
 await conn.end();
 
 console.log(
   `Schéma : ${path.relative(root, schemaFile)} — ${tables.size} tables, ${seeded} lignes semées dans « ${dbName} ».`
 );
 if (migrations.length) console.log(`Migrations jouées : ${migrations.join(", ")}.`);
+if (projetees) console.log(`Base à l'échelle : ${projetees} liens de littérature projetés (30 par plante).`);
 if (failures.length) {
   console.error(`${failures.length} insertion(s) refusée(s) :\n  ${failures.join("\n  ")}`);
   process.exit(1);
