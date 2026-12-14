@@ -61,3 +61,15 @@ jobs:
         run: pnpm exec playwright-core install --with-deps chromium
       - name: Poids des réponses et des pages
         run: pnpm test:poids
+      # Lot L3, 14.12 : « Appliquer » de la méthode A peut multiplier
+      # plant_molecules. La même base, avec 5 fois les couples du relevé
+      # (couples LOTUS projetés, deploy/test-db/projection-couples.mjs).
+      - name: Recharger la base à l'échelle, couples plante–molécule × 5
+        run: pnpm test:db:load
+        env:
+          TEST_DB_ECHELLE: reelle
+          TEST_DB_COUPLES_FACTEUR: "5"
+      - name: Poids des réponses et des pages, couples × 5
+        run: pnpm test:poids
+        env:
+          TEST_DB_COUPLES_FACTEUR: "5"
