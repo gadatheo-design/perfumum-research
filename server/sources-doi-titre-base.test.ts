@@ -399,6 +399,14 @@ describe("un DOI déjà en base : relier à la fiche existante (suite du 14.12)"
     expect(await instantane([r.ted, r.lotus])).toEqual(avant);
   });
 
+  it("la fiche réunie ne se publie pas : l'article serait de nouveau en double", async () => {
+    await expect(appRouter.createCaller(contexte("admin")).sourcesTed.entrees.publier({ id: r.ted, publique: true })).rejects.toMatchObject({
+      code: "CONFLICT",
+      message: expect.stringContaining(`fiche n° ${r.lotus}`),
+    });
+    expect(await idsDesFichesMasquees()).toContain(r.ted);
+  });
+
   it("un réimport du paquet relie l'Entrée à la fiche existante : ni fiche ni lien en double", async () => {
     const { paquet } = lirePaquet(
       JSON.stringify({
@@ -424,7 +432,7 @@ describe("un DOI déjà en base : relier à la fiche existante (suite du 14.12)"
     const [libre] = await candidats(sansPorteur);
     await expect(admin().relier({ id: Number(libre.id), justification: "x" })).rejects.toMatchObject({
       code: "CONFLICT",
-      message: expect.stringContaining("aucune autre fiche"),
+      message: expect.stringContaining("Aucune autre fiche ne porte ce DOI"),
     });
     // Le second candidat de la fiche c : son DOI est porté par une fiche déjà reliée à une Entrée de Ted.
     const [, second] = await candidats(ids.c);
