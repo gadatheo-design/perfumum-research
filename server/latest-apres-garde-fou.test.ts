@@ -113,6 +113,21 @@ describe("workflow « Image Docker » : latest après le garde-fou", () => {
     expect(list[render].if).toBe("steps.hook.outputs.present == 'oui'");
   });
 
+  it("« Vérifier la version en ligne » vient après l'appel à Render, sans dépendre du secret du hook", () => {
+    const list = steps(job("deployer"));
+    const render = list.findIndex(step => step.text.includes("deployer-sur-render.sh"));
+    const verification = list.findIndex(step => step.name === "Vérifier la version en ligne");
+    expect(verification, "étape « Vérifier la version en ligne » introuvable").toBeGreaterThan(render);
+
+    const etape = list[verification];
+    expect(etape.text).toContain("verifier-en-ligne.sh");
+    expect(etape.text).toMatch(/RENDER_SITE_URL: \$\{\{ vars\.RENDER_SITE_URL \}\}/);
+    expect(etape.text).toMatch(/"\$GITHUB_SHA"/);
+    // La variable se lit sans le secret : ni condition sur le hook, ni secret lu.
+    expect(dependDuHook(etape.if)).toBe(false);
+    expect(etape.text).not.toMatch(/secrets\./);
+  });
+
   it("un échec de l'attente arrête tout : aucune étape ne passe outre", () => {
     const deployer = job("deployer");
     expect(deployer).not.toMatch(/continue-on-error/);
