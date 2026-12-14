@@ -16,8 +16,16 @@ export const EXCLUSIVE_DEFAULT_STATUSES = ["EX", "EW", "CR", "EN"] as const;
  * plantVarieties.getExclusiveMolecules — molécules dont toutes les plantes
  * reliées ont un des statuts donnés. Paramètres : les statuts, une fois.
  */
-export function exclusiveMoleculesSql(statusCount: number): string {
+export function exclusiveMoleculesSql(statusCount: number, opts: { horsLotL3?: boolean } = {}): string {
   const placeholders = Array.from({ length: sqlInt(statusCount, { min: 1, max: 20 }) }, () => "?").join(", ");
+  // Le socle (vérificateur, lot L3) : sans les couples que « Appliquer » de la méthode A a créés.
+  const horsLotL3 = opts.horsLotL3
+    ? `
+     AND NOT EXISTS (
+       SELECT 1 FROM litterature_liens ll
+        WHERE ll.methode = 'A' AND ll.couple_cree = 1 AND ll.plant_id = pm.plant_id AND ll.molecule_id = pm.molecule_id
+     )`
+    : "";
   return `SELECT
       m.id,
       m.name,
@@ -32,7 +40,7 @@ export function exclusiveMoleculesSql(statusCount: number): string {
       GROUP_CONCAT(DISTINCT NULLIF(TRIM(pm.source), '') ORDER BY pm.source SEPARATOR ' | ') AS link_sources,
       SUM(CASE WHEN pm.source IS NULL OR TRIM(pm.source) = '' THEN 1 ELSE 0 END) AS links_without_source
     FROM molecules m
-    JOIN plant_molecules pm ON pm.molecule_id = m.id
+    JOIN plant_molecules pm ON pm.molecule_id = m.id${horsLotL3}
     JOIN plants p ON p.id = pm.plant_id
     GROUP BY m.id, m.name, m.family, m.chemical_class, m.cas_number
     HAVING COUNT(DISTINCT pm.plant_id) = COUNT(DISTINCT CASE WHEN p.conservation_status IN (${placeholders}) THEN pm.plant_id END)
@@ -42,6 +50,14 @@ export function exclusiveMoleculesSql(statusCount: number): string {
       END),
       m.name
     LIMIT 200`;
+}
+
+/**
+ * Couples plante–molécule créés par « Appliquer » de la méthode A (lot L3) : le vérificateur
+ * les dit à part. Lecture seule.
+ */
+export function couplesCreesParL3Sql(): string {
+  return "SELECT COUNT(DISTINCT plant_id, molecule_id) AS couples_crees FROM litterature_liens WHERE methode = 'A' AND couple_cree = 1";
 }
 
 /**
