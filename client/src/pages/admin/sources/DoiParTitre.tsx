@@ -7,6 +7,11 @@
  * (donnée calculée) ; la page dit, avant de lancer, combien de recherches et quel coût. Accepter
  * donne le DOI à la fiche, sans toucher au titre de Ted ; la fiche reste masquée jusqu'à
  * « Publier les fiches dont le DOI est vérifié ».
+ *
+ * Un DOI déjà porté par une autre fiche (souvent une fiche « l3-… » créée par LOTUS, lot L3) : la
+ * page le dit (« Déjà en base : fiche n° X ») et propose « Relier à la fiche existante » au lieu
+ * d'accepter. L'Entrée de Ted et ses liens passent à cette fiche, qui n'est pas réécrite ; la fiche
+ * de l'import reste masquée, avec une note.
  */
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,10 +51,17 @@ function LigneCandidat({ c, accepteAilleurs }: { c: Candidat; accepteAilleurs: b
       utils.sourcesTed.entrees.invalidate();
     },
   });
+  const relier = trpc.sourcesTed.rapprochements.doiParTitre.relier.useMutation({
+    onSuccess: () => {
+      utils.sourcesTed.rapprochements.doiParTitre.invalidate();
+      utils.sourcesTed.entrees.invalidate();
+    },
+  });
   const [justification, setJustification] = useState("");
   if (c.aucunResultat) {
     return <li className="p-3 text-sm text-muted-foreground">Recherche faite : {c.indice ?? "aucun résultat"}.</li>;
   }
+  const reunie = c.statut === "Acceptée" && (c.justification ?? "").startsWith("Relié à la fiche existante");
   const envoyer = (decision: "Acceptée" | "Rejetée") => decider.mutate({ id: c.id, decision, justification: justification.trim() });
   return (
     <li className="space-y-2 p-3 text-sm" data-candidat-doi={c.id}>
@@ -80,6 +92,18 @@ function LigneCandidat({ c, accepteAilleurs }: { c: Candidat; accepteAilleurs: b
       </div>
       <p className="break-words">{c.libelle}</p>
       {c.indice && <p className="text-xs text-muted-foreground">Indice : {c.indice}</p>}
+      {c.porteur && !reunie && (
+        <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900" data-doublon-doi={c.porteur.id}>
+          Déjà en base : fiche n° {c.porteur.id} (
+          <Link href={`/admin/sources/entrees/${c.porteur.id}`} className="font-mono underline break-all">
+            {c.porteur.entryKey}
+          </Link>
+          ), « {c.porteur.titre} », créée par {c.porteur.origine}.{" "}
+          {c.porteur.relieeA
+            ? `Elle est déjà reliée à l'Entrée ${c.porteur.relieeA} : deux Entrées pour une fiche, à régler à la main.`
+            : "Plutôt qu'accepter : la relier. L'Entrée de Ted et ses liens passent à cette fiche, qui n'est pas réécrite ; la fiche de l'import reste masquée."}
+        </p>
+      )}
       {c.justification && <p className="text-xs">Décision : {c.justification}</p>}
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-[14rem] flex-1 space-y-1">
@@ -88,18 +112,28 @@ function LigneCandidat({ c, accepteAilleurs }: { c: Candidat; accepteAilleurs: b
           </Label>
           <Input id={`jd-${c.id}`} value={justification} maxLength={5000} onChange={e => setJustification(e.target.value)} />
         </div>
-        {c.statut !== "Acceptée" && !accepteAilleurs && (
+        {c.statut !== "Acceptée" && !accepteAilleurs && !c.porteur && (
           <Button size="sm" disabled={!justification.trim() || decider.isPending} onClick={() => envoyer("Acceptée")}>
             Accepter ce DOI
           </Button>
         )}
-        {c.statut !== "Rejetée" && (
+        {c.statut !== "Acceptée" && !accepteAilleurs && c.porteur && !c.porteur.relieeA && (
+          <Button
+            size="sm"
+            disabled={!justification.trim() || relier.isPending}
+            onClick={() => relier.mutate({ id: c.id, justification: justification.trim() })}
+          >
+            Relier à la fiche existante n° {c.porteur.id}
+          </Button>
+        )}
+        {c.statut !== "Rejetée" && !reunie && (
           <Button size="sm" variant="outline" disabled={!justification.trim() || decider.isPending} onClick={() => envoyer("Rejetée")}>
             Rejeter
           </Button>
         )}
       </div>
       {decider.error && <p className="text-destructive">{decider.error.message}</p>}
+      {relier.error && <p className="text-destructive">{relier.error.message}</p>}
     </li>
   );
 }
@@ -122,7 +156,13 @@ function CarteFiche({ f }: { f: Fiche }) {
       <p className="text-xs text-muted-foreground">
         {f.annee ?? "année inconnue"} · {f.auteurs || "auteurs inconnus"}
       </p>
-      {accepte && (
+      {accepte && f.reunie && (
+        <p className="rounded-md border border-emerald-300 bg-emerald-50 p-2 text-xs text-emerald-900">
+          Réunie avec la fiche n° {accepte.porteur?.id ?? "?"}, qui porte le DOI {accepte.doi} : l'Entrée de Ted et ses liens y sont
+          passés. Cette fiche-ci reste masquée.
+        </p>
+      )}
+      {accepte && !f.reunie && (
         <p className="rounded-md border border-emerald-300 bg-emerald-50 p-2 text-xs text-emerald-900">
           DOI accepté : {f.doi ?? accepte.doi}. Le titre de Ted reste ; celui d'OpenAlex est gardé à part.{" "}
           {f.masquee && (

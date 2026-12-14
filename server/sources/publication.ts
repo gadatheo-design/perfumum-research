@@ -47,12 +47,15 @@ export class FicheNonImportee extends Error {}
  * si la fiche n'a pas de ligne d'entrees_notion ; lève FicheNonImportee si
  * elle n'a pas été créée par l'import. Sans changement, n'écrit rien.
  */
+/** La fiche a été réunie avec une fiche existante (DOI par le titre, « Relier à la fiche existante ») : elle reste masquée. */
+export class FicheReunie extends Error {}
+
 export async function publierFiche(conn: PoolConnection, id: number, publique: boolean, userId: number | null): Promise<boolean> {
   await conn.beginTransaction();
   try {
     const [n] = await lignes(
       conn,
-      `SELECT n.id, n.creee_par_import, n.publique, b.entry_key FROM entrees_notion n
+      `SELECT n.id, n.creee_par_import, n.publique, n.rapprochee_par, n.a_regarder, b.entry_key FROM entrees_notion n
          JOIN bibliography_entries b ON b.id = n.bibliography_entry_id
         WHERE n.bibliography_entry_id = ? FOR UPDATE`,
       [id]
@@ -64,6 +67,10 @@ export async function publierFiche(conn: PoolConnection, id: number, publique: b
     if (!Number(n.creee_par_import)) {
       await conn.rollback();
       throw new FicheNonImportee("Cette fiche existait avant l'import : elle n'est pas masquée, et ne se publie pas ici.");
+    }
+    if (publique && n.rapprochee_par === "réunie") {
+      await conn.rollback();
+      throw new FicheReunie(`Cette fiche a été réunie avec une fiche existante : la publier remettrait l'article en double. ${n.a_regarder ?? ""}`.trim());
     }
     if (Boolean(Number(n.publique)) !== publique) {
       await archiverLigne(

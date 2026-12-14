@@ -31,6 +31,17 @@
  * entrees_notion.titre_openalex. Seulement pour une fiche créée par l'import,
  * un seul candidat accepté par fiche. La fiche reste masquée : elle passe
  * ensuite par « Publier les fiches dont le DOI est vérifié ».
+ *
+ * Un DOI déjà porté par une autre fiche (suite du 14.12 ; le plus souvent une
+ * fiche « l3-… » que la méthode A du lot L3 a créée pour le même article) :
+ * la liste dit le doublon (porteurDuDoi), accepter est refusé, et « Relier à
+ * la fiche existante » (relierAFicheExistante) réunit les deux. La ligne
+ * d'entrees_notion de Ted et ses liens (documents, énoncés) passent à la fiche
+ * existante, archivés d'abord ; la fiche existante n'est jamais réécrite et
+ * reste publique. La fiche créée par l'import reste masquée, sans DOI, avec
+ * une note « Réunie avec la fiche n° X … » et une ligne d'entrees_notion qui
+ * la garde masquée (rapprochee_par « réunie »). Un réimport du paquet suit la
+ * réunion (planifierEntrees, « réunion »).
  */
 import type { PoolConnection, ResultSetHeader } from "mysql2/promise";
 import { getOpenAlexClient, normalizeDoi, type OpenAlexClient, type OpenAlexMeter, type OpenAlexWork, type OpenAlexWorksParams } from "../_core/openalex";
@@ -343,7 +354,7 @@ export async function listeCandidatsDoi(conn: PoolConnection, f: FiltresCandidat
   const [{ total }] = await lignes(conn, `SELECT COUNT(*) AS total ${from}`, params);
   const fiches = await lignes(
     conn,
-    `SELECT b.id, b.entry_key, b.title, b.year, b.authors, b.doi, n.cle_paquet, n.publique, n.titre_openalex
+    `SELECT b.id, b.entry_key, b.title, b.year, b.authors, b.doi, n.cle_paquet, n.publique, n.titre_openalex, n.rapprochee_par
        ${from} ORDER BY b.title, b.id LIMIT ${limite} OFFSET ${decalage}`,
     params
   );
@@ -357,6 +368,14 @@ export async function listeCandidatsDoi(conn: PoolConnection, f: FiltresCandidat
         [METHODE_DOI_TITRE, ids]
       )
     : [];
+  const porteurs = await porteursDesDoi(
+    conn,
+    candidats.filter(c => c.cible_type === "DOI").map(c => String(c.cible_cle).toLowerCase())
+  );
+  const porteurDe = (doi: string | null, ficheId: number) => {
+    if (!doi) return null;
+    return (porteurs.get(doi.toLowerCase()) ?? []).find(p => p.id !== ficheId) ?? null;
+  };
   return {
     total: Number(total),
     fiches: fiches.map(x => ({
@@ -368,6 +387,8 @@ export async function listeCandidatsDoi(conn: PoolConnection, f: FiltresCandidat
       doi: (x.doi as string | null) || null,
       clePaquet: x.cle_paquet as string | null,
       masquee: !Number(x.publique),
+      /** Réunie avec une fiche existante qui porte le même DOI : la ligne de Ted est passée à celle-ci. */
+      reunie: x.rapprochee_par === RAPPROCHEE_PAR_REUNIE,
       titreOpenAlex: x.titre_openalex as string | null,
       candidats: candidats
         .filter(c => Number(c.objet_id) === Number(x.id))
@@ -382,9 +403,74 @@ export async function listeCandidatsDoi(conn: PoolConnection, f: FiltresCandidat
           justification: c.justification as string | null,
           decideLe: (c.decide_le ?? null) as Date | null,
           creeLe: c.cree_le as Date,
+          /** Une autre fiche porte déjà ce DOI : « Relier à la fiche existante » plutôt qu'accepter. */
+          porteur: porteurDe(c.cible_type === "DOI" ? String(c.cible_cle) : null, Number(x.id)),
         })),
     })),
   };
+}
+
+// ── Un DOI déjà porté par une autre fiche ────────────────────────────────────
+
+export const RAPPROCHEE_PAR_REUNION = "réunion";
+export const RAPPROCHEE_PAR_REUNIE = "réunie";
+export const ORIGINE_L3 = "méthode A du lot L3 (LOTUS)";
+
+export type PorteurDuDoi = {
+  id: number;
+  entryKey: string;
+  titre: string;
+  /** Qui a créé la fiche, en clair. */
+  origine: string;
+  /** La clé de l'Entrée de Ted déjà reliée à cette fiche (relier est alors refusé), ou null. */
+  relieeA: string | null;
+};
+
+/** Les fiches qui portent chacun de ces DOI (en minuscules), avec leur origine. */
+export async function porteursDesDoi(conn: PoolConnection, dois: string[]): Promise<Map<string, PorteurDuDoi[]>> {
+  const uniques = Array.from(new Set(dois.filter(Boolean)));
+  const resultat = new Map<string, PorteurDuDoi[]>();
+  if (!uniques.length) return resultat;
+  const fiches = await lignes(
+    conn,
+    `SELECT b.id, b.entry_key, b.title, LOWER(b.doi) AS doi, n.cle_paquet, n.creee_par_import, n.rapprochee_par
+       FROM bibliography_entries b LEFT JOIN entrees_notion n ON n.bibliography_entry_id = b.id
+      WHERE LOWER(b.doi) IN (?) ORDER BY b.id`,
+    [uniques]
+  );
+  let fichesL3 = new Set<number>();
+  if (fiches.length) {
+    try {
+      const l3 = await lignes(conn, "SELECT bibliography_entry_id AS id FROM litterature_fiches WHERE bibliography_entry_id IN (?)", [
+        fiches.map(f => Number(f.id)),
+      ]);
+      fichesL3 = new Set(l3.map(f => Number(f.id)));
+    } catch {
+      // Sans la table du lot L3 (migration pas appliquée) : la clé « l3-… » suffit.
+    }
+  }
+  for (const f of fiches) {
+    const id = Number(f.id);
+    const entryKey = String(f.entry_key ?? "");
+    const aUneLigne = f.creee_par_import != null;
+    const origine =
+      fichesL3.has(id) || entryKey.startsWith("l3-")
+        ? ORIGINE_L3
+        : aUneLigne && Number(f.creee_par_import)
+          ? "import des sources de Ted"
+          : aUneLigne
+            ? "déjà en base, reliée à une Entrée de Ted"
+            : "déjà en base";
+    const porteur: PorteurDuDoi = {
+      id,
+      entryKey,
+      titre: String(f.title ?? ""),
+      origine,
+      relieeA: aUneLigne ? ((f.cle_paquet as string | null) ?? "(sans clé)") : null,
+    };
+    resultat.set(String(f.doi), [...(resultat.get(String(f.doi)) ?? []), porteur]);
+  }
+  return resultat;
 }
 
 // ── Accepter ou rejeter ──────────────────────────────────────────────────────
@@ -442,9 +528,14 @@ export async function deciderDoi(
       if (autre) throw new ConflitDoi(`Cette fiche a déjà un DOI accepté (proposition n° ${autre.id}) : le rejeter d'abord.`);
       if (fiche.doi) throw new ConflitDoi(`Cette fiche a déjà un DOI (${fiche.doi}) : rien à accepter.`);
       if (doi.length > 100) throw new ConflitDoi("Ce DOI a plus de 100 caractères : la fiche ne peut pas le recevoir.");
-      const [porteur] = await lignes(conn, "SELECT id FROM bibliography_entries WHERE LOWER(doi) = ? AND id <> ? LIMIT 1", [doi, r.objet_id]);
+      const porteur = ((await porteursDesDoi(conn, [doi.toLowerCase()])).get(doi.toLowerCase()) ?? []).find(p => p.id !== Number(r.objet_id));
       if (porteur) {
-        throw new ConflitDoi(`Ce DOI est déjà celui de la fiche n° ${porteur.id} : les deux fiches disent sans doute le même article.`);
+        const suite = porteur.relieeA
+          ? ` Elle est déjà reliée à l'Entrée ${porteur.relieeA} : à régler à la main.`
+          : ` Pour ne pas garder l'article en double : « Relier à la fiche existante n° ${porteur.id} ».`;
+        throw new ConflitDoi(
+          `Ce DOI est déjà celui de la fiche n° ${porteur.id} (${porteur.origine}) : les deux fiches disent sans doute le même article.${suite}`
+        );
       }
       const { titre, annee } = lireLibelle(r.cible_libelle);
       const raison = `rapprochement DOI n° ${id} accepté : ${doi}${compte}`;
@@ -454,6 +545,11 @@ export async function deciderDoi(
       await conn.query("UPDATE bibliography_entries SET doi = ? WHERE id = ?", [doi, fiche.fiche_id]);
       await conn.query("UPDATE entrees_notion SET titre_openalex = ?, annee_openalex = ? WHERE id = ?", [titre.slice(0, 1000) || null, annee, fiche.notion_id]);
     } else {
+      if (r.statut === "Acceptée" && String(r.justification ?? "").startsWith(DEBUT_JUSTIFICATION_REUNION)) {
+        throw new ConflitDoi(
+          "Cette fiche a été réunie avec une fiche existante : la réunion ne se défait pas ici (les valeurs d'avant sont dans archive_valeurs)."
+        );
+      }
       const annuler = r.statut === "Acceptée" && String(fiche.doi ?? "").toLowerCase() === doi;
       if (annuler && Number(fiche.publique)) {
         throw new ConflitDoi("Cette fiche est publiée avec ce DOI : la masquer d'abord, puis rejeter le DOI.");
@@ -488,4 +584,128 @@ export async function deciderDoi(
     await conn.rollback().catch(() => undefined);
     throw error;
   }
+}
+
+// ── Relier à la fiche existante ──────────────────────────────────────────────
+
+export const DEBUT_JUSTIFICATION_REUNION = "Relié à la fiche existante n° ";
+
+/**
+ * « Relier à la fiche existante n° X » : le DOI de ce candidat est déjà porté
+ * par la fiche X. Dans une seule transaction :
+ *   1. archive (archive_valeurs) le candidat, la ligne d'entrees_notion de Ted,
+ *      la fiche de l'import et chacun de ses liens vers les documents et les
+ *      énoncés ;
+ *   2. fait passer à la fiche X la ligne de Ted (creee_par_import 0,
+ *      rapprochee_par « réunion », titre d'OpenAlex noté) et ces liens ;
+ *   3. garde masquée la fiche de l'import : une ligne d'entrees_notion
+ *      (creee_par_import 1, publique 0, rapprochee_par « réunie ») et une note
+ *      « Réunie avec la fiche n° X (clé) le … » ;
+ *   4. le candidat passe « Acceptée », justification « Relié à la fiche
+ *      existante n° X … ».
+ * La fiche X n'est jamais réécrite. Refusé si elle est déjà reliée à une
+ * Entrée de Ted (deux Entrées pour une fiche : à régler à la main).
+ * Rend false si le candidat n'existe pas.
+ */
+export async function relierAFicheExistante(
+  conn: PoolConnection,
+  id: number,
+  justification: string,
+  userId: number | null
+): Promise<boolean> {
+  await conn.beginTransaction();
+  try {
+    const [r] = await lignes(
+      conn,
+      "SELECT * FROM rapprochements_proposes WHERE id = ? AND objet_table = 'bibliography_entries' AND champ = 'doi' AND methode = ? FOR UPDATE",
+      [id, METHODE_DOI_TITRE]
+    );
+    if (!r) {
+      await conn.rollback();
+      return false;
+    }
+    if (r.cible_type !== "DOI") throw new ConflitDoi("Cette ligne note une recherche sans résultat : il n'y a rien à relier.");
+    if (r.statut === "Acceptée") throw new ConflitDoi("Ce candidat est déjà accepté : rien à relier.");
+    const ficheId = Number(r.objet_id);
+    const [fiche] = await lignes(
+      conn,
+      `SELECT b.id AS fiche_id, b.doi, b.entry_key, b.notes, b.title, n.id AS notion_id, n.creee_par_import, n.publique, n.titre
+         FROM bibliography_entries b JOIN entrees_notion n ON n.bibliography_entry_id = b.id
+        WHERE b.id = ? FOR UPDATE`,
+      [ficheId]
+    );
+    if (!fiche || !Number(fiche.creee_par_import)) {
+      throw new ConflitDoi("Cette fiche existait avant l'import : elle n'est jamais réécrite.");
+    }
+    if (Number(fiche.publique)) throw new ConflitDoi("Cette fiche est publiée : la masquer d'abord, puis la relier.");
+    if (fiche.doi) throw new ConflitDoi(`Cette fiche a déjà un DOI (${fiche.doi}) : rien à relier.`);
+    const [autre] = await lignes(
+      conn,
+      "SELECT id FROM rapprochements_proposes WHERE objet_table = 'bibliography_entries' AND objet_id = ? AND champ = 'doi' AND statut = 'Acceptée' AND id <> ?",
+      [ficheId, id]
+    );
+    if (autre) throw new ConflitDoi(`Cette fiche a déjà un DOI accepté (proposition n° ${autre.id}) : le rejeter d'abord.`);
+
+    const doi = String(r.cible_cle).toLowerCase();
+    const porteur = ((await porteursDesDoi(conn, [doi])).get(doi) ?? []).find(p => p.id !== ficheId);
+    if (!porteur) throw new ConflitDoi("Aucune autre fiche ne porte ce DOI : il n'y a rien à relier, accepter suffit.");
+    if (porteur.relieeA) {
+      throw new ConflitDoi(
+        `La fiche n° ${porteur.id} est déjà reliée à l'Entrée ${porteur.relieeA} : deux Entrées pour une fiche, à régler à la main.`
+      );
+    }
+    // Verrouille la fiche existante : elle ne doit pas recevoir une autre ligne pendant la réunion.
+    await lignes(conn, "SELECT id FROM bibliography_entries WHERE id = ? FOR UPDATE", [porteur.id]);
+
+    const compte = userId ? ` (compte ${userId})` : "";
+    const jour = new Date().toISOString().slice(0, 10);
+    const raison = `réunion (rapprochement DOI n° ${id}) avec la fiche n° ${porteur.id}${compte}`;
+    const cle = fiche.entry_key as string;
+    const docs = await lignes(conn, "SELECT id FROM document_entree_liens WHERE bibliography_entry_id = ? FOR UPDATE", [ficheId]);
+    const enoncesLies = await lignes(conn, "SELECT id FROM enonce_entree_liens WHERE bibliography_entry_id = ? FOR UPDATE", [ficheId]);
+
+    // 1. Archiver d'abord.
+    await archiverLigne(conn, "rapprochements_proposes", id, `${raison} — ${justification}`, ORIGINE_DOI_TITRE, null);
+    await archiverLigne(conn, "entrees_notion", Number(fiche.notion_id), raison, ORIGINE_DOI_TITRE, null, cle);
+    await archiverLigne(conn, "bibliography_entries", ficheId, raison, ORIGINE_DOI_TITRE, null, cle);
+    for (const l of docs) await archiverLigne(conn, "document_entree_liens", Number(l.id), raison, ORIGINE_DOI_TITRE, null, cle);
+    for (const l of enoncesLies) await archiverLigne(conn, "enonce_entree_liens", Number(l.id), raison, ORIGINE_DOI_TITRE, null, cle);
+
+    // 2. La ligne de Ted et ses liens passent à la fiche existante (qui, elle, n'est pas réécrite).
+    const { titre, annee } = lireLibelle(r.cible_libelle);
+    await conn.query(
+      "UPDATE entrees_notion SET bibliography_entry_id = ?, creee_par_import = 0, rapprochee_par = ?, titre_openalex = ?, annee_openalex = ? WHERE id = ?",
+      [porteur.id, RAPPROCHEE_PAR_REUNION, titre.slice(0, 1000) || null, annee, fiche.notion_id]
+    );
+    await deplacerLiens(conn, "document_entree_liens", ficheId, porteur.id);
+    await deplacerLiens(conn, "enonce_entree_liens", ficheId, porteur.id);
+
+    // 3. La fiche de l'import reste masquée, avec une note.
+    const note = `Réunie avec la fiche n° ${porteur.id} (${porteur.entryKey}) le ${jour} : même DOI (${doi}).`;
+    await conn.query(
+      `INSERT INTO entrees_notion (bibliography_entry_id, cle_paquet, methode, creee_par_import, rapprochee_par, titre, a_regarder, publique)
+       VALUES (?, NULL, 'Notion (Ted)', 1, ?, ?, ?, 0)`,
+      [ficheId, RAPPROCHEE_PAR_REUNIE, fiche.titre ?? fiche.title ?? null, `${note} L'Entrée de Ted et ses liens sont passés à la fiche n° ${porteur.id}.`]
+    );
+    await conn.query("UPDATE bibliography_entries SET notes = ? WHERE id = ?", [
+      fiche.notes ? `${fiche.notes}\n${note}` : note,
+      ficheId,
+    ]);
+
+    // 4. Le candidat.
+    await conn.query(
+      "UPDATE rapprochements_proposes SET statut = 'Acceptée', justification = ?, decide_le = CURRENT_TIMESTAMP, decide_par = ? WHERE id = ?",
+      [`${DEBUT_JUSTIFICATION_REUNION}${porteur.id} (${porteur.entryKey}) — ${justification}`.slice(0, 2000), userId, id]
+    );
+    await conn.commit();
+    return true;
+  } catch (error) {
+    await conn.rollback().catch(() => undefined);
+    throw error;
+  }
+}
+
+/** Les liens de Ted passent à la fiche existante. UPDATE IGNORE : un lien qu'elle aurait déjà reste où il est (archivé), sans doublon ni suppression. */
+async function deplacerLiens(conn: PoolConnection, table: string, de: number, vers: number) {
+  await conn.query(`UPDATE IGNORE \`${table}\` SET bibliography_entry_id = ? WHERE bibliography_entry_id = ?`, [vers, de]);
 }

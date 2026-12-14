@@ -112,6 +112,7 @@ function ApercuDuPaquet({ apercu }: { apercu: Apercu }) {
             ["déjà sur le site", c.entrees.presentes],
             ["dont par DOI", c.entrees.parDoi],
             ["dont par titre", c.entrees.parTitre],
+            ["dont réunies avec une fiche existante", c.entrees.parReunion ?? 0],
             ["dont par identifiant", c.entrees.parIdSite],
             ["nouvelles fiches", c.entrees.nouvelles],
           ]}

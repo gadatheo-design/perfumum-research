@@ -42,6 +42,7 @@ import {
   apercuPublicationParDoi,
   appliquerPublicationParDoi,
   FicheNonImportee,
+  FicheReunie,
   listeImportees,
   publierFiche,
 } from "../sources/publication";
@@ -52,6 +53,7 @@ import {
   estimationDoiParTitre,
   FICHES_PAR_APPEL,
   listeCandidatsDoi,
+  relierAFicheExistante,
 } from "../sources/doiParTitre";
 
 /** 40 Mo de texte : le paquet du 11.12 en fait quelques-uns. */
@@ -143,6 +145,7 @@ const entreesRouter = router({
         return { ok: true as const };
       } catch (error) {
         if (error instanceof FicheNonImportee) throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+        if (error instanceof FicheReunie) throw new TRPCError({ code: "CONFLICT", message: error.message });
         throw error;
       }
     }),
@@ -192,6 +195,23 @@ const doiParTitreRouter = router({
       const { id, ...decision } = input;
       try {
         const fait = await withMysqlConnection(conn => deciderDoi(conn, id, decision, ctx.user.id));
+        if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Proposition introuvable." });
+        return { ok: true as const };
+      } catch (error) {
+        if (error instanceof ConflitDoi) throw new TRPCError({ code: "CONFLICT", message: error.message });
+        throw error;
+      }
+    }),
+  /**
+   * « Relier à la fiche existante » : le DOI du candidat est déjà porté par une autre fiche (souvent
+   * une fiche « l3-… » de LOTUS). La ligne de Ted et ses liens passent à cette fiche, archivés
+   * d'abord ; elle n'est pas réécrite. La fiche de l'import reste masquée, avec une note.
+   */
+  relier: adminProcedure
+    .input(ID.extend({ justification: z.string().trim().min(1).max(5000) }))
+    .mutation(async ({ input, ctx }) => {
+      try {
+        const fait = await withMysqlConnection(conn => relierAFicheExistante(conn, input.id, input.justification, ctx.user.id));
         if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Proposition introuvable." });
         return { ok: true as const };
       } catch (error) {
