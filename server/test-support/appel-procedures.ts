@@ -103,7 +103,7 @@ function minimalValue(schema: ZodLike | undefined, text: string): unknown {
 }
 
 /** Argument minimal accepté par la validation de la procédure, s'il en existe un. */
-function synthesizeInput(name: string): { found: boolean; input?: unknown } {
+export function synthesizeInput(name: string): { found: boolean; input?: unknown } {
   const procedures = (appRouter as unknown as {
     _def: { procedures: Record<string, { _def: { inputs?: ZodLike[] } }> };
   })._def.procedures;
