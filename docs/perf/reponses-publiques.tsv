@@ -44,9 +44,11 @@ axisReferenceLinks.getByReference	minimal	réponse lue	1155	1	aucune
 axisReferenceLinks.getGraphData	aucun	réponse lue	90582	600	aucune		
 axisReferenceLinks.getStats	aucun	réponse lue	1528	10	aucune		
 axisReferenceLinks.list	aucun	réponse lue	109470	300	aucune		
+bibliography.apercu	aucun	réponse lue	96049	100	publiques	/bibliographie	
+bibliography.apercu	hasLinks=oui	réponse lue	98105	100	publiques	/bibliographie	
 bibliography.enrichFromDOI	minimal	source externe coupée			les deux	/references-par-axe	/admin/bibliographic-enrichment
 bibliography.enrichFromTitle	minimal	source externe coupée			les deux	/references-par-axe	/admin/bibliographic-enrichment
-bibliography.exportBibTeX	aucun	réponse lue	797917		les deux	/bibliographie	/admin/bibliographie
+bibliography.exportBibTeX	aucun	réponse lue	1417219		les deux	/bibliographie	/admin/bibliographie
 bibliography.exportChicago	minimal	réponse lue	155		aucune		
 bibliography.getById	minimal	réponse lue	1102	0	aucune		
 bibliography.getByKey	minimal	réponse lue	13		aucune		
@@ -54,10 +56,10 @@ bibliography.getByMolecule	minimal	réponse lue	330	1	publiques	/molecules/:id
 bibliography.getByPlant	minimal	réponse lue	11	0	aucune		
 bibliography.getByResearchAxis	minimal	réponse lue	379	1	aucune		
 bibliography.getByTerroir	minimal	réponse lue	11	0	aucune		
-bibliography.getStats	aucun	réponse lue	1724	20	les deux	/bibliographie	/admin/bibliographic-enrichment /admin/bibliographie
-bibliography.list	aucun	réponse lue	1853535	1687	les deux	/axes-recherche/:code /bibliographie /graphe-relations /reseau-axes	/admin/bibliographic-enrichment /admin/bibliographie
-bibliography.list	limit=100000	réponse lue	1853535	1687	les deux	/axes-recherche/:code /bibliographie /graphe-relations /reseau-axes	/admin/bibliographic-enrichment /admin/bibliographie
-bibliography.list	limit=100000 hasLinks=oui	réponse lue	329234	300	les deux	/axes-recherche/:code /bibliographie /graphe-relations /reseau-axes	/admin/bibliographic-enrichment /admin/bibliographie
+bibliography.getStats	aucun	réponse lue	1742	20	les deux	/bibliographie	/admin/bibliographic-enrichment /admin/bibliographie
+bibliography.list	aucun	réponse lue	52681	48	les deux	/axes-recherche/:code /bibliographie /graphe-relations /reseau-axes	/admin/bibliographic-enrichment /admin/bibliographie
+bibliography.list	limit=200	réponse lue	219475	200	les deux	/axes-recherche/:code /bibliographie /graphe-relations /reseau-axes	/admin/bibliographic-enrichment /admin/bibliographie
+bibliography.list	limit=200 hasLinks=oui	réponse lue	219474	200	les deux	/axes-recherche/:code /bibliographie /graphe-relations /reseau-axes	/admin/bibliographic-enrichment /admin/bibliographie
 bibliography.searchOpenAlex	minimal	source externe coupée			aucune		
 bibliography.searchOpenAlex	limit=20	source externe coupée			aucune		
 bibliography.searchOpenAlex	limit=20 openAccessOnly=oui	source externe coupée			aucune		
@@ -273,7 +275,7 @@ goodscents.getMoleculesByDescriptor	limit=100000	réponse lue	11	0	aucune
 graphVisualization.getGraphData	aucun	réponse lue	96819	300	publiques	/graphe-references	
 graphVisualization.getReferenceDetails	minimal	réponse lue	1123	1	publiques	/graphe-references	
 graphVisualization.getStats	aucun	réponse lue	870	10	publiques	/graphe-references	
-home.getMoleculeOfTheDay	aucun	réponse lue	2844	0	publiques	/	
+home.getMoleculeOfTheDay	aucun	réponse lue	2845	0	publiques	/	
 home.getRecentActivity	aucun	réponse lue	20929	10	publiques	/	
 ifra.getAllRestrictions	aucun	réponse lue	9098	38	aucune		
 ifra.getEnrichmentStats	aucun	réponse lue	128		les deux	/statistiques	/admin/enrichissements/ifra
@@ -770,7 +772,7 @@ therapeutic.getEnrichmentStats	aucun	réponse lue	56		aucune
 therapeutic.getStats	aucun	réponse lue	99		aucune		
 therapeutic.searchByProperty	minimal	réponse lue	26029	171	aucune		
 timeline.getByPhase	minimal	réponse lue	11	0	aucune		
-timeline.getByYear	minimal	réponse lue	18710	17	aucune		
+timeline.getByYear	minimal	réponse lue	33010	30	aucune		
 timeline.getEntityTimeline	minimal	réponse lue	44	0	aucune		
 timeline.getEntityTimeline	limit=100	réponse lue	44	0	aucune		
 timeline.getMoleculeDiscoveries	aucun	réponse lue	77	0	publiques	/bibliographie/frise	

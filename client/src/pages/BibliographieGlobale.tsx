@@ -3,6 +3,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { trpc } from "@/lib/trpc";
+import { BIBLIOGRAPHIE_PAGE_MAX } from "@shared/catalogueBibliographie";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -161,14 +162,24 @@ export default function BibliographieGlobale() {
   }>({});
 
   // Requêtes tRPC
-  const { data: entriesData, isLoading, refetch } = trpc.bibliography.list.useQuery({
+  // Lot P, suite 2 : bibliography.list rend une page de fiches (48 par
+  // défaut, 200 au plus) ; la liste demande la suite au serveur, 200 à la fois.
+  const liste = trpc.bibliography.list.useInfiniteQuery({
     search: searchQuery || undefined,
     entryType: selectedType !== "all" ? selectedType : undefined,
     researchDomain: selectedDomain !== "all" ? selectedDomain : undefined,
     readStatus: selectedStatus !== "all" ? selectedStatus : undefined,
     yearMin: selectedYearRange?.[0],
     yearMax: selectedYearRange?.[1],
+    limit: BIBLIOGRAPHIE_PAGE_MAX,
+  }, {
+    getNextPageParam: lastPage => lastPage.nextOffset ?? undefined,
   });
+  const { isLoading, refetch } = liste;
+  const entriesData = useMemo(
+    () => liste.data && { entries: liste.data.pages.flatMap(page => page.entries), total: liste.data.pages[0]?.total ?? 0 },
+    [liste.data]
+  );
 
   const { data: stats } = trpc.bibliography.getStats.useQuery();
 
@@ -1025,6 +1036,16 @@ export default function BibliographieGlobale() {
                       </CardContent>
                     </Card>
                   ))}
+                  <div className="pt-2 text-center">
+                    <p className="text-sm text-muted-foreground mb-3">
+                      {entriesData.entries.length} références affichées sur {entriesData.total}
+                    </p>
+                    {liste.hasNextPage && (
+                      <Button variant="outline" onClick={() => liste.fetchNextPage()} disabled={liste.isFetchingNextPage}>
+                        Afficher les suivantes
+                      </Button>
+                    )}
+                  </div>
                 </div>
               ) : (
                 <Card>

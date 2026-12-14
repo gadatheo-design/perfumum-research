@@ -1,6 +1,13 @@
 {
-  "origine": "Comptes de la copie de la vraie base du 14.11.2026, relevés par Cowork le 12.12.2026 : nombre de lignes et taille moyenne d'une ligne (toutes les colonnes, en JSON), comptes seulement, aucun contenu. Le relevé couvre toutes les tables de plus de 300 lignes, plus terroirs, accords et molecule_recettes ; bibliography_entries compte 1 687 fiches depuis l'import du 12.12 (1 501 sur la copie). Une table hors du relevé reçoit « autres » lignes, ce qu'elle ne dépasse pas sur la vraie base. Le profil du 10.12 estimait les liaisons (40 000 et 12 300) ; il donnait 300 lignes courtes aux autres tables.",
+  "origine": "Comptes de la copie de la vraie base du 14.11.2026, relevés par Cowork le 12.12.2026 : nombre de lignes et taille moyenne d'une ligne (toutes les colonnes, en JSON), comptes seulement, aucun contenu. Le relevé couvre toutes les tables de plus de 300 lignes, plus terroirs, accords et molecule_recettes ; bibliography_entries compte 1 687 fiches depuis l'import du 12.12 (1 501 sur la copie). Une table hors du relevé reçoit « autres » lignes, ce qu'elle ne dépasse pas sur la vraie base. Le profil du 10.12 estimait les liaisons (40 000 et 12 300) ; il donnait 300 lignes courtes aux autres tables. Une table peut être portée au-delà du relevé pour anticiper un lot à venir : « anticipations » dit laquelle, le relevé et pourquoi.",
   "autres": 300,
+  "anticipations": {
+    "bibliography_entries": {
+      "lignes": 3000,
+      "releve": 1687,
+      "raison": "Demande de Ted du 13.12.2026 (lot P, suite 2) : le lot L3 créera une fiche par article trouvé automatiquement ; le test des 2 Mo doit passer avec 3 000 fiches."
+    }
+  },
   "tables": {
     "pyrfume_olfactory_descriptors": 49011,
     "plant_molecules": 31484,
@@ -13,7 +20,7 @@
     "olfactive_emissions": 1967,
     "molecule_analytical_methods": 1906,
     "plant_terroirs": 1758,
-    "bibliography_entries": 1687,
+    "bibliography_entries": 3000,
     "pyrfume_embeddings": 1042,
     "citations": 741,
     "analytics_events": 714,

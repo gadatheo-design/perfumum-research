@@ -48,6 +48,16 @@ const RELEVE: Record<string, [number, number | null]> = {
   molecule_recettes: [0, null],
 };
 
+/**
+ * Volumes portés au-delà du relevé, à la demande de Ted, pour anticiper un
+ * lot à venir : le test des 2 Mo doit passer avec eux. Le relevé reste celui
+ * de Cowork ; le profil dit pourquoi il s'en écarte.
+ */
+const ANTICIPATIONS: Record<string, number> = {
+  // Lot P, suite 2 (13.12) : le lot L3 créera une fiche par article trouvé.
+  bibliography_entries: 3000,
+};
+
 describe("profil de la base à l'échelle", () => {
   it("dit d'où viennent ses comptes", () => {
     expect(profil.origine).toContain("14.11.2026");
@@ -55,8 +65,15 @@ describe("profil de la base à l'échelle", () => {
     expect(profil.origine).toMatch(/comptes seulement/);
   });
 
-  it.each(Object.entries(RELEVE))("%s : le nombre de lignes relevé", (table, [lignes]) => {
-    expect(profil.tables[table]).toBe(lignes);
+  it.each(Object.entries(RELEVE))("%s : le nombre de lignes relevé, ou anticipé", (table, [lignes]) => {
+    expect(profil.tables[table]).toBe(ANTICIPATIONS[table] ?? lignes);
+    expect(profil.tables[table]).toBeGreaterThanOrEqual(lignes);
+  });
+
+  it.each(Object.entries(ANTICIPATIONS))("%s : le profil dit pourquoi il porte %i lignes", (table, lignes) => {
+    expect(profil.anticipations?.[table]?.lignes).toBe(lignes);
+    expect(profil.anticipations?.[table]?.releve).toBe(RELEVE[table][0]);
+    expect(profil.anticipations?.[table]?.raison).toMatch(/13\.12\.2026/);
   });
 
   it.each(Object.entries(RELEVE).filter(([, [, octets]]) => octets !== null))(

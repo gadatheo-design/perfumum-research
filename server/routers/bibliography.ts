@@ -9,31 +9,53 @@ import { invokeLLM } from "../_core/llm";
 import { molecules, plants } from "../../drizzle/schema";
 import { sqlInt, SQL_OFFSET_MAX } from "../db/sqlInt";
 import { estMasquee, etHorsMasquees, idsDesFichesMasquees } from "../db/fichesMasquees";
+import { BIBLIOGRAPHIE_PAGE_DEFAUT, BIBLIOGRAPHIE_PAGE_MAX, TRIS_BIBLIOGRAPHIE } from "../../shared/catalogueBibliographie";
 import { getOpenAlexClient, rebuildAbstract, type OpenAlexWork } from "../_core/openalex";
 
 /** Champs lus par les trois procédures publiques qui interrogent OpenAlex (`is_oa` n'est pas un champ de `select=` : il se lit dans `open_access`). */
 const OPENALEX_WORK_FIELDS = ["id", "doi", "title", "display_name", "authorships", "publication_year", "primary_location", "cited_by_count", "open_access"] as const;
 
+/** Filtres de la bibliographie publique, bornés (lot P, suite 2). */
+const filtresBibliographie = {
+  entryType: z.string().max(50).optional(),
+  researchDomain: z.string().max(50).optional(),
+  year: z.number().int().optional(),
+  yearMin: z.number().int().optional(),
+  yearMax: z.number().int().optional(),
+  readStatus: z.string().max(50).optional(),
+  search: z.string().max(200).optional(),
+  axisId: z.number().int().optional(),
+  entityType: z.string().max(50).optional(), // 'plant' | 'molecule' | 'variety' | 'any'
+  hasLinks: z.boolean().optional(), // true = avec liaisons, false = sans liaisons
+};
+
 export const bibliographyRouter = router({
-    // Lister toutes les références avec filtres
+    // Lot P, suite 2 (décision de Ted, 13.12) : une page de fiches, jamais la
+    // table. 48 par défaut, 200 au plus, total exact et page suivante ; filtres
+    // et tri par le serveur. Les fiches masquées (lot L2) restent écartées.
     list: publicProcedure
       .input(z.object({
-        entryType: z.string().optional(),
-        researchDomain: z.string().optional(),
-        year: z.number().optional(),
-        yearMin: z.number().optional(),
-        yearMax: z.number().optional(),
-        readStatus: z.string().optional(),
-        search: z.string().optional(),
-        axisId: z.number().optional(),
-        entityType: z.string().optional(), // 'plant' | 'molecule' | 'variety' | 'any'
-        hasLinks: z.boolean().optional(), // true = avec liaisons, false = sans liaisons
-        limit: z.number().optional(),
-        offset: z.number().optional(),
-      }).optional())
+        ...filtresBibliographie,
+        tri: z.enum(TRIS_BIBLIOGRAPHIE).default("recentes"),
+        limit: z.number().int().min(1).max(BIBLIOGRAPHIE_PAGE_MAX).default(BIBLIOGRAPHIE_PAGE_DEFAUT),
+        offset: z.number().int().min(0).max(SQL_OFFSET_MAX).default(0),
+        // `cursor` vaut `offset` : la page le passe par useInfiniteQuery.
+        cursor: z.number().int().min(0).max(SQL_OFFSET_MAX).nullish(),
+      }).default({ tri: "recentes", limit: BIBLIOGRAPHIE_PAGE_DEFAUT, offset: 0 }))
       .query(async ({ input }) => {
-        return db.getAllBibliographyEntries(input || {});
+        const { cursor, ...filtres } = input;
+        const offset = cursor ?? filtres.offset;
+        const { entries, total } = await db.getAllBibliographyEntries({ ...filtres, offset });
+        const suivante = offset + entries.length;
+        return { entries, total, limit: filtres.limit, offset, nextOffset: entries.length > 0 && suivante < total ? suivante : null };
       }),
+
+    // Ce que /bibliographie montre hors de la liste (lot P, suite 2) : les
+    // fiches les plus récentes, le nombre de fiches et les trois premières par
+    // domaine et par année, avec les filtres de la liste.
+    apercu: publicProcedure
+      .input(z.object(filtresBibliographie).default({}))
+      .query(async ({ input }) => db.getBibliographyApercu(input)),
     
     // Obtenir une référence par ID
     getById: publicProcedure

@@ -3,7 +3,14 @@
  * conditions de l'ancienne page, ligne pour ligne.
  */
 import { describe, expect, it } from "vitest";
-import { matchesMolecule, olfactiveTags, parseConcentration, type MoleculeCatalogueRow } from "../shared/catalogueMolecules";
+import {
+  bornesDuCurseur,
+  CURSEURS_PAR_DEFAUT,
+  matchesMolecule,
+  olfactiveTags,
+  parseConcentration,
+  type MoleculeCatalogueRow,
+} from "../shared/catalogueMolecules";
 
 const molecule = (over: Partial<MoleculeCatalogueRow> = {}): MoleculeCatalogueRow => ({
   id: 1,
@@ -27,7 +34,7 @@ const molecule = (over: Partial<MoleculeCatalogueRow> = {}): MoleculeCatalogueRo
   ...over,
 });
 
-/** Les bornes que la page envoie tant qu'on ne touche à aucun curseur. */
+/** Des bornes explicites : celles que la page envoyait par défaut avant le 13.12. */
 const DEFAULTS = {
   concentration: [0.0001, 0.1] as [number, number],
   boilingPoint: [0, 500] as [number, number],
@@ -60,12 +67,38 @@ describe("matchesMolecule", () => {
     expect(matchesMolecule(molecule({ olfactiveProfile: null }), { gamme: "glaciaire" })).toBe(false);
   });
 
-  it("comme avant : les bornes par défaut écartent une concentration, une masse ou un point d'ébullition hors bornes", () => {
+  it("des bornes envoyées écartent une concentration, une masse ou un point d'ébullition hors bornes", () => {
     expect(parseConcentration("0.05%")).toBe(0.05);
     expect(matchesMolecule(molecule(), DEFAULTS)).toBe(true);
     expect(matchesMolecule(molecule({ concentration: "5%" }), DEFAULTS)).toBe(false);
     expect(matchesMolecule(molecule({ molecularWeight: 620 }), DEFAULTS)).toBe(false);
     expect(matchesMolecule(molecule({ boilingPoint: 510 }), DEFAULTS)).toBe(false);
+  });
+
+  it("un curseur à sa position de départ n'envoie aucune borne (décision de Ted, 13.12)", () => {
+    for (const defaut of Object.values(CURSEURS_PAR_DEFAUT)) {
+      expect(bornesDuCurseur(defaut, defaut)).toBeUndefined();
+    }
+    expect(bornesDuCurseur([0.001, 0.1], CURSEURS_PAR_DEFAUT.concentration)).toEqual([0.001, 0.1]);
+    expect(bornesDuCurseur([0, 400], CURSEURS_PAR_DEFAUT.boilingPoint)).toEqual([0, 400]);
+  });
+
+  it("au premier affichage, aucune molécule n'est écartée par un curseur", () => {
+    const filtres = {
+      concentration: bornesDuCurseur(CURSEURS_PAR_DEFAUT.concentration, CURSEURS_PAR_DEFAUT.concentration),
+      boilingPoint: bornesDuCurseur(CURSEURS_PAR_DEFAUT.boilingPoint, CURSEURS_PAR_DEFAUT.boilingPoint),
+      molecularWeight: bornesDuCurseur(CURSEURS_PAR_DEFAUT.molecularWeight, CURSEURS_PAR_DEFAUT.molecularWeight),
+      radarIntensity: bornesDuCurseur(CURSEURS_PAR_DEFAUT.radar, CURSEURS_PAR_DEFAUT.radar),
+    };
+    for (const over of [
+      { concentration: "5%" },
+      { concentration: "0.00001%" },
+      { concentration: null },
+      { molecularWeight: 812 },
+      { boilingPoint: 640 },
+    ]) {
+      expect(matchesMolecule(molecule(over), filtres)).toBe(true);
+    }
   });
 
   it("comme avant : une mesure absente passe toujours", () => {

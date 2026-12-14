@@ -29,6 +29,7 @@ export const DB_DEPENDENT_TESTS = [
   "server/bibliography-citations.test.ts",
   "server/bibliography-import.test.ts",
   "server/bibliography.test.ts",
+  "server/catalogue-bibliographie.test.ts",
   "server/champs-sensibles.test.ts",
   "server/chemotypes.test.ts",
   "server/citations.test.ts",
