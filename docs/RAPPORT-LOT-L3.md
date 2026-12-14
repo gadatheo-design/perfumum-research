@@ -1,8 +1,8 @@
 # Rapport du lot L3 — liens automatiques de la littérature, d'après le pilote
 
-Branche `claude/lot-l3-liens-litterature`, partie de `main` (62ea70a5) le 12.12.2026. Pull request en brouillon : « Lot L3 — liens automatiques de la littérature ». Non fusionnée.
+Branche `claude/lot-l3-liens-litterature`, partie de `main` (62ea70a5) le 12.12.2026. Pull request #16, « Lot L3 — liens automatiques de la littérature », prête depuis le 13.12. Non fusionnée.
 
-**Migration : le fichier n'a pas changé depuis le 12.12** (`deploy/schema/migrations/2026-12-12-lot-l3-liens-litterature.sql`, dernier commit `ae99c51d`). La suite du 13.12 ne le modifie pas : c'est cette version que Ted applique sur TiDB.
+**Migration : déjà appliquée sur TiDB depuis le 14.12** (contrôle = 9 tables). Le fichier (`deploy/schema/migrations/2026-12-12-lot-l3-liens-litterature.sql`, empreinte Git `99eb36f0`, dernier commit `ae99c51d`) n'a pas changé depuis le 12.12 ; ni la suite du 13.12 ni celle du 14.12 ne le modifient. Il ne doit plus changer : la base de production a cette version.
 
 ## En bref
 
@@ -234,6 +234,28 @@ Mesure sur cette base, pour la plante 1 et la molécule 1 :
 
 Les résumés de la base à l'échelle sont courts (ceux de `bibliography_entries`, allongés à la taille moyenne relevée). Le pire cas est borné par construction : 20 liens par page, un extrait coupé à 320 caractères, un résumé coupé à 20 000 caractères. Cela fait environ 420 Ko de résumés et d'extraits en caractères latins, et 1,6 Mo dans le cas extrême où chaque caractère pèserait quatre octets. C'est sous 2 Mo, mais sans grande marge dans ce cas extrême : à surveiller si l'on allonge la page ou le résumé.
 
+## Suite du 14.12 : main intégrée une dernière fois avant la fusion
+
+`main` a reçu la #17 (lot P, suite 2 : curseurs de la page Molécules, bibliographie paginée par le serveur, profil à 3 000 fiches) et la #18 (mise en ligne : `latest` après le garde-fou, vérification de `/healthz`).
+
+- **Conflit, dans `CLAUDE.md` seulement**, résolu en gardant les lignes des deux côtés :
+  - « Poids d'une réponse » : la phrase de la #17 sur les anticipations (`bibliography_entries` : 3 000 fiches) et celle du lot L3 sur le volume projeté de `litterature_liens` ;
+  - tableau des lots : la ligne P de la #17, puis la ligne L3, qui dit maintenant que la migration est appliquée sur TiDB depuis le 14.12.
+- **Fichiers touchés des deux côtés, sans conflit** :
+  - plan du site : `main` n'y a rien ajouté, toujours 491 lignes ;
+  - fil d'Ariane, rubriques, redirections : à jour, rien à réécrire ;
+  - inventaire des procédures : rejoué, inchangé ;
+  - profil à l'échelle : les 3 000 fiches de la #17 sont gardées (`anticipations`). Les 30 liens par plante se répartissent sur ces 3 000 fiches ; rien d'autre ne change.
+- **Fichier de migration : non modifié.**
+- **Bibliographie paginée et fiches du lot L3** : nouveau cas `server/litterature-bibliographie.cas.ts`, joué par `server/litterature-base.test.ts`. Une fiche créée comme le lot L3 la crée (`ficheDepuisOpenAlex`, clé « l3-… », provenance dans `litterature_fiches`) est rendue et comptée par `bibliography.list` et `bibliography.apercu`, les pages se suivent sans trou ni doublon, une fiche masquée du lot L2 n'est ni rendue ni comptée, et une fois publiée elle apparaît. Aucun correctif n'était nécessaire : le test passe sur le code fusionné et reste comme garde-fou.
+
+| Commit | Ce qui est fait | Vérification |
+|---|---|---|
+| ebe444e7 | Fusion de `main` (#17, #18). Conflit dans `CLAUDE.md` résolu comme ci-dessus. | `pnpm fil-ariane`, `pnpm rubriques --verifier`, `pnpm redirections --verifier` : à jour ; inventaire inchangé. |
+| 82835dbc | Cas de la bibliographie paginée avec les fiches du lot L3 et les fiches masquées. | `server/litterature-base.test.ts` : 37 verts (5 nouveaux). |
+
+Résultats des vérifications : ci-dessous, une fois toutes jouées.
+
 ## Ce qui n'a pas pu être vérifié
 
 - **L'export LOTUS de Zenodo** : hôte refusé par le réseau de cet environnement. Le choix de l'étape 0 ne repose donc pas sur une mesure de cette voie.
@@ -262,6 +284,8 @@ Dans cet ordre. **La fusion de la pull request déclenche le déploiement sur Re
 Dans TiDB Cloud, page « Backup » du cluster : vérifier qu'une sauvegarde de moins de 24 heures existe, ou en lancer une.
 
 ### 2. La migration
+
+**Faite le 14.12** : les 9 tables existent sur TiDB (contrôle = 9). Les étapes ci-dessous restent pour mémoire.
 
 1. La migration du lot L2 doit être déjà passée (elle l'est depuis le 12.12). Le lot L3 archive dans `archive_valeurs`, créée par le lot L2.
 2. Dans l'éditeur SQL du cluster, sur la base du site, vérifier que les tables n'existent pas :
