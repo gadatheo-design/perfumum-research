@@ -454,6 +454,11 @@ Depuis le lot E0, GitHub peut appeler ce « deploy hook » lui-même. Tant que v
    - Secret : l'adresse copiée.
 
    Ce champ est fait pour cela : GitHub ne réaffiche jamais la valeur, et la masque dans les journaux. Ne la collez nulle part ailleurs.
+3. Toujours dans **Settings** → **Secrets and variables** → **Actions**, onglet **Variables** (pas « Secrets ») → **New repository variable** :
+   - Name : `RENDER_SITE_URL` ;
+   - Value : l'adresse du site, sans barre finale, par exemple `https://perfumum-research-sha.onrender.com`.
+
+   Ce n'est pas un secret : elle sert à lire `/healthz` sur le site après le déploiement. Sans elle, la version en ligne n'est pas vérifiée (le résumé du travail le dit).
 
 **Ce qui se passe ensuite**, à chaque modification de `main` (et seulement de `main`) :
 
@@ -461,15 +466,28 @@ Depuis le lot E0, GitHub peut appeler ce « deploy hook » lui-même. Tant que v
 2. le travail « Déployer sur Render » attend la fin du garde-fou du mode autonome **sur le même commit** ;
 3. si le garde-fou est vert, il marque cette image `sha-<commit>` comme `latest` (sans la reconstruire) ; les étapes 2 et 3 ont lieu **même sans le secret** ;
 4. si le secret existe, il demande à Render de déployer exactement cette image : `imgURL` vaut `ghcr.io/gadatheo-design/perfumum-research:sha-<commit>`, encodée ;
-5. Render déploie comme pour un déploiement manuel : la nouvelle version n'est mise en service que si `/healthz` répond (étape 8).
+5. Render déploie comme pour un déploiement manuel : la nouvelle version n'est mise en service que si `/healthz` répond (étape 8) ;
+6. si la variable `RENDER_SITE_URL` existe, l'étape « Vérifier la version en ligne » lit `/healthz` sur le site toutes les 20 s, pendant 15 minutes au plus, jusqu'à y trouver ce commit. `/healthz` reste ouvert même derrière la porte d'accès privée.
 
 Pour suivre : GitHub → onglet **Actions** → « Image Docker » → travail « Déployer sur Render ». Après le déploiement, `/healthz` doit donner le même `commit`.
+
+**Une étape « Vérifier la version en ligne » rouge** veut dire : la demande de déploiement est partie et Render l'a acceptée, mais le site ne tourne pas sur ce commit au bout de 15 minutes. Le message donne le dernier commit lu sur le site, ou l'erreur. Causes possibles :
+
+- le secret contient le hook d'**un autre service** Render : Render accepte, mais déploie ailleurs ;
+- le déploiement a **échoué dans Render** (image introuvable, contrôle de santé raté…), et l'ancienne version reste en service ;
+- Render a **remis l'image de ses réglages** (redéploiement de lui-même juste après) : vérifiez qu'ils portent bien `:latest`.
+
+Que faire : Render → le service → onglet **Events**. Cherchez un déploiement à l'heure de l'étape : s'il n'y en a aucun, le hook vise un autre service (recopiez celui de ce service : **Settings** → **Deploy Hook**) ; s'il a échoué, son journal dit pourquoi.
+
+Une réponse acceptée par le hook ne suffit pas : du 11 au 13.12, les appels ont été refusés (HTTP 409, puis 404) sans que le travail ne passe au rouge. C'est corrigé, et c'est pour cela que la version est désormais lue sur le site lui-même.
 
 | Situation | Résultat |
 |---|---|
 | Le secret n'existe pas | Le travail attend le garde-fou et marque `latest`, puis s'arrête ; son résumé dit « aucun déploiement demandé » |
 | Le garde-fou est rouge, annulé ou introuvable pour ce commit | **Ni `latest` ni déploiement** ; le travail est rouge et dit pourquoi. La version en service ne bouge pas |
-| Render refuse l'appel (adresse régénérée, service supprimé…) | Le travail est rouge et donne le code HTTP reçu. Mettez le secret à jour |
+| Render refuse l'appel (adresse régénérée, service supprimé…) | L'étape « Demander le déploiement à Render » est rouge et donne le code HTTP reçu. Mettez le secret à jour |
+| Render accepte, mais le site ne passe pas à ce commit | L'étape « Vérifier la version en ligne » est rouge (voir plus haut). `latest` est déjà posée : c'est la version validée |
+| La variable `RENDER_SITE_URL` n'existe pas | Pas de vérification ; le résumé dit « version en ligne non vérifiée » |
 | Une nouvelle modification de `main` arrive pendant l'attente | L'ancienne exécution est annulée ; elle ne marque pas `latest`. Seule la plus récente marque et déploie |
 
 **Arrêter.** Supprimez le secret `RENDER_DEPLOY_HOOK_URL` dans GitHub. Les mises à jour redeviennent manuelles.
