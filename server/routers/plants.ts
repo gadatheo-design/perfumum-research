@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { queryRows } from "../db/rawQuery";
+import { COUPLES_PAGE_DEFAUT, couplesPageInput, moleculesDeLaPlante } from "../db/couplesParPages";
 import { endangeredPlantsSql } from "../db/verifiableQueries";
 import { readJsonColumn } from "../db/jsonColumn";
 import { getMysqlConnection } from "../db/mysqlPool";
@@ -255,10 +256,13 @@ export const plantsRouter = router({
         await db.deletePlant(input);
         return { success: true };
       }),
+    // Par pages, avec le total (lot L3, 14.12). L'ancienne forme, un identifiant seul,
+    // reste acceptée : elle rend la première page.
     getMolecules: publicProcedure
-      .input(z.number())
+      .input(z.union([z.number(), z.object({ plantId: z.number(), ...couplesPageInput })]))
       .query(async ({ input }) => {
-        return await db.getPlantMolecules(input);
+        const demande = typeof input === "number" ? { plantId: input, limit: COUPLES_PAGE_DEFAUT, offset: 0 } : input;
+        return moleculesDeLaPlante(demande.plantId, demande);
       }),
     // Gestion des images botaniques
     uploadImage: protectedProcedure

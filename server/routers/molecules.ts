@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { moleculePageInput, toPage, sliceToPage } from "../_core/pagination";
 import { getMoleculesPage, MOLECULE_FIELDS, searchMoleculesByNameOrFormula } from "../db/molecules";
+import { couplesPageInput, plantesDeLaMolecule } from "../db/couplesParPages";
 import {
   CATALOGUE_LIMIT_DEFAULT,
   CATALOGUE_LIMIT_MAX,
@@ -340,10 +341,12 @@ export const moleculesRouter = router({
       }),
     
     // Récupérer les plantes contenant une molécule spécifique
+    // Par pages, avec le total (lot L3, 14.12 : avec LOTUS, une molécule courante est
+    // rapportée dans des milliers de plantes).
     getPlantsByMolecule: publicProcedure
-      .input(z.object({ moleculeId: z.number() }))
+      .input(z.object({ moleculeId: z.number(), ...couplesPageInput }))
       .query(async ({ input }) => {
-        return await db.getPlantsByMolecule(input.moleculeId);
+        return plantesDeLaMolecule(input.moleculeId, input);
       }),
     
     // Audit des liaisons molécule-recette

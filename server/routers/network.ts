@@ -4,6 +4,7 @@ import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 import { plantMolecules } from "../../drizzle/schema";
+import { couplesPageInput, moleculesDeLaPlante, plantesDeLaMolecule } from "../db/couplesParPages";
 
 export const networkRouter = router({
   getRelationships: publicProcedure.query(async () => {
@@ -31,18 +32,19 @@ export const networkRouter = router({
     return data.relationships.terroirPlants;
   }),
   
-  // Molécules d'une plante avec pourcentages
+  // Molécules d'une plante avec pourcentages, par pages (lot L3, 14.12 : avec LOTUS, une
+  // plante peut porter des milliers de couples).
   getPlantMoleculesWithPercentages: publicProcedure
-    .input(z.object({ plantId: z.number() }))
+    .input(z.object({ plantId: z.number(), ...couplesPageInput }))
     .query(async ({ input }) => {
-      return await db.getPlantMoleculesWithPercentages(input.plantId);
+      return moleculesDeLaPlante(input.plantId, input);
     }),
   
-  // Plantes contenant une molécule avec pourcentages
+  // Plantes contenant une molécule avec pourcentages, par pages (lot L3, 14.12).
   getMoleculePlantsWithPercentages: publicProcedure
-    .input(z.object({ moleculeId: z.number() }))
+    .input(z.object({ moleculeId: z.number(), ...couplesPageInput }))
     .query(async ({ input }) => {
-      return await db.getMoleculePlantsWithPercentages(input.moleculeId);
+      return plantesDeLaMolecule(input.moleculeId, input);
     }),
 })
 
