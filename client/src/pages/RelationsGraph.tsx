@@ -30,7 +30,9 @@ export default function RelationsGraph() {
   const { data: axes, isLoading: axesLoading } = trpc.researchAxes.list.useQuery({});
   // bibliography.list renvoie { entries, total }, pas un tableau : jusqu'au
   // lot E0 la page appelait .slice() sur cet objet et plantait.
-  const { data: referencesData, isLoading: refsLoading } = trpc.bibliography.list.useQuery({});
+  // Lot P, suite 2 : le graphe montre les 50 premières références ; il ne
+  // demande qu'elles.
+  const { data: referencesData, isLoading: refsLoading } = trpc.bibliography.list.useQuery({ limit: 50 });
   const references = referencesData?.entries;
   const { data: plants, isLoading: plantsLoading } = useAllPlants({ fields: ["name", "family", "category", "origin", "dominantMolecules", "chemotypes", "notes"] });
   const { data: molecules, isLoading: moleculesLoading } = useAllMolecules({ fields: ["name", "iupacName", "casNumber", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });

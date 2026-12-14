@@ -39,6 +39,23 @@ export interface MoleculeCatalogueFilters {
   molecularWeight?: Etendue;
 }
 
+/**
+ * Position de départ des curseurs de la page Molécules. Décision de Ted
+ * (13.12) : à cette position, un curseur n'écarte aucune molécule, qu'elle ait
+ * une valeur ou non ; il ne filtre que si la personne le déplace.
+ */
+export const CURSEURS_PAR_DEFAUT = {
+  concentration: [0.0001, 0.1],
+  radar: [0, 100],
+  boilingPoint: [0, 500],
+  molecularWeight: [0, 500],
+} as const satisfies Record<string, Readonly<Etendue>>;
+
+/** Les bornes d'un curseur à envoyer au serveur : aucune tant qu'il est à sa position de départ. */
+export function bornesDuCurseur(range: Readonly<Etendue>, defaut: Readonly<Etendue>): Etendue | undefined {
+  return range[0] === defaut[0] && range[1] === defaut[1] ? undefined : [range[0], range[1]];
+}
+
 /** Ce que le filtre lit d'une molécule. */
 export interface MoleculeCatalogueRow {
   id: number;

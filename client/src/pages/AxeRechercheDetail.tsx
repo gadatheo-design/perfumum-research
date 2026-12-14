@@ -3,6 +3,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { trpc } from "@/lib/trpc";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -195,8 +196,12 @@ export default function AxeRechercheDetail() {
     },
   });
 
-  // Récupérer toutes les références bibliographiques pour la liaison
-  const { data: allBibliography } = trpc.bibliography?.list.useQuery({}, {
+  // Les références proposées pour la liaison : les 50 premières, ou les 50
+  // premières qui répondent à la recherche. Lot P, suite 2 : la recherche se
+  // fait sur le serveur (titre, auteurs, clé, sans casse ni accents) ; la page
+  // ne télécharge plus toute la bibliographie.
+  const bibSearchSent = useDebounce(bibSearchQuery.trim(), 250);
+  const { data: allBibliography } = trpc.bibliography?.list.useQuery({ search: bibSearchSent || undefined, limit: 50 }, {
     enabled: isLinkBibDialogOpen,
   });
 
@@ -246,16 +251,7 @@ export default function AxeRechercheDetail() {
   };
 
   // Filtrer les références pour la recherche
-  const filteredBibliography = useMemo(() => {
-    if (!allBibliography?.entries) return [];
-    if (!bibSearchQuery) return allBibliography?.entries?.slice(0, 50);
-    const query = bibSearchQuery.toLowerCase();
-    return allBibliography?.entries?.filter((b: any) =>
-      b.title?.toLowerCase().includes(query) ||
-      b.authors?.toLowerCase().includes(query) ||
-      b.entryKey?.toLowerCase().includes(query)
-    ).slice(0, 50);
-  }, [allBibliography, bibSearchQuery]);
+  const filteredBibliography = useMemo(() => allBibliography?.entries ?? [], [allBibliography]);
 
   // Vérifier si une référence est déjà liée
   const isLinked = (bibId: number) => {

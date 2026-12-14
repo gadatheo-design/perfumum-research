@@ -66,6 +66,89 @@ describe("pages de liste dans le navigateur, base à l'échelle", () => {
     expect(molecules, "TEST_DB_ECHELLE=reelle pnpm test:db:load").toBeGreaterThanOrEqual(SCALE_MIN_MOLECULES);
   });
 
+  // Décision de Ted (13.12) : au premier affichage, aucun curseur n'écarte de
+  // molécule. Avant, la plage de concentration par défaut (0,0001 à 0,1 %)
+  // cachait les molécules dont la valeur est hors de cette plage (17 sur la
+  // copie du 14.11) ; le point d'ébullition et la masse molaire (0 à 500)
+  // faisaient de même. Trois molécules reçoivent le temps du test une valeur
+  // hors de chaque plage.
+  it("/molecules : au premier affichage, le total égale le nombre de molécules de la base", { timeout: 120_000 }, async ctx => {
+    if (molecules < SCALE_MIN_MOLECULES) ctx.skip();
+    const horsPlage = [
+      { colonne: "concentration", valeur: "5%" },
+      { colonne: "boilingPoint", valeur: 640 },
+      { colonne: "molecularWeight", valeur: 812 },
+    ];
+    const ids = await withMysqlConnection(async connection => {
+      const [rows] = (await connection.query("SELECT id, concentration, boilingPoint, molecularWeight FROM molecules ORDER BY id LIMIT 3")) as unknown as [
+        { id: number; concentration: string | null; boilingPoint: number | null; molecularWeight: number | null }[],
+      ];
+      return rows;
+    });
+    const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
+    try {
+      await withMysqlConnection(async connection => {
+        for (const [i, { colonne, valeur }] of horsPlage.entries()) {
+          await connection.query(`UPDATE molecules SET \`${colonne}\` = ? WHERE id = ?`, [valeur, ids[i].id]);
+        }
+      });
+      const page = await context.newPage();
+      await page.goto(`${site!.baseUrl}/molecules`, { waitUntil: "domcontentloaded" });
+      const pattern = PAGES[0].total;
+      await expect.poll(() => totalOf(page, pattern), { timeout: 30_000, message: "/molecules : total au premier affichage" }).toBe(molecules);
+    } finally {
+      await context.close();
+      await withMysqlConnection(async connection => {
+        for (const row of ids) {
+          await connection.query("UPDATE molecules SET concentration = ?, boilingPoint = ?, molecularWeight = ? WHERE id = ?", [
+            row.concentration,
+            row.boilingPoint,
+            row.molecularWeight,
+            row.id,
+          ]);
+        }
+      });
+    }
+  });
+
+  // Lot P, suite 2 (décision de Ted, 13.12) : la bibliographie se feuillette.
+  it("/bibliographie : 48 références, puis la suite, puis une recherche", { timeout: 120_000 }, async ctx => {
+    if (molecules < SCALE_MIN_MOLECULES) ctx.skip();
+    const [cherchee] = await withMysqlConnection(async conn => {
+      const [rows] = await conn.query("SELECT title FROM bibliography_entries ORDER BY id LIMIT 1 OFFSET 36");
+      return rows as Array<{ title: string }>;
+    });
+    const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
+    const page = await context.newPage();
+    const problems: string[] = [];
+    page.on("pageerror", error => problems.push(`erreur de page : ${String(error).slice(0, 300)}`));
+    page.on("response", response => {
+      if (response.url().includes("/api/trpc/") && response.status() >= 400) {
+        problems.push(`requête refusée (${response.status()}) : ${decodeURIComponent(new URL(response.url()).pathname)}`);
+      }
+    });
+    const affichees = async () => {
+      const match = (await page.locator("body").innerText()).match(/(\d+) références? affichées? sur (\d+)/);
+      return match ? { vues: Number(match[1]), total: Number(match[2]) } : { vues: NaN, total: NaN };
+    };
+    try {
+      await page.goto(`${site!.baseUrl}/bibliographie`, { waitUntil: "domcontentloaded" });
+      await page.getByRole("tab", { name: /Parcourir/ }).click();
+      await expect.poll(async () => (await affichees()).vues, { timeout: 30_000 }).toBe(48);
+      const { total } = await affichees();
+      expect(total).toBeGreaterThan(96);
+      await page.getByRole("button", { name: "Afficher les suivantes" }).click();
+      await expect.poll(async () => (await affichees()).vues, { timeout: 30_000 }).toBe(96);
+      expect((await affichees()).total).toBe(total);
+      await page.getByPlaceholder(/Rechercher par titre/).fill(cherchee.title);
+      await expect.poll(async () => (await affichees()).total, { timeout: 30_000 }).toBeLessThan(total);
+      await expect.poll(() => page.getByText(cherchee.title, { exact: true }).count(), { timeout: 30_000 }).toBeGreaterThan(0);
+      expect(problems, problems.join("\n")).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
   for (const { route, card, total, search } of PAGES) {
     it(`${route} : 48 cartes, puis la suite, puis une recherche`, { timeout: 120_000 }, async ctx => {
       if (molecules < SCALE_MIN_MOLECULES) ctx.skip();

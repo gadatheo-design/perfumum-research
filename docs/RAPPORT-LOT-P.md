@@ -641,6 +641,148 @@ La fusion de la pull request déclenche le déploiement sur Render. Une fois le 
 
 Les lignes « ÉCART » de `getExclusiveMolecules` sont attendues tant que les chiffres de référence n'ont pas été relevés sur la vraie base.
 
+## Suite 2 du 13.12 : curseurs de la page Molécules, bibliographie paginée
+
+Deux décisions de Ted, après la fusion de la pull request #10. Branche repartie de `main` (`f65f55f`, après la #15), pull request « Lot P — suite 2 : curseurs et bibliographie paginée ».
+
+### En bref
+
+- **Page Molécules** : au premier affichage, aucune molécule n'est écartée par un curseur. Une borne n'est envoyée au serveur que si la personne déplace le curseur. Le total affiché égale le nombre de molécules de la base (testé dans Chromium sur la base à l'échelle).
+- **Bibliographie** : `bibliography.list` rend une page (48 fiches par défaut, 200 au plus, total exact), filtrée et triée par le serveur. `/bibliographie` feuillette. Ses trois autres onglets lisent un aperçu calculé par le serveur (`bibliography.apercu`). Les fiches masquées restent écartées partout.
+- **Profil à l'échelle** : `bibliography_entries` porté à 3 000 fiches. `POIDS_EXIGER_ECHELLE=1 pnpm test:poids` passe avec ce volume : aucune lecture publique au-dessus de 2 Mo.
+
+### 1. Page Molécules : tout afficher par défaut
+
+La page envoyait toujours au catalogue les bornes de ses curseurs, même à leur position de départ. Les bornes de concentration (0,0001 à 0,1 %) écartaient les molécules dont la valeur sort de cette plage : 17 sur la copie du 14.11 (requête 7 de Cowork). Une molécule sans concentration passait déjà ; ce n'est pas changé.
+
+Ce qui change : `bornesDuCurseur()` (`shared/catalogueMolecules.ts`) ne rend une borne que si le curseur a quitté sa position de départ (`CURSEURS_PAR_DEFAUT`). Le filtre du catalogue (`matchesMolecule`) n'est pas modifié : il n'écarte rien quand on ne lui envoie pas de borne.
+
+**J'ai étendu la règle aux autres curseurs de la page** : les six axes du radar (0 à 100), le point d'ébullition (0 à 500 °C) et la masse molaire (0 à 500 g/mol). Les bornes de départ des deux derniers écartaient aussi des molécules : une molécule de masse 812 ou qui bout à 640 °C disparaissait au premier affichage. Sans cette extension, le test demandé par le brief (« le total égale le nombre de molécules ») ne peut pas être vrai dès qu'une molécule de la base dépasse 500. Les curseurs du radar ne changent rien en pratique (0 à 100 couvre toutes les valeurs). Si Ted ne voulait que la concentration, il suffit de revenir aux bornes fixes pour les deux autres dans `Molecules.tsx`.
+
+Le test (`server/pages-de-liste.test.ts`, base à l'échelle, dans Chromium) écrit le temps du test trois valeurs hors bornes (concentration « 5% », point d'ébullition 640, masse 812) sur trois molécules, ouvre `/molecules` et attend que le total affiché égale `COUNT(*)` ; il remet les valeurs d'origine ensuite. Il a été poussé rouge (`fc64e7d`, « 30 000 ms sans que le total corresponde »), puis vert avec le correctif (`2f30d80`). Deux tests unitaires de `bornesDuCurseur` sont dans `server/catalogue-molecules-filtres.test.ts`.
+
+### 2. Bibliographie publique paginée par le serveur
+
+**Avant.** `bibliography.list` acceptait déjà des filtres, une limite et un décalage, mais sans plafond ni valeur par défaut : sans argument, elle rendait toutes les fiches (1 687 fiches, 1,85 Mo sur la base à l'échelle du 12.12). Quatre pages publiques l'appelaient sans limite : `/bibliographie`, `/reseau-axes`, `/graphe-relations` et le dialogue de liaison de `/axes-recherche/:code`.
+
+**Après.**
+
+| | Avant | Après |
+|---|---|---|
+| Entrée | aucune borne | `limit` 1 à 200, 48 par défaut ; `offset` ou `cursor` ; filtres bornés (texte de 50 ou 200 caractères, entiers) ; `tri` |
+| Réponse | `{ entries, total }` | `{ entries, total, limit, offset, nextOffset }` : les deux clés d'avant sont gardées |
+| Tri | année, puis date d'ajout | même ordre par défaut (`recentes`), plus `titre` et `auteurs` dans l'ordre alphabétique naturel, et `ajout` ; l'identifiant départage, pour que les pages se suivent sans trou ni doublon |
+| Recherche | `LIKE` sensible à la casse et aux accents (colonnes en `utf8mb4_bin`) | sans casse ni accents (`motifContient`, collation `utf8mb4_unicode_ci`), sur le titre, les auteurs et la clé |
+| Fiches masquées (lot L2) | écartées | écartées, dans la page, dans son compte et dans l'aperçu : les conditions sont écrites une fois (`conditionsBibliographie`, `server/db/bibliography.ts`) |
+
+Les limites et les tris sont dans `shared/catalogueBibliographie.ts`, lu par la page et par le serveur.
+
+**L'aperçu.** `/bibliographie` montre, hors de la liste, les cinq ajouts les plus récents (onglet « Vue d'ensemble »), le nombre de fiches et les trois premières par domaine (« Par domaine ») et par année (« Chronologie »). Ces trois onglets calculaient sur la liste entière téléchargée. `bibliography.apercu` les calcule sur le serveur, avec les mêmes filtres que la liste : les cinq récentes en lignes complètes (elles s'affichent en cartes), les autres avec les colonnes que la page affiche (titre, auteurs, année, revue, type, domaine). La page montre les mêmes nombres et les mêmes fiches qu'avant.
+
+**Les pages, une par une.**
+
+| Page | Ce qu'elle montre | Ce qu'elle demande maintenant |
+|---|---|---|
+| `/bibliographie`, onglet « Parcourir » | toute la liste filtrée | 48 fiches, puis « Afficher les suivantes » ; « N références affichées sur T » ; un choix de tri en plus |
+| `/bibliographie`, trois autres onglets | récentes, par domaine, par année | `bibliography.apercu` |
+| `/reseau-axes` | 20 références et leur nombre | `limit: 20`, et le total de la réponse |
+| `/graphe-relations` | 50 références dans le graphe | `limit: 50` |
+| `/axes-recherche/:code`, dialogue « lier une référence » | 50 références, filtrées par la saisie | `limit: 50`, la recherche faite par le serveur (même champs, sans casse) |
+| `/admin/bibliographie` | toute la liste filtrée | 200 fiches à la fois, puis « Afficher les suivantes » |
+| `CitationManager`, `/admin/bibliographic-enrichment` | 50 et 20 fiches | inchangé (ils fixaient déjà leur limite) |
+
+**Les exports publics.** `bibliography.exportChicago` rend une fiche : rien à changer. `bibliography.exportBibTeX` reste complet : il lit toutes les fiches publiques, sans limite, en une réponse. Sa taille est mesurée par `pnpm test:poids` : **1,42 Mo à 3 000 fiches** (0,80 Mo à 1 687). À environ 470 octets par fiche synthétique, il passerait 2 Mo vers 4 400 fiches. Le test `server/catalogue-bibliographie.test.ts` vérifie qu'il contient une notice par fiche publique.
+
+**Le profil.** `deploy/test-db/echelle-reelle.json` porte `bibliography_entries` à 3 000 lignes. Le relevé de Cowork (1 687) reste écrit, dans `server/profil-echelle.test.ts` et dans une nouvelle rubrique `anticipations` du profil, qui donne la raison (« Demande de Ted du 13.12.2026 (lot P, suite 2) : le lot L3 créera une fiche par article trouvé automatiquement »). Le test du profil vérifie les deux nombres et la raison.
+
+### Mesures, base à l'échelle (3 000 fiches)
+
+| Réponse | 12.12 (1 687 fiches) | 13.12 (3 000 fiches) |
+|---|---|---|
+| `bibliography.list`, sans argument | 1 853 535 octets, 1 687 fiches | 52 681 octets, 48 fiches |
+| `bibliography.list`, la plus grande page | 1 853 535 octets (`limit=100000`) | 219 475 octets (`limit=200`) |
+| `bibliography.apercu` | — | 96 049 octets |
+| `bibliography.exportBibTeX` | 797 917 octets | 1 417 219 octets |
+| Réponses publiques au-dessus de 2 Mo | 0 | 0 (848 réponses pesées ; la plus lourde : 1,54 Mo) |
+
+| Page, premier affichage | 12.12 | 13.12 |
+|---|---|---|
+| `/bibliographie` | 2 088 800 octets | 384 034 octets |
+| `/reseau-axes` | 2 438 679 octets | 607 137 octets |
+| `/graphe-relations` | 6 873 700 octets | 5 075 038 octets (le reste : molécules et plantes du graphe, point ouvert du 10.12) |
+| `/molecules` | 465 341 octets | 465 341 octets |
+| Pages au-dessus de 500 Ko | 55 | 54 |
+
+`docs/perf/reponses-publiques.tsv`, `docs/perf/pages-publiques.tsv` et `docs/admin/procedures-publiques.tsv` (une procédure de plus, `bibliography.apercu`, publique) sont rejoués.
+
+### Ce qui est fait, commit par commit
+
+| Commit | Ce qui est fait | Vérification |
+|---|---|---|
+| `fc64e7d` | Test rouge : au premier affichage de `/molecules`, le total égale le nombre de molécules | Rouge sur la base à l'échelle : 1 échec (« Matcher did not succeed in 30000ms ») |
+| `2f30d80` | Un curseur ne filtre que si on le déplace (`bornesDuCurseur`, `CURSEURS_PAR_DEFAUT`) ; deux tests unitaires | `pnpm check` ; `pnpm test` (2 167 tests) ; `server/pages-de-liste.test.ts` vert sur la base à l'échelle (7 tests) |
+| `12f3935` | Tests rouges : bibliographie paginée (`server/catalogue-bibliographie.test.ts`, nouvelle suite dans `DB_DEPENDENT_TESTS` et `pnpm test:smoke`) ; profil à 3 000 fiches | Rouges : 5 échecs sur 7 (base de test), 2 sur 55 (profil). Le filtre et l'export complet passaient déjà |
+| `a6b850e` | `bibliography.list` paginée, `bibliography.apercu`, conditions communes, recherche sans casse ; cinq pages ; profil à 3 000 fiches ; test de `/bibliographie` dans Chromium | Suites bibliographie, fiches masquées et `bibliography.test.ts` vertes (35 tests) ; `POIDS_EXIGER_ECHELLE=1 pnpm test:poids` vert à 3 000 fiches (64 tests) |
+| (ce commit) | Mesures et inventaire rejoués, `CLAUDE.md`, ce rapport | Voir plus bas |
+
+### Vérifications
+
+Sur l'arbre du dernier commit, en local :
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm check` | vert |
+| `pnpm test` | vert : 166 fichiers, 2 168 tests (1 ignoré, comme sur `main`) |
+| `pnpm build` (mode Manus) et `pnpm build:standalone` | verts |
+| `pnpm test:smoke` (MySQL 8, base de test) | vert : 13 fichiers, 128 tests, dont la nouvelle suite de la bibliographie et les fiches masquées |
+| `pnpm test:sources` | vert : 6 fichiers, 30 tests |
+| `pnpm test:standalone` | vert : 158 tests (procédures de lecture, `bibliography.apercu` compris ; cartes ; garde de l'administration) |
+| `POIDS_EXIGER_ECHELLE=1 pnpm test:poids` (base rechargée à 3 000 fiches) | vert : 64 tests, dont `/molecules` (total = nombre de molécules) et `/bibliographie` (48, 96, recherche) dans Chromium |
+| TiDB 8.5.0 : `catalogue-bibliographie`, `fiches-masquees`, `ordre-naturel-base` | verts : 19 tests (tri par titre dans l'ordre naturel et recherche sans casse compris) |
+| `pnpm fil-ariane` | à jour, aucun changement (410 pages) |
+| `pnpm rubriques --verifier` | à jour (7 rubriques, 197 pages) |
+| `pnpm redirections --verifier` | à jour (205 redirections) |
+| `pnpm mesure:reponses`, `pnpm mesure:pages`, `pnpm inventaire:procedures` | rejoués |
+
+### Ce qui n'a pas pu être vérifié
+
+- La vraie base et TiDB Cloud. Les poids viennent de la base synthétique à l'échelle ; l'export BibTeX réel dépend de la longueur réelle des fiches (résumés, mots-clés).
+- `pnpm test:integration` en entier : pas relancé, ses échecs connus attendent des données réelles.
+- Le rendu des onglets « Par domaine » et « Chronologie » n'est vérifié que par le garde-fou (ouverture sans erreur) et par le test de l'aperçu côté serveur, pas par une comparaison d'écran avec l'état d'avant.
+
+### Ce qui reste ouvert
+
+1. **L'export BibTeX public** est complet en une réponse : 1,42 Mo à 3 000 fiches, 2 Mo vers 4 400 fiches synthétiques. Si le lot L3 dépasse ce volume, il faudra le lire page par page (le brief l'autorise) ou en faire un fichier daté, comme les exports du lot C.
+2. **Curseurs de la page Molécules** : la règle « ne filtre que si on le déplace » vaut pour tous les curseurs, pas seulement la concentration (voir plus haut). À confirmer par Ted.
+3. **54 pages au-dessus de 500 Ko**, dont `/graphe-relations` (5,1 Mo, molécules et plantes) : point ouvert depuis le 10.12, inchangé.
+
+### Relevé hors périmètre
+
+- Les filtres « type d'entité liée » et « axe » de la bibliographie passent par une liste d'identifiants (`IN (…)`) lue en mémoire : sur un axe très relié, la requête grandit avec le nombre de liens. Pas corrigé.
+- `bibliography.exportBibTeX` accepte une liste d'identifiants sans plafond ; elle ne filtre qu'en mémoire, la réponse reste bornée par la bibliographie. Pas corrigé.
+
+### Requêtes à rejouer par Cowork
+
+Sur la copie de la vraie base, lecture seule :
+
+```sql
+-- 8. Fiches de la bibliographie et longueur moyenne d'une fiche (ce que l'export BibTeX écrit).
+--    Sur la copie du 14.11, la table entrees_notion (lot L2) n'existe pas : toutes les fiches sont publiques.
+--    Sur une base où elle existe, retirer les fiches masquées :
+--    WHERE id NOT IN (SELECT bibliography_entry_id FROM entrees_notion WHERE creee_par_import = 1 AND publique = 0)
+SELECT COUNT(*) AS fiches,
+       ROUND(AVG(CHAR_LENGTH(CONCAT_WS(' ', title, authors, journal, booktitle, publisher, doi, url, abstract)))) AS caracteres_moyens
+  FROM bibliography_entries;
+
+-- 9. Molécules qu'écartaient les bornes de départ du point d'ébullition et de la masse (0 à 500).
+SELECT SUM(boilingPoint > 500) AS ebullition_au_dessus_de_500,
+       SUM(molecularWeight > 500) AS masse_au_dessus_de_500
+  FROM molecules;
+```
+
+La requête 8 dit à combien de fiches l'export BibTeX passerait 2 Mo sur la vraie base ; la requête 9, combien de molécules l'extension de la règle aux autres curseurs fait apparaître.
+
+
 ## Annexe — écrans qui chargent une liste entière, et colonnes demandées
 
 ### Toutes les molécules (`useAllMolecules`) — 60 appels dans 60 fichiers
