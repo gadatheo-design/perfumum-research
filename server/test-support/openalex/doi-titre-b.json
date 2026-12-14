@@ -1,0 +1,46 @@
+{
+ "demande": "https://api.openalex.org/works?search=zqxv+imaginary+flowers+of+nowhere+quorblath&per_page=5&select=id%2Cdoi%2Ctitle%2Cdisplay_name%2Cpublication_year%2Cauthorships",
+ "enregistre_le": "2026-12-12",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.001",
+  "x-ratelimit-credits-used": "10",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4971271",
+  "x-ratelimit-remaining-usd": "497.1271",
+  "x-ratelimit-reset": "33691"
+ },
+ "corps": {
+  "meta": {
+   "count": 0,
+   "db_response_time_ms": 117,
+   "page": 1,
+   "per_page": 5,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works with (zqxv imaginary flowers of nowhere quorblath) in the title, abstract, or full text",
+    "x_new_oql": "get works with (zqxv imaginary flowers of nowhere quorblath) in the title, abstract, or full text",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "column_id": "fulltext.search",
+       "value": "zqxv imaginary flowers of nowhere quorblath",
+       "operator": "has"
+      }
+     ]
+    },
+    "url": "/works?filter=fulltext.search:zqxv imaginary flowers of nowhere quorblath&per_page=5",
+    "order": "best matches first",
+    "order_default": true
+   },
+   "cost_usd": 0.001
+  },
+  "results": [],
+  "group_by": []
+ }
+}

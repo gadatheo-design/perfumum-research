@@ -76,7 +76,8 @@ export type PlanEntree = {
   /** Fiche existante à relier ; null pour une fiche à créer. */
   ficheId: number | null;
   ficheTitre: string | null;
-  par: "id_sur_le_site" | "doi" | "titre" | null;
+  /** « réunion » : l'Entrée a été réunie avec une fiche existante (DOI par le titre, relier) ; un réimport la suit. */
+  par: "id_sur_le_site" | "doi" | "titre" | "réunion" | null;
   /** Cette Entrée désigne la même fiche qu'une autre Entrée du paquet. */
   aliasDe: string | null;
   creer: boolean;
@@ -110,7 +111,7 @@ export type PlanImport = {
     enonceEntree: Array<[string, string]>;
   };
   comptes: {
-    entrees: { total: number; presentes: number; nouvelles: number; parIdSite: number; parDoi: number; parTitre: number; ignorees: number };
+    entrees: { total: number; presentes: number; nouvelles: number; parIdSite: number; parDoi: number; parTitre: number; parReunion: number; ignorees: number };
     documents: Comptes;
     enonces: Comptes;
     termes: Comptes;
@@ -206,6 +207,13 @@ function indexer(fiches: Fiche[]) {
 function planifierEntrees(paquet: Paquet, etat: EtatBase, conflits: Conflit[], userId: number | null, dateImport: string) {
   const { parDoi, parTitre, parId } = indexer(etat.fiches);
   const notionParFiche = new Map(etat.entreesNotion.map(r => [Number(r.bibliography_entry_id), r]));
+  // Une Entrée réunie avec une fiche existante (relierAFicheExistante) : sa ligne est passée à cette
+  // fiche. Un réimport la suit, au lieu de la rapprocher par son titre de la fiche masquée d'origine.
+  const reunies = new Map(
+    etat.entreesNotion
+      .filter(r => r.rapprochee_par === "réunion" && r.cle_paquet)
+      .map(r => [String(r.cle_paquet), Number(r.bibliography_entry_id)])
+  );
   const nouvellesParCle = new Map<string, string>();
   const fichesVues = new Map<number, string>();
   const plans: PlanEntree[] = [];
@@ -218,7 +226,12 @@ function planifierEntrees(paquet: Paquet, etat: EtatBase, conflits: Conflit[], u
     let ficheId: number | null = null;
     let par: PlanEntree["par"] = null;
 
-    if (e.id_sur_le_site) {
+    const reunie = reunies.get(e.cle);
+    if (reunie !== undefined && parId.has(reunie)) {
+      ficheId = reunie;
+      par = "réunion";
+    }
+    if (ficheId === null && e.id_sur_le_site) {
       const id = Number(String(e.id_sur_le_site).replace(/\D/g, ""));
       if (id && parId.has(id)) {
         ficheId = id;
@@ -550,6 +563,7 @@ export function planifierImport(paquet: Paquet, etat: EtatBase, options: Options
         parIdSite: presentes.filter(e => e.par === "id_sur_le_site").length,
         parDoi: presentes.filter(e => e.par === "doi").length,
         parTitre: presentes.filter(e => e.par === "titre").length,
+        parReunion: presentes.filter(e => e.par === "réunion").length,
         ignorees: entrees.filter(e => e.ficheId === null && !e.creer && !e.aliasDe).length,
       },
       documents: compter(documents),

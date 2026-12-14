@@ -1,0 +1,1811 @@
+{
+ "demande": "https://api.openalex.org/works?search=linalool+and+linalool+oxide+production+in+transgenic+carnation&per_page=5&select=id%2Cdoi%2Ctitle%2Cdisplay_name%2Cpublication_year%2Cauthorships",
+ "enregistre_le": "2026-12-12",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.001",
+  "x-ratelimit-credits-used": "10",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4971261",
+  "x-ratelimit-remaining-usd": "497.1261",
+  "x-ratelimit-reset": "33691"
+ },
+ "corps": {
+  "meta": {
+   "count": 119,
+   "db_response_time_ms": 179,
+   "page": 1,
+   "per_page": 5,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works with (linalool \"and\" linalool oxide production in transgenic carnation) in the title, abstract, or full text",
+    "x_new_oql": "get works with (linalool \"and\" linalool oxide production in transgenic carnation) in the title, abstract, or full text",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "column_id": "fulltext.search",
+       "value": "linalool and linalool oxide production in transgenic carnation",
+       "operator": "has"
+      }
+     ]
+    },
+    "url": "/works?filter=fulltext.search:linalool and linalool oxide production in transgenic carnation&per_page=5",
+    "order": "best matches first",
+    "order_default": true
+   },
+   "cost_usd": 0.001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W273879767",
+    "doi": "https://doi.org/10.1023/a:1026755414773",
+    "title": "Linalool and linalool oxide production in transgenic carnation flowers expressing the Clarkia breweri linalool synthase gene",
+    "display_name": "Linalool and linalool oxide production in transgenic carnation flowers expressing the Clarkia breweri linalool synthase gene",
+    "publication_year": 2002,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5066829802",
+       "display_name": "Michal Lavy",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I197251160",
+        "display_name": "Hebrew University of Jerusalem",
+        "ror": "https://ror.org/03qxff017",
+        "country_code": "IL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Michal Lavy",
+      "raw_affiliation_strings": [
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       },
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5082830295",
+       "display_name": "Amir Zuker",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I197251160",
+        "display_name": "Hebrew University of Jerusalem",
+        "ror": "https://ror.org/03qxff017",
+        "country_code": "IL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Amir Zuker",
+      "raw_affiliation_strings": [
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       },
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5081379499",
+       "display_name": "Efraim Lewinsohn",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-6026-4858",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-6026-4858",
+        "https://orcid.org/0000-0002-2926-112X"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I376102",
+        "display_name": "Agricultural Research Organization",
+        "ror": "https://ror.org/05hbrxp80",
+        "country_code": "IL",
+        "type": "government",
+        "lineage": [
+         "https://openalex.org/I376102"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Efraim Lewinsohn",
+      "raw_affiliation_strings": [
+       "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, 30095, Israel",
+       "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, 30095, Israel",
+        "institution_ids": [
+         "https://openalex.org/I376102"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, Israel",
+        "institution_ids": [
+         "https://openalex.org/I376102"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5063270318",
+       "display_name": "Olga Larkov",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I376102",
+        "display_name": "Agricultural Research Organization",
+        "ror": "https://ror.org/05hbrxp80",
+        "country_code": "IL",
+        "type": "government",
+        "lineage": [
+         "https://openalex.org/I376102"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Olga Larkov",
+      "raw_affiliation_strings": [
+       "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, 30095, Israel",
+       "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, 30095, Israel",
+        "institution_ids": [
+         "https://openalex.org/I376102"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, Israel",
+        "institution_ids": [
+         "https://openalex.org/I376102"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5082408477",
+       "display_name": "Uzi Ravid",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I376102",
+        "display_name": "Agricultural Research Organization",
+        "ror": "https://ror.org/05hbrxp80",
+        "country_code": "IL",
+        "type": "government",
+        "lineage": [
+         "https://openalex.org/I376102"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Uzi Ravid",
+      "raw_affiliation_strings": [
+       "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, 30095, Israel",
+       "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, 30095, Israel",
+        "institution_ids": [
+         "https://openalex.org/I376102"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Division of Aromatic Plants, ARO, Newe Ya'ar, Ramat Yishay, Israel",
+        "institution_ids": [
+         "https://openalex.org/I376102"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5073323336",
+       "display_name": "Alexander Vainstein",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-2667-3081",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-2667-3081"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I197251160",
+        "display_name": "Hebrew University of Jerusalem",
+        "ror": "https://ror.org/03qxff017",
+        "country_code": "IL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Alexander Vainstein",
+      "raw_affiliation_strings": [
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       },
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5005085659",
+       "display_name": "David Walter Weiss",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-3253-8441",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-3253-8441"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I197251160",
+        "display_name": "Hebrew University of Jerusalem",
+        "ror": "https://ror.org/03qxff017",
+        "country_code": "IL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ],
+      "countries": [
+       "IL"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "David Weiss",
+      "raw_affiliation_strings": [
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+       "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, 76100, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       },
+       {
+        "raw_affiliation_string": "The Institute of Plant Sciences and Genetics in Agriculture, Faculty of Agricultural, Food, and Environmental Quality Sciences, The Hebrew University of Jerusalem, Rehovot, Israel",
+        "institution_ids": [
+         "https://openalex.org/I197251160"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2972133859",
+    "doi": "https://doi.org/10.1038/s41438-019-0189-4",
+    "title": "Mechanism of floral scent production in Osmanthus fragrans and the production and regulation of its key floral constituents, β-ionone and linalool",
+    "display_name": "Mechanism of floral scent production in Osmanthus fragrans and the production and regulation of its key floral constituents, β-ionone and linalool",
+    "publication_year": 2019,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5024367596",
+       "display_name": "Yuanji Han",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-9617-9919",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-9617-9919"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I173899330",
+        "display_name": "Henan University",
+        "ror": "https://ror.org/003xyzq10",
+        "country_code": "CN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I173899330"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I4391768110",
+        "display_name": "State Key Laboratory of Cotton Biology",
+        "ror": "https://ror.org/055akgr63",
+        "country_code": "CN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4210106793",
+         "https://openalex.org/I4210127390",
+         "https://openalex.org/I4210138501",
+         "https://openalex.org/I4210151987",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ],
+      "countries": [
+       "CN"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Yuanji Han",
+      "raw_affiliation_strings": [
+       "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China"
+      ],
+      "raw_orcid": "https://orcid.org/0000-0002-9617-9919",
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China",
+        "institution_ids": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5034804463",
+       "display_name": "Hongyun Wang",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-5169-7387",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-5169-7387"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I173899330",
+        "display_name": "Henan University",
+        "ror": "https://ror.org/003xyzq10",
+        "country_code": "CN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I173899330"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I4391768110",
+        "display_name": "State Key Laboratory of Cotton Biology",
+        "ror": "https://ror.org/055akgr63",
+        "country_code": "CN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4210106793",
+         "https://openalex.org/I4210127390",
+         "https://openalex.org/I4210138501",
+         "https://openalex.org/I4210151987",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ],
+      "countries": [
+       "CN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Hongyun Wang",
+      "raw_affiliation_strings": [
+       "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China",
+        "institution_ids": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5039472836",
+       "display_name": "Xiaodan Wang",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-5387-2748",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-5387-2748"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I173899330",
+        "display_name": "Henan University",
+        "ror": "https://ror.org/003xyzq10",
+        "country_code": "CN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I173899330"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I4391768110",
+        "display_name": "State Key Laboratory of Cotton Biology",
+        "ror": "https://ror.org/055akgr63",
+        "country_code": "CN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4210106793",
+         "https://openalex.org/I4210127390",
+         "https://openalex.org/I4210138501",
+         "https://openalex.org/I4210151987",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ],
+      "countries": [
+       "CN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Xiaodan Wang",
+      "raw_affiliation_strings": [
+       "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China",
+        "institution_ids": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5101612178",
+       "display_name": "Ke Li",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-0243-4510",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-0243-4510",
+        "https://orcid.org/0009-0008-4333-1404"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I173899330",
+        "display_name": "Henan University",
+        "ror": "https://ror.org/003xyzq10",
+        "country_code": "CN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I173899330"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I4391768110",
+        "display_name": "State Key Laboratory of Cotton Biology",
+        "ror": "https://ror.org/055akgr63",
+        "country_code": "CN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4210106793",
+         "https://openalex.org/I4210127390",
+         "https://openalex.org/I4210138501",
+         "https://openalex.org/I4210151987",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ],
+      "countries": [
+       "CN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Ke Li",
+      "raw_affiliation_strings": [
+       "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China",
+        "institution_ids": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5111601073",
+       "display_name": "Meifang Dong",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I173899330",
+        "display_name": "Henan University",
+        "ror": "https://ror.org/003xyzq10",
+        "country_code": "CN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I173899330"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I4391768110",
+        "display_name": "State Key Laboratory of Cotton Biology",
+        "ror": "https://ror.org/055akgr63",
+        "country_code": "CN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4210106793",
+         "https://openalex.org/I4210127390",
+         "https://openalex.org/I4210138501",
+         "https://openalex.org/I4210151987",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ],
+      "countries": [
+       "CN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Meifang Dong",
+      "raw_affiliation_strings": [
+       "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China",
+        "institution_ids": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5100355459",
+       "display_name": "Yong Li",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-1770-682X",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-1770-682X"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I173899330",
+        "display_name": "Henan University",
+        "ror": "https://ror.org/003xyzq10",
+        "country_code": "CN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I173899330"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I4391768110",
+        "display_name": "State Key Laboratory of Cotton Biology",
+        "ror": "https://ror.org/055akgr63",
+        "country_code": "CN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4210106793",
+         "https://openalex.org/I4210127390",
+         "https://openalex.org/I4210138501",
+         "https://openalex.org/I4210151987",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ],
+      "countries": [
+       "CN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Yong Li",
+      "raw_affiliation_strings": [
+       "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China",
+        "institution_ids": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5015876124",
+       "display_name": "Qian Zhu",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-4958-9998",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-4958-9998"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I173899330",
+        "display_name": "Henan University",
+        "ror": "https://ror.org/003xyzq10",
+        "country_code": "CN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I173899330"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I4391768110",
+        "display_name": "State Key Laboratory of Cotton Biology",
+        "ror": "https://ror.org/055akgr63",
+        "country_code": "CN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4210106793",
+         "https://openalex.org/I4210127390",
+         "https://openalex.org/I4210138501",
+         "https://openalex.org/I4210151987",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ],
+      "countries": [
+       "CN"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Qian Zhu",
+      "raw_affiliation_strings": [
+       "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China",
+        "institution_ids": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5050911614",
+       "display_name": "Fude Shang",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-1703-0295",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-1703-0295"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I173899330",
+        "display_name": "Henan University",
+        "ror": "https://ror.org/003xyzq10",
+        "country_code": "CN",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I173899330"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I4391768110",
+        "display_name": "State Key Laboratory of Cotton Biology",
+        "ror": "https://ror.org/055akgr63",
+        "country_code": "CN",
+        "type": "facility",
+        "lineage": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4210106793",
+         "https://openalex.org/I4210127390",
+         "https://openalex.org/I4210138501",
+         "https://openalex.org/I4210151987",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ],
+      "countries": [
+       "CN"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Fude Shang",
+      "raw_affiliation_strings": [
+       "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Life Sciences, State Key Laboratory of Cotton Biology, State Key Laboratory of Crop Stress Adaptation and Improvement, Key Laboratory of Plant Stress Biology, Laboratory of Plant Germplasm and Genetic Engineering, Henan University, Kaifeng, 475004, Henan, China",
+        "institution_ids": [
+         "https://openalex.org/I173899330",
+         "https://openalex.org/I4391768110"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2109711181",
+    "doi": "https://doi.org/10.1111/pbi.12080",
+    "title": "Chrysanthemum expressing a linalool synthase gene ‘smells good’, but ‘tastes bad’ to western flower thrips",
+    "display_name": "Chrysanthemum expressing a linalool synthase gene ‘smells good’, but ‘tastes bad’ to western flower thrips",
+    "publication_year": 2013,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5064901497",
+       "display_name": "Ting Yang",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-8872-8749",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-8872-8749",
+        "https://orcid.org/0009-0004-6614-4522"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I913481162",
+        "display_name": "Wageningen University & Research",
+        "ror": "https://ror.org/04qw24q55",
+        "country_code": "NL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ],
+      "countries": [
+       "NL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Ting Yang",
+      "raw_affiliation_strings": [
+       "Laboratory of Entomology, Wageningen UR, Wageningen, The Netherlands",
+       "Plant Research International, Wageningen UR, Wageningen, The Netherlands"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Laboratory of Entomology, Wageningen UR, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Plant Research International, Wageningen UR, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5071854924",
+       "display_name": "Geert M. Stoopen",
+       "type": null,
+       "orcid": "https://orcid.org/0009-0007-8892-3369",
+       "observed_orcids": [
+        "https://orcid.org/0009-0007-8892-3369"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I913481162",
+        "display_name": "Wageningen University & Research",
+        "ror": "https://ror.org/04qw24q55",
+        "country_code": "NL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ],
+      "countries": [
+       "NL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Geert Stoopen",
+      "raw_affiliation_strings": [
+       "Plant Research International, Wageningen UR, Wageningen, The Netherlands"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Plant Research International, Wageningen UR, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5090862981",
+       "display_name": "Manus P. M. Thoen",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I913481162",
+        "display_name": "Wageningen University & Research",
+        "ror": "https://ror.org/04qw24q55",
+        "country_code": "NL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ],
+      "countries": [
+       "NL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Manus Thoen",
+      "raw_affiliation_strings": [
+       "Laboratory of Entomology, Wageningen UR, Wageningen, The Netherlands",
+       "Plant Research International, Wageningen UR, Wageningen, The Netherlands"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Laboratory of Entomology, Wageningen UR, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Plant Research International, Wageningen UR, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5035005794",
+       "display_name": "Gerrie L. Wiegers",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I913481162",
+        "display_name": "Wageningen University & Research",
+        "ror": "https://ror.org/04qw24q55",
+        "country_code": "NL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ],
+      "countries": [
+       "NL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Gerrie Wiegers",
+      "raw_affiliation_strings": [
+       "Plant Research International, Wageningen UR, Wageningen, The Netherlands"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Plant Research International, Wageningen UR, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5000540602",
+       "display_name": "Maarten A. Jongsma",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-5799-2301",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-5799-2301"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I913481162",
+        "display_name": "Wageningen University & Research",
+        "ror": "https://ror.org/04qw24q55",
+        "country_code": "NL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ],
+      "countries": [
+       "NL"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Maarten A. Jongsma",
+      "raw_affiliation_strings": [
+       "Plant Research International, Wageningen UR, Wageningen, The Netherlands"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Plant Research International, Wageningen UR, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W1967039923",
+    "doi": "https://doi.org/10.1105/tpc.016253",
+    "title": "Terpenoid Metabolism in Wild-Type and Transgenic Arabidopsis Plants[W]",
+    "display_name": "Terpenoid Metabolism in Wild-Type and Transgenic Arabidopsis Plants[W]",
+    "publication_year": 2003,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5026316454",
+       "display_name": "Asaph Aharoni",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-6077-1590",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-6077-1590"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I913481162",
+        "display_name": "Wageningen University & Research",
+        "ror": "https://ror.org/04qw24q55",
+        "country_code": "NL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ],
+      "countries": [
+       "NL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Asaph Aharoni",
+      "raw_affiliation_strings": [
+       "Plant Research International, 6700 AA, Wageningen, The Netherlands"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Plant Research International, 6700 AA, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5037884310",
+       "display_name": "Ashok Prabhakar Giri",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-5309-259X",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-5309-259X"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I913481162",
+        "display_name": "Wageningen University & Research",
+        "ror": "https://ror.org/04qw24q55",
+        "country_code": "NL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ],
+      "countries": [
+       "NL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Ashok P. Giri",
+      "raw_affiliation_strings": [
+       "Plant Research International, 6700 AA, Wageningen, The Netherlands"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Plant Research International, 6700 AA, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5020805348",
+       "display_name": "S. Deuerlein",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I25974101",
+        "display_name": "University of Würzburg",
+        "ror": "https://ror.org/00fbnyb24",
+        "country_code": "DE",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I25974101"
+        ]
+       }
+      ],
+      "countries": [
+       "DE"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Stephan Deuerlein",
+      "raw_affiliation_strings": [
+       "University of Würzburg, Chair of Food Chemistry, Am Hubland, 97074 Würzburg, Germany"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "University of Würzburg, Chair of Food Chemistry, Am Hubland, 97074 Würzburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I25974101"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5086124761",
+       "display_name": "Frans C. Griepink",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I913481162",
+        "display_name": "Wageningen University & Research",
+        "ror": "https://ror.org/04qw24q55",
+        "country_code": "NL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ],
+      "countries": [
+       "NL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Frans Griepink",
+      "raw_affiliation_strings": [
+       "Plant Research International, 6700 AA, Wageningen, The Netherlands"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Plant Research International, 6700 AA, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5013500588",
+       "display_name": "Willem Jan de Kogel",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-6402-0201",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-6402-0201"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I913481162",
+        "display_name": "Wageningen University & Research",
+        "ror": "https://ror.org/04qw24q55",
+        "country_code": "NL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ],
+      "countries": [
+       "NL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Willem-Jan de Kogel",
+      "raw_affiliation_strings": [
+       "Plant Research International, 6700 AA, Wageningen, The Netherlands"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Plant Research International, 6700 AA, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5073417573",
+       "display_name": "Francel W. A. Verstappen",
+       "type": null,
+       "orcid": "https://orcid.org/0009-0007-6942-3983",
+       "observed_orcids": [
+        "https://orcid.org/0009-0007-6942-3983"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I913481162",
+        "display_name": "Wageningen University & Research",
+        "ror": "https://ror.org/04qw24q55",
+        "country_code": "NL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ],
+      "countries": [
+       "NL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Francel W. A. Verstappen",
+      "raw_affiliation_strings": [
+       "Plant Research International, 6700 AA, Wageningen, The Netherlands"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Plant Research International, 6700 AA, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5110889838",
+       "display_name": "Harrie A. Verhoeven",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I913481162",
+        "display_name": "Wageningen University & Research",
+        "ror": "https://ror.org/04qw24q55",
+        "country_code": "NL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ],
+      "countries": [
+       "NL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Harrie A. Verhoeven",
+      "raw_affiliation_strings": [
+       "Plant Research International, 6700 AA, Wageningen, The Netherlands"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Plant Research International, 6700 AA, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5000540602",
+       "display_name": "Maarten A. Jongsma",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0001-5799-2301",
+       "observed_orcids": [
+        "https://orcid.org/0000-0001-5799-2301"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I913481162",
+        "display_name": "Wageningen University & Research",
+        "ror": "https://ror.org/04qw24q55",
+        "country_code": "NL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ],
+      "countries": [
+       "NL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Maarten A. Jongsma",
+      "raw_affiliation_strings": [
+       "Plant Research International, 6700 AA, Wageningen, The Netherlands"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Plant Research International, 6700 AA, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5080338371",
+       "display_name": "Wilfried G. Schwab",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-9753-3967",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-9753-3967"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I25974101",
+        "display_name": "University of Würzburg",
+        "ror": "https://ror.org/00fbnyb24",
+        "country_code": "DE",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I25974101"
+        ]
+       }
+      ],
+      "countries": [
+       "DE"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Wilfried Schwab",
+      "raw_affiliation_strings": [
+       "University of Würzburg, Chair of Food Chemistry, Am Hubland, 97074 Würzburg, Germany"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "University of Würzburg, Chair of Food Chemistry, Am Hubland, 97074 Würzburg, Germany",
+        "institution_ids": [
+         "https://openalex.org/I25974101"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5085437167",
+       "display_name": "Harro J. Bouwmeester",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-0907-2732",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-0907-2732"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I913481162",
+        "display_name": "Wageningen University & Research",
+        "ror": "https://ror.org/04qw24q55",
+        "country_code": "NL",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ],
+      "countries": [
+       "NL"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Harro J. Bouwmeester",
+      "raw_affiliation_strings": [
+       "Plant Research International, 6700 AA, Wageningen, The Netherlands"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Plant Research International, 6700 AA, Wageningen, The Netherlands",
+        "institution_ids": [
+         "https://openalex.org/I913481162"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W1993486574",
+    "doi": "https://doi.org/10.1016/j.procs.2012.09.004",
+    "title": "Analysis of Metabolic Network of Synthetic Escherichia coli Producing Linalool Using Constraint-based Modeling",
+    "display_name": "Analysis of Metabolic Network of Synthetic Escherichia coli Producing Linalool Using Constraint-based Modeling",
+    "publication_year": 2012,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5068367617",
+       "display_name": "Iyarest Tawornsamretkit",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I60837268",
+        "display_name": "King Mongkut's University of Technology Thonburi",
+        "ror": "https://ror.org/0057ax056",
+        "country_code": "TH",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I60837268"
+        ]
+       }
+      ],
+      "countries": [
+       "TH"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Iyarest Tawornsamretkit",
+      "raw_affiliation_strings": [
+       "Biological Engineering Program, King Mongkut's University of Technology Thonburi, Bangkok 10140, Thailand"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Biological Engineering Program, King Mongkut's University of Technology Thonburi, Bangkok 10140, Thailand",
+        "institution_ids": [
+         "https://openalex.org/I60837268"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5027554125",
+       "display_name": "Rattana Thanasomboon",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I60837268",
+        "display_name": "King Mongkut's University of Technology Thonburi",
+        "ror": "https://ror.org/0057ax056",
+        "country_code": "TH",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I60837268"
+        ]
+       }
+      ],
+      "countries": [
+       "TH"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Rattana Thanasomboon",
+      "raw_affiliation_strings": [
+       "Pilot Plant Development and Training Institute, King Mongkut's University of Technology Thonburi (Bangkuntien), Bangkok 10150, Thailand"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Pilot Plant Development and Training Institute, King Mongkut's University of Technology Thonburi (Bangkuntien), Bangkok 10150, Thailand",
+        "institution_ids": [
+         "https://openalex.org/I60837268"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5042538771",
+       "display_name": "Jittrawan Thaiprasit",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I60837268",
+        "display_name": "King Mongkut's University of Technology Thonburi",
+        "ror": "https://ror.org/0057ax056",
+        "country_code": "TH",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I60837268"
+        ]
+       }
+      ],
+      "countries": [
+       "TH"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Jittrawan Thaiprasit",
+      "raw_affiliation_strings": [
+       "Biological Engineering Program, King Mongkut's University of Technology Thonburi, Bangkok 10140, Thailand"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Biological Engineering Program, King Mongkut's University of Technology Thonburi, Bangkok 10140, Thailand",
+        "institution_ids": [
+         "https://openalex.org/I60837268"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5002940681",
+       "display_name": "Dujduan Waraho‐Zhmayev",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-4002-7817",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-4002-7817"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I60837268",
+        "display_name": "King Mongkut's University of Technology Thonburi",
+        "ror": "https://ror.org/0057ax056",
+        "country_code": "TH",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I60837268"
+        ]
+       }
+      ],
+      "countries": [
+       "TH"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Dujduan Waraho",
+      "raw_affiliation_strings": [
+       "Biological Engineering Program, King Mongkut's University of Technology Thonburi, Bangkok 10140, Thailand"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Biological Engineering Program, King Mongkut's University of Technology Thonburi, Bangkok 10140, Thailand",
+        "institution_ids": [
+         "https://openalex.org/I60837268"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5075797029",
+       "display_name": "Supapon Cheevadhanarak",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I60837268",
+        "display_name": "King Mongkut's University of Technology Thonburi",
+        "ror": "https://ror.org/0057ax056",
+        "country_code": "TH",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I60837268"
+        ]
+       }
+      ],
+      "countries": [
+       "TH"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Supapon Cheevadhanarak",
+      "raw_affiliation_strings": [
+       "School of Bioresources and Technology, King Mongkut's University of Technology Thonburi, Bangkok 10140, Thailand"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Bioresources and Technology, King Mongkut's University of Technology Thonburi, Bangkok 10140, Thailand",
+        "institution_ids": [
+         "https://openalex.org/I60837268"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5059388448",
+       "display_name": "Asawin Meechai",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I60837268",
+        "display_name": "King Mongkut's University of Technology Thonburi",
+        "ror": "https://ror.org/0057ax056",
+        "country_code": "TH",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I60837268"
+        ]
+       }
+      ],
+      "countries": [
+       "TH"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Asawin Meechai",
+      "raw_affiliation_strings": [
+       "Biological Engineering Program, King Mongkut's University of Technology Thonburi, Bangkok 10140, Thailand",
+       "Department of Chemical Engineering, King Mongkut's University of Technology Thonburi, Bangkok 10140, Thailand"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Biological Engineering Program, King Mongkut's University of Technology Thonburi, Bangkok 10140, Thailand",
+        "institution_ids": [
+         "https://openalex.org/I60837268"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Department of Chemical Engineering, King Mongkut's University of Technology Thonburi, Bangkok 10140, Thailand",
+        "institution_ids": [
+         "https://openalex.org/I60837268"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "group_by": []
+ }
+}

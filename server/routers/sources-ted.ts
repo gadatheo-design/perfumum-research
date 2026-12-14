@@ -42,9 +42,19 @@ import {
   apercuPublicationParDoi,
   appliquerPublicationParDoi,
   FicheNonImportee,
+  FicheReunie,
   listeImportees,
   publierFiche,
 } from "../sources/publication";
+import {
+  ConflitDoi,
+  chercherDoiParTitre,
+  deciderDoi,
+  estimationDoiParTitre,
+  FICHES_PAR_APPEL,
+  listeCandidatsDoi,
+  relierAFicheExistante,
+} from "../sources/doiParTitre";
 
 /** 40 Mo de texte : le paquet du 11.12 en fait quelques-uns. */
 const TEXTE_PAQUET = z.string().min(2).max(40_000_000);
@@ -135,6 +145,7 @@ const entreesRouter = router({
         return { ok: true as const };
       } catch (error) {
         if (error instanceof FicheNonImportee) throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+        if (error instanceof FicheReunie) throw new TRPCError({ code: "CONFLICT", message: error.message });
         throw error;
       }
     }),
@@ -150,7 +161,68 @@ const entreesRouter = router({
     ),
 });
 
+/**
+ * Lot L2, suite 2 : retrouver le DOI d'une fiche créée par l'import, masquée et sans DOI, par son
+ * titre (OpenAlex, accès réservé). Les résultats sont des propositions « Candidate » ; rien n'est
+ * écrit sur la fiche tant qu'un administrateur n'accepte pas.
+ */
+const doiParTitreRouter = router({
+  /** Le nombre de recherches à faire et leur coût estimé. N'appelle pas OpenAlex, n'écrit rien. */
+  estimation: adminProcedure.query(() => withMysqlConnection(conn => estimationDoiParTitre(conn))),
+  /** Cherche au plus `limite` fiches pas encore cherchées ; la page relance tant qu'il en reste. */
+  chercher: adminProcedure
+    .input(
+      z.object({
+        limite: z.number().int().min(1).max(FICHES_PAR_APPEL).optional(),
+        ids: z.array(z.number().int().positive()).min(1).max(500).optional(),
+      })
+    )
+    .mutation(({ input }) => withMysqlConnection(conn => chercherDoiParTitre(conn, input))),
+  liste: adminProcedure
+    .input(
+      z.object({
+        etat: z.enum(["a_decider", "acceptee", "sans_resultat"]).optional(),
+        q: FILTRE,
+        limite: z.number().int().min(1).max(200).optional(),
+        decalage: z.number().int().min(0).optional(),
+      })
+    )
+    .query(({ input }) => withMysqlConnection(conn => listeCandidatsDoi(conn, input))),
+  /** Accepter donne le DOI à la fiche (lignes archivées d'abord) ; la fiche reste masquée. */
+  decider: adminProcedure
+    .input(ID.extend({ decision: z.enum(DECISIONS), justification: z.string().trim().min(1).max(5000) }))
+    .mutation(async ({ input, ctx }) => {
+      const { id, ...decision } = input;
+      try {
+        const fait = await withMysqlConnection(conn => deciderDoi(conn, id, decision, ctx.user.id));
+        if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Proposition introuvable." });
+        return { ok: true as const };
+      } catch (error) {
+        if (error instanceof ConflitDoi) throw new TRPCError({ code: "CONFLICT", message: error.message });
+        throw error;
+      }
+    }),
+  /**
+   * « Relier à la fiche existante » : le DOI du candidat est déjà porté par une autre fiche (souvent
+   * une fiche « l3-… » de LOTUS). La ligne de Ted et ses liens passent à cette fiche, archivés
+   * d'abord ; elle n'est pas réécrite. La fiche de l'import reste masquée, avec une note.
+   */
+  relier: adminProcedure
+    .input(ID.extend({ justification: z.string().trim().min(1).max(5000) }))
+    .mutation(async ({ input, ctx }) => {
+      try {
+        const fait = await withMysqlConnection(conn => relierAFicheExistante(conn, input.id, input.justification, ctx.user.id));
+        if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Proposition introuvable." });
+        return { ok: true as const };
+      } catch (error) {
+        if (error instanceof ConflitDoi) throw new TRPCError({ code: "CONFLICT", message: error.message });
+        throw error;
+      }
+    }),
+});
+
 const rapprochementsRouter = router({
+  doiParTitre: doiParTitreRouter,
   /** Cherche des rapprochements et écrit les nouveaux, « Candidate » ; ne touche à aucun énoncé. */
   proposer: adminProcedure.mutation(() => withMysqlConnection(conn => proposerRapprochements(conn))),
   resume: adminProcedure.query(() => withMysqlConnection(conn => resumeRapprochements(conn))),

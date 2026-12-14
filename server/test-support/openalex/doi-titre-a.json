@@ -1,0 +1,539 @@
+{
+ "demande": "https://api.openalex.org/works?search=effects+of+lavender+and+linalool+on+neurotransmission+and+contraction+of+smooth+muscle&filter=publication_year%3A2014-2016&per_page=5&select=id%2Cdoi%2Ctitle%2Cdisplay_name%2Cpublication_year%2Cauthorships",
+ "enregistre_le": "2026-12-12",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.001",
+  "x-ratelimit-credits-used": "10",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4971281",
+  "x-ratelimit-remaining-usd": "497.1281",
+  "x-ratelimit-reset": "33692"
+ },
+ "corps": {
+  "meta": {
+   "count": 4,
+   "db_response_time_ms": 417,
+   "page": 1,
+   "per_page": 5,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works from 2014–2016 with (effects of lavender \"and\" linalool on neurotransmission \"and\" contraction of smooth muscle) in the title, abstract, or full text",
+    "x_new_oql": "get works from 2014–2016 with (effects of lavender \"and\" linalool on neurotransmission \"and\" contraction of smooth muscle) in the title, abstract, or full text",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "column_id": "fulltext.search",
+       "value": "effects of lavender and linalool on neurotransmission and contraction of smooth muscle",
+       "operator": "has"
+      },
+      {
+       "column_id": "publication_year",
+       "value": 2014,
+       "operator": ">="
+      },
+      {
+       "column_id": "publication_year",
+       "value": 2016,
+       "operator": "<="
+      }
+     ]
+    },
+    "url": "/works?filter=fulltext.search:effects of lavender and linalool on neurotransmission and contraction of smooth muscle,publication_year:2014-2016&per_page=5",
+    "order": "best matches first",
+    "order_default": true
+   },
+   "cost_usd": 0.001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W1874180550",
+    "doi": "https://doi.org/10.5530/pc.2015.3.7",
+    "title": "Effects of Lavender and Linalool on Neurotransmission and Contraction of Smooth Muscle",
+    "display_name": "Effects of Lavender and Linalool on Neurotransmission and Contraction of Smooth Muscle",
+    "publication_year": 2015,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5056688935",
+       "display_name": "Curtis Nicholas Poyton",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I165143802",
+        "display_name": "The University of Queensland",
+        "ror": "https://ror.org/00rqy9422",
+        "country_code": "AU",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I165143802"
+        ]
+       }
+      ],
+      "countries": [
+       "AU"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Curtis Poyton",
+      "raw_affiliation_strings": [
+       "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA",
+        "institution_ids": [
+         "https://openalex.org/I165143802"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": null,
+       "display_name": "Mary-Louise Manchadi",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I165143802",
+        "display_name": "The University of Queensland",
+        "ror": "https://ror.org/00rqy9422",
+        "country_code": "AU",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I165143802"
+        ]
+       }
+      ],
+      "countries": [
+       "AU"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Mary-Louise Manchadi",
+      "raw_affiliation_strings": [
+       "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA",
+       "School of Biomedical Sciences , University of Queensland St Lucia , Queensland 4072 , Australia",
+       "University of Queensland"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA",
+        "institution_ids": [
+         "https://openalex.org/I165143802"
+        ]
+       },
+       {
+        "raw_affiliation_string": "School of Biomedical Sciences , University of Queensland St Lucia , Queensland 4072 , Australia",
+        "institution_ids": [
+         "https://openalex.org/I165143802"
+        ]
+       },
+       {
+        "raw_affiliation_string": "University of Queensland",
+        "institution_ids": [
+         "https://openalex.org/I165143802"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5028416195",
+       "display_name": "Matthew James Cheesman",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-2306-0829",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-2306-0829"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I165143802",
+        "display_name": "The University of Queensland",
+        "ror": "https://ror.org/00rqy9422",
+        "country_code": "AU",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I165143802"
+        ]
+       }
+      ],
+      "countries": [
+       "AU"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Matthew Cheesman",
+      "raw_affiliation_strings": [
+       "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA",
+        "institution_ids": [
+         "https://openalex.org/I165143802"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5111488659",
+       "display_name": "Nickolas A. Lavidis",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I165143802",
+        "display_name": "The University of Queensland",
+        "ror": "https://ror.org/00rqy9422",
+        "country_code": "AU",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I165143802"
+        ]
+       }
+      ],
+      "countries": [
+       "AU"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Nickolas Lavidis",
+      "raw_affiliation_strings": [
+       "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Biomedical Sciences , The University of Queensland , St Lucia , Queensland 4072 , AUSTRALIA",
+        "institution_ids": [
+         "https://openalex.org/I165143802"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2187627643",
+    "doi": "https://doi.org/10.5530/pc.2015.4.6",
+    "title": "Modulation of Smooth Muscle Relaxation by Short and Long Carbon Based Chemicals",
+    "display_name": "Modulation of Smooth Muscle Relaxation by Short and Long Carbon Based Chemicals",
+    "publication_year": 2015,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5056688935",
+       "display_name": "Curtis Nicholas Poyton",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Curtis Nicholas Poyton",
+      "raw_affiliation_strings": [],
+      "raw_orcid": null,
+      "affiliations": []
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": "https://openalex.org/A5028416195",
+       "display_name": "Matthew James Cheesman",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-2306-0829",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-2306-0829"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I165143802",
+        "display_name": "The University of Queensland",
+        "ror": "https://ror.org/00rqy9422",
+        "country_code": "AU",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I165143802"
+        ]
+       }
+      ],
+      "countries": [
+       "AU"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Matthew James Cheesman",
+      "raw_affiliation_strings": [
+       "School of Biomedical Sciences, The University of Queensland, St Lucia, Queensland, 4072, Australia",
+       "School of Biomedical Sciences, The University of Queensland"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "School of Biomedical Sciences, The University of Queensland, St Lucia, Queensland, 4072, Australia",
+        "institution_ids": [
+         "https://openalex.org/I165143802"
+        ]
+       },
+       {
+        "raw_affiliation_string": "School of Biomedical Sciences, The University of Queensland",
+        "institution_ids": [
+         "https://openalex.org/I165143802"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "middle",
+      "author": {
+       "id": null,
+       "display_name": "Mary-Louise Manchadi",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Mary-Louise Manchadi",
+      "raw_affiliation_strings": [],
+      "raw_orcid": null,
+      "affiliations": []
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5111488659",
+       "display_name": "Nickolas A. Lavidis",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [],
+      "countries": [],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Nickolas Anastasios Lavidis",
+      "raw_affiliation_strings": [],
+      "raw_orcid": null,
+      "affiliations": []
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W1955948072",
+    "doi": "https://doi.org/10.1111/jphp.12359",
+    "title": "Linalool elicits vasorelaxation of mouse aortae through activation of guanylyl cyclase and K+ channels",
+    "display_name": "Linalool elicits vasorelaxation of mouse aortae through activation of guanylyl cyclase and K+ channels",
+    "publication_year": 2015,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": "https://openalex.org/A5048592145",
+       "display_name": "Purum Kang",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0003-0458-099X",
+       "observed_orcids": [
+        "https://orcid.org/0000-0003-0458-099X"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I197347611",
+        "display_name": "Korea University",
+        "ror": "https://ror.org/047dqcg40",
+        "country_code": "KR",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I197347611"
+        ]
+       }
+      ],
+      "countries": [
+       "KR"
+      ],
+      "is_corresponding": false,
+      "contributor_roles": [],
+      "raw_author_name": "Purum Kang",
+      "raw_affiliation_strings": [
+       "Department of Basic Nursing Science, School of Nursing, Korea University , Seoul,",
+       "Department of Basic Nursing Science, School of Nursing, Korea University, Seoul, Korea"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Department of Basic Nursing Science, School of Nursing, Korea University , Seoul,",
+        "institution_ids": [
+         "https://openalex.org/I197347611"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Department of Basic Nursing Science, School of Nursing, Korea University, Seoul, Korea",
+        "institution_ids": [
+         "https://openalex.org/I197347611"
+        ]
+       }
+      ]
+     },
+     {
+      "author_position": "last",
+      "author": {
+       "id": "https://openalex.org/A5049002601",
+       "display_name": "Geun Hee Seol",
+       "type": null,
+       "orcid": "https://orcid.org/0000-0002-2986-9688",
+       "observed_orcids": [
+        "https://orcid.org/0000-0002-2986-9688"
+       ]
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I197347611",
+        "display_name": "Korea University",
+        "ror": "https://ror.org/047dqcg40",
+        "country_code": "KR",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I197347611"
+        ]
+       }
+      ],
+      "countries": [
+       "KR"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Geun Hee Seol",
+      "raw_affiliation_strings": [
+       "Department of Basic Nursing Science, School of Nursing, Korea University , Seoul,",
+       "Department of Basic Nursing Science, School of Nursing, Korea University, Seoul, Korea"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Department of Basic Nursing Science, School of Nursing, Korea University , Seoul,",
+        "institution_ids": [
+         "https://openalex.org/I197347611"
+        ]
+       },
+       {
+        "raw_affiliation_string": "Department of Basic Nursing Science, School of Nursing, Korea University, Seoul, Korea",
+        "institution_ids": [
+         "https://openalex.org/I197347611"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W4388716772",
+    "doi": "https://doi.org/10.58837/chula.the.2016.1509",
+    "title": "Analysis of physiological and psychological responses to odor stimulation",
+    "display_name": "Analysis of physiological and psychological responses to odor stimulation",
+    "publication_year": 2016,
+    "authorships": [
+     {
+      "author_position": "first",
+      "author": {
+       "id": null,
+       "display_name": "Yan Lin",
+       "type": null,
+       "orcid": null,
+       "observed_orcids": []
+      },
+      "acted_on_behalf_of": [],
+      "institutions": [
+       {
+        "id": "https://openalex.org/I133821349",
+        "display_name": "Mandalay University",
+        "ror": "https://ror.org/030xx9n34",
+        "country_code": "MM",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I133821349"
+        ]
+       },
+       {
+        "id": "https://openalex.org/I158708052",
+        "display_name": "Chulalongkorn University",
+        "ror": "https://ror.org/028wp3y58",
+        "country_code": "TH",
+        "type": "education",
+        "lineage": [
+         "https://openalex.org/I158708052"
+        ]
+       }
+      ],
+      "countries": [
+       "MM",
+       "TH"
+      ],
+      "is_corresponding": true,
+      "contributor_roles": [],
+      "raw_author_name": "Yan Lin",
+      "raw_affiliation_strings": [
+       "Bio-Electronic Research Laboratory , Department of Electrical Engineering , Faculty of Engineering , Chulalongkorn University , Thailand , since 2013 ",
+       "University , Mandalay , Myanmar"
+      ],
+      "raw_orcid": null,
+      "affiliations": [
+       {
+        "raw_affiliation_string": "Bio-Electronic Research Laboratory , Department of Electrical Engineering , Faculty of Engineering , Chulalongkorn University , Thailand , since 2013 ",
+        "institution_ids": [
+         "https://openalex.org/I158708052"
+        ]
+       },
+       {
+        "raw_affiliation_string": "University , Mandalay , Myanmar",
+        "institution_ids": [
+         "https://openalex.org/I133821349"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "group_by": []
+ }
+}

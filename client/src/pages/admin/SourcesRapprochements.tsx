@@ -5,6 +5,8 @@
  * une plante, une molécule, un thème, un terme ou un lieu-période. Tout sort
  * « Candidate », sans confiance. Rien n'est appliqué seul : l'énoncé ne change
  * que si on accepte, et sa valeur d'avant est archivée.
+ *
+ * Suite 2 (12.12) : la section « DOI par le titre » (./sources/DoiParTitre.tsx).
  */
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +24,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import type { AppRouter } from "../../../../server/routers";
 import { Filtre, TAILLE_PAGE } from "./sources/commun";
+import { DoiParTitre } from "./sources/DoiParTitre";
 
 type Proposition = inferRouterOutputs<AppRouter>["sourcesTed"]["rapprochements"]["liste"]["lignes"][number];
 
@@ -157,7 +160,8 @@ export default function SourcesRapprochements() {
           <p className="text-muted-foreground">
             Pour le sujet et l'objet de chaque énoncé : une plante ou une molécule (identifiants Wikidata et PubChem d'abord, puis
             noms et synonymes), ou, pour un ancien type de relation, un thème, un terme ou un lieu-période. Tout sort « Candidate »,
-            sans confiance ; rien n'est appliqué tant qu'on n'accepte pas, et la valeur d'avant est archivée.
+            sans confiance ; rien n'est appliqué tant qu'on n'accepte pas, et la valeur d'avant est archivée. Pour une fiche
+            importée sans DOI : son DOI cherché dans OpenAlex par le titre (« DOI par le titre »).
           </p>
           <div className="mt-2 flex flex-wrap gap-3 text-sm">
             <Link href="/admin/sources/enonces" className="text-primary hover:underline">
@@ -218,6 +222,8 @@ export default function SourcesRapprochements() {
             )}
           </CardContent>
         </Card>
+
+        <DoiParTitre />
 
         {anciens.length > 0 && (
           <Card>
