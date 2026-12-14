@@ -18,6 +18,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { closeAllPools, withMysqlConnection } from "./db/mysqlPool";
 import { moleculeCount, SCALE_MIN_MOLECULES } from "./test-support/poids-des-reponses";
+import { facteurDesCouples, SOURCE_LOTUS } from "../deploy/test-db/projection-couples.mjs";
 
 const profil = JSON.parse(
   readFileSync(path.resolve(import.meta.dirname, "..", "deploy", "test-db", "echelle-reelle.json"), "utf8")
@@ -27,6 +28,12 @@ const profil = JSON.parse(
 const TAILLE_MIN = 0.9;
 /** Lignes refusées par une clé unique (INSERT IGNORE du chargeur) : quelques-unes au plus. */
 const LIGNES_MIN = 0.98;
+/**
+ * TEST_DB_COUPLES_FACTEUR=K (lot L3, 14.12) : plant_molecules porte K fois le relevé,
+ * couples LOTUS projetés (deploy/test-db/projection-couples.mjs). Donnée au chargeur
+ * et à ce test ; sans elle, le relevé seul.
+ */
+const FACTEUR_COUPLES = facteurDesCouples(process.env.TEST_DB_COUPLES_FACTEUR);
 
 let molecules = 0;
 const mesures = new Map<string, { lignes: number; octets: number }>();
@@ -55,8 +62,9 @@ describe("base à l'échelle : volumes et taille des lignes du profil", () => {
     expect(molecules, "TEST_DB_ECHELLE=reelle pnpm test:db:load").toBeGreaterThanOrEqual(SCALE_MIN_MOLECULES);
   });
 
-  it.each(Object.entries(profil.tables))("%s : le nombre de lignes du profil", (table, attendu, ctx) => {
+  it.each(Object.entries(profil.tables))("%s : le nombre de lignes du profil", (table, releve, ctx) => {
     if (molecules < SCALE_MIN_MOLECULES) ctx.skip();
+    const attendu = table === "plant_molecules" && FACTEUR_COUPLES ? Math.round(releve * FACTEUR_COUPLES) : releve;
     const lignes = mesures.get(table)?.lignes ?? 0;
     expect(lignes).toBeGreaterThanOrEqual(Math.floor(attendu * LIGNES_MIN));
     expect(lignes).toBeLessThanOrEqual(attendu + 5);
@@ -73,6 +81,19 @@ describe("base à l'échelle : volumes et taille des lignes du profil", () => {
         "SELECT COUNT(*) AS n FROM litterature_liens WHERE entite_type = 'plante' AND entite_id = 1 AND methode IN ('B', 'C') AND statut = 'automatique'"
       )) as unknown as [{ n: number }[]];
       expect(Number(reperes.n)).toBe(20);
+    });
+  });
+
+  // Couples projetés (lot L3, 14.12) : seulement avec TEST_DB_COUPLES_FACTEUR.
+  it("plant_molecules : les couples projetés sont étiquetés LOTUS, sans pourcentage", async ctx => {
+    if (molecules < SCALE_MIN_MOLECULES || !FACTEUR_COUPLES) ctx.skip();
+    await withMysqlConnection(async connection => {
+      const [[lotus]] = (await connection.query(
+        "SELECT COUNT(*) AS n, SUM(percentage IS NOT NULL OR percentage_min IS NOT NULL OR percentage_max IS NOT NULL OR percentage_typical IS NOT NULL) AS avec FROM plant_molecules WHERE source = ?",
+        [SOURCE_LOTUS]
+      )) as unknown as [{ n: number; avec: number | null }[]];
+      expect(Number(lotus.n)).toBe(Math.round((FACTEUR_COUPLES! - 1) * profil.tables.plant_molecules));
+      expect(Number(lotus.avec ?? 0)).toBe(0);
     });
   });
 
