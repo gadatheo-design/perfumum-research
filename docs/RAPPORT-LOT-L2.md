@@ -179,6 +179,72 @@ Après la fusion de cette pull request (aucune migration à appliquer) :
 
 Requêtes à rejouer sur une copie de la vraie base : 15 à 17, en fin de rapport.
 
+## Suite du 14.12 : mise à jour sur `main`, et un DOI déjà porté par une autre fiche
+
+Même branche, même pull request (#14). `main` avait reçu depuis le 12.12 les pull requests #10 et #17 (lot P), #15 (axes), #16 et #19 (lot L3 et sa suite), #18 (mise en ligne). **Aucune migration** ; le fichier de migration du lot L3, déjà appliqué sur TiDB, n'est pas touché.
+
+### Conflits résolus (`dab0d390`)
+
+- `CLAUDE.md` : les deux côtés gardés — la ligne « DOI par le titre (lot L2, suite 2) » et celle des « Liens automatiques de la littérature (lot L3) » ; dans le tableau des lots, la ligne L2 de la branche, les lignes P et L3 de `main` (L3 avec sa suite du 14.12, pull request #19).
+- `package.json` : tous les scripts gardés. `test:smoke` est celui de `main` (avec les suites du lot P) ; `test:sources` celui de `main` plus `server/sources-doi-titre-base.test.ts` ; `test:litterature` et `test:poids` ceux de `main`.
+- `vitest.config.ts` : `DB_DEPENDENT_TESTS` garde les suites des deux côtés (`server/sources-doi-titre-base.test.ts`, `server/litterature-migration-base.test.ts`, `server/litterature-base.test.ts`…).
+- Fusionnés sans conflit : `docs/admin/procedures-publiques.tsv` (rejoué ensuite par `pnpm inventaire:procedures`), le plan du site (aucune page nouvelle), le fil d'Ariane (vérifié par `pnpm fil-ariane`).
+
+### La règle de concordance et le lot L3
+
+`titresConcordants` (qui retire une parenthèse finale « (Auteur, année) ») n'est appelée que par `controlerUnDoi` et par la recherche du DOI par le titre. Le lot L3 ne l'appelle pas directement ; `lancerPilote`, qu'il réutilise pour « Enregistrer les candidats », s'en sert pour contrôler le DOI des liens déjà en base (méthode D, dont rien ne change). `pnpm test:litterature` le confirme (résultat plus bas).
+
+### Le cas nouveau : le DOI trouvé est déjà en base
+
+Après la méthode A en masse du lot L3 (environ 5 100 fiches « l3-… », publiques, chacune avec son DOI), un DOI trouvé par le titre sera souvent déjà porté par une autre fiche. Jusqu'ici, accepter était refusé (« Ce DOI est déjà celui de la fiche n° X ») sans dire quoi faire, et l'article restait en double : la fiche masquée de Ted d'un côté, la fiche publique de LOTUS de l'autre.
+
+- **La liste dit le doublon.** Pour chaque candidat dont le DOI est déjà porté par une autre fiche : « Déjà en base : fiche n° X (clé), « titre », créée par … », où « créée par » vaut « méthode A du lot L3 (LOTUS) » (table `litterature_fiches`, ou clé « l3-… » si la table manque), « import des sources de Ted », « déjà en base, reliée à une Entrée de Ted » ou « déjà en base ». Le refus d'accepter dit la même chose et nomme le bouton à utiliser.
+- **« Relier à la fiche existante n° X »** (`relierAFicheExistante`, procédure `sourcesTed.rapprochements.doiParTitre.relier`, `adminProcedure`, justification obligatoire), à la place d'« Accepter ». En une transaction :
+  1. archive (`archive_valeurs`, origine « administration : DOI par le titre ») la proposition, la ligne d'`entrees_notion` de Ted, la fiche de l'import et chacun de ses liens vers les documents (`document_entree_liens`) et les énoncés (`enonce_entree_liens`) ;
+  2. fait passer à la fiche X la ligne de Ted (`creee_par_import` 0, `rapprochee_par` « réunion », titre et année d'OpenAlex dans `titre_openalex` et `annee_openalex`, clé du paquet gardée) et ses liens (`UPDATE IGNORE` : un lien que la fiche X aurait déjà resterait où il est, archivé ; rien n'est supprimé) ;
+  3. **ne réécrit jamais la fiche X** : elle reste telle quelle, et publique ;
+  4. garde **masquée** la fiche de l'import : une nouvelle ligne d'`entrees_notion` (`creee_par_import` 1, `publique` 0, `rapprochee_par` « réunie », sans clé de paquet) et une note sur la fiche, « Réunie avec la fiche n° X (clé) le AAAA-MM-JJ : même DOI (…) », ajoutée après la note d'origine ;
+  5. la proposition passe « Acceptée », justification « Relié à la fiche existante n° X (clé) — … ».
+- **Refusé (409)**, sans rien écrire : si aucune autre fiche ne porte ce DOI (accepter suffit) ; si la fiche X est déjà reliée à une Entrée de Ted (deux Entrées pour une fiche : à régler à la main ; la liste le dit et n'offre pas le bouton) ; pour une fiche d'avant l'import, publiée, qui a déjà un DOI ou un autre candidat accepté ; une seconde fois.
+- **Après la réunion** : rejeter ce candidat est refusé (la réunion ne se défait pas d'un clic ; les valeurs d'avant sont dans `archive_valeurs`), et **publier la fiche de l'import est refusé** (409 : l'article serait de nouveau en double). « Publier les fiches dont le DOI est vérifié » ne la voit pas (elle n'a pas de DOI).
+- **Un réimport du paquet suit la réunion** : une Entrée dont la ligne porte « réunion » est rapprochée de la fiche X avant tout autre critère (et non plus, par son titre, de la fiche masquée d'origine) ; l'aperçu les compte (« dont réunies avec une fiche existante »). Ni fiche ni lien en double.
+- **La page** (`/admin/sources/rapprochements`, section « DOI par le titre ») : l'encadré « Déjà en base », le bouton « Relier à la fiche existante n° X » à la place d'« Accepter ce DOI », et, une fois la fiche réunie, « Réunie avec la fiche n° X : l'Entrée de Ted et ses liens y sont passés. Cette fiche-ci reste masquée. » La fiche X s'ouvre sur `/admin/sources/entrees/X`, avec l'Entrée de Ted, ses documents et ses énoncés.
+
+### Commit par commit
+
+| Commit | Ce qui est fait | Vérification | Résultat |
+|---|---|---|---|
+| `dab0d390` Fusion de `main` | Conflits ci-dessus. | `pnpm install --frozen-lockfile`, `pnpm check` | réussis |
+| `fc6e2f8c` Test d'abord : DOI déjà porté | `server/sources-doi-titre-base.test.ts`, nouvelle suite (7 cas) : le doublon dans la liste ; accepter refusé avec la marche à suivre ; relier (fiche existante identique octet pour octet, ligne et liens déplacés, cinq archives) ; fiche de l'import masquée avec sa note, fiche existante publique (détail public) ; relier deux fois ou rejeter après, refusés sans changement ; réimport (plan : fiche existante, « réunion », pas de création) ; refus sans autre porteur ou porteur déjà relié. Plus `relier` dans « tout est réservé ». | `vitest`, base de test | 9 échecs sur 21, pour les bonnes raisons (procédure absente, champ absent, message) |
+| `bf2c9c33` Test d'abord : publier la fiche réunie | Publier la fiche de l'import après sa réunion est refusé (409). | `vitest`, base de test | échouait (`{ ok: true }`) |
+| `1d1b7080` Relier à la fiche existante | `relierAFicheExistante`, `porteursDesDoi`, message du refus, garde de rejet, `FicheReunie` dans la publication, réimport (« réunion »), procédure `relier`, page. | le fichier de test | 22 tests verts |
+
+### Vérifications
+
+VERIFICATIONS_A_REMPLIR
+
+### Ce qui n'a pas pu être vérifié
+
+- **Les doublons réels.** Combien de DOI trouvés par le titre seront déjà portés par une fiche « l3-… » dépend de l'application de LOTUS en production, pas encore finie le 14.12. La requête 18 les compte.
+- **La page dans un navigateur, avec un doublon.** Le garde-fou ouvre `/admin/sources/rapprochements` (sans session, compte ordinaire, administrateur), sur une base de test sans candidat ; l'encadré et le bouton ne sont vérifiés que par les types et les tests de la procédure.
+
+### Ce qui reste ouvert
+
+1. **Défaire une réunion** : non prévu (refusé). Les valeurs d'avant sont dans `archive_valeurs` (raison « réunion (rapprochement DOI n° …) ») ; un script de `deploy/` le ferait si Ted en a besoin.
+2. **Deux Entrées de Ted pour une même fiche** (la fiche X déjà reliée à une Entrée) : refusé, signalé, à régler à la main — `entrees_notion` n'admet qu'une ligne par fiche.
+3. Le point 2 de « Ce qui reste ouvert » de la suite 2 vaut aussi ici : un réimport du paquet remet `titre_openalex` à la valeur du paquet (vide), valeur d'avant archivée.
+
+### Marche à suivre pour Ted (remplace celle de la suite 2)
+
+Après la fusion de cette pull request (aucune migration à appliquer) :
+
+1. **Attendre la fin de l'application de LOTUS** (méthode A du lot L3, `/admin/bibliographie/lotus`) : les fiches « l3-… » doivent exister pour que les doublons soient vus.
+2. **Lancer la recherche.** `/admin/sources/rapprochements`, section « DOI par le titre » : lire le nombre de recherches et le coût estimé (environ 0,11 $ pour 110 fiches), puis « Lancer la recherche ».
+3. **Relire et décider**, filtre « à décider » : ouvrir le lien de l'article ; **« Accepter ce DOI »** pour le bon candidat d'une fiche sans doublon ; pour un candidat marqué « Déjà en base : fiche n° X … », **« Relier à la fiche existante n° X »** (votre Entrée, ses documents et ses énoncés passent à cette fiche ; la vôtre reste masquée, avec une note). Une justification est demandée à chaque fois. Si la fiche X est « déjà reliée à une Entrée », la page le dit : à régler à la main.
+4. **Publier.** `/admin/sources/fiches` : « Publier les fiches dont le DOI est vérifié » (aperçu, puis « Appliquer »). Les fiches réunies n'y figurent pas : leur article est déjà public sous la fiche X.
+
+Requêtes à rejouer sur une copie de la vraie base : 15 à 19, en fin de rapport.
+
 ## Les tables
 
 Toutes en `utf8mb4_bin`, créées par `CREATE TABLE IF NOT EXISTS`. Les clés étrangères ne relient que des tables nouvelles entre elles ; un lien vers `bibliography_entries` est une colonne indexée, sans clé étrangère (comme le reste du schéma).
@@ -405,4 +471,19 @@ SELECT cible_type, SUBSTRING_INDEX(indice, ' · ', 1) AS classe, statut, COUNT(*
 SELECT COUNT(*) FROM rapprochements_proposes WHERE methode = 'openalex-titre' AND statut = 'Acceptée';
 SELECT table_nom, COUNT(*) FROM archive_valeurs WHERE origine = 'administration : DOI par le titre' GROUP BY table_nom;
 -- et la requête 4 (un DOI porté par plusieurs fiches) doit rester vide.
+
+-- 18. Suite du 14.12 : candidats dont le DOI est déjà porté par une autre fiche, par origine de la fiche
+SELECT CASE WHEN b.entry_key LIKE 'l3-%' THEN 'méthode A du lot L3'
+            WHEN n.id IS NULL THEN 'déjà en base' ELSE 'reliée à une Entrée de Ted' END AS origine,
+       r.statut, COUNT(*)
+  FROM rapprochements_proposes r
+  JOIN bibliography_entries b ON LOWER(b.doi) = LOWER(r.cible_cle) AND b.id <> r.objet_id
+  LEFT JOIN entrees_notion n ON n.bibliography_entry_id = b.id AND n.rapprochee_par <> 'réunion'
+ WHERE r.methode = 'openalex-titre' AND r.cible_type = 'DOI'
+ GROUP BY 1, 2;
+
+-- 19. Après les réunions : Entrées passées à une fiche existante, fiches de l'import gardées masquées, archives
+SELECT COUNT(*) FROM entrees_notion WHERE rapprochee_par = 'réunion';
+SELECT COUNT(*), SUM(publique) FROM entrees_notion WHERE rapprochee_par = 'réunie';   -- SUM(publique) doit valoir 0
+SELECT table_nom, COUNT(*) FROM archive_valeurs WHERE raison LIKE 'réunion (rapprochement DOI%' GROUP BY table_nom;
 ```
