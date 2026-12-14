@@ -136,6 +136,20 @@ describe("workflow « Image Docker » : latest après le garde-fou", () => {
     }
   });
 
+  it("un échec avant « | tee » fait échouer l'étape (pipefail)", () => {
+    // Sans `shell: bash`, GitHub lance `bash -e {0}`, sans pipefail : le code
+    // de sortie d'un « script | tee » est celui de tee. Le 11.12 (HTTP 409),
+    // puis les 12 et 13.12 (HTTP 404), Render a refusé l'appel du hook et
+    // l'étape est restée verte.
+    for (const step of steps(job("deployer"))) {
+      const run = step.text.slice(step.text.indexOf("run:"));
+      const tube = run.search(/\| tee\b/);
+      if (tube < 0) continue;
+      const pipefail = /^ {8}shell: bash\s*$/m.test(step.text) || run.slice(0, tube).includes("set -o pipefail");
+      expect(pipefail, `« ${step.name} » masque l'échec avant « | tee »`).toBe(true);
+    }
+  });
+
   it("une exécution remplacée est annulée : elle ne marque jamais latest", () => {
     const concurrency = workflow.match(/\nconcurrency:\n((?: {2}.*\n)+)/)?.[1] ?? "";
     expect(concurrency).toMatch(/group: docker-\$\{\{ github\.ref \}\}/);
