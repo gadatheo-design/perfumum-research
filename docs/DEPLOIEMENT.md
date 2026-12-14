@@ -396,7 +396,7 @@ Contrôles à faire après chaque déploiement :
 cd /app && node deploy/verifier-tidb.mjs
 ```
 
-Ce script (ajouté au lot B) ne fait que lire : il n'envoie que des `SELECT`, `SHOW` et `EXPLAIN`. Il affiche une ligne par contrôle, « OK » ou « ÉCART », puis un bilan ; rien dans sa sortie n'identifie la base. Un « ÉCART » se note avec la valeur lue et se signale à un développeur.
+Ce script (ajouté au lot B) ne fait que lire : il n'envoie que des `SELECT`, `SHOW` et `EXPLAIN`. Il affiche une ligne par contrôle, « OK » ou « ÉCART », puis un bilan ; une ligne « INFO » renseigne sans contrôler (par exemple les molécules exclusives avec les couples créés par LOTUS, qui changent avec lui) ; rien dans sa sortie n'identifie la base. Un « ÉCART » se note avec la valeur lue et se signale à un développeur.
 
 Render appelle lui-même `/healthz` en permanence : si l'application ne répond plus, il la redémarre, et un déploiement dont la nouvelle version ne répond pas n'est pas mis en service.
 
