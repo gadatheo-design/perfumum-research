@@ -11,7 +11,7 @@
  * d'abord, puis le pourcentage typique décroissant (non renseigné à la fin), puis l'identifiant.
  */
 import { z } from "zod";
-import { and, asc, count, desc, eq, exists, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, inArray, sql } from "drizzle-orm";
 import { ifraRestrictions, molecules, plantMolecules, plants, plantVarieties } from "../../drizzle/schema";
 import { getDb } from "./core";
 import { toPage, type Page } from "../_core/pagination";
@@ -151,6 +151,41 @@ export async function varieteAvecMolecules(varietyId: number, page: PageDeCouple
     ? await moleculesDeLaPlante(plantId, page)
     : toPage([] as Awaited<ReturnType<typeof moleculesDeLaPlante>>["items"], 0, page.limit, decalage(page));
   return { ...ligne, molecules };
+}
+
+/**
+ * Plafond des liens plante–molécule du graphe plantes–terroirs–molécules
+ * (networkGraph.getFilteredNetworkData). 10 000 liens pèsent environ 0,85 Mo ; avant LOTUS, le
+ * graphe en portait bien moins (50 molécules, 330 plantes au plus par molécule).
+ */
+export const LIENS_DU_GRAPHE_MAX = 10_000;
+
+/**
+ * Les couples de ces molécules, en une requête : au plus `plafond`, les plus marquants d'abord
+ * (signature, puis pourcentage typique), avec le total exact.
+ */
+export async function liensPlanteMolecule(
+  moleculeIds: number[],
+  plafond: number = LIENS_DU_GRAPHE_MAX,
+  /** Seulement les plantes de cette catégorie (filtre du graphe). */
+  categorie?: string
+): Promise<{ liens: Array<{ plantId: number; moleculeId: number; percentageTypical: string | null }>; total: number; tronques: boolean }> {
+  if (moleculeIds.length === 0) return { liens: [], total: 0, tronques: false };
+  const db = await base();
+  const liens = await db
+    .select({ plantId: plantMolecules.plantId, moleculeId: plantMolecules.moleculeId, percentageTypical: plantMolecules.percentageTypical })
+    .from(plantMolecules)
+    .innerJoin(plants, eq(plantMolecules.plantId, plants.id))
+    .where(and(inArray(plantMolecules.moleculeId, moleculeIds), categorie ? sql`${plants.category} = ${categorie}` : undefined))
+    .orderBy(...ordreDesCouples, asc(plantMolecules.moleculeId), asc(plantMolecules.plantId))
+    .limit(plafond);
+  const [{ n }] = await db
+    .select({ n: count() })
+    .from(plantMolecules)
+    .innerJoin(plants, eq(plantMolecules.plantId, plants.id))
+    .where(and(inArray(plantMolecules.moleculeId, moleculeIds), categorie ? sql`${plants.category} = ${categorie}` : undefined));
+  const total = Number(n);
+  return { liens: liens.map(l => ({ ...l, percentageTypical: l.percentageTypical === null ? null : String(l.percentageTypical) })), total, tronques: liens.length < total };
 }
 
 export type { Page };
