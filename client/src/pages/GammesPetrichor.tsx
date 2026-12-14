@@ -12,7 +12,7 @@ import { linkifyMoleculeNames } from "@/lib/linkifyMolecules";
 
 export default function GammesPetrichor() {
   // Fetch all molecules to linkify names
-  const { data: molecules } = useAllMolecules();
+  const { data: molecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
 
   const axes = [
     {

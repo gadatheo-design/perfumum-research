@@ -16,6 +16,7 @@ import { registerHealthRoute } from "./health";
 import { registerAccessGate } from "./accessGate";
 import { registerCompression } from "./compression";
 import { closeAllPools } from "../db/mysqlPool";
+import { demarrerFileAutomatique } from "../litterature/file";
 import {
   registerErrorHandler,
   registerHttpLogging,
@@ -166,6 +167,10 @@ async function startServer() {
       env: process.env.NODE_ENV ?? "development",
     });
   });
+
+  // Lot L3 : passage horaire de la file des liens de littérature, seulement si
+  // LITTERATURE_FILE_AUTO=1 (inactif sinon ; la page d'administration le lance à la main).
+  if (demarrerFileAutomatique()) logger.info("file des liens de littérature : passage automatique toutes les heures");
 
   // Arrêt propre (Render, Docker envoient SIGTERM avant de couper) : plus de
   // nouvelles requêtes, puis fermeture des connexions MySQL avec COM_QUIT.

@@ -1,0 +1,645 @@
+{
+ "demande": "https://api.openalex.org/works?filter=doi%3A10.1002%2Fhlca.19490320427%7C10.1016%2Fj.ijpharm.2022.121826%7C10.1034%2Fj.1600-0536.2002.460504.x%7C10.1039%2Fan9578200325%7C10.1039%2Fan9648900510%7C10.1039%2Fd1fo02120f%7C10.1055%2Fs-2006-962745%7C10.1093%2Foxfordjournals.molbev.a025876%7C10.1271%2Fbbb.58.2050%7C10.1590%2F1809-43921971013045%7C10.1590%2Fs0100-204x2007001200020%7C10.30684%2Fetj.36.1b.11&per_page=100&select=id%2Cdoi%2Ctitle%2Cdisplay_name%2Cpublication_year%2Cprimary_location%2Copen_access%2Cids%2Cauthorships",
+ "enregistre_le": "2026-12-12",
+ "statut": 200,
+ "entetes": {
+  "content-type": "application/json",
+  "x-ratelimit-cost-usd": "0.0001",
+  "x-ratelimit-credits-used": "1",
+  "x-ratelimit-limit": "5000000",
+  "x-ratelimit-limit-usd": "500",
+  "x-ratelimit-onetime-remaining": "0",
+  "x-ratelimit-prepaid-remaining-usd": "0",
+  "x-ratelimit-remaining": "4910783",
+  "x-ratelimit-remaining-usd": "491.0783",
+  "x-ratelimit-reset": "30364"
+ },
+ "corps": {
+  "meta": {
+   "count": 12,
+   "db_response_time_ms": 60,
+   "page": 1,
+   "per_page": 100,
+   "groups_count": null,
+   "x_query": {
+    "oql": "get works where DOI is (10.1002/hlca.19490320427 or 10.1016/j.ijpharm.2022.121826 or 10.1034/j.1600-0536.2002.460504.x or 10.1039/an9578200325 or 10.1039/an9648900510 or 10.1039/d1fo02120f or 10.1055/s-2006-962745 or 10.1093/oxfordjournals.molbev.a025876 or 10.1271/bbb.58.2050 or 10.1590/1809-43921971013045 or 10.1590/s0100-204x2007001200020 or 10.30684/etj.36.1b.11)",
+    "x_new_oql": "get works where DOI is (10.1002/hlca.19490320427 or 10.1016/j.ijpharm.2022.121826 or 10.1034/j.1600-0536.2002.460504.x or 10.1039/an9578200325 or 10.1039/an9648900510 or 10.1039/d1fo02120f or 10.1055/s-2006-962745 or 10.1093/oxfordjournals.molbev.a025876 or 10.1271/bbb.58.2050 or 10.1590/1809-43921971013045 or 10.1590/s0100-204x2007001200020 or 10.30684/etj.36.1b.11)",
+    "oqo": {
+     "get_rows": "works",
+     "filter_rows": [
+      {
+       "join": "or",
+       "filters": [
+        {
+         "column_id": "doi",
+         "value": "10.1002/hlca.19490320427"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1016/j.ijpharm.2022.121826"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1034/j.1600-0536.2002.460504.x"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1039/an9578200325"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1039/an9648900510"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1039/d1fo02120f"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1055/s-2006-962745"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1093/oxfordjournals.molbev.a025876"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1271/bbb.58.2050"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1590/1809-43921971013045"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.1590/s0100-204x2007001200020"
+        },
+        {
+         "column_id": "doi",
+         "value": "10.30684/etj.36.1b.11"
+        }
+       ]
+      }
+     ]
+    },
+    "url": "/works?filter=doi:10.1002%2Fhlca.19490320427|10.1016%2Fj.ijpharm.2022.121826|10.1034%2Fj.1600-0536.2002.460504.x|10.1039%2Fan9578200325|10.1039%2Fan9648900510|10.1039%2Fd1fo02120f|10.1055%2Fs-2006-962745|10.1093%2Foxfordjournals.molbev.a025876|10.1271%2Fbbb.58.2050|10.1590%2F1809-43921971013045|10.1590%2Fs0100-204x2007001200020|10.30684%2Fetj.36.1b.11&per_page=100",
+    "order": "most cited (age-adjusted) first",
+    "order_default": true
+   },
+   "cost_usd": 0.0001
+  },
+  "results": [
+   {
+    "id": "https://openalex.org/W3199983448",
+    "doi": "https://doi.org/10.1039/d1fo02120f",
+    "title": "Recent updates on bioactive properties of linalool",
+    "display_name": "Recent updates on bioactive properties of linalool",
+    "publication_year": 2021,
+    "ids": {
+     "openalex": "https://openalex.org/W3199983448",
+     "doi": "https://doi.org/10.1039/d1fo02120f",
+     "mag": "3199983448",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/34611674"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Food & Function"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Qi An"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Jingnan Ren"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Xiao Li"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Gang Fan"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Sha-Sha Qu"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Yue Song"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Yang Li"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Siyi Pan"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2124159840",
+    "doi": "https://doi.org/10.1034/j.1600-0536.2002.460504.x",
+    "title": "Studies on the autoxidation and sensitizing capacity of the fragrance chemical linalool, identifying a linalool hydroperoxide",
+    "display_name": "Studies on the autoxidation and sensitizing capacity of the fragrance chemical linalool, identifying a linalool hydroperoxide",
+    "publication_year": 2002,
+    "ids": {
+     "openalex": "https://openalex.org/W2124159840",
+     "doi": "https://doi.org/10.1034/j.1600-0536.2002.460504.x",
+     "mag": "2124159840",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/12084079"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Contact Dermatitis"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Maria Sköld"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Anna Börje"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Mihály Matura"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Ann‐Therése Karlberg"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2095107889",
+    "doi": "https://doi.org/10.1093/oxfordjournals.molbev.a025876",
+    "title": "Structure and Evolution of Linalool Synthase",
+    "display_name": "Structure and Evolution of Linalool Synthase",
+    "publication_year": 1998,
+    "ids": {
+     "openalex": "https://openalex.org/W2095107889",
+     "doi": "https://doi.org/10.1093/oxfordjournals.molbev.a025876",
+     "mag": "2095107889",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/12572612"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Molecular Biology and Evolution"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "bronze"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Leland J. Cseke"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Natalia Dudareva"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Eran Pichersky"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2986617710",
+    "doi": "https://doi.org/10.30684/etj.36.1b.11",
+    "title": "Antioxidant activity of Linalool",
+    "display_name": "Antioxidant activity of Linalool",
+    "publication_year": 2018,
+    "ids": {
+     "openalex": "https://openalex.org/W2986617710",
+     "doi": "https://doi.org/10.30684/etj.36.1b.11",
+     "mag": "2986617710"
+    },
+    "primary_location": {
+     "license": "cc-by",
+     "source": {
+      "display_name": "Engineering and Technology Journal"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "gold"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Majid Sakhi Jabir"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Ali A. Taha"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Usama I. Sahib"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2059685321",
+    "doi": "https://doi.org/10.1271/bbb.58.2050",
+    "title": "Optical Isomers of Linalool and Linalool Oxides in Tea Aroma",
+    "display_name": "Optical Isomers of Linalool and Linalool Oxides in Tea Aroma",
+    "publication_year": 1994,
+    "ids": {
+     "openalex": "https://openalex.org/W2059685321",
+     "doi": "https://doi.org/10.1271/bbb.58.2050",
+     "mag": "2059685321"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Bioscience Biotechnology and Biochemistry"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Dongmei Wang"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Kiyoshi Ando"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Kae Morita"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Kikue Kubota"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Akio Kobayashi"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2092968937",
+    "doi": "https://doi.org/10.1055/s-2006-962745",
+    "title": "The Essential Oil of Olibanum",
+    "display_name": "The Essential Oil of Olibanum",
+    "publication_year": 1987,
+    "ids": {
+     "openalex": "https://openalex.org/W2092968937",
+     "doi": "https://doi.org/10.1055/s-2006-962745",
+     "mag": "2092968937",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/17269049"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Planta Medica"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Siti Aishatun Abdul Wahab"
+      }
+     },
+     {
+      "author": {
+       "display_name": "E. Aboutabl"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Soheir M.H. El-Zalabani"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Hassan Fouad"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Herman De Pooter"
+      }
+     },
+     {
+      "author": {
+       "display_name": "B. El-Fallaha"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2086511131",
+    "doi": "https://doi.org/10.1590/s0100-204x2007001200020",
+    "title": "Maria Bonita: cultivar de manjericão tipo linalol",
+    "display_name": "Maria Bonita: cultivar de manjericão tipo linalol",
+    "publication_year": 2007,
+    "ids": {
+     "openalex": "https://openalex.org/W2086511131",
+     "doi": "https://doi.org/10.1590/s0100-204x2007001200020",
+     "mag": "2086511131"
+    },
+    "primary_location": {
+     "license": "cc-by-nc",
+     "source": {
+      "display_name": "Pesquisa Agropecuária Brasileira"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "diamond"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Arie Fitzgerald Blank"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Evanildes Menezes de Souza"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Maria de Fátima Arrigoni-Blank"
+      }
+     },
+     {
+      "author": {
+       "display_name": "José Welton Azevedo de Paula"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Péricles Barreto Alves"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W2734412416",
+    "doi": "https://doi.org/10.1590/1809-43921971013045",
+    "title": "Óleos essenciais da Amazonia contendo linalol",
+    "display_name": "Óleos essenciais da Amazonia contendo linalol",
+    "publication_year": 1971,
+    "ids": {
+     "openalex": "https://openalex.org/W2734412416",
+     "doi": "https://doi.org/10.1590/1809-43921971013045",
+     "mag": "2734412416"
+    },
+    "primary_location": {
+     "license": "cc-by",
+     "source": {
+      "display_name": "Acta Amazonica"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "diamond"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Vivaldo Campbell de Araujo"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Guedes Corrêa"
+      }
+     },
+     {
+      "author": {
+       "display_name": "José Guilherme S. Maia"
+      }
+     },
+     {
+      "author": {
+       "display_name": "M. LEÃO DA SILVA"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Ore Gottlieb"
+      }
+     },
+     {
+      "author": {
+       "display_name": "M. C. MARX"
+      }
+     },
+     {
+      "author": {
+       "display_name": "M.Taveira Magalhães"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W1996822135",
+    "doi": "https://doi.org/10.1002/hlca.19490320427",
+    "title": "Transformation du linalol et du γ‐méthyl‐linalol en eitral et ϵ‐méthyl‐citral",
+    "display_name": "Transformation du linalol et du γ‐méthyl‐linalol en eitral et ϵ‐méthyl‐citral",
+    "publication_year": 1949,
+    "ids": {
+     "openalex": "https://openalex.org/W1996822135",
+     "doi": "https://doi.org/10.1002/hlca.19490320427",
+     "mag": "1996822135"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "Helvetica Chimica Acta"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "M. Stoll"
+      }
+     },
+     {
+      "author": {
+       "display_name": "A. Commarmont"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W4281259160",
+    "doi": "https://doi.org/10.1016/j.ijpharm.2022.121826",
+    "title": "In vitro human skin absorption of linalool: Effects of vehicle composition, evaporation and occlusion on permeation and distribution",
+    "display_name": "In vitro human skin absorption of linalool: Effects of vehicle composition, evaporation and occlusion on permeation and distribution",
+    "publication_year": 2022,
+    "ids": {
+     "openalex": "https://openalex.org/W4281259160",
+     "doi": "https://doi.org/10.1016/j.ijpharm.2022.121826",
+     "pmid": "https://pubmed.ncbi.nlm.nih.gov/35609833"
+    },
+    "primary_location": {
+     "license": "cc-by",
+     "source": {
+      "display_name": "International Journal of Pharmaceutics"
+     }
+    },
+    "open_access": {
+     "is_oa": true,
+     "oa_status": "hybrid"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Keith R. Brain"
+      }
+     },
+     {
+      "author": {
+       "display_name": "D.M. Green"
+      }
+     },
+     {
+      "author": {
+       "display_name": "A Christian Jones"
+      }
+     },
+     {
+      "author": {
+       "display_name": "K.A. Walters"
+      }
+     },
+     {
+      "author": {
+       "display_name": "A.M. Api"
+      }
+     },
+     {
+      "author": {
+       "display_name": "D. Selechnik"
+      }
+     },
+     {
+      "author": {
+       "display_name": "Kaustubh Pravin Joshi"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W4233318570",
+    "doi": "https://doi.org/10.1039/an9648900510",
+    "title": "The determination of linalol in essential oils: amendment",
+    "display_name": "The determination of linalol in essential oils: amendment",
+    "publication_year": 1964,
+    "ids": {
+     "openalex": "https://openalex.org/W4233318570",
+     "doi": "https://doi.org/10.1039/an9648900510"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "The Analyst"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Analytical Methods Committee"
+      }
+     }
+    ]
+   },
+   {
+    "id": "https://openalex.org/W4233075365",
+    "doi": "https://doi.org/10.1039/an9578200325",
+    "title": "The determination of linalol in essential oils",
+    "display_name": "The determination of linalol in essential oils",
+    "publication_year": 1957,
+    "ids": {
+     "openalex": "https://openalex.org/W4233075365",
+     "doi": "https://doi.org/10.1039/an9578200325"
+    },
+    "primary_location": {
+     "license": null,
+     "source": {
+      "display_name": "The Analyst"
+     }
+    },
+    "open_access": {
+     "is_oa": false,
+     "oa_status": "closed"
+    },
+    "authorships": [
+     {
+      "author": {
+       "display_name": "Analytical Methods Committee"
+      }
+     }
+    ]
+   }
+  ],
+  "group_by": []
+ }
+}

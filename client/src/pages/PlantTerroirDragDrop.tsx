@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { trpc } from "@/lib/trpc";
+import { useAllPlants } from "@/hooks/useAllPages";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -55,7 +56,7 @@ export default function PlantTerroirDragDrop() {
   const utils = trpc.useUtils();
 
   // Queries
-  const { data: plants, isLoading: loadingPlants } = trpc.plants?.list.useQuery();
+  const { data: plants, isLoading: loadingPlants } = useAllPlants({ fields: ["name", "latinName", "family", "category", "origin", "dominantMolecules", "chemotypes", "notes"] });
   const { data: terroirs, isLoading: loadingTerroirs } = trpc.terroirs?.getAll.useQuery();
   const { data: existingRelations } = trpc.plantTerroirs.getAllWithNames.useQuery();
 

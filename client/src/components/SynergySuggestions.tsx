@@ -81,7 +81,7 @@ export function SynergySuggestions({ selectedMoleculeIds, onAddMolecule, classNa
   const { data: allSynergies, isLoading: loadingSynergies } = trpc.synergies.getAllForGenerator.useQuery();
   
   // Charger toutes les molécules pour le filtrage par profil radar
-  const { data: allMolecules } = useAllMolecules();
+  const { data: allMolecules } = useAllMolecules({ fields: ["notes", "intensity", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"] });
 
   // Calculer les suggestions de synergies basées sur les molécules sélectionnées
   const synergySuggestions = (() => {

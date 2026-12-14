@@ -394,9 +394,13 @@ export default function ReseauAxes() {
   
   // Requêtes tRPC
   const { data: axes = [] } = trpc.researchAxes.list.useQuery({});
+  // Lot P, suite 2 : la page montre vingt références et leur nombre ; elle
+  // demande ces vingt-là et le total au serveur, pas toute la bibliographie.
   const { data: entriesData } = trpc.bibliography.list.useQuery({
     search: searchQuery || undefined,
+    limit: 20,
   });
+  const totalReferences = entriesData?.total ?? 0;
   
   // Extraire les entrées
   const entries = useMemo(() => {
@@ -460,6 +464,7 @@ export default function ReseauAxes() {
     if (!selectedAxis) return entries;
     return referencesByAxis[selectedAxis] || [];
   }, [selectedAxis, entries, referencesByAxis]);
+  const nombreReferences = selectedAxis ? filteredReferences.length : totalReferences;
   
   // Gérer le clic sur un axe
   const handleAxisClick = useCallback((axisCode: string) => {
@@ -551,7 +556,7 @@ export default function ReseauAxes() {
                           : 'Toutes les références'}
                       </CardTitle>
                       <CardDescription>
-                        {filteredReferences.length} référence{filteredReferences.length > 1 ? 's' : ''}
+                        {nombreReferences} référence{nombreReferences > 1 ? 's' : ''}
                         {selectedAxis && axisConfig[selectedAxis] && (
                           <span className="ml-2">
                             — {axisConfig[selectedAxis].name}
@@ -608,9 +613,9 @@ export default function ReseauAxes() {
                           )}
                         </div>
                       ))}
-                      {filteredReferences.length > 20 && (
+                      {nombreReferences > 20 && (
                         <p className="text-sm text-muted-foreground text-center py-2">
-                          + {filteredReferences.length - 20} autres références
+                          + {nombreReferences - 20} autres références
                         </p>
                       )}
                     </div>
@@ -820,7 +825,7 @@ export default function ReseauAxes() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                       <div>
                         <p className="text-muted-foreground">Total références</p>
-                        <p className="text-2xl font-bold">{entries.length}</p>
+                        <p className="text-2xl font-bold">{totalReferences}</p>
                       </div>
                       <div>
                         <p className="text-muted-foreground">Axes de recherche</p>

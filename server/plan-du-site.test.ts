@@ -82,10 +82,10 @@ const ou = (fautives: typeof lignes, dire: (ligne: (typeof lignes)[number]) => s
   fautives.map(ligne => `ligne ${ligne.ligne} : ${dire(ligne)}`);
 
 describe("docs/plan-du-site.tsv : les règles du tableur", () => {
-  // 481 lignes au lot E ; le lot L (11.12) ajoute /admin/bibliographie/pilote, le lot L2 (11.12) les cinq pages des sources de Ted, puis la liste des fiches créées par l'import.
-  it("488 lignes, neuf colonnes", () => {
+  // 481 lignes au lot E ; le lot L (11.12) ajoute /admin/bibliographie/pilote, le lot L2 (11.12) les cinq pages des sources de Ted, puis la liste des fiches créées par l'import ; le lot L3 (12.12) les trois pages des liens de littérature (méthode A en masse, file, contrôle).
+  it("491 lignes, neuf colonnes", () => {
     expect(plan.entete).toEqual([...COLONNES]);
-    expect(lignes.length).toBe(488);
+    expect(lignes.length).toBe(491);
     expect(plan.largeurs.filter(largeur => largeur !== COLONNES.length)).toEqual([]);
   });
 

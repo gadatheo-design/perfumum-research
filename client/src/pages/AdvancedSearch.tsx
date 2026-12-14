@@ -71,7 +71,7 @@ export default function AdvancedSearch() {
 
   // Récupérer les données
   const { data: recettesWithRadar = [] } = trpc.recettes.listWithRadar.useQuery();
-  const { data: molecules = [] } = useAllMolecules();
+  const { data: molecules = [] } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "intensity", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"] });
   const { data: accords = [] } = trpc.accords?.list.useQuery();
 
   // Fonction de recherche full-text

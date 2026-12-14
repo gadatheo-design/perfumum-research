@@ -201,6 +201,14 @@ export function PlantTerroirNetwork() {
           {/* Graphe */}
           <Card>
             <CardContent className="pt-6">
+              {/* Lot L3, 14.12 : les liens plante–molécule sont plafonnés ; le serveur dit leur total. */}
+              {networkData?.liensPlanteMolecule?.tronques && (
+                <p className="text-sm text-muted-foreground mb-3">
+                  {networkData.liensPlanteMolecule.rendus.toLocaleString("fr-FR")} liens plante–molécule affichés sur{" "}
+                  {networkData.liensPlanteMolecule.total.toLocaleString("fr-FR")} : les plus marquants d'abord (molécules signature, puis
+                  pourcentage typique).
+                </p>
+              )}
               {networkData && networkData?.nodes.length > 0 ? (
                 <PlantTerroirNetworkGraph 
                   nodes={networkData?.nodes as NetworkNode[]} 

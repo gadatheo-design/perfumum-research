@@ -76,7 +76,7 @@ export default function MoleculeRecetteLinking() {
 
   // Queries
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
-  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules({ fields: ["name", "family", "chemicalFormula", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const { data: recettesWithMolecules } = trpc.recettes?.getAllWithMolecules.useQuery();
   const { data: liaisonsExistantes } = trpc.molecules?.getByRecette.useQuery(
     { recetteId: recetteSelectionnee! },

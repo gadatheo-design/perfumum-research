@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Beaker, Leaf, Search, Loader2 } from "lucide-react";
 import { Link } from "wouter";
+import { pageSuivante, SuiteDeLaListe } from "@/components/SuiteDeLaListe";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 export default function MoleculeSearch() {
@@ -18,10 +19,15 @@ export default function MoleculeSearch() {
   );
 
   // Récupérer les plantes pour la molécule sélectionnée
-  const { data: plantResults, isLoading: isLoadingPlants } = trpc.molecules.getPlantsByMolecule.useQuery(
-    { moleculeId: selectedMolecule! },
-    { enabled: selectedMolecule !== null }
+  // Par pages (lot L3, 14.12 : avec LOTUS, une molécule courante est rapportée dans des
+  // milliers de plantes).
+  const plantesQuery = trpc.molecules.getPlantsByMolecule.useInfiniteQuery(
+    { moleculeId: selectedMolecule ?? 0, limit: 48 },
+    { enabled: selectedMolecule !== null, getNextPageParam: pageSuivante }
   );
+  const plantResults = plantesQuery.data?.pages.flatMap((page) => page.items);
+  const totalPlantes = plantesQuery.data?.pages[0]?.total ?? 0;
+  const isLoadingPlants = plantesQuery.isLoading && selectedMolecule !== null;
 
   // Statistiques globales
   const { data: stats } = trpc.molecules.getGlobalStats.useQuery();
@@ -129,7 +135,7 @@ export default function MoleculeSearch() {
         <div>
           <h2 className="text-lg font-semibold mb-4">
             {selectedMolecule 
-              ? `Plantes contenant cette molécule (${plantResults?.length || 0})`
+              ? `Plantes contenant cette molécule (${totalPlantes})`
               : "Sélectionnez une molécule"
             }
           </h2>
@@ -175,6 +181,14 @@ export default function MoleculeSearch() {
                   </Card>
                 </Link>
               ))}
+              <SuiteDeLaListe
+                affiches={plantResults.length}
+                total={totalPlantes}
+                aSuite={!!plantesQuery.hasNextPage}
+                chargement={plantesQuery.isFetchingNextPage}
+                onSuite={() => plantesQuery.fetchNextPage()}
+                libelle="Afficher les plantes suivantes"
+              />
             </div>
           )}
 

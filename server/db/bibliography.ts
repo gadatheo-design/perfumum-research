@@ -7,6 +7,9 @@
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { horsMasqueesDrizzle, idsDesFichesMasquees } from "./fichesMasquees";
+import type { AnyColumn } from "drizzle-orm";
+import { COLLATION_NATURELLE, motifContient, ordreNaturel } from "./ordreNaturel";
+import { APERCU_PAR_GROUPE, APERCU_RECENTES, type TriBibliographie } from "../../shared/catalogueBibliographie";
 import { 
   InsertUser, 
   users, 
@@ -257,7 +260,8 @@ import { expandWithScientificNames, getScientificDictionaryStats } from '../../s
 // BIBLIOGRAPHY ENTRIES
 // ============================================================================
 
-export async function getAllBibliographyEntries(filters?: {
+/** Filtres de la bibliographie : ceux de la page /bibliographie et de l'administration. */
+export interface FiltresBibliographie {
   entryType?: string;
   researchDomain?: string;
   year?: number;
@@ -268,12 +272,16 @@ export async function getAllBibliographyEntries(filters?: {
   axisId?: number;
   entityType?: string; // 'plant' | 'molecule' | 'variety' | 'any'
   hasLinks?: boolean; // true = avec liaisons, false = sans liaisons
-  limit?: number;
-  offset?: number;
-}) {
+}
+
+/**
+ * Les conditions SQL des filtres, masquage des fiches importées compris
+ * (lot L2) ; `null` quand un filtre ne peut rien rendre.
+ */
+async function conditionsBibliographie(filters?: FiltresBibliographie): Promise<SQL[] | null> {
   const db = await getDb();
-  if (!db) return { entries: [], total: 0 };
-  
+  if (!db) return null;
+
   const conditions: SQL[] = [];
   // Lot L2 : les fiches créées par l'import des sources de Ted restent masquées jusqu'à leur publication.
   const masquees = horsMasqueesDrizzle(bibliographyEntries.id, await idsDesFichesMasquees());
@@ -297,13 +305,13 @@ export async function getAllBibliographyEntries(filters?: {
   if (filters?.readStatus) {
     conditions.push(eq(bibliographyEntries.readStatus, filters.readStatus as any));
   }
-  if (filters?.search) {
-    const searchCondition = or(
-      like(bibliographyEntries.title, `%${filters.search}%`),
-      like(bibliographyEntries.authors, `%${filters.search}%`),
-      like(bibliographyEntries.entryKey, `%${filters.search}%`)
-    );
-    if (searchCondition) conditions.push(searchCondition);
+  const search = filters?.search?.trim();
+  if (search) {
+    // Lot P, suite 2 : sans tenir compte de la casse ni des accents (les
+    // colonnes sont en utf8mb4_bin), jokers de la saisie neutralisés.
+    const motif = motifContient(search);
+    const contient = (column: AnyColumn) => sql`${column} COLLATE ${sql.raw(COLLATION_NATURELLE)} LIKE ${motif}`;
+    conditions.push(or(contient(bibliographyEntries.title), contient(bibliographyEntries.authors), contient(bibliographyEntries.entryKey))!);
   }
   
   // Filtre par type d'entité liée
@@ -316,7 +324,7 @@ export async function getAllBibliographyEntries(filters?: {
     if (bibIds.length > 0) {
       conditions.push(inArray(bibliographyEntries.id, bibIds));
     } else {
-      return { entries: [], total: 0 };
+      return null;
     }
   }
 
@@ -343,44 +351,127 @@ export async function getAllBibliographyEntries(filters?: {
       conditions.push(inArray(bibliographyEntries.id, bibIds));
     } else {
       // Aucune référence liée à cet axe
-      return { entries: [], total: 0 };
+      return null;
     }
   }
-  
-  // Count total
-  let countQuery = db.select({ count: sql<number>`count(*)` }).from(bibliographyEntries);
-  if (conditions.length > 0) {
-    // @ts-expect-error -- Drizzle query builder chain; runtime usage is correct
+  return conditions;
+}
 
-    countQuery = countQuery.where(and(...conditions));
+/** L'ordre de chaque tri ; l'identifiant départage, pour que les pages se suivent sans trou ni doublon. */
+function ordreBibliographie(tri: TriBibliographie): SQL[] {
+  switch (tri) {
+    case "titre":
+      return [ordreNaturel(bibliographyEntries.title), asc(bibliographyEntries.id)];
+    case "auteurs":
+      return [sql`${bibliographyEntries.authors} IS NULL`, ordreNaturel(bibliographyEntries.authors), asc(bibliographyEntries.id)];
+    case "ajout":
+      return [desc(bibliographyEntries.createdAt), desc(bibliographyEntries.id)];
+    case "recentes":
+    default:
+      return [desc(bibliographyEntries.year), desc(bibliographyEntries.createdAt), desc(bibliographyEntries.id)];
   }
-  const [countResult] = await countQuery;
-  const total = countResult?.count || 0;
-  
-  // Get entries
-  let query = db.select().from(bibliographyEntries);
-  if (conditions.length > 0) {
-    // @ts-expect-error -- Drizzle query builder chain; runtime usage is correct
+}
 
-    query = query.where(and(...conditions));
-  }
-  // @ts-expect-error -- Drizzle query builder chain; runtime usage is correct
+/**
+ * Les fiches publiques qui passent les filtres, et leur nombre.
+ *
+ * Sans `limit`, toutes les fiches : c'est ce que lisent les exports. La
+ * procédure publique `bibliography.list` fixe toujours une limite (48 par
+ * défaut, 200 au plus : lot P, suite 2).
+ */
+export async function getAllBibliographyEntries(filters?: FiltresBibliographie & {
+  tri?: TriBibliographie;
+  limit?: number;
+  offset?: number;
+}) {
+  const db = await getDb();
+  if (!db) return { entries: [], total: 0 };
+  const conditions = await conditionsBibliographie(filters);
+  if (!conditions) return { entries: [], total: 0 };
+  const where = conditions.length > 0 ? and(...conditions) : undefined;
 
-  query = query.orderBy(desc(bibliographyEntries.year), desc(bibliographyEntries.createdAt));
-  
-  if (filters?.limit) {
-    // @ts-expect-error -- Drizzle query builder chain; runtime usage is correct
+  const [countResult] = await db.select({ count: sql<number>`count(*)` }).from(bibliographyEntries).where(where);
+  const total = Number(countResult?.count || 0);
 
-    query = query.limit(filters.limit);
-  }
+  let query = db.select().from(bibliographyEntries).where(where).orderBy(...ordreBibliographie(filters?.tri ?? "recentes")).$dynamic();
+  if (filters?.limit) query = query.limit(filters.limit);
   if (filters?.offset) {
-    // @ts-expect-error -- Drizzle query builder chain; runtime usage is correct
-
+    if (!filters?.limit) query = query.limit(Number.MAX_SAFE_INTEGER);
     query = query.offset(filters.offset);
   }
-  
+
   const entries = await query;
   return { entries, total };
+}
+
+/**
+ * Ce que la page /bibliographie montre hors de la liste (lot P, suite 2) :
+ * les fiches les plus récemment ajoutées, puis, par domaine et par année, le
+ * nombre de fiches et les trois premières dans l'ordre de la liste. Calculé
+ * sur toutes les fiches qui passent les filtres, colonnes de la carte
+ * seulement.
+ */
+export async function getBibliographyApercu(filters?: FiltresBibliographie) {
+  const vide = {
+    total: 0,
+    recentes: [] as BibliographyEntry[],
+    parDomaine: [] as Array<Omit<GroupeApercu<string>, "cle"> & { domaine: string }>,
+    parAnnee: [] as Array<Omit<GroupeApercu<number>, "cle"> & { annee: number }>,
+  };
+  const db = await getDb();
+  if (!db) return vide;
+  const conditions = await conditionsBibliographie(filters);
+  if (!conditions) return vide;
+  const fiches: FicheApercu[] = await db
+    .select({
+      id: bibliographyEntries.id,
+      entryType: bibliographyEntries.entryType,
+      title: bibliographyEntries.title,
+      authors: bibliographyEntries.authors,
+      year: bibliographyEntries.year,
+      journal: bibliographyEntries.journal,
+      researchDomain: bibliographyEntries.researchDomain,
+      createdAt: bibliographyEntries.createdAt,
+    })
+    .from(bibliographyEntries)
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(...ordreBibliographie("recentes"));
+
+  const grouper = <K>(cle: (fiche: FicheApercu) => K): GroupeApercu<K>[] => {
+    const groupes = new Map<K, GroupeApercu<K>>();
+    for (const fiche of fiches) {
+      const k = cle(fiche);
+      let groupe = groupes.get(k);
+      if (!groupe) groupes.set(k, (groupe = { cle: k, nombre: 0, premieres: [] }));
+      groupe.nombre++;
+      if (groupe.premieres.length < APERCU_PAR_GROUPE) groupe.premieres.push(fiche);
+    }
+    return [...groupes.values()];
+  };
+  // Les plus récentes s'affichent en cartes complètes : leurs lignes entières.
+  const idsRecentes = [...fiches]
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() || b.id - a.id)
+    .slice(0, APERCU_RECENTES)
+    .map(fiche => fiche.id);
+  const lignesRecentes = idsRecentes.length
+    ? await db.select().from(bibliographyEntries).where(inArray(bibliographyEntries.id, idsRecentes))
+    : [];
+  const recentes = idsRecentes.map(id => lignesRecentes.find(ligne => ligne.id === id)!).filter(Boolean);
+  return {
+    total: fiches.length,
+    recentes,
+    parDomaine: grouper(fiche => fiche.researchDomain ?? "autre").map(({ cle, ...groupe }) => ({ domaine: cle, ...groupe })),
+    parAnnee: grouper(fiche => fiche.year)
+      .filter((groupe): groupe is GroupeApercu<number> => groupe.cle !== null)
+      .map(({ cle, ...groupe }) => ({ annee: cle, ...groupe })),
+  };
+}
+
+type FicheApercu = Pick<BibliographyEntry, "id" | "entryType" | "title" | "authors" | "year" | "journal" | "researchDomain" | "createdAt">;
+interface GroupeApercu<K> {
+  cle: K;
+  nombre: number;
+  premieres: FicheApercu[];
 }
 
 export async function getBibliographyEntryById(id: number) {

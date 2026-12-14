@@ -33,7 +33,7 @@ export default function CompareTerpenes() {
   });
   
   // Charger tous les terpènes
-  const { data: allMolecules, isLoading } = useAllMolecules();
+  const { data: allMolecules, isLoading } = useAllMolecules({ fields: ["name", "family", "chemicalFormula", "olfactiveProfile", "sourceOrigin", "notes", "boilingPoint", "intensity", "botanicalSources", "extractionMethod", "therapeuticProperties", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const terpenes = allMolecules?.filter(m => TERPENE_IDS.includes(m.id)) || [];
   
   const selectedTerpenes = terpenes.filter(t => selectedIds.includes(t.id));

@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { useAllPlants } from "@/hooks/useAllPages";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +34,7 @@ const COLORS = ["#8b5cf6", "#10b981", "#f59e0b", "#ef4444", "#3b82f6"];
 export default function ComparePlants() {
   const [selectedPlantIds, setSelectedPlantIds] = useState<number[]>([]);
   
-  const { data: plants, isLoading } = trpc.plants?.list.useQuery();
+  const { data: plants, isLoading } = useAllPlants({ fields: ["name", "latinName", "family", "category", "origin", "habitat", "olfactiveSignature", "dominantMolecules", "climaticAxis", "traditionalUse", "absorbeUse"] });
 
   // Plantes sélectionnées
   const selectedPlants = useMemo(() => {

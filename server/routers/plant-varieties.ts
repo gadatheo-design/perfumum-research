@@ -3,6 +3,7 @@ import { adminProcedure, publicProcedure, protectedProcedure, router } from "../
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
+import { couplesPageInput, varieteAvecMolecules } from "../db/couplesParPages";
 import { createPlantVariety, deletePlantVariety, getAllPlantVarieties, getPlantVarietiesByPlant, getPlantVarietyById, updatePlantVariety } from "../db/plants";
 
 export const plantVarietiesRouter = router({
@@ -44,10 +45,11 @@ export const plantVarietiesRouter = router({
     .query(async ({ input }) => {
       return db.getExclusiveMolecules(input.statuses);
     }),
+  // Les molécules de la plante parente, par pages (lot L3, 14.12) : `molecules` est une page.
   getWithMolecules: publicProcedure
-    .input(z.object({ varietyId: z.number() }))
+    .input(z.object({ varietyId: z.number(), ...couplesPageInput }))
     .query(async ({ input }) => {
-      return db.getVarietyWithMolecules(input.varietyId);
+      return varieteAvecMolecules(input.varietyId, input);
     }),
   getByType: publicProcedure
     .input(z.object({ varietyType: z.string() }))

@@ -11,6 +11,7 @@ import {
   FlaskConical, Leaf, Search, X, ArrowLeft, Loader2, SlidersHorizontal, ChevronRight,
 } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { useAllPlants } from "@/hooks/useAllPages";
 
 const categoryColors: Record<string, string> = {
   aromatique: "bg-green-500/10 text-green-700 border-green-500/30 dark:text-green-400",
@@ -40,7 +41,7 @@ export default function PlantsByMolecule() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const { data: allPlants, isLoading: isLoadingPlants } = trpc.plants.list.useQuery();
+  const { data: allPlants, isLoading: isLoadingPlants } = useAllPlants({ fields: ["name", "latinName", "category", "imageUrl", "dominantMolecules"] });
 
   const allDominantMolecules = useMemo(() => {
     if (!allPlants) return [];

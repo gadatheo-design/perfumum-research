@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
+import { useAllPlants } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/layout/Footer";
@@ -23,6 +24,7 @@ import {
   Info,
   ExternalLink
 } from "lucide-react";
+import { pageSuivante, SuiteDeLaListe } from "@/components/SuiteDeLaListe";
 import { TabErrorBoundary } from "@/components/TabErrorBoundary";
 
 // Définition des terroirs de recherche avec leurs coordonnées
@@ -129,7 +131,7 @@ export default function CarteTerroirsRecherche() {
   const [activeTab, setActiveTab] = useState<string>("carte");
 
   // Récupérer les plantes aromatiques de la base de données
-  const { data: plants, isLoading: isLoadingPlants } = trpc.plants?.list.useQuery();
+  const { data: plants, isLoading: isLoadingPlants } = useAllPlants({ fields: ["name", "latinName", "family", "category", "origin", "latitude", "longitude", "olfactiveSignature", "dominantMolecules", "chemotypes", "climaticAxis", "notes"] });
 
   // Filtrer les plantes des terroirs de recherche
   const researchPlants = useMemo(() => {
@@ -140,10 +142,13 @@ export default function CarteTerroirsRecherche() {
   }, [plants]);
 
   // Récupérer les molécules liées à une plante
-  const { data: plantMolecules } = trpc.plants?.getMolecules.useQuery(
-    selectedPlant?.id ?? 0,
-    { enabled: !!selectedPlant }
+  // Par pages (lot L3, 14.12 : avec LOTUS, une plante peut porter des milliers de couples).
+  const moleculesQuery = trpc.plants.getMolecules.useInfiniteQuery(
+    { plantId: selectedPlant?.id ?? 0, limit: 48 },
+    { enabled: !!selectedPlant, getNextPageParam: pageSuivante }
   );
+  const plantMolecules = moleculesQuery.data?.pages.flatMap((page) => page.items);
+  const totalMolecules = moleculesQuery.data?.pages[0]?.total ?? 0;
 
   // Callback quand la carte est prête
   // La carte est recréée chaque fois que l'onglet « Carte » est rouvert :
@@ -631,6 +636,14 @@ export default function CarteTerroirsRecherche() {
                               </div>
                             </div>
                           ))}
+                          <SuiteDeLaListe
+                            affiches={plantMolecules?.length ?? 0}
+                            total={totalMolecules}
+                            aSuite={!!moleculesQuery.hasNextPage}
+                            chargement={moleculesQuery.isFetchingNextPage}
+                            onSuite={() => moleculesQuery.fetchNextPage()}
+                            libelle="Afficher les molécules suivantes"
+                          />
                         </div>
                       )}
                     </CardContent>

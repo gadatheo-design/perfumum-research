@@ -121,7 +121,7 @@ function RadarChart({ data }: { data: { labels: string[]; datasets: any[] } }) {
 
 export default function CompareMoleculesAdvanced() {
   const [selectedMoleculeIds, setSelectedMoleculeIds] = useState<number[]>([]);
-  const { data: allMolecules } = useAllMolecules();
+  const { data: allMolecules } = useAllMolecules({ fields: ["name", "olfactiveProfile", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"] });
 
   // Filtrer les molécules sélectionnées
   const selectedMolecules = useMemo(() => {

@@ -1,5 +1,5 @@
 import { safeJsonParse } from "@/lib/utils";
-import { useAllMolecules } from "@/hooks/useAllPages";
+import { useAllMolecules, useAllPlants } from "@/hooks/useAllPages";
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { motion, AnimatePresence } from "framer-motion";
@@ -332,9 +332,9 @@ export default function RechercheAvancee() {
   
   const searchInputRef = useRef<HTMLInputElement>(null);
   
-  const { data: molecules = [], isLoading: loadingMolecules } = useAllMolecules();
+  const { data: molecules = [], isLoading: loadingMolecules } = useAllMolecules({ fields: ["name", "chemicalClass", "family", "olfactiveProfile", "sourceOrigin", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
   const { data: civilisations = [], isLoading: loadingCivilisations } = trpc.civilisations?.list.useQuery();
-  const { data: plants = [], isLoading: loadingPlants } = trpc.plants?.list.useQuery();
+  const { data: plants = [], isLoading: loadingPlants } = useAllPlants({ fields: ["name", "latinName", "family", "category", "origin", "dominantMolecules", "chemotypes", "notes"] });
 
   // Sauvegarder l'historique dans localStorage
   useEffect(() => {

@@ -28,7 +28,7 @@ export default function LiaisonRecettesMolecules() {
 
   // Queries
   const { data: recettes, isLoading: loadingRecettes } = trpc.recettes?.list.useQuery();
-  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules();
+  const { data: molecules, isLoading: loadingMolecules } = useAllMolecules({ fields: ["name", "family", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness"] });
   const { data: liaisonsExistantes } = trpc.molecules?.getByRecette.useQuery(
     { recetteId: recetteSelectionnee! },
     { enabled: !!recetteSelectionnee }

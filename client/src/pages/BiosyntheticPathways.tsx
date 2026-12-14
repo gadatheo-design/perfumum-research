@@ -325,7 +325,7 @@ export default function BiosyntheticPathways() {
   const { data: linksData, isLoading: linksLoading } = trpc.research.getTpsGeneMoleculeLinks.useQuery();
   // `molecules.list` ne prend aucun argument : le `{ limit: 100 }` passé ici
   // était ignoré côté serveur.
-  const { data: moleculesData } = useAllMolecules();
+  const { data: moleculesData } = useAllMolecules({ fields: ["name"] });
 
   // Ces trois procédures renvoient directement un tableau, jamais une
   // enveloppe { success, data }. Toute la page était conditionnée à

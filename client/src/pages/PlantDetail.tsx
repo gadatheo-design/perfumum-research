@@ -57,6 +57,8 @@ import { TabErrorBoundary } from "@/components/TabErrorBoundary";
 import { EuropeanaWidget } from "@/components/EuropeanaWidget";
 import { PlantEnrichPanel } from "@/components/PlantEnrichPanel";
 import { TaxonomyTree } from "@/components/TaxonomyTree";
+import { LitteratureSection } from "@/components/LitteratureSection";
+import { pageSuivante, SuiteDeLaListe } from "@/components/SuiteDeLaListe";
 
 // Mapping des axes climatiques vers des couleurs
 const axisColors: Record<string, string> = {
@@ -112,11 +114,16 @@ export default function PlantDetail() {
     { enabled: plantId > 0 }
   );
   
-  // Récupérer les molécules associées à la plante avec leurs restrictions IFRA
-  const { data: plantMolecules, isLoading: isLoadingMolecules } = trpc.plantStatistics.getPlantMoleculesWithIfra.useQuery(
-    { plantId },
-    { enabled: plantId > 0 }
+  // Récupérer les molécules associées à la plante avec leurs restrictions IFRA, par pages
+  // (lot L3, 14.12 : avec LOTUS, une plante peut porter des milliers de couples). Les comptes
+  // IFRA viennent du serveur, pour toute la plante.
+  const moleculesQuery = trpc.plantStatistics.getPlantMoleculesWithIfra.useInfiniteQuery(
+    { plantId, limit: 48 },
+    { enabled: plantId > 0, getNextPageParam: pageSuivante }
   );
+  const plantMolecules = moleculesQuery.data?.pages.flatMap((page) => page.items);
+  const resumeIfra = moleculesQuery.data?.pages[0]?.resume;
+  const isLoadingMolecules = moleculesQuery.isLoading;
   
   // Récupérer les marqueurs civilisationnels
   const { data: civilizationalMarkers } = trpc.markers.getByPlant.useQuery(
@@ -378,6 +385,10 @@ export default function PlantDetail() {
               <span className="hidden sm:inline">Distribution</span>
             </TabsTrigger>
           )}
+          <TabsTrigger value="litterature" className="flex items-center gap-1">
+            <BookOpen className="h-3 w-3" />
+            <span className="hidden sm:inline">Littérature</span>
+          </TabsTrigger>
           {scientificPubs && scientificPubs?.length > 0 && (
             <TabsTrigger value="publications" className="flex items-center gap-1">
               <BookOpen className="h-3 w-3 text-violet-600" />
@@ -1250,24 +1261,24 @@ export default function PlantDetail() {
                   {/* Résumé des restrictions */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-muted/50 rounded-lg">
                     <div className="text-center">
-                      <p className="text-2xl font-bold text-primary">{plantMolecules?.length}</p>
+                      <p className="text-2xl font-bold text-primary">{resumeIfra?.molecules ?? plantMolecules?.length}</p>
                       <p className="text-xs text-muted-foreground">Molécules documentées</p>
                     </div>
                     <div className="text-center">
                       <p className="text-2xl font-bold text-orange-500">
-                        {plantMolecules?.filter((pm) => pm.ifraRestrictions?.some((r) => r.restrictionType === 'restricted')).length}
+                        {resumeIfra?.restreintes}
                       </p>
                       <p className="text-xs text-muted-foreground">Avec restrictions</p>
                     </div>
                     <div className="text-center">
                       <p className="text-2xl font-bold text-yellow-500">
-                        {plantMolecules?.filter((pm) => pm.ifraRestrictions?.some((r) => r.restrictionType === 'specification')).length}
+                        {resumeIfra?.specifiees}
                       </p>
                       <p className="text-xs text-muted-foreground">Spécifications</p>
                     </div>
                     <div className="text-center">
                       <p className="text-2xl font-bold text-green-500">
-                        {plantMolecules?.filter((pm) => !pm.ifraRestrictions?.length || pm.ifraRestrictions?.some((r) => r.restrictionType === 'no_restriction')).length}
+                        {resumeIfra?.sansRestriction}
                       </p>
                       <p className="text-xs text-muted-foreground">Sans restriction</p>
                     </div>
@@ -1329,6 +1340,14 @@ export default function PlantDetail() {
                         )}
                       </div>
                     ))}
+                    <SuiteDeLaListe
+                      affiches={plantMolecules?.length ?? 0}
+                      total={resumeIfra?.molecules ?? 0}
+                      aSuite={!!moleculesQuery.hasNextPage}
+                      chargement={moleculesQuery.isFetchingNextPage}
+                      onSuite={() => moleculesQuery.fetchNextPage()}
+                      libelle="Afficher les molécules suivantes"
+                    />
                   </div>
                 </div>
               ) : (
@@ -1700,6 +1719,13 @@ export default function PlantDetail() {
                 <p>Aucune donnée GBIF disponible pour cette plante.</p>
               </div>
             )}
+          </TabErrorBoundary>
+        </TabsContent>
+
+        {/* Lot L3 : liens de littérature posés automatiquement (LOTUS, OpenAlex, Europe PMC) */}
+        <TabsContent value="litterature" className="space-y-4">
+          <TabErrorBoundary tabLabel="Littérature">
+            <LitteratureSection type="plante" id={plantId} />
           </TabErrorBoundary>
         </TabsContent>
 

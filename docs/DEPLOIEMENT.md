@@ -146,7 +146,7 @@ Chaque construction publie l'image sous plusieurs étiquettes :
 |---|---|---|
 | `sha-` suivi des 40 caractères du commit | Une version précise, qui ne change jamais | **À préférer** : vous savez exactement ce qui tourne, et le retour en arrière est possible |
 | `claude-charming-edison-6tnuvl` (nom de la branche de travail) | La dernière version de cette branche | Essais avant la bascule |
-| `latest` | La dernière version de `main` | Après la bascule |
+| `latest` | La dernière version de `main` **validée par le garde-fou** (posée seulement quand il est vert sur le même commit) | **L'image à inscrire dans Render** après la bascule (étape 9) |
 
 Les étiquettes disponibles se lisent sur GitHub : page du dépôt → **Packages** → `perfumum-research`. Le résultat de chaque construction est dans l'onglet **Actions** → « Image Docker ».
 
@@ -396,7 +396,7 @@ Contrôles à faire après chaque déploiement :
 cd /app && node deploy/verifier-tidb.mjs
 ```
 
-Ce script (ajouté au lot B) ne fait que lire : il n'envoie que des `SELECT`, `SHOW` et `EXPLAIN`. Il affiche une ligne par contrôle, « OK » ou « ÉCART », puis un bilan ; rien dans sa sortie n'identifie la base. Un « ÉCART » se note avec la valeur lue et se signale à un développeur.
+Ce script (ajouté au lot B) ne fait que lire : il n'envoie que des `SELECT`, `SHOW` et `EXPLAIN`. Il affiche une ligne par contrôle, « OK » ou « ÉCART », puis un bilan ; une ligne « INFO » renseigne sans contrôler (par exemple les molécules exclusives avec les couples créés par LOTUS, qui changent avec lui) ; rien dans sa sortie n'identifie la base. Un « ÉCART » se note avec la valeur lue et se signale à un développeur.
 
 Render appelle lui-même `/healthz` en permanence : si l'application ne répond plus, il la redémarre, et un déploiement dont la nouvelle version ne répond pas n'est pas mis en service.
 
@@ -406,7 +406,19 @@ Render appelle lui-même `/healthz` en permanence : si l'application ne répond 
 
 Render ne redéploie pas tout seul quand une nouvelle image est publiée.
 
-**À la main.** Service → **Settings** → rubrique de l'image → remplacez l'étiquette par la nouvelle (`sha-…`) → enregistrez. Ou bien **Manual Deploy** → « Deploy latest reference » si vous suivez une étiquette mobile comme `latest`.
+### L'image inscrite dans Render : `:latest`
+
+Dans Service → **Settings** → rubrique de l'image, inscrivez :
+
+```
+ghcr.io/gadatheo-design/perfumum-research:latest
+```
+
+**Pourquoi.** Render redéploie parfois de lui-même : quand une variable d'environnement est enregistrée, sur **Manual Deploy**, à la reprise après une suspension. Il reprend alors l'image inscrite dans ses réglages, pas celle du dernier « deploy hook ». Si les réglages portent une étiquette `sha-…`, c'est une ancienne version qui revient (constaté le 12.12 : l'image du 04.12 relancée à la reprise ; le 13.12 : `/healthz` affichait l'image des réglages après un déploiement accepté par le hook).
+
+`latest` désigne toujours la dernière version de `main` **validée par le garde-fou** : elle n'est posée qu'une fois le garde-fou vert sur le même commit, par le travail « Déployer sur Render » (voir plus bas). Avec `:latest` dans les réglages, **Manual Deploy** → « Deploy latest reference » remet donc la dernière version validée.
+
+**À la main.** **Manual Deploy** → « Deploy latest reference ». Pour une version précise, voir l'étape 10.
 
 **Par « deploy hook ».** Render fournit une adresse secrète qui déclenche un déploiement : Service → **Settings** → **Deploy Hook**. Elle ressemble à :
 
@@ -442,28 +454,47 @@ Depuis le lot E0, GitHub peut appeler ce « deploy hook » lui-même. Tant que v
    - Secret : l'adresse copiée.
 
    Ce champ est fait pour cela : GitHub ne réaffiche jamais la valeur, et la masque dans les journaux. Ne la collez nulle part ailleurs.
+3. Toujours dans **Settings** → **Secrets and variables** → **Actions**, onglet **Variables** (pas « Secrets ») → **New repository variable** :
+   - Name : `RENDER_SITE_URL` ;
+   - Value : l'adresse du site, sans barre finale, par exemple `https://perfumum-research-sha.onrender.com`.
+
+   Ce n'est pas un secret : elle sert à lire `/healthz` sur le site après le déploiement. Sans elle, la version en ligne n'est pas vérifiée (le résumé du travail le dit).
 
 **Ce qui se passe ensuite**, à chaque modification de `main` (et seulement de `main`) :
 
-1. l'image est construite et publiée, avec son étiquette `sha-…` (workflow « Image Docker », travail « Construire et publier ») ;
+1. l'image est construite et publiée, avec son étiquette `sha-…` (workflow « Image Docker », travail « Construire et publier ») ; pas encore `latest` ;
 2. le travail « Déployer sur Render » attend la fin du garde-fou du mode autonome **sur le même commit** ;
-3. si le garde-fou est vert, il demande à Render de déployer exactement cette image : `imgURL` vaut `ghcr.io/gadatheo-design/perfumum-research:sha-<commit>`, encodée ;
-4. Render déploie comme pour un déploiement manuel : la nouvelle version n'est mise en service que si `/healthz` répond (étape 8).
+3. si le garde-fou est vert, il marque cette image `sha-<commit>` comme `latest` (sans la reconstruire) ; les étapes 2 et 3 ont lieu **même sans le secret** ;
+4. si le secret existe, il demande à Render de déployer exactement cette image : `imgURL` vaut `ghcr.io/gadatheo-design/perfumum-research:sha-<commit>`, encodée ;
+5. Render déploie comme pour un déploiement manuel : la nouvelle version n'est mise en service que si `/healthz` répond (étape 8) ;
+6. si la variable `RENDER_SITE_URL` existe, l'étape « Vérifier la version en ligne » lit `/healthz` sur le site toutes les 20 s, pendant 15 minutes au plus, jusqu'à y trouver ce commit. `/healthz` reste ouvert même derrière la porte d'accès privée.
 
 Pour suivre : GitHub → onglet **Actions** → « Image Docker » → travail « Déployer sur Render ». Après le déploiement, `/healthz` doit donner le même `commit`.
 
+**Une étape « Vérifier la version en ligne » rouge** veut dire : la demande de déploiement est partie et Render l'a acceptée, mais le site ne tourne pas sur ce commit au bout de 15 minutes. Le message donne le dernier commit lu sur le site, ou l'erreur. Causes possibles :
+
+- le secret contient le hook d'**un autre service** Render : Render accepte, mais déploie ailleurs ;
+- le déploiement a **échoué dans Render** (image introuvable, contrôle de santé raté…), et l'ancienne version reste en service ;
+- Render a **remis l'image de ses réglages** (redéploiement de lui-même juste après) : vérifiez qu'ils portent bien `:latest`.
+
+Que faire : Render → le service → onglet **Events**. Cherchez un déploiement à l'heure de l'étape : s'il n'y en a aucun, le hook vise un autre service (recopiez celui de ce service : **Settings** → **Deploy Hook**) ; s'il a échoué, son journal dit pourquoi.
+
+Une réponse acceptée par le hook ne suffit pas : du 11 au 13.12, les appels ont été refusés (HTTP 409, puis 404) sans que le travail ne passe au rouge. C'est corrigé, et c'est pour cela que la version est désormais lue sur le site lui-même.
+
 | Situation | Résultat |
 |---|---|
-| Le secret n'existe pas | Le travail passe au vert sans rien faire ; son résumé dit « aucun déploiement demandé » |
-| Le garde-fou est rouge, annulé ou introuvable pour ce commit | **Pas de déploiement** ; le travail est rouge et dit pourquoi. La version en service ne bouge pas |
-| Render refuse l'appel (adresse régénérée, service supprimé…) | Le travail est rouge et donne le code HTTP reçu. Mettez le secret à jour |
-| Une nouvelle modification de `main` arrive pendant l'attente | L'ancienne exécution est annulée ; seule la plus récente déploie |
+| Le secret n'existe pas | Le travail attend le garde-fou et marque `latest`, puis s'arrête ; son résumé dit « aucun déploiement demandé » |
+| Le garde-fou est rouge, annulé ou introuvable pour ce commit | **Ni `latest` ni déploiement** ; le travail est rouge et dit pourquoi. La version en service ne bouge pas |
+| Render refuse l'appel (adresse régénérée, service supprimé…) | L'étape « Demander le déploiement à Render » est rouge et donne le code HTTP reçu. Mettez le secret à jour |
+| Render accepte, mais le site ne passe pas à ce commit | L'étape « Vérifier la version en ligne » est rouge (voir plus haut). `latest` est déjà posée : c'est la version validée |
+| La variable `RENDER_SITE_URL` n'existe pas | Pas de vérification ; le résumé dit « version en ligne non vérifiée » |
+| Une nouvelle modification de `main` arrive pendant l'attente | L'ancienne exécution est annulée ; elle ne marque pas `latest`. Seule la plus récente marque et déploie |
 
 **Arrêter.** Supprimez le secret `RENDER_DEPLOY_HOOK_URL` dans GitHub. Les mises à jour redeviennent manuelles.
 
 **Deux points à connaître.**
 
-- Après un retour en arrière (étape 10), la prochaine modification de `main` redéploiera la version la plus récente. Supprimez le secret le temps de corriger, si vous voulez rester sur l'ancienne.
+- Après un retour en arrière (étape 10), la prochaine modification de `main` redéploiera la version la plus récente par le hook. Supprimez le secret le temps de corriger, si vous voulez rester sur l'ancienne.
 - Une branche de travail (`claude/…`, `autonomie`) n'est jamais déployée automatiquement : son image est publiée, c'est tout.
 
 *À vérifier sur place.* La documentation de Render (<https://render.com/docs/deploy-hooks>, section « Deploying from an image registry ») n'a pas pu être consultée depuis la session qui a écrit ce passage, le 06.12.2026 : le nom du paramètre (`imgURL`) et son encodage sont ceux déjà donnés plus haut. De mémoire de cette documentation, l'image passée doit venir du même dépôt d'images que celle du service — seule l'étiquette change —, ce qui est le cas ici. Faites un premier essai en surveillant l'onglet **Events** du service.
@@ -478,7 +509,9 @@ Si une nouvelle version pose problème :
 2. repérez le dernier déploiement qui fonctionnait ;
 3. cliquez sur **Rollback** en face.
 
-Autre méthode, toujours disponible : remettez l'ancienne étiquette `sha-…` dans les réglages de l'image, ou utilisez le « deploy hook » avec `imgURL` pointant sur elle. C'est pour cela qu'il vaut mieux déployer des étiquettes `sha-…` : chacune reste disponible sur GitHub.
+Méthode sûre : inscrivez l'ancienne étiquette `sha-…` dans les réglages de l'image (Service → **Settings** → rubrique de l'image), à la place de `:latest`, et enregistrez. **Laissez-la tant que le problème dure** : un Rollback ou un « deploy hook » ne change pas les réglages, et Render y reviendrait au prochain redéploiement de lui-même (variable enregistrée, reprise après une suspension), c'est-à-dire à `:latest`. Chaque étiquette `sha-…` reste disponible sur GitHub.
+
+Le problème corrigé, remettez `ghcr.io/gadatheo-design/perfumum-research:latest` dans les réglages (étape 9).
 
 Ce que le retour en arrière ne fait **pas** :
 
