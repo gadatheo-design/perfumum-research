@@ -312,11 +312,19 @@ export function fabriquer() {
     cles.set(cleDe(a.table, a.colonne), { table: a.table, colonne: a.colonne, cible: a.cible, origine: a.raison });
   }
   for (const k of exclues) cles.delete(k);
+  // Identifiant qu'une autre table peut porter : une ligne qui le vise n'est pas retirée.
+  const AUSSI_DANS: Record<string, { table: string; raison: string }> = {
+    "bibliography_entity_links.bibliography_id": {
+      table: "bibliography_sources",
+      raison: "server/routers/bibliography-sources.ts joint cette colonne à bibliography_sources : à trancher au lot N2",
+    },
+  };
   for (const r of [...cles.values()].sort((a, b) => cleDe(a.table, a.colonne).localeCompare(cleDe(b.table, b.colonne)))) {
     const c = exiger(r.table, r.colonne);
     references.push({
       genre: "cle", table: r.table, colonne: r.colonne, cible: r.cible, nulle: c.nulle,
       ...action(r.table, [c.nulle]), ligne: ligne(tables.get(r.table)!), origine: r.origine,
+      ...(AUSSI_DANS[cleDe(r.table, r.colonne)] ? { aussiDans: AUSSI_DANS[cleDe(r.table, r.colonne)] } : {}),
     });
   }
 
