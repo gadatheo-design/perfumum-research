@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { EntityAutocomplete } from "@/components/ui/EntityAutocomplete";
+import { FUSIONS_DESACTIVEES } from "@shared/fusionsDesactivees";
 
 // ─── Composant Statistiques ──────────────────────────────────────────────────
 
@@ -174,10 +175,13 @@ function DuplicatesManager() {
             </Alert>
           )}
 
-          <div className="flex gap-2">
+          {/* Lot N1 : la fusion est désactivée côté serveur. */}
+          <p className="text-sm text-muted-foreground">{FUSIONS_DESACTIVEES}</p>
+          <div className="flex flex-wrap gap-2">
             <Button
               onClick={() => mergeAll.mutate({ dryRun })}
-              disabled={mergeAll.isPending || totalGroups === 0}
+              disabled
+              title={FUSIONS_DESACTIVEES}
               variant={dryRun ? "outline" : "destructive"}
               className="flex-1"
             >
@@ -284,7 +288,8 @@ function DuplicatesManager() {
                                 removeIds: [mol.id],
                                 dryRun,
                               })}
-                              disabled={mergeSingle.isPending}
+                              disabled
+                              title={FUSIONS_DESACTIVEES}
                             >
                               <Merge className="w-3 h-3 mr-1" />
                               {dryRun ? "Simuler" : "Fusionner"}

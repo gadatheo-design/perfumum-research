@@ -19,6 +19,7 @@ import {
 import { getDb } from "../db";
 import { molecules, rawMaterials } from "../../drizzle/schema";
 import { sql, eq } from "drizzle-orm";
+import { fusionDesactivee } from "../_core/fusionsDesactivees";
 
 // Fonction utilitaire partagée : supprime toutes les FK d'une molécule avant DELETE
 async function deleteAllMoleculeFKs(db: Awaited<ReturnType<typeof getDb>>, molId: number) {
@@ -62,19 +63,20 @@ export const dataCleanupRouter = router({
     return await analyzeDuplicates();
   }),
   
-  // Obtenir la liste des doublons à fusionner
-  getDuplicatesToMerge: publicProcedure.query(() => {
+  // Obtenir la liste des doublons à fusionner (lecture seule ; réservée au lot N1)
+  getDuplicatesToMerge: adminProcedure.query(() => {
     return DUPLICATES_TO_MERGE;
   }),
   
-  // Prévisualiser la fusion des doublons (dry run)
-  previewMergeDuplicates: publicProcedure.query(async () => {
+  // Prévisualiser la fusion des doublons (dry run, lecture seule ; réservée au lot N1)
+  previewMergeDuplicates: adminProcedure.query(async () => {
     return await mergeDuplicates(true);
   }),
   
-  // Exécuter la fusion des doublons
+  // Exécuter la fusion des doublons — désactivé au lot N1 : supprimait des
+  // liens au lieu de les rediriger. Les fusions passent par deploy/nettoyage.
   executeMergeDuplicates: adminProcedure.mutation(async () => {
-    return await mergeDuplicates(false);
+    return fusionDesactivee();
   }),
   
   // Prévisualiser l'enrichissement des formules
@@ -201,18 +203,15 @@ export const dataCleanupRouter = router({
       return { success: true, id: input.id };
     }),
   
-  // Supprimer un doublon spécifique
-  deleteDuplicate: protectedProcedure
+  // Supprimer un doublon spécifique — désactivé au lot N1 : supprimait la
+  // molécule sans ses liens (ouvert à tout compte connecté). Les fusions
+  // passent par deploy/nettoyage.
+  deleteDuplicate: adminProcedure
     .input(z.object({
       id: z.number()
     }))
-    .mutation(async ({ input }) => {
-      const db = await getDb();
-      if (!db) return { success: false, error: "Database not available" };
-      
-      await db.delete(molecules).where(eq(molecules.id, input.id));
-      
-      return { success: true, deletedId: input.id };
+    .mutation(async (): Promise<{ success: boolean; deletedId?: number; error?: string }> => {
+      return fusionDesactivee();
     }),
   
   // Analyse des liaisons entre entités

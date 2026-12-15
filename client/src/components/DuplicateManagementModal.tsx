@@ -30,6 +30,7 @@ import {
 import { toast } from "sonner";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../server/routers";
+import { FUSIONS_DESACTIVEES } from "@shared/fusionsDesactivees";
 
 type RouterOutput = inferRouterOutputs<AppRouter>;
 
@@ -388,9 +389,12 @@ export function DuplicateManagementModal({
               <Button variant="outline" onClick={() => onOpenChange(false)}>
                 Annuler
               </Button>
-              <Button 
-                onClick={() => setStep("confirm")} 
-                disabled={!selectedId}
+              {/* Lot N1 : la fusion est désactivée côté serveur. */}
+              <span className="text-sm text-muted-foreground self-center">{FUSIONS_DESACTIVEES}</span>
+              <Button
+                onClick={() => setStep("confirm")}
+                disabled
+                title={FUSIONS_DESACTIVEES}
               >
                 Continuer
               </Button>
@@ -401,9 +405,11 @@ export function DuplicateManagementModal({
               <Button variant="outline" onClick={() => setStep("select")}>
                 Retour
               </Button>
-              <Button 
-                variant="destructive" 
+              <Button
+                variant="destructive"
                 onClick={handleMerge}
+                disabled
+                title={FUSIONS_DESACTIVEES}
               >
                 <Merge className="w-4 h-4 mr-2" />
                 Fusionner

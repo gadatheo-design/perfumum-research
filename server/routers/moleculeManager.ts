@@ -2,6 +2,7 @@ import { publicProcedure, protectedProcedure, router, adminProcedure } from "../
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import { getDb } from "../db";
+import { fusionDesactivee } from "../_core/fusionsDesactivees";
 
 // ─── Type helpers pour les résultats de requêtes SQL brutes ──────────────────
 /** Ligne générique retournée par db.execute(sql.raw(...)) */
@@ -275,6 +276,10 @@ export const moleculeManagerRouter = router({
       dryRun: z.boolean().default(true),
     }))
     .mutation(async ({ input }) => {
+      // Désactivée au lot N1 : supprimait les molécules en ne redirigeant que
+      // plant_molecules. Les fusions passent par deploy/nettoyage (lot N2).
+      // Le corps ci-dessous n'est plus atteint ; gardé pour mémoire.
+      fusionDesactivee();
       const db = await getDb();
       if (!db) throw new Error("Database not available");
 
@@ -302,6 +307,10 @@ export const moleculeManagerRouter = router({
   mergeAllDuplicates: adminProcedure
     .input(z.object({ dryRun: z.boolean().default(true) }))
     .mutation(async ({ input }) => {
+      // Désactivée au lot N1 : supprimait les molécules en ne redirigeant que
+      // plant_molecules. Les fusions passent par deploy/nettoyage (lot N2).
+      // Le corps ci-dessous n'est plus atteint ; gardé pour mémoire.
+      fusionDesactivee();
       const db = await getDb();
       if (!db) throw new Error("Database not available");
 
