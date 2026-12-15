@@ -57,6 +57,7 @@ async function nettoyer(conn: PoolConnection) {
       "research_entries",
       "enonces",
       "litterature_liens",
+      "litterature_lots",
       "analytics_events",
       "data_quality_remediation_cases",
       "raw_materials",
@@ -125,11 +126,12 @@ beforeAll(async () => {
               (?, 'n2-e2', 'N2 énoncé sur la plante supprimée', 'test', 'Taxon', ?, NULL, NULL)`,
       [ID + 61, MA, P1, ID + 62, PDEL]
     );
+    await conn.query("INSERT INTO litterature_lots (id, nature, etat) VALUES (?, 'test-n2', 'fini')", [ID + 70]);
     await conn.query(
       `INSERT INTO litterature_liens (id, entite_type, entite_id, entite_id2, bibliography_entry_id, methode, source, relation, statut, lot_id, plant_id, molecule_id)
-       VALUES (?, 'couple', ?, ?, ?, 'A', 'test', 'mentionne', 'automatique', 1, ?, ?),
-              (?, 'molecule', ?, 0, ?, 'A', 'test', 'mentionne', 'automatique', 1, NULL, NULL)`,
-      [ID + 71, P1, MA, BIB, P1, MA, ID + 72, MA, BIB]
+       VALUES (?, 'couple', ?, ?, ?, 'A', 'test', 'mentionne', 'automatique', ?, ?, ?),
+              (?, 'molecule', ?, 0, ?, 'A', 'test', 'mentionne', 'automatique', ?, NULL, NULL)`,
+      [ID + 71, P1, MA, BIB, ID + 70, P1, MA, ID + 72, MA, BIB, ID + 70]
     );
     await cloner(conn, "analytics_events", { id: ID + 81, entity_type: "molecule", entity_id: MA });
     await cloner(conn, "data_quality_remediation_cases", {

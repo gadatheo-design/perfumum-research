@@ -213,10 +213,12 @@ export async function enTransaction(conn, travail) {
 }
 
 /**
- * Remet une ligne archivée par le lot N1 dans sa table, telle qu'elle était
- * (toutes ses colonnes, id compris). N'efface pas l'archive.
+ * Remet une ligne archivée par le lot N1 (ou N2) dans sa table, telle
+ * qu'elle était (toutes ses colonnes, id compris). N'efface pas l'archive.
+ * `remplacer` : si la ligne existe encore (une fiche gardée par une fusion du
+ * lot N2), ses colonnes reprennent les valeurs archivées.
  */
-export async function restituer(conn, archiveId) {
+export async function restituer(conn, archiveId, { remplacer = false } = {}) {
   const [[a]] = await conn.query("SELECT table_nom, valeurs FROM archive_valeurs WHERE id = ?", [archiveId]);
   if (!a) throw new Error(`archive n° ${archiveId} introuvable`);
   const valeurs = typeof a.valeurs === "string" ? JSON.parse(a.valeurs) : a.valeurs;
@@ -239,7 +241,8 @@ export async function restituer(conn, archiveId) {
     return json.has(c) ? [chemin, chemin] : [chemin, chemin, chemin, chemin];
   });
   await conn.query(
-    `INSERT INTO ${q(a.table_nom)} (${colonnes.map(q).join(", ")}) SELECT ${extraits.join(", ")} FROM archive_valeurs WHERE id = ?`,
+    `INSERT INTO ${q(a.table_nom)} (${colonnes.map(q).join(", ")}) SELECT ${extraits.join(", ")} FROM archive_valeurs WHERE id = ?` +
+      (remplacer ? ` ON DUPLICATE KEY UPDATE ${colonnes.map(c => `${q(c)} = VALUES(${q(c)})`).join(", ")}` : ""),
     [...chemins, archiveId]
   );
   return { table: a.table_nom, colonnes };
