@@ -38,6 +38,7 @@ export const DB_DEPENDENT_TESTS = [
   "server/contributor.test.ts",
   "server/couples-par-pages.test.ts",
   "server/reseau-plantes-molecules.test.ts",
+  "server/finitions-l3-base.test.ts",
   "server/coverage-goal.test.ts",
   "server/crossSearch.test.ts",
   "server/csv-import.test.ts",
