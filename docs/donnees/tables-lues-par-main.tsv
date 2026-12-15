@@ -6,7 +6,7 @@ accords	schéma du 14.11	accords	oui	6	server/db/accords.ts, server/db/analytics
 analytical_methods	schéma du 14.11	analyticalMethods	oui	1	server/routers/research.ts		
 analytics_events	schéma du 14.11	analyticsEvents	oui	2	server/db/analytics.ts, server/litterature/file.ts	server/db/analytics.ts	tools/carte-des-references.ts
 api_enrichments	schéma du 14.11		oui	1	server/routers/api-enrichments.ts	server/routers/api-enrichments.ts	
-archive_valeurs	2026-12-11-lot-l2-sources-de-ted.sql	archiveValeurs	oui	1	server/sources/doiParTitre.ts	deploy/axes-ted.mjs, server/litterature/candidats.ts, server/litterature/commun.ts, server/litterature/controle.ts, server/sources/import.ts	tools/carte-des-references.ts
+archive_valeurs	2026-12-11-lot-l2-sources-de-ted.sql	archiveValeurs	oui	2	deploy/nettoyage/commun.mjs, server/sources/doiParTitre.ts	deploy/axes-ted.mjs, deploy/nettoyage/commun.mjs, server/litterature/candidats.ts, server/litterature/commun.ts, server/litterature/controle.ts, server/sources/import.ts	tools/carte-des-references.ts
 aromatic_accords	schéma du 14.11	aromaticAccords	oui	1	server/db/tabacs.ts	server/db/tabacs.ts	
 aromatic_rarities	schéma du 14.11	aromaticRarities	oui	1	server/routers/research.ts		
 axis_connections	schéma du 14.11	axisConnections	oui	1	server/db/research_axes.ts	server/db/research_axes.ts	
@@ -19,7 +19,7 @@ bibliography_axis_links	schéma du 14.11	bibliographyAxisLinks	oui	3	server/bibl
 bibliography_cross_citations	schéma du 14.11	bibliographyCrossCitations	oui	1	server/routers/crossref.ts	server/routers/crossref.ts	tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
 bibliography_entity_links	schéma du 14.11		oui	5	server/bibliographie/base.ts, server/routers/bibliography-export.ts, server/routers/bibliography-sources.ts, server/routers/bibliography.ts, server/routers/timeline.ts	server/routers/bibliography.ts	tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
 bibliography_entries	schéma du 14.11	bibliographyEntries	oui	17	server/bibliographie/base.ts, server/litterature/affichage.ts, server/litterature/controle.ts, server/litterature/fiches.ts, server/routers/bibliography.ts, server/routers/crossref.ts, server/routers/data-quality-remediation.ts, server/routers/sparql.ts, server/routers/storylines.ts, server/routers/timeline.ts, server/routers/v3-migration.ts, server/sources/doiParTitre.ts, server/sources/import.ts, server/sources/publication.ts, server/sources/rapprochements.ts, server/sources/relecture.ts, tools/carte-des-references.ts	server/litterature/fiches.ts, server/routers/bibliography.ts, server/routers/crossref.ts, server/routers/v3-migration.ts, server/sources/doiParTitre.ts	server/db/fichesMasquees.ts, tools/inventaire-bibliographie.ts
-bibliography_sources	schéma du 14.11		oui	2	server/routers/bibliography-export.ts, server/routers/bibliography-sources.ts		tools/inventaire-bibliographie.ts
+bibliography_sources	schéma du 14.11		oui	2	server/routers/bibliography-export.ts, server/routers/bibliography-sources.ts		tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
 biosynthetic_pathways	schéma du 14.11	biosyntheticPathways	oui	1	server/routers/research.ts		
 biotech_molecules	schéma du 14.11		nommée	0			tools/carte-des-references.ts
 botanical_states	schéma du 14.11	botanicalStates	non	0			
