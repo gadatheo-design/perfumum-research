@@ -50,5 +50,7 @@ describe("tabacs.getWithMolecules", () => {
     const r = await p().tabacs.getWithMolecules(Number(tabac.id));
     expect(r).toMatchObject({ id: Number(tabac.id), name: tabac.name });
     expect(Array.isArray(r.molecules)).toBe(true);
+    // La page n'en lit que les molécules : la note interne du tabac n'y est pas (champ sensible).
+    expect(r).not.toHaveProperty("internal_notes");
   });
 });
