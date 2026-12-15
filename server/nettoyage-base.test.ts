@@ -248,6 +248,7 @@ describe("lot N1 sur la base de test", () => {
         const [a] = await lignes(conn, "SELECT id FROM archive_valeurs WHERE origine = ? AND table_nom = ? AND ligne_id = ?", [ORIGINE, t, id]);
         await restituer(conn, a.id);
         const [remise] = await lignes(conn, `SELECT * FROM \`${t}\` WHERE id = ?`, [id]);
+        expect(originaux[`${t}.${id}`], `${t} ${id}`).toBeDefined();
         expect(remise, `${t} ${id}`).toEqual(originaux[`${t}.${id}`]);
       }
     });
