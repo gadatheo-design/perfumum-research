@@ -95,6 +95,99 @@ export function buildRelationRow(r: SqlRow) {
 }
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Ancien corps de moleculeManager.mergeDuplicates. DÉSACTIVÉ au lot N1 (la procédure
+ * refuse) ; gardé pour mémoire, ne pas rebrancher : il supprime les molécules
+ * en ne redirigeant que plant_molecules.
+ */
+async function ancienneFusionDeDoublons(input: { keepId: number; removeIds: number[]; dryRun: boolean }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  if (input.dryRun) {
+    return { success: true, message: `[DRY RUN] Fusionnerait ${input.removeIds.length} molécules en ID ${input.keepId}` };
+  }
+
+  // Merge plant_molecules links
+  await db.execute(sql`
+    UPDATE plant_molecules
+    SET molecule_id = ${input.keepId}
+    WHERE molecule_id IN (${sql.raw(input.removeIds.join(','))})
+  `);
+
+  // Delete duplicates
+  await db.execute(sql`
+    DELETE FROM molecules
+    WHERE id IN (${sql.raw(input.removeIds.join(','))})
+  `);
+
+  return { success: true, message: `Fusion effectuée: ${input.removeIds.length} molécules supprimées` };
+}
+
+/**
+ * Ancien corps de moleculeManager.mergeAllDuplicates. DÉSACTIVÉ au lot N1 (la procédure
+ * refuse) ; gardé pour mémoire, ne pas rebrancher : il supprime les molécules
+ * en ne redirigeant que plant_molecules.
+ */
+async function ancienneFusionDeTousLesDoublons(input: { dryRun: boolean }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const [dupGroups] = await db.execute(sql`
+    SELECT 
+      LOWER(TRIM(name)) as nameNormalized,
+      GROUP_CONCAT(id ORDER BY id) as ids
+    FROM molecules
+    GROUP BY LOWER(TRIM(name))
+    HAVING COUNT(*) > 1
+  `) as unknown as [SqlRow[]];
+
+  if (!Array.isArray(dupGroups) || dupGroups.length === 0) {
+    return { success: true, message: "Aucun doublon détecté", results: [] };
+  }
+
+  const results: SqlRow[] = [];
+
+  for (const group of dupGroups) {
+    const ids = String(group.ids).split(',').map(Number);
+    const keepId = Math.min(...ids);
+    const removeIds = ids.filter(id => id !== keepId);
+
+    if (input.dryRun) {
+      const [nameRow] = await db.execute(sql`SELECT name FROM molecules WHERE id = ${keepId}`) as unknown as [SqlRow[]];
+      results.push({
+        name: (nameRow as CountRow[])[0]?.name || 'Unknown',
+        keepId,
+        removeIds,
+      });
+    } else {
+      await db.execute(sql`
+        UPDATE plant_molecules
+        SET molecule_id = ${keepId}
+        WHERE molecule_id IN (${sql.raw(removeIds.join(','))})
+      `);
+
+      await db.execute(sql`
+        DELETE FROM molecules
+        WHERE id IN (${sql.raw(removeIds.join(','))})
+      `);
+
+      const [nameRow] = await db.execute(sql`SELECT name FROM molecules WHERE id = ${keepId}`) as unknown as [SqlRow[]];
+      results.push({
+        name: (nameRow as CountRow[])[0]?.name || 'Unknown',
+        keepId,
+        removeIds,
+      });
+    }
+  }
+
+  const message = input.dryRun
+    ? `[DRY RUN] ${dupGroups.length} groupes de doublons détectés`
+    : `${dupGroups.length} groupes de doublons fusionnés`;
+
+  return { success: true, message, results };
+}
+
 export const moleculeManagerRouter = router({
   // Get all molecules with their plant links
   getMolecules: publicProcedure.query(async () => {
@@ -275,98 +368,19 @@ export const moleculeManagerRouter = router({
       removeIds: z.array(z.number()),
       dryRun: z.boolean().default(true),
     }))
-    .mutation(async ({ input }) => {
-      // Désactivée au lot N1 : supprimait les molécules en ne redirigeant que
-      // plant_molecules. Les fusions passent par deploy/nettoyage (lot N2).
-      // Le corps ci-dessous n'est plus atteint ; gardé pour mémoire.
-      fusionDesactivee();
-      const db = await getDb();
-      if (!db) throw new Error("Database not available");
+    .mutation(async (): ReturnType<typeof ancienneFusionDeDoublons> => {
+      // Désactivée au lot N1 : les fusions passent par deploy/nettoyage (lot N2).
+      return fusionDesactivee();
 
-      if (input.dryRun) {
-        return { success: true, message: `[DRY RUN] Fusionnerait ${input.removeIds.length} molécules en ID ${input.keepId}` };
-      }
-
-      // Merge plant_molecules links
-      await db.execute(sql`
-        UPDATE plant_molecules
-        SET molecule_id = ${input.keepId}
-        WHERE molecule_id IN (${sql.raw(input.removeIds.join(','))})
-      `);
-
-      // Delete duplicates
-      await db.execute(sql`
-        DELETE FROM molecules
-        WHERE id IN (${sql.raw(input.removeIds.join(','))})
-      `);
-
-      return { success: true, message: `Fusion effectuée: ${input.removeIds.length} molécules supprimées` };
     }),
 
   // Merge all duplicates at once
   mergeAllDuplicates: adminProcedure
     .input(z.object({ dryRun: z.boolean().default(true) }))
-    .mutation(async ({ input }) => {
-      // Désactivée au lot N1 : supprimait les molécules en ne redirigeant que
-      // plant_molecules. Les fusions passent par deploy/nettoyage (lot N2).
-      // Le corps ci-dessous n'est plus atteint ; gardé pour mémoire.
-      fusionDesactivee();
-      const db = await getDb();
-      if (!db) throw new Error("Database not available");
+    .mutation(async (): ReturnType<typeof ancienneFusionDeTousLesDoublons> => {
+      // Désactivée au lot N1 : les fusions passent par deploy/nettoyage (lot N2).
+      return fusionDesactivee();
 
-      const [dupGroups] = await db.execute(sql`
-        SELECT 
-          LOWER(TRIM(name)) as nameNormalized,
-          GROUP_CONCAT(id ORDER BY id) as ids
-        FROM molecules
-        GROUP BY LOWER(TRIM(name))
-        HAVING COUNT(*) > 1
-      `) as unknown as [SqlRow[]];
-
-      if (!Array.isArray(dupGroups) || dupGroups.length === 0) {
-        return { success: true, message: "Aucun doublon détecté", results: [] };
-      }
-
-      const results: SqlRow[] = [];
-
-      for (const group of dupGroups) {
-        const ids = String(group.ids).split(',').map(Number);
-        const keepId = Math.min(...ids);
-        const removeIds = ids.filter(id => id !== keepId);
-
-        if (input.dryRun) {
-          const [nameRow] = await db.execute(sql`SELECT name FROM molecules WHERE id = ${keepId}`) as unknown as [SqlRow[]];
-          results.push({
-            name: (nameRow as CountRow[])[0]?.name || 'Unknown',
-            keepId,
-            removeIds,
-          });
-        } else {
-          await db.execute(sql`
-            UPDATE plant_molecules
-            SET molecule_id = ${keepId}
-            WHERE molecule_id IN (${sql.raw(removeIds.join(','))})
-          `);
-
-          await db.execute(sql`
-            DELETE FROM molecules
-            WHERE id IN (${sql.raw(removeIds.join(','))})
-          `);
-
-          const [nameRow] = await db.execute(sql`SELECT name FROM molecules WHERE id = ${keepId}`) as unknown as [SqlRow[]];
-          results.push({
-            name: (nameRow as CountRow[])[0]?.name || 'Unknown',
-            keepId,
-            removeIds,
-          });
-        }
-      }
-
-      const message = input.dryRun
-        ? `[DRY RUN] ${dupGroups.length} groupes de doublons détectés`
-        : `${dupGroups.length} groupes de doublons fusionnés`;
-
-      return { success: true, message, results };
     }),
 
   // Get plant-molecule relations with pagination
