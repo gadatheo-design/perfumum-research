@@ -1,0 +1,2825 @@
+{
+  "commentaire": "Carte des références entre tables (lot N1). Fabriquée par tools/carte-des-references.ts ; ne pas modifier à la main. Lecture humaine : docs/donnees/carte-des-references.md.",
+  "cibles": {
+    "plants": {
+      "cle": "id",
+      "nom": "name"
+    },
+    "molecules": {
+      "cle": "id",
+      "nom": "name"
+    },
+    "recettes": {
+      "cle": "id",
+      "nom": "name"
+    },
+    "raw_materials": {
+      "cle": "id",
+      "nom": "name"
+    },
+    "bibliography_entries": {
+      "cle": "id",
+      "nom": "title"
+    },
+    "tabacs": {
+      "cle": "id",
+      "nom": "name"
+    },
+    "terroirs": {
+      "cle": "id",
+      "nom": "name"
+    },
+    "traditions_olfactives": {
+      "cle": "id",
+      "nom": "name"
+    }
+  },
+  "journaux": {
+    "analytics_events": "journal des consultations (brief)",
+    "modification_history": "historique des modifications : garder la trace d'une fiche disparue",
+    "descriptor_link_audit_log": "journal d'audit des liens de descripteurs"
+  },
+  "travail": {
+    "prefixes": [
+      "sources_",
+      "litterature_"
+    ],
+    "tables": [
+      "archive_valeurs",
+      "documents_travail",
+      "document_entree_liens",
+      "entrees_notion",
+      "enonces",
+      "enonce_document_liens",
+      "enonce_entree_liens",
+      "termes",
+      "lieux_periodes",
+      "theme_axe",
+      "rapprochements_proposes"
+    ]
+  },
+  "codesInternes": [
+    {
+      "table": "lost_molecules",
+      "colonne": "molecule_id",
+      "raison": "code interne (« mol-nicotine »)"
+    },
+    {
+      "table": "lost_molecules",
+      "colonne": "linked_molecule_id",
+      "raison": "code interne des molécules perdues (brief)"
+    },
+    {
+      "table": "biotech_molecules",
+      "colonne": "molecule_id",
+      "raison": "code interne (« BM_001 »)"
+    }
+  ],
+  "horsCarte": [
+    {
+      "table": "accord_civilisations",
+      "colonne": "civilisation_id",
+      "raison": "vise la table civilisations (server/db/graphs.ts), pas traditions_olfactives"
+    },
+    {
+      "table": "cigarillo_recipe_ingredients",
+      "colonne": "recipe_id",
+      "raison": "vise cigarillo_recipes"
+    },
+    {
+      "table": "cigarillo_molecule_links",
+      "colonne": "cigarillo_recipe_id",
+      "raison": "vise cigarillo_recipes"
+    },
+    {
+      "table": "final_recipe_terp_profiles",
+      "colonne": "final_recipe_id",
+      "raison": "vise final_recipes"
+    },
+    {
+      "table": "molecule_evidence",
+      "colonne": "lost_molecule_id",
+      "raison": "vise lost_molecules"
+    },
+    {
+      "table": "terroirs",
+      "colonne": "terroir_id",
+      "raison": "code texte du terroir lui-même (varchar)"
+    },
+    {
+      "table": "final_recipes",
+      "colonne": "recipe_id",
+      "raison": "code texte de la recette finale (varchar)"
+    },
+    {
+      "table": "molecule_evidence",
+      "colonne": "entity_id",
+      "raison": "varchar(100) ; types plant, animal, material, reference : identifiants externes, pas ceux du site"
+    },
+    {
+      "table": "notifications",
+      "colonne": "entity_id",
+      "raison": "type libre (varchar), aucune valeur écrite par le code de main"
+    },
+    {
+      "table": "user_notes",
+      "colonne": "entity_id",
+      "raison": "type libre (varchar), aucune valeur lue par le code de main"
+    },
+    {
+      "table": "olfactory_term_pilot_proposals",
+      "colonne": "candidate_entity_id",
+      "raison": "propositions du pilote Zenodo, type libre"
+    },
+    {
+      "table": "research_edges",
+      "colonne": "from_id",
+      "raison": "graphe sans valeur de type fixée dans le code"
+    },
+    {
+      "table": "research_edges",
+      "colonne": "to_id",
+      "raison": "graphe sans valeur de type fixée dans le code"
+    },
+    {
+      "table": "descriptor_link_audit_log",
+      "colonne": "target_entity_id",
+      "raison": "journal d'audit"
+    },
+    {
+      "table": "descriptor_link_audit_log",
+      "colonne": "archived_target_id",
+      "raison": "journal d'audit"
+    },
+    {
+      "table": "research_entries",
+      "colonne": "linked_prototype_ids",
+      "raison": "vise des prototypes"
+    },
+    {
+      "table": "olfaction_memory",
+      "colonne": "related_archive_ids",
+      "raison": "vise olfactive_archives"
+    },
+    {
+      "table": "civilizational_timeline",
+      "colonne": "related_event_ids",
+      "raison": "vise civilizational_timeline"
+    },
+    {
+      "table": "civilizational_timeline",
+      "colonne": "trade_route_ids",
+      "raison": "vise historical_trade_routes"
+    },
+    {
+      "table": "final_recipes",
+      "colonne": "terp_profile_ids",
+      "raison": "vise terp_profiles"
+    },
+    {
+      "table": "technical_protocols",
+      "colonne": "related_protocol_ids",
+      "raison": "vise technical_protocols"
+    },
+    {
+      "table": "storylines",
+      "colonne": "cross_storyline_ids",
+      "raison": "vise storylines"
+    }
+  ],
+  "references": [
+    {
+      "genre": "cle",
+      "table": "api_enrichments",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "bibliography_author_links",
+      "colonne": "bibliography_entry_id",
+      "cible": "bibliography_entries",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "bibliography_axis_links",
+      "colonne": "bibliography_id",
+      "cible": "bibliography_entries",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "bibliography_cross_citations",
+      "colonne": "source_id",
+      "cible": "bibliography_entries",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "server/routers/crossref.ts : l'article qui cite"
+    },
+    {
+      "genre": "cle",
+      "table": "bibliography_cross_citations",
+      "colonne": "target_id",
+      "cible": "bibliography_entries",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "server/routers/crossref.ts : LEFT JOIN bibliography_entries ON id = target_id"
+    },
+    {
+      "genre": "cle",
+      "table": "bibliography_entity_links",
+      "colonne": "bibliography_id",
+      "cible": "bibliography_entries",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne",
+      "aussiDans": {
+        "table": "bibliography_sources",
+        "raison": "server/routers/bibliography-sources.ts joint cette colonne à bibliography_sources : à trancher au lot N2"
+      }
+    },
+    {
+      "genre": "cle",
+      "table": "botanical_states",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "cannabis_landraces",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "chemotypes",
+      "colonne": "dominant_molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "chemotypes",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "cigarillo_molecule_links",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "cigarillo_recipe_ingredients",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "cigarillo_recipe_ingredients",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "civilizational_markers",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "classification_reviews",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "descriptor_molecule_links",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "descriptor_plant_links",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "document_entree_liens",
+      "colonne": "bibliography_entry_id",
+      "cible": "bibliography_entries",
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "enonce_entree_liens",
+      "colonne": "bibliography_entry_id",
+      "cible": "bibliography_entries",
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "entrees_notion",
+      "colonne": "bibliography_entry_id",
+      "cible": "bibliography_entries",
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "europeana_bookmarks",
+      "colonne": "linked_molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "europeana_bookmarks",
+      "colonne": "linked_plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "evidence_bibliography_links",
+      "colonne": "bibliography_id",
+      "cible": "bibliography_entries",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "experimental_accord_civilisations",
+      "colonne": "civilisationId",
+      "cible": "traditions_olfactives",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "experimentalAccordId",
+        "civilisationId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "extended_supplier_materials",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "extended_supplier_materials",
+      "colonne": "terroir_id",
+      "cible": "terroirs",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "field_archive_molecule_links",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "formulation_suggestions",
+      "colonne": "base_molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "gene_terpene_links",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "gene_terpene_links",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "genomic_molecule_links",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "genomic_plant_links",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "ghost_variety_molecule_links",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "ghost_variety_plant_links",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "ifra_restrictions",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "installation_recettes",
+      "colonne": "recetteId",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "installationId",
+        "recetteId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "inventory_entries",
+      "colonne": "raw_material_id",
+      "cible": "raw_materials",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "journey_items",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "journey_items",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "journey_items",
+      "colonne": "terroir_id",
+      "cible": "terroirs",
+      "nulle": true,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "laboratoire_molecules",
+      "colonne": "moleculeId",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "laboratoireId",
+        "moleculeId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "laboratoire_recettes",
+      "colonne": "recetteId",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "laboratoireId",
+        "recetteId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "landrace_terpenes",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "landraces",
+      "colonne": "native_terroir",
+      "cible": "terroirs",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "leaf_economy_molecules",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "leaf_economy_id",
+        "molecule_id",
+        "percentage",
+        "notes"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "litterature_fiches",
+      "colonne": "bibliography_entry_id",
+      "cible": "bibliography_entries",
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "litterature_liens",
+      "colonne": "bibliography_entry_id",
+      "cible": "bibliography_entries",
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "litterature_liens",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "litterature_liens",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "litterature_lotus_enonces",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "litterature_lotus_enonces",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "litterature_lotus_lectures",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "lost_varieties",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "material_sources",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "material_sources",
+      "colonne": "terroir_id",
+      "cible": "terroirs",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "milestones",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "molecular_interactions",
+      "colonne": "molecule1_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "molecular_interactions",
+      "colonne": "molecule2_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "molecular_interactions",
+      "colonne": "molecule3_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "molecular_transformations",
+      "colonne": "product_molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecular_transformations",
+      "colonne": "source_molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_accords",
+      "colonne": "moleculeId",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "moleculeId",
+        "accordId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_analytical_methods",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_chemical_families",
+      "colonne": "moleculeId",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "moleculeId",
+        "chemicalFamilyId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_contributions",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_families",
+      "colonne": "moleculeId",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "moleculeId",
+        "familyId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_notes",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_origins",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_perfumes",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_plant_sources",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_plant_sources",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_recettes",
+      "colonne": "moleculeId",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "moleculeId",
+        "recetteId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_recettes",
+      "colonne": "recetteId",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "moleculeId",
+        "recetteId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_synergies",
+      "colonne": "molecule1_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecule_synergies",
+      "colonne": "molecule2_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "molecules_recettes",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "molecules_recettes",
+      "colonne": "recette_id",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "olfactive_emissions",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "olfactive_emissions",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "olfactive_emissions",
+      "colonne": "tabac_id",
+      "cible": "tabacs",
+      "nulle": true,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "olfactive_experiences",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "olfactive_experiences",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "olfactory_memories",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "olfactory_memories",
+      "colonne": "recette_id",
+      "cible": "recettes",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "perfumum_plant_molecules",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "perfumum_plant_molecules",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "perique_molecule_links",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "petrichor_molecules",
+      "colonne": "moleculeId",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "petrichorId",
+        "moleculeId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "petrichor_recettes",
+      "colonne": "recetteId",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "petrichorId",
+        "recetteId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "petrichor_tabacs",
+      "colonne": "tabacId",
+      "cible": "tabacs",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "petrichorId",
+        "tabacId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "plant_analyses",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "plant_contributions",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "plant_contributions",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "plant_extractions",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "plant_geographic_zones",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "plant_molecules",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "plant_id",
+        "molecule_id"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "plant_molecules",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "plant_id",
+        "molecule_id"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "plant_perfumes",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "plant_samples",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "plant_samples",
+      "colonne": "terroir_id",
+      "cible": "terroirs",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "plant_terroirs",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "plant_terroirs",
+      "colonne": "terroir_id",
+      "cible": "terroirs",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "plant_varieties",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "prototype_molecules",
+      "colonne": "moleculeId",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "prototypeId",
+        "moleculeId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "publication_molecule_links",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "publication_molecules",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "pyrfume_embeddings",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "pyrfume_ifra_restrictions",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "pyrfume_molecule_mapping",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "pyrfume_olfactory_descriptors",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "raw_material_molecules",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "raw_material_molecules",
+      "colonne": "raw_material_id",
+      "cible": "raw_materials",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "raw_material_plants",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "raw_material_plants",
+      "colonne": "raw_material_id",
+      "cible": "raw_materials",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "raw_materials",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "fiche",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "raw_materials",
+      "colonne": "terroir_id",
+      "cible": "terroirs",
+      "nulle": true,
+      "categorie": "fiche",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "recette_molecules",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "recette_molecules",
+      "colonne": "recette_id",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "recette_raw_materials",
+      "colonne": "raw_material_id",
+      "cible": "raw_materials",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "recette_raw_materials",
+      "colonne": "recette_id",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "recette_tabac_associations",
+      "colonne": "recette_id",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "recette_tabac_associations",
+      "colonne": "tabac_id",
+      "cible": "tabacs",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "recettes_formules_reference",
+      "colonne": "recette_id",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "recettes",
+      "colonne": "civilisationId",
+      "cible": "traditions_olfactives",
+      "nulle": true,
+      "categorie": "fiche",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "recettes",
+      "colonne": "parent_recette_id",
+      "cible": "recettes",
+      "nulle": true,
+      "categorie": "fiche",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "recettes",
+      "colonne": "tabacId",
+      "cible": "tabacs",
+      "nulle": true,
+      "categorie": "fiche",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "recipe_contributions",
+      "colonne": "recipe_id",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "server/routers/recipe-contributions.ts : contribution à une fiche recette"
+    },
+    {
+      "genre": "cle",
+      "table": "recipe_versions",
+      "colonne": "recette_id",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "reference_citations",
+      "colonne": "cited_id",
+      "cible": "bibliography_entries",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "reference_citations",
+      "colonne": "citing_id",
+      "cible": "bibliography_entries",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "sample_images",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "seasonal_variations",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "sustainable_alternatives",
+      "colonne": "alternative_plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "sustainable_alternatives",
+      "colonne": "threatened_plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "synergies",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "synergies",
+      "colonne": "tabac_id",
+      "cible": "tabacs",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "tabac_accords",
+      "colonne": "tabacId",
+      "cible": "tabacs",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "tabacId",
+        "accordId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "tabac_civilisations",
+      "colonne": "civilisationId",
+      "cible": "traditions_olfactives",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "tabacId",
+        "civilisationId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "tabac_civilisations",
+      "colonne": "tabacId",
+      "cible": "tabacs",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "tabacId",
+        "civilisationId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "tabac_molecule_links",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "tabac_molecule_links",
+      "colonne": "tabac_id",
+      "cible": "tabacs",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "tabac_molecules",
+      "colonne": "moleculeId",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "tabacId",
+        "moleculeId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "tabac_molecules",
+      "colonne": "tabacId",
+      "cible": "tabacs",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "tabacId",
+        "moleculeId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "tabac_terroir_links",
+      "colonne": "tabac_id",
+      "cible": "tabacs",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "tabac_terroir_links",
+      "colonne": "terroir_id",
+      "cible": "terroirs",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "tasting_notes",
+      "colonne": "recette_id",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "terp_profile_molecules",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "terp_profile_id",
+        "molecule_id",
+        "percentage",
+        "notes"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "terp_profile_plants",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "terp_profile_id",
+        "plant_id",
+        "notes"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "terpene_synergies",
+      "colonne": "terpene1_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "terpene_synergies",
+      "colonne": "terpene2_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "terroir_contributions",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "terroir_contributions",
+      "colonne": "terroir_id",
+      "cible": "terroirs",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "terroir_specialties",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "terroir_specialties",
+      "colonne": "raw_material_id",
+      "cible": "raw_materials",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "terroir_specialties",
+      "colonne": "terroir_id",
+      "cible": "terroirs",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "tobacco_cannabis_accord_recettes",
+      "colonne": "recette_id",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "tobacco_compounds",
+      "colonne": "related_molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "tps_gene_molecules",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "tps_molecule_links",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "transformation_recipe_impacts",
+      "colonne": "recette_id",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "user_favorites",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "varieties",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "variety_images",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "variety_images",
+      "colonne": "terroir_id",
+      "cible": "terroirs",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "variety_molecules",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "volcanique_molecules",
+      "colonne": "moleculeId",
+      "cible": "molecules",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "volcaniqueId",
+        "moleculeId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "volcanique_recettes",
+      "colonne": "recetteId",
+      "cible": "recettes",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "volcaniqueId",
+        "recetteId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "volcanique_tabacs",
+      "colonne": "tabacId",
+      "cible": "tabacs",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": [
+        "volcaniqueId",
+        "tabacId"
+      ],
+      "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "type",
+      "table": "bibliography_entity_links",
+      "colonneType": "entity_type",
+      "colonneId": "entity_id",
+      "types": {
+        "molecule": "molecules",
+        "plant": "plants",
+        "terroir": "terroirs",
+        "recette": "recettes"
+      },
+      "typesHorsCarte": [
+        "variety",
+        "region",
+        "accord",
+        "civilization"
+      ],
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "enum du schéma ; server/routers/bibliography.ts. « civilization » est lu avec un identifiant de plante (server/routers/bibliography-sources.ts) : à trancher, hors carte"
+    },
+    {
+      "genre": "type",
+      "table": "citations",
+      "colonneType": "entity_type",
+      "colonneId": "entity_id",
+      "types": {
+        "molecule": "molecules",
+        "recipe": "recettes"
+      },
+      "typesHorsCarte": [
+        "prototype",
+        "accord"
+      ],
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "server/routers/citations.ts"
+    },
+    {
+      "genre": "type",
+      "table": "story_elements",
+      "colonneType": "entity_type",
+      "colonneId": "entity_id",
+      "types": {
+        "plant": "plants",
+        "molecule": "molecules",
+        "recipe": "recettes",
+        "raw_material": "raw_materials",
+        "terroir": "terroirs",
+        "reference": "bibliography_entries"
+      },
+      "typesHorsCarte": [
+        "experience"
+      ],
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "server/routers/storylines.ts (CASE se.entity_type … et z.enum à l'écriture)"
+    },
+    {
+      "genre": "type",
+      "table": "reference_entity_links",
+      "colonneType": "entity_type",
+      "colonneId": "entity_id",
+      "types": {
+        "molecule": "molecules",
+        "recette": "recettes",
+        "plant": "plants",
+        "tradition": "traditions_olfactives",
+        "terroir": "terroirs"
+      },
+      "typesHorsCarte": [
+        "leaf_economy",
+        "prototype",
+        "supplier"
+      ],
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "server/routers/reference-entity-links.ts"
+    },
+    {
+      "genre": "type",
+      "table": "data_quality_remediation_cases",
+      "colonneType": "entity_type",
+      "colonneId": "entity_id",
+      "types": {
+        "molecule": "molecules",
+        "plant": "plants",
+        "bibliography": "bibliography_entries"
+      },
+      "typesHorsCarte": [
+        "plant_terroir",
+        "molecule_link",
+        "plant_link",
+        "descripteur (link_type)"
+      ],
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "server/routers/data-quality-remediation.ts"
+    },
+    {
+      "genre": "type",
+      "table": "sparql_saved_queries",
+      "colonneType": "linked_entity_type",
+      "colonneId": "linked_entity_id",
+      "types": {
+        "molecule": "molecules",
+        "plant": "plants",
+        "recette": "recettes"
+      },
+      "typesHorsCarte": [],
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "server/routers/sparql-saved-queries.ts"
+    },
+    {
+      "genre": "type",
+      "table": "enonces",
+      "colonneType": "sujet_type",
+      "colonneId": "sujet_ref_id",
+      "types": {
+        "Taxon": "plants",
+        "Molécule": "molecules"
+      },
+      "typesHorsCarte": [
+        "Contexte",
+        "Terme",
+        "Lieu-période",
+        "Entrée"
+      ],
+      "nulle": true,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "server/sources/rapprochements.ts (lot L2)"
+    },
+    {
+      "genre": "type",
+      "table": "enonces",
+      "colonneType": "objet_type",
+      "colonneId": "objet_ref_id",
+      "types": {
+        "Taxon": "plants",
+        "Molécule": "molecules"
+      },
+      "typesHorsCarte": [
+        "Contexte",
+        "Terme",
+        "Lieu-période",
+        "Entrée"
+      ],
+      "nulle": true,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "server/sources/rapprochements.ts (lot L2)"
+    },
+    {
+      "genre": "type",
+      "table": "rapprochements_proposes",
+      "colonneType": "cible_type",
+      "colonneId": "cible_id",
+      "types": {
+        "Taxon": "plants",
+        "Molécule": "molecules"
+      },
+      "typesHorsCarte": [
+        "Contexte",
+        "Terme",
+        "Lieu-période",
+        "DOI",
+        "Aucun"
+      ],
+      "nulle": true,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "server/sources/rapprochements.ts, server/sources/doiParTitre.ts (lot L2)"
+    },
+    {
+      "genre": "type",
+      "table": "rapprochements_proposes",
+      "colonneType": "objet_table",
+      "colonneId": "objet_id",
+      "types": {
+        "bibliography_entries": "bibliography_entries"
+      },
+      "typesHorsCarte": [
+        "enonces"
+      ],
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "le type est un nom de table (lot L2)"
+    },
+    {
+      "genre": "type",
+      "table": "litterature_liens",
+      "colonneType": "entite_type",
+      "colonneId": "entite_id",
+      "types": {
+        "plante": "plants",
+        "molecule": "molecules"
+      },
+      "typesHorsCarte": [
+        "axe"
+      ],
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "server/litterature/file.ts (lot L3)"
+    },
+    {
+      "genre": "type",
+      "table": "litterature_file",
+      "colonneType": "entite_type",
+      "colonneId": "entite_id",
+      "types": {
+        "plante": "plants",
+        "molecule": "molecules"
+      },
+      "typesHorsCarte": [
+        "axe"
+      ],
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "server/litterature/file.ts (lot L3)"
+    },
+    {
+      "genre": "type",
+      "table": "litterature_lots",
+      "colonneType": "entite_type",
+      "colonneId": "entite_id",
+      "types": {
+        "plante": "plants",
+        "molecule": "molecules"
+      },
+      "typesHorsCarte": [
+        "axe"
+      ],
+      "nulle": true,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "server/litterature/ (lot L3)"
+    },
+    {
+      "genre": "type",
+      "table": "analytics_events",
+      "colonneType": "entity_type",
+      "colonneId": "entity_id",
+      "types": {
+        "molecule": "molecules",
+        "plant": "plants",
+        "recette": "recettes",
+        "recipe": "recettes"
+      },
+      "typesHorsCarte": [],
+      "nulle": true,
+      "categorie": "journal",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "journal des consultations"
+    },
+    {
+      "genre": "type",
+      "table": "modification_history",
+      "colonneType": "entity_type",
+      "colonneId": "entity_id",
+      "types": {
+        "molecule": "molecules",
+        "recette": "recettes",
+        "tradition": "traditions_olfactives",
+        "matiere": "raw_materials"
+      },
+      "typesHorsCarte": [
+        "accord",
+        "famille",
+        "prototype",
+        "synergie"
+      ],
+      "nulle": false,
+      "categorie": "journal",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "server/routers/history.ts"
+    },
+    {
+      "genre": "texte",
+      "table": "bibliography_entries",
+      "colonne": "linked_molecule_ids",
+      "cible": "molecules",
+      "format": "json",
+      "categorie": "fiche",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "bibliography_entries",
+      "colonne": "linked_plant_ids",
+      "cible": "plants",
+      "format": "json",
+      "categorie": "fiche",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "bibliography_entries",
+      "colonne": "linked_recette_ids",
+      "cible": "recettes",
+      "format": "json",
+      "categorie": "fiche",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "research_entries",
+      "colonne": "linked_molecule_ids",
+      "cible": "molecules",
+      "format": "json",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "research_entries",
+      "colonne": "linked_plant_ids",
+      "cible": "plants",
+      "format": "json",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "research_entries",
+      "colonne": "linked_recette_ids",
+      "cible": "recettes",
+      "format": "json",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "research_entries",
+      "colonne": "bibliography_ids",
+      "cible": "bibliography_entries",
+      "format": "json",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "olfaction_memory",
+      "colonne": "related_molecule_ids",
+      "cible": "molecules",
+      "format": "text",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "olfaction_memory",
+      "colonne": "related_plant_ids",
+      "cible": "plants",
+      "format": "text",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "olfactive_archives",
+      "colonne": "molecule_ids",
+      "cible": "molecules",
+      "format": "json",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "olfactive_archives",
+      "colonne": "plant_ids",
+      "cible": "plants",
+      "format": "json",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "heritage_chemotypes_timeline",
+      "colonne": "linked_main_molecule_ids",
+      "cible": "molecules",
+      "format": "json",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "heritage_chemotypes_timeline",
+      "colonne": "linked_molecule_ids",
+      "cible": "molecules",
+      "format": "json",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "cinema_smellscapes",
+      "colonne": "linked_molecule_ids",
+      "cible": "molecules",
+      "format": "json",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "cinema_smellscapes",
+      "colonne": "linked_plant_ids",
+      "cible": "plants",
+      "format": "json",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "cinema_smellscapes",
+      "colonne": "linked_recipe_ids",
+      "cible": "recettes",
+      "format": "json",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    },
+    {
+      "genre": "texte",
+      "table": "shared_collections",
+      "colonne": "molecule_ids",
+      "cible": "molecules",
+      "format": "text",
+      "categorie": "texte",
+      "action": "compter",
+      "origine": "nom de la colonne ; converti en liens au lot N4"
+    }
+  ],
+  "doublons": [
+    {
+      "table": "citations",
+      "cle": [
+        "entity_type",
+        "entity_id",
+        "format",
+        "citation_text"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": false,
+      "raison": "même texte de citation pour la même fiche"
+    },
+    {
+      "table": "olfactive_emissions",
+      "cle": [
+        "plant_id",
+        "molecule_id",
+        "tabac_id",
+        "plant_part",
+        "extraction_method",
+        "analysis_method",
+        "source_table",
+        "source_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": false,
+      "raison": "même émission, même partie, même méthode, même source"
+    },
+    {
+      "table": "descriptor_molecule_links",
+      "cle": [
+        "descriptor_id",
+        "molecule_id",
+        "source"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": false,
+      "raison": "même descripteur, même molécule, même source"
+    },
+    {
+      "table": "descriptor_plant_links",
+      "cle": [
+        "descriptor_id",
+        "plant_id",
+        "source"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": false,
+      "raison": "même descripteur, même plante, même source"
+    },
+    {
+      "table": "molecule_plant_sources",
+      "cle": [
+        "molecule_id",
+        "plant_id",
+        "plant_part"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": false,
+      "raison": "même molécule, même plante, même partie"
+    },
+    {
+      "table": "raw_material_molecules",
+      "cle": [
+        "raw_material_id",
+        "molecule_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": false,
+      "raison": "même matière, même molécule"
+    },
+    {
+      "table": "molecule_synergies",
+      "cle": [
+        "molecule1_id",
+        "molecule2_id"
+      ],
+      "symetrique": true,
+      "ligne": "id",
+      "uniqueDejaEnBase": true,
+      "raison": "une paire, quel que soit l'ordre (brief)"
+    },
+    {
+      "table": "journey_items",
+      "cle": [
+        "molecule_id",
+        "plant_id",
+        "terroir_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": false,
+      "raison": "table de liens de la carte : mêmes références"
+    },
+    {
+      "table": "molecules_recettes",
+      "cle": [
+        "molecule_id",
+        "recette_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": true,
+      "raison": "table de liens de la carte : mêmes références"
+    },
+    {
+      "table": "perfumum_plant_molecules",
+      "cle": [
+        "molecule_id",
+        "plant_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": false,
+      "raison": "table de liens de la carte : mêmes références"
+    },
+    {
+      "table": "plant_terroirs",
+      "cle": [
+        "plant_id",
+        "terroir_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": true,
+      "raison": "table de liens de la carte : mêmes références"
+    },
+    {
+      "table": "raw_material_plants",
+      "cle": [
+        "plant_id",
+        "raw_material_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": true,
+      "raison": "table de liens de la carte : mêmes références"
+    },
+    {
+      "table": "recette_molecules",
+      "cle": [
+        "molecule_id",
+        "recette_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": true,
+      "raison": "table de liens de la carte : mêmes références"
+    },
+    {
+      "table": "recette_raw_materials",
+      "cle": [
+        "raw_material_id",
+        "recette_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": true,
+      "raison": "table de liens de la carte : mêmes références"
+    },
+    {
+      "table": "recette_tabac_associations",
+      "cle": [
+        "recette_id",
+        "tabac_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": true,
+      "raison": "table de liens de la carte : mêmes références"
+    },
+    {
+      "table": "reference_citations",
+      "cle": [
+        "cited_id",
+        "citing_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": true,
+      "raison": "table de liens de la carte : mêmes références"
+    },
+    {
+      "table": "tabac_molecule_links",
+      "cle": [
+        "molecule_id",
+        "tabac_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": true,
+      "raison": "table de liens de la carte : mêmes références"
+    },
+    {
+      "table": "tabac_terroir_links",
+      "cle": [
+        "tabac_id",
+        "terroir_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": true,
+      "raison": "table de liens de la carte : mêmes références"
+    },
+    {
+      "table": "terpene_synergies",
+      "cle": [
+        "terpene1_id",
+        "terpene2_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": true,
+      "raison": "table de liens de la carte : mêmes références"
+    }
+  ],
+  "doublonsEcartes": {
+    "plant_molecules": "LOTUS : le lot N1 n'y touche pas (clé unique plant_id, molecule_id de toute façon)"
+  }
+}

@@ -1,0 +1,228 @@
+#!/usr/bin/env node
+/**
+ * Lot N1, étape 1 : contrôle d'intégrité de la base. LECTURE SEULE.
+ *
+ *     node deploy/nettoyage/controle-integrite.mjs [--json]
+ *
+ * La base visée est celle de DATABASE_URL. N'envoie que des SELECT ; n'écrit
+ * jamais. À lancer avant et après chaque lot.
+ *
+ * À partir de la carte (deploy/nettoyage/references.json), il imprime :
+ *   - pour chaque référence (clé simple, lien à type d'entité) : les lignes
+ *     renseignées, les lignes orphelines (la fiche visée n'existe pas) et le
+ *     nombre d'identifiants absents ; ce que n1-orphelins en fera ;
+ *   - à part : les journaux (analytics_events…) et les tables de travail des
+ *     lots L2 et L3, qui ne sont jamais modifiés ;
+ *   - les identifiants rangés en texte (lot N4) ;
+ *   - les doublons exacts des tables de liens ;
+ *   - les fiches dont le nom est un nom de test, et ce qui les désigne.
+ *
+ * --json : la même chose, lisible par machine, sur la sortie standard.
+ * Code de sortie : 0 ; 2 si la base est injoignable ou l'option inconnue.
+ */
+import {
+  avecGarde,
+  chargerCarte,
+  echantillon,
+  fichesDeTest,
+  identifiantsDuTexte,
+  lancer,
+  lireOptions,
+  lireStructure,
+  morceaux,
+  nb,
+  ouvrir,
+  presente,
+  q,
+  referencesVers,
+  sqlGarder,
+  trouverDoublons,
+} from "./commun.mjs";
+
+/** Mesure une référence : un résultat par morceau (par valeur de type). */
+async function mesurerReference(conn, ref, carte, structure) {
+  const sortie = [];
+  for (const m of morceaux(ref, carte, structure)) {
+    const typeSql = m.type !== undefined ? ` AND t.${q(ref.colonneType)} = ?` : "";
+    const typeParams = m.type !== undefined ? [m.type] : [];
+    const [[r]] = await conn.query(
+      `SELECT COUNT(*) AS n FROM ${q(ref.table)} t WHERE t.${q(m.colonne)} IS NOT NULL${typeSql}`,
+      typeParams
+    );
+    const [absents] = await conn.query(
+      `SELECT t.${q(m.colonne)} AS id, COUNT(*) AS n FROM ${q(ref.table)} t WHERE ${m.where} GROUP BY t.${q(m.colonne)} ORDER BY t.${q(m.colonne)}`,
+      m.params
+    );
+    const orphelines = absents.reduce((s, a) => s + Number(a.n), 0);
+    // Lignes que n1-orphelins garde : liste du brief, ou identifiant présent ailleurs.
+    let gardees = 0;
+    if (orphelines) {
+      const garder = sqlGarder(ref, m);
+      const [[g]] = await conn.query(
+        `SELECT COUNT(*) AS n FROM ${q(ref.table)} t WHERE ${avecGarde(m)}${garder.sql}`,
+        [...m.params, ...garder.params]
+      );
+      gardees = orphelines - Number(g.n);
+    }
+    sortie.push({
+      table: ref.table,
+      colonne: m.colonne,
+      type: m.type ?? null,
+      cible: m.cible,
+      genre: ref.genre,
+      categorie: ref.categorie,
+      action: ref.action,
+      renseignees: Number(r.n),
+      orphelines,
+      gardees,
+      idsAbsents: absents.length,
+      echantillon: absents.slice(0, 12).map(a => Number(a.id)),
+    });
+  }
+  return sortie;
+}
+
+/** Identifiants rangés en texte : lignes renseignées, lignes avec un absent. */
+async function mesurerTexte(conn, ref, structure, carte, existants) {
+  if (!existants.has(ref.cible)) {
+    const [lignes] = await conn.query(`SELECT ${q(carte.cibles[ref.cible].cle)} AS id FROM ${q(ref.cible)}`);
+    existants.set(ref.cible, new Set(lignes.map(l => Number(l.id))));
+  }
+  const ids = existants.get(ref.cible);
+  const [lignes] = await conn.query(`SELECT ${q(ref.colonne)} AS v FROM ${q(ref.table)} WHERE ${q(ref.colonne)} IS NOT NULL`);
+  let renseignees = 0;
+  let orphelines = 0;
+  const absents = new Set();
+  for (const l of lignes) {
+    const lus = identifiantsDuTexte(l.v);
+    if (!lus.length) continue;
+    renseignees += 1;
+    const manquants = lus.filter(id => !ids.has(id));
+    if (manquants.length) orphelines += 1;
+    manquants.forEach(id => absents.add(id));
+  }
+  return {
+    table: ref.table,
+    colonne: ref.colonne,
+    cible: ref.cible,
+    genre: "texte",
+    categorie: ref.categorie,
+    action: "compter",
+    renseignees,
+    orphelines,
+    idsAbsents: absents.size,
+    echantillon: [...absents].sort((a, b) => a - b).slice(0, 12),
+  };
+}
+
+export async function executer(conn) {
+  const carte = chargerCarte();
+  const structure = await lireStructure(conn);
+  const resultat = { references: [], aPart: [], texte: [], doublons: [], fichesDeTest: [], absentes: [] };
+  const existants = new Map();
+
+  for (const ref of carte.references) {
+    if (!presente(structure, ref, carte)) {
+      resultat.absentes.push(`${ref.table}.${ref.colonne ?? ref.colonneId}`);
+      continue;
+    }
+    if (ref.genre === "texte") {
+      resultat.texte.push(await mesurerTexte(conn, ref, structure, carte, existants));
+      continue;
+    }
+    const mesures = await mesurerReference(conn, ref, carte, structure);
+    (ref.action === "compter" ? resultat.aPart : resultat.references).push(...mesures);
+  }
+
+  for (const d of carte.doublons) {
+    if (!structure.has(d.table) || !d.cle.every(c => structure.get(d.table).includes(c))) {
+      resultat.absentes.push(`${d.table} (doublons)`);
+      continue;
+    }
+    const r = await trouverDoublons(conn, d, structure);
+    resultat.doublons.push({ table: d.table, cle: d.cle, symetrique: d.symetrique, groupes: r.groupes, enTrop: r.enTrop.length, differents: r.differents.length, echantillonDifferents: r.differents.slice(0, 5) });
+  }
+
+  const fiches = await fichesDeTest(conn, carte, structure, Object.keys(carte.cibles));
+  for (const table of new Set(fiches.map(f => f.table))) {
+    const ids = fiches.filter(f => f.table === table).map(f => f.id);
+    const refs = await referencesVers(conn, carte, structure, table, ids);
+    for (const f of fiches.filter(x => x.table === table)) {
+      resultat.fichesDeTest.push({ ...f, designeePar: refs.filter(r => r.id === f.id).map(({ id, ...r }) => r) });
+    }
+  }
+  resultat.totaux = {
+    lignesOrphelines: resultat.references.reduce((s, r) => s + r.orphelines, 0),
+    lignesOrphelinesARetirer: resultat.references.filter(r => r.action === "retirer").reduce((s, r) => s + r.orphelines - r.gardees, 0),
+    lignesOrphelinesASignaler: resultat.references.filter(r => r.action === "signaler").reduce((s, r) => s + r.orphelines, 0),
+    tablesAvecOrphelins: new Set(resultat.references.filter(r => r.orphelines).map(r => r.table)).size,
+    doublonsEnTrop: resultat.doublons.reduce((s, d) => s + d.enTrop, 0),
+    fichesDeTest: resultat.fichesDeTest.length,
+  };
+  return resultat;
+}
+
+export function decrire(r) {
+  const L = [];
+  const ligne = x =>
+    `  ${x.table}.${x.colonne}${x.type !== null && x.type !== undefined ? ` [${x.type}]` : ""} → ${x.cible} : ` +
+    `${nb(x.renseignees)} renseignées, ${nb(x.orphelines)} orphelines, ${nb(x.idsAbsents)} identifiants absents` +
+    (x.gardees ? `, ${nb(x.gardees)} gardées` : "") +
+    (x.orphelines ? ` (${x.action}) — ex. ${echantillon(x.echantillon)}` : "");
+  L.push("CONTRÔLE D'INTÉGRITÉ (lecture seule)", "");
+  L.push("1. Références vers une fiche (orphelines seulement ; le détail complet est dans --json)");
+  const avec = r.references.filter(x => x.orphelines);
+  L.push(...(avec.length ? avec.map(ligne) : ["  aucune ligne orpheline"]));
+  L.push(`  ${nb(r.references.length)} références contrôlées, ${nb(r.references.length - avec.length)} sans orphelin.`);
+  L.push("", "2. Comptés à part (journaux et tables de travail L2/L3 : jamais modifiés)");
+  L.push(...r.aPart.map(ligne));
+  L.push("", "3. Identifiants rangés en texte (lot N4 ; jamais modifiés ici)");
+  L.push(...r.texte.map(x => `  ${x.table}.${x.colonne} → ${x.cible} : ${nb(x.renseignees)} lignes avec des identifiants, ${nb(x.orphelines)} avec un identifiant absent, ${nb(x.idsAbsents)} identifiants absents`));
+  L.push("", "4. Doublons exacts (lignes en trop ; on garde le plus petit id)");
+  for (const d of r.doublons) {
+    L.push(
+      `  ${d.table} (${d.cle.join(", ")}${d.symetrique ? ", ordre indifférent" : ""}) : ${nb(d.groupes)} groupes, ${nb(d.enTrop)} lignes en trop` +
+        (d.differents ? `, ${nb(d.differents)} groupes qui diffèrent hors de la clé` : "")
+    );
+  }
+  L.push("", "5. Fiches au nom de test");
+  if (!r.fichesDeTest.length) L.push("  aucune");
+  for (const f of r.fichesDeTest) {
+    const par = f.designeePar.length ? f.designeePar.map(x => `${x.reference} (${x.lignes}${x.categorie === "journal" ? ", journal" : ""})`).join(" ; ") : "aucune ligne ne la désigne";
+    L.push(`  ${f.table} ${f.id} « ${f.nom} » : ${par}`);
+  }
+  if (r.absentes.length) L.push("", `6. Dans la carte, absentes de cette base : ${r.absentes.join(", ")}`);
+  const t = r.totaux;
+  L.push(
+    "",
+    `TOTAUX : ${nb(t.lignesOrphelines)} lignes orphelines dans ${nb(t.tablesAvecOrphelins)} tables ` +
+      `(${nb(t.lignesOrphelinesARetirer)} à retirer, ${nb(t.lignesOrphelinesASignaler)} à signaler) ; ` +
+      `${nb(t.doublonsEnTrop)} doublons en trop ; ${nb(t.fichesDeTest)} fiches de test.`,
+    "Rien n'a été écrit."
+  );
+  return L.join("\n");
+}
+
+async function main() {
+  const options = lireOptions(process.argv.slice(2), ["--json"]);
+  if (options.inconnues.length) {
+    console.error(`Options inconnues : ${options.inconnues.join(" ")}`);
+    return 2;
+  }
+  let conn;
+  try {
+    conn = await ouvrir();
+  } catch (e) {
+    console.error(`Base injoignable : ${e.code ?? e.message}`);
+    return 2;
+  }
+  try {
+    const r = await executer(conn);
+    console.log(options.json ? JSON.stringify(r, null, 2) : decrire(r));
+    return 0;
+  } finally {
+    await conn.end();
+  }
+}
+
+lancer(import.meta.url, main);

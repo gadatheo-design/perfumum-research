@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
+import { fusionDesactivee } from "../_core/fusionsDesactivees";
 import {
   molecules, plants,
   terpProfilePlants, plantMolecules, plantVarieties, plantAnalyses,
@@ -195,7 +196,12 @@ async function analyzePlantDuplicates() {
 }
 
 /**
- * Fusionner deux molécules
+ * Fusionner deux molécules.
+ *
+ * DÉSACTIVÉE au lot N1 (la procédure refuse) ; gardée pour mémoire, ne pas
+ * rebrancher : elle redirige les liens dans une liste fixe de tables, sans
+ * molecules_recettes, bibliography_entity_links, citations ni la plupart des
+ * tables de la carte (deploy/nettoyage/references.json).
  */
 async function mergeMolecules(keepId: number, mergeId: number) {
   const db = await getDb();
@@ -295,7 +301,10 @@ async function mergeMolecules(keepId: number, mergeId: number) {
 }
 
 /**
- * Fusionner deux plantes
+ * Fusionner deux plantes.
+ *
+ * DÉSACTIVÉE au lot N1 (la procédure refuse) ; gardée pour mémoire, ne pas
+ * rebrancher : même défaut que mergeMolecules.
  */
 async function mergePlants(keepId: number, mergeId: number) {
   const db = await getDb();
@@ -441,8 +450,9 @@ export const duplicatesRouter = router({
         mergeId: z.number(),
       })
     )
-    .mutation(async ({ input }) => {
-      return await mergeMolecules(input.keepId, input.mergeId);
+    // Désactivée au lot N1 : les fusions passent par deploy/nettoyage (lot N2).
+    .mutation(async (): ReturnType<typeof mergeMolecules> => {
+      return fusionDesactivee();
     }),
 
   /**
@@ -455,7 +465,8 @@ export const duplicatesRouter = router({
         mergeId: z.number(),
       })
     )
-    .mutation(async ({ input }) => {
-      return await mergePlants(input.keepId, input.mergeId);
+    // Désactivée au lot N1 : les fusions passent par deploy/nettoyage (lot N2).
+    .mutation(async (): ReturnType<typeof mergePlants> => {
+      return fusionDesactivee();
     }),
 });

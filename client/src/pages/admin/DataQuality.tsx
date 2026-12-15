@@ -30,6 +30,7 @@ import {
   ExternalLink
 } from "lucide-react";
 import { toast } from "sonner";
+import { FUSIONS_DESACTIVEES } from "@shared/fusionsDesactivees";
 
 // ── Helpers pour le tableau de bord métriques ──
 function pct(val: any, total: any): number {
@@ -415,9 +416,12 @@ export default function DataQuality() {
                     </div>
                   )}
                   
-                  <Button 
-                    onClick={handleMergeDuplicates} 
-                    disabled={isExecutingMerge || duplicates?.duplicateGroups === 0}
+                  {/* Lot N1 : la fusion est désactivée côté serveur. */}
+                  <p className="text-sm text-muted-foreground">{FUSIONS_DESACTIVEES}</p>
+                  <Button
+                    onClick={handleMergeDuplicates}
+                    disabled
+                    title={FUSIONS_DESACTIVEES}
                     className="w-full"
                   >
                     {isExecutingMerge ? (

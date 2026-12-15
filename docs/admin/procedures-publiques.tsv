@@ -187,14 +187,14 @@ dataCleanup.analyzeDuplicates	admin	admin		/admin/data-quality			non mesurée (r
 dataCleanup.analyzeLinkCoverage	admin	admin		/admin/data-quality			non mesurée (réservée)	réservée
 dataCleanup.getAvailableFormulas	publique	aucune					réponse lue	publique
 dataCleanup.getDataQualityStats	publique	aucune					réponse lue	publique
-dataCleanup.getDuplicatesToMerge	publique	aucune					réponse lue	publique
+dataCleanup.getDuplicatesToMerge	admin	aucune					non mesurée (réservée)	réservée
 dataCleanup.getMisclassifiedMolecules	admin	admin		/admin/reclassify-molecules			non mesurée (réservée)	réservée
 dataCleanup.getMoleculesWithoutFormula	publique	aucune					réponse lue	publique
 dataCleanup.getMoleculesWithoutPlants	admin	admin		/admin/data-quality			non mesurée (réservée)	réservée
 dataCleanup.getMoleculesWithoutRecettes	admin	admin		/admin/data-quality			non mesurée (réservée)	réservée
 dataCleanup.getPlantsWithoutMolecules	admin	admin		/admin/data-quality			non mesurée (réservée)	réservée
 dataCleanup.previewEnrichFormulas	admin	admin		/admin/data-quality			non mesurée (réservée)	réservée
-dataCleanup.previewMergeDuplicates	publique	aucune					réponse lue	publique
+dataCleanup.previewMergeDuplicates	admin	aucune					non mesurée (réservée)	réservée
 dataQuality.getMetrics	admin	admin		/admin/data-quality			non mesurée (réservée)	réservée
 dataQualityRemediation.exportCasEvidence	admin	admin		/admin/data-quality-remediation			non mesurée (réservée)	réservée
 dataQualityRemediation.getCaseDetails	admin	admin		/admin/data-quality-remediation			non mesurée (réservée)	réservée
