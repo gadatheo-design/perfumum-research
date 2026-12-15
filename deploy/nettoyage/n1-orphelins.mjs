@@ -87,6 +87,17 @@ export async function executer(conn, { appliquer = false } = {}) {
   }
 
   const tables = [...parTable.values()].filter(t => t.morceaux.some(m => m.lignes || m.gardees));
+  // Lignes distinctes d'une table : une ligne orpheline par deux colonnes ne compte qu'une fois.
+  for (const t of tables) {
+    const avec = t.morceaux.filter(m => m.lignes);
+    t.distinctes = 0;
+    if (!avec.length) continue;
+    const [[d]] = await conn.query(
+      `SELECT COUNT(*) AS n FROM ${q(t.table)} t WHERE ${avec.map(m => `(${m.where})`).join(" OR ")}`,
+      avec.flatMap(m => m.params)
+    );
+    t.distinctes = Number(d.n);
+  }
   if (appliquer) {
     for (const t of tables) {
       if (!t.morceaux.some(m => m.lignes)) continue;
@@ -115,7 +126,7 @@ export async function executer(conn, { appliquer = false } = {}) {
     tables: tables.map(t => ({ ...t, morceaux: t.morceaux.map(nettoyer) })),
     signales: signales.map(nettoyer),
     absentes,
-    aRetirer: tables.reduce((s, t) => s + t.morceaux.reduce((x, m) => x + m.lignes, 0), 0),
+    aRetirer: tables.reduce((s, t) => s + t.distinctes, 0),
     archivees: tables.reduce((s, t) => s + t.archivees, 0),
     retirees: tables.reduce((s, t) => s + t.retirees, 0),
   };
@@ -133,6 +144,7 @@ export function decrire(r) {
           (m.lignes ? ` — ex. ${echantillon(m.echantillon)}` : "")
       );
     }
+    if (t.morceaux.filter(m => m.lignes).length > 1) L.push(`    ${t.table} : ${nb(t.distinctes)} lignes distinctes`);
     if (r.ecrit) L.push(`    → ${t.table} : ${nb(t.archivees)} archivées, ${nb(t.retirees)} retirées`);
   }
   L.push("", "Signalées seulement (fiche, ou référence facultative : lot N2) :");
