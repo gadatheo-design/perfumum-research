@@ -54,8 +54,19 @@ const RELEVE: Record<string, [number, number | null]> = {
  * de Cowork ; le profil dit pourquoi il s'en écarte.
  */
 const ANTICIPATIONS: Record<string, number> = {
-  // Lot P, suite 2 (13.12) : le lot L3 créera une fiche par article trouvé.
-  bibliography_entries: 3000,
+  // Lot P, suite 2 (13.12) : le lot L3 créera une fiche par article trouvé (3 000).
+  // Finitions L3 (15.12) : environ 6 800 fiches après l'application de LOTUS ; 7 000 pesées.
+  bibliography_entries: 7000,
+};
+
+/**
+ * Finitions L3 (15.12) : les volumes attendus après l'application de LOTUS, notés dans le
+ * profil en attendant le relevé de Cowork. plant_molecules n'est pas porté par le profil :
+ * TEST_DB_COUPLES_FACTEUR=2.5 le porte à 31 484 × 2,5 = 78 710 couples.
+ */
+const ATTENDUS_APRES_LOTUS: Record<string, { attendu: number; facteur?: number }> = {
+  bibliography_entries: { attendu: 6800 },
+  plant_molecules: { attendu: 79000, facteur: 2.5 },
 };
 
 describe("profil de la base à l'échelle", () => {
@@ -73,7 +84,24 @@ describe("profil de la base à l'échelle", () => {
   it.each(Object.entries(ANTICIPATIONS))("%s : le profil dit pourquoi il porte %i lignes", (table, lignes) => {
     expect(profil.anticipations?.[table]?.lignes).toBe(lignes);
     expect(profil.anticipations?.[table]?.releve).toBe(RELEVE[table][0]);
-    expect(profil.anticipations?.[table]?.raison).toMatch(/13\.12\.2026/);
+    expect(profil.anticipations?.[table]?.raison).toMatch(/\d{2}\.12\.2026/);
+  });
+
+  it.each(Object.entries(ATTENDUS_APRES_LOTUS))("%s : le volume attendu après LOTUS est noté (15.12)", (table, { attendu, facteur }) => {
+    const note = profil.anticipations?.[table];
+    expect(note?.attendu).toBe(attendu);
+    expect(note?.releve).toBe(RELEVE[table][0]);
+    expect(note?.raison).toMatch(/15\.12\.2026/);
+    expect(note?.raison).toMatch(/LOTUS/);
+    if (facteur) {
+      // Porté par TEST_DB_COUPLES_FACTEUR, pas par le profil : le nombre de lignes reste le relevé.
+      expect(note?.facteur).toBe(facteur);
+      expect(note?.lignes).toBeUndefined();
+      expect(profil.tables[table]).toBe(RELEVE[table][0]);
+      expect(Math.abs(RELEVE[table][0] * facteur - attendu) / attendu).toBeLessThan(0.01);
+    } else {
+      expect(profil.tables[table]).toBeGreaterThanOrEqual(attendu);
+    }
   });
 
   it.each(Object.entries(RELEVE).filter(([, [, octets]]) => octets !== null))(
