@@ -1,0 +1,316 @@
+table	origine	export_drizzle	lue	nb_fichiers_qui_lisent	fichiers_qui_lisent	fichiers_qui_ecrivent	fichiers_qui_la_nomment
+__drizzle_migrations	schéma du 14.11		non	0			
+absorbe_profiles	schéma du 14.11	absorbeProfiles	oui	2	server/db/accords.ts, server/db/prototypes.ts		
+accord_civilisations	schéma du 14.11	accordCivilisations	oui	1	server/db/graphs.ts		tools/carte-des-references.ts
+accords	schéma du 14.11	accords	oui	6	server/db/accords.ts, server/db/analytics.ts, server/db/graphs.ts, server/db/recettes.ts, server/import-utils.ts, server/routers/data-quality.ts	server/db/accords.ts, server/db/modification-history.ts, server/db/recettes.ts	server/routers/import-export.ts, server/routers/import.ts
+analytical_methods	schéma du 14.11	analyticalMethods	oui	1	server/routers/research.ts		
+analytics_events	schéma du 14.11	analyticsEvents	oui	2	server/db/analytics.ts, server/litterature/file.ts	server/db/analytics.ts	tools/carte-des-references.ts
+api_enrichments	schéma du 14.11		oui	1	server/routers/api-enrichments.ts	server/routers/api-enrichments.ts	
+archive_valeurs	2026-12-11-lot-l2-sources-de-ted.sql	archiveValeurs	oui	1	server/sources/doiParTitre.ts	deploy/axes-ted.mjs, server/litterature/candidats.ts, server/litterature/commun.ts, server/litterature/controle.ts, server/sources/import.ts	tools/carte-des-references.ts
+aromatic_accords	schéma du 14.11	aromaticAccords	oui	1	server/db/tabacs.ts	server/db/tabacs.ts	
+aromatic_rarities	schéma du 14.11	aromaticRarities	oui	1	server/routers/research.ts		
+axis_connections	schéma du 14.11	axisConnections	oui	1	server/db/research_axes.ts	server/db/research_axes.ts	
+axis_reference_links	schéma du 14.11	axisReferenceLinks	oui	1	server/bibliographie/base.ts		tools/inventaire-bibliographie.ts
+axis_source_nez	schéma du 14.11		nommée	0			tools/inventaire-bibliographie.ts
+bibliographie	schéma du 14.11		nommée	0			tools/inventaire-bibliographie.ts
+bibliography_author_links	schéma du 14.11	bibliographyAuthorLinks	nommée	0			tools/inventaire-bibliographie.ts
+bibliography_authors	schéma du 14.11	bibliographyAuthors	nommée	0			tools/inventaire-bibliographie.ts
+bibliography_axis_links	schéma du 14.11	bibliographyAxisLinks	oui	3	server/bibliographie/base.ts, server/db/bibliography.ts, server/routers/bibliography.ts	server/db/bibliography.ts	tools/inventaire-bibliographie.ts
+bibliography_cross_citations	schéma du 14.11	bibliographyCrossCitations	oui	1	server/routers/crossref.ts	server/routers/crossref.ts	tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+bibliography_entity_links	schéma du 14.11		oui	5	server/bibliographie/base.ts, server/routers/bibliography-export.ts, server/routers/bibliography-sources.ts, server/routers/bibliography.ts, server/routers/timeline.ts	server/routers/bibliography.ts	tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+bibliography_entries	schéma du 14.11	bibliographyEntries	oui	17	server/bibliographie/base.ts, server/litterature/affichage.ts, server/litterature/controle.ts, server/litterature/fiches.ts, server/routers/bibliography.ts, server/routers/crossref.ts, server/routers/data-quality-remediation.ts, server/routers/sparql.ts, server/routers/storylines.ts, server/routers/timeline.ts, server/routers/v3-migration.ts, server/sources/doiParTitre.ts, server/sources/import.ts, server/sources/publication.ts, server/sources/rapprochements.ts, server/sources/relecture.ts, tools/carte-des-references.ts	server/litterature/fiches.ts, server/routers/bibliography.ts, server/routers/crossref.ts, server/routers/v3-migration.ts, server/sources/doiParTitre.ts	server/db/fichesMasquees.ts, tools/inventaire-bibliographie.ts
+bibliography_sources	schéma du 14.11		oui	2	server/routers/bibliography-export.ts, server/routers/bibliography-sources.ts		tools/inventaire-bibliographie.ts
+biosynthetic_pathways	schéma du 14.11	biosyntheticPathways	oui	1	server/routers/research.ts		
+biotech_molecules	schéma du 14.11		nommée	0			tools/carte-des-references.ts
+botanical_states	schéma du 14.11	botanicalStates	non	0			
+cannabis_landraces	schéma du 14.11		oui	2	server/routers/landraces.ts, server/terpene-enrichment.ts	server/terpene-enrichment.ts	
+cannabis_strains	schéma du 14.11	cannabisStrains	non	0			
+chemical_families	schéma du 14.11	chemicalFamilies	oui	3	server/db/graphs.ts, server/db/import_export.ts, server/db/prototypes.ts		
+chemotypes	schéma du 14.11	chemotypes	non	0			
+cigarillo_molecule_links	schéma du 14.11	cigarilloMoleculeLinks	oui	1	server/routers/cigarilloMoleculeLinks.ts	server/routers/cigarilloMoleculeLinks.ts	tools/carte-des-references.ts
+cigarillo_recipe_ingredients	schéma du 14.11		oui	1	server/routers/recipes.ts		tools/carte-des-references.ts
+cigarillo_recipes	schéma du 14.11		oui	3	server/routers/cigarilloMoleculeLinks.ts, server/routers/data-quality.ts, server/routers/recipes.ts		
+cinema_smellscapes	schéma du 14.11		oui	1	server/routers/cinema-smellscapes.ts	server/routers/cinema-smellscapes.ts	tools/carte-des-references.ts
+citations	schéma du 14.11	citations	oui	1	server/db/users.ts	server/db/users.ts	server/routers/advanced-search.ts, tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+citizen_observations	schéma du 14.11		non	0			
+civilizational_markers	schéma du 14.11	civilizationalMarkers	oui	1	server/db/civilisations.ts	server/db/civilisations.ts	
+civilizational_timeline	schéma du 14.11		nommée	0			tools/carte-des-references.ts
+classification_reviews	schéma du 14.11	classificationReviews	non	0			
+classification_snapshots	schéma du 14.11	classificationSnapshots	non	0			
+climate_axis_matrix	schéma du 14.11		non	0			
+climate_studies	schéma du 14.11	climateStudies	non	0			
+curated_journeys	schéma du 14.11	curatedJourneys	non	0			
+data_quality_remediation_actions	schéma du 14.11	dataQualityRemediationActions	oui	1	server/routers/data-quality-remediation.ts	server/routers/data-quality-remediation.ts	
+data_quality_remediation_cases	schéma du 14.11	dataQualityRemediationCases	oui	1	server/routers/data-quality-remediation.ts	server/routers/data-quality-remediation.ts	tools/carte-des-references.ts
+descriptor_link_audit_log	schéma du 14.11	descriptorLinkAuditLog	oui	1	server/routers/descriptor-links.ts	server/routers/descriptor-links.ts	tools/carte-des-references.ts
+descriptor_molecule_links	schéma du 14.11	descriptorMoleculeLinks	oui	3	server/routers/data-quality-remediation.ts, server/routers/descriptor-links.ts, server/routers/pred-o3-bulk-import.ts	server/routers/descriptor-links.ts, server/routers/pred-o3-bulk-import.ts	tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+descriptor_plant_links	schéma du 14.11	descriptorPlantLinks	oui	3	server/routers/data-quality-remediation.ts, server/routers/descriptor-links.ts, server/routers/pred-o3-bulk-import.ts	server/routers/descriptor-links.ts, server/routers/pred-o3-bulk-import.ts	tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+document_entree_liens	2026-12-11-lot-l2-sources-de-ted.sql	documentEntreeLiens	oui	3	server/sources/doiParTitre.ts, server/sources/import.ts, server/sources/relecture.ts		tools/carte-des-references.ts
+documents_travail	2026-12-11-lot-l2-sources-de-ted.sql	documentsTravail	oui	2	server/sources/import.ts, server/sources/relecture.ts	server/sources/relecture.ts	tools/carte-des-references.ts
+enonce_document_liens	2026-12-11-lot-l2-sources-de-ted.sql	enonceDocumentLiens	oui	2	server/sources/import.ts, server/sources/relecture.ts		tools/carte-des-references.ts
+enonce_entree_liens	2026-12-11-lot-l2-sources-de-ted.sql	enonceEntreeLiens	oui	3	server/sources/doiParTitre.ts, server/sources/import.ts, server/sources/relecture.ts		tools/carte-des-references.ts
+enonces	2026-12-11-lot-l2-sources-de-ted.sql	enonces	oui	3	server/sources/import.ts, server/sources/rapprochements.ts, server/sources/relecture.ts	server/sources/rapprochements.ts, server/sources/relecture.ts	server/sources/paquet.ts, tools/carte-des-references.ts
+entourage_rules	schéma du 14.11	entourageRules	oui	1	server/db/tabacs.ts	server/db/tabacs.ts	
+entrees_notion	2026-12-11-lot-l2-sources-de-ted.sql	entreesNotion	oui	6	server/db/fichesMasquees.ts, server/sources/doiParTitre.ts, server/sources/import.ts, server/sources/publication.ts, server/sources/rapprochements.ts, server/sources/relecture.ts	server/sources/doiParTitre.ts, server/sources/publication.ts	tools/carte-des-references.ts
+europeana_bookmarks	schéma du 14.11	europeanaBookmarks	oui	1	server/routers/europeana-bookmarks.ts	server/routers/europeana-bookmarks.ts	
+evidence_bibliography_links	schéma du 14.11		nommée	0			tools/inventaire-bibliographie.ts
+experimental_accord_civilisations	schéma du 14.11	experimentalAccordCivilisations	non	0			
+experimental_accords	schéma du 14.11	experimentalAccords	oui	1	server/db/accords.ts		
+extended_supplier_materials	schéma du 14.11	extendedSupplierMaterials	oui	1	server/routers/raw-materials.ts		
+extended_suppliers	schéma du 14.11	extendedSuppliers	oui	4	server/db/bibliography.ts, server/db/plants-suppliers.ts, server/db/plants.ts, server/routers/raw-materials.ts	server/db/plants-suppliers.ts, server/routers/raw-materials.ts	
+extraction_methods	schéma du 14.11	extractionMethods	oui	3	server/db/plants-extraction-methods.ts, server/routers/bibliography-sources.ts, server/routers/extraction-methods-admin.ts	server/db/plants-extraction-methods.ts, server/routers/extraction-methods-admin.ts	
+extraction_tests	schéma du 14.11	extractionTests	non	0			
+families	schéma du 14.11	families	oui	8	server/db/accords.ts, server/db/analytics.ts, server/db/chemical_families.ts, server/db/graphs.ts, server/db/recettes.ts, server/import-utils.ts, server/routers/sparql-qid.ts, server/routers/sparql.ts	server/db/accords.ts, server/db/modification-history.ts, server/db/recettes.ts	
+field_archive_molecule_links	schéma du 14.11		non	0			
+field_archives	schéma du 14.11	fieldArchives	non	0			
+final_recipe_terp_profiles	schéma du 14.11	finalRecipeTerpProfiles	nommée	0			tools/carte-des-references.ts
+final_recipes	schéma du 14.11	finalRecipes	oui	2	server/db/analytics.ts, server/db/recettes.ts	server/db/recettes.ts	tools/carte-des-references.ts
+formulation_suggestions	schéma du 14.11	formulationSuggestions	oui	2	server/db/research_axes.ts, server/db/tabacs.ts	server/db/tabacs.ts	
+gcms_chromatograms	schéma du 14.11		oui	1	server/routers/tobacco.ts		
+gcms_peaks	schéma du 14.11		oui	1	server/routers/tobacco.ts		
+gene_terpene_links	schéma du 14.11		oui	1	server/db/molecules-tps-genes.ts		
+genealogy_extended	schéma du 14.11		non	0			
+genome_samples	schéma du 14.11		non	0			
+genome_sequences	schéma du 14.11		non	0			
+genomic_molecule_links	schéma du 14.11	genomicMoleculeLinks	oui	2	server/bibliographie/base.ts, server/db/molecules.ts	server/db/molecules.ts	tools/inventaire-bibliographie.ts
+genomic_plant_links	schéma du 14.11	genomicPlantLinks	oui	1	server/bibliographie/base.ts		server/routers/plants-admin.ts, tools/inventaire-bibliographie.ts
+geographic_origins	schéma du 14.11	geographicOrigins	oui	2	server/db/molecules-origins.ts, server/db/terroirs.ts	server/db/terroirs.ts	
+geographic_zones	schéma du 14.11	geographicZones	oui	2	server/db/terroirs.ts, server/import-utils.ts	server/db/terroirs.ts	
+gestion_agenda	schéma du 14.11		non	0			
+gestion_budget	schéma du 14.11		non	0			
+gestion_mentorat	schéma du 14.11		non	0			
+ghost_varieties	schéma du 14.11	ghostVarieties	non	0			
+ghost_variety_images	schéma du 14.11	ghostVarietyImages	non	0			
+ghost_variety_molecule_links	schéma du 14.11	ghostVarietyMoleculeLinks	oui	1	server/db/molecules.ts	server/db/molecules.ts	tools/inventaire-bibliographie.ts
+ghost_variety_plant_links	schéma du 14.11	ghostVarietyPlantLinks	nommée	0			server/routers/plants-admin.ts, tools/inventaire-bibliographie.ts
+glossary	schéma du 14.11	glossary	oui	2	server/db/analytics.ts, server/db/glossary.ts		
+glossary_terms	schéma du 14.11		non	0			
+heritage_chemotypes_timeline	schéma du 14.11		nommée	0			tools/carte-des-references.ts
+historic_cigarettes	schéma du 14.11	historicCigarettes	oui	1	server/routers/research.ts		
+historical_cigarettes	schéma du 14.11		non	0			
+historical_trade_routes	schéma du 14.11		non	0			
+ifra_categories	schéma du 14.11	ifraCategories	non	0			
+ifra_restrictions	schéma du 14.11	ifraRestrictions	oui	2	server/db/couplesParPages.ts, server/db/ifra.ts	server/db/ifra.ts, server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+impact_metrics	schéma du 14.11		non	0			
+installation_families	schéma du 14.11	installationFamilies	non	0			
+installation_recettes	schéma du 14.11	installationRecettes	non	0			
+installations	schéma du 14.11	installations	oui	1	server/db/installations.ts		
+inventory_entries	schéma du 14.11	inventoryEntries	oui	1	server/routers/raw-materials.ts	server/routers/raw-materials.ts	
+journey_items	schéma du 14.11	journeyItems	oui	1	server/db/civilisations.ts	server/db/civilisations.ts	tools/carte-des-references.ts
+laboratoire	schéma du 14.11	laboratoire	oui	4	server/db/analytics.ts, server/db/materials.ts, server/db/recettes.ts, server/routers/laboratoire.ts	server/db/accords.ts, server/db/materials.ts, server/db/recettes.ts	
+laboratoire_molecules	schéma du 14.11	laboratoireMolecules	oui	1	server/routers/laboratoire.ts	server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+laboratoire_recettes	schéma du 14.11	laboratoireRecettes	oui	1	server/routers/laboratoire.ts		
+landrace_pyrolysis_profiles	schéma du 14.11		oui	1	server/db/tabacs.ts		
+landrace_terpene_profiles	schéma du 14.11		oui	1	server/routers/tobacco.ts		
+landrace_terpenes	schéma du 14.11		oui	2	server/routers/landraces.ts, server/terpene-enrichment.ts	server/terpene-enrichment.ts	
+landraces	schéma du 14.11	landraces	non	0			
+leaf_economies	schéma du 14.11	leafEconomies	oui	1	server/db/bibliography.ts		
+leaf_economy_molecules	schéma du 14.11	leafEconomyMolecules	non	0		server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+lieux_periodes	2026-12-11-lot-l2-sources-de-ted.sql	lieuxPeriodes	oui	2	server/sources/import.ts, server/sources/rapprochements.ts		server/sources/paquet.ts, tools/carte-des-references.ts
+litterature_fiches	2026-12-12-lot-l3-liens-litterature.sql	litteratureFiches	oui	1	server/sources/doiParTitre.ts	server/litterature/fiches.ts	
+litterature_file	2026-12-12-lot-l3-liens-litterature.sql	litteratureFile	oui	1	server/litterature/file.ts	server/litterature/file.ts	tools/carte-des-references.ts
+litterature_jugements	2026-12-12-lot-l3-liens-litterature.sql	litteratureJugements	oui	1	server/litterature/controle.ts	server/litterature/controle.ts	
+litterature_liens	2026-12-12-lot-l3-liens-litterature.sql	litteratureLiens	oui	6	server/db/verifiableQueries.ts, server/litterature/affichage.ts, server/litterature/candidats.ts, server/litterature/controle.ts, server/litterature/lotusEnMasse.ts, server/routers/litterature.ts	server/litterature/candidats.ts, server/litterature/controle.ts, server/litterature/lotusEnMasse.ts	server/litterature/commun.ts, server/verifier-tidb.ts, tools/carte-des-references.ts
+litterature_lot_journal	2026-12-12-lot-l3-liens-litterature.sql	litteratureLotJournal	oui	1	server/routers/litterature.ts	server/litterature/commun.ts	
+litterature_lots	2026-12-12-lot-l3-liens-litterature.sql	litteratureLots	oui	3	server/litterature/file.ts, server/litterature/lotusEnMasse.ts, server/routers/litterature.ts	server/litterature/candidats.ts, server/litterature/commun.ts, server/litterature/lotusEnMasse.ts	tools/carte-des-references.ts
+litterature_lotus_enonces	2026-12-12-lot-l3-liens-litterature.sql	litteratureLotusEnonces	oui	1	server/litterature/lotusEnMasse.ts	server/litterature/lotusEnMasse.ts	
+litterature_lotus_lectures	2026-12-12-lot-l3-liens-litterature.sql	litteratureLotusLectures	oui	2	server/litterature/lotusEnMasse.ts, server/routers/litterature.ts	server/litterature/lotusEnMasse.ts	
+litterature_reglages	2026-12-12-lot-l3-liens-litterature.sql	litteratureReglages	oui	1	server/litterature/commun.ts	server/litterature/commun.ts	
+lost_molecules	schéma du 14.11		nommée	0			tools/carte-des-references.ts
+lost_varieties	schéma du 14.11		non	0			
+material_sources	schéma du 14.11		nommée	0			tools/inventaire-bibliographie.ts
+memory_olfaction_concepts	schéma du 14.11		non	0			
+milestones	schéma du 14.11	milestones	oui	1	server/db/glossary.ts	server/db/glossary.ts	
+modification_history	schéma du 14.11	modificationHistory	nommée	0			tools/carte-des-references.ts
+molecular_comparisons	schéma du 14.11		non	0			
+molecular_interactions	schéma du 14.11	molecularInteractions	oui	2	server/db/research_axes.ts, server/db/tabacs.ts	server/db/tabacs.ts	
+molecular_markers	schéma du 14.11		non	0			
+molecular_protocols	schéma du 14.11	molecularProtocols	non	0			
+molecular_transformations	schéma du 14.11	molecularTransformations	oui	2	server/db/genomics.ts, server/routers/research.ts	server/db/genomics.ts, server/routers/data-cleanup.ts, server/routers/duplicates.ts, server/routers/research.ts	
+molecule_accords	schéma du 14.11	moleculeAccords	non	0		server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+molecule_analytical_methods	schéma du 14.11	moleculeAnalyticalMethods	non	0			
+molecule_chemical_families	schéma du 14.11	moleculeChemicalFamilies	oui	4	server/db/catalogue-molecules.ts, server/db/chemical-families.ts, server/db/graphs.ts, server/db/import_export.ts	server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+molecule_contributions	schéma du 14.11		oui	1	server/routers/molecule-contributions.ts	server/routers/molecule-contributions.ts	tools/inventaire-bibliographie.ts
+molecule_evidence	schéma du 14.11		nommée	0			tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+molecule_families	schéma du 14.11	moleculeFamilies	non	0		server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+molecule_notes	schéma du 14.11	moleculeNotes	oui	1	server/db/users.ts	server/db/users.ts, server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+molecule_origins	schéma du 14.11	moleculeOrigins	oui	1	server/db/molecules-origins.ts	server/db/molecules-origins.ts, server/routers/data-cleanup.ts, server/routers/duplicates.ts	server/data-cleanup.ts
+molecule_perfumes	schéma du 14.11	moleculePerfumes	oui	1	server/db/molecules.ts	server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+molecule_plant_sources	schéma du 14.11	moleculePlantSources	oui	6	server/bibliographie/base.ts, server/db/molecules-plant-sources.ts, server/db/plants-profiles-search.ts, server/db/terroirs.ts, server/routers/data-quality-remediation.ts, server/routers/duplicates.ts	server/db/molecules-plant-sources.ts, server/routers/data-cleanup.ts, server/routers/duplicates.ts	server/routers/molecules-admin.ts, server/routers/plants-admin.ts, tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+molecule_recettes	schéma du 14.11		oui	1	server/routers/molecules-admin.ts	server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+molecule_synergies	schéma du 14.11	moleculeSynergies	oui	7	server/db/accords.ts, server/db/molecules-synergies.ts, server/db/research_axes.ts, server/db/tabacs.ts, server/routers/correlations.ts, server/routers/data-quality.ts, server/routers/molecular-synergies.ts	server/data-cleanup.ts, server/routers/data-cleanup.ts, server/routers/duplicates.ts, server/routers/molecular-synergies.ts	tools/carte-des-references.ts
+molecules	schéma du 14.11	molecules	oui	94	server/bibliographie/base.ts, server/data-cleanup.ts, server/db-recettes-radar.ts, server/db-recommendations.ts, server/db/accords.ts, server/db/analytics.ts, server/db/bibliography.ts, server/db/catalogue-molecules.ts, server/db/civilisations.ts, server/db/couplesParPages.ts, server/db/genomics.ts, server/db/graphs.ts, server/db/ifra.ts, server/db/import_export.ts, server/db/materials.ts, server/db/molecules-coconut.ts, server/db/molecules-flavornet.ts, server/db/molecules-origins.ts, server/db/molecules-orphans.ts, server/db/molecules-plant-sources.ts, server/db/molecules-pubchem.ts, server/db/molecules-raw-materials.ts, server/db/molecules-recipes.ts, server/db/molecules-signatures.ts, server/db/molecules-stats.ts, server/db/molecules-synergies.ts, server/db/molecules-terpene-profiles.ts, server/db/molecules-tps-genes.ts, server/db/molecules.ts, server/db/parcours-olfactif.ts, server/db/plants-contributions.ts, server/db/plants-cross-search.ts, server/db/plants-profiles-search.ts, server/db/plants-terroirs.ts, server/db/plants-varieties.ts, server/db/plants.ts, server/db/recettes.ts, server/db/research_axes.ts, server/db/tabacs.ts, server/db/terroirs.ts, server/db/users.ts, server/db/verifiableQueries.ts, server/enrich.ts, server/import-utils.ts, server/link-analysis.ts, server/litterature/controle.ts, server/plant-composition-enrichment.ts, server/routers/advanced-search.ts, server/routers/ai-enrich-molecule.ts, server/routers/audit.ts, server/routers/bibliography-export.ts, server/routers/bibliography.ts, server/routers/cigarilloMoleculeLinks.ts, server/routers/correlations.ts, server/routers/data-cleanup.ts, server/routers/data-quality-remediation.ts, server/routers/data-quality.ts, server/routers/descriptor-links.ts, server/routers/duplicates.ts, server/routers/europeana.ts, server/routers/extraction-processes.ts, server/routers/goodscents.ts, server/routers/knapsack.ts, server/routers/laboratoire.ts, server/routers/lotus-enrichment.ts, server/routers/lotus.ts, server/routers/molecular-synergies.ts, server/routers/molecule-contributions.ts, server/routers/moleculeManager.ts, server/routers/molecules-admin.ts, server/routers/molecules-qid.ts, server/routers/molecules.ts, server/routers/olfactive-emissions.ts, server/routers/olfactive-experiences.ts, server/routers/p5data.ts, server/routers/pred-o3-bulk-import.ts, server/routers/pubchem-extended.ts, server/routers/pubchem-iupac.ts, server/routers/pyrfume.ts, server/routers/raw-materials.ts, server/routers/research.ts, server/routers/resin-maturation.ts, server/routers/smiles-cas-enrichment.ts, server/routers/sparql-qid.ts, server/routers/sparql.ts, server/routers/storylines.ts, server/routers/therapeutic.ts, server/routers/tobacco.ts, server/routers/wikidata-kg.ts, server/routers/wikidata.ts, server/smiles-cas-enrichment.ts, server/sources/rapprochements.ts, server/verifier-tidb.ts, server/wikidata.ts	server/data-cleanup.ts, server/db/analytics.ts, server/db/ifra.ts, server/db/import_export.ts, server/db/molecules-coconut.ts, server/db/molecules-flavornet.ts, server/db/molecules-pubchem.ts, server/db/molecules.ts, server/db/recettes.ts, server/db/tabacs.ts, server/import-utils.ts, server/routers/ai-enrich-molecule.ts, server/routers/data-cleanup.ts, server/routers/duplicates.ts, server/routers/lotus-enrichment.ts, server/routers/moleculeManager.ts, server/routers/molecules-admin.ts, server/routers/molecules-qid.ts, server/routers/pubchem-extended.ts, server/routers/pubchem-iupac.ts, server/routers/smiles-cas-enrichment.ts, server/routers/therapeutic.ts, server/routers/wikidata-kg.ts, server/routers/wikidata.ts, server/smiles-cas-enrichment.ts, server/wikidata.ts	server/db/recherche-rapide.ts, server/litterature/affichage.ts, server/litterature/file.ts, server/routers/import-export.ts, server/routers/import.ts, server/routers/plant-varieties.ts, server/routers/timeline.ts, server/sources/import.ts, tools/carte-des-references.ts
+molecules_recettes	schéma du 14.11	moleculesRecettes	oui	14	server/data-cleanup.ts, server/db-recettes-radar.ts, server/db-recommendations.ts, server/db/analytics.ts, server/db/graphs.ts, server/db/import_export.ts, server/db/materials.ts, server/db/molecules-recipes.ts, server/db/molecules.ts, server/db/recettes.ts, server/db/users.ts, server/enrich.ts, server/link-analysis.ts, server/routers/moleculeManager.ts	server/data-cleanup.ts, server/db/molecules-recipes.ts, server/db/recettes.ts, server/enrich.ts	server/routers/molecules-admin.ts, shared/recipeNetwork.ts
+ms_spectra	schéma du 14.11		oui	2	server/routers/raw-materials.ts, server/routers/tobacco.ts		
+notifications	schéma du 14.11	notifications	nommée	0			server/_core/services.ts, tools/carte-des-references.ts
+odor_descriptors	schéma du 14.11		oui	3	server/routers/descriptor-links.ts, server/routers/pred-o3.ts, server/routers/zenodo-term-comparator.ts	server/routers/pred-o3.ts	
+olfaction_memory	schéma du 14.11		nommée	0			tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+olfaction_memory_article_concepts	schéma du 14.11		nommée	0			tools/inventaire-bibliographie.ts
+olfaction_memory_article_sources	schéma du 14.11		nommée	0			tools/inventaire-bibliographie.ts
+olfaction_memory_sources	schéma du 14.11		nommée	0			tools/inventaire-bibliographie.ts
+olfactive_archives	schéma du 14.11	olfactiveArchives	nommée	0			tools/carte-des-references.ts
+olfactive_emissions	schéma du 14.11	olfactiveEmissions	oui	1	server/routers/olfactive-emissions.ts	server/routers/olfactive-emissions.ts	tools/carte-des-references.ts
+olfactive_experiences	schéma du 14.11		oui	1	server/routers/olfactive-experiences.ts	server/routers/data-cleanup.ts, server/routers/olfactive-experiences.ts	
+olfactory_memories	schéma du 14.11		non	0			
+olfactory_term_pilot_finalizations	schéma du 14.11	olfactoryTermPilotFinalizations	oui	1	server/routers/zenodo-olfactory-pilot.ts	server/routers/zenodo-olfactory-pilot.ts	
+olfactory_term_pilot_proposals	schéma du 14.11	olfactoryTermPilotProposals	oui	2	server/routers/zenodo-olfactory-pilot.ts, server/routers/zenodo-term-comparator.ts	server/routers/zenodo-olfactory-pilot.ts	tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+olfactory_term_pilot_reviews	schéma du 14.11	olfactoryTermPilotReviews	oui	2	server/routers/zenodo-olfactory-pilot.ts, server/routers/zenodo-term-comparator.ts	server/routers/zenodo-olfactory-pilot.ts	
+olfactory_traditions	schéma du 14.11	olfactoryTraditions	oui	2	server/db/bibliography.ts, server/db/civilisations.ts	server/db/civilisations.ts	
+partner_institutions	schéma du 14.11		non	0			
+perfumum_fellowships	schéma du 14.11		non	0			
+perfumum_fermentation_runs	schéma du 14.11		non	0			
+perfumum_gcms_runs	schéma du 14.11		non	0			
+perfumum_glossary	schéma du 14.11		non	0			
+perfumum_herbarium_samples	schéma du 14.11		non	0			
+perfumum_manuscripts	schéma du 14.11		non	0			
+perfumum_molecules	schéma du 14.11		non	0			
+perfumum_plant_molecules	schéma du 14.11		oui	1	server/bibliographie/base.ts		
+perfumum_plants	schéma du 14.11		non	0			
+perfumum_research_axes	schéma du 14.11		non	0			
+perique_compounds	schéma du 14.11	periqueCompounds	oui	1	server/routers/research.ts		
+perique_fermentation_stages	schéma du 14.11		oui	1	server/routers/tobacco.ts		
+perique_molecule_links	schéma du 14.11	periqueMoleculeLinks	oui	1	server/routers/research.ts		
+petrichor	schéma du 14.11	petrichor	oui	1	server/db/installations.ts		server/db/modification-history.ts, server/db/molecules-recipes.ts, server/db/recettes.ts, server/routers/recettes-inline.ts, shared/gammes.ts
+petrichor_experimental_accords	schéma du 14.11	petrichorExperimentalAccords	non	0			
+petrichor_molecules	schéma du 14.11	petrichorMolecules	non	0		server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+petrichor_recettes	schéma du 14.11	petrichorRecettes	non	0			
+petrichor_tabacs	schéma du 14.11	petrichorTabacs	non	0			
+plant_analyses	schéma du 14.11	plantAnalyses	oui	2	server/db/plants.ts, server/routers/plants-admin.ts	server/db/plants.ts	
+plant_contributions	schéma du 14.11	plantContributions	oui	1	server/db/plants-contributions.ts	server/db/plants-contributions.ts	server/routers/plants-admin.ts, tools/inventaire-bibliographie.ts
+plant_extractions	schéma du 14.11	plantExtractions	oui	2	server/db/plants-extraction-methods.ts, server/routers/extraction-methods-admin.ts	server/db/plants-extraction-methods.ts	server/routers/plants-admin.ts
+plant_geographic_zones	schéma du 14.11	plantGeographicZones	oui	1	server/db/terroirs.ts		server/routers/plants-admin.ts
+plant_molecules	schéma du 14.11	plantMolecules	oui	38	server/bibliographie/base.ts, server/data-cleanup.ts, server/db/catalogue-plantes.ts, server/db/couplesParPages.ts, server/db/graphs.ts, server/db/import_export.ts, server/db/molecules-orphans.ts, server/db/molecules-plant-sources.ts, server/db/molecules-signatures.ts, server/db/molecules.ts, server/db/parcours-olfactif.ts, server/db/plants-contributions.ts, server/db/plants-cross-search.ts, server/db/plants-profiles-search.ts, server/db/plants-terroirs.ts, server/db/plants-varieties.ts, server/db/plants.ts, server/db/recettes.ts, server/db/tabacs.ts, server/db/verifiableQueries.ts, server/link-analysis.ts, server/litterature/controle.ts, server/litterature/lotusEnMasse.ts, server/plant-composition-enrichment.ts, server/routers/audit.ts, server/routers/correlations.ts, server/routers/data-quality-remediation.ts, server/routers/data-quality.ts, server/routers/duplicates.ts, server/routers/knapsack.ts, server/routers/lotus-enrichment.ts, server/routers/lotus.ts, server/routers/moleculeManager.ts, server/routers/molecules-admin.ts, server/routers/p5data.ts, server/routers/plants-admin.ts, server/verifier-tidb.ts, tools/mesure-couples-lotus.ts	server/data-cleanup.ts, server/db/import_export.ts, server/db/molecules-plant-sources.ts, server/db/plants-contributions.ts, server/db/recettes.ts, server/litterature/controle.ts, server/litterature/lotusEnMasse.ts, server/plant-composition-enrichment.ts, server/routers/data-cleanup.ts, server/routers/duplicates.ts, server/routers/knapsack.ts, server/routers/lotus-enrichment.ts, server/routers/lotus.ts, server/routers/moleculeManager.ts	tools/inventaire-bibliographie.ts
+plant_perfumes	schéma du 14.11		oui	1	server/db/molecules.ts		server/routers/plants-admin.ts
+plant_samples	schéma du 14.11	plantSamples	oui	2	server/db/plants.ts, server/routers/plants-admin.ts	server/db/plants.ts	server/_core/publicView.ts, shared/domain-types.ts
+plant_terroirs	schéma du 14.11	plantTerroirs	oui	8	server/db/parcours-olfactif.ts, server/db/plants-contributions.ts, server/db/plants-cross-search.ts, server/db/plants-terroirs.ts, server/db/recettes.ts, server/routers/data-quality-remediation.ts, server/routers/plants-admin.ts, server/routers/territories-admin.ts	server/db/plants-contributions.ts, server/db/plants-terroirs.ts, server/routers/territories-admin.ts	
+plant_varieties	schéma du 14.11	plantVarieties	oui	3	server/db/couplesParPages.ts, server/routers/phylogeny.ts, server/routers/plants-admin.ts		
+plants	schéma du 14.11	plants	oui	82	server/bibliographie/base.ts, server/db/analytics.ts, server/db/bibliography.ts, server/db/catalogue-plantes.ts, server/db/civilisations.ts, server/db/couplesParPages.ts, server/db/genealogy.ts, server/db/import_export.ts, server/db/materials.ts, server/db/molecules-orphans.ts, server/db/molecules-plant-sources.ts, server/db/molecules.ts, server/db/parcours-olfactif.ts, server/db/plants-cannabis.ts, server/db/plants-conservation.ts, server/db/plants-contributions.ts, server/db/plants-cross-search.ts, server/db/plants-page.ts, server/db/plants-profiles-search.ts, server/db/plants-terpene-profiles.ts, server/db/plants-terroirs.ts, server/db/plants-varieties.ts, server/db/plants.ts, server/db/recettes.ts, server/db/tabacs.ts, server/db/terroirs.ts, server/db/users.ts, server/db/verifiableQueries.ts, server/enrich-koppen.ts, server/import-utils.ts, server/link-analysis.ts, server/litterature/controle.ts, server/litterature/lotusEnMasse.ts, server/plant-composition-enrichment.ts, server/routers/advanced-search.ts, server/routers/api-coverage.ts, server/routers/api-enrichments.ts, server/routers/audit.ts, server/routers/bibliography-export.ts, server/routers/bibliography-sources.ts, server/routers/bibliography.ts, server/routers/correlations.ts, server/routers/data-quality-remediation.ts, server/routers/data-quality.ts, server/routers/descriptor-links.ts, server/routers/duplicates.ts, server/routers/europeana.ts, server/routers/gbif-enrichment.ts, server/routers/gbif.ts, server/routers/genealogy.ts, server/routers/knapsack.ts, server/routers/koppen.ts, server/routers/laboratoire.ts, server/routers/lotus-enrichment.ts, server/routers/lotus.ts, server/routers/moleculeManager.ts, server/routers/ncbi-taxonomy.ts, server/routers/olfactive-emissions.ts, server/routers/olfactive-experiences.ts, server/routers/p5data.ts, server/routers/phylo-batch.ts, server/routers/phylogeny.ts, server/routers/plants-admin.ts, server/routers/plants.ts, server/routers/powo-kew.ts, server/routers/pred-o3-bulk-import.ts, server/routers/resin-maturation.ts, server/routers/resin-tobacco-recipes.ts, server/routers/sparql-qid.ts, server/routers/sparql.ts, server/routers/storylines.ts, server/routers/taxonomy-enrichment.ts, server/routers/territories-admin.ts, server/routers/variety-images.ts, server/routers/wikidata-kg.ts, server/routers/wikidata-phylo.ts, server/routers/wikidata-sync.ts, server/routers/wikidata.ts, server/routers/wikimedia-images.ts, server/sources/rapprochements.ts, server/verifier-tidb.ts, server/wikidata.ts	server/db/import_export.ts, server/db/plants-conservation.ts, server/db/plants-contributions.ts, server/db/plants.ts, server/enrich-koppen.ts, server/routers/ai-enrich-plant.ts, server/routers/duplicates.ts, server/routers/europeana.ts, server/routers/gbif-enrichment.ts, server/routers/gbif.ts, server/routers/koppen.ts, server/routers/lotus-enrichment.ts, server/routers/ncbi-taxonomy.ts, server/routers/phylo-batch.ts, server/routers/plants-admin.ts, server/routers/powo-kew.ts, server/routers/taxonomy-enrichment.ts, server/routers/wikidata-phylo.ts, server/routers/wikidata-sync.ts, server/routers/wikidata.ts, server/routers/wikimedia-images.ts, server/wikidata.ts	server/bibliographie/dictionnaire.ts, server/db/recherche-rapide.ts, server/litterature/affichage.ts, server/litterature/file.ts, server/routers/import-export.ts, server/routers/timeline.ts, shared/domain-types.ts, tools/carte-des-references.ts
+projets_artistiques	schéma du 14.11		non	0			
+protocol_steps	schéma du 14.11		non	0			
+prototype_chemical_families	schéma du 14.11	prototypeChemicalFamilies	oui	2	server/db/graphs.ts, server/db/prototypes.ts		
+prototype_laboratoire	schéma du 14.11	prototypeLaboratoire	non	0			
+prototype_molecules	schéma du 14.11	prototypeMolecules	nommée	0		server/routers/data-cleanup.ts, server/routers/duplicates.ts	server/data-cleanup.ts
+prototypes	schéma du 14.11	prototypes	oui	4	server/db/analytics.ts, server/db/bibliography.ts, server/db/graphs.ts, server/db/prototypes.ts		
+publication_extraction_methods	schéma du 14.11	publicationExtractionMethods	oui	1	server/routers/bibliography-sources.ts	server/routers/bibliography-sources.ts	tools/inventaire-bibliographie.ts
+publication_methods	schéma du 14.11	publicationMethods	nommée	0			tools/inventaire-bibliographie.ts
+publication_molecule_links	schéma du 14.11	publicationMoleculeLinks	oui	2	server/bibliographie/base.ts, server/routers/research.ts		tools/inventaire-bibliographie.ts
+publication_molecules	schéma du 14.11	publicationMolecules	oui	1	server/bibliographie/base.ts	server/routers/data-cleanup.ts, server/routers/duplicates.ts	tools/inventaire-bibliographie.ts
+publication_researchers	schéma du 14.11	publicationResearchers	nommée	0			tools/inventaire-bibliographie.ts
+publication_transformations	schéma du 14.11	publicationTransformations	nommée	0			tools/inventaire-bibliographie.ts
+pyrazines	schéma du 14.11	pyrazines	non	0			
+pyrfume_datasets	schéma du 14.11	pyrfumeDatasets	oui	2	server/routers/goodscents.ts, server/routers/pyrfume.ts	server/routers/goodscents.ts, server/routers/pyrfume.ts	tools/inventaire-bibliographie.ts
+pyrfume_embeddings	schéma du 14.11	pyrfumeEmbeddings	oui	1	server/routers/pyrfume.ts		
+pyrfume_ifra_restrictions	schéma du 14.11	pyrfumeIfraRestrictions	oui	1	server/routers/pyrfume.ts		
+pyrfume_molecule_mapping	schéma du 14.11	pyrfumeMoleculeMapping	oui	1	server/routers/pyrfume.ts	server/routers/pyrfume.ts	
+pyrfume_olfactory_descriptors	schéma du 14.11	pyrfumeOlfactoryDescriptors	oui	2	server/routers/goodscents.ts, server/routers/pyrfume.ts	server/routers/goodscents.ts, server/routers/pyrfume.ts	
+pyrolysis_transformations	schéma du 14.11	pyrolysisTransformations	oui	1	server/db/tabacs.ts		
+rapprochements_proposes	2026-12-11-lot-l2-sources-de-ted.sql	rapprochementsProposes	oui	2	server/sources/doiParTitre.ts, server/sources/rapprochements.ts	server/sources/doiParTitre.ts, server/sources/rapprochements.ts	tools/carte-des-references.ts
+raw_material_molecules	schéma du 14.11	rawMaterialMolecules	oui	5	server/db/materials.ts, server/db/molecules-raw-materials.ts, server/db/plants-profiles-search.ts, server/db/terroirs.ts, server/routers/raw-materials.ts	server/db/molecules-raw-materials.ts, server/routers/data-cleanup.ts, server/routers/duplicates.ts	tools/carte-des-references.ts
+raw_material_plants	schéma du 14.11	rawMaterialPlants	nommée	0			server/routers/plants-admin.ts
+raw_materials	schéma du 14.11	rawMaterials	oui	5	server/import-utils.ts, server/routers/ai-enrich-raw-material.ts, server/routers/data-cleanup.ts, server/routers/raw-materials-inline.ts, server/routers/raw-materials.ts	server/routers/ai-enrich-raw-material.ts, server/routers/data-cleanup.ts, server/routers/raw-materials.ts	tools/carte-des-references.ts
+recette_molecules	schéma du 14.11	recetteMolecules	oui	3	server/routers/moleculeManager.ts, server/routers/molecules.ts, server/routers/research.ts	server/routers/data-cleanup.ts, server/routers/duplicates.ts	server/db/recettes.ts, server/routers/molecules-admin.ts, shared/recipeNetwork.ts
+recette_raw_materials	schéma du 14.11	recetteRawMaterials	non	0			
+recette_tabac_associations	schéma du 14.11	recetteTabacAssociations	non	0			
+recettes	schéma du 14.11	recettes	oui	24	server/db-recettes-radar.ts, server/db-recommendations.ts, server/db/analytics.ts, server/db/bibliography.ts, server/db/civilisations.ts, server/db/graphs.ts, server/db/import_export.ts, server/db/materials.ts, server/db/molecules-recipes.ts, server/db/molecules.ts, server/db/recettes.ts, server/db/terroirs.ts, server/db/users.ts, server/enrich.ts, server/import-utils.ts, server/link-analysis.ts, server/routers/bibliography-export.ts, server/routers/data-quality.ts, server/routers/laboratoire.ts, server/routers/molecules.ts, server/routers/research.ts, server/routers/resin-tobacco-recipes.ts, server/routers/sparql.ts, server/routers/storylines.ts	server/db/recettes.ts	server/db/recherche-rapide.ts, server/routers/import-export.ts, server/routers/import.ts, tools/carte-des-references.ts
+recettes_formules_reference	schéma du 14.11	recettesFormulesReference	oui	1	server/db/recettes.ts		tools/inventaire-bibliographie.ts
+recherche_radicale	schéma du 14.11	rechercheRadicale	non	0			
+recipe_contributions	schéma du 14.11		oui	1	server/routers/recipe-contributions.ts	server/routers/recipe-contributions.ts	tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+recipe_versions	schéma du 14.11	recipeVersions	non	0			
+reference_citations	schéma du 14.11	referenceCitations	oui	1	server/verifier-tidb.ts		tools/inventaire-bibliographie.ts
+reference_entity_links	schéma du 14.11	referenceEntityLinks	oui	3	server/bibliographie/base.ts, server/db/bibliography.ts, server/verifier-tidb.ts		tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+reference_notes	schéma du 14.11	referenceNotes	oui	1	server/db/bibliography.ts	server/db/bibliography.ts	tools/inventaire-bibliographie.ts
+reference_tags	schéma du 14.11	referenceTags	oui	1	server/db/bibliography.ts	server/db/bibliography.ts	tools/inventaire-bibliographie.ts
+regions	schéma du 14.11		nommée	0			server/import-utils.ts, server/routers/import-export.ts
+research_axes	schéma du 14.11	researchAxes	oui	6	deploy/axes-ted.mjs, server/bibliographie/base.ts, server/db/bibliography.ts, server/db/research_axes.ts, server/litterature/controle.ts, server/routers/bibliography-export.ts	deploy/axes-ted.mjs, server/db/research_axes.ts	server/litterature/file.ts
+research_axes_innovants	schéma du 14.11		non	0			
+research_axis_nez	schéma du 14.11		non	0			
+research_claims	schéma du 14.11	researchClaims	oui	1	server/routers/research.ts		tools/inventaire-bibliographie.ts
+research_content	schéma du 14.11		non	0			
+research_edges	schéma du 14.11		nommée	0			tools/carte-des-references.ts
+research_entries	schéma du 14.11	researchEntries	oui	1	server/db/research_axes.ts	server/db/research_axes.ts	tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+research_entry_axes	schéma du 14.11		non	0			
+research_entry_sources	schéma du 14.11		nommée	0			tools/inventaire-bibliographie.ts
+research_entry_tags	schéma du 14.11		non	0			
+research_institutions	schéma du 14.11	researchInstitutions	oui	1	server/routers/research.ts		
+research_publications	schéma du 14.11	researchPublications	oui	3	server/bibliographie/base.ts, server/routers/bibliography-sources.ts, server/routers/research.ts		tools/inventaire-bibliographie.ts
+research_sources	schéma du 14.11	researchSources	oui	1	server/routers/research.ts		tools/inventaire-bibliographie.ts
+research_tags	schéma du 14.11		non	0			
+research_timeline	schéma du 14.11	researchTimeline	oui	1	server/db/glossary.ts		
+researcher_institutions	schéma du 14.11	researcherInstitutions	non	0			
+researchers	schéma du 14.11	researchers	oui	1	server/routers/research.ts		tools/inventaire-bibliographie.ts
+sample_images	schéma du 14.11	sampleImages	non	0			
+saved_formulas	schéma du 14.11	savedFormulas	oui	1	server/db/users.ts	server/db/users.ts	
+scent_blends	schéma du 14.11		non	0			
+seasonal_variations	schéma du 14.11		oui	1	server/routers/plants.ts		
+sensory_scales	schéma du 14.11	sensoryScales	non	0			
+shared_collections	schéma du 14.11	sharedCollections	oui	1	server/db/users.ts	server/db/users.ts	tools/carte-des-references.ts
+situated_smells	schéma du 14.11	situatedSmells	oui	1	server/db/terroirs.ts		
+soil_analyses	schéma du 14.11		oui	2	server/db/tabacs.ts, server/routers/tobacco.ts		
+source_article_nez	schéma du 14.11		nommée	0			tools/inventaire-bibliographie.ts
+sources_import_journal	2026-12-11-lot-l2-sources-de-ted.sql	sourcesImportJournal	oui	1	server/routers/sources-ted.ts	server/sources/import.ts	
+sources_imports	2026-12-11-lot-l2-sources-de-ted.sql	sourcesImports	oui	1	server/routers/sources-ted.ts	server/sources/import.ts	
+sparql_cache	schéma du 14.11	sparqlCache	oui	1	server/routers/sparql.ts	server/routers/sparql.ts	
+sparql_saved_queries	schéma du 14.11	sparqlSavedQueries	oui	1	server/routers/sparql-saved-queries.ts	server/routers/sparql-saved-queries.ts	tools/carte-des-references.ts
+story_elements	schéma du 14.11	storyElements	oui	1	server/routers/storylines.ts	server/routers/storylines.ts	tools/carte-des-references.ts
+storylines	schéma du 14.11	storylines	oui	1	server/routers/storylines.ts	server/routers/storylines.ts	tools/carte-des-references.ts
+supplier_alternative_links	schéma du 14.11		non	0			
+sustainable_alternatives	schéma du 14.11	sustainableAlternatives	nommée	0			server/db/terroirs.ts, server/routers/plants-conservation.ts
+synergies	schéma du 14.11	synergies	oui	1	server/db/accords.ts	server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+tabac_accords	schéma du 14.11	tabacAccords	non	0			
+tabac_civilisations	schéma du 14.11	tabacCivilisations	non	0			
+tabac_molecule_links	schéma du 14.11	tabacMoleculeLinks	oui	2	server/db/tabacs.ts, server/routers/tobacco.ts		
+tabac_molecules	schéma du 14.11	tabacMolecules	non	0		server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+tabac_terroir_links	schéma du 14.11	tabacTerroirLinks	oui	2	server/db/tabacs.ts, server/routers/data-quality.ts		
+tabacs	schéma du 14.11	tabacs	oui	5	server/db/accords.ts, server/db/tabacs.ts, server/routers/data-quality.ts, server/routers/olfactive-emissions.ts, server/routers/tobacco.ts		tools/carte-des-references.ts
+tasting_notes	schéma du 14.11	tastingNotes	non	0			
+technical_protocols	schéma du 14.11		oui	1	server/routers/protocols.ts		tools/carte-des-references.ts
+temperature_zones	schéma du 14.11		oui	1	server/db/tabacs.ts		
+termes	2026-12-11-lot-l2-sources-de-ted.sql	termes	oui	2	server/sources/import.ts, server/sources/rapprochements.ts		server/sources/paquet.ts, tools/carte-des-references.ts
+terp_profile_molecules	schéma du 14.11	terpProfileMolecules	oui	2	server/db/molecules-terpene-profiles.ts, server/db/recettes.ts	server/db/molecules-terpene-profiles.ts, server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+terp_profile_plants	schéma du 14.11	terpProfilePlants	oui	1	server/db/plants-terpene-profiles.ts	server/db/plants-terpene-profiles.ts	server/routers/plants-admin.ts
+terp_profiles	schéma du 14.11	terpProfiles	oui	3	server/db/analytics.ts, server/db/recettes.ts, server/db/terpenes.ts	server/db/terpenes.ts	
+terpene_comparison_profiles	schéma du 14.11	terpeneComparisonProfiles	oui	1	server/db/tabacs.ts	server/db/tabacs.ts	
+terpene_synergies	schéma du 14.11	terpeneSynergies	oui	3	server/db/accords.ts, server/db/research_axes.ts, server/db/tabacs.ts	server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+terroir_contributions	schéma du 14.11		oui	1	server/routers/terroir-contributions.ts	server/routers/terroir-contributions.ts	tools/inventaire-bibliographie.ts
+terroir_specialties	schéma du 14.11	terroirSpecialties	oui	2	server/db/plants-terroirs.ts, server/db/terroirs.ts	server/db/terroirs.ts	
+terroirs	schéma du 14.11	terroirs	oui	20	server/db/analytics.ts, server/db/bibliography.ts, server/db/civilisations.ts, server/db/materials.ts, server/db/parcours-olfactif.ts, server/db/plants-contributions.ts, server/db/plants-cross-search.ts, server/db/plants-terroirs.ts, server/db/plants.ts, server/db/recettes.ts, server/db/tabacs.ts, server/db/terroirs.ts, server/import-utils.ts, server/link-analysis.ts, server/routers/advanced-search.ts, server/routers/bibliography-export.ts, server/routers/data-quality-remediation.ts, server/routers/territories-admin.ts, server/routers/terroir-contributions.ts, server/routers/variety-images.ts	server/db/plants-terroirs.ts, server/routers/territories-admin.ts	server/routers/import-export.ts, shared/domain-types.ts, tools/carte-des-references.ts
+text_fragments	schéma du 14.11		non	0			
+thematic_axes	schéma du 14.11	thematicAxes	oui	2	deploy/axes-ted.mjs, server/sources/rapprochements.ts		
+theme_axe	2026-12-11-lot-l2-sources-de-ted.sql	themeAxe	oui	1	deploy/axes-ted.mjs	deploy/axes-ted.mjs	tools/carte-des-references.ts
+tissue_culture_lines	schéma du 14.11		non	0			
+tobacco_additives	schéma du 14.11	tobaccoAdditives	non	0			
+tobacco_blends	schéma du 14.11		non	0			
+tobacco_cannabis_accord_recettes	schéma du 14.11		non	0			
+tobacco_cannabis_accords	schéma du 14.11	tobaccoCannabisAccords	non	0			
+tobacco_cigarettes	schéma du 14.11		oui	2	server/db/tabacs.ts, server/routers/tobacco.ts		
+tobacco_compounds	schéma du 14.11		oui	2	server/db/tabacs.ts, server/routers/tobacco.ts		
+tobacco_extinct_varieties	schéma du 14.11		non	0			
+tobacco_formula_installations	schéma du 14.11	tobaccoFormulaInstallations	non	0			
+tobacco_formulas	schéma du 14.11	tobaccoFormulas	non	0			
+tobacco_hybrids	schéma du 14.11		non	0			
+tobacco_landraces	schéma du 14.11		oui	2	server/db/tabacs.ts, server/routers/tobacco.ts		
+tobacco_varieties	schéma du 14.11	tobaccoVarieties	non	0			
+tps_gene_molecules	schéma du 14.11	tpsGeneMolecules	oui	2	server/db/molecules-tps-genes.ts, server/routers/research.ts	server/db/molecules-tps-genes.ts, server/routers/data-cleanup.ts, server/routers/duplicates.ts, server/routers/research.ts	tools/inventaire-bibliographie.ts
+tps_genes	schéma du 14.11	tpsGenes	oui	2	server/db/molecules-tps-genes.ts, server/routers/research.ts		
+tps_molecule_links	schéma du 14.11		non	0			
+trade_routes	schéma du 14.11		non	0			
+traditions_olfactives	schéma du 14.11	traditionsOlfactives	oui	1	server/routers/olfactive-archives.ts		tools/carte-des-references.ts
+transformation_recipe_impacts	schéma du 14.11	transformationRecipeImpacts	oui	1	server/routers/research.ts	server/routers/research.ts	
+user_favorites	schéma du 14.11	userFavorites	oui	1	server/db/users.ts	server/db/users.ts, server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+user_notes	schéma du 14.11	userNotes	oui	1	server/db/users.ts	server/db/users.ts	tools/carte-des-references.ts
+users	schéma du 14.11	users	oui	1	server/db/core.ts	server/db/core.ts	
+v3_reference_tag_links	schéma du 14.11	v3ReferenceTagLinks	oui	1	server/db/bibliography.ts	server/db/bibliography.ts	tools/inventaire-bibliographie.ts
+v3_references	schéma du 14.11	v3References	oui	5	server/bibliographie/base.ts, server/db/bibliography.ts, server/db/research_axes.ts, server/routers/v3-migration.ts, server/verifier-tidb.ts	server/db/bibliography.ts, server/routers/v3-migration.ts	tools/inventaire-bibliographie.ts
+varieties	schéma du 14.11		oui	1	server/routers/phylogeny.ts		
+variety_genealogy	schéma du 14.11	varietyGenealogy	oui	4	server/db/genealogy.ts, server/routers/genealogy.ts, server/routers/moleculeManager.ts, server/routers/phylogeny.ts	server/db/genealogy.ts	
+variety_historical_records	schéma du 14.11		non	0			
+variety_images	schéma du 14.11	varietyImages	oui	1	server/routers/variety-images.ts	server/routers/variety-images.ts, server/routers/wikidata-sync.ts	
+variety_molecular_profiles	schéma du 14.11		non	0			
+variety_molecules	schéma du 14.11		nommée	0			tools/inventaire-bibliographie.ts
+verified_suppliers	schéma du 14.11		non	0			
+volcanique	schéma du 14.11	volcanique	oui	1	server/db/installations.ts		server/db/analytics.ts, server/db/modification-history.ts, server/db/molecules-recipes.ts, server/db/recettes.ts, server/routers/recettes-inline.ts, shared/gammes.ts
+volcanique_experimental_accords	schéma du 14.11	volcaniqueExperimentalAccords	non	0			
+volcanique_molecules	schéma du 14.11	volcaniqueMolecules	non	0		server/routers/data-cleanup.ts, server/routers/duplicates.ts	
+volcanique_recettes	schéma du 14.11	volcaniqueRecettes	non	0			
+volcanique_tabacs	schéma du 14.11	volcaniqueTabacs	non	0			
+vr_scenes	schéma du 14.11		non	0			
