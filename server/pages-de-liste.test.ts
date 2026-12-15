@@ -115,7 +115,9 @@ describe("pages de liste dans le navigateur, base à l'échelle", () => {
   it("/bibliographie : 48 références, puis la suite, puis une recherche", { timeout: 120_000 }, async ctx => {
     if (molecules < SCALE_MIN_MOLECULES) ctx.skip();
     const [cherchee] = await withMysqlConnection(async conn => {
-      const [rows] = await conn.query("SELECT title FROM bibliography_entries ORDER BY id LIMIT 1 OFFSET 36");
+      // La dernière fiche : à 7 000 fiches synthétiques (finitions L3), « title-37 » se retrouvait
+      // dans 111 titres (title-370, title-3700…) et sortait des 48 premières réponses.
+      const [rows] = await conn.query("SELECT title FROM bibliography_entries ORDER BY id DESC LIMIT 1");
       return rows as Array<{ title: string }>;
     });
     const context = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
