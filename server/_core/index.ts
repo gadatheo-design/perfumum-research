@@ -17,6 +17,7 @@ import { registerAccessGate } from "./accessGate";
 import { registerCompression } from "./compression";
 import { closeAllPools } from "../db/mysqlPool";
 import { demarrerFileAutomatique } from "../litterature/file";
+import { marquerLotsInterrompus } from "../litterature/travaux";
 import {
   registerErrorHandler,
   registerHttpLogging,
@@ -167,6 +168,17 @@ async function startServer() {
       env: process.env.NODE_ENV ?? "development",
     });
   });
+
+  // 15.12 : un lot de litterature_lots encore « en cours » ne tourne plus (les travaux de fond
+  // vivent en mémoire) ; il passe « interrompu », et la page propose « Reprendre ». Sans la table
+  // (base sans la migration du lot L3), rien n'est fait.
+  if (process.env.DATABASE_URL) void marquerLotsInterrompus()
+    .then(ids => {
+      if (ids.length) logger.info("lots de littérature interrompus par le redémarrage", { lots: ids.join(", ") });
+    })
+    .catch(err => {
+      if ((err as { code?: string })?.code !== "ER_NO_SUCH_TABLE") logger.warn("lots de littérature : état au démarrage non vérifié", { erreur: err instanceof Error ? err.message : String(err) });
+    });
 
   // Lot L3 : passage horaire de la file des liens de littérature, seulement si
   // LITTERATURE_FILE_AUTO=1 (inactif sinon ; la page d'administration le lance à la main).

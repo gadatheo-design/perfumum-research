@@ -35,8 +35,8 @@ import {
   type ModeMethode,
 } from "./commun";
 import { ficheDepuisOpenAlex, indexDesFiches } from "./fiches";
-import { lancerEnFond, liberer, noterAvancement, reserver } from "./travaux";
-import { sorteDErreurLotus, type SorteDErreurLotus } from "../../shared/lectureLotus";
+import { estEnCours, lancerEnFond, liberer, noterAvancement, reserver } from "./travaux";
+import { lectureApplicable, sorteDErreurLotus, type SorteDErreurLotus } from "../../shared/lectureLotus";
 
 export const LIMITE_LOTUS_PAR_PLANTE = 3_000;
 export const PAUSE_ENTRE_PLANTES_MS = 2_000;
@@ -108,8 +108,9 @@ export async function lireLotus(lotId: number, opts: OptionsLecture): Promise<Co
   const sorte = "lotus-lecture";
   if (!reserver(sorte)) throw new Error("Une lecture de LOTUS tourne déjà.");
   try {
-    const lot = await withMysqlConnection(conn => requete(conn, "SELECT comptes FROM litterature_lots WHERE id = ? AND nature = 'lotus-lecture'", [lotId]));
+    const lot = await withMysqlConnection(conn => requete(conn, "SELECT etat, comptes FROM litterature_lots WHERE id = ? AND nature = 'lotus-lecture'", [lotId]));
     if (!lot[0]) throw new Error(`Lot de lecture ${lotId} introuvable.`);
+    if (texte(lot[0].etat) === "abandonné") throw new LectureAbandonnee(lotId);
     const comptes = (typeof lot[0].comptes === "string" ? JSON.parse(lot[0].comptes) : lot[0].comptes) as { plantes?: number[] | null } | null;
     const seulement = opts.plantes ?? comptes?.plantes ?? undefined;
     const plantes = await withMysqlConnection(conn => plantesALire(conn, seulement ?? undefined));
@@ -206,13 +207,59 @@ export async function lireLotus(lotId: number, opts: OptionsLecture): Promise<Co
       return resultat;
     });
   } catch (err) {
-    await withMysqlConnection(conn =>
-      conn.query("UPDATE litterature_lots SET etat = 'interrompu', note = ? WHERE id = ?", [`Interrompue : ${err instanceof Error ? err.message : String(err)}`.slice(0, 1000), lotId])
-    ).catch(() => undefined);
+    if (!(err instanceof LectureAbandonnee)) {
+      await withMysqlConnection(conn =>
+        conn.query("UPDATE litterature_lots SET etat = 'interrompu', note = ? WHERE id = ?", [`Interrompue : ${err instanceof Error ? err.message : String(err)}`.slice(0, 1000), lotId])
+      ).catch(() => undefined);
+    }
     throw err;
   } finally {
     liberer(sorte);
   }
+}
+
+/** Une lecture abandonnée ne se reprend pas (15.12). */
+export class LectureAbandonnee extends Error {
+  constructor(lotId: number) {
+    super(`La lecture de LOTUS ${lotId} est abandonnée : elle ne se reprend pas. Lancer une lecture nouvelle.`);
+  }
+}
+
+/** Pourquoi une reprise serait refusée ; null si elle peut se faire. */
+export async function refusDeReprise(lotId: number): Promise<string | null> {
+  return withMysqlConnection(async conn => {
+    const [lot] = await requete(conn, "SELECT etat FROM litterature_lots WHERE id = ? AND nature = 'lotus-lecture'", [lotId]);
+    if (!lot) return `Lecture de LOTUS ${lotId} introuvable.`;
+    if (texte(lot.etat) === "abandonné") return new LectureAbandonnee(lotId).message;
+    return null;
+  });
+}
+
+/**
+ * « Abandonner » (15.12) : une lecture interrompue qu'on ne reprendra pas. Son lot passe
+ * « abandonné » (il reste, avec sa note) ; ses lignes de travail (litterature_lotus_enonces,
+ * litterature_lotus_lectures) sont effacées : ce sont des tables de travail, rien des données du
+ * site n'en dépend tant que la lecture n'a pas été appliquée, et une lecture pas finie ne
+ * s'applique pas. Refusé pour une lecture finie (elle s'applique) et pendant une lecture.
+ */
+export async function abandonnerLecture(lotId: number, maintenant: Date = new Date()): Promise<{ lotId: number; etat: "abandonné"; lignesEffacees: number }> {
+  if (estEnCours("lotus-lecture")) throw new Error("Une lecture de LOTUS tourne : attendre sa fin, ou l'arrêt du service.");
+  return withMysqlConnection(async conn => {
+    const [lot] = await requete(conn, "SELECT etat FROM litterature_lots WHERE id = ? AND nature = 'lotus-lecture'", [lotId]);
+    if (!lot) throw new Error(`Lecture de LOTUS ${lotId} introuvable.`);
+    const etat = texte(lot.etat);
+    if (etat === "abandonné") throw new Error(`La lecture ${lotId} est déjà abandonnée.`);
+    if (lectureApplicable(etat)) throw new Error(`La lecture ${lotId} est finie : elle s'applique, elle ne s'abandonne pas.`);
+    const [e] = await conn.query("DELETE FROM litterature_lotus_enonces WHERE lot_id = ?", [lotId]);
+    const [l] = await conn.query("DELETE FROM litterature_lotus_lectures WHERE lot_id = ?", [lotId]);
+    const lignesEffacees = Number((e as { affectedRows: number }).affectedRows) + Number((l as { affectedRows: number }).affectedRows);
+    const quand = maintenant.toISOString().slice(0, 16).replace("T", " ");
+    await conn.query(
+      "UPDATE litterature_lots SET etat = 'abandonné', fini_le = CURRENT_TIMESTAMP, note = CONCAT_WS(' — ', NULLIF(note, ''), ?) WHERE id = ?",
+      [`Abandonnée le ${quand} (UTC) ; ${lignesEffacees} lignes de travail effacées`, lotId]
+    );
+    return { lotId, etat: "abandonné" as const, lignesEffacees };
+  });
 }
 
 /** Lance la lecture sans l'attendre (la page suit l'avancement). */
@@ -485,11 +532,23 @@ export type OptionsApplication = {
 
 export type ResultatApplication = { lotId: number; comptes: Record<string, number>; coutUsd: number; appelsOpenAlex: number; journal: LigneJournal[] };
 
+/** « Appliquer » refusé : la lecture n'est pas finie. */
+export class LecturePasFinie extends Error {
+  constructor(lotId: number, etat: string) {
+    super(
+      etat === "abandonné"
+        ? `La lecture ${lotId} est abandonnée, elle n'est pas finie : elle ne s'applique pas.`
+        : `La lecture ${lotId} n'est pas finie (« ${etat} ») : attendre sa fin, ou la reprendre.`
+    );
+  }
+}
+
 export async function preparerApplication(lectureLotId: number, userId: number | null): Promise<number> {
   return withMysqlConnection(async conn => {
     const [lot] = await requete(conn, "SELECT etat FROM litterature_lots WHERE id = ? AND nature = 'lotus-lecture'", [lectureLotId]);
     if (!lot) throw new Error(`Lecture de LOTUS ${lectureLotId} introuvable.`);
-    if (texte(lot.etat) === "en cours") throw new Error("La lecture n'est pas finie : attendre sa fin, ou la reprendre.");
+    // Seule une lecture finie s'applique (15.12) : une lecture en cours, interrompue ou abandonnée est refusée.
+    if (!lectureApplicable(texte(lot.etat))) throw new LecturePasFinie(lectureLotId, texte(lot.etat));
     return creerLot(conn, { nature: "lotus-application", methode: "A", userId, note: `D'après la lecture de LOTUS n° ${lectureLotId}` });
   });
 }

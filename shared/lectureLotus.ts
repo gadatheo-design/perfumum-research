@@ -35,15 +35,27 @@ export function sorteDErreurLotus(message: string | null | undefined): SorteDErr
   return "autre";
 }
 
+/** Seule une lecture finie s'applique : jamais une lecture en cours, interrompue ou abandonnée (15.12). */
+export function lectureApplicable(etat: string): boolean {
+  return etat === "fini";
+}
+
+export type ActionsDeLaLecture = { reprendre: boolean; relireErreurs: boolean; abandonner: boolean; appliquer: boolean };
+
 /**
  * Les boutons d'une lecture. `tourne` : le service la fait tourner en ce moment.
  * - « Reprendre » : une lecture pas finie (interrompue, ou « en cours » mais arrêtée par un
  *   redémarrage). Elle saute les plantes lues et relit celles en erreur.
+ * - « Abandonner » (15.12) : la même lecture, qu'on ne reprendra pas. Elle passe « abandonné » et
+ *   ses lignes de travail sont effacées.
  * - « Relire les plantes en erreur » : une lecture finie qui a des plantes en erreur. Seules
  *   celles-là sont relues.
+ * - « Appliquer » : une lecture finie, seulement.
+ * Une lecture abandonnée n'offre rien.
  */
-export function actionsDeLaLecture(l: { etat: string; erreurs: number; tourne: boolean }): { reprendre: boolean; relireErreurs: boolean } {
-  if (l.tourne) return { reprendre: false, relireErreurs: false };
-  if (l.etat !== "fini") return { reprendre: true, relireErreurs: false };
-  return { reprendre: false, relireErreurs: l.erreurs > 0 };
+export function actionsDeLaLecture(l: { etat: string; erreurs: number; tourne: boolean }): ActionsDeLaLecture {
+  const rien = { reprendre: false, relireErreurs: false, abandonner: false, appliquer: false };
+  if (l.tourne || l.etat === "abandonné") return rien;
+  if (!lectureApplicable(l.etat)) return { ...rien, reprendre: true, abandonner: true };
+  return { ...rien, relireErreurs: l.erreurs > 0, appliquer: true };
 }

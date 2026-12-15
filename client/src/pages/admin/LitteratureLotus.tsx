@@ -11,6 +11,10 @@
  * Une plante dont Wikidata n'a pas répondu reste « en erreur » (14.12) : la liste dit la sorte de
  * chaque erreur ; « Reprendre » (lecture pas finie) et « Relire les plantes en erreur » (lecture
  * finie) les relisent.
+ *
+ * Une lecture tuée par un redémarrage passe « interrompu » au démarrage du service (15.12) :
+ * « Reprendre » la finit, « Abandonner » la ferme (ses lignes de travail sont effacées).
+ * « Appliquer » ne part que d'une lecture finie.
  */
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,8 +22,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
-import { AlertTriangle, Eye, Loader2, Play, RotateCw } from "lucide-react";
-import { SORTES_D_ERREUR_LOTUS } from "@shared/lectureLotus";
+import { AlertTriangle, Ban, Eye, Loader2, Play, RotateCw } from "lucide-react";
+import { SORTES_D_ERREUR_LOTUS, lectureApplicable } from "@shared/lectureLotus";
 import { useState } from "react";
 import { EnTeteLitterature, Erreur, JournalDuLot, dateHeure, usd } from "./litterature/commun";
 
@@ -145,11 +149,17 @@ function Apercu({ lectureLotId, onApplique }: { lectureLotId: number; onApplique
               </div>
             )}
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => appliquer.mutate({ lotId: lectureLotId })} disabled={appliquer.isPending || a.etatLecture === "en cours"}>
+              <Button onClick={() => appliquer.mutate({ lotId: lectureLotId })} disabled={appliquer.isPending || !lectureApplicable(a.etatLecture)}>
                 {appliquer.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" aria-hidden /> : <Play className="h-4 w-4 mr-2" aria-hidden />}
                 Appliquer
               </Button>
             </div>
+            {!lectureApplicable(a.etatLecture) && (
+              <p className="text-sm text-muted-foreground">
+                Seule une lecture finie s'applique : celle-ci est « {a.etatLecture} ».
+                {a.etatLecture !== "abandonné" && " La reprendre, ou l'abandonner."}
+              </p>
+            )}
             <Erreur erreur={appliquer.error} />
           </>
         )}
@@ -164,6 +174,7 @@ export default function LitteratureLotus() {
   const lots = trpc.litterature.lots.liste.useQuery({ page: 1 }, { refetchInterval: 5000, retry: false });
   const lancer = trpc.litterature.lotus.lancerLecture.useMutation({ onSuccess: () => utils.litterature.lotus.lectures.invalidate() });
   const reprendre = trpc.litterature.lotus.reprendreLecture.useMutation({ onSuccess: () => utils.litterature.lotus.lectures.invalidate() });
+  const abandonner = trpc.litterature.lotus.abandonnerLecture.useMutation({ onSuccess: () => utils.litterature.lotus.lectures.invalidate() });
   const relire = trpc.litterature.lotus.relireErreurs.useMutation({
     onSuccess: () => {
       utils.litterature.lotus.lectures.invalidate();
@@ -201,7 +212,7 @@ export default function LitteratureLotus() {
                 Lancer une lecture
               </Button>
             </div>
-            <Erreur erreur={lancer.error ?? reprendre.error ?? relire.error ?? lectures.error} />
+            <Erreur erreur={lancer.error ?? reprendre.error ?? abandonner.error ?? relire.error ?? lectures.error} />
             {(lectures.data ?? []).length > 0 && (
               <div className="overflow-x-auto">
                 <Table>
@@ -220,6 +231,7 @@ export default function LitteratureLotus() {
                         <TableCell>{l.id}</TableCell>
                         <TableCell>
                           <Badge variant="outline">{l.etat}</Badge>
+                          {l.note && (l.etat === "interrompu" || l.etat === "abandonné") && <div className="text-xs text-muted-foreground mt-1 max-w-xs">{l.note}</div>}
                           {l.avancement && l.tourne && (
                             <div className="mt-1 w-40">
                               <Progress value={l.avancement.total ? (100 * l.avancement.fait) / l.avancement.total : 0} />
@@ -246,6 +258,19 @@ export default function LitteratureLotus() {
                             {l.actions.reprendre && (
                               <Button size="sm" variant="outline" onClick={() => reprendre.mutate({ lotId: l.id })} disabled={reprendre.isPending}>
                                 <RotateCw className="h-4 w-4 mr-1" aria-hidden /> Reprendre
+                              </Button>
+                            )}
+                            {l.actions.abandonner && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  if (window.confirm(`Abandonner la lecture ${l.id} ? Elle ne se reprendra plus, et ses lignes de travail seront effacées.`))
+                                    abandonner.mutate({ lotId: l.id });
+                                }}
+                                disabled={abandonner.isPending}
+                              >
+                                <Ban className="h-4 w-4 mr-1" aria-hidden /> Abandonner
                               </Button>
                             )}
                             {l.actions.relireErreurs && (

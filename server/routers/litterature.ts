@@ -13,7 +13,19 @@ import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 import { withMysqlConnection } from "../db/mysqlPool";
 import { SQL_OFFSET_MAX, sqlInt } from "../db/sqlInt";
 import { requete, tablesL3Presentes, texte } from "../litterature/commun";
-import { apercuLotus, lancerApplication, lancerLecture, lancerRelecture, plantesEnErreur, preparerApplication, preparerLecture, refusDeRelecture } from "../litterature/lotusEnMasse";
+import {
+  abandonnerLecture,
+  apercuLotus,
+  lancerApplication,
+  lancerLecture,
+  lancerRelecture,
+  LecturePasFinie,
+  plantesEnErreur,
+  preparerApplication,
+  preparerLecture,
+  refusDeRelecture,
+  refusDeReprise,
+} from "../litterature/lotusEnMasse";
 import { actionsDeLaLecture } from "../../shared/lectureLotus";
 import { avancementDe, estEnCours, liberer, reserver } from "../litterature/travaux";
 import { enregistrerCandidats } from "../litterature/candidats";
@@ -98,8 +110,23 @@ const lotusRouter = router({
   /** Reprend une lecture interrompue (redémarrage du service, erreur) : les plantes déjà lues sont sautées. */
   reprendreLecture: admin.input(z.object({ lotId: z.number().int().positive() })).mutation(async ({ ctx, input }) => {
     if (estEnCours("lotus-lecture")) throw new TRPCError({ code: "CONFLICT", message: "Une lecture de LOTUS tourne déjà." });
+    const refus = await refusDeReprise(input.lotId);
+    if (refus) throw new TRPCError({ code: "PRECONDITION_FAILED", message: refus });
     lancerLecture(input.lotId, { userId: ctx.user.id });
     return { lotId: input.lotId };
+  }),
+
+  /**
+   * Abandonne une lecture interrompue (15.12) : son lot passe « abandonné », ses lignes de travail
+   * sont effacées. Elle ne se reprend ni ne s'applique plus.
+   */
+  abandonnerLecture: admin.input(z.object({ lotId: z.number().int().positive() })).mutation(async ({ input }) => {
+    if (estEnCours("lotus-lecture")) throw new TRPCError({ code: "CONFLICT", message: "Une lecture de LOTUS tourne : attendre sa fin." });
+    try {
+      return await abandonnerLecture(input.lotId);
+    } catch (err) {
+      throw new TRPCError({ code: "PRECONDITION_FAILED", message: err instanceof Error ? err.message : String(err) });
+    }
   }),
 
   /** Les plantes en erreur d'une lecture, avec la sorte de leur erreur (14.12). */
@@ -134,6 +161,7 @@ const lotusRouter = router({
     try {
       lotId = await preparerApplication(input.lotId, ctx.user.id);
     } catch (err) {
+      if (err instanceof LecturePasFinie) throw new TRPCError({ code: "PRECONDITION_FAILED", message: err.message });
       enErreurClaire(err);
     }
     lancerApplication(lotId, input.lotId, { userId: ctx.user.id });
