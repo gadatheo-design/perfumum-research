@@ -19,7 +19,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { lecteurDuSite, lireReferentiel, type Referentiel } from "./bibliographie/base";
 import { estMasquee } from "./db/fichesMasquees";
-import { apercuLotus, executerApplication, lireLotus, preparerApplication, preparerLecture, relireLesErreurs } from "./litterature/lotusEnMasse";
+import { abandonnerLecture, apercuLotus, executerApplication, lireLotus, preparerApplication, preparerLecture, relireLesErreurs } from "./litterature/lotusEnMasse";
+import { marquerLotsInterrompus } from "./litterature/travaux";
 import { sparqlQuery } from "./utils/sparql";
 import { appRouter } from "./routers";
 import { contexte, inserer, openalexLotDoi, rejouerLeReseau, sql } from "./test-support/litterature/base";
@@ -333,6 +334,92 @@ export function casLotusEnMasse(): void {
         await expect(appel(appRouter.createCaller(contexte(null)))).rejects.toMatchObject({ code: "UNAUTHORIZED" });
         await expect(appel(appRouter.createCaller(contexte("user")))).rejects.toMatchObject({ code: "FORBIDDEN" });
       }
+    });
+  });
+
+  // 15.12 : en production, une mise en ligne a tué la lecture 1 relancée ; elle est restée
+  // « en cours » sans tourner, et « Appliquer » était refusé. Même chose pour la lecture 30001.
+  describe("une lecture tuée par un redémarrage : interrompue, puis reprise ou abandonnée", () => {
+    const admin = () => appRouter.createCaller(contexte("admin")).litterature.lotus;
+    const etat = async (lotId: number) => String((await sql("SELECT etat FROM litterature_lots WHERE id = ?", [lotId]))[0].etat);
+
+    it("au démarrage, un lot encore « en cours » devient « interrompu », avec la date dans la note ; « Reprendre » est proposé", async () => {
+      const lecture = await preparerLecture({ userId: 7, plantes: [ids.plante] });
+      lots.push(lecture);
+      // Le lot reste « en cours » : rien ne le fait tourner, comme après un redémarrage.
+      expect(await etat(lecture)).toBe("en cours");
+      const fini = await preparerLecture({ userId: 7, plantes: [ids.plante2] });
+      lots.push(fini);
+      await sql("UPDATE litterature_lots SET etat = 'fini' WHERE id = ?", [fini]);
+
+      const marques = await marquerLotsInterrompus(new Date("2026-12-15T08:30:00Z"));
+      expect(marques).toContain(lecture);
+      expect(marques).not.toContain(fini);
+      const [lot] = await sql("SELECT etat, note FROM litterature_lots WHERE id = ?", [lecture]);
+      expect(lot.etat).toBe("interrompu");
+      expect(lot.note).toMatch(/Plantes choisies/);
+      expect(lot.note).toMatch(/redémarrage du service le 2026-12-15 08:30/);
+      expect(await etat(fini)).toBe("fini");
+      const ligne = (await admin().lectures()).find(l => l.id === lecture);
+      expect(ligne).toMatchObject({ etat: "interrompu", actions: { reprendre: true, abandonner: true, appliquer: false } });
+
+      // « Appliquer » refuse une lecture interrompue.
+      await expect(preparerApplication(lecture, 7)).rejects.toThrow(/pas finie/);
+      await expect(admin().appliquer({ lotId: lecture })).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+
+      // Reprendre l'achève.
+      rejouerLeReseau();
+      const comptes = await lireLotus(lecture, { userId: 7, ...sansPause });
+      expect(comptes).toMatchObject({ plantes_lues: 1, plantes_en_erreur: 0, enonces_rapproches: 7 });
+      expect(await etat(lecture)).toBe("fini");
+    });
+
+    it("« Abandonner » ferme une lecture interrompue et efface ses lignes de travail ; elle ne se reprend ni ne s'applique plus", async () => {
+      const lecture = await preparerLecture({ userId: 7, plantes: [ids.plante, ids.plante2] });
+      lots.push(lecture);
+      rejouerLeReseau();
+      // La lecture s'arrête après la première plante, comme tuée.
+      await expect(
+        lireLotus(lecture, {
+          userId: 7,
+          ...sansPause,
+          sleep: async () => {
+            throw new Error("service arrêté");
+          },
+        })
+      ).rejects.toThrow(/service arrêté/);
+      expect(await etat(lecture)).toBe("interrompu");
+      const travail = async () =>
+        Number((await sql("SELECT (SELECT COUNT(*) FROM litterature_lotus_enonces WHERE lot_id = ?) + (SELECT COUNT(*) FROM litterature_lotus_lectures WHERE lot_id = ?) AS n", [lecture, lecture]))[0].n);
+      expect(await travail()).toBeGreaterThan(0);
+      const avant = await compter();
+
+      const res = await admin().abandonnerLecture({ lotId: lecture });
+      expect(res).toMatchObject({ lotId: lecture, etat: "abandonné" });
+      expect(res.lignesEffacees).toBeGreaterThan(0);
+      const [lot] = await sql("SELECT etat, note, fini_le FROM litterature_lots WHERE id = ?", [lecture]);
+      expect(lot.etat).toBe("abandonné");
+      expect(lot.note).toMatch(/Abandonnée/);
+      expect(lot.fini_le).not.toBeNull();
+      expect(await travail()).toBe(0);
+      expect(await compter()).toEqual(avant);
+
+      const ligne = (await admin().lectures()).find(l => l.id === lecture);
+      expect(ligne).toMatchObject({ etat: "abandonné", actions: { reprendre: false, relireErreurs: false, abandonner: false, appliquer: false } });
+      await expect(lireLotus(lecture, { userId: 7, ...sansPause })).rejects.toThrow(/abandonnée/);
+      await expect(admin().reprendreLecture({ lotId: lecture })).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+      await expect(preparerApplication(lecture, 7)).rejects.toThrow(/pas finie/);
+      await expect(admin().appliquer({ lotId: lecture })).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+    });
+
+    it("« Abandonner » refuse une lecture finie ; il est réservé à l'administration", async () => {
+      const lecture = await preparerLecture({ userId: 7, plantes: [ids.plante] });
+      lots.push(lecture);
+      await sql("UPDATE litterature_lots SET etat = 'fini' WHERE id = ?", [lecture]);
+      await expect(abandonnerLecture(lecture)).rejects.toThrow(/finie/);
+      await expect(admin().abandonnerLecture({ lotId: lecture })).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+      await expect(appRouter.createCaller(contexte(null)).litterature.lotus.abandonnerLecture({ lotId: lecture })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+      await expect(appRouter.createCaller(contexte("user")).litterature.lotus.abandonnerLecture({ lotId: lecture })).rejects.toMatchObject({ code: "FORBIDDEN" });
     });
   });
 }
