@@ -11,6 +11,7 @@ import { casFileQuotidienne } from "./litterature-file.cas";
 import { casAffichage } from "./litterature-affichage.cas";
 import { casControle } from "./litterature-controle.cas";
 import { casBibliographiePaginee } from "./litterature-bibliographie.cas";
+import { casLotusParTaxon } from "./litterature-lotus-taxon.cas";
 
 describe("lot L3 — méthode A en masse", casLotusEnMasse);
 describe("lot L3 — enregistrer les candidats", casEnregistrerLesCandidats);
@@ -18,3 +19,4 @@ describe("lot L3 — file quotidienne", casFileQuotidienne);
 describe("lot L3 — section publique « Littérature »", casAffichage);
 describe("lot L3 — contrôle par échantillon, décisions, retrait", casControle);
 describe("lot L3 — bibliographie paginée (lot P, suite 2) et fiches du lot L3", casBibliographiePaginee);
+describe("lot N2 — LOTUS par taxon, lectures bloquées", casLotusParTaxon);

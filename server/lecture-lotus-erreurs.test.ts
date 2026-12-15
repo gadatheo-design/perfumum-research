@@ -38,23 +38,27 @@ describe("sorte d'une erreur de lecture de LOTUS", () => {
 
 describe("boutons d'une lecture de LOTUS", () => {
   it("une lecture finie avec des erreurs offre « Relire les plantes en erreur », pas « Reprendre »", () => {
-    expect(actionsDeLaLecture({ etat: "fini", erreurs: 2, tourne: false })).toEqual({ reprendre: false, relireErreurs: true });
+    expect(actionsDeLaLecture({ etat: "fini", erreurs: 2, tourne: false })).toEqual({ reprendre: false, relireErreurs: true, abandonner: false });
   });
 
   it("une lecture finie sans erreur n'offre rien", () => {
-    expect(actionsDeLaLecture({ etat: "fini", erreurs: 0, tourne: false })).toEqual({ reprendre: false, relireErreurs: false });
+    expect(actionsDeLaLecture({ etat: "fini", erreurs: 0, tourne: false })).toEqual({ reprendre: false, relireErreurs: false, abandonner: false });
   });
 
-  it("une lecture interrompue offre « Reprendre », qui relit aussi ses plantes en erreur", () => {
-    expect(actionsDeLaLecture({ etat: "interrompu", erreurs: 3, tourne: false })).toEqual({ reprendre: true, relireErreurs: false });
+  it("une lecture interrompue offre « Reprendre », qui relit aussi ses plantes en erreur, et « Abandonner » (lot N2)", () => {
+    expect(actionsDeLaLecture({ etat: "interrompu", erreurs: 3, tourne: false })).toEqual({ reprendre: true, relireErreurs: false, abandonner: true });
   });
 
   it("une lecture qui tourne n'offre rien", () => {
-    expect(actionsDeLaLecture({ etat: "en cours", erreurs: 1, tourne: true })).toEqual({ reprendre: false, relireErreurs: false });
-    expect(actionsDeLaLecture({ etat: "fini", erreurs: 1, tourne: true })).toEqual({ reprendre: false, relireErreurs: false });
+    expect(actionsDeLaLecture({ etat: "en cours", erreurs: 1, tourne: true })).toEqual({ reprendre: false, relireErreurs: false, abandonner: false });
+    expect(actionsDeLaLecture({ etat: "fini", erreurs: 1, tourne: true })).toEqual({ reprendre: false, relireErreurs: false, abandonner: false });
   });
 
   it("une lecture « en cours » que le service ne fait plus tourner (redémarrage) offre « Reprendre »", () => {
-    expect(actionsDeLaLecture({ etat: "en cours", erreurs: 0, tourne: false })).toEqual({ reprendre: true, relireErreurs: false });
+    expect(actionsDeLaLecture({ etat: "en cours", erreurs: 0, tourne: false })).toEqual({ reprendre: true, relireErreurs: false, abandonner: true });
+  });
+
+  it("une lecture abandonnée n'offre plus rien (lot N2)", () => {
+    expect(actionsDeLaLecture({ etat: "abandonné", erreurs: 2, tourne: false })).toEqual({ reprendre: false, relireErreurs: false, abandonner: false });
   });
 });
