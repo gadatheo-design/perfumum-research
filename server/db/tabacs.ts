@@ -346,7 +346,9 @@ export async function getTabacWithMolecules(tabacId: number): Promise<any> {
     WHERE t.id = ${tabacId}
     LIMIT 1
   `) as unknown as [any[]];
-  const tabacRows = (tabacResult as any)[0] as unknown[];
+  // db.execute rend [lignes, champs] : les lignes sont tabacResult (finitions L3, 15.12 : la
+  // première ligne était lue comme la liste ; un identifiant inconnu répondait 500).
+  const tabacRows = (Array.isArray(tabacResult) ? tabacResult : []) as unknown[];
   if (!tabacRows.length) return null;
   const tabac = tabacRows[0] as Record<string, unknown>;
   // Get molecules via tabac_molecule_links (direct links, preferred)
@@ -358,7 +360,7 @@ export async function getTabacWithMolecules(tabacId: number): Promise<any> {
     WHERE tml.tabac_id = ${tabacId}
     ORDER BY m.name
   `) as unknown as [any[]];
-  let molecules = (molResult as any)[0] as unknown[];
+  let molecules = (Array.isArray(molResult) ? molResult : []) as unknown[];
 
   // Fallback: search via plants if no direct links
   if (molecules.length === 0) {
@@ -372,7 +374,7 @@ export async function getTabacWithMolecules(tabacId: number): Promise<any> {
       ORDER BY pm.percentage_typical DESC
       LIMIT 20
     `) as unknown as [any[]];
-    molecules = (plantMolResult as any)[0] as unknown[];
+    molecules = (Array.isArray(plantMolResult) ? plantMolResult : []) as unknown[];
   }
 
   return { ...tabac, molecules };

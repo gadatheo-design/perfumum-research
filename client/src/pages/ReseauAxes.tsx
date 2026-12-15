@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { trpc } from "@/lib/trpc";
+import { couleurAxe } from "@shared/couleursAxes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -65,55 +66,48 @@ const axisConfig: Record<string, {
   name: string; 
   shortName: string;
   color: string; 
-  bgColor: string;
   icon: React.ReactNode;
   description: string;
 }> = {
   'AX1': {
     name: 'Génomique olfactive & conservation ex-situ',
     shortName: 'Génomique',
-    color: '#4CAF50',
-    bgColor: 'bg-green-500',
+    color: couleurAxe('AX1'),
     icon: <Atom className="h-5 w-5" />,
     description: 'Récepteurs olfactifs, cryobanques et archives génétiques'
   },
   'AX2': {
     name: 'Ethnobotanique computationnelle',
     shortName: 'Ethnobotanique',
-    color: '#2196F3',
-    bgColor: 'bg-blue-500',
+    color: couleurAxe('AX2'),
     icon: <Leaf className="h-5 w-5" />,
     description: 'Knowledge graphs et NLP pour les savoirs traditionnels'
   },
   'AX3': {
     name: 'Chimie analytique comparative trans-époques',
     shortName: 'Chimie analytique',
-    color: '#FF9800',
-    bgColor: 'bg-orange-500',
+    color: couleurAxe('AX3'),
     icon: <FlaskConical className="h-5 w-5" />,
     description: 'Bases de données moléculaires et prédiction olfactive'
   },
   'AX4': {
     name: 'Biotechnologies de conservation & fermentation',
     shortName: 'Biotechnologies',
-    color: '#9C27B0',
-    bgColor: 'bg-purple-500',
+    color: couleurAxe('AX4'),
     icon: <Beaker className="h-5 w-5" />,
     description: 'Biosynthèse et production durable de molécules aromatiques'
   },
   'AX5': {
     name: 'Technologies immersives & démocratisation',
     shortName: 'Technologies VR',
-    color: '#00BCD4',
-    bgColor: 'bg-cyan-500',
+    color: couleurAxe('AX5'),
     icon: <Cpu className="h-5 w-5" />,
     description: 'VR olfactive et dispositifs de diffusion'
   },
   'AX6': {
     name: 'Chimie de l\'espace (indoor) & pratiques domestiques',
     shortName: 'Chimie indoor',
-    color: '#795548',
-    bgColor: 'bg-amber-700',
+    color: couleurAxe('AX6'),
     icon: <HomeIcon className="h-5 w-5" />,
     description: 'Émissions, réactions et oxydation dans les espaces intérieurs'
   },
@@ -190,8 +184,8 @@ function NetworkGraph({
                 x2={toNode.x} y2={toNode.y}
                 gradientUnits="userSpaceOnUse"
               >
-                <stop offset="0%" stopColor={axisConfig[conn.from]?.color || '#888'} />
-                <stop offset="100%" stopColor={axisConfig[conn.to]?.color || '#888'} />
+                <stop offset="0%" stopColor={couleurAxe(conn.from)} />
+                <stop offset="100%" stopColor={couleurAxe(conn.to)} />
               </linearGradient>
             );
           })}
@@ -256,7 +250,7 @@ function NetworkGraph({
         
         {/* Nœuds (axes) */}
         {nodePositions.map((node) => {
-          const config = axisConfig[node.axisCode] || { color: '#888', shortName: node.name };
+          const config = { shortName: node.name, ...axisConfig[node.axisCode], color: couleurAxe(node.axisCode) };
           const isSelected = selectedAxis === node.axisCode;
           const isHovered = hoveredAxis === node.axisCode;
           const nodeRadius = isSelected || isHovered ? 45 : 40;
@@ -316,7 +310,7 @@ function NetworkGraph({
       {hoveredAxis && axisConfig[hoveredAxis] && (
         <div className="absolute top-4 right-4 bg-white/95 backdrop-blur rounded-lg p-3 shadow-lg max-w-xs">
           <div className="flex items-center gap-2 mb-1">
-            <div className={`p-1.5 rounded ${axisConfig[hoveredAxis].bgColor} text-white`}>
+            <div className="p-1.5 rounded text-white" style={{ backgroundColor: couleurAxe(hoveredAxis) }}>
               {axisConfig[hoveredAxis].icon}
             </div>
             <span className="font-semibold text-sm">{hoveredAxis}</span>
@@ -344,8 +338,7 @@ function AxisCard({
   onClick: () => void;
 }) {
   const config = axisConfig[axis.axisCode] || { 
-    color: '#888', 
-    bgColor: 'bg-gray-500',
+    color: couleurAxe(axis.axisCode),
     icon: <Layers className="h-5 w-5" />,
     name: axis.name,
     shortName: axis.name,
@@ -361,7 +354,7 @@ function AxisCard({
     >
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
-          <div className={`p-2.5 rounded-lg ${config.bgColor} text-white shrink-0`}>
+          <div className="p-2.5 rounded-lg text-white shrink-0" style={{ backgroundColor: config.color }}>
             {config.icon}
           </div>
           <div className="flex-1 min-w-0">
@@ -648,7 +641,7 @@ export default function ReseauAxes() {
                 <Card className="border-2" style={{ borderColor: axisConfig[selectedAxis].color }}>
                   <CardHeader>
                     <div className="flex items-center gap-3">
-                      <div className={`p-3 rounded-lg ${axisConfig[selectedAxis].bgColor} text-white`}>
+                      <div className="p-3 rounded-lg text-white" style={{ backgroundColor: couleurAxe(selectedAxis) }}>
                         {axisConfig[selectedAxis].icon}
                       </div>
                       <div>
@@ -699,7 +692,6 @@ export default function ReseauAxes() {
                         .filter(c => c.from === selectedAxis || c.to === selectedAxis)
                         .map((conn, idx) => {
                           const otherAxis = conn.from === selectedAxis ? conn.to : conn.from;
-                          const otherConfig = axisConfig[otherAxis];
                           return (
                             <Badge 
                               key={idx}
@@ -709,7 +701,7 @@ export default function ReseauAxes() {
                             >
                               <div 
                                 className="w-2 h-2 rounded-full mr-1.5"
-                                style={{ backgroundColor: otherConfig?.color }}
+                                style={{ backgroundColor: couleurAxe(otherAxis) }}
                               />
                               {otherAxis}: {conn.count} réf. partagées
                             </Badge>
