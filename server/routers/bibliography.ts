@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EXTRAIT_BIBTEX, enTeteBibtex } from "../exports/bibliographieBib";
 import { outboundSignal } from "../_core/outbound";
 import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { assertLlmAvailable } from "../_core/aiAvailability";
@@ -197,16 +198,22 @@ export const bibliographyRouter = router({
         return db.bulkCreateBibliographyEntries(entriesWithUser as any);
       }),
     
-    // Export BibTeX
+    // Export BibTeX (finitions L3, 15.12). L'export complet est un fichier daté, produit par le
+    // serveur et gardé en cache : /exports/bibliographie.bib (server/exports/bibliographieBib.ts).
+    // Ici : les fiches demandées (200 au plus), ou, sans liste, un extrait des
+    // EXTRAIT_BIBTEX premières fiches par titre, dont l'en-tête dit où est le fichier complet.
     exportBibTeX: publicProcedure
-      .input(z.array(z.number()).optional())
+      .input(z.array(z.number().int()).max(200).optional())
       .query(async ({ input }) => {
-        const result = await db.getAllBibliographyEntries({});
-        const entries = result.entries || [];
-        const filteredEntries = input && input.length > 0
-          ? entries.filter((e: Record<string,unknown>) => input.includes(e.id as number))
-          : entries;
-        return db.exportToBibTeX(filteredEntries);
+        if (input && input.length > 0) {
+          const ids = new Set(input);
+          const { entries } = await db.getAllBibliographyEntries({ ids: [...ids] });
+          return db.exportToBibTeX(entries as never);
+        }
+        const { entries, total } = await db.getAllBibliographyEntries({ tri: "titre", limit: EXTRAIT_BIBTEX });
+        const notices = db.exportToBibTeX(entries as never);
+        const enTete = enTeteBibtex(total, new Date().toISOString(), { rendues: entries.length });
+        return notices ? `${enTete}\n\n${notices}` : enTete;
       }),
     
     // Export APA

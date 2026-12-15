@@ -19,6 +19,7 @@ import { interrompreLotsEnCours } from "../litterature/lotusEnMasse";
 import { registerCompression } from "./compression";
 import { closeAllPools } from "../db/mysqlPool";
 import { demarrerFileAutomatique } from "../litterature/file";
+import { registerExportsRoute } from "../exports/bibliographieBib";
 import {
   registerErrorHandler,
   registerHttpLogging,
@@ -110,6 +111,10 @@ async function startServer() {
   // Fichiers stockés, servis sous une URL stable (voir ./filesRoute.ts).
   // Monté AVANT le repli SPA pour ne pas être intercepté par celui-ci.
   registerFilesRoute(app);
+
+  // L'export BibTeX complet, un fichier daté gardé en cache (finitions L3, 15.12).
+  // Avant le repli SPA, comme les fichiers.
+  registerExportsRoute(app);
 
   // Lot 2 — Rate limiting sur toute l'API tRPC (voir ./rateLimiter.ts)
   app.use("/api/trpc", trpcRateLimiter);
