@@ -15,6 +15,7 @@ import { bridgeConsoleToLogger, logger, shouldBridgeConsole } from "./logger";
 import { registerHealthRoute } from "./health";
 import { registerAccessGate } from "./accessGate";
 import { registerFichesAbsorbees } from "./fichesAbsorbees";
+import { interrompreLotsEnCours } from "../litterature/lotusEnMasse";
 import { registerCompression } from "./compression";
 import { closeAllPools } from "../db/mysqlPool";
 import { demarrerFileAutomatique } from "../litterature/file";
@@ -172,6 +173,16 @@ async function startServer() {
       env: process.env.NODE_ENV ?? "development",
     });
   });
+
+  // Lot N2 (point 1 du brief 39) : au démarrage rien ne tourne ; un lot de littérature resté
+  // « en cours » a été coupé par un redémarrage et devient « interrompu » (à reprendre ou à
+  // abandonner). Sans base ou sans la table, rien.
+  if (process.env.DATABASE_URL) {
+    interrompreLotsEnCours().then(
+      n => n && logger.info("lots de littérature coupés par un redémarrage : interrompus", { n }),
+      err => logger.warn("lots de littérature : passage à « interrompu » impossible", { message: err instanceof Error ? err.message : String(err) })
+    );
+  }
 
   // Lot L3 : passage horaire de la file des liens de littérature, seulement si
   // LITTERATURE_FILE_AUTO=1 (inactif sinon ; la page d'administration le lance à la main).

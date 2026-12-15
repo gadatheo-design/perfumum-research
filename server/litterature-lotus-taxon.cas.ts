@@ -114,7 +114,7 @@ export function casLotusParTaxon(): void {
       expect(a.taxons.couplesParCible.find(c => c.plantId === ids.espece)?.cle).toBe(CLE);
       expect(a.taxons.total).toBe(3);
       const sautes = Object.fromEntries(a.taxons.qidSautes.map(s => [s.qid, s.regle]));
-      expect(Object.keys(sautes).sort()).toEqual([QID_DOUBLE, QID_VIDE]);
+      expect(Object.keys(sautes).sort()).toEqual([QID_DOUBLE, QID_VIDE].sort());
       expect(sautes[QID_VIDE]).toBe("aucune : homonymie");
       expect(sautes[QID_DOUBLE]).toMatch(/plusieurs fiches/);
       expect(a.comptes.couples).toBe(3);
