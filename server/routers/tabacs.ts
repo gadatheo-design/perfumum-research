@@ -3,6 +3,7 @@ import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
+import { withoutFields } from "../_core/publicView";
 
 export const tabacsRouter = router({
   list: publicProcedure.query(async () => {
@@ -31,10 +32,14 @@ export const tabacsRouter = router({
     .query(async ({ input }) => {
       return await db.getTabacsByType(input.type);
     }),
+  // Finitions L3 (15.12) : null pour un identifiant qui n'est pas un tabac. La page n'en lit que
+  // les molécules : la note interne (champ sensible, server/test-support/champs-sensibles.ts) est
+  // retirée.
   getWithMolecules: publicProcedure
     .input(z.number())
     .query(async ({ input }) => {
-      return await db.getTabacWithMolecules(input);
+      const tabac = await db.getTabacWithMolecules(input);
+      return tabac ? withoutFields(tabac, ["internal_notes", "internalNotes"]) : null;
     }),
 })
 
