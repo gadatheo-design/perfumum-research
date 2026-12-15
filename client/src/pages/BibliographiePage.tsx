@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
+import { couleurAxe } from "@shared/couleursAxes";
 import { ADRESSE_EXPORT_BIBTEX } from "@shared/exportBibtex";
 import { keepPreviousData } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -184,49 +185,42 @@ const axisConfig: Record<string, {
   name: string; 
   shortName: string;
   color: string; 
-  bgColor: string;
   icon: React.ReactNode;
 }> = {
   'AX1': {
     name: 'Génomique olfactive & conservation ex-situ',
     shortName: 'Génomique',
-    color: '#4CAF50',
-    bgColor: 'bg-green-500',
+    color: couleurAxe('AX1'),
     icon: <Atom className="h-4 w-4" />,
   },
   'AX2': {
     name: 'Ethnobotanique computationnelle',
     shortName: 'Ethnobotanique',
-    color: '#2196F3',
-    bgColor: 'bg-blue-500',
+    color: couleurAxe('AX2'),
     icon: <Leaf className="h-4 w-4" />,
   },
   'AX3': {
     name: 'Chimie analytique comparative trans-époques',
     shortName: 'Chimie analytique',
-    color: '#FF9800',
-    bgColor: 'bg-orange-500',
+    color: couleurAxe('AX3'),
     icon: <FlaskConical className="h-4 w-4" />,
   },
   'AX4': {
     name: 'Biotechnologies de conservation & fermentation',
     shortName: 'Biotechnologies',
-    color: '#9C27B0',
-    bgColor: 'bg-purple-500',
+    color: couleurAxe('AX4'),
     icon: <Beaker className="h-4 w-4" />,
   },
   'AX5': {
     name: 'Technologies immersives & démocratisation',
     shortName: 'Technologies VR',
-    color: '#00BCD4',
-    bgColor: 'bg-cyan-500',
+    color: couleurAxe('AX5'),
     icon: <Cpu className="h-4 w-4" />,
   },
   'AX6': {
     name: 'Chimie de l\'espace (indoor) & pratiques domestiques',
     shortName: 'Chimie indoor',
-    color: '#795548',
-    bgColor: 'bg-amber-700',
+    color: couleurAxe('AX6'),
     icon: <HomeIcon className="h-4 w-4" />,
   },
 };
@@ -870,7 +864,8 @@ export default function BibliographiePage() {
                   {selectedAxis !== "all" && axisConfig[selectedAxis] && (
                     <div className="mt-4 p-3 rounded-lg bg-muted/50 flex items-center gap-3">
                       <div 
-                        className={`p-2 rounded-lg text-white ${axisConfig[selectedAxis].bgColor}`}
+                        className="p-2 rounded-lg text-white"
+                        style={{ backgroundColor: couleurAxe(selectedAxis) }}
                       >
                         {axisConfig[selectedAxis].icon}
                       </div>

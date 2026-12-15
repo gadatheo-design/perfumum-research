@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { queryRows } from "../db/rawQuery";
 import { COUPLES_PAGE_DEFAUT, couplesPageInput, moleculesDeLaPlante } from "../db/couplesParPages";
-import { endangeredPlantsSql } from "../db/verifiableQueries";
+import { endangeredPlantsCountSql, endangeredPlantsPageSql } from "../db/verifiableQueries";
 import { readJsonColumn } from "../db/jsonColumn";
 import { getMysqlConnection } from "../db/mysqlPool";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
@@ -118,18 +118,27 @@ export const plantsRouter = router({
       }),
 
     // Plantes menacées (CR, EN, VU, NT, EX) pour la page Patrimoine Menacé
+    // Finitions L3 (15.12) : une page, avec le total (2,33 Mo au facteur 10 des couples).
     getEndangered: publicProcedure
       .input(z.object({
         status: z.array(z.enum(['EX', 'CR', 'EN', 'VU', 'NT'])).optional(),
+        limit: z.number().int().min(1).max(200).default(48),
+        offset: z.number().int().min(0).default(0),
+        cursor: z.number().int().min(0).nullish(),
       }).optional())
       .query(async ({ input }) => {
+        const limit = input?.limit ?? 48;
+        const offset = input?.cursor ?? input?.offset ?? 0;
         const dbConn = await db.getDb();
-        if (!dbConn) return [];
-        const { sql } = await import('drizzle-orm');
+        if (!dbConn) return toPage([], 0, limit, offset);
         const statuses = input?.status || ['EX', 'CR', 'EN', 'VU', 'NT'];
-        if (statuses.length === 0) return [];
+        if (statuses.length === 0) return toPage([], 0, limit, offset);
         // Texte partagé avec deploy/verifier-tidb.mjs (voir verifiableQueries.ts).
-        return await queryRows(dbConn, endangeredPlantsSql(statuses.length), [...statuses]);
+        const [items, [{ n }]] = await Promise.all([
+          queryRows(dbConn, endangeredPlantsPageSql(statuses.length, limit, offset), [...statuses]),
+          queryRows<{ n: number }>(dbConn, endangeredPlantsCountSql(statuses.length), [...statuses]),
+        ]);
+        return toPage(items, Number(n), limit, offset);
       }),
 
     getCertificationStats: publicProcedure.query(async () => {

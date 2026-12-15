@@ -29,14 +29,33 @@ const EXCHANGE_TOKEN_PATH = `/webdev.v1.WebDevAuthPublicService/ExchangeToken`;
 const GET_USER_INFO_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfo`;
 const GET_USER_INFO_WITH_JWT_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfoWithJwt`;
 
+/**
+ * Ce que le démarrage dit d'OAUTH_SERVER_URL (finitions L3, 15.12). En mode autonome, la
+ * connexion Manus n'est jamais utilisée : son absence est une information, pas une erreur. En
+ * mode Manus, l'erreur reste.
+ */
+export function messageOAuthAuDemarrage(etat: { oAuthServerUrl: string | undefined; autonome: boolean; connexionLocale: boolean }): { niveau: "info" | "error"; texte: string } | null {
+  if (etat.oAuthServerUrl) return null;
+  if (etat.autonome) {
+    return {
+      niveau: "info",
+      texte: `[OAuth] OAUTH_SERVER_URL absent : connexion Manus inactive en mode autonome ; ${etat.connexionLocale ? "connexion locale active" : "connexion locale non configurée (ADMIN_PASSWORD_HASH)"}.`,
+    };
+  }
+  return { niveau: "error", texte: "[OAuth] ERROR: OAUTH_SERVER_URL is not configured! Set OAUTH_SERVER_URL environment variable." };
+}
+
 class OAuthService {
   constructor(private client: ReturnType<typeof axios.create>) {
-    console.log("[OAuth] Initialized with baseURL:", ENV.oAuthServerUrl);
-    if (!ENV.oAuthServerUrl) {
-      console.error(
-        "[OAuth] ERROR: OAUTH_SERVER_URL is not configured! Set OAUTH_SERVER_URL environment variable."
-      );
-    }
+    const message = messageOAuthAuDemarrage({
+      oAuthServerUrl: ENV.oAuthServerUrl,
+      autonome: isStandalonePlatform,
+      // Même règle que isLocalAuthEnabled() (./localAuth, qui importe ce module).
+      connexionLocale: isStandalonePlatform && Boolean(process.env.ADMIN_PASSWORD_HASH),
+    });
+    if (!message) console.log("[OAuth] Initialized with baseURL:", ENV.oAuthServerUrl);
+    else if (message.niveau === "info") console.info(message.texte);
+    else console.error(message.texte);
   }
 
   private decodeState(state: string): string {

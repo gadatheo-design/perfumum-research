@@ -125,3 +125,19 @@ export function endangeredPlantsSql(statusCount: number): string {
                     p.olfactive_signature
            ORDER BY FIELD(p.conservation_status, 'EX', 'CR', 'EN', 'VU', 'NT'), p.name`;
 }
+
+/**
+ * plants.getEndangered, une page (finitions L3, 15.12 : 2,33 Mo au facteur 10 des couples).
+ * La requête est celle du vérificateur, suivie de LIMIT et OFFSET bornés ; l'ordre est complété
+ * par l'identifiant pour que les pages se suivent sans trou ni doublon.
+ */
+export function endangeredPlantsPageSql(statusCount: number, limit: number, offset: number): string {
+  return `${endangeredPlantsSql(statusCount)}, p.id LIMIT ${sqlInt(limit, { min: 1, max: 200 })} OFFSET ${sqlInt(offset, { min: 0, max: 10_000_000 })}`;
+}
+
+/** Le nombre de plantes de plants.getEndangered. */
+export function endangeredPlantsCountSql(statusCount: number): string {
+  const placeholders = Array.from({ length: sqlInt(statusCount, { min: 1, max: 20 }) }, () => "?").join(", ");
+  return `SELECT COUNT(*) AS n FROM plants p WHERE p.conservation_status IN (${placeholders})`;
+}
+
