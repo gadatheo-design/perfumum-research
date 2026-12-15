@@ -14,7 +14,9 @@
  * Lancement : pnpm test:poids
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { gzipSync } from "node:zlib";
 import { closeAllPools } from "./db/mysqlPool";
+import { fichierBibliographie } from "./exports/bibliographieBib";
 import { REPONSES_LOURDES_CONNUES } from "./test-support/depassements-connus";
 import {
   megabytes,
@@ -106,4 +108,18 @@ describe("poids des réponses publiques, base à l'échelle", () => {
       []
     );
   });
+
+  // Finitions L3 (15.12) : avec les fiches de LOTUS, la bibliographie passe d'environ 1 700 à
+  // environ 6 800 fiches. L'export complet est un fichier daté, servi compressé
+  // (/exports/bibliographie.bib) ; la procédure n'en rend qu'un extrait, pesé plus haut.
+  it("l'export BibTeX complet, un fichier : pesé à 7 000 fiches, moins de 2 Mo sur le fil", async ctx => {
+    if (molecules < SCALE_MIN_MOLECULES) ctx.skip();
+    const fichier = await fichierBibliographie();
+    const brut = Buffer.byteLength(fichier.contenu);
+    const compresse = gzipSync(fichier.contenu).length;
+    console.log(`[poids] export BibTeX (fichier) : ${fichier.fiches} fiches, ${megabytes(brut)} brut, ${megabytes(compresse)} compressé (gzip).`);
+    expect(fichier.fiches).toBeGreaterThanOrEqual(7000);
+    expect(compresse).toBeLessThan(RESPONSE_LIMIT_BYTES);
+  }, 300_000);
 });
+
