@@ -3,9 +3,16 @@
   "autres": 300,
   "anticipations": {
     "bibliography_entries": {
-      "lignes": 3000,
+      "lignes": 7000,
       "releve": 1687,
-      "raison": "Demande de Ted du 13.12.2026 (lot P, suite 2) : le lot L3 créera une fiche par article trouvé automatiquement ; le test des 2 Mo doit passer avec 3 000 fiches."
+      "attendu": 6800,
+      "raison": "Demande de Ted du 13.12.2026 (lot P, suite 2) : le lot L3 créera une fiche par article trouvé automatiquement ; le test des 2 Mo devait passer avec 3 000 fiches. Finitions L3 du 15.12.2026 : après l'application de LOTUS, environ 6 800 fiches (environ 1 700 avant) ; le profil en porte 7 000, avec lesquelles l'export BibTeX est pesé. À remplacer par le compte que Cowork relèvera après l'application."
+    },
+    "plant_molecules": {
+      "releve": 31484,
+      "attendu": 79000,
+      "facteur": 2.5,
+      "raison": "Finitions L3 du 15.12.2026 : après l'application de LOTUS, environ 79 000 couples plante–molécule (31 484 relevés, plus 47 372 à créer d'après l'aperçu du 14.12). Le profil ne les porte pas : TEST_DB_COUPLES_FACTEUR=2.5 porte plant_molecules à 31 484 × 2,5 = 78 710 couples « LOTUS (Wikidata) ». À remplacer par le compte que Cowork relèvera après l'application."
     }
   },
   "tables": {
@@ -20,7 +27,7 @@
     "olfactive_emissions": 1967,
     "molecule_analytical_methods": 1906,
     "plant_terroirs": 1758,
-    "bibliography_entries": 3000,
+    "bibliography_entries": 7000,
     "pyrfume_embeddings": 1042,
     "citations": 741,
     "analytics_events": 714,
