@@ -122,6 +122,11 @@ describe("les deux grands réseaux ne chargent plus tous les couples", () => {
   it.each(["client/src/pages/GraphePlanteMolecule.tsx", "client/src/pages/PlantMoleculeNetwork.tsx"])("%s demande la vue bornée", fichier => {
     const source = readFileSync(path.resolve(import.meta.dirname, "..", fichier), "utf8");
     expect(source).not.toMatch(/useAllPlantMoleculeLinks/);
+    expect(source).toMatch(/useReseauPlantesMolecules\(\)/);
+  });
+
+  it("le crochet partagé demande plantMoleculeLinks.reseau", () => {
+    const source = readFileSync(path.resolve(import.meta.dirname, "..", "client/src/components/ReseauPlantesMoleculesControles.tsx"), "utf8");
     expect(source).toMatch(/plantMoleculeLinks\.reseau\.useQuery/);
   });
 });

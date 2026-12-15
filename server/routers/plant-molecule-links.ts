@@ -2,6 +2,7 @@ import { z } from "zod";
 import { pageInput, toPage, sliceToPage } from "../_core/pagination";
 import { getPlantMoleculeLinksPage, PLANT_MOLECULE_LINK_FIELDS } from "../db/molecules-plant-sources";
 import { couplesPageInput, moleculesDeLaPlante, plantesDeLaMolecule } from "../db/couplesParPages";
+import { RESEAU_PLANTES_DEFAUT, RESEAU_PLANTES_MAX, reseauPlantesMolecules } from "../db/reseauPlantesMolecules";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -20,6 +21,15 @@ export const plantMoleculeLinksRouter = router({
       const { items, total } = await getPlantMoleculeLinksPage(input);
       return toPage(items, total, input.limit, input.offset);
     }),
+  // Les deux grands réseaux plantes–molécules : une vue bornée, les plantes les plus reliées
+  // d'abord, et un résumé calculé sur tous les couples filtrés (finitions L3, 15.12).
+  reseau: publicProcedure
+    .input(z.object({
+      limit: z.number().int().min(1).max(RESEAU_PLANTES_MAX).default(RESEAU_PLANTES_DEFAUT),
+      familleBotanique: z.string().max(100).nullish(),
+      familleMoleculaire: z.string().max(100).nullish(),
+    }).default({ limit: RESEAU_PLANTES_DEFAUT }))
+    .query(async ({ input }) => reseauPlantesMolecules(input)),
   // Par pages, avec le total (lot L3, 14.12).
   getByPlant: publicProcedure
     .input(z.object({ plantId: z.number(), ...couplesPageInput }))
