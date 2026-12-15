@@ -115,7 +115,9 @@ describe("carte des références", () => {
 
   it("aucune donnée de la base ni adresse dans les fichiers du lot (dépôt public)", () => {
     const fichiers = [
-      ...readdirSync(path.join(racine, "deploy/nettoyage")).map(f => `deploy/nettoyage/${f}`),
+      ...readdirSync(path.join(racine, "deploy/nettoyage"), { recursive: true, withFileTypes: true })
+        .filter(f => f.isFile())
+        .map(f => path.relative(racine, path.join(f.parentPath, f.name))),
       "server/nettoyage-base.test.ts",
       "docs/donnees/carte-des-references.md",
     ];

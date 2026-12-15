@@ -39,6 +39,8 @@ const JOURNAUX: Record<string, string> = {
   analytics_events: "journal des consultations (brief)",
   modification_history: "historique des modifications : garder la trace d'une fiche disparue",
   descriptor_link_audit_log: "journal d'audit des liens de descripteurs",
+  fusions: "lot N2 : trace des fusions ; la fiche absorbée n'existe plus, la gardée est suivie à part",
+  nettoyage_cles: "lot N2 : clés des fiches créées par le nettoyage (E01 à E18), suivies à travers fusions",
 };
 
 /** Tables de travail des lots L2 et L3 (migrations de deploy/schema/migrations/) et l'archive. */
@@ -81,6 +83,7 @@ const CLES_AJOUTEES: Array<{ table: string; colonne: string; cible: string; rais
   { table: "recipe_contributions", colonne: "recipe_id", cible: "recettes", raison: "server/routers/recipe-contributions.ts : contribution à une fiche recette" },
   { table: "bibliography_cross_citations", colonne: "source_id", cible: "bibliography_entries", raison: "server/routers/crossref.ts : l'article qui cite" },
   { table: "bibliography_cross_citations", colonne: "target_id", cible: "bibliography_entries", raison: "server/routers/crossref.ts : LEFT JOIN bibliography_entries ON id = target_id" },
+  { table: "plante_rattachements", colonne: "espece_id", cible: "plants", raison: "lot N2 : la fiche d'espèce d'une variété ou d'une matière" },
 ];
 
 /** Colonnes au nom trompeur, ou qui visent une autre table : hors de la carte. */
@@ -154,8 +157,13 @@ const LIENS_A_TYPE: Array<{
   },
   {
     table: "litterature_liens", colonneType: "entite_type", colonneId: "entite_id",
-    types: { plante: "plants", molecule: "molecules" }, typesHorsCarte: ["axe"],
-    raison: "server/litterature/file.ts (lot L3)",
+    types: { plante: "plants", molecule: "molecules", couple: "plants" }, typesHorsCarte: ["axe"],
+    raison: "server/litterature/file.ts ; « couple » (méthode A) : entite_id est la plante (lot L3)",
+  },
+  {
+    table: "litterature_liens", colonneType: "entite_type", colonneId: "entite_id2",
+    types: { couple: "molecules" }, typesHorsCarte: ["plante", "molecule", "axe"],
+    raison: "« couple » (méthode A) : entite_id2 est la molécule ; 0 pour les autres types (lot L3)",
   },
   {
     table: "litterature_file", colonneType: "entite_type", colonneId: "entite_id",
@@ -166,6 +174,16 @@ const LIENS_A_TYPE: Array<{
     table: "litterature_lots", colonneType: "entite_type", colonneId: "entite_id",
     types: { plante: "plants", molecule: "molecules" }, typesHorsCarte: ["axe"],
     raison: "server/litterature/ (lot L3)",
+  },
+  {
+    table: "fusions", colonneType: "table_nom", colonneId: "garde_id",
+    types: { plants: "plants", molecules: "molecules", recettes: "recettes", raw_materials: "raw_materials", bibliography_entries: "bibliography_entries" }, typesHorsCarte: [],
+    raison: "lot N2 : le type est un nom de table ; la fiche gardée d'une fusion",
+  },
+  {
+    table: "nettoyage_cles", colonneType: "table_nom", colonneId: "ligne_id",
+    types: { plants: "plants", molecules: "molecules", recettes: "recettes", raw_materials: "raw_materials", bibliography_entries: "bibliography_entries" }, typesHorsCarte: [],
+    raison: "lot N2 : le type est un nom de table ; la fiche créée sous une clé E01…",
   },
   {
     table: "analytics_events", colonneType: "entity_type", colonneId: "entity_id",
@@ -190,6 +208,7 @@ const TYPES_HORS_CARTE: Array<{ table: string; colonne: string; raison: string }
   { table: "research_edges", colonne: "to_id", raison: "graphe sans valeur de type fixée dans le code" },
   { table: "descriptor_link_audit_log", colonne: "target_entity_id", raison: "journal d'audit" },
   { table: "descriptor_link_audit_log", colonne: "archived_target_id", raison: "journal d'audit" },
+  { table: "fusions", colonne: "absorbe_id", raison: "lot N2 : la fiche absorbée, retirée par la fusion ; elle manque par définition" },
 ];
 
 /** Identifiants rangés en texte : colonne → table visée. */
@@ -374,6 +393,43 @@ export function fabriquer() {
   };
 }
 
+
+/** Les tableaux de la carte humaine (docs/donnees/carte-des-references.md), tirés de la carte. */
+export const CARTE_HUMAINE = "docs/donnees/carte-des-references.md";
+const DEBUT_TABLEAUX = "## Les tableaux";
+const FIN_TABLEAUX = "## Tables lues par main";
+
+export function tableauxDeLaCarte(carte: ReturnType<typeof fabriquer>): string {
+  const refs = carte.references as Array<Record<string, any>>;
+  const oui = (b: unknown) => (b ? "oui" : "non");
+  const cles = refs.filter(r => r.genre === "cle");
+  const types = refs.filter(r => r.genre === "type");
+  const texte = refs.filter(r => r.genre === "texte");
+  const l: string[] = [DEBUT_TABLEAUX, "", "Les colonnes sont écrites `table.colonne`.", ""];
+  l.push(`### Clés simples (${cles.length})`, "", "| Colonne | Fiche visée | NULL permis | Catégorie | N1 fait | Origine |", "|---|---|---|---|---|---|");
+  for (const r of cles) l.push(`| \`${r.table}.${r.colonne}\` | ${r.cible} | ${oui(r.nulle)} | ${r.categorie} | ${r.action} | ${r.origine} |`);
+  l.push("", `### Liens à type d'entité (${types.length})`, "", "| Colonnes (type → identifiant) | Valeurs de type lues | Valeurs hors carte | Catégorie | N1 fait | Source |", "|---|---|---|---|---|---|");
+  for (const r of types)
+    l.push(
+      `| \`${r.table}.${r.colonneType}\` → \`${r.table}.${r.colonneId}\` | ${Object.entries(r.types).map(([k, v]) => `${k} → ${v}`).join(", ")} | ${(r.typesHorsCarte as string[]).join(", ") || "—"} | ${r.categorie} | ${r.action} | ${r.origine} |`
+    );
+  l.push("", `### Identifiants rangés en texte (${texte.length})`, "", "| Colonne | Fiche visée | Type SQL |", "|---|---|---|");
+  for (const r of texte) l.push(`| \`${r.table}.${r.colonne}\` | ${r.cible} | ${r.format} |`);
+  l.push("", "### Hors de la carte", "", "| Colonne | Raison |", "|---|---|");
+  for (const h of [...carte.codesInternes, ...carte.horsCarte]) l.push(`| ${h.table}.${h.colonne} | ${h.raison} |`);
+  l.push("", "### Doublons exacts : tables et clés", "", "| Table | Clé | Ordre indifférent | Clé unique déjà en base | Raison |", "|---|---|---|---|---|");
+  for (const d of carte.doublons as Array<Record<string, any>>) l.push(`| ${d.table} | ${(d.cle as string[]).join(", ")} | ${oui(d.symetrique)} | ${oui(d.uniqueDejaEnBase)} | ${d.raison} |`);
+  return l.join("\n") + "\n\n";
+}
+
+/** La carte humaine, ses tableaux refaits ; le texte écrit à la main autour reste tel quel. */
+export function carteHumaine(actuelle: string, carte: ReturnType<typeof fabriquer>): string {
+  const debut = actuelle.indexOf(DEBUT_TABLEAUX);
+  const fin = actuelle.indexOf(FIN_TABLEAUX);
+  if (debut < 0 || fin < debut) throw new Error(`${CARTE_HUMAINE} : sections « ${DEBUT_TABLEAUX} » et « ${FIN_TABLEAUX} » introuvables.`);
+  return actuelle.slice(0, debut) + tableauxDeLaCarte(carte) + actuelle.slice(fin);
+}
+
 export function texteDeLaCarte(): string {
   return JSON.stringify(fabriquer(), null, 2) + "\n";
 }
@@ -381,15 +437,18 @@ export function texteDeLaCarte(): string {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const fichier = path.join(racine, FICHIER);
   const texte = texteDeLaCarte();
+  const humaine = path.join(racine, CARTE_HUMAINE);
+  const texteHumain = carteHumaine(readFileSync(humaine, "utf8"), JSON.parse(texte));
   if (process.argv.includes("--verifier")) {
     const actuel = readFileSync(fichier, "utf8");
-    if (actuel !== texte) {
-      console.error(`${FICHIER} n'est pas à jour : relancer « pnpm carte-des-references ».`);
+    if (actuel !== texte || readFileSync(humaine, "utf8") !== texteHumain) {
+      console.error(`${FICHIER} ou ${CARTE_HUMAINE} n'est pas à jour : relancer « pnpm carte-des-references ».`);
       process.exit(1);
     }
     console.log(`${FICHIER} est à jour.`);
   } else {
     writeFileSync(fichier, texte);
+    writeFileSync(humaine, texteHumain);
     const carte = JSON.parse(texte);
     console.log(`${FICHIER} : ${carte.references.length} références, ${carte.doublons.length} tables de doublons.`);
   }
