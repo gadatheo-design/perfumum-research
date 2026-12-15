@@ -24,6 +24,8 @@ import * as orphelines from "../deploy/nettoyage/n2-recettes-orphelines.mjs";
 import { ORIGINE_N2 } from "../deploy/nettoyage/fusionner.mjs";
 // @ts-expect-error — module .mjs sans déclarations de types
 import { lireTsv } from "../deploy/nettoyage/n2-commun.mjs";
+import { appRouter } from "./routers";
+import { createPublicContext } from "./test-support/appel-procedures";
 
 const ID = 9_810_000;
 const ABSENT = 9_899_500;
@@ -157,6 +159,31 @@ describe("lot N2 : les scripts de l'annexe sur la base de test", () => {
       expect(encore.poses).toBe(0);
       expect(encore.deja).toBe(3);
     });
+  });
+
+  it("la fiche plante dit ses rattachements : espèce, variétés, matières, et la composition LOTUS de l'espèce", async () => {
+    const visiteur = appRouter.createCaller(createPublicContext());
+    const { e91, lotus } = await withMysqlConnection(async conn => {
+      const { ligne_id } = await une(conn, "SELECT ligne_id FROM nettoyage_cles WHERE cle = 'E91'", []);
+      await cloner(conn, "plant_molecules", { plant_id: ligne_id, molecule_id: MG, source: "LOTUS (Wikidata)" }, ID);
+      await cloner(conn, "plant_molecules", { plant_id: ligne_id, molecule_id: M_CIBLE, source: "saisie" }, ID);
+      return { e91: Number(ligne_id), lotus: 1 };
+    });
+    const matiere = await visiteur.plants.rattachements({ plantId: MAT_DE_VAR });
+    expect(matiere.parent).toMatchObject({ id: VAR, name: "N2 variété", type: "matiere_de" });
+    expect(matiere.espece).toMatchObject({ id: e91, name: "N2us testus", couplesLotus: lotus });
+    const espece = await visiteur.plants.rattachements({ plantId: e91 });
+    expect(espece.parent).toBeNull();
+    expect(espece.espece).toBeNull();
+    expect(espece.varietes.lignes.map(l => l.id)).toEqual([VAR]);
+    expect(espece.matieres.lignes.map(l => l.id)).toEqual([MAT]);
+    expect(espece.matieres.total).toBe(1);
+    const variete = await visiteur.plants.rattachements({ plantId: VAR });
+    expect(variete.parent).toMatchObject({ id: e91, type: "variete_de" });
+    expect(variete.matieres.lignes.map(l => l.id)).toEqual([MAT_DE_VAR]);
+    const seule = await visiteur.plants.rattachements({ plantId: P_GARDE });
+    expect(seule).toEqual({ parent: null, espece: null, varietes: { lignes: [], total: 0 }, matieres: { lignes: [], total: 0 } });
+    await withMysqlConnection(conn => conn.query("DELETE FROM plant_molecules WHERE plant_id = ?", [e91]));
   });
 
   it("fusions : une fiche absente est refusée et signalée, les autres faites ; le total par famille ; rejoué, rien", async () => {
