@@ -24,6 +24,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PoolConnection } from "mysql2/promise";
 import { withMysqlConnection } from "./db/mysqlPool";
 import { cloner, lignes, type Ligne } from "./test-support/nettoyageLignes";
+import { suivreFusions } from "./_core/fichesAbsorbees";
 // @ts-expect-error — module .mjs sans déclarations de types
 import { fusionner, supprimer, ORIGINE_N2 } from "../deploy/nettoyage/fusionner.mjs";
 // @ts-expect-error — module .mjs sans déclarations de types
@@ -238,6 +239,12 @@ describe("lot N2 : le moteur de fusion sur la base de test", () => {
       expect(f.origine).toBe(ORIGINE_N2);
       expect(String(f.raison)).toMatch(/pubchem_cid/);
     });
+  });
+
+  it("la page de la fiche absorbée sait où aller : la lecture de fusions", async () => {
+    expect(await suivreFusions("molecules", MA)).toBe(MG);
+    expect(await suivreFusions("molecules", MG)).toBeNull();
+    expect(await suivreFusions("plants", MA)).toBeNull();
   });
 
   it("un second passage ne fait rien de plus", async () => {

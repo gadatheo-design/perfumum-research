@@ -14,6 +14,7 @@ import { trpcRateLimiter } from "./rateLimiter";
 import { bridgeConsoleToLogger, logger, shouldBridgeConsole } from "./logger";
 import { registerHealthRoute } from "./health";
 import { registerAccessGate } from "./accessGate";
+import { registerFichesAbsorbees } from "./fichesAbsorbees";
 import { registerCompression } from "./compression";
 import { closeAllPools } from "../db/mysqlPool";
 import { demarrerFileAutomatique } from "../litterature/file";
@@ -135,6 +136,10 @@ async function startServer() {
       },
     })
   );
+  // Lot N2 : l'adresse d'une fiche absorbée par une fusion renvoie (301) vers
+  // la fiche gardée. Avant le repli de l'application, après l'API.
+  registerFichesAbsorbees(app);
+
   // development mode uses Vite, production mode uses static files.
   // L'import de ./vite est DYNAMIQUE et volontairement placé ici : ce module
   // dépend de Vite (dépendance de développement). Un import statique le
