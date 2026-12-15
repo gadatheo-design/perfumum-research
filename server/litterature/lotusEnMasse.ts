@@ -360,6 +360,8 @@ export type ApercuLotus = {
     couples: number;
     couples_existants: number;
     couples_a_creer: number;
+    /** Couples absents de la base dont aucune référence n'a ni DOI ni fiche : passés (15.12). */
+    couples_sans_reference_utilisable: number;
     references: number;
     fiches_existantes: number;
     dois_a_lire: number;
@@ -497,6 +499,7 @@ async function planDuLotus(conn: PoolConnection, lectureLotId: number): Promise<
       couples: couples.size,
       couples_existants: [...couples].filter(c => couplesExistants.has(c)).length,
       couples_a_creer: couplesACreer,
+      couples_sans_reference_utilisable: [...couples].filter(c => !couplesExistants.has(c) && !couplesAppliquables.has(c)).length,
       references: references.size,
       fiches_existantes: fichesExistantes.size,
       dois_a_lire: doisALire.size,

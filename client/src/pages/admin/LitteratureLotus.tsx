@@ -37,6 +37,7 @@ const LIBELLES: Record<string, string> = {
   couples: "Couples plante–molécule",
   couples_existants: "… déjà dans la base",
   couples_a_creer: "… à créer",
+  couples_sans_reference_utilisable: "… sans référence utilisable (ni DOI ni fiche) : passés",
   references: "Références (articles)",
   fiches_existantes: "… déjà fiches de la bibliographie",
   dois_a_lire: "DOI à lire dans OpenAlex",
@@ -120,6 +121,10 @@ function Apercu({ lectureLotId, onApplique }: { lectureLotId: number; onApplique
                 </div>
               ))}
             </div>
+            <p className="text-xs text-muted-foreground">
+              Couples plante–molécule = déjà dans la base + à créer + sans référence utilisable.
+              {a.mode !== "automatique" && " En mode « proposé », aucun couple n'est créé : « à créer » vaut 0."}
+            </p>
             {a.exemples.length > 0 && (
               <div className="overflow-x-auto">
                 <Table>
