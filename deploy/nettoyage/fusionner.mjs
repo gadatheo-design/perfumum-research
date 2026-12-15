@@ -641,3 +641,17 @@ export function decrireOperation(r) {
   if (r.casFermes) sortie.push(`    cas de qualité fermés : ${r.casFermes}`);
   return sortie;
 }
+
+/**
+ * Une seule référence de la carte (`table.colonne` vers `cible`) : redirige
+ * les lignes qui désignent `de` vers `vers`, ou les retire (mode "retirer"),
+ * avec le même règlement des conflits qu'une fusion. Sert aux lignes de
+ * recettes orphelines (étape 6). Une transaction quand `appliquer`.
+ */
+export async function traiterReference(conn, { table, colonne, cible, de, vers = null, mode, appliquer = false, raison }) {
+  const ctx = await contexte(conn);
+  const m = morceauxVers(ctx, cible).find(x => x.table === table && x.colonne === colonne && x.type === undefined && !x.texte);
+  if (!m) throw new Error(`${table}.${colonne} → ${cible} : référence absente de la carte ou de la base`);
+  const travail = c => traiterMorceau(c, ctx, m, { cible, de: Number(de), vers: vers === null ? null : Number(vers), mode, appliquer, raison });
+  return appliquer ? enTransaction(conn, travail) : travail(conn);
+}
