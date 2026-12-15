@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { ADRESSE_EXPORT_BIBTEX } from "@shared/exportBibtex";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -350,20 +351,13 @@ export default function BibliographieGlobale() {
 
   const utils = trpc.useUtils();
   
-  const handleExportBibTeX = async () => {
-    try {
-      const result = await utils.bibliography.exportBibTeX.fetch(undefined);
-      const blob = new Blob([result], { type: "text/plain" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "perfumum_bibliography.bib";
-      a.click();
-      URL.revokeObjectURL(url);
-      toast.success("Export BibTeX téléchargé");
-    } catch (error) {
-      toast.error("Erreur lors de l'export");
-    }
+  // L'export complet est un fichier daté, produit par le serveur et gardé en cache (15.12).
+  const handleExportBibTeX = () => {
+    const a = document.createElement("a");
+    a.href = ADRESSE_EXPORT_BIBTEX;
+    a.download = "";
+    a.click();
+    toast.success("Export BibTeX : téléchargement lancé");
   };
 
   const copyAPA = async (entry: any) => {
