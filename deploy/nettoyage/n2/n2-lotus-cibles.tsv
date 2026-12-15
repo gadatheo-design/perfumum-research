@@ -1,0 +1,79 @@
+QID	fiche cible	fiches lues	règle	couples nouveaux attendus
+Q104212	1830002	1830002, 1830003, 1830004, 1830005, 1830006, 1830007, 1830008, 1830009	fiche d'espèce ou fiche gardée du groupe	97
+Q1064573		480023, 540023	aucune : homonymie : genre moderne Silphium, pas le silphion antique	0
+Q1077358	660766	690077	seule fiche du taxon	0
+Q1123391	660849	540031, 660849	fiche d'espèce ou fiche gardée du groupe	0
+Q1134036	540013	210004, 540013	fiche d'espèce ou fiche gardée du groupe	20
+Q1177598	E13	1890009	seule fiche du taxon	0
+Q119999086	E06	780001	seule fiche du taxon	0
+Q1267255		660091	aucune : homonymie : données de Silphium perfoliatum sous le nom du silphion antique	0
+Q128607860	660847	540029	seule fiche du taxon	0
+Q133533	660862	540006, 660862	fiche d'espèce ou fiche gardée du groupe	0
+Q133545	660870	540010, 660870	fiche d'espèce ou fiche gardée du groupe	0
+Q133573	540007	540007, 660865	fiche d'espèce ou fiche gardée du groupe	21
+Q1356614	660883	660883, 750011	fiche d'espèce ou fiche gardée du groupe	0
+Q1379627	E10	240002	seule fiche du taxon	0
+Q1394547	660907	750007	seule fiche du taxon	0
+Q147096	E08	420001	seule fiche du taxon	0
+Q148430	E11	270012	seule fiche du taxon	31
+Q150584	660855	540003, 660855	fiche d'espèce ou fiche gardée du groupe	0
+Q15238952	660765	960010	seule fiche du taxon	0
+Q15290525	540017	210005, 540017	fiche d'espèce ou fiche gardée du groupe	12
+Q15354746	660852	540028, 660852	fiche d'espèce ou fiche gardée du groupe	0
+Q15493766	660857	540005, 660857	fiche d'espèce ou fiche gardée du groupe	0
+Q15530082	690048	540018, 690048	fiche d'espèce ou fiche gardée du groupe	0
+Q15577996		270008	aucune : Ferula drudeana : l'attribution du silphion à cette espèce reste une hypothèse	0
+Q156537		660880, 1800014	aucune : QID porté par deux plantes différentes	0
+Q158018	E07	1020004	QID de l'espèce Erythroxylum coca, porté par « Coca Décocaïnisée », fiche supprimée	16
+Q158722	690104	570008	seule fiche du taxon	0
+Q159812	E06	690086	seule fiche du taxon	54
+Q1639832	480013	480013, 540011	fiche d'espèce ou fiche gardée du groupe	0
+Q164609	E13	150011	seule fiche du taxon	51
+Q165137	E02	480024, 750005	fiche d'espèce ou fiche gardée du groupe	224
+Q165145	E08	1860004	seule fiche du taxon	0
+Q1661525	E16	270005, 1020008	fiche d'espèce ou fiche gardée du groupe	11
+Q17270998	660081	540021, 660081	fiche d'espèce ou fiche gardée du groupe	0
+Q1761719	540032	450008, 540032	fiche d'espèce ou fiche gardée du groupe	51
+Q181095	330002	7, 8, 9, 150001, 150002, 150004, 150005, 330002, 360003, 600018, 810024, 810025, 810026, 840001, 840002, 840003, 840005, 840006, 870012, 870013, 870014, 870015, 870016, 870017, 870018, 870019, 870020, 870021, 870022, 900001, 900002, 900003, 900004, 900005, 900006, 900007, 990001, 990002, 990003, 990004, 990005, 990006, 990007, 990008, 990009, 990010, 990011, 990012, 990013, 990014	fiche d'espèce ou fiche gardée du groupe	5
+Q193178	E02	30010	seule fiche du taxon	0
+Q1955610	660090	540001, 660090	fiche d'espèce ou fiche gardée du groupe	0
+Q207745	660006	570010	seule fiche du taxon	62
+Q2086536	E09	90001, 1020001	fiche d'espèce ou fiche gardée du groupe	3
+Q220963	E03	30009	seule fiche du taxon	119
+Q2235214	1020006	210040, 1020006	fiche d'espèce ou fiche gardée du groupe	0
+Q239507	660853	540025, 660853	fiche d'espèce ou fiche gardée du groupe	0
+Q25115158	E03	750013	seule fiche du taxon	0
+Q26325	E04	420004	seule fiche du taxon	0
+Q26726	330001	10, 11, 12, 13, 120001, 120002, 120003, 120004, 120005, 120006, 120007, 120008, 120009, 120010, 120011, 120012, 120013, 120014, 120015, 120016, 120018, 120019, 120020, 120021, 120022, 150007, 210030, 720004, 870001, 870002, 870003, 870004, 870005, 870006, 870007, 870008, 870009, 870010, 870011	fiche d'espèce ou fiche gardée du groupe ; exclue : profil de composition, pas une plante; profil de composition, pas une plante; profil de composition, pas une plante; profil de composition, pas une plante	0
+Q2713938	660848	540030, 660848	fiche d'espèce ou fiche gardée du groupe	1
+Q271937	660869	540008, 660869	fiche d'espèce ou fiche gardée du groupe	0
+Q2724976	E14	420008, 690213	fiche d'espèce ou fiche gardée du groupe	136
+Q2732635	E18	660194	seule fiche du taxon	8
+Q27547	E08	420002, 690175, 690237	fiche d'espèce ou fiche gardée du groupe	0
+Q2943256	E11	690109	seule fiche du taxon	0
+Q320584	480012	480012, 540009	fiche d'espèce ou fiche gardée du groupe	1
+Q3335679	E17	480022, 600016	fiche d'espèce ou fiche gardée du groupe ; exclue : porte à tort le QID du benjoin du Siam ; fusionnée dans le benjoin de Sumatra	19
+Q3346672	660850	540024, 660850	fiche d'espèce ou fiche gardée du groupe	1
+Q35084285	660094	540012	seule fiche du taxon	0
+Q378568	E12	270007, 750014	fiche d'espèce ou fiche gardée du groupe	42
+Q38848577	E10	660742	seule fiche du taxon	0
+Q39999838	630012	540019	seule fiche du taxon	0
+Q42081	E01	30001	seule fiche du taxon	102
+Q43084	E15	420007, 690128	fiche d'espèce ou fiche gardée du groupe ; exclue : Xylopia porte à tort le QID du poivre noir	320
+Q465934	660755	660755, 690117	fiche d'espèce ou fiche gardée du groupe	5
+Q469652	540022	660846	seule fiche du taxon	67
+Q50893488	E07	360001	seule fiche du taxon	0
+Q585844	540033	450001	seule fiche du taxon	117
+Q640032	540034	480003, 540034	fiche d'espèce ou fiche gardée du groupe	52
+Q65932111	2100136	2100178	seule fiche du taxon	0
+Q7224923	630009	540020, 630009	fiche d'espèce ou fiche gardée du groupe	1
+Q7269144	540027	540027, 660851	fiche d'espèce ou fiche gardée du groupe	0
+Q759876	E05	450010	seule fiche du taxon	71
+Q81214		480025, 510007	aucune : cachalot : l'ambre gris n'est pas une plante (C1)	0
+Q8253732	540015	480005, 540015	fiche d'espèce ou fiche gardée du groupe	0
+Q8253735	540014	480006, 540014	fiche d'espèce ou fiche gardée du groupe	0
+Q87065787	660856	540004	seule fiche du taxon	0
+Q87591390	E12	30008	seule fiche du taxon	0
+Q893238	660877	540026, 660877	fiche d'espèce ou fiche gardée du groupe	0
+Q901484	690015	210006	seule fiche du taxon	1
+Q9063301	540016	210003, 540016	fiche d'espèce ou fiche gardée du groupe	46

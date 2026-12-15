@@ -1,0 +1,7 @@
+table	id	nom	report des références	raison
+plants	10	Profil VENT / clair	330001	« Profil VENT / clair » : profil de composition ; à supprimer (Ted, 15.12)
+plants	11	Profil BOIS / structure	330001	« Profil BOIS / structure » : profil de composition ; à supprimer (Ted, 15.12)
+plants	12	Profil FEUILLE / vert	330001	« Profil FEUILLE / vert » : profil de composition ; à supprimer (Ted, 15.12)
+plants	13	Profil DISPARITION / trace	330001	« Profil DISPARITION / trace » : profil de composition ; à supprimer (Ted, 15.12)
+plants	1020004	Coca Décocaïnisée	E07	« Coca Décocaïnisée » : à supprimer (Ted, 15.12)
+raw_materials	120061	Coca Décocaïnisée		« Coca Décocaïnisée » (infusion), la même matière dans la table des matières ; aucune référence ; supprimée avec la fiche de plante

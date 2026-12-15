@@ -1,0 +1,12 @@
+molecule_id disparue	lignes	action	molécule cible	raison
+4	8	rediriger	30005	β-caryophyllène : 8 notes sur 8
+5	5	rediriger	30002	linalol : 5 notes sur 5
+6	3	rediriger	30008	α-pinène : 3 notes sur 3
+7	7	rediriger	1410073	humulène : 7 notes sur 7
+210005	17	rediriger	30006	myrcène : 9 notes sur 17, les 8 autres vides
+660002	2	rediriger	2023322	citronellol (forme non précisée) : 1 note sur 2, l'autre vide
+810022	1	rediriger	570039	eugénol : note de liaison automatique
+810043	1	rediriger	1710039	géraniol : note de liaison automatique
+30009	70	archiver puis retirer		70 lignes : 58 notes vides ou automatiques, 3 seulement nomment le limonène
+90048	47	archiver puis retirer		47 lignes : notes automatiques ou « x % dans profil terpénique »
+1110027	4	archiver puis retirer		4 lignes de liaisons automatiques (« association petrichor auto-générée »…)
