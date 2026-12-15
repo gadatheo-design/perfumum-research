@@ -250,9 +250,7 @@ export default function BibliographieGlobale() {
     },
   });
 
-  const { data: exportedBibTeX } = trpc.bibliography.exportBibTeX.useQuery(undefined, {
-    enabled: false,
-  });
+  // L'export BibTeX complet est un fichier (finitions L3, 15.12) : voir handleExportBibTeX.
 
   // Formulaire d'ajout/édition
   const [formData, setFormData] = useState({
