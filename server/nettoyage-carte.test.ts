@@ -10,7 +10,7 @@
  * - la carte humaine (docs/donnees/carte-des-references.md) nomme chaque
  *   référence de la carte.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { texteDeLaCarte, FICHIER as CARTE } from "../tools/carte-des-references";
@@ -111,5 +111,26 @@ describe("carte des références", () => {
     const md = lire("docs/donnees/carte-des-references.md");
     const absentes = [...dansLaCarte].filter(k => !md.includes(`\`${k}\``));
     expect(absentes).toEqual([]);
+  });
+
+  it("aucune donnée de la base ni adresse dans les fichiers du lot (dépôt public)", () => {
+    const fichiers = [
+      ...readdirSync(path.join(racine, "deploy/nettoyage")).map(f => `deploy/nettoyage/${f}`),
+      "server/nettoyage-base.test.ts",
+      "docs/donnees/carte-des-references.md",
+    ];
+    for (const f of fichiers) {
+      const texte = lire(f);
+      expect(texte, f).not.toMatch(/mysql:\/\/|tidbcloud|\.render\.com|@[a-z0-9-]+\.[a-z]{2,}/i);
+    }
+    // La carte ne porte que des noms de tables, de colonnes et de types, et des raisons.
+    const valeurs: string[] = [];
+    const parcourir = (x: unknown) => {
+      if (typeof x === "string") valeurs.push(x);
+      else if (Array.isArray(x)) x.forEach(parcourir);
+      else if (x && typeof x === "object") Object.values(x).forEach(parcourir);
+    };
+    parcourir(carte);
+    expect(valeurs.filter(v => /https?:/.test(v))).toEqual([]);
   });
 });
