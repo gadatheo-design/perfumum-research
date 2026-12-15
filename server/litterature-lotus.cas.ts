@@ -422,4 +422,34 @@ export function casLotusEnMasse(): void {
       await expect(appRouter.createCaller(contexte("user")).litterature.lotus.abandonnerLecture({ lotId: lecture })).rejects.toMatchObject({ code: "FORBIDDEN" });
     });
   });
+
+  // 15.12 : le 14.12, couples (66 941) moins déjà dans la base (19 502) moins à créer (47 372)
+  // laissait 67 couples : ceux dont aucune référence n'a ni DOI ni fiche. L'aperçu les compte.
+  describe("l'aperçu tombe juste : les couples sans référence utilisable sont comptés", () => {
+    it("couples = déjà dans la base + à créer + sans référence utilisable", async () => {
+      const lecture = await preparerLecture({ userId: 7, plantes: [ids.plante2] });
+      lots.push(lecture);
+      await sql("UPDATE litterature_lots SET etat = 'fini' WHERE id = ?", [lecture]);
+      await sql("INSERT INTO litterature_lotus_lectures (lot_id, plant_id, plante_qid, etat, enonces) VALUES (?, ?, ?, 'lu', 4)", [lecture, ids.plante2, QID_BOSWELLIA]);
+      // Un couple déjà dans la base, sa référence a un DOI.
+      await sql("INSERT INTO plant_molecules (plant_id, molecule_id, role, source) VALUES (?, ?, 'majeur', 'essai')", [ids.plante2, ids.molecules.elemolique]);
+      const enonce = (moleculeId: number, compose: string, referenceQid: string, doi: string | null) =>
+        sql(
+          "INSERT INTO litterature_lotus_enonces (lot_id, plant_id, compose_qid, compose_nom, reference_qid, doi, titre, molecule_id, rapproche_par) VALUES (?, ?, ?, ?, ?, ?, 'Essai', ?, 'identifiant Wikidata')",
+          [lecture, ids.plante2, compose, `composé ${compose}`, referenceQid, doi, moleculeId]
+        );
+      await enonce(ids.molecules.elemolique, "Q990001", "Q990101", "10.9999/l3lotus.existant");
+      // Un couple à créer : une référence sans DOI ni fiche, une autre avec un DOI.
+      await enonce(ids.molecules.pinene, "Q990002", "Q990102", null);
+      await enonce(ids.molecules.pinene, "Q990002", "Q990103", "10.9999/l3lotus.a-creer");
+      // Un couple dont la seule référence n'a ni DOI ni fiche : il est passé.
+      await enonce(ids.molecules.linalol, "Q990003", "Q990104", null);
+
+      const avant = await compter();
+      const { comptes } = await apercuLotus(lecture);
+      expect(comptes).toMatchObject({ couples: 3, couples_existants: 1, couples_a_creer: 1, couples_sans_reference_utilisable: 1, references_sans_doi_ni_fiche: 2 });
+      expect(comptes.couples).toBe(comptes.couples_existants + comptes.couples_a_creer + comptes.couples_sans_reference_utilisable);
+      expect(await compter()).toEqual(avant);
+    });
+  });
 }
