@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAllPlantMoleculeLinks } from "@/hooks/useAllPages";
+import { ReseauPlantesMoleculesControles, useReseauPlantesMolecules } from "@/components/ReseauPlantesMoleculesControles";
 import { trpc } from "@/lib/trpc";
 // DashboardLayout removed — public page, no auth required
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,39 +39,29 @@ interface PlantMoleculeLink {
 export default function GraphePlanteMolecule() {
   const [activeTab, setActiveTab] = useState("graph");
   
-  // Récupérer toutes les liaisons plante-molécule
-  // Lot P : les colonnes que la page et le graphe lisent, pas les notes ni la source de chaque liaison.
-  const { data: links, isLoading, refetch } = useAllPlantMoleculeLinks({
-    fields: [
-      "plantName", "plantLatinName", "plantFamily", "moleculeName", "moleculeFamily",
-      "percentageMin", "percentageMax", "percentageTypical", "isSignature", "role",
-    ],
-  });
-  
+  // Finitions L3 (15.12) : une vue bornée (les plantes les plus reliées, filtres, « Charger
+  // plus ») ; les comptes et les familles sont calculés par le serveur sur tous les couples.
+  const reseau = useReseauPlantesMolecules();
+  const { isLoading, refetch } = reseau;
+  const links = reseau.data?.vue.links;
+  const resume = reseau.data?.resume;
+
   // Statistiques de couverture
   const { data: stats } = trpc.linkingCoverage.getPlantMoleculeAuditStats.useQuery();
-  
-  // Calculer les statistiques à partir des données
-  const typedLinks = links as PlantMoleculeLink[] | undefined;
-  const graphStats = typedLinks ? {
-    totalLinks: typedLinks.length,
-    uniquePlants: new Set(typedLinks.map((l) => l.plantId)).size,
-    uniqueMolecules: new Set(typedLinks.map((l) => l.moleculeId)).size,
-    signatureLinks: typedLinks.filter((l) => l.isSignature === 1).length,
-    majorLinks: typedLinks.filter((l) => l.role === "majeur").length,
-    secondaryLinks: typedLinks.filter((l) => l.role === "secondaire").length,
-    traceLinks: typedLinks.filter((l) => l.role === "trace").length,
+
+  const graphStats = resume ? {
+    totalLinks: resume.totalCouples,
+    uniquePlants: resume.plantes,
+    uniqueMolecules: resume.molecules,
+    signatureLinks: resume.signatures,
+    majorLinks: resume.majeurs,
+    secondaryLinks: resume.secondaires,
+    traceLinks: resume.traces,
   } : null;
-  
-  // Familles de molécules uniques
-  const moleculeFamilies = typedLinks 
-    ? Array.from(new Set(typedLinks.map((l) => l.moleculeFamily).filter(Boolean)))
-    : [];
-  
-  // Familles de plantes uniques
-  const plantFamilies = typedLinks 
-    ? Array.from(new Set(typedLinks.map((l) => l.plantFamily).filter(Boolean)))
-    : [];
+
+  // Familles, avec leur nombre de couples (tous les couples filtrés, pas seulement la vue).
+  const moleculeFamilies = (resume?.famillesMoleculaires ?? []).filter(f => f.famille);
+  const plantFamilies = (resume?.famillesBotaniques ?? []).filter(f => f.famille);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -197,7 +187,8 @@ export default function GraphePlanteMolecule() {
                   Cliquez et faites glisser les nœuds pour explorer. Utilisez la molette pour zoomer.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
+                <ReseauPlantesMoleculesControles reseau={reseau} />
                 {isLoading ? (
                   <div className="h-[600px] flex items-center justify-center">
                     <div className="text-center">
@@ -238,14 +229,11 @@ export default function GraphePlanteMolecule() {
                 <CardContent>
                   <div className="flex flex-wrap gap-2">
                     {moleculeFamilies.length > 0 ? (
-                      moleculeFamilies.map((family) => {
-                        const count = links?.filter((l) => (l as PlantMoleculeLink).moleculeFamily === family).length || 0;
-                        return (
-                          <Badge key={family as string} variant="secondary">
-                            {family as string} ({count})
-                          </Badge>
-                        );
-                      })
+                      moleculeFamilies.map(({ famille, couples }) => (
+                        <Badge key={famille} variant="secondary">
+                          {famille} ({couples})
+                        </Badge>
+                      ))
                     ) : (
                       <p className="text-muted-foreground">Aucune donnée</p>
                     )}
@@ -267,14 +255,11 @@ export default function GraphePlanteMolecule() {
                 <CardContent>
                   <div className="flex flex-wrap gap-2">
                     {plantFamilies.length > 0 ? (
-                      plantFamilies.map((family) => {
-                        const count = links?.filter((l) => (l as PlantMoleculeLink).plantFamily === family).length || 0;
-                        return (
-                          <Badge key={family as string} variant="outline">
-                            {family as string} ({count})
-                          </Badge>
-                        );
-                      })
+                      plantFamilies.map(({ famille, couples }) => (
+                        <Badge key={famille} variant="outline">
+                          {famille} ({couples})
+                        </Badge>
+                      ))
                     ) : (
                       <p className="text-muted-foreground">Aucune donnée</p>
                     )}
