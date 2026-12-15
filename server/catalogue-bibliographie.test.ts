@@ -12,7 +12,10 @@
  * plus récentes, les fiches par domaine et par année : `bibliography.apercu`
  * les calcule sur le serveur, avec les mêmes filtres.
  *
- * L'export BibTeX public reste complet.
+ * L'export BibTeX complet est un fichier daté, produit par le serveur et gardé
+ * en cache (/exports/bibliographie.bib, finitions L3 du 15.12) : avec les
+ * fiches de LOTUS, la réponse de `bibliography.exportBibTeX` aurait dépassé
+ * 2 Mo. La procédure rend désormais un extrait borné, ou les fiches demandées.
  *
  * Sur la base de test, 60 fiches au titre unique sont écrites le temps du
  * test, puis retirées. Le masquage des fiches importées (lot L2) est vérifié
@@ -22,7 +25,11 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { comparerNaturel } from "../shared/ordreNaturel";
+import compression from "compression";
+import express from "express";
+import type { AddressInfo } from "node:net";
 import { closeAllPools, withMysqlConnection } from "./db/mysqlPool";
+import { ADRESSE_EXPORT_BIBTEX, EXTRAIT_BIBTEX, fichierBibliographie, registerExportsRoute } from "./exports/bibliographieBib";
 import { appRouter } from "./routers";
 import { createPublicContext } from "./test-support/appel-procedures";
 
@@ -132,11 +139,66 @@ describe("bibliography.apercu : ce que la page montre hors de la liste", () => {
   });
 });
 
-describe("export BibTeX public", () => {
-  it("reste complet : une notice par fiche publique", async () => {
+describe("export BibTeX public : un fichier daté, produit par le serveur et gardé en cache", () => {
+  const notices = (bibtex: string) => (bibtex.match(/^@(?!comment\{)\w+\{/gm) ?? []).length;
+
+  it("le fichier est complet : une notice par fiche publique", async () => {
     const { total } = await p().bibliography.list({ limit: 1 });
-    const bibtex: string = await p().bibliography.exportBibTeX();
-    expect(bibtex.match(/^@\w+\{/gm)?.length).toBe(total);
-    expect(bibtex).toContain(`${JETON}-59`);
+    const fichier = await fichierBibliographie();
+    expect(fichier.fiches).toBe(total);
+    expect(notices(fichier.contenu)).toBe(total);
+    expect(fichier.contenu).toContain(`${JETON}-59`);
+    expect(fichier.nom).toMatch(/^perfumum-bibliographie-\d{4}-\d{2}-\d{2}\.bib$/);
+    expect(fichier.contenu.startsWith("@comment{")).toBe(true);
+  });
+
+  it("il est gardé en cache tant que la bibliographie ne change pas, et refait quand elle change", async () => {
+    const a = await fichierBibliographie();
+    const b = await fichierBibliographie();
+    expect(b.genereLe).toBe(a.genereLe);
+    expect(b.etag).toBe(a.etag);
+    await sql("UPDATE bibliography_entries SET title = CONCAT(title, ' bis') WHERE entry_key = ?", [`${JETON}-00`]);
+    const c = await fichierBibliographie();
+    expect(c.etag).not.toBe(a.etag);
+    expect(c.contenu).toContain(`Fiche ${JETON} numéro 00 bis`);
+  });
+
+  it("servi par /exports/bibliographie.bib : en pièce jointe datée, compressé, et 304 quand rien n'a changé", async () => {
+    const app = express();
+    app.use(compression());
+    registerExportsRoute(app);
+    const serveur = app.listen(0);
+    try {
+      const port = (serveur.address() as AddressInfo).port;
+      const url = `http://127.0.0.1:${port}${ADRESSE_EXPORT_BIBTEX}`;
+      const r = await fetch(url, { headers: { "accept-encoding": "gzip" } });
+      expect(r.status).toBe(200);
+      expect(r.headers.get("content-type")).toMatch(/^text\/x-bibtex/);
+      expect(r.headers.get("content-disposition")).toMatch(/attachment; filename="perfumum-bibliographie-\d{4}-\d{2}-\d{2}\.bib"/);
+      expect(r.headers.get("content-encoding")).toBe("gzip");
+      const etag = r.headers.get("etag");
+      expect(etag).toBeTruthy();
+      const texte = await r.text();
+      expect(texte).toContain(`${JETON}-59`);
+      const r304 = await fetch(url, { headers: { "if-none-match": etag! } });
+      expect(r304.status).toBe(304);
+    } finally {
+      serveur.close();
+    }
+  });
+
+  it("la procédure rend un extrait borné, qui dit où est le fichier complet", async () => {
+    const { total } = await p().bibliography.list({ limit: 1 });
+    const extrait: string = await p().bibliography.exportBibTeX();
+    expect(notices(extrait)).toBe(Math.min(total, EXTRAIT_BIBTEX));
+    expect(extrait).toContain(ADRESSE_EXPORT_BIBTEX);
+    expect(extrait).toContain(`${total} fiches`);
+  });
+
+  it("la procédure rend les fiches demandées, 200 au plus", async () => {
+    const ids = (await sql("SELECT id FROM bibliography_entries WHERE entry_key LIKE ? ORDER BY id LIMIT 3", [`${JETON}-%`])).map(r => Number(r.id));
+    const bibtex: string = await p().bibliography.exportBibTeX(ids);
+    expect(notices(bibtex)).toBe(3);
+    await expect(p().bibliography.exportBibTeX(Array.from({ length: 201 }, (_, i) => i + 1))).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 });
