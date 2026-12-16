@@ -80,12 +80,14 @@ Elle est à jouer sur TiDB **avant** la fusion de la pull request (voir la march
 
 ## Vérifications de fin
 
+Relancées le 16.12 après les trois compléments, sur le dernier commit, la base de test rechargée avant chaque suite.
+
 | Contrôle | Résultat |
 |---|---|
-| `pnpm test` | 178 fichiers, 2 279 tests passent, 1 ignoré (celui des scripts perdus, comme avant). |
-| `pnpm test:nettoyage` (N1 et N2) | 23 tests N2 et 8 tests N1 passent. |
+| `pnpm test` | 178 fichiers, 2 284 tests passent, 1 ignoré (celui des scripts perdus, comme avant). |
+| `pnpm test:nettoyage` (N1 et N2) | 33 tests passent, dont ceux du retrait de LOTUS et des références orphelines. |
 | `pnpm test:sources` | 52 tests passent. |
-| `pnpm test:litterature` | 46 tests passent. |
+| `pnpm test:litterature` | 48 tests passent. |
 | `pnpm test:smoke` | 128 tests passent. |
 | `pnpm test:standalone` | 158 tests passent (garde-fou, garde de l'administration). |
 | `POIDS_EXIGER_ECHELLE=1 pnpm test:poids` | Sur une base à l'échelle rechargée : 65 tests passent, 1 ignoré (le même qu'avant ce lot). Aucune lecture publique au-dessus de 2 Mo, `plants.rattachements` compris. |
