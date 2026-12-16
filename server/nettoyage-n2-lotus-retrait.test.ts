@@ -171,6 +171,10 @@ describe("lot N2 : retrait de l'application LOTUS déjà faite (deuxième compl�
       expect(r.couples.aRetirer).toBe(2);
       expect(r.fiches.aRetirer).toBe(1);
       expect(r.fiches.gardees).toBe(2);
+      // Chiffres de production (16.12) : le total de plant_molecules, maintenant et attendu après le retrait.
+      const [[{ n }]] = (await conn.query("SELECT COUNT(*) AS n FROM plant_molecules")) as unknown as [[{ n: number }]];
+      expect(r.plantMolecules).toEqual({ avant: Number(n), lotus: expect.any(Number), apres: Number(n) - 2 });
+      expect(retrait.decrire(r)).toMatch(/plant_molecules : .* après le retrait/);
       expect(retrait.decrire(r)).toContain("Rien n'a été écrit");
     });
   });
