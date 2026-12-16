@@ -38,6 +38,7 @@ const LIBELLES: Record<string, string> = {
   couples_a_creer: "… à créer",
   references: "Références (articles)",
   fiches_existantes: "… déjà fiches de la bibliographie",
+  fiches_l3_reprises: "… dont fiches l3- d'une application d'avant, reprises par leur DOI",
   dois_a_lire: "DOI à lire dans OpenAlex",
   liens_nouveaux_au_plus: "Liens nouveaux (au plus)",
   liens_deja_la: "Liens déjà là",

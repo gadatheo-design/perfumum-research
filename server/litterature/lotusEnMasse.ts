@@ -318,6 +318,8 @@ export type ApercuLotus = {
     couples_a_creer: number;
     references: number;
     fiches_existantes: number;
+    /** Lot N2, deuxième complément : parmi elles, les fiches l3- d'une application d'avant, reprises par leur DOI au lieu d'être recréées. */
+    fiches_l3_reprises: number;
     dois_a_lire: number;
     liens_nouveaux_au_plus: number;
     liens_deja_la: number;
@@ -458,6 +460,9 @@ async function planDuLotus(conn: PoolConnection, lectureLotId: number): Promise<
     .map(([plantId, couplesNouveaux]) => ({ plantId, nom: nomsCibles.get(plantId) ?? "", cle: ciblage.clesDesCibles.get(plantId) ?? null, couplesNouveaux }))
     .sort((a, b) => b.couplesNouveaux - a.couplesNouveaux || a.plantId - b.plantId);
   const appels = Math.ceil(doisALire.size / 100);
+  const reprises = await parPaquets([...fichesExistantes], 500, paquet =>
+    requete(conn, `SELECT id FROM bibliography_entries WHERE id IN (${paquet.map(() => "?").join(", ")}) AND entry_key LIKE 'l3-%'`, paquet)
+  );
   return {
     lectureLotId,
     etatLecture: texte(lot.etat),
@@ -474,6 +479,7 @@ async function planDuLotus(conn: PoolConnection, lectureLotId: number): Promise<
       couples_a_creer: couplesACreer,
       references: references.size,
       fiches_existantes: fichesExistantes.size,
+      fiches_l3_reprises: reprises.length,
       dois_a_lire: doisALire.size,
       liens_nouveaux_au_plus: liensNouveaux.size,
       liens_deja_la: liensDejaLa.size,
