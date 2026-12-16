@@ -3,7 +3,7 @@
  * Lot N2, deuxième complément (16.12) : essayer le retrait de l'application
  * LOTUS (deploy/nettoyage/n2-lotus-retrait.mjs) à la taille de la vraie base.
  *
- *   DATABASE_URL=mysql://…/perfumum_echelle_test node tools/essai-retrait-lotus.mjs [--liens=73000] [--couples=47000] [--fiches=5123] [--ecrire-seulement]
+ *   DATABASE_URL=mysql://…/perfumum_echelle_test node tools/essai-retrait-lotus.mjs [--liens=73000] [--couples=47000] [--fiches=5123] [--ecrire-seulement] [--etat-production[=20500]]
  *
  * Écrit, dans une base de test chargée « à l'échelle » (TEST_DB_ECHELLE=reelle
  * pnpm test:db:load), une application LOTUS synthétique de la taille relevée
@@ -11,7 +11,11 @@
  * l3- (et leur provenance), des couples « LOTUS (Wikidata) » créés, des liens
  * de méthode A. Puis il lance le retrait en --liste et en --appliquer, et
  * dit le temps de chacun. --ecrire-seulement écrit l'application et s'arrête
- * (pour essayer un autre retrait). Contenu synthétique ; aucune donnée réelle.
+ * (pour essayer un autre retrait). --etat-production (lot N2 bis) laisse
+ * ensuite l'état que montrait la vraie base le 16.12 après l'arrêt du premier
+ * passage : liens et provenance archivés puis retirés, 20 500 couples (ou le
+ * nombre donné) archivés puis retirés, fiches l3- restées ; et s'arrête.
+ * Contenu synthétique ; aucune donnée réelle.
  * Refuse une base dont le nom ne finit pas par « _test ».
  */
 import { ouvrir } from "../deploy/nettoyage/commun.mjs";
@@ -82,7 +86,35 @@ try {
   const [[{ n }]] = await conn.query("SELECT COUNT(*) AS n FROM litterature_liens WHERE lot_id = ?", [lotId]);
   console.log(`Application synthétique (lot ${lotId}) : ${fiches.length} fiches l3-, ${couples.length} couples, ${n} liens — écrite en ${((Date.now() - debutFiches) / 1000).toFixed(1)} s.`);
 
-  if (process.argv.includes("--ecrire-seulement")) {
+  const etatProduction = process.argv.find(a => a === "--etat-production" || a.startsWith("--etat-production="));
+  if (etatProduction) {
+    // Ce qu'un passage coupé de l'ancien script laissait : écrit comme il l'écrivait (archive d'abord).
+    const partis = etatProduction.includes("=") ? Number(etatProduction.split("=")[1]) : 20_500;
+    const raison = "retrait de l'application LOTUS d'avant le lot N2 : ";
+    await conn.query(
+      `INSERT INTO archive_valeurs (table_nom, ligne_id, valeurs, raison, origine)
+       SELECT 'litterature_liens', id, JSON_OBJECT('id', id, 'lot_id', lot_id, 'plant_id', plant_id, 'molecule_id', molecule_id, 'bibliography_entry_id', bibliography_entry_id, 'couple_cree', couple_cree), ?, 'nettoyage-N2'
+         FROM litterature_liens WHERE lot_id = ?`,
+      [`${raison}lien de méthode A`, lotId]
+    );
+    await conn.query("DELETE FROM litterature_liens WHERE lot_id = ?", [lotId]);
+    await conn.query(
+      `INSERT INTO archive_valeurs (table_nom, ligne_id, valeurs, raison, origine)
+       SELECT 'litterature_fiches', id, JSON_OBJECT('id', id, 'bibliography_entry_id', bibliography_entry_id, 'lot_id', lot_id, 'methode', methode), ?, 'nettoyage-N2'
+         FROM litterature_fiches WHERE lot_id = ?`,
+      [`${raison}provenance d'une fiche retirée`, lotId]
+    );
+    await conn.query("DELETE FROM litterature_fiches WHERE lot_id = ?", [lotId]);
+    await conn.query(
+      `INSERT INTO archive_valeurs (table_nom, ligne_cle, valeurs, raison, origine)
+       SELECT 'plant_molecules', JSON_OBJECT('plant_id', plant_id, 'molecule_id', molecule_id), JSON_OBJECT('plant_id', plant_id, 'molecule_id', molecule_id, 'source', source), ?, 'nettoyage-N2'
+         FROM plant_molecules WHERE source = ? ORDER BY plant_id, molecule_id LIMIT ${Math.trunc(partis)}`,
+      [`${raison}couple créé`, SOURCE_LOTUS]
+    );
+    await conn.query(`DELETE FROM plant_molecules WHERE source = ? ORDER BY plant_id, molecule_id LIMIT ${Math.trunc(partis)}`, [SOURCE_LOTUS]);
+    const [[pm]] = await conn.query("SELECT COUNT(*) AS n, SUM(source = ?) AS lotus FROM plant_molecules", [SOURCE_LOTUS]);
+    console.log(`État de production : liens et provenance retirés, ${partis} couples retirés ; plant_molecules ${pm.n} couples, dont ${pm.lotus} de source LOTUS.`);
+  } else if (process.argv.includes("--ecrire-seulement")) {
     console.log(`lot ${lotId}`);
     process.exitCode = 0;
   } else for (const appliquer of [false, true]) {
@@ -91,7 +123,7 @@ try {
     console.log(`\n--- ${appliquer ? "--appliquer" : "--liste"} : ${((Date.now() - t) / 1000).toFixed(1)} s ---`);
     console.log(decrire(r));
   }
-  if (!process.argv.includes("--ecrire-seulement")) {
+  if (!process.argv.includes("--ecrire-seulement") && !etatProduction) {
     const t = Date.now();
     const r = await executer(conn, { appliquer: true, lots: [lotId] });
     console.log(`\n--- second --appliquer : ${((Date.now() - t) / 1000).toFixed(1)} s ; liens ${r.liens.retires}, couples ${r.couples.retires}, fiches ${r.fiches.retirees} ---`);
