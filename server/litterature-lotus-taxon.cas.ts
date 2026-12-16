@@ -121,6 +121,22 @@ export function casLotusParTaxon(): void {
       expect(a.comptes.fiches_l3_reprises).toBe(0);
     });
 
+    it("l'aperçu compte ce qu'il écarte ou regroupe, et pourquoi (chiffres de production, 16.12)", async () => {
+      const a = await apercuLotus(ids.lecture);
+      // 8 couples lus (une molécule, huit fiches lues) : 3 écartés par un QID sauté (le silphion,
+      // les deux fiches du QID double), 5 gardés qui se regroupent en 3 couples sur les fiches cibles.
+      expect(a.ecarts).toEqual({
+        couplesLus: 8,
+        sansReference: 0,
+        qidSautes: 3,
+        regroupes: 2,
+        niDoiNiFiche: 0,
+        selonOpenAlex: 0,
+        plantesTronquees: 0,
+        limiteParPlante: 3000,
+      });
+    });
+
     it("l'aperçu dit combien de fiches l3- existent déjà et seront reprises par leur DOI (deuxième complément)", async () => {
       await sql("UPDATE bibliography_entries SET entry_key = ? WHERE id = ?", [`l3-${JETON}`, ids.fiche]);
       try {
@@ -137,6 +153,8 @@ export function casLotusParTaxon(): void {
       ids.lots.push(lot);
       const r = await executerApplication(lot, ids.lecture, { userId: 7, openalex: openalexLotDoi().client });
       expect(r.comptes.couples_crees).toBe(3);
+      // Deuxième complément (chiffres de production) : un couple dont aucune référence n'a donné de fiche est compté, pas perdu sans le dire.
+      expect(r.comptes.couples_sans_fiche).toBe(0);
       const couples = (await sql("SELECT plant_id FROM plant_molecules WHERE molecule_id = ? ORDER BY plant_id", [ids.molecule])).map(x => Number(x.plant_id));
       expect(couples).toEqual([ids.p[1], ids.espece, ids.garde].sort((x, y) => x - y));
       const liens = (await sql("SELECT DISTINCT plant_id FROM litterature_liens WHERE lot_id = ?", [lot])).map(x => Number(x.plant_id)).sort((x, y) => x - y);
