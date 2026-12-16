@@ -44,6 +44,8 @@ const PDEL = ID + 15; // plante supprimée, avec report
 const PREP = ID + 16; // fiche de report
 const PDEL2 = ID + 17; // plante supprimée, sans report
 const BIB = ID + 21;
+const BIBG = ID + 22; // article gardé
+const BIBA = ID + 23; // article absorbé, dont l'identifiant existe aussi dans bibliography_sources
 
 const existe = async (conn: PoolConnection, sql: string, params: unknown[]) => (await lignes(conn, sql, params)).length > 0;
 const une = async (conn: PoolConnection, sql: string, params: unknown[]) => (await lignes(conn, sql, params))[0];
@@ -63,6 +65,7 @@ async function nettoyer(conn: PoolConnection) {
       "modification_history",
       "descriptor_link_audit_log",
       "data_quality_remediation_cases",
+      "bibliography_sources",
       "raw_materials",
       "bibliography_entries",
       "molecules",
@@ -331,6 +334,26 @@ describe("lot N2 : le moteur de fusion sur la base de test", () => {
 
       const encore = await supprimer(conn, { table: "plants", id: PDEL, report: PREP, raison: "N2 test suppression", appliquer: true });
       expect(encore.etat).toBe("deja-faite");
+    });
+  });
+
+  it("fusion d'articles : un lien dont l'identifiant existe dans bibliography_sources n'est jamais redirigé (compléments N2)", async () => {
+    await withMysqlConnection(async conn => {
+      await cloner(conn, "bibliography_entries", { id: BIBG, title: "N2 article gardé" });
+      await cloner(conn, "bibliography_entries", { id: BIBA, title: "N2 article absorbé" });
+      await conn.query("INSERT INTO bibliography_sources (id, source_type, title) VALUES (?, 'other', 'N2 source')", [BIBA]);
+      await cloner(conn, "bibliography_entity_links", { id: ID + 33, bibliography_id: BIBA, entity_type: "molecule", entity_id: MX, notes: "N2 lien de source" });
+
+      const liste = await fusionner(conn, { table: "bibliography_entries", garde: BIBG, absorbe: BIBA, raison: "N2 test articles", appliquer: false });
+      expect(liste.etat).toBe("a-faire");
+      expect(liste.liensSources).toEqual({ table: "bibliography_entity_links", colonne: "bibliography_id", lignes: 1 });
+      expect(liste.references.some((b: { table: string }) => b.table === "bibliography_entity_links")).toBe(false);
+
+      const r = await fusionner(conn, { table: "bibliography_entries", garde: BIBG, absorbe: BIBA, raison: "N2 test articles", appliquer: true });
+      expect(r.etat).toBe("faite");
+      expect((await une(conn, "SELECT bibliography_id FROM bibliography_entity_links WHERE id = ?", [ID + 33])).bibliography_id).toBe(BIBA);
+      expect(await existe(conn, "SELECT 1 FROM bibliography_entries WHERE id = ?", [BIBA])).toBe(false);
+      expect(await existe(conn, "SELECT 1 FROM bibliography_sources WHERE id = ?", [BIBA])).toBe(true);
     });
   });
 });
