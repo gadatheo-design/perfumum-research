@@ -311,6 +311,28 @@ describe("client OpenAlex : lecture par lots de DOI", () => {
     expect(relus.works.get("10.1021/np50080a001")?.publication_year).toBe(1992);
   });
 
+  it("relit seuls les DOI d'un lot dont la réponse dépasse une page (un DOI porté par deux œuvres), au lieu de les dire introuvables", async () => {
+    // Lot N2, chiffres de production (16.12) : 100 DOI demandés, 101 œuvres trouvées ; la page
+    // n'en rend que 100, et le dernier DOI n'y figure pas. Il ne doit pas être compté « introuvable ».
+    const horloge = fakeClock();
+    const dois = Array.from({ length: 100 }, (_, i) => `10.1234/page.${i}`);
+    const oeuvre = (doi: string, n: number) => ({ id: `https://openalex.org/W9${n}`, doi: `https://doi.org/${doi}`, title: `Œuvre ${n}`, publication_year: 2020 });
+    const json = (corps: unknown) => new Response(JSON.stringify(corps), { status: 200, headers: { "content-type": "application/json" } });
+    const net = fakeFetch(url => {
+      if (url.pathname === "/works") {
+        const results = [oeuvre(dois[0], 1000), ...dois.slice(0, 99).map((doi, i) => oeuvre(doi, i))];
+        return json({ meta: { count: 101, per_page: 100, page: 1 }, results });
+      }
+      return json(oeuvre(dois[99], 99));
+    }, horloge.now);
+    const client = createOpenAlexClient({ apiKey: null, fetch: net.fetch, ...horloge });
+    const lus = await client.getWorksByDoi(dois, { select: ["id", "doi", "title", "publication_year"] });
+    expect(lus.works.get(dois[99])?.title).toBe("Œuvre 99");
+    expect([...lus.works.values()].filter(w => w === null)).toHaveLength(0);
+    const seuls = net.calls.map(call => decodeURIComponent(new URL(call.url).pathname)).filter(chemin => chemin !== "/works");
+    expect(seuls).toEqual([`/works/https://doi.org/${dois[99]}`]);
+  });
+
   it("ne met pas dans un filtre un DOI qui porte une virgule ou une barre : il est lu seul", async () => {
     const horloge = fakeClock();
     const net = fakeFetch(url => responseOf(recorded(url.pathname === "/works" ? "lot-doi" : "lecture-doi-absent")), horloge.now);
