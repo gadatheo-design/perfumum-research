@@ -58,6 +58,8 @@ export async function executer(conn, { appliquer = false, lots = null } = {}) {
     liens: { aRetirer: 0, retires: 0, gardes: 0, parStatut: {}, jugements: 0 },
     couples: { candidats: 0, aRetirer: 0, retires: 0, soutenus: 0, dAvant: 0 },
     fiches: { creees: 0, aRetirer: 0, retirees: 0, gardees: 0, designeesPar: {} },
+    // Le total de plant_molecules maintenant, dont la source « LOTUS (Wikidata) », et attendu après le retrait.
+    plantMolecules: { avant: 0, lotus: 0, apres: 0 },
   };
   const [tous] = await conn.query("SELECT id, etat, cree_le, comptes FROM litterature_lots WHERE nature = 'lotus-application' ORDER BY id");
   const enCours = tous.filter(l => l.etat === "en cours");
@@ -65,6 +67,8 @@ export async function executer(conn, { appliquer = false, lots = null } = {}) {
     sortie.arrete = `application LOTUS en cours (lot ${enCours.map(l => l.id).join(", ")}) : l'attendre ou l'interrompre (redémarrage), puis relancer`;
     return sortie;
   }
+  const [[pm]] = await conn.query("SELECT COUNT(*) AS n, COALESCE(SUM(source = ?), 0) AS lotus FROM plant_molecules", [SOURCE_LOTUS]);
+  sortie.plantMolecules = { avant: Number(pm.n), lotus: Number(pm.lotus), apres: Number(pm.n) };
   const vises = tous.filter(l => !lots || lots.includes(Number(l.id)));
   sortie.lots = vises.map(l => ({ id: Number(l.id), etat: l.etat, creeLe: l.cree_le }));
   const ids = sortie.lots.map(l => l.id);
@@ -149,6 +153,7 @@ export async function executer(conn, { appliquer = false, lots = null } = {}) {
   sortie.fiches.gardees = creees.length - avant.libres.length;
   sortie.fiches.designeesPar = avant.designeesPar;
 
+  sortie.plantMolecules.apres = sortie.plantMolecules.avant - sortie.couples.aRetirer;
   if (!appliquer) return sortie;
   sortie.ecrit = true;
 
@@ -244,6 +249,10 @@ export function decrire(r) {
   L.push(
     `Couples créés par l'application : ${nb(r.couples.candidats)} — à retirer ${nb(r.couples.aRetirer)}, ` +
       `soutenus par un autre lien ${nb(r.couples.soutenus)}, d'une autre source (gardés) ${nb(r.couples.dAvant)}.`
+  );
+  L.push(
+    `plant_molecules : ${nb(r.plantMolecules.avant)} couples ${r.ecrit ? "avant" : "maintenant"}, dont ${nb(r.plantMolecules.lotus)} de source « LOTUS (Wikidata) » ; ` +
+      `${nb(r.plantMolecules.apres)} après le retrait.`
   );
   L.push(`Fiches l3- créées par l'application : ${nb(r.fiches.creees)} — à retirer ${nb(r.fiches.aRetirer)}, gardées ${nb(r.fiches.gardees)}.`);
   for (const [ref, n] of Object.entries(r.fiches.designeesPar)) L.push(`  gardées car désignées par ${ref} : ${nb(n)}`);
