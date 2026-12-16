@@ -535,8 +535,16 @@ export function createOpenAlexClient(options: OpenAlexClientOptions = {}) {
         const doi = normalizeDoi(work.doi ?? work.ids?.doi);
         if (doi && !found.has(doi)) found.set(doi, work);
       }
+      // Une réponse qui dépasse sa page (un DOI porté par plusieurs œuvres) ne dit rien des DOI
+      // absents de la page : ceux-là se relisent seuls, au lieu d'être dits introuvables (lot N2).
+      const count = Number(answer.data?.meta?.count ?? 0);
+      const tronquee = count > (answer.data?.results?.length ?? 0);
       for (const doi of batch) {
         const work = found.get(doi) ?? null;
+        if (!work && tronquee) {
+          alone.push(doi);
+          continue;
+        }
         works.set(doi, work);
         writeCache(keyOf(doi), work, "doi");
       }
