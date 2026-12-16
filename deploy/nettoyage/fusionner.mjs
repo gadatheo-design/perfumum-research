@@ -106,6 +106,15 @@ export function oublierContexte(conn) {
  * l'identifiant d'origine, que la table fusions permet de retrouver. Écrits
  * ici en plus de la carte, pour qu'une carte refaite ne les fasse pas bouger.
  */
+/** Le lien d'article que bibliography_sources peut aussi viser (compléments N2, point 4). */
+const LIEN_ARTICLE = { table: "bibliography_entity_links", colonne: "bibliography_id" };
+
+async function existeDansSources(conn, ctx, id) {
+  if (!ctx.structure.has("bibliography_sources")) return false;
+  const [r] = await conn.query("SELECT 1 FROM bibliography_sources WHERE id = ? LIMIT 1", [id]);
+  return r.length > 0;
+}
+
 export const JOURNAUX = new Set(["analytics_events", "modification_history", "descriptor_link_audit_log"]);
 
 /**
@@ -530,7 +539,18 @@ export async function fusionner(conn, { table, garde, absorbe, raison, appliquer
       await archiver(conn, ctx, table, ["id"], a, `${raisonFusion} : fiche absorbée`);
     }
 
+    // Compléments N2 (point 4) : un lien d'article dont le bibliography_id
+    // existe dans bibliography_sources vise cette table, pas l'article : il ne
+    // suit jamais la fusion. Vérifié pour chaque article absorbé, et dit.
+    const dansSources = table === "bibliography_entries" && (await existeDansSources(conn, ctx, absorbe));
+    if (table === "bibliography_entries") sortie.sourcesVerifiee = true;
+
     for (const m of morceauxVers(ctx, table)) {
+      if (dansSources && m.table === LIEN_ARTICLE.table && m.colonne === LIEN_ARTICLE.colonne && m.type === undefined) {
+        const [[{ n }]] = await conn.query(`SELECT COUNT(*) AS n FROM ${q(m.table)} WHERE ${q(m.colonne)} = ?`, [absorbe]);
+        sortie.liensSources = { table: m.table, colonne: m.colonne, lignes: Number(n) };
+        continue;
+      }
       const b = await traiterMorceau(conn, ctx, m, { cible: table, de: absorbe, vers: garde, mode: "rediriger", appliquer, raison: raisonFusion });
       if (b.lignes) sortie.references.push(b);
     }
@@ -646,6 +666,11 @@ export function decrireOperation(r) {
   if (r.champs?.length) sortie.push(`    champs complétés : ${r.champs.join(", ")}`);
   for (const d of r.identifiantsDifferents ?? []) sortie.push(`    ${d.colonne} différent : gardé ${d.garde}, absorbé ${d.absorbe} (noté)`);
   if (r.casFermes) sortie.push(`    cas de qualité fermés : ${r.casFermes}`);
+  if (r.liensSources) {
+    sortie.push(
+      `    ${r.liensSources.table}.${r.liensSources.colonne} : ${r.liensSources.lignes} lignes laissées telles quelles — ${r.absorbe} existe dans bibliography_sources`
+    );
+  }
   return sortie;
 }
 

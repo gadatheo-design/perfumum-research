@@ -42,6 +42,11 @@ export async function executer(conn, { appliquer = false, familles = ORDRE, deci
       else if (r.etat === "deja-faite") bilan.dejaFaites++;
       else if (r.etat === "refusee") bilan.refusees++;
       else bilan.aFaire++;
+      if (r.sourcesVerifiee) {
+        bilan.sources ??= { verifies: 0, dedans: [] };
+        bilan.sources.verifies++;
+        if (r.liensSources) bilan.sources.dedans.push(r.absorbe);
+      }
       for (const b of r.references) {
         bilan.redirigees += b.redirigees;
         bilan.conflits += b.conflits;
@@ -62,9 +67,17 @@ export function decrire(r) {
     for (const o of f.operations) out.push(...decrireOperation(o));
     out.push(
       `Total ${f.famille} : ${f.couples} couples — ${f.faites} faits, ${f.aFaire} à faire, ${f.dejaFaites} déjà faits, ${f.refusees} refusés ; ` +
-        `lignes redirigées ${f.redirigees}, en conflit ${f.conflits}, retirées ${f.retirees}, vidées ${f.videes}.`,
-      ""
+        `lignes redirigées ${f.redirigees}, en conflit ${f.conflits}, retirées ${f.retirees}, vidées ${f.videes}.`
     );
+    if (f.table === "bibliography_entries") {
+      const v = f.sources ?? { verifies: 0, dedans: [] };
+      out.push(
+        v.dedans.length
+          ? `bibliography_sources : ${v.dedans.length} des ${v.verifies} articles absorbés vérifiés y figurent (${v.dedans.join(", ")}) ; leurs liens ne sont pas redirigés.`
+          : `bibliography_sources : vérifié pour ${v.verifies} articles absorbés, aucun n'y figure.`
+      );
+    }
+    out.push("");
   }
   out.push(r.ecrit ? "Écrit : chaque ligne modifiée ou retirée est d'abord archivée (archive_valeurs, origine nettoyage-N2)." : "Rien n'a été écrit (--liste).");
   return out.join("\n");

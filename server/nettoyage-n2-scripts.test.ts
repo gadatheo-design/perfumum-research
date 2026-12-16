@@ -57,7 +57,7 @@ async function nettoyer(conn: PoolConnection) {
     await conn.query("DELETE FROM nettoyage_cles WHERE cle IN (?)", [CLES]);
     await conn.query("DELETE FROM plante_rattachements WHERE plant_id BETWEEN ? AND ?", [ID, ABSENT + 999]);
     await conn.query("DELETE FROM molecules_recettes WHERE id BETWEEN ? AND ?", [ID, ABSENT + 999]);
-    for (const t of ["recettes", "molecules", "plants"]) await conn.query(`DELETE FROM \`${t}\` WHERE id BETWEEN ? AND ?`, [ID, ABSENT + 999]);
+    for (const t of ["recettes", "molecules", "plants", "bibliography_entries"]) await conn.query(`DELETE FROM \`${t}\` WHERE id BETWEEN ? AND ?`, [ID, ABSENT + 999]);
     await conn.query("DELETE FROM fusions WHERE absorbe_id BETWEEN ? AND ?", [ID, ABSENT + 999]);
     await conn.query("DELETE FROM archive_valeurs WHERE origine = ?", [ORIGINE_N2]);
   } finally {
@@ -210,6 +210,17 @@ describe("lot N2 : les scripts de l'annexe sur la base de test", () => {
 
       const encore = await fusions.executer(conn, { appliquer: true, decisions: d, familles: ["molecules", "plantes"] });
       expect(encore.familles.reduce((s: number, f: Ligne) => s + Number(f.faites), 0)).toBe(0);
+    });
+  });
+
+  it("fusions d'articles : le script vérifie bibliography_sources et le dit (compléments N2)", async () => {
+    await withMysqlConnection(async conn => {
+      await cloner(conn, "bibliography_entries", { id: ID + 41, title: "N2 article gardé" }, ID);
+      await cloner(conn, "bibliography_entries", { id: ID + 42, title: "N2 article absorbé" }, ID);
+      const d = { articles: [{ garder: String(ID + 41), absorber: String(ID + 42), DOI: "", raison: "test" }] };
+      const r = await fusions.executer(conn, { appliquer: false, decisions: d, familles: ["articles"] });
+      expect(r.familles[0].sources).toEqual({ verifies: 1, dedans: [] });
+      expect(fusions.decrire(r)).toContain("bibliography_sources : vérifié pour 1 articles absorbés, aucun n'y figure.");
     });
   });
 
