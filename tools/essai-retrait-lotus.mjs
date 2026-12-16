@@ -1,0 +1,95 @@
+#!/usr/bin/env node
+/**
+ * Lot N2, deuxième complément (16.12) : essayer le retrait de l'application
+ * LOTUS (deploy/nettoyage/n2-lotus-retrait.mjs) à la taille de la vraie base.
+ *
+ *   DATABASE_URL=mysql://…/perfumum_echelle_test node tools/essai-retrait-lotus.mjs [--liens=73000] [--couples=47000] [--fiches=5123]
+ *
+ * Écrit, dans une base de test chargée « à l'échelle » (TEST_DB_ECHELLE=reelle
+ * pnpm test:db:load), une application LOTUS synthétique de la taille relevée
+ * sur la vraie base le 16.12 : un lot « lotus-application » fini, des fiches
+ * l3- (et leur provenance), des couples « LOTUS (Wikidata) » créés, des liens
+ * de méthode A. Puis il lance le retrait en --liste et en --appliquer, et
+ * dit le temps de chacun. Contenu synthétique ; aucune donnée réelle.
+ * Refuse une base dont le nom ne finit pas par « _test ».
+ */
+import { ouvrir } from "../deploy/nettoyage/commun.mjs";
+import { decrire, executer, SOURCE_LOTUS } from "../deploy/nettoyage/n2-lotus-retrait.mjs";
+
+const option = (nom, defaut) => {
+  const a = process.argv.find(x => x.startsWith(`--${nom}=`));
+  return a ? Number(a.split("=")[1]) : defaut;
+};
+const LIENS = option("liens", 73_000);
+const COUPLES = option("couples", 47_000);
+const FICHES = option("fiches", 5_123);
+const PAQUET = 1_000;
+
+async function parPaquets(conn, sqlDebut, gabarit, lignes) {
+  for (let i = 0; i < lignes.length; i += PAQUET) {
+    const p = lignes.slice(i, i + PAQUET);
+    await conn.query(`${sqlDebut} VALUES ${p.map(() => gabarit).join(", ")}`, p.flat());
+  }
+}
+
+const conn = await ouvrir();
+try {
+  const [[{ base }]] = await conn.query("SELECT DATABASE() AS base");
+  if (!String(base).endsWith("_test")) throw new Error(`base « ${base} » : l'essai n'écrit que dans une base de test (nom en _test)`);
+
+  const plantes = (await conn.query("SELECT id FROM plants ORDER BY id"))[0].map(r => Number(r.id));
+  const molecules = (await conn.query("SELECT id FROM molecules ORDER BY id"))[0].map(r => Number(r.id));
+  const existants = new Set((await conn.query("SELECT plant_id, molecule_id FROM plant_molecules"))[0].map(r => `${r.plant_id}:${r.molecule_id}`));
+  console.log(`Base ${base} : ${plantes.length} plantes, ${molecules.length} molécules, ${existants.size} couples.`);
+
+  const [lot] = await conn.query("INSERT INTO litterature_lots (nature, methode, etat, note) VALUES ('lotus-application', 'A', 'fini', 'essai du retrait (lot N2)')");
+  const lotId = lot.insertId;
+
+  // Fiches l3- et leur provenance.
+  const debutFiches = Date.now();
+  const cles = Array.from({ length: FICHES }, (_, i) => `l3-essai-retrait-${lotId}-${i}`);
+  await parPaquets(conn, "INSERT INTO bibliography_entries (entry_key, entry_type, title, year)", "(?, 'article', ?, 2020)", cles.map(c => [c, `Essai ${c}`]));
+  const fiches = (await conn.query("SELECT id FROM bibliography_entries WHERE entry_key LIKE ? ORDER BY id", [`l3-essai-retrait-${lotId}-%`]))[0].map(r => Number(r.id));
+  await parPaquets(conn, "INSERT INTO litterature_fiches (bibliography_entry_id, methode, lot_id)", "(?, 'A', ?)", fiches.map(f => [f, lotId]));
+
+  // Couples créés : des paires qui n'existaient pas.
+  const couples = [];
+  for (let k = 0; couples.length < COUPLES && k < COUPLES * 20; k++) {
+    const p = plantes[k % plantes.length];
+    const m = molecules[(k * 7919 + Math.floor(k / plantes.length)) % molecules.length];
+    const cle = `${p}:${m}`;
+    if (existants.has(cle)) continue;
+    existants.add(cle);
+    couples.push([p, m]);
+  }
+  await parPaquets(conn, "INSERT INTO plant_molecules (plant_id, molecule_id, source, notes)", "(?, ?, ?, 'essai du retrait')", couples.map(([p, m]) => [p, m, SOURCE_LOTUS]));
+
+  // Liens : un par couple, puis un second (autre fiche) jusqu'au total.
+  const liens = [];
+  for (let k = 0; liens.length < LIENS; k++) {
+    const [p, m] = couples[k % couples.length];
+    const second = k >= couples.length;
+    const fiche = fiches[(k * 31) % fiches.length];
+    liens.push([p, m, fiche, p, m, second ? 0 : 1, lotId]);
+  }
+  await parPaquets(
+    conn,
+    "INSERT IGNORE INTO litterature_liens (entite_type, entite_id, entite_id2, bibliography_entry_id, methode, source, relation, plant_id, molecule_id, couple_cree, statut, lot_id)",
+    "('couple', ?, ?, ?, 'A', 'LOTUS', 'rapporte la présence', ?, ?, ?, 'automatique', ?)",
+    liens
+  );
+  const [[{ n }]] = await conn.query("SELECT COUNT(*) AS n FROM litterature_liens WHERE lot_id = ?", [lotId]);
+  console.log(`Application synthétique (lot ${lotId}) : ${fiches.length} fiches l3-, ${couples.length} couples, ${n} liens — écrite en ${((Date.now() - debutFiches) / 1000).toFixed(1)} s.`);
+
+  for (const appliquer of [false, true]) {
+    const t = Date.now();
+    const r = await executer(conn, { appliquer, lots: [lotId] });
+    console.log(`\n--- ${appliquer ? "--appliquer" : "--liste"} : ${((Date.now() - t) / 1000).toFixed(1)} s ---`);
+    console.log(decrire(r));
+  }
+  const t = Date.now();
+  const r = await executer(conn, { appliquer: true, lots: [lotId] });
+  console.log(`\n--- second --appliquer : ${((Date.now() - t) / 1000).toFixed(1)} s ; liens ${r.liens.retires}, couples ${r.couples.retires}, fiches ${r.fiches.retirees} ---`);
+} finally {
+  await conn.end();
+}
