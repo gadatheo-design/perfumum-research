@@ -54,6 +54,9 @@ const existe = async (conn: PoolConnection, sql: string, params: unknown[]) => (
 async function nettoyer(conn: PoolConnection) {
   await conn.query("SET FOREIGN_KEY_CHECKS = 0");
   try {
+    // Lot N2 bis : chaque --appliquer ouvre un lot « retrait-lotus-n2 » et écrit son journal.
+    await conn.query("DELETE FROM litterature_lot_journal WHERE lot_id IN (SELECT id FROM litterature_lots WHERE nature = ? OR id BETWEEN ? AND ?)", [retrait.NATURE_RETRAIT, ID, ID + 999]);
+    await conn.query("DELETE FROM litterature_lots WHERE nature = ?", [retrait.NATURE_RETRAIT]);
     await conn.query("DELETE FROM litterature_jugements WHERE id BETWEEN ? AND ?", [ID, ID + 999]);
     await conn.query("DELETE FROM litterature_liens WHERE id BETWEEN ? AND ?", [ID, ID + 999]);
     await conn.query("DELETE FROM litterature_fiches WHERE bibliography_entry_id BETWEEN ? AND ?", [ID, ID + 999]);

@@ -54,7 +54,8 @@ export async function ouvrir() {
     process.exit(2);
   }
   const mysql = (await import("mysql2/promise")).default;
-  return mysql.createConnection({ uri: url });
+  // Un passage long (lot N2 bis) : la connexion reste vivante entre deux paquets.
+  return mysql.createConnection({ uri: url, enableKeepAlive: true, keepAliveInitialDelay: 10_000 });
 }
 
 /** Lance main() quand le fichier est le script appelé. */

@@ -23,14 +23,16 @@ export function lireTsv(nom) {
   });
 }
 
-/** Options d'un script n2 : --liste (défaut), --appliquer, --json, --famille=… */
+/** Options d'un script n2 : --liste (défaut), --appliquer, --json, --famille=…, --paquet=N, --fond (si permises). */
 export function lireOptionsN2(argv, permises = []) {
-  const options = { appliquer: false, json: false, famille: null, inconnues: [] };
+  const options = { appliquer: false, json: false, famille: null, paquet: null, fond: false, inconnues: [] };
   for (const a of argv) {
     if (a === "--liste") continue;
     else if (a === "--appliquer") options.appliquer = true;
     else if (a === "--json") options.json = true;
     else if (a.startsWith("--famille=") && permises.includes("--famille")) options.famille = a.slice("--famille=".length);
+    else if (/^--paquet=[1-9]\d*$/.test(a) && permises.includes("--paquet")) options.paquet = Number(a.slice("--paquet=".length));
+    else if (a === "--fond" && permises.includes("--fond")) options.fond = true;
     else options.inconnues.push(a);
   }
   return options;
