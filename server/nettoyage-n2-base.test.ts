@@ -60,6 +60,8 @@ async function nettoyer(conn: PoolConnection) {
       "litterature_liens",
       "litterature_lots",
       "analytics_events",
+      "modification_history",
+      "descriptor_link_audit_log",
       "data_quality_remediation_cases",
       "raw_materials",
       "bibliography_entries",
@@ -135,6 +137,16 @@ beforeAll(async () => {
       [ID + 71, P1, MA, BIB, ID + 70, P1, MA, ID + 72, MA, BIB, ID + 70]
     );
     await cloner(conn, "analytics_events", { id: ID + 81, entity_type: "molecule", entity_id: MA });
+    // Compléments N2 (16.12) : les trois journaux gardent l'identifiant d'origine.
+    await conn.query(
+      "INSERT INTO modification_history (id, user_id, entity_type, entity_id, operation, description) VALUES (?, 1, 'molecule', ?, 'update', 'N2 journal')",
+      [ID + 82, MA]
+    );
+    await conn.query(
+      `INSERT INTO descriptor_link_audit_log (id, link_type, link_id, descriptor_id, archived_target_id, target_entity_id, target_entity_name, actor_user_id)
+       VALUES (?, 'molecule', 1, 'n2-desc', ?, ?, 'N2 journal', 1)`,
+      [ID + 83, MA, MA]
+    );
     await cloner(conn, "data_quality_remediation_cases", {
       id: ID + 91, case_type: "cas_conflict", entity_type: "molecule", entity_id: MA, group_key: "cas:N2-CAS-1", status: "open",
     });
@@ -229,6 +241,9 @@ describe("lot N2 : le moteur de fusion sur la base de test", () => {
 
       // Journal intact ; cas de qualité fermé.
       expect((await une(conn, "SELECT entity_id FROM analytics_events WHERE id = ?", [ID + 81])).entity_id).toBe(MA);
+      expect((await une(conn, "SELECT entity_id FROM modification_history WHERE id = ?", [ID + 82])).entity_id).toBe(MA);
+      const audit = await une(conn, "SELECT archived_target_id, target_entity_id FROM descriptor_link_audit_log WHERE id = ?", [ID + 83]);
+      expect([audit.archived_target_id, audit.target_entity_id]).toEqual([MA, MA]);
       const cas = await une(conn, "SELECT status, entity_id FROM data_quality_remediation_cases WHERE id = ?", [ID + 91]);
       expect(cas.status).toBe("accepted");
       expect(cas.entity_id).toBe(MG);

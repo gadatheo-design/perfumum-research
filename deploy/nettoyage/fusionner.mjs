@@ -102,6 +102,13 @@ export function oublierContexte(conn) {
 }
 
 /**
+ * Les journaux ne se redirigent jamais (compléments N2, 16.12) : ils gardent
+ * l'identifiant d'origine, que la table fusions permet de retrouver. Écrits
+ * ici en plus de la carte, pour qu'une carte refaite ne les fasse pas bouger.
+ */
+export const JOURNAUX = new Set(["analytics_events", "modification_history", "descriptor_link_audit_log"]);
+
+/**
  * Les morceaux de la carte qui visent `cible` : une clé simple, une valeur de
  * type d'un lien à type, ou une colonne de texte. Journaux exclus.
  */
@@ -109,7 +116,7 @@ function morceauxVers(ctx, cible) {
   const { carte, structure } = ctx;
   const sortie = [];
   for (const ref of carte.references) {
-    if (ref.categorie === "journal" || ref.table === "archive_valeurs") continue;
+    if (ref.categorie === "journal" || JOURNAUX.has(ref.table) || ref.table === "archive_valeurs") continue;
     if (!presente(structure, ref, carte)) continue;
     const cols = structure.get(ref.table);
     const ligne = ref.ligne === "id" || !ref.ligne ? (cols.includes("id") ? ["id"] : null) : ref.ligne;
