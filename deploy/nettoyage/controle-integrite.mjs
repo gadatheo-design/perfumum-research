@@ -115,6 +115,9 @@ async function mesurerTexte(conn, ref, structure, carte, existants) {
   };
 }
 
+/** Tables dont un nom ne dit pas une fiche de test (un titre scientifique peut contenir « test »). */
+export const SANS_NOM_DE_TEST = new Set(["bibliography_entries"]);
+
 export async function executer(conn) {
   const carte = chargerCarte();
   const structure = await lireStructure(conn);
@@ -143,7 +146,9 @@ export async function executer(conn) {
     resultat.doublons.push({ table: d.table, cle: d.cle, symetrique: d.symetrique, groupes: r.groupes, enTrop: r.enTrop.length, differents: r.differents.length, echantillonDifferents: r.differents.slice(0, 5) });
   }
 
-  const fiches = await fichesDeTest(conn, carte, structure, Object.keys(carte.cibles));
+  // Un titre d'article peut contenir « test » (« … Triangle test ») : bibliography_entries n'est
+  // pas cherchée (compléments N2, 16.12), comme n1-fiches-test, qui ne la vise pas.
+  const fiches = await fichesDeTest(conn, carte, structure, Object.keys(carte.cibles).filter(t => !SANS_NOM_DE_TEST.has(t)));
   for (const table of new Set(fiches.map(f => f.table))) {
     const ids = fiches.filter(f => f.table === table).map(f => f.id);
     const refs = await referencesVers(conn, carte, structure, table, ids);
