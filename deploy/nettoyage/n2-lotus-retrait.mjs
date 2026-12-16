@@ -71,6 +71,15 @@ export const PAQUET_RETRAIT = 200;
 const ESSAIS = 5;
 
 const enListe = valeurs => valeurs.map(() => "?").join(", ");
+/**
+ * Les sous-requêtes qui cherchent les liens d'un couple passent par l'index
+ * de la plante. Juste après une écriture en masse, les statistiques de
+ * litterature_liens peuvent dire une cardinalité de 1 : l'optimiseur lisait
+ * alors toute la table pour chaque couple (plus de 160 s, puis des heures, sur
+ * la base à l'échelle ; 1,8 s avec l'index).
+ */
+const PAR_PLANTE = "FORCE INDEX (litterature_liens_plante_idx)";
+const PAR_FICHE = "FORCE INDEX (litterature_liens_fiche_idx)";
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 
 // ─── Connexion : reprise après une coupure ───────────────────────────────────
@@ -150,7 +159,7 @@ const liensVises = (a, ids) => ({
 const sansSoutien = (t, ids) => {
   const v = liensVises("s", ids);
   return {
-    sql: `NOT EXISTS (SELECT 1 FROM litterature_liens s WHERE s.plant_id = ${t}.plant_id AND s.molecule_id = ${t}.molecule_id
+    sql: `NOT EXISTS (SELECT 1 FROM litterature_liens s ${PAR_PLANTE} WHERE s.plant_id = ${t}.plant_id AND s.molecule_id = ${t}.molecule_id
             AND s.statut IN (${enListe(STATUTS_SOUTIEN)}) AND NOT (${v.sql}))`,
     params: [...STATUTS_SOUTIEN, ...v.params],
   };
@@ -245,7 +254,7 @@ async function fichesLibres(b, carte, structure, fiches, ids) {
       tenir(r.id, r.reference.split(" ")[0]);
     }
     // Un lien de ces lots, qui va être retiré, ne tient pas la fiche ; un autre lien la tient.
-    for (const l of await lire(b, "fiches", `SELECT DISTINCT l.bibliography_entry_id AS id FROM litterature_liens l WHERE l.bibliography_entry_id IN (?) AND NOT (${v.sql})`, [paquet, ...v.params])) {
+    for (const l of await lire(b, "fiches", `SELECT DISTINCT l.bibliography_entry_id AS id FROM litterature_liens l ${PAR_FICHE} WHERE l.bibliography_entry_id IN (?) AND NOT (${v.sql})`, [paquet, ...v.params])) {
       tenir(Number(l.id), "litterature_liens (hors de ces lots)");
     }
     for (const id of paquet) if (!tenues.has(id)) libres.push(id);
@@ -277,8 +286,8 @@ async function compter(b, lots, carte, structure) {
     b,
     "couples",
     `SELECT COUNT(*) AS n,
-            COALESCE(SUM(EXISTS (SELECT 1 FROM litterature_liens x WHERE x.plant_id = pm.plant_id AND x.molecule_id = pm.molecule_id AND ${v.sql})), 0) AS lies,
-            COALESCE(SUM(NOT EXISTS (SELECT 1 FROM litterature_liens y WHERE y.plant_id = pm.plant_id AND y.molecule_id = pm.molecule_id)), 0) AS seuls
+            COALESCE(SUM(EXISTS (SELECT 1 FROM litterature_liens x ${PAR_PLANTE} WHERE x.plant_id = pm.plant_id AND x.molecule_id = pm.molecule_id AND ${v.sql})), 0) AS lies,
+            COALESCE(SUM(NOT EXISTS (SELECT 1 FROM litterature_liens y ${PAR_PLANTE} WHERE y.plant_id = pm.plant_id AND y.molecule_id = pm.molecule_id)), 0) AS seuls
        FROM plant_molecules pm WHERE pm.source = ? AND ${ss.sql}`,
     [...v.params, SOURCE_LOTUS, ...ss.params]
   );
@@ -385,7 +394,9 @@ export async function executer(conn, options = {}) {
   if (passages.vivant) {
     sortie.autrePassage = passages.vivant;
     if (appliquer) {
-      sortie.arrete = `un autre passage --appliquer tourne (lot ${passages.vivant.lot}, dernier signe il y a ${passages.vivant.silence} s) : l'attendre, puis relancer`;
+      sortie.arrete =
+        `un autre passage --appliquer tourne (lot ${passages.vivant.lot}, dernier signe il y a ${passages.vivant.silence} s) : l'attendre, puis relancer. ` +
+        `S'il s'est arrêté (processus tué), relancer dans ${Math.max(DELAI_VERROU_S - passages.vivant.silence, 0)} s : il sera tenu pour arrêté et ce passage reprendra où il en était`;
       return sortie;
     }
   }
@@ -485,6 +496,7 @@ export async function executer(conn, options = {}) {
 
     // 2. Les couples de source LOTUS qu'aucun lien ne soutient.
     await surEtape("couples");
+    await avecReprise(b, "lot de retrait", c => lot.battre(c));
     let apres = null;
     for (let n = 1; ; n++) {
       const ss = sansSoutien("pm", ids);
@@ -530,6 +542,7 @@ export async function executer(conn, options = {}) {
     await surEtape("fiches");
     const f = await fichesDesLots(b, vises);
     const { libres } = await fichesLibres(b, carte, structure, f.enBase, ids);
+    await avecReprise(b, "lot de retrait", c => lot.battre(c));
     for (let i = 0, n = 1; i < libres.length; i += paquet, n++) {
       const morceau = libres.slice(i, i + paquet);
       const r = await avecReprise(b, `bibliography_entries, paquet ${n}`, c =>
@@ -593,7 +606,8 @@ export async function executer(conn, options = {}) {
 }
 
 export function decrire(r) {
-  const L = [r.ecrit ? "=== Retrait de l'application LOTUS — appliqué ===" : "=== Retrait de l'application LOTUS — liste (rien n'est écrit) ===", ""];
+  const titre = r.arrete ? "arrêté" : r.ecrit ? "appliqué" : "liste (rien n'est écrit)";
+  const L = [`=== Retrait de l'application LOTUS — ${titre} ===`, ""];
   if (r.arrete) {
     L.push(`ARRÊT : ${r.arrete}. Rien n'a été écrit.`);
     return L.join("\n");
