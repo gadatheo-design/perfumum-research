@@ -558,7 +558,9 @@ export async function preparerApplication(lectureLotId: number, userId: number |
     if (!lot) throw new Error(`Lecture de LOTUS ${lectureLotId} introuvable.`);
     // Lot N2 : seule une lecture « fini » s'applique (une lecture interrompue ou abandonnée, non).
     if (texte(lot.etat) !== "fini") throw new Error(`La lecture n'est pas finie (« ${texte(lot.etat)} ») : la reprendre jusqu'au bout, ou l'abandonner.`);
-    return creerLot(conn, { nature: "lotus-application", methode: "A", userId, note: `D'après la lecture de LOTUS n° ${lectureLotId}` });
+    // N2 bis : « une fiche par taxon » dans la note. deploy/nettoyage/n2-lotus-retrait.mjs, qui défait
+    // l'application d'avant le lot N2 par la source des couples, refuse de tourner après un tel lot.
+    return creerLot(conn, { nature: "lotus-application", methode: "A", userId, note: `D'après la lecture de LOTUS n° ${lectureLotId} — une fiche par taxon (lot N2)` });
   });
 }
 
