@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import { FUSIONS_DESACTIVEES } from "@shared/fusionsDesactivees";
 import { ArrowRight, Trash2, Search, RefreshCw, PackageOpen, AlertTriangle, CheckCircle2, Filter } from "lucide-react";
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -137,6 +138,8 @@ export default function AdminReclassifyMolecules() {
             <p className="text-muted-foreground mt-1 text-sm">
               Ces entrées sont dans la table <code className="bg-muted px-1 rounded">molecules</code> mais correspondent à des matières premières (extraits, résines, accords…). Déplacez-les vers <code className="bg-muted px-1 rounded">raw_materials</code>.
             </p>
+            {/* Compléments du lot N2 : les reclassements sont désactivés côté serveur. */}
+            <p className="text-sm text-muted-foreground mt-1">{FUSIONS_DESACTIVEES}</p>
           </div>
           <Button variant="outline" size="sm" onClick={() => refetch()} className="gap-2">
             <RefreshCw className="w-4 h-4" />
@@ -180,7 +183,7 @@ export default function AdminReclassifyMolecules() {
           {remaining > 0 && (
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="default" className="gap-2 bg-amber-600 hover:bg-amber-700">
+                <Button variant="default" className="gap-2 bg-amber-600 hover:bg-amber-700" disabled title={FUSIONS_DESACTIVEES}>
                   <ArrowRight className="w-4 h-4" />
                   Tout reclassifier ({Math.min(remaining, 50)})
                 </Button>
@@ -271,14 +274,15 @@ export default function AdminReclassifyMolecules() {
                           variant="default"
                           className="h-8 gap-1 bg-amber-600 hover:bg-amber-700 text-xs"
                           onClick={() => handleReclassify(mol)}
-                          disabled={isProcessing}
+                          disabled
+                          title={FUSIONS_DESACTIVEES}
                         >
                           <ArrowRight className="w-3 h-3" />
                           {isProcessing ? "…" : "Déplacer"}
                         </Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button size="sm" variant="outline" className="h-8 gap-1 text-red-500 hover:text-red-700 text-xs">
+                            <Button size="sm" variant="outline" className="h-8 gap-1 text-red-500 hover:text-red-700 text-xs" disabled title={FUSIONS_DESACTIVEES}>
                               <Trash2 className="w-3 h-3" />
                             </Button>
                           </AlertDialogTrigger>
