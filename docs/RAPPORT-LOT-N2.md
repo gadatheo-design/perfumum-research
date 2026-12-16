@@ -28,6 +28,17 @@ Elle est à jouer sur TiDB **avant** la fusion de la pull request (voir la march
   - au démarrage, un lot resté « en cours » passe à « interrompu » ;
   - « Abandonner » ferme une lecture qui n'est pas finie ;
   - « Appliquer » refuse toute lecture qui n'est pas « fini ».
+- **Les compléments du 16.12**, d'après le rapport du lot N1 :
+  1. les trois journaux (`analytics_events`, `modification_history`, `descriptor_link_audit_log`) ne se redirigent jamais ; le moteur les écarte par une liste écrite, en plus de la carte ;
+  2. les reclassements de molécules (`deleteMisclassified`, `reclassifyToRawMaterial`, `reclassifyAllBatch`) refusent, même un administrateur, avec la phrase des fusions désactivées ; leurs boutons sont grisés. `dataCleanup.updateMolecule` passe en `adminProcedure` ;
+  3. un script de plus, `n2-references-orphelines`, vide (NULL), après archive, les références « signaler » du lot N1 qui visent une fiche absente ; la fiche reste ;
+  4. une fusion d'articles ne redirige jamais un lien dont le `bibliography_id` existe dans `bibliography_sources` ; `n2-fusions` dit le résultat de la vérification.
+- **LOTUS a déjà été appliqué en production** (deuxième et troisième compléments du 16.12), selon l'ancienne règle d'une fiche par lecture :
+  - un script de plus, `n2-lotus-retrait`, défait cette application **avant** les fusions. Il archive puis retire les liens de méthode A, les couples qu'ils ont créés et les fiches l3- que plus rien ne désigne. Les couples d'avant et les lectures restent. Le retrait du lot L3 ne convient pas (voir plus bas) ;
+  - son `--liste` donne ce que Ted doit retrouver : 33 376 couples, 72 907 liens, 5 123 fiches l3- (moins celles désignées ailleurs), et `plant_molecules` maintenant et après le retrait (64 860 → 31 484) ;
+  - l'écart entre la lecture (47 376 couples, 91 582 liens) et l'application (33 376, 72 907) est expliqué plus bas. Une cause est corrigée : OpenAlex ne relisait pas les DOI d'une page tronquée ;
+  - l'aperçu de l'application par taxon dit désormais ce qu'il écarte ou réunit, en couples, et pourquoi ; il dit aussi combien de fiches l3- existent déjà et seront reprises par leur DOI. L'application compte les couples restés sans fiche ;
+  - `n1-fiches-test` retire avec une fiche de test le cas de `data_quality_remediation_cases` qui est seul à la désigner (plantes 2340002, 2340003, 2340004 en production) ; le contrôle d'intégrité ne compte plus les articles comme fiches de test.
 
 ## Commit par commit
 
@@ -46,6 +57,26 @@ Elle est à jouer sur TiDB **avant** la fusion de la pull request (voir la march
 | `d9c82d5` Tests LOTUS par taxon et lectures bloquées (rouges) | `server/litterature-lotus-taxon.cas.ts`, joué par `server/litterature-base.test.ts` après les cas du lot L3 ; `server/lecture-lotus-erreurs.test.ts` (action « Abandonner »). | Lancés avant le correctif. | 6 échecs unitaires ; les cas sur base échouent aussi. |
 | `cac4880` LOTUS par taxon, lectures bloquées | `server/litterature/lotusParTaxon.ts` ; `planDuLotus` y passe les énoncés ; `preparerApplication` n'accepte que « fini » ; `interrompreLotsEnCours()` au démarrage ; `abandonnerLecture()` et la mutation `litterature.lotus.abandonner` ; la page `/admin/bibliographie/lotus` (bouton « Abandonner », section « une fiche par taxon », « Appliquer » seulement sur une lecture finie). | `pnpm test:litterature`, `server/lecture-lotus-erreurs.test.ts`. | 46 cas sur base passent, dont ceux du lot L3 ; 20 tests unitaires passent. |
 | `f6083e3` Inventaire et tables lues | `docs/admin/procedures-publiques.tsv` (une ligne : `plants.rattachements`) ; `docs/donnees/tables-lues-par-main.tsv`. | `pnpm inventaire:procedures`, `pnpm tables-lues`. | Faits. |
+| `e4f2eaf` Rapport et consignes | Ce rapport ; `CLAUDE.md` (N1 fusionné, ligne et règles du lot N2). | — | — |
+| `89f1da7` Test des reclassements et d'`updateMolecule` (rouge) — compléments, point 2 | Trois procédures ajoutées à la liste de `server/fusions-desactivees.test.ts` ; un cas pour `updateMolecule`. | Lancé avant le correctif. | 4 échecs. |
+| `ff8196a` Reclassements désactivés, `updateMolecule` réservée | `server/routers/data-cleanup.ts` : les trois reclassements refusent avant toute lecture de la base (leur code reste, pour mémoire) ; `updateMolecule` en `adminProcedure` (aucune page ne l'appelle). `/admin/reclassify-molecules` : boutons « Tout reclassifier », « Déplacer » et la corbeille grisés, la phrase affichée. | `server/fusions-desactivees.test.ts`, `server/acces-reserve.test.ts`. | 25 tests passent. |
+| `8dc8080` Journaux — point 1 | `JOURNAUX` dans `fusionner.mjs`. Le test du moteur écrit une ligne dans chacun des trois journaux et vérifie qu'elle garde l'identifiant absorbé. | `server/nettoyage-n2-base.test.ts`. | Le test passait déjà : la règle tenait par la carte (`descriptor_link_audit_log` est hors carte, les deux autres y sont « journal »). La liste écrite la rend indépendante de la carte. |
+| `e5c4562` Test des liens vers `bibliography_sources` (rouge) — point 4 | Un cas du test du moteur : l'identifiant de l'article absorbé existe aussi dans `bibliography_sources`. | Lancé avant le correctif. | Échec. |
+| `3196792` Liens vers `bibliography_sources` | Le moteur vérifie chaque article absorbé ; si son identifiant est dans `bibliography_sources`, les lignes de `bibliography_entity_links` qui le portent restent, et le journal le dit. `n2-fusions` donne, pour les articles, le nombre vérifié et ceux qui y figurent. | `server/nettoyage-n2-base.test.ts`, `server/nettoyage-n2-scripts.test.ts`. | 18 tests passent. |
+| `4d93427` Test des références orphelines (rouge) — point 3 | `server/nettoyage-n2-references.test.ts`, ajouté à `DB_DEPENDENT_TESTS` et à `pnpm test:nettoyage`. | Lancé avant le script. | Échec : le module n'existe pas. |
+| `a8718ff` `n2-references-orphelines` | `deploy/nettoyage/n2-references-orphelines.mjs`. | Le test, puis le script en `--liste` sur la base de test. | 3 tests passent ; en `--liste`, rien à vider sur la base de test. |
+| `fef56c5` Tables lues | `docs/donnees/tables-lues-par-main.tsv` refait : le nouveau script lit des tables. Ce commit est arrivé après la poussée de `a8718ff`, qui faisait échouer `server/nettoyage-carte.test.ts` : la poussée a précédé `pnpm test`, contre la règle 6. | `pnpm test`. | Le test de la carte passe (9 sur 9). |
+| `f12c4f7` Tests du deuxième complément (rouges) | `server/nettoyage-n2-lotus-retrait.test.ts` (nouveau, ajouté à `DB_DEPENDENT_TESTS` et à `pnpm test:nettoyage`) : une application finie et une interrompue, une lecture, un lot de méthode B, des fiches l3- seule, réunie par le lot L2, désignée par un lien B, d'avant ; une application en cours arrête le script. `server/nettoyage-base.test.ts` : une plante de test désignée seulement par un cas de qualité ; un article au titre « … Triangle test ». `server/litterature-lotus-taxon.cas.ts` : fiches l3- reprises. | Lancés avant le correctif. | 5 échecs ; le module de retrait n'existe pas. |
+| `a107688` Fiches de test | `n1-fiches-test.mjs` : quand seuls des cas de `data_quality_remediation_cases` désignent une fiche de test, ils sont archivés puis retirés avec elle, dans la même transaction. `controle-integrite.mjs` : `bibliography_entries` sort de la recherche des noms de test (`SANS_NOM_DE_TEST`). | `server/nettoyage-base.test.ts`. | Passe. |
+| `138fa11` Fiches l3- reprises | `fiches_l3_reprises` dans l'aperçu de LOTUS et sur la page. | `pnpm test:litterature`. | Passe. |
+| `7506c0e` `n2-lotus-retrait` | `deploy/nettoyage/n2-lotus-retrait.mjs` et `tools/essai-retrait-lotus.mjs` (refuse une base qui ne finit pas par `_test`). | Le test ; l'essai à l'échelle. | 4 tests passent. Voir « Le retrait de l'application LOTUS ». |
+| `e9d40da` Test des écarts de LOTUS (rouge) — troisième complément | L'aperçu doit compter, en couples, ce qu'il écarte ou réunit ; l'application, les couples restés sans fiche. | Lancé avant le correctif. | 2 échecs. |
+| `4fb9456` Écarts de LOTUS | `ecarts` dans l'aperçu (couples lus, sans référence, QID sauté, réunis, ni DOI ni fiche, à risque OpenAlex, plantes au plafond) et sur la page ; `couples_sans_fiche` dans les comptes de l'application et sa ligne « fin ». | `pnpm test:litterature`. | 46 cas passent. |
+| `78871a9` Essai du retrait | `--ecrire-seulement` dans `tools/essai-retrait-lotus.mjs`. | — | Sert à l'essai du retrait L3. |
+| `8a828c1` Test du total de `plant_molecules` (rouge) | Le `--liste` du retrait doit donner le total avant et après. | Lancé avant le correctif. | 1 échec. |
+| `ac19f85` Total de `plant_molecules` | `plantMolecules: { avant, lotus, apres }` dans la sortie et une ligne dans le journal. | Le test. | 4 tests passent. |
+| `2437ab3` Test d'une page tronquée (rouge) | `server/openalex-client.test.ts` : 100 DOI demandés, 101 œuvres trouvées, 100 rendues. | Lancé avant le correctif. | Échec : le centième DOI est dit introuvable. |
+| `13badef` Page tronquée relue | `getWorksByDoi` : quand `meta.count` dépasse les œuvres rendues, les DOI absents de la page sont relus seuls. | `server/openalex-client.test.ts`. | 25 tests passent. |
 
 ## Vérifications de fin
 
@@ -128,6 +159,57 @@ Toute autre ligne (une matière, une recette, un énoncé de Ted, un rapprocheme
   - Sans le fichier, l'aperçu et l'application refusent, au lieu d'écrire sur toutes les fiches d'un taxon.
   - Les cas du lot L3 passent sans changement : leur QID n'est pas dans le fichier, et chaque lecture ne lit qu'une fiche.
 
+## Le retrait de l'application LOTUS et l'écart de production (compléments du 16.12)
+
+### Pourquoi pas le retrait du lot L3
+
+Le retrait de `/admin/bibliographie/controle` (lot L3) a été essayé sur la base à l'échelle, sur une application synthétique de la taille de la production : 73 000 liens, 47 000 couples, 5 123 fiches l3-. Il ne convient pas, pour quatre raisons :
+1. **Les liens restent**, au statut « retiré ». Or la nouvelle application compte comme « déjà posé » tout lien de méthode A, quel que soit son statut (`etatDesCouples`), et la clé unique de `litterature_liens` refuserait un second lien identique : l'application par taxon ne reposerait rien sur les fiches gardées.
+2. **Les fiches l3- restent**, et leurs lignes de `litterature_fiches`.
+3. **Tout se fait en une transaction, dans une requête HTTP.**
+4. **Il est trop lent à cette taille.** Pour chaque couple, il envoie une requête qui porte tous les identifiants de liens du lot (`id NOT IN (…)`, 73 000 paramètres) : 47 000 fois. Son aperçu, à lui seul, n'avait pas fini au bout de 10 minutes ; l'essai a été arrêté.
+
+### `n2-lotus-retrait`
+
+`deploy/nettoyage/n2-lotus-retrait.mjs`, `--liste` puis `--appliquer` :
+- il s'arrête, sans rien écrire, si une application LOTUS est « en cours » ;
+- il vise toutes les applications LOTUS finies, interrompues ou en échec ;
+- **liens** : ceux de méthode A de ces lots, aux statuts « automatique », « proposé » ou « retiré », avec leurs jugements. Un lien « validé » ou « rejeté » par un administrateur reste, et il est compté ;
+- **couples** : ceux que ces liens ont créés (`couple_cree = 1`). Un couple reste si sa source n'est plus « LOTUS (Wikidata) » (il existait avant, ou a été repris) ou si un autre lien A, hors de ces lots, le soutient ;
+- **fiches l3-** : celles que ces lots ont créées (`litterature_fiches`). Une fiche reste si autre chose la désigne (d'après la carte), une réunion du lot L2 (`entrees_notion`) par exemple, ou un lien d'une autre méthode ; le journal dit par quoi ;
+- chaque ligne est archivée d'abord (origine « nettoyage-N2 »), par paquets de 500 ; une relance ne fait rien de plus ;
+- les lectures (`litterature_lotus_*`) et les lots restent : la nouvelle application en a besoin.
+
+Son `--liste` donne, avant d'écrire, ce que Ted doit retrouver : les liens par statut, les couples créés (33 376 attendus), les fiches l3- (5 123, moins celles désignées ailleurs) et `plant_molecules` maintenant (64 860, dont 33 376 de LOTUS) et après le retrait (31 484 attendus). Un écart à ces nombres se signale à Cowork avant `--appliquer`.
+
+**Essai à l'échelle** (base `perfumum_echelle_test`, 3 782 plantes, 31 484 couples d'avant) : `--liste` en 7,6 s ; `--appliquer` en 24,2 s, 73 000 liens, 46 929 couples (71 soutenus par un autre lien projeté), 5 123 fiches retirés ; une relance, 0,0 s et rien. Lancé ensuite par la ligne de commande, comme Ted le fera, sur l'application synthétique de l'essai du retrait L3 : 73 000 liens, 47 000 couples, 5 123 fiches, en 35 s.
+
+### L'écart entre la lecture et l'application
+
+Sur la copie du 14.12, la lecture donnait 47 376 couples à créer avec au moins une référence à DOI et 91 582 liens (couple, DOI) ; l'application en a créé 33 376 et 72 907 (70 % et 80 %). Le code de l'application (`server/litterature/lotusEnMasse.ts`, `executerApplication`, `poserLiensA`) n'a ni plafond ni page oubliée dans la base ; une panne d'OpenAlex ou un budget épuisé aurait mis le lot « en échec », et il est « fini ». Ce qui écarte des couples sans le dire, dans l'ordre où je le crois le plus fort :
+1. **Les DOI inconnus d'OpenAlex.** Un DOI qu'OpenAlex ne connaît pas ne donne pas de fiche ; ses énoncés sont passés. Ils n'étaient comptés que dans `dois_introuvables` (des DOI, pas des couples) et dans le journal du lot. Un couple dont aucun DOI n'a de fiche est perdu.
+2. **Une page tronquée** (corrigé, `13badef`). `getWorksByDoi` demande 100 DOI par appel et lit une page de 100 œuvres. Quand un DOI est porté par deux œuvres dans OpenAlex, ce qui arrive, la réponse dépasse 100 : les DOI restés hors de la page étaient dits introuvables, et gardés 30 jours comme tels dans le cache. Combien, je ne peux pas le dire d'ici.
+3. **Une œuvre sans titre** : `ficheDepuisOpenAlex` ne crée pas de fiche ; même effet (`references_sans_fiche`).
+4. **Deux DOI d'une même œuvre** donnent une seule fiche l3- (la clé est l'identifiant OpenAlex) : deux liens (couple, DOI) deviennent un lien (couple, fiche). Cela réduit les liens, pas les couples.
+5. **Une seule lecture.** L'application lit les énoncés d'un seul lot de lecture ; si les chiffres de Cowork réunissent les deux lectures (100 940 énoncés contre 99 460), la seconde, restée « en cours », n'a rien apporté.
+6. **Le plafond de la lecture** : 3 000 énoncés par plante (`LIMITE_LOTUS_PAR_PLANTE`). Il ne joue pas entre la lecture et l'application, mais une plante au plafond a une liste peut-être incomplète.
+
+Ce que Ted peut regarder, en lecture seule, pour trancher entre 1, 2 et 3 :
+```sql
+SELECT id, etat, comptes FROM litterature_lots WHERE nature = 'lotus-application';
+SELECT action, COUNT(*) FROM litterature_lot_journal WHERE lot_id IN (SELECT id FROM litterature_lots WHERE nature = 'lotus-application') GROUP BY action;
+```
+`comptes.dois_introuvables` et `comptes.references_sans_fiche` disent les DOI et les énoncés perdus.
+
+**Ce qui change pour l'application par taxon :**
+- l'aperçu a une section « Ce que l'application écarte ou réunit, et pourquoi », en couples : couples lus ; écartés faute de référence, par un QID sauté, faute de DOI et de fiche ; réunis sur la fiche du taxon (pas une perte) ; à risque, qui ne tiennent qu'à des DOI à lire dans OpenAlex ; plantes lues au plafond ;
+- l'application compte `couples_sans_fiche`, les couples dont aucune référence n'a donné de fiche, dans ses comptes et dans la ligne « fin » de son journal ;
+- les DOI d'une page tronquée sont relus seuls.
+
+### La seconde lecture
+
+Restée « en cours » : au premier démarrage du service avec ce lot, elle passe « interrompu » (`interrompreLotsEnCours`). Sur `/admin/bibliographie/lotus`, le bouton « Abandonner » la passe ensuite « abandonné ». « Appliquer » ne l'accepte pas.
+
 ## Attendu sur la copie du 14.12 (d'après l'annexe)
 
 - Fusions : 34 molécules, 48 recettes, 60 matières, 40 articles, 45 plantes.
@@ -150,6 +232,8 @@ Toute autre ligne (une matière, une recette, un énoncé de Ted, un rapprocheme
 
 - **Les scripts sur la vraie base, et sur TiDB.** Le premier `--liste` de Ted le montrera, et il n'écrit rien. Les décisions citent des identifiants de la vraie base, absents de la base de test synthétique.
 - **Le nombre de couples LOTUS par fiche cible** sur une vraie lecture. Il sera dans l'aperçu (étape 7 de la marche à suivre).
+- **Les nombres de production du retrait** (33 376, 72 907, 5 123, 31 484) : l'essai à l'échelle les approche avec une application synthétique ; le `--liste` de Ted les montrera.
+- **La part de chaque cause de l'écart** (DOI inconnus, page tronquée, œuvres sans titre) : elle ne se lit que dans les comptes et le journal du lot d'application, sur la vraie base. Les requêtes sont données plus haut.
 - **`docker build`**, laissé à l'intégration continue.
 
 ## Ce qui reste ouvert, relevé hors périmètre
@@ -159,12 +243,25 @@ Toute autre ligne (une matière, une recette, un énoncé de Ted, un rapprocheme
   - la redirection 301.
 
   Le premier corrige un état resté faux. La seconde ne fait rien tant que `fusions` est vide.
-- Les procédures de reclassement des molécules (`deleteMisclassified`, `reclassifyToRawMaterial`, `reclassifyAllBatch`) suppriment encore des lignes au lieu de les rediriger. Ce point était déjà relevé au lot N1.
+- `n2-references-orphelines` laisse une référence qui vise une fiche absorbée ou supprimée par l'annexe : elle n'existe plus après les fusions et les suppressions, qui l'ont redirigée ou reportée. Si une décision de l'annexe a été refusée (fiche citée absente), ses références restent : elles apparaissent comme « laissées » dans le journal du script.
+- Aucune des 49 références « signaler » n'est `NOT NULL` dans le schéma du dépôt ; le script lit la base qu'il vise et signale celles qui le seraient.
 - La ligne N1 du tableau des lots de `CLAUDE.md` est passée à « Fusionné » dans ce lot.
 
 ## Requêtes à rejouer sur une copie de la vraie base
 
 ```sql
+-- Avant et après n2-lotus-retrait : 64 860 couples dont 33 376 « LOTUS (Wikidata) », puis 31 484 et 0.
+SELECT COUNT(*), SUM(source = 'LOTUS (Wikidata)') FROM plant_molecules;
+-- Les liens de méthode A, par statut (72 907 automatiques avant ; 0 après, hors validés ou rejetés).
+SELECT statut, COUNT(*), SUM(couple_cree) FROM litterature_liens WHERE methode = 'A' GROUP BY statut;
+-- Les fiches l3- (5 123 avant ; après, celles que quelque chose désigne encore).
+SELECT COUNT(*) FROM bibliography_entries WHERE entry_key LIKE 'l3-%';
+-- Ce que le retrait a archivé, par table.
+SELECT table_nom, COUNT(*) FROM archive_valeurs WHERE origine = 'nettoyage-N2' AND raison LIKE '%LOTUS%' GROUP BY 1;
+-- Les lots LOTUS : la seconde lecture « interrompu » puis « abandonné ».
+SELECT id, nature, etat, cree_le FROM litterature_lots WHERE nature LIKE 'lotus-%' ORDER BY id;
+-- Après n1-fiches-test : les trois plantes de test et leurs cas.
+SELECT COUNT(*) FROM plants WHERE id IN (2340002, 2340003, 2340004);
 -- Après la migration : les trois tables, vides.
 SELECT COUNT(*) FROM fusions; SELECT COUNT(*) FROM nettoyage_cles; SELECT COUNT(*) FROM plante_rattachements;
 -- Après les fusions : une ligne par couple appliqué, par table.
@@ -177,6 +274,12 @@ SELECT COUNT(*) FROM plant_molecules pm JOIN fusions f ON f.table_nom = 'plants'
 SELECT c.cle, p.id, p.name, p.category, p.validation_status FROM nettoyage_cles c JOIN plants p ON p.id = c.ligne_id ORDER BY c.cle;
 -- Les rattachements par type.
 SELECT type, COUNT(*) FROM plante_rattachements GROUP BY type;
+-- Les colonnes vidées par n2-references-orphelines, par table et par raison.
+SELECT table_nom, LEFT(raison, 60) AS raison, COUNT(*) FROM archive_valeurs WHERE origine = 'nettoyage-N2' AND raison LIKE '%colonne vidée' GROUP BY 1, 2;
+-- Les liens d'articles qui visent bibliography_sources (77 sur la copie du 14.12) : ils n'ont pas bougé.
+SELECT COUNT(*) FROM bibliography_entity_links l WHERE NOT EXISTS (SELECT 1 FROM bibliography_entries e WHERE e.id = l.bibliography_id) AND EXISTS (SELECT 1 FROM bibliography_sources s WHERE s.id = l.bibliography_id);
+-- Les journaux n'ont pas été redirigés : des lignes peuvent viser une fiche absorbée (attendu).
+SELECT COUNT(*) FROM modification_history h JOIN fusions f ON f.table_nom = 'molecules' AND f.absorbe_id = h.entity_id AND h.entity_type = 'molecule';
 -- Les lignes de recettes encore orphelines (11 molécules du lot N1) : 0 attendu.
 SELECT molecule_id, COUNT(*) FROM molecules_recettes WHERE molecule_id IN (4, 5, 6, 7, 30009, 90048, 210005, 660002, 1110027, 810022, 810043) GROUP BY 1;
 ```
@@ -185,13 +288,29 @@ SELECT molecule_id, COUNT(*) FROM molecules_recettes WHERE molecule_id IN (4, 5,
 
 Chaque commande se lance depuis le Shell du service, comme `deploy/verifier-tidb.mjs` : la connexion est celle de `DATABASE_URL`. Chaque script est en `--liste` par défaut et n'écrit rien. Coller chaque sortie à Cowork.
 
-1. **Sauvegarde.** Faire un export de la base avant tout.
-2. **Contrôle d'intégrité**, avant :
+1. **La migration du lot**, sur TiDB, avant de fusionner la pull request : jouer `deploy/schema/migrations/2026-12-15-lot-n2-identites.sql` (son retour : `…-identites-retour.sql`). Puis fusion et déploiement. Au démarrage, la seconde lecture LOTUS restée « en cours » passe « interrompu ».
+2. **Sauvegarde.** Faire un export de la base avant tout script.
+3. **Retrait de l'application LOTUS d'avant**, en `--liste` :
+   ```bash
+   node deploy/nettoyage/n2-lotus-retrait.mjs
+   ```
+   Vérifier les nombres avant d'écrire : 33 376 couples créés, 72 907 liens, 5 123 fiches l3- (moins celles désignées ailleurs), `plant_molecules` 64 860 maintenant et 31 484 après. S'ils diffèrent, demander à Cowork. Puis :
+   ```bash
+   node deploy/nettoyage/n2-lotus-retrait.mjs --appliquer
+   ```
+   Le script s'arrête sans rien écrire (code 3) si une application LOTUS est « en cours ».
+4. **Contrôle d'intégrité** :
    ```bash
    node deploy/nettoyage/controle-integrite.mjs
    ```
-3. **La migration du lot**, sur TiDB, avant de fusionner la pull request : jouer `deploy/schema/migrations/2026-12-15-lot-n2-identites.sql` (son retour : `…-identites-retour.sql`).
-4. **Les fusions**, famille par famille, en `--liste` :
+   Les fiches de test bloquées au lot N1 (plantes 2340002, 2340003, 2340004) : relancer `n1-fiches-test`, qui retire maintenant avec elles le cas de qualité qui seul les désigne.
+   ```bash
+   node deploy/nettoyage/n1-fiches-test.mjs
+   ```
+   ```bash
+   node deploy/nettoyage/n1-fiches-test.mjs --appliquer
+   ```
+5. **Les fusions**, famille par famille, en `--liste` :
    ```bash
    node deploy/nettoyage/n2-fusions.mjs --famille=molecules
    ```
@@ -207,12 +326,13 @@ Chaque commande se lance depuis le Shell du service, comme `deploy/verifier-tidb
    ```bash
    node deploy/nettoyage/n2-fusions.mjs --famille=plantes
    ```
-5. **Puis `--appliquer`**, dans le même ordre : molécules, recettes, matières, articles, plantes.
+   Puis `--appliquer`, dans le même ordre :
    ```bash
    node deploy/nettoyage/n2-fusions.mjs --famille=molecules --appliquer
    ```
    (de même pour `recettes`, `matieres`, `articles`, `plantes`)
-6. **Créations, rattachements, suppressions, recettes orphelines**, dans cet ordre, chacun en `--liste` puis `--appliquer` :
+   Pour les articles, la fin du journal dit si un article absorbé figure dans `bibliography_sources` (aucun des 40 sur la copie du 14.12) : ses liens ne sont alors pas redirigés.
+6. **Créations, rattachements, suppressions, références orphelines des fiches, recettes orphelines**, dans cet ordre, chacun en `--liste` puis `--appliquer` :
    ```bash
    node deploy/nettoyage/n2-creations.mjs
    ```
@@ -232,16 +352,25 @@ Chaque commande se lance depuis le Shell du service, comme `deploy/verifier-tidb
    node deploy/nettoyage/n2-suppressions.mjs --appliquer
    ```
    ```bash
+   node deploy/nettoyage/n2-references-orphelines.mjs
+   ```
+   ```bash
+   node deploy/nettoyage/n2-references-orphelines.mjs --appliquer
+   ```
+   ```bash
    node deploy/nettoyage/n2-recettes-orphelines.mjs
    ```
    ```bash
    node deploy/nettoyage/n2-recettes-orphelines.mjs --appliquer
    ```
+   `n2-references-orphelines` se lance après `n2-suppressions` : il vide (NULL), après archive, les colonnes des fiches qui visent encore une fiche absente ; une colonne `NOT NULL` est signalée, jamais forcée.
    Les rattachements et les suppressions lisent les clés E01 à E18 : ils attendent `n2-creations --appliquer`. Sinon ils s'arrêtent ou refusent, et le disent.
 7. **Contrôle d'intégrité**, après :
    ```bash
    node deploy/nettoyage/controle-integrite.mjs
    ```
-8. **LOTUS.** Sur `/admin/bibliographie/lotus`, ouvrir l'« Aperçu » de la lecture et coller à Cowork le résumé « Une fiche par taxon » : les couples par fiche cible et les QID sautés. Seulement ensuite, « Appliquer ». Une lecture restée « interrompu » se reprend ou s'abandonne ; « Appliquer » n'accepte qu'une lecture « fini ».
+8. **La seconde lecture LOTUS**, « interrompu » depuis le démarrage : sur `/admin/bibliographie/lotus`, « Abandonner ». Elle passe « abandonné ».
+9. **Aperçu de LOTUS par taxon.** Sur la même page, ouvrir l'« Aperçu » de la lecture finie et coller à Cowork : les comptes (dont les fiches l3- reprises par leur DOI), « Une fiche par taxon » (couples par fiche cible, QID sautés) et « Ce que l'application écarte ou réunit, et pourquoi ».
+10. **Application**, seulement ensuite : « Appliquer ». Puis coller à Cowork la ligne « fin » de son journal (fiches créées, couples créés, DOI introuvables, couples sans aucune fiche d'article).
 
-Un script rend le code 3 s'il a refusé ou signalé une décision, et le code 4 si `n2-rattachements` s'est arrêté : rien n'est alors écrit.
+Un script rend le code 3 s'il a refusé ou signalé une décision (ou, pour le retrait, s'il s'est arrêté), et le code 4 si `n2-rattachements` s'est arrêté : rien n'est alors écrit.
