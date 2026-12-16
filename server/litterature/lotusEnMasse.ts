@@ -333,6 +333,26 @@ export type ApercuLotus = {
     qidSautes: QidSaute[];
     total: number;
   };
+  /**
+   * Lot N2, chiffres de production (16.12) : ce que l'application ne posera pas, en couples
+   * plante–molécule, et pourquoi. couplesLus : couples des énoncés rapprochés, sur la fiche lue.
+   * sansReference : aucun énoncé du couple n'a de référence. qidSautes : le QID de la plante est
+   * sauté (fichier des cibles). regroupes : couples lus sur plusieurs fiches d'un taxon, réunis sur
+   * la fiche cible (pas une perte). niDoiNiFiche : aucune référence n'a de DOI ni de fiche.
+   * selonOpenAlex : couples qui ne tiennent qu'à des DOI à lire dans OpenAlex ; un DOI inconnu
+   * d'OpenAlex les fera perdre (compté par l'application). plantesTronquees : plantes lues au
+   * plafond de la lecture (limiteParPlante énoncés), dont la liste peut être incomplète.
+   */
+  ecarts: {
+    couplesLus: number;
+    sansReference: number;
+    qidSautes: number;
+    regroupes: number;
+    niDoiNiFiche: number;
+    selonOpenAlex: number;
+    plantesTronquees: number;
+    limiteParPlante: number;
+  };
 };
 
 type Plan = ApercuLotus & {
@@ -358,8 +378,8 @@ async function planDuLotus(conn: PoolConnection, lectureLotId: number): Promise<
   const mode = reglages.modes.A;
   const [lectures] = await requete(
     conn,
-    "SELECT SUM(etat = 'lu') AS lues, SUM(etat = 'erreur') AS erreurs, COALESCE(SUM(enonces), 0) AS enonces FROM litterature_lotus_lectures WHERE lot_id = ?",
-    [lectureLotId]
+    "SELECT SUM(etat = 'lu') AS lues, SUM(etat = 'erreur') AS erreurs, COALESCE(SUM(enonces), 0) AS enonces, COALESCE(SUM(enonces >= ?), 0) AS tronquees FROM litterature_lotus_lectures WHERE lot_id = ?",
+    [LIMITE_LOTUS_PAR_PLANTE, lectureLotId]
   );
   const rows = await requete(
     conn,
@@ -370,6 +390,8 @@ async function planDuLotus(conn: PoolConnection, lectureLotId: number): Promise<
   );
   let sansReference = 0;
   const lus: Rapport[] = [];
+  const couplesLus = new Set<string>();
+  const couplesAvecReference = new Set<string>();
   for (const row of rows) {
     const rapport: Rapport = {
       plantId: Number(row.plant_id),
@@ -383,15 +405,19 @@ async function planDuLotus(conn: PoolConnection, lectureLotId: number): Promise<
       rapprochePar: texte(row.rapproche_par),
       planteQid: texte(row.plante_qid),
     };
+    couplesLus.add(cleCouple(rapport.plantId, rapport.moleculeId));
     if (!rapport.referenceQid && !rapport.doi) {
       sansReference += 1;
       continue;
     }
+    couplesAvecReference.add(cleCouple(rapport.plantId, rapport.moleculeId));
     lus.push(rapport);
   }
   // Lot N2 : une seule fiche par taxon (QID).
   const ciblage = await ciblerParTaxon(conn, lus);
   const rapports = ciblage.rapports;
+  const qidSautes = new Set(ciblage.qidSautes.map(q => q.qid));
+  const couplesSautes = new Set(lus.filter(r => qidSautes.has(r.planteQid)).map(r => cleCouple(r.plantId, r.moleculeId)));
 
   const index = await indexDesFiches(conn);
   const plantes = [...new Set(rapports.map(r => r.plantId))];
@@ -402,6 +428,7 @@ async function planDuLotus(conn: PoolConnection, lectureLotId: number): Promise<
   const references = new Set<string>();
   const fichesExistantes = new Set<number>();
   const doisALire = new Set<string>();
+  const couplesParFiche = new Set<string>();
   let sansDoiNiFiche = 0;
   const liensNouveaux = new Set<string>();
   const liensDejaLa = new Set<string>();
@@ -423,6 +450,7 @@ async function planDuLotus(conn: PoolConnection, lectureLotId: number): Promise<
         action = `lien vers la fiche ${fiche}`;
       }
       couplesAppliquables.add(couple);
+      couplesParFiche.add(couple);
     } else if (r.doi) {
       doisALire.add(r.doi);
       liensNouveaux.add(`${couple}:doi:${r.doi}`);
@@ -488,6 +516,16 @@ async function planDuLotus(conn: PoolConnection, lectureLotId: number): Promise<
     coutEstimeUsd: Number((appels * COUT_LOT_DOI_USD).toFixed(4)),
     exemples,
     taxons: { couplesParCible, qidSautes: ciblage.qidSautes, total: couplesParCible.reduce((s, c) => s + c.couplesNouveaux, 0) },
+    ecarts: {
+      couplesLus: couplesLus.size,
+      sansReference: [...couplesLus].filter(c => !couplesAvecReference.has(c)).length,
+      qidSautes: couplesSautes.size,
+      regroupes: couplesAvecReference.size - couplesSautes.size - couples.size,
+      niDoiNiFiche: [...couples].filter(c => !couplesAppliquables.has(c)).length,
+      selonOpenAlex: [...couplesAppliquables].filter(c => !couplesParFiche.has(c)).length,
+      plantesTronquees: Number(lectures?.tronquees ?? 0),
+      limiteParPlante: LIMITE_LOTUS_PAR_PLANTE,
+    },
     rapports,
     doisALire: [...doisALire].sort(),
     couplesExistants,
@@ -537,6 +575,7 @@ export async function executerApplication(lotId: number, lectureLotId: number, o
         fiches_creees: 0,
         dois_introuvables: 0,
         couples_crees: 0,
+        couples_sans_fiche: 0,
         liens_automatiques: 0,
         liens_proposes: 0,
         liens_deja_la: 0,
@@ -578,7 +617,7 @@ export async function executerApplication(lotId: number, lectureLotId: number, o
           "fin",
           "lot",
           null,
-          `${comptes.fiches_creees} fiches créées, ${comptes.couples_crees} couples créés, ${comptes.liens_automatiques + comptes.liens_proposes} liens posés (${statut}), ${comptes.liens_deja_la} déjà là, ${comptes.dois_introuvables} DOI introuvables.`
+          `${comptes.fiches_creees} fiches créées, ${comptes.couples_crees} couples créés, ${comptes.liens_automatiques + comptes.liens_proposes} liens posés (${statut}), ${comptes.liens_deja_la} déjà là, ${comptes.dois_introuvables} DOI introuvables, ${comptes.couples_sans_fiche} couples sans aucune fiche d'article (non créés).`
         );
         await journal.vider();
         await finirLot(conn, lotId, { etat: "fini", comptes, coutUsd: meter.costUsd, appels: meter.calls });
@@ -621,6 +660,9 @@ export async function poserLiensA(
   const statut = ctx.mode === "automatique" ? "automatique" : "proposé";
   const couples = ctx.couplesExistants;
   const poses = new Set<string>();
+  // Chiffres de production (16.12) : un couple dont aucune référence n'a donné de fiche n'est pas perdu sans le dire.
+  const couplesVus = new Set<string>();
+  const couplesServis = new Set<string>();
   let enAttente: unknown[][] = [];
   const vider = async () => {
     if (!enAttente.length) return;
@@ -636,11 +678,13 @@ export async function poserLiensA(
     fait += 1;
     if (fait % 500 === 0) ctx.avancer?.(fait);
     const fiche = (r.doi ? index.parDoi.get(r.doi) : undefined) ?? (r.referenceQid ? index.parQid.get(r.referenceQid) : undefined);
+    const couple = cleCouple(r.plantId, r.moleculeId);
+    couplesVus.add(couple);
     if (fiche === undefined) {
       comptes.references_sans_fiche += 1;
       continue;
     }
-    const couple = cleCouple(r.plantId, r.moleculeId);
+    couplesServis.add(couple);
     const cle = `${couple}:${fiche}`;
     if (poses.has(cle)) continue;
     poses.add(cle);
@@ -680,6 +724,7 @@ export async function poserLiensA(
     if (enAttente.length >= 500) await vider();
   }
   await vider();
+  comptes.couples_sans_fiche = (comptes.couples_sans_fiche ?? 0) + [...couplesVus].filter(c => !couplesServis.has(c)).length;
 }
 
 /** Les couples de plant_molecules et les liens A déjà posés, pour ces plantes. */

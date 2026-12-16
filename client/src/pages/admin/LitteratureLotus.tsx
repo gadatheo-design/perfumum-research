@@ -90,6 +90,34 @@ function PlantesEnErreur({ lotId }: { lotId: number }) {
   );
 }
 
+/** Lot N2, chiffres de production (16.12) : ce que l'application ne posera pas, en couples, et pourquoi. */
+function Ecarts({ e }: { e: { couplesLus: number; sansReference: number; qidSautes: number; regroupes: number; niDoiNiFiche: number; selonOpenAlex: number; plantesTronquees: number; limiteParPlante: number } }) {
+  const lignes: Array<[string, number]> = [
+    ["Couples lus (sur la fiche lue)", e.couplesLus],
+    ["Écartés : aucune référence", e.sansReference],
+    ["Écartés : QID sauté (fichier des cibles)", e.qidSautes],
+    ["Écartés : ni DOI ni fiche d'article", e.niDoiNiFiche],
+    ["Réunis sur la fiche du taxon (pas une perte)", e.regroupes],
+    ["À risque : ne tiennent qu'à des DOI à lire dans OpenAlex", e.selonOpenAlex],
+    [`Plantes lues au plafond (${e.limiteParPlante} énoncés) : liste peut-être incomplète`, e.plantesTronquees],
+  ];
+  return (
+    <div className="space-y-1">
+      <p className="text-sm font-medium">Ce que l'application écarte ou réunit, et pourquoi</p>
+      <ul className="text-sm space-y-0.5">
+        {lignes.map(([libelle, n]) => (
+          <li key={libelle}>
+            {libelle} : <span className="font-semibold">{n}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-muted-foreground">
+        Un DOI inconnu d'OpenAlex ne donne pas de fiche : l'application compte ces couples (« couples sans aucune fiche d'article ») dans son journal.
+      </p>
+    </div>
+  );
+}
+
 /** Lot N2 : LOTUS n'écrit que sur une fiche par taxon (deploy/nettoyage/n2/n2-lotus-cibles.tsv). */
 function ParTaxon({ taxons }: { taxons: { couplesParCible: Array<{ plantId: number; nom: string; cle: string | null; couplesNouveaux: number }>; qidSautes: Array<{ qid: string; regle: string; fichesLues: number[]; enonces: number }>; total: number } }) {
   const [tout, setTout] = useState(false);
@@ -163,6 +191,7 @@ function Apercu({ lectureLotId, onApplique }: { lectureLotId: number; onApplique
               ))}
             </div>
             <ParTaxon taxons={a.taxons} />
+            <Ecarts e={a.ecarts} />
             {a.exemples.length > 0 && (
               <div className="overflow-x-auto">
                 <Table>
