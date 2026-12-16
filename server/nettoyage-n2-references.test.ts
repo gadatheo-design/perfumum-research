@@ -56,12 +56,14 @@ async function etat(conn: PoolConnection) {
 beforeAll(async () => {
   await withMysqlConnection(async conn => {
     await nettoyer(conn);
+    await conn.query("SET FOREIGN_KEY_CHECKS = 0");
     await cloner(conn, "raw_materials", { id: VIDEE, name: "N2 matière orpheline", plant_id: ABSENT + 1, terroir_id: null }, ID);
     await cloner(conn, "raw_materials", { id: PAR_FUSION, name: "N2 matière d'une absorbée", plant_id: ABSENT + 2, terroir_id: null }, ID);
     await cloner(conn, "raw_materials", { id: PAR_SUPPRESSION, name: "N2 matière d'une supprimée", plant_id: ABSENT + 3, terroir_id: null }, ID);
     await conn.query("INSERT INTO fusions (table_nom, garde_id, absorbe_id, raison, origine) VALUES ('plants', 1, ?, 'test', ?)", [ABSENT + 2, ORIGINE_N2]);
     await conn.query(`CREATE TABLE \`${ESSAI}\` (id INT PRIMARY KEY, plant_id INT NOT NULL)`);
     await conn.query(`INSERT INTO \`${ESSAI}\` VALUES (1, ?)`, [ABSENT + 4]);
+    await conn.query("SET FOREIGN_KEY_CHECKS = 1");
   });
 });
 
@@ -97,7 +99,9 @@ describe("lot N2 : les références orphelines des fiches (compléments du 16.12
 
       const archive = await une(conn, "SELECT id, raison FROM archive_valeurs WHERE origine = ? AND table_nom = 'raw_materials' AND ligne_id = ?", [ORIGINE_N2, VIDEE]);
       expect(String(archive.raison)).toMatch(/plant_id/);
+      await conn.query("SET FOREIGN_KEY_CHECKS = 0");
       await restituer(conn, archive.id, { remplacer: true });
+      await conn.query("SET FOREIGN_KEY_CHECKS = 1");
       expect((await une(conn, "SELECT plant_id FROM raw_materials WHERE id = ?", [VIDEE])).plant_id).toBe(ABSENT + 1);
       await conn.query("UPDATE raw_materials SET plant_id = NULL WHERE id = ?", [VIDEE]);
     });
