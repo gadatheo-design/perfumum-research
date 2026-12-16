@@ -118,6 +118,18 @@ export function casLotusParTaxon(): void {
       expect(sautes[QID_VIDE]).toBe("aucune : homonymie");
       expect(sautes[QID_DOUBLE]).toMatch(/plusieurs fiches/);
       expect(a.comptes.couples).toBe(3);
+      expect(a.comptes.fiches_l3_reprises).toBe(0);
+    });
+
+    it("l'aperçu dit combien de fiches l3- existent déjà et seront reprises par leur DOI (deuxième complément)", async () => {
+      await sql("UPDATE bibliography_entries SET entry_key = ? WHERE id = ?", [`l3-${JETON}`, ids.fiche]);
+      try {
+        const a = await apercuLotus(ids.lecture);
+        expect(a.comptes.fiches_existantes).toBe(1);
+        expect(a.comptes.fiches_l3_reprises).toBe(1);
+      } finally {
+        await sql("UPDATE bibliography_entries SET entry_key = ? WHERE id = ?", [`${JETON}-fiche`, ids.fiche]);
+      }
     });
 
     it("« Appliquer » n'écrit que sur la fiche cible : un QID lu sur trois fiches n'en nourrit qu'une", async () => {

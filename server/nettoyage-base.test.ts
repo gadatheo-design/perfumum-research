@@ -89,6 +89,8 @@ async function nettoyer(conn: PoolConnection) {
   try {
     for (const [t, c] of [
       ["molecules_recettes", "id"],
+      ["data_quality_remediation_cases", "id"],
+      ["bibliography_entries", "id"],
       ["citations", "id"],
       ["bibliography_entity_links", "id"],
       ["analytics_events", "id"],
@@ -118,6 +120,8 @@ const P_TEST_RELIEE = ID + 12; // « N1 var test », reliée par plant_molecules
 const P_OK = ID + 13;
 const MOL_TEST = ID + 21; // « test »
 const MP_TEST = ID + 31; // « Test matière N1 »
+const CAS_TEST = ID + 191; // cas de qualité sur P_TEST, seule ligne qui la désigne
+const ARTICLE_TEST = ID + 192; // article « … Triangle test »
 
 const originaux: Record<string, Ligne> = {};
 
@@ -134,6 +138,12 @@ beforeAll(async () => {
     await cloner(conn, "plants", { id: P_OK, name: "N1 plante témoin" });
     await cloner(conn, "raw_materials", { id: MP_TEST, name: "Test matière N1", plant_id: null, terroir_id: null });
     await cloner(conn, "plant_molecules", { plant_id: P_TEST_RELIEE, molecule_id: M1 });
+    // Compléments N2 (16.12) : un cas de qualité sur une fiche de test ne l'arrête pas ;
+    // un article au titre scientifique qui contient « test » n'est pas une fiche de test.
+    await cloner(conn, "data_quality_remediation_cases", {
+      id: CAS_TEST, case_type: "n1_essai", entity_type: "plant", entity_id: P_TEST, group_key: "n1:essai", status: "open",
+    });
+    await cloner(conn, "bibliography_entries", { id: ARTICLE_TEST, title: "N1 sensory Triangle test" });
 
     // Orphelins à retirer.
     await cloner(conn, "molecules_recettes", { id: ID + 101, molecule_id: ABSENT + 1, recette_id: recette, notes: "N1 orphelin" });
@@ -188,6 +198,8 @@ describe("lot N1 sur la base de test", () => {
       const fiches = r.fichesDeTest.map((f: Ligne) => `${f.table}.${f.id}`);
       expect(fiches).toEqual(expect.arrayContaining([`plants.${P_TEST}`, `plants.${P_TEST_RELIEE}`, `molecules.${MOL_TEST}`, `raw_materials.${MP_TEST}`]));
       expect(fiches).not.toContain(`plants.${P_OK}`);
+      expect(fiches).not.toContain(`bibliography_entries.${ARTICLE_TEST}`);
+      expect(r.fichesDeTest.some((f: Ligne) => f.table === "bibliography_entries")).toBe(false);
       expect(controle.decrire(r)).toContain("Rien n'a été écrit.");
     });
   });
@@ -290,6 +302,7 @@ describe("lot N1 sur la base de test", () => {
       expect(r.arrete).toBe(true);
       expect(r.ecrit).toBe(false);
       expect(r.bloquantes.map((b: Ligne) => b.id)).toEqual([P_TEST_RELIEE]);
+      expect(r.cas.map((c: Ligne) => c.id)).toEqual([P_TEST]);
       expect(await comptes(conn)).toEqual(avant);
       expect(fichesTest.decrire(r)).toMatch(/arrêt/i);
     });
@@ -305,6 +318,10 @@ describe("lot N1 sur la base de test", () => {
         expect(await existe(conn, "SELECT 1 FROM archive_valeurs WHERE origine = ? AND table_nom = ? AND ligne_id = ?", [ORIGINE, t, id])).toBe(true);
       }
       expect(await existe(conn, "SELECT 1 FROM plants WHERE id = ?", [P_OK])).toBe(true);
+      // Le cas de qualité qui désignait seul P_TEST est archivé, puis retiré avec elle.
+      expect(await existe(conn, "SELECT 1 FROM data_quality_remediation_cases WHERE id = ?", [CAS_TEST])).toBe(false);
+      expect(await existe(conn, "SELECT 1 FROM archive_valeurs WHERE origine = ? AND table_nom = 'data_quality_remediation_cases' AND ligne_id = ?", [ORIGINE, CAS_TEST])).toBe(true);
+      expect(await existe(conn, "SELECT 1 FROM bibliography_entries WHERE id = ?", [ARTICLE_TEST])).toBe(true);
       const second = await fichesTest.executer(conn, { appliquer: true });
       expect(second.retirees).toBe(0);
     });
