@@ -151,6 +151,8 @@ export function casLotusParTaxon(): void {
     it("« Appliquer » n'écrit que sur la fiche cible : un QID lu sur trois fiches n'en nourrit qu'une", async () => {
       const lot = await preparerApplication(ids.lecture, 7);
       ids.lots.push(lot);
+      // N2 bis : le lot dit qu'il est « par taxon » ; deploy/nettoyage/n2-lotus-retrait.mjs refuse de tourner après lui.
+      expect(String((await sql("SELECT note FROM litterature_lots WHERE id = ?", [lot]))[0].note)).toContain("une fiche par taxon");
       const r = await executerApplication(lot, ids.lecture, { userId: 7, openalex: openalexLotDoi().client });
       expect(r.comptes.couples_crees).toBe(3);
       // Deuxième complément (chiffres de production) : un couple dont aucune référence n'a donné de fiche est compté, pas perdu sans le dire.
