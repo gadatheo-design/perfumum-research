@@ -3,14 +3,15 @@
  * Lot N2, deuxième complément (16.12) : essayer le retrait de l'application
  * LOTUS (deploy/nettoyage/n2-lotus-retrait.mjs) à la taille de la vraie base.
  *
- *   DATABASE_URL=mysql://…/perfumum_echelle_test node tools/essai-retrait-lotus.mjs [--liens=73000] [--couples=47000] [--fiches=5123]
+ *   DATABASE_URL=mysql://…/perfumum_echelle_test node tools/essai-retrait-lotus.mjs [--liens=73000] [--couples=47000] [--fiches=5123] [--ecrire-seulement]
  *
  * Écrit, dans une base de test chargée « à l'échelle » (TEST_DB_ECHELLE=reelle
  * pnpm test:db:load), une application LOTUS synthétique de la taille relevée
  * sur la vraie base le 16.12 : un lot « lotus-application » fini, des fiches
  * l3- (et leur provenance), des couples « LOTUS (Wikidata) » créés, des liens
  * de méthode A. Puis il lance le retrait en --liste et en --appliquer, et
- * dit le temps de chacun. Contenu synthétique ; aucune donnée réelle.
+ * dit le temps de chacun. --ecrire-seulement écrit l'application et s'arrête
+ * (pour essayer un autre retrait). Contenu synthétique ; aucune donnée réelle.
  * Refuse une base dont le nom ne finit pas par « _test ».
  */
 import { ouvrir } from "../deploy/nettoyage/commun.mjs";
@@ -81,15 +82,20 @@ try {
   const [[{ n }]] = await conn.query("SELECT COUNT(*) AS n FROM litterature_liens WHERE lot_id = ?", [lotId]);
   console.log(`Application synthétique (lot ${lotId}) : ${fiches.length} fiches l3-, ${couples.length} couples, ${n} liens — écrite en ${((Date.now() - debutFiches) / 1000).toFixed(1)} s.`);
 
-  for (const appliquer of [false, true]) {
+  if (process.argv.includes("--ecrire-seulement")) {
+    console.log(`lot ${lotId}`);
+    process.exitCode = 0;
+  } else for (const appliquer of [false, true]) {
     const t = Date.now();
     const r = await executer(conn, { appliquer, lots: [lotId] });
     console.log(`\n--- ${appliquer ? "--appliquer" : "--liste"} : ${((Date.now() - t) / 1000).toFixed(1)} s ---`);
     console.log(decrire(r));
   }
-  const t = Date.now();
-  const r = await executer(conn, { appliquer: true, lots: [lotId] });
-  console.log(`\n--- second --appliquer : ${((Date.now() - t) / 1000).toFixed(1)} s ; liens ${r.liens.retires}, couples ${r.couples.retires}, fiches ${r.fiches.retirees} ---`);
+  if (!process.argv.includes("--ecrire-seulement")) {
+    const t = Date.now();
+    const r = await executer(conn, { appliquer: true, lots: [lotId] });
+    console.log(`\n--- second --appliquer : ${((Date.now() - t) / 1000).toFixed(1)} s ; liens ${r.liens.retires}, couples ${r.couples.retires}, fiches ${r.fiches.retirees} ---`);
+  }
 } finally {
   await conn.end();
 }
