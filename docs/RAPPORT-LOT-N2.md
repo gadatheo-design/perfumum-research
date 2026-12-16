@@ -8,6 +8,8 @@ Branche `claude/adoring-turing-8hkzpr`, partie de `main` (`6b4de42`, lot N1 fusi
 
 Elle est à jouer sur TiDB **avant** la fusion de la pull request (voir la marche à suivre).
 
+**Suite N2 bis (16.12)** : le retrait de l'application LOTUS, interrompu en production, se reprend. Voir « Reprise du retrait ». Pull request « N2 bis — reprise du retrait LOTUS », partie de `main` (`36918ab`, lot N2 fusionné par la pull request #22).
+
 **Rien n'a été lancé sur la vraie base.** Les scripts ont tourné sur la base de test, avec des données synthétiques ; les décisions de Ted n'y trouvent aucune de leurs fiches, ce qui est attendu. La marche à suivre de Ted est à la fin.
 
 ## En bref
@@ -173,6 +175,8 @@ Le retrait de `/admin/bibliographie/controle` (lot L3) a été essayé sur la ba
 
 ### `n2-lotus-retrait`
 
+Ce qui suit décrit la version du lot N2. Elle n'était pas reprenable : le lot N2 bis l'a réécrite (voir « Reprise du retrait »).
+
 `deploy/nettoyage/n2-lotus-retrait.mjs`, `--liste` puis `--appliquer` :
 - il s'arrête, sans rien écrire, si une application LOTUS est « en cours » ;
 - il vise toutes les applications LOTUS finies, interrompues ou en échec ;
@@ -211,6 +215,139 @@ SELECT action, COUNT(*) FROM litterature_lot_journal WHERE lot_id IN (SELECT id 
 ### La seconde lecture
 
 Restée « en cours » : au premier démarrage du service avec ce lot, elle passe « interrompu » (`interrompreLotsEnCours`). Sur `/admin/bibliographie/lotus`, le bouton « Abandonner » la passe ensuite « abandonné ». « Appliquer » ne l'accepte pas.
+
+## Reprise du retrait (lot N2 bis, 16.12)
+
+Le lot N2 est fusionné dans `main` (pull request #22). Cette suite part de `main` (`36918ab`), sur la même branche, et sa pull request s'appelle « N2 bis — reprise du retrait LOTUS ». Aucune migration. **Rien n'a été lancé sur la vraie base.**
+
+### Ce qui s'est passé en production
+
+Le brief rapporte un premier `--appliquer` arrêté en route, puis des passages qui annoncent 72 907 liens, 33 376 couples, 44 360 couples dont 12 876 de LOTUS, 5 123 fiches, et n'écrivent rien. Le contrôle compte ensuite `litterature_liens` à 0 et `litterature_fiches` à 0.
+
+**Un seul passage de l'ancien script ne peut pas laisser cet état.** Il retirait dans l'ordre : les couples, puis les liens, puis les fiches. Arrêté au milieu des couples, il aurait laissé tous les liens. Or ils sont tous partis.
+
+**Deux passages ont tourné en même temps.** Je l'ai rejoué sur la base à l'échelle avec l'ancien script (celui de `main`), sur une application synthétique de la taille de la production (64 860 couples, dont 33 376 de LOTUS, 72 907 liens, 5 123 fiches l3-). Un passage A a été lancé, puis un passage B pendant que A retirait les couples. B a imprimé :
+- liens 72 907 ;
+- couples créés 33 376, dont 784 à retirer ;
+- `plant_molecules` : 42 860, dont 11 376 de LOTUS ;
+- fiches 5 123 à retirer ;
+- écrit : 0 couple, 11 000 liens, 0 fiche.
+
+A a fini le reste. À la fin, il restait 31 530 couples (31 484, plus 46 que soutiennent les liens projetés de la base à l'échelle), 0 lien, 0 ligne de `litterature_fiches`, et aucune ligne archivée deux fois.
+
+**Où le résumé lisait 72 907 et 5 123.** L'ancien `executer` comptait tout au début du passage, avant d'écrire, puis imprimait ses propres écritures :
+- « Liens de méthode A : automatique 72 907 » est le compte par statut, lu au début ;
+- « Couples créés par l'application : 33 376 » est le nombre des couples des liens `couple_cree = 1`, lu au début ;
+- « à retirer 0 » vient de la vérification par paquets, faite plus tard, quand l'autre passage avait déjà retiré les couples ;
+- « 44 360 couples avant, dont 12 876 » est le total lu au début ;
+- « Fiches l3- … 5 123 » vient de `litterature_fiches`, lue au début ;
+- « Écrit : 0 » donne les écritures de ce passage seul.
+
+Le résumé mêlait donc l'état du début et ce que ce passage avait écrit, pendant qu'un autre passage écrivait. Désormais, il dit « Au début de ce passage », puis recompte la base à la fin (« À la fin de ce passage »).
+
+**L'état probable de la production.** Les liens ne partaient qu'une fois les couples d'un passage retirés. Tous les liens sont partis, donc un passage a fini ses couples. La base est donc très probablement revenue à 31 484 couples, sans couple LOTUS, comme le message de Ted (« le retrait a fini ») le laisse entendre. Le `--liste` le dira. Pour le vérifier sans rien écrire :
+```sql
+SELECT COUNT(*), SUM(source = 'LOTUS (Wikidata)') FROM plant_molecules;
+SELECT table_nom, COUNT(*) FROM archive_valeurs WHERE origine = 'nettoyage-N2' AND raison LIKE 'retrait de l''application LOTUS%' GROUP BY 1;
+```
+Si le retrait a fini, l'archive porte 72 907 liens, 33 376 couples, 5 123 lignes de `litterature_fiches` et 5 123 fiches. Les fiches l3- que quelque chose désigne, et qui sont donc gardées, n'y figurent pas.
+
+### Pourquoi un passage pouvait sembler arrêté, et la parade
+
+| Cause possible | Ce qui l'établit | Parade dans le script |
+|---|---|---|
+| **Deux `--appliquer` en même temps** | La relecture ci-dessus. | Un verrou : `--appliquer` ouvre un lot « retrait-lotus-n2 » (`litterature_lots`), qui donne signe de vie à chaque paquet (`comptes.battement`). Un autre passage vivant depuis moins de 5 minutes arrête le script (code 3), sans rien écrire. Un passage muet depuis plus longtemps est tenu pour arrêté, marqué « interrompu », et repris. Si deux passages s'ouvrent à la même seconde, le plus récent cède (« abandonné »). `--liste` le signale : ses nombres bougent pendant qu'un autre passage écrit. |
+| **Le silence** | L'ancien script n'imprimait rien avant la fin. Sa vérification des fiches envoyait une requête par lien qui désigne une fiche, soit des dizaines de milliers à la taille de la production. | Une ligne par paquet : la table, les lignes archivées et retirées, le total. La même ligne s'écrit dans le journal du lot de retrait (`litterature_lot_journal`), qu'on peut lire depuis la base. Les fiches libres se vérifient par paquets de 500. |
+| **Le Shell de Render fermé** | Fermer l'onglet, ou une session qui expire, envoie SIGHUP au processus. Un déploiement remplace l'instance. | `--appliquer --fond` relance le passage détaché, sa sortie dans `/tmp/n2-lotus-retrait-<date>.log`, et rend la main. En `--appliquer`, SIGHUP est ignoré. Un déploiement l'arrête quand même : ne pas déployer pendant le retrait. Dans tous les cas, relancer la même commande reprend. |
+| **La connexion perdue** (TiDB, réseau) | Pas observé en production ; provoqué sur TiDB 8.5.0 par `KILL TIDB` pendant un passage. | Connexion en keep-alive (`commun.mjs`). Après une connexion perdue (`PROTOCOL_CONNECTION_LOST`, `ECONNRESET`, `ETIMEDOUT`…), la connexion est rouverte et le paquet rejoué, jusqu'à 5 fois, avec une attente croissante. Un conflit (verrou, interblocage, erreurs 8022, 9007… de TiDB) se rejoue sur la même connexion. Un paquet coupé est annulé en entier : le rejouer n'écrit rien deux fois. |
+| **La taille d'une transaction** | Pas la cause : l'ancien script faisait déjà une transaction par paquet de 500. | Une transaction par paquet de 200 lignes (`--paquet=N`, 500 au plus). |
+| **Des statistiques périmées** | Trouvé pendant l'essai : juste après l'écriture en masse, `litterature_liens` disait une cardinalité de 1 pour ses index. L'optimiseur lisait alors toute la table pour chaque couple : le comptage dépassait 160 s, et a été arrêté. | Les sous-requêtes par couple passent par `FORCE INDEX (litterature_liens_plante_idx)` : 2,8 s, que les statistiques soient à jour ou non, sur MySQL comme sur TiDB. |
+
+### Ce que fait le script maintenant
+
+`deploy/nettoyage/n2-lotus-retrait.mjs` (`--liste` par défaut, `--appliquer`, `--appliquer --fond`, `--paquet=N`, `--json`). Pour les lots « lotus-application » d'avant le lot N2 (finis, interrompus ou en échec), il traite, dans cet ordre :
+1. **Les liens** de méthode A de ces lots, aux statuts « automatique », « proposé » et « retiré », avec leurs jugements. Ils sont pris par paquets, dans l'ordre de leur identifiant. Un lien validé ou rejeté reste.
+2. **Les couples de source « LOTUS (Wikidata) » qu'aucun lien ne soutient.** Un lien soutient un couple s'il est automatique ou validé et qu'il n'est pas un lien visé : il est d'une autre méthode, ou de méthode A hors de ces lots.
+   - Les couples se retrouvent par leur source, et non plus par leurs liens. C'est ce qui rend la reprise possible : une fois les liens partis, ils restent trouvables.
+   - Un couple d'une autre source n'est jamais touché.
+   - La condition est relue dans la transaction de chaque paquet.
+   - Le contrôle 38 l'a établi en production : les 31 484 couples d'avant ont tous une autre source.
+3. **Les fiches l3-** que ces lots ont créées, que plus rien ne désigne d'après la carte (journaux et provenance mis à part).
+   - Elles se retrouvent d'abord par `litterature_fiches`.
+   - Sinon, par l'archive de `litterature_fiches` (`archive_valeurs`, `$.lot_id`).
+   - Sinon, pour un lot dont ni l'une ni l'autre ne garde trace, par leur date de création, entre le début et la fin du lot.
+   - Une fiche désignée reste, et le résumé dit par quoi (par exemple `entrees_notion.bibliography_entry_id`, pour une fiche réunie au lot L2).
+
+Chaque ligne est archivée d'abord (origine « nettoyage-N2 »). Les lectures et les lots restent.
+
+**Refus** (code 3, rien d'écrit) :
+- une application LOTUS est « en cours » ;
+- un autre passage du retrait est vivant ;
+- **une application « par taxon » existe**. La règle par la source retirerait aussi ses couples. L'application par taxon met désormais « une fiche par taxon » dans la note de son lot, dès qu'elle est préparée (`server/litterature/lotusEnMasse.ts`). Le script la reconnaît à cette note, ou à `couples_sans_fiche` dans ses comptes.
+
+### Commit par commit (N2 bis)
+
+| Commit | Ce qui est fait | Vérification | Résultat |
+|---|---|---|---|
+| `f2d6d53` Test de la reprise (rouge) | `server/nettoyage-n2-lotus-reprise.test.ts` (ajouté à `DB_DEPENDENT_TESTS` et à `pnpm test:nettoyage`), sept cas : un passage coupé après les liens qui finit à la relance ; l'état de production (liens et provenance archivés, couples sans lien, une fiche réunie) ; les fiches retrouvées par les dates du lot ; le refus après une application par taxon ; le verrou ; un paquet par transaction, imprimé et journalisé ; une connexion perdue au milieu d'un paquet. | Lancé avant le correctif. | 7 échecs. |
+| `74f4594` Test de la note « par taxon » (rouge) | `server/litterature-lotus-taxon.cas.ts` : le lot d'une application par taxon le dit dans sa note. | Lancé avant le correctif. | 1 échec, 45 cas passent. |
+| `0341a7e` Note « par taxon » | `preparerApplication` : « … — une fiche par taxon (lot N2) ». | `server/litterature-base.test.ts`. | 46 cas passent. |
+| `aabe169` Retrait reprenable | Le script réécrit (voir plus haut) ; `lireOptionsN2` connaît `--paquet=N` et `--fond` ; keep-alive dans `ouvrir()` ; le vieux test nettoie aussi les lots de retrait ; `docs/donnees/tables-lues-par-main.tsv` refait. | Les deux suites du retrait, `server/litterature-base.test.ts`, `pnpm test`, le script en ligne de commande. | 11 tests du retrait passent, dont les 4 du lot N2 inchangés ; 46 cas ; 2 284 tests. |
+| `261d12f` Index imposé | `FORCE INDEX` sur les sous-requêtes par couple et par fiche ; un signe de vie entre deux étapes ; l'arrêt « autre passage » dit quand relancer si ce passage a été tué. | Essai à l'échelle, statistiques périmées ; les deux suites. | 2,8 s au lieu de plus de 160 s ; 11 tests passent. Aucun test ne fige le plan d'une requête : seul l'essai le vérifie. |
+| `c74588a` Essai : état de production | `tools/essai-retrait-lotus.mjs --etat-production[=20500]` laisse l'état décrit par le brief. | Essais ci-dessous. | — |
+
+### Essais à l'échelle
+
+Base `perfumum_echelle_test` (3 782 plantes, 31 484 couples d'avant, 113 460 liens projetés de la méthode « echelle »). L'application synthétique a la taille de la production : 33 376 couples, 72 907 liens, 5 123 fiches l3-. Commande :
+```bash
+node tools/essai-retrait-lotus.mjs --couples=33376 --liens=72907 --fiches=5123 --etat-production
+```
+Elle laisse l'état décrit par le brief : liens et provenance retirés, 20 500 couples retirés, 44 360 couples, dont 12 876 de LOTUS.
+
+| Essai | MySQL 8.0.46 | TiDB 8.5.0 |
+|---|---|---|
+| `--liste` sur l'état de production | 1,4 s : 0 lien ; 12 876 couples LOTUS, dont **12 855 à retirer** (sans lien) et 21 soutenus par des liens projetés de la base à l'échelle (la production n'a aucun lien d'une autre méthode) ; 5 123 fiches l3- retrouvées par l'archive, toutes à retirer ; 31 505 couples attendus après. | 1,8 s, mêmes nombres. |
+| `--appliquer` tué (`kill -9`) en route | Après 6 paquets (1 200 couples). Relancé aussitôt : arrêt « un autre passage --appliquer tourne », code 3. | Après 26 paquets (5 200 couples). |
+| Relance, 5 minutes plus tard (signe de vie vieilli dans la base) | 21,8 s : 11 655 couples, 5 123 fiches. 31 505 couples à la fin, dont 21 de LOTUS (soutenus). Le lot tué passe « interrompu ». Aucune ligne archivée deux fois. 33 355 couples archivés en tout (20 500 + 1 200 + 11 655). | 9,3 s : 31 505 couples à la fin, rien d'archivé deux fois. |
+| Application complète, retrait d'un seul passage | Deux `--appliquer` lancés ensemble : l'un s'arrête (code 3, son lot « abandonné ») ; l'autre retire 72 907 liens, 33 330 couples et 5 123 fiches en 65 s, en 558 paquets journalisés. Il reste 31 530 couples (46 soutenus). | `--paquet=500`, la connexion du script tuée (`KILL TIDB`) pendant les liens : connexion rouverte une fois, paquet rejoué ; 72 907 liens, 33 330 couples, 5 123 fiches en 62 s ; rien d'archivé deux fois. |
+
+Sur la vraie base, sans liens d'une autre méthode, le `--liste` doit annoncer les 12 876 couples que Cowork attend, ou 0 si le second passage a fini. Après le retrait : 31 484 couples, aucun de LOTUS.
+
+### Les mêmes risques ailleurs
+
+- **`n2-fusions`** : une transaction par fusion. Une coupure annule seulement la fusion en cours, et une relance saute celles qui sont faites (table `fusions`). Mais il partage trois des risques :
+  - il n'imprime rien avant la fin ;
+  - il n'a pas de `--fond` : un Shell fermé l'arrête ;
+  - une connexion perdue l'arrête, avec une erreur. Relancer la même commande reprend.
+
+  Rien n'empêche deux passages en même temps. Je ne l'ai pas changé dans cette suite, qui ne porte que sur le retrait. À dire à Ted : **un seul passage à la fois**, et la relance si le Shell se ferme. Sa durée sur la vraie base n'est pas mesurée : la base à l'échelle n'a pas les fiches de Ted.
+- **L'application par taxon** tourne dans le service web, et non dans le Shell : fermer le Shell ne la touche pas.
+  - Un déploiement ou un redémarrage l'arrête : son lot passe « interrompu » au démarrage.
+  - Elle garde une connexion pour tout le passage, sans transaction d'ensemble : une connexion perdue la met « en échec » au milieu.
+  - Une nouvelle application de la même lecture compte « déjà là » les liens posés.
+  - Un verrou en mémoire empêche deux applications dans le même processus.
+  - Le même piège de statistiques périmées peut ralentir son plan, qui lit les couples et les liens par plante. Il n'a pas été mesuré à l'échelle.
+  - Une fois qu'elle a tourné, `n2-lotus-retrait` refuse de tourner.
+
+### Vérifications de fin (N2 bis)
+
+Le 16.12, sur le dernier commit, avec la base de test rechargée avant chaque suite.
+
+| Contrôle | Résultat |
+|---|---|
+| `pnpm test` | 178 fichiers ; 2 284 tests passent, 1 est ignoré (comme avant). |
+| `pnpm test:nettoyage` | 40 tests passent : 33, plus les 7 de la reprise. |
+| `pnpm test:litterature` | 48 tests passent. |
+| `pnpm check` | Aucune erreur. |
+| `pnpm build:standalone` | Construit. |
+| `POIDS_EXIGER_ECHELLE=1 pnpm test:poids` | Sur une base à l'échelle rechargée, 65 tests passent et 1 est ignoré (le même qu'avant). |
+| `pnpm tables-lues --verifier`, `pnpm carte-des-references --verifier` | À jour. |
+
+### Ce qui n'a pas pu être vérifié (N2 bis)
+
+- **La cause de l'arrêt vue par Ted.** Elle n'est pas encore connue. La relecture montre deux passages simultanés, et le tableau donne les autres causes possibles.
+- **L'état actuel de la production** : 12 876 couples restants, comme le dit le brief, ou 0, comme la relecture le laisse attendre. Le `--liste` et les deux requêtes ci-dessus le diront.
+- **TiDB Cloud Starter**, avec ses propres délais de connexion et le Shell de Render. Les essais ont tourné sur TiDB 8.5.0 en local.
 
 ## Attendu sur la copie du 14.12 (d'après l'annexe)
 
@@ -260,6 +397,9 @@ SELECT statut, COUNT(*), SUM(couple_cree) FROM litterature_liens WHERE methode =
 SELECT COUNT(*) FROM bibliography_entries WHERE entry_key LIKE 'l3-%';
 -- Ce que le retrait a archivé, par table.
 SELECT table_nom, COUNT(*) FROM archive_valeurs WHERE origine = 'nettoyage-N2' AND raison LIKE '%LOTUS%' GROUP BY 1;
+-- N2 bis : les passages du retrait (verrou, comptes, signe de vie) et leur journal, paquet par paquet.
+SELECT id, etat, comptes, cree_le, fini_le, note FROM litterature_lots WHERE nature = 'retrait-lotus-n2' ORDER BY id;
+SELECT lot_id, objet, COUNT(*) FROM litterature_lot_journal WHERE lot_id IN (SELECT id FROM litterature_lots WHERE nature = 'retrait-lotus-n2') GROUP BY 1, 2;
 -- Les lots LOTUS : la seconde lecture « interrompu » puis « abandonné ».
 SELECT id, nature, etat, cree_le FROM litterature_lots WHERE nature LIKE 'lotus-%' ORDER BY id;
 -- Après n1-fiches-test : les trois plantes de test et leurs cas.
@@ -292,15 +432,36 @@ Chaque commande se lance depuis le Shell du service, comme `deploy/verifier-tidb
 
 1. **La migration du lot**, sur TiDB, avant de fusionner la pull request : jouer `deploy/schema/migrations/2026-12-15-lot-n2-identites.sql` (son retour : `…-identites-retour.sql`). Puis fusion et déploiement. Au démarrage, la seconde lecture LOTUS restée « en cours » passe « interrompu ».
 2. **Sauvegarde.** Faire un export de la base avant tout script.
-3. **Retrait de l'application LOTUS d'avant**, en `--liste` :
+3. **Retrait de l'application LOTUS d'avant** (lot N2 bis : il se reprend). Un seul passage à la fois, et pas de déploiement pendant qu'il tourne. D'abord la sauvegarde de l'étape 2, puis le `--liste` :
    ```bash
    node deploy/nettoyage/n2-lotus-retrait.mjs
    ```
-   Vérifier les nombres avant d'écrire : 33 376 couples créés, 72 907 liens, 5 123 fiches l3- (moins celles désignées ailleurs), `plant_molecules` 64 860 maintenant et 31 484 après. S'ils diffèrent, demander à Cowork. Puis :
+   Ce qu'il doit annoncer, après le premier passage du 16.12 :
+   - 0 lien à retirer ;
+   - les couples LOTUS « sans lien, reste d'un passage coupé » : 12 876 si la lecture du brief est la bonne, 0 si le second passage a fini (c'est ce qu'attend la relecture du rapport) ;
+   - les fiches l3- restantes, retrouvées « par l'archive » ;
+   - `plant_molecules` maintenant, et **31 484** après le retrait.
+
+   Si le résumé dit « ATTENTION : un autre passage --appliquer tourne », attendre la fin de ce passage, puis relancer le `--liste`. Si les nombres diffèrent, demander à Cowork. S'il annonce 0 couple et 0 fiche, le retrait est fini : passer à l'étape 4.
+
+   Sinon, en tâche de fond (fermer le Shell ne l'arrête pas) :
    ```bash
-   node deploy/nettoyage/n2-lotus-retrait.mjs --appliquer
+   node deploy/nettoyage/n2-lotus-retrait.mjs --appliquer --fond
    ```
-   Le script s'arrête sans rien écrire (code 3) si une application LOTUS est « en cours ».
+   Il donne le numéro du processus et le fichier de sa sortie. Pour suivre l'avancement, paquet par paquet :
+   ```bash
+   tail -f /tmp/n2-lotus-retrait-<date>.log
+   ```
+   On peut aussi le lancer sans `--fond`, au premier plan : `node deploy/nettoyage/n2-lotus-retrait.mjs --appliquer`.
+
+   S'il s'arrête (Shell fermé sans `--fond`, connexion perdue au-delà de cinq essais, déploiement), **relancer la même commande** : il reprend où il en était, sans rien écrire deux fois. S'il répond « un autre passage --appliquer tourne », ce passage est vivant : l'attendre. Si on sait qu'il a été tué, relancer après le délai indiqué (5 minutes au plus). Il rend le code 3, sans rien écrire, si une application LOTUS est « en cours », si un autre passage tourne, ou si une application « par taxon » existe.
+
+   Ensuite, ces deux requêtes, à coller à Cowork :
+   ```sql
+   SELECT COUNT(*), SUM(source = 'LOTUS (Wikidata)') FROM plant_molecules;
+   SELECT table_nom, COUNT(*) FROM archive_valeurs WHERE origine = 'nettoyage-N2' AND raison LIKE 'retrait de l''application LOTUS%' GROUP BY 1;
+   ```
+   Attendu : 31 484 couples, dont 0 de LOTUS.
 4. **Contrôle d'intégrité** :
    ```bash
    node deploy/nettoyage/controle-integrite.mjs
