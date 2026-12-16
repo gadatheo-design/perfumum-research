@@ -12,7 +12,7 @@ Elle est à jouer sur TiDB **avant** la fusion de la pull request (voir la march
 
 ## En bref
 
-- **Les décisions de Ted** sont rangées telles quelles dans `deploy/nettoyage/n2/` : dix fichiers, avec des identifiants et des noms de fiches du site, rien d'autre. Elles ne sont ni recalculées ni élargies.
+- **Les décisions de Ted** sont rangées telles quelles dans `deploy/nettoyage/n2/` : dix fichiers, onze depuis le troisième complément (`n2-homonymes-attendus.tsv`), avec des identifiants et des noms de fiches du site, rien d'autre. Elles ne sont ni recalculées ni élargies.
 - **Le moteur** `deploy/nettoyage/fusionner.mjs` sait fusionner deux fiches d'une même table (plantes, molécules, recettes, articles, matières) et supprimer une fiche. Il s'appuie sur la carte des références du lot N1.
   - Pour une fusion, toutes les références sont redirigées : clés simples, liens à type, identifiants en texte, tables des lots L2 et L3 comprises. Les journaux, eux, ne bougent pas.
   - Une ligne qui existe déjà pour la fiche gardée reste et se complète ; la ligne redirigée est archivée, puis retirée.
@@ -286,6 +286,98 @@ SELECT COUNT(*) FROM modification_history h JOIN fusions f ON f.table_nom = 'mol
 SELECT molecule_id, COUNT(*) FROM molecules_recettes WHERE molecule_id IN (4, 5, 6, 7, 30009, 90048, 210005, 660002, 1110027, 810022, 810043) GROUP BY 1;
 ```
 
+## Troisième complément : les fiches d'espèce bloquées par leurs propres matières (16.12)
+
+Branche `claude/n2-creations-homonymes-179745409729681`, partie de `main` (`36918ab`, lot N2 fusionné). Pull request en brouillon, à part de celle de la reprise du retrait LOTUS (N2 bis), encore ouverte : les deux ne touchent pas les mêmes lignes et se fusionnent dans n'importe quel ordre. Aucune migration. **Rien n'a été lancé sur la vraie base.**
+
+### Le défaut
+
+`n2-creations` signalait une fiche d'espèce, sans la créer, dès qu'une fiche portait déjà son binôme, en `name` ou en `latin_name`. Or les matières qu'on rattache à l'espèce portent ce binôme en `latin_name` : Lavande vraie = *Lavandula angustifolia* ; Muscade et Macis = *Myristica fragrans*. Sur la copie du 14.12, après les fusions, les 18 créations étaient bloquées, et la suite tombait :
+- `n2-rattachements` s'arrête (clés absentes) ;
+- `n2-suppressions` refuse le report sur E07 ;
+- LOTUS par taxon saute les QID qui visent une clé E.
+
+### Ce qui change (`deploy/nettoyage/n2-creations.mjs` seulement)
+
+Un homonyme est **attendu**, et ne bloque plus la création, dans trois cas :
+
+| Cas | Ce que dit l'annexe | Mot du journal |
+|---|---|---|
+| a | `n2-plantes-rattachements.tsv` le rattache à la même clé (colonne « fiche d'espèce »), comme matière ou comme variété | « rattachée » |
+| b | `n2-suppressions.tsv` le supprime (table `plants`) | « supprimée » |
+| c | il figure pour cette clé dans le nouveau fichier `deploy/nettoyage/n2/n2-homonymes-attendus.tsv` (clé, plante, raison) | « listée : » suivi de la raison |
+
+Le nouveau fichier n'a qu'une ligne : E15 · 690128 · « Xylopia (Poivre de Selim) » porte à tort le nom latin du poivre noir ; corrigé au lot N3. L'annexe compte désormais onze fichiers.
+
+Tout autre homonyme bloque, comme avant : la création est SIGNALÉE, rien n'est créé, le script rend le code 3. Le journal nomme alors chaque fiche qui bloque : « une fiche porte déjà ce nom : 750005 Rose de Kazanlak ; ni rattachée à cette clé, ni supprimée, ni listée dans n2-homonymes-attendus.tsv ».
+
+En `--liste` comme en `--appliquer`, chaque création dit ses homonymes attendus, avec leur cas : « homonymes attendus : 420008 Muscade (rattachée), 690213 Macis (rattachée) ».
+
+Le reste ne change pas : la comparaison du binôme (exacte, sans tenir compte de la casse ni des espaces autour), le nom et le nom latin, la famille, le règne, la catégorie, le statut « brouillon », le QID vide, la note, la clé dans `nettoyage_cles`, et la relance sans effet (« déjà créée »).
+
+### Commit par commit
+
+| Commit | Ce qui est fait | Vérification | Résultat |
+|---|---|---|---|
+| `3a746e8` Test rouge | Trois cas sur la base de test, avec des fiches et des décisions synthétiques (9 860 001 et suivantes, clés E81 à E85) : le fichier de l'annexe ; `--liste` ; `--appliquer` puis relance. | Lancés sur l'ancien `n2-creations`. `pnpm test`. | Les trois échouent : fichier absent ; 0 création à faire au lieu de 3, les cinq clés signalées. `pnpm test` : 2 284 tests passent. |
+| `1463c0a` Correctif | `n2-creations.mjs` (les trois cas, le journal) et `n2-homonymes-attendus.tsv`. | Les trois cas et les neuf tests des scripts N2. `pnpm test`. `pnpm test:nettoyage` sur la base rechargée. `pnpm check`. `pnpm build:standalone`. Le script en `--liste` sur la base de test. | Tout passe : 12 tests, puis 2 284, puis 36. `check` et `build:standalone` réussissent. `--liste` : 18 à créer, 0 signalées (aucun homonyme dans la base synthétique). |
+| `60e8ac7` Tests rangés | Les trois cas passent dans `server/nettoyage-n2-scripts.test.ts`, dans un bloc à part ; `package.json` et `vitest.config.ts` reviennent à `main`. Le test de création existant passe des suppressions et des homonymes vides : il ne lit pas l'annexe. | `pnpm test:nettoyage` sur la base rechargée ; les deux cas sur base contre l'ancien `n2-creations` ; `pnpm test` ; `pnpm check`. | 36 tests passent ; contre l'ancien script, les deux cas sur base échouent toujours ; 2 284 tests ; `check` réussit. |
+
+La raison du troisième commit : la pull request N2 bis modifie la même ligne `test:nettoyage` de `package.json`. Avec un fichier de test à part, la seconde des deux pull requests à être fusionnée aurait été en conflit.
+
+**Les cinq cas du brief**, dans le bloc « troisième complément » de `server/nettoyage-n2-scripts.test.ts` :
+- binôme en `latin_name` d'une fiche rattachée à la clé → créée (E81) ;
+- d'une fiche que l'annexe supprime → créée (E82) ;
+- d'une fiche listée dans les homonymes attendus → créée (E83) ;
+- de toute autre fiche, en `latin_name` (E84 : une fiche rattachée à une autre clé, même à côté d'une fiche attendue) ou en `name` (E85) → SIGNALÉE, rien de créé ;
+- relance après création → « déjà créée », rien de plus.
+
+**Essai avec les noms de l'annexe.** Sur la base de test, j'ai ajouté le temps de l'essai 31 fiches qui portent les identifiants, les noms et le binôme de l'annexe : les 29 matières rattachées à une clé E, plus 1020004 et 690128. `--liste` donne alors 18 à créer, 0 signalées, avec les homonymes attendus du tableau ci-dessous. J'ai ajouté ensuite 750005 « Rose de Kazanlak » avec le binôme de E02 : E02 passe SIGNALÉE et nomme 750005. Les fiches de l'essai ont été retirées après.
+
+### Ce que donnera `n2-creations --liste` sur la vraie base
+
+Attendu, d'après la mesure de Cowork sur la copie du 14.12 après les fusions :
+
+```
+Total : 0 créées, 18 à créer, 0 déjà créées, 0 signalées.
+Rien n'a été écrit (--liste).
+```
+
+Chaque ligne dit ses homonymes attendus. Seules y figurent les fiches qui portent vraiment le binôme dans la base, et cela ne se voit que sur la vraie base. Le tableau donne, pour chaque clé, les fiches que l'annexe permet d'y trouver. Les variétés rattachées à une clé sont aussi attendues si elles portent le binôme exact ; d'ordinaire, leur nom latin porte en plus le cultivar.
+
+| Clé | Binôme | Homonymes attendus possibles (cas) |
+|---|---|---|
+| E01 | Lavandula angustifolia | 30001 Lavande vraie (rattachée), et ses 15 variétés rattachées |
+| E02 | Rosa × damascena | 480024 Rosa × damascena (rose de Damas) (rattachée), et sa variété 1860002 |
+| E03 | Cananga odorata | 30009 Ylang-Ylang, 750013 Ylang-ylang compact (rattachées) |
+| E04 | Juniperus communis | 420004 Genévrier (rattachée), et sa variété |
+| E05 | Tagetes erecta | 450010 Cempasúchil (rattachée), et sa variété |
+| E06 | Pistacia lentiscus | 690086 Lentisque (Mastic), 780001 Mastiha (Mastic de Chios) (rattachées) |
+| E07 | Erythroxylum coca | 360001 Coca amazonienne (Mambe) (rattachée) ; **1020004 Coca Décocaïnisée (supprimée)**, que nomme le brief |
+| E08 | Citrus × aurantium | 420001 Bigaradier, 420002 Orange amère, 690175 Néroli (Oranger amer), 690237 Petitgrain bigarade, 1860004 Feuille d'oranger sèche (rattachées) |
+| E09 | Abelmoschus moschatus | 90001 Ambrette, 1020001 Ambrette seed (rattachées) |
+| E10 | Aquilaria crassna | 240002 Bois d'agar (rattachée) |
+| E11 | Canarium luzonicum | 270012 Élémi, 690109 Elemi (rattachées) |
+| E12 | Chrysopogon zizanioides | 30008 Vétiver, 270007 Vétiver d'Haïti (rattachées) |
+| E13 | Commiphora myrrha | 150011 Myrrhe, 1890009 MYRRH OIL (rattachées) |
+| E14 | Myristica fragrans | 420008 Muscade, 690213 Macis (rattachées) |
+| E15 | Piper nigrum | **420007 Poivre noir (rattachée) ; 690128 Xylopia (Poivre de Selim) (listée)**, que nomme le brief |
+| E16 | Saussurea costus | 270005 Costus (rattachée) |
+| E17 | Styrax tonkinensis | 600016 Benjoin du Siam (rattachée) |
+| E18 | Styrax benzoin | 660194 Benjoin (Styrax benzoin) (rattachée) |
+
+**Un seul cas que la règle ne couvre pas.** Dans l'annexe, une seule matière est rattachée à une clé E par une variété : 750005 « Rose de Kazanlak », matière tirée du cultivar 1860002, lui-même variété de E02. Si 750005 portait exactement « Rosa × damascena », E02 resterait SIGNALÉE : c'est la règle du brief, « tout autre homonyme bloque ». La mesure de Cowork (16 créations bloquées seulement par des fiches rattachées à la même clé) dit qu'elle ne le porte pas. Si `--liste` la nomme quand même, rien n'est écrit ; Ted décide s'il faut une ligne de plus dans `n2-homonymes-attendus.tsv`, ce qui demande une nouvelle pull request.
+
+### Ce qui n'a pas pu être vérifié
+
+- **La vraie base** : quelles fiches portent le binôme, donc la liste exacte des homonymes attendus de chaque clé. Le `--liste` de Ted la montrera, sans rien écrire.
+- **TiDB** : la requête qui cherche les homonymes est celle d'avant, avec en plus le nom de la fiche et un `ORDER BY id`. Elle n'a pas été rejouée sur TiDB.
+- **`docker build`**, laissé à l'intégration continue.
+
+### Pour Ted
+
+La marche à suivre reste celle de ce rapport (plus bas), avec un seul ajout à l'étape 6 : **après la mise en ligne de cette pull request, rouvrir le Shell de Render avant de lancer `n2-creations`**. Un Shell ouvert avant le déploiement tourne encore sur l'ancienne image, avec l'ancien script.
+
 ## Marche à suivre de Ted (Shell de Render)
 
 Chaque commande se lance depuis le Shell du service, comme `deploy/verifier-tidb.mjs` : la connexion est celle de `DATABASE_URL`. Chaque script est en `--liste` par défaut et n'écrit rien. Coller chaque sortie à Cowork.
@@ -335,6 +427,7 @@ Chaque commande se lance depuis le Shell du service, comme `deploy/verifier-tidb
    (de même pour `recettes`, `matieres`, `articles`, `plantes`)
    Pour les articles, la fin du journal dit si un article absorbé figure dans `bibliography_sources` (aucun des 40 sur la copie du 14.12) : ses liens ne sont alors pas redirigés.
 6. **Créations, rattachements, suppressions, références orphelines des fiches, recettes orphelines**, dans cet ordre, chacun en `--liste` puis `--appliquer` :
+   **Avant `n2-creations`** : une fois en ligne la pull request du troisième complément (homonymes attendus), rouvrir le Shell de Render. `--liste` doit dire « 18 à créer, 0 signalées », chaque création avec ses homonymes attendus.
    ```bash
    node deploy/nettoyage/n2-creations.mjs
    ```
