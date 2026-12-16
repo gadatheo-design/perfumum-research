@@ -4,9 +4,9 @@ absorbe_profiles	schéma du 14.11	absorbeProfiles	oui	2	server/db/accords.ts, se
 accord_civilisations	schéma du 14.11	accordCivilisations	oui	1	server/db/graphs.ts		tools/carte-des-references.ts
 accords	schéma du 14.11	accords	oui	6	server/db/accords.ts, server/db/analytics.ts, server/db/graphs.ts, server/db/recettes.ts, server/import-utils.ts, server/routers/data-quality.ts	server/db/accords.ts, server/db/modification-history.ts, server/db/recettes.ts	server/routers/import-export.ts, server/routers/import.ts
 analytical_methods	schéma du 14.11	analyticalMethods	oui	1	server/routers/research.ts		
-analytics_events	schéma du 14.11	analyticsEvents	oui	2	server/db/analytics.ts, server/litterature/file.ts	server/db/analytics.ts	tools/carte-des-references.ts
+analytics_events	schéma du 14.11	analyticsEvents	oui	2	server/db/analytics.ts, server/litterature/file.ts	server/db/analytics.ts	deploy/nettoyage/fusionner.mjs, tools/carte-des-references.ts
 api_enrichments	schéma du 14.11		oui	1	server/routers/api-enrichments.ts	server/routers/api-enrichments.ts	
-archive_valeurs	2026-12-11-lot-l2-sources-de-ted.sql	archiveValeurs	oui	3	deploy/nettoyage/commun.mjs, deploy/nettoyage/fusionner.mjs, server/sources/doiParTitre.ts	deploy/axes-ted.mjs, deploy/nettoyage/commun.mjs, deploy/nettoyage/fusionner.mjs, server/litterature/candidats.ts, server/litterature/commun.ts, server/litterature/controle.ts, server/sources/import.ts	tools/carte-des-references.ts
+archive_valeurs	2026-12-11-lot-l2-sources-de-ted.sql	archiveValeurs	oui	3	deploy/nettoyage/commun.mjs, deploy/nettoyage/fusionner.mjs, server/sources/doiParTitre.ts	deploy/axes-ted.mjs, deploy/nettoyage/commun.mjs, deploy/nettoyage/fusionner.mjs, deploy/nettoyage/n2-references-orphelines.mjs, server/litterature/candidats.ts, server/litterature/commun.ts, server/litterature/controle.ts, server/sources/import.ts	tools/carte-des-references.ts
 aromatic_accords	schéma du 14.11	aromaticAccords	oui	1	server/db/tabacs.ts	server/db/tabacs.ts	
 aromatic_rarities	schéma du 14.11	aromaticRarities	oui	1	server/routers/research.ts		
 axis_connections	schéma du 14.11	axisConnections	oui	1	server/db/research_axes.ts	server/db/research_axes.ts	
@@ -17,9 +17,9 @@ bibliography_author_links	schéma du 14.11	bibliographyAuthorLinks	nommée	0			t
 bibliography_authors	schéma du 14.11	bibliographyAuthors	nommée	0			tools/inventaire-bibliographie.ts
 bibliography_axis_links	schéma du 14.11	bibliographyAxisLinks	oui	3	server/bibliographie/base.ts, server/db/bibliography.ts, server/routers/bibliography.ts	server/db/bibliography.ts	tools/inventaire-bibliographie.ts
 bibliography_cross_citations	schéma du 14.11	bibliographyCrossCitations	oui	1	server/routers/crossref.ts	server/routers/crossref.ts	tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
-bibliography_entity_links	schéma du 14.11		oui	5	server/bibliographie/base.ts, server/routers/bibliography-export.ts, server/routers/bibliography-sources.ts, server/routers/bibliography.ts, server/routers/timeline.ts	server/routers/bibliography.ts	tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+bibliography_entity_links	schéma du 14.11		oui	5	server/bibliographie/base.ts, server/routers/bibliography-export.ts, server/routers/bibliography-sources.ts, server/routers/bibliography.ts, server/routers/timeline.ts	server/routers/bibliography.ts	deploy/nettoyage/fusionner.mjs, tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
 bibliography_entries	schéma du 14.11	bibliographyEntries	oui	18	deploy/nettoyage/fusionner.mjs, server/bibliographie/base.ts, server/litterature/affichage.ts, server/litterature/controle.ts, server/litterature/fiches.ts, server/routers/bibliography.ts, server/routers/crossref.ts, server/routers/data-quality-remediation.ts, server/routers/sparql.ts, server/routers/storylines.ts, server/routers/timeline.ts, server/routers/v3-migration.ts, server/sources/doiParTitre.ts, server/sources/import.ts, server/sources/publication.ts, server/sources/rapprochements.ts, server/sources/relecture.ts, tools/carte-des-references.ts	server/litterature/fiches.ts, server/routers/bibliography.ts, server/routers/crossref.ts, server/routers/v3-migration.ts, server/sources/doiParTitre.ts	deploy/nettoyage/n2-fusions.mjs, deploy/nettoyage/n2-suppressions.mjs, server/db/fichesMasquees.ts, tools/inventaire-bibliographie.ts
-bibliography_sources	schéma du 14.11		oui	2	server/routers/bibliography-export.ts, server/routers/bibliography-sources.ts		tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+bibliography_sources	schéma du 14.11		oui	3	deploy/nettoyage/fusionner.mjs, server/routers/bibliography-export.ts, server/routers/bibliography-sources.ts		tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
 biosynthetic_pathways	schéma du 14.11	biosyntheticPathways	oui	1	server/routers/research.ts		
 biotech_molecules	schéma du 14.11		nommée	0			tools/carte-des-references.ts
 botanical_states	schéma du 14.11	botanicalStates	non	0			
@@ -42,7 +42,7 @@ climate_studies	schéma du 14.11	climateStudies	non	0
 curated_journeys	schéma du 14.11	curatedJourneys	non	0			
 data_quality_remediation_actions	schéma du 14.11	dataQualityRemediationActions	oui	1	server/routers/data-quality-remediation.ts	server/routers/data-quality-remediation.ts	
 data_quality_remediation_cases	schéma du 14.11	dataQualityRemediationCases	oui	2	deploy/nettoyage/fusionner.mjs, server/routers/data-quality-remediation.ts	deploy/nettoyage/fusionner.mjs, server/routers/data-quality-remediation.ts	tools/carte-des-references.ts
-descriptor_link_audit_log	schéma du 14.11	descriptorLinkAuditLog	oui	1	server/routers/descriptor-links.ts	server/routers/descriptor-links.ts	tools/carte-des-references.ts
+descriptor_link_audit_log	schéma du 14.11	descriptorLinkAuditLog	oui	1	server/routers/descriptor-links.ts	server/routers/descriptor-links.ts	deploy/nettoyage/fusionner.mjs, tools/carte-des-references.ts
 descriptor_molecule_links	schéma du 14.11	descriptorMoleculeLinks	oui	3	server/routers/data-quality-remediation.ts, server/routers/descriptor-links.ts, server/routers/pred-o3-bulk-import.ts	server/routers/descriptor-links.ts, server/routers/pred-o3-bulk-import.ts	tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
 descriptor_plant_links	schéma du 14.11	descriptorPlantLinks	oui	3	server/routers/data-quality-remediation.ts, server/routers/descriptor-links.ts, server/routers/pred-o3-bulk-import.ts	server/routers/descriptor-links.ts, server/routers/pred-o3-bulk-import.ts	tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
 document_entree_liens	2026-12-11-lot-l2-sources-de-ted.sql	documentEntreeLiens	oui	3	server/sources/doiParTitre.ts, server/sources/import.ts, server/sources/relecture.ts		deploy/nettoyage/fusionner.mjs, tools/carte-des-references.ts
@@ -66,7 +66,7 @@ field_archives	schéma du 14.11	fieldArchives	non	0
 final_recipe_terp_profiles	schéma du 14.11	finalRecipeTerpProfiles	nommée	0			tools/carte-des-references.ts
 final_recipes	schéma du 14.11	finalRecipes	oui	2	server/db/analytics.ts, server/db/recettes.ts	server/db/recettes.ts	tools/carte-des-references.ts
 formulation_suggestions	schéma du 14.11	formulationSuggestions	oui	2	server/db/research_axes.ts, server/db/tabacs.ts	server/db/tabacs.ts	
-fusions	2026-12-15-lot-n2-identites.sql	fusions	oui	4	deploy/nettoyage/fusionner.mjs, deploy/nettoyage/n2-commun.mjs, server/_core/fichesAbsorbees.ts, server/litterature/lotusParTaxon.ts	deploy/nettoyage/fusionner.mjs	tools/carte-des-references.ts
+fusions	2026-12-15-lot-n2-identites.sql	fusions	oui	5	deploy/nettoyage/fusionner.mjs, deploy/nettoyage/n2-commun.mjs, deploy/nettoyage/n2-references-orphelines.mjs, server/_core/fichesAbsorbees.ts, server/litterature/lotusParTaxon.ts	deploy/nettoyage/fusionner.mjs	tools/carte-des-references.ts
 gcms_chromatograms	schéma du 14.11		oui	1	server/routers/tobacco.ts		
 gcms_peaks	schéma du 14.11		oui	1	server/routers/tobacco.ts		
 gene_terpene_links	schéma du 14.11		oui	1	server/db/molecules-tps-genes.ts		
@@ -122,7 +122,7 @@ lost_varieties	schéma du 14.11		non	0
 material_sources	schéma du 14.11		nommée	0			tools/inventaire-bibliographie.ts
 memory_olfaction_concepts	schéma du 14.11		non	0			
 milestones	schéma du 14.11	milestones	oui	1	server/db/glossary.ts	server/db/glossary.ts	
-modification_history	schéma du 14.11	modificationHistory	nommée	0			tools/carte-des-references.ts
+modification_history	schéma du 14.11	modificationHistory	nommée	0			deploy/nettoyage/fusionner.mjs, tools/carte-des-references.ts
 molecular_comparisons	schéma du 14.11		non	0			
 molecular_interactions	schéma du 14.11	molecularInteractions	oui	2	server/db/research_axes.ts, server/db/tabacs.ts	server/db/tabacs.ts	
 molecular_markers	schéma du 14.11		non	0			
