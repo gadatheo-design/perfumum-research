@@ -13,7 +13,7 @@ import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 import { withMysqlConnection } from "../db/mysqlPool";
 import { SQL_OFFSET_MAX, sqlInt } from "../db/sqlInt";
 import { requete, tablesL3Presentes, texte } from "../litterature/commun";
-import { apercuLotus, lancerApplication, lancerLecture, lancerRelecture, plantesEnErreur, preparerApplication, preparerLecture, refusDeRelecture } from "../litterature/lotusEnMasse";
+import { abandonnerLecture, apercuLotus, lancerApplication, lancerLecture, lancerRelecture, plantesEnErreur, preparerApplication, preparerLecture, refusDeRelecture } from "../litterature/lotusEnMasse";
 import { actionsDeLaLecture } from "../../shared/lectureLotus";
 import { avancementDe, estEnCours, liberer, reserver } from "../litterature/travaux";
 import { enregistrerCandidats } from "../litterature/candidats";
@@ -98,7 +98,22 @@ const lotusRouter = router({
   /** Reprend une lecture interrompue (redémarrage du service, erreur) : les plantes déjà lues sont sautées. */
   reprendreLecture: admin.input(z.object({ lotId: z.number().int().positive() })).mutation(async ({ ctx, input }) => {
     if (estEnCours("lotus-lecture")) throw new TRPCError({ code: "CONFLICT", message: "Une lecture de LOTUS tourne déjà." });
+    const [lot] = await withMysqlConnection(conn => requete(conn, "SELECT etat FROM litterature_lots WHERE id = ? AND nature = 'lotus-lecture'", [input.lotId]));
+    if (!lot) throw new TRPCError({ code: "NOT_FOUND", message: `Lecture de LOTUS ${input.lotId} introuvable.` });
+    if (texte(lot.etat) === "abandonné") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Cette lecture a été abandonnée : lancer une nouvelle lecture." });
     lancerLecture(input.lotId, { userId: ctx.user.id });
+    return { lotId: input.lotId };
+  }),
+
+  /** Lot N2 : abandonne une lecture qui n'est pas finie (bloquée « interrompu » ou « en cours »). */
+  abandonner: admin.input(z.object({ lotId: z.number().int().positive() })).mutation(async ({ input }) => {
+    const avancement = avancementDe(input.lotId);
+    if (avancement && avancement.fin === null) throw new TRPCError({ code: "CONFLICT", message: "Cette lecture tourne : attendre qu'elle s'arrête." });
+    try {
+      await abandonnerLecture(input.lotId);
+    } catch (err) {
+      enErreurClaire(err);
+    }
     return { lotId: input.lotId };
   }),
 

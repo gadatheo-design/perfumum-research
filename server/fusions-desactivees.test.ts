@@ -63,6 +63,11 @@ const DESACTIVEES: Record<string, unknown> = {
   "duplicates.mergePlants": { keepId: 1, mergeId: 2 },
   "moleculeManager.mergeDuplicates": { keepId: 1, removeIds: [2], dryRun: false },
   "moleculeManager.mergeAllDuplicates": { dryRun: false },
+  // Compléments du lot N2 (16.12) : elles suppriment une molécule après ses
+  // lignes dans 27 tables, au lieu de les rediriger.
+  "dataCleanup.deleteMisclassified": { id: 1 },
+  "dataCleanup.reclassifyToRawMaterial": { moleculeId: 1, category: "autre", dryRun: false },
+  "dataCleanup.reclassifyAllBatch": undefined,
 };
 
 /** Procédures d'analyse des anciens outils : elles restent, réservées. */
@@ -110,6 +115,15 @@ describe("anciens outils de fusion : désactivés", () => {
 
   it("les procédures d'analyse restent, réservées à l'administration", () => {
     for (const nom of ANALYSES) expect(procedures.get(nom)?.access, nom).toBe("admin");
+  });
+
+  it("dataCleanup.updateMolecule est réservée à l'administration (compléments N2)", async () => {
+    const nom = "dataCleanup.updateMolecule";
+    const input = { id: 1, formula: "C10H16" };
+    expect(procedures.get(nom)?.access).toBe("admin");
+    expect((await appeler(nom, input, null)).code).toBe("UNAUTHORIZED");
+    expect((await appeler(nom, input, "user")).code).toBe("FORBIDDEN");
+    expect(db.getDb).not.toHaveBeenCalled();
   });
 
   it("la phrase est celle du brief", () => {

@@ -11,6 +11,9 @@
  * Une plante dont Wikidata n'a pas répondu reste « en erreur » (14.12) : la liste dit la sorte de
  * chaque erreur ; « Reprendre » (lecture pas finie) et « Relire les plantes en erreur » (lecture
  * finie) les relisent.
+ *
+ * Lot N2 : l'aperçu dit les couples nouveaux par fiche cible et les QID sautés (une fiche par
+ * taxon) ; « Abandonner » ferme une lecture pas finie ; « Appliquer » attend une lecture finie.
  */
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +21,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
-import { AlertTriangle, Eye, Loader2, Play, RotateCw } from "lucide-react";
+import { AlertTriangle, Eye, Loader2, Play, RotateCw, XCircle } from "lucide-react";
 import { SORTES_D_ERREUR_LOTUS } from "@shared/lectureLotus";
 import { useState } from "react";
 import { EnTeteLitterature, Erreur, JournalDuLot, dateHeure, usd } from "./litterature/commun";
@@ -35,6 +38,7 @@ const LIBELLES: Record<string, string> = {
   couples_a_creer: "… à créer",
   references: "Références (articles)",
   fiches_existantes: "… déjà fiches de la bibliographie",
+  fiches_l3_reprises: "… dont fiches l3- d'une application d'avant, reprises par leur DOI",
   dois_a_lire: "DOI à lire dans OpenAlex",
   liens_nouveaux_au_plus: "Liens nouveaux (au plus)",
   liens_deja_la: "Liens déjà là",
@@ -86,6 +90,76 @@ function PlantesEnErreur({ lotId }: { lotId: number }) {
   );
 }
 
+/** Lot N2, chiffres de production (16.12) : ce que l'application ne posera pas, en couples, et pourquoi. */
+function Ecarts({ e }: { e: { couplesLus: number; sansReference: number; qidSautes: number; regroupes: number; niDoiNiFiche: number; selonOpenAlex: number; plantesTronquees: number; limiteParPlante: number } }) {
+  const lignes: Array<[string, number]> = [
+    ["Couples lus (sur la fiche lue)", e.couplesLus],
+    ["Écartés : aucune référence", e.sansReference],
+    ["Écartés : QID sauté (fichier des cibles)", e.qidSautes],
+    ["Écartés : ni DOI ni fiche d'article", e.niDoiNiFiche],
+    ["Réunis sur la fiche du taxon (pas une perte)", e.regroupes],
+    ["À risque : ne tiennent qu'à des DOI à lire dans OpenAlex", e.selonOpenAlex],
+    [`Plantes lues au plafond (${e.limiteParPlante} énoncés) : liste peut-être incomplète`, e.plantesTronquees],
+  ];
+  return (
+    <div className="space-y-1">
+      <p className="text-sm font-medium">Ce que l'application écarte ou réunit, et pourquoi</p>
+      <ul className="text-sm space-y-0.5">
+        {lignes.map(([libelle, n]) => (
+          <li key={libelle}>
+            {libelle} : <span className="font-semibold">{n}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-muted-foreground">
+        Un DOI inconnu d'OpenAlex ne donne pas de fiche : l'application compte ces couples (« couples sans aucune fiche d'article ») dans son journal.
+      </p>
+    </div>
+  );
+}
+
+/** Lot N2 : LOTUS n'écrit que sur une fiche par taxon (deploy/nettoyage/n2/n2-lotus-cibles.tsv). */
+function ParTaxon({ taxons }: { taxons: { couplesParCible: Array<{ plantId: number; nom: string; cle: string | null; couplesNouveaux: number }>; qidSautes: Array<{ qid: string; regle: string; fichesLues: number[]; enonces: number }>; total: number } }) {
+  const [tout, setTout] = useState(false);
+  const cibles = tout ? taxons.couplesParCible : taxons.couplesParCible.slice(0, 15);
+  return (
+    <div className="space-y-2 rounded-md border p-3 text-sm" data-lotus="par-taxon">
+      <p className="font-medium">
+        Une fiche par taxon : {taxons.total} couples nouveaux sur {taxons.couplesParCible.length} fiches cibles ; {taxons.qidSautes.length} QID sautés.
+      </p>
+      <p className="text-muted-foreground">
+        Les énoncés d'un identifiant Wikidata ne vont qu'à sa fiche cible ; aucune autre fiche qui porte cet identifiant ne reçoit de couple.
+      </p>
+      {cibles.length > 0 && (
+        <ul className="list-disc pl-5">
+          {cibles.map(c => (
+            <li key={c.plantId}>
+              {c.nom || "—"} <span className="text-xs text-muted-foreground">({c.plantId}{c.cle ? `, ${c.cle}` : ""})</span> : {c.couplesNouveaux} couples nouveaux
+            </li>
+          ))}
+        </ul>
+      )}
+      {taxons.couplesParCible.length > 15 && (
+        <Button size="sm" variant="link" className="h-auto p-0" onClick={() => setTout(!tout)}>
+          {tout ? "Moins" : `Les ${taxons.couplesParCible.length} fiches cibles`}
+        </Button>
+      )}
+      {taxons.qidSautes.length > 0 && (
+        <div>
+          <p className="font-medium">QID sautés</p>
+          <ul className="list-disc pl-5">
+            {taxons.qidSautes.map(q => (
+              <li key={q.qid}>
+                <span className="font-mono">{q.qid}</span> ({q.enonces} énoncés, fiches lues : {q.fichesLues.join(", ")}) : {q.regle}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Apercu({ lectureLotId, onApplique }: { lectureLotId: number; onApplique: (lotId: number) => void }) {
   const apercu = trpc.litterature.lotus.apercu.useQuery({ lotId: lectureLotId }, { retry: false });
   const appliquer = trpc.litterature.lotus.appliquer.useMutation({ onSuccess: r => onApplique(r.lotId) });
@@ -116,6 +190,8 @@ function Apercu({ lectureLotId, onApplique }: { lectureLotId: number; onApplique
                 </div>
               ))}
             </div>
+            <ParTaxon taxons={a.taxons} />
+            <Ecarts e={a.ecarts} />
             {a.exemples.length > 0 && (
               <div className="overflow-x-auto">
                 <Table>
@@ -145,7 +221,7 @@ function Apercu({ lectureLotId, onApplique }: { lectureLotId: number; onApplique
               </div>
             )}
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => appliquer.mutate({ lotId: lectureLotId })} disabled={appliquer.isPending || a.etatLecture === "en cours"}>
+              <Button onClick={() => appliquer.mutate({ lotId: lectureLotId })} disabled={appliquer.isPending || a.etatLecture !== "fini"}>
                 {appliquer.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" aria-hidden /> : <Play className="h-4 w-4 mr-2" aria-hidden />}
                 Appliquer
               </Button>
@@ -164,6 +240,7 @@ export default function LitteratureLotus() {
   const lots = trpc.litterature.lots.liste.useQuery({ page: 1 }, { refetchInterval: 5000, retry: false });
   const lancer = trpc.litterature.lotus.lancerLecture.useMutation({ onSuccess: () => utils.litterature.lotus.lectures.invalidate() });
   const reprendre = trpc.litterature.lotus.reprendreLecture.useMutation({ onSuccess: () => utils.litterature.lotus.lectures.invalidate() });
+  const abandonner = trpc.litterature.lotus.abandonner.useMutation({ onSuccess: () => utils.litterature.lotus.lectures.invalidate() });
   const relire = trpc.litterature.lotus.relireErreurs.useMutation({
     onSuccess: () => {
       utils.litterature.lotus.lectures.invalidate();
@@ -201,7 +278,7 @@ export default function LitteratureLotus() {
                 Lancer une lecture
               </Button>
             </div>
-            <Erreur erreur={lancer.error ?? reprendre.error ?? relire.error ?? lectures.error} />
+            <Erreur erreur={lancer.error ?? reprendre.error ?? abandonner.error ?? relire.error ?? lectures.error} />
             {(lectures.data ?? []).length > 0 && (
               <div className="overflow-x-auto">
                 <Table>
@@ -246,6 +323,18 @@ export default function LitteratureLotus() {
                             {l.actions.reprendre && (
                               <Button size="sm" variant="outline" onClick={() => reprendre.mutate({ lotId: l.id })} disabled={reprendre.isPending}>
                                 <RotateCw className="h-4 w-4 mr-1" aria-hidden /> Reprendre
+                              </Button>
+                            )}
+                            {l.actions.abandonner && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  if (window.confirm(`Abandonner la lecture ${l.id} ? Elle ne se reprendra plus et ne pourra pas être appliquée.`)) abandonner.mutate({ lotId: l.id });
+                                }}
+                                disabled={abandonner.isPending}
+                              >
+                                <XCircle className="h-4 w-4 mr-1" aria-hidden /> Abandonner
                               </Button>
                             )}
                             {l.actions.relireErreurs && (

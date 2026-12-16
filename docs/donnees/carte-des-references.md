@@ -107,11 +107,22 @@ molécule ; elles seront redirigées au lot N2).
     contrôle les passe en revue, sans résultat attendu. `plant_molecules`
     (LOTUS) est écartée.
 
+## Ce que le lot N2 ajoute (15.12)
+
+- `plante_rattachements` (migration du lot N2) : `plant_id` et `espece_id` visent
+  `plants` ; une table de liens, que la fusion redirige.
+- `fusions` et `nettoyage_cles` : des journaux. La fiche gardée et la fiche
+  créée sont suivies à part ; `fusions.absorbe_id` est hors de la carte, la
+  fiche absorbée manquant par définition.
+- `litterature_liens` de type « couple » (méthode A du lot L3) : `entite_id`
+  est la plante, `entite_id2` la molécule. La carte du lot N1 les omettait.
+- Les tableaux ci-dessous sont refaits par `pnpm carte-des-references`.
+
 ## Les tableaux
 
 Les colonnes sont écrites `table.colonne`.
 
-### Clés simples (168)
+### Clés simples (170)
 
 | Colonne | Fiche visée | NULL permis | Catégorie | N1 fait | Origine |
 |---|---|---|---|---|---|
@@ -218,6 +229,8 @@ Les colonnes sont écrites `table.colonne`.
 | `plant_terroirs.plant_id` | plants | non | liaison | retirer | nom de la colonne |
 | `plant_terroirs.terroir_id` | terroirs | non | liaison | retirer | nom de la colonne |
 | `plant_varieties.plant_id` | plants | non | liaison | retirer | nom de la colonne |
+| `plante_rattachements.espece_id` | plants | non | liaison | retirer | lot N2 : la fiche d'espèce d'une variété ou d'une matière |
+| `plante_rattachements.plant_id` | plants | non | liaison | retirer | nom de la colonne |
 | `prototype_molecules.moleculeId` | molecules | non | liaison | retirer | clé étrangère du schéma |
 | `publication_molecule_links.molecule_id` | molecules | non | liaison | retirer | nom de la colonne |
 | `publication_molecules.molecule_id` | molecules | non | liaison | retirer | clé étrangère du schéma |
@@ -284,7 +297,7 @@ Les colonnes sont écrites `table.colonne`.
 | `volcanique_recettes.recetteId` | recettes | non | liaison | retirer | clé étrangère du schéma |
 | `volcanique_tabacs.tabacId` | tabacs | non | liaison | retirer | clé étrangère du schéma |
 
-### Liens à type d'entité (15)
+### Liens à type d'entité (18)
 
 | Colonnes (type → identifiant) | Valeurs de type lues | Valeurs hors carte | Catégorie | N1 fait | Source |
 |---|---|---|---|---|---|
@@ -298,9 +311,12 @@ Les colonnes sont écrites `table.colonne`.
 | `enonces.objet_type` → `enonces.objet_ref_id` | Taxon → plants, Molécule → molecules | Contexte, Terme, Lieu-période, Entrée | travail | compter | server/sources/rapprochements.ts (lot L2) |
 | `rapprochements_proposes.cible_type` → `rapprochements_proposes.cible_id` | Taxon → plants, Molécule → molecules | Contexte, Terme, Lieu-période, DOI, Aucun | travail | compter | server/sources/rapprochements.ts, server/sources/doiParTitre.ts (lot L2) |
 | `rapprochements_proposes.objet_table` → `rapprochements_proposes.objet_id` | bibliography_entries → bibliography_entries | enonces | travail | compter | le type est un nom de table (lot L2) |
-| `litterature_liens.entite_type` → `litterature_liens.entite_id` | plante → plants, molecule → molecules | axe | travail | compter | server/litterature/file.ts (lot L3) |
+| `litterature_liens.entite_type` → `litterature_liens.entite_id` | plante → plants, molecule → molecules, couple → plants | axe | travail | compter | server/litterature/file.ts ; « couple » (méthode A) : entite_id est la plante (lot L3) |
+| `litterature_liens.entite_type` → `litterature_liens.entite_id2` | couple → molecules | plante, molecule, axe | travail | compter | « couple » (méthode A) : entite_id2 est la molécule ; 0 pour les autres types (lot L3) |
 | `litterature_file.entite_type` → `litterature_file.entite_id` | plante → plants, molecule → molecules | axe | travail | compter | server/litterature/file.ts (lot L3) |
 | `litterature_lots.entite_type` → `litterature_lots.entite_id` | plante → plants, molecule → molecules | axe | travail | compter | server/litterature/ (lot L3) |
+| `fusions.table_nom` → `fusions.garde_id` | plants → plants, molecules → molecules, recettes → recettes, raw_materials → raw_materials, bibliography_entries → bibliography_entries | — | journal | compter | lot N2 : le type est un nom de table ; la fiche gardée d'une fusion |
+| `nettoyage_cles.table_nom` → `nettoyage_cles.ligne_id` | plants → plants, molecules → molecules, recettes → recettes, raw_materials → raw_materials, bibliography_entries → bibliography_entries | — | journal | compter | lot N2 : le type est un nom de table ; la fiche créée sous une clé E01… |
 | `analytics_events.entity_type` → `analytics_events.entity_id` | molecule → molecules, plant → plants, recette → recettes, recipe → recettes | — | journal | compter | journal des consultations |
 | `modification_history.entity_type` → `modification_history.entity_id` | molecule → molecules, recette → recettes, tradition → traditions_olfactives, matiere → raw_materials | accord, famille, prototype, synergie | journal | compter | server/routers/history.ts |
 
@@ -348,6 +364,7 @@ Les colonnes sont écrites `table.colonne`.
 | research_edges.to_id | graphe sans valeur de type fixée dans le code |
 | descriptor_link_audit_log.target_entity_id | journal d'audit |
 | descriptor_link_audit_log.archived_target_id | journal d'audit |
+| fusions.absorbe_id | lot N2 : la fiche absorbée, retirée par la fusion ; elle manque par définition |
 | research_entries.linked_prototype_ids | vise des prototypes |
 | olfaction_memory.related_archive_ids | vise olfactive_archives |
 | civilizational_timeline.related_event_ids | vise civilizational_timeline |
@@ -371,6 +388,7 @@ Les colonnes sont écrites `table.colonne`.
 | molecules_recettes | molecule_id, recette_id | non | oui | table de liens de la carte : mêmes références |
 | perfumum_plant_molecules | molecule_id, plant_id | non | non | table de liens de la carte : mêmes références |
 | plant_terroirs | plant_id, terroir_id | non | oui | table de liens de la carte : mêmes références |
+| plante_rattachements | espece_id, plant_id | non | non | table de liens de la carte : mêmes références |
 | raw_material_plants | plant_id, raw_material_id | non | oui | table de liens de la carte : mêmes références |
 | recette_molecules | molecule_id, recette_id | non | oui | table de liens de la carte : mêmes références |
 | recette_raw_materials | raw_material_id, recette_id | non | oui | table de liens de la carte : mêmes références |
@@ -382,8 +400,8 @@ Les colonnes sont écrites `table.colonne`.
 
 ## Tables lues par main
 
-`docs/donnees/tables-lues-par-main.tsv` donne, pour chacune des 315 tables du
-schéma du dépôt (293 du schéma du 14.11, 22 des migrations des lots L2 et L3),
+`docs/donnees/tables-lues-par-main.tsv` donne, pour chacune des 318 tables du
+schéma du dépôt (293 du schéma du 14.11, 25 des migrations des lots L2, L3 et N2),
 les fichiers de `server/`, `shared/`, `deploy/` et `tools/` qui la lisent, qui
 l'écrivent, ou qui ne font que la nommer (liste de tables, nom passé à une
 fonction : un nom calculé n'est vu que là). Les tests ne comptent pas.
@@ -391,7 +409,7 @@ fonction : un nom calculé n'est vu que là). Les tests ne comptent pas.
 | Sur main (15.12) | Tables |
 |---|---|
 | lues (SQL `FROM`/`JOIN`, ou Drizzle `.from()`, `…Join()`, `db.query`) | 186 |
-| seulement nommées | 31 |
+| seulement nommées | 34 |
 | jamais lues ni nommées | 98 |
 
 Cowork avait trouvé, dans le code du 24.10, 91 tables jamais lues (39 vides,

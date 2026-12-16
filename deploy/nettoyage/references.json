@@ -37,7 +37,9 @@
   "journaux": {
     "analytics_events": "journal des consultations (brief)",
     "modification_history": "historique des modifications : garder la trace d'une fiche disparue",
-    "descriptor_link_audit_log": "journal d'audit des liens de descripteurs"
+    "descriptor_link_audit_log": "journal d'audit des liens de descripteurs",
+    "fusions": "lot N2 : trace des fusions ; la fiche absorbée n'existe plus, la gardée est suivie à part",
+    "nettoyage_cles": "lot N2 : clés des fiches créées par le nettoyage (E01 à E18), suivies à travers fusions"
   },
   "travail": {
     "prefixes": [
@@ -150,6 +152,11 @@
       "table": "descriptor_link_audit_log",
       "colonne": "archived_target_id",
       "raison": "journal d'audit"
+    },
+    {
+      "table": "fusions",
+      "colonne": "absorbe_id",
+      "raison": "lot N2 : la fiche absorbée, retirée par la fusion ; elle manque par définition"
     },
     {
       "table": "research_entries",
@@ -1374,6 +1381,28 @@
     },
     {
       "genre": "cle",
+      "table": "plante_rattachements",
+      "colonne": "espece_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "lot N2 : la fiche d'espèce d'une variété ou d'une matière"
+    },
+    {
+      "genre": "cle",
+      "table": "plante_rattachements",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "liaison",
+      "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
       "table": "prototype_molecules",
       "colonne": "moleculeId",
       "cible": "molecules",
@@ -2337,7 +2366,8 @@
       "colonneId": "entite_id",
       "types": {
         "plante": "plants",
-        "molecule": "molecules"
+        "molecule": "molecules",
+        "couple": "plants"
       },
       "typesHorsCarte": [
         "axe"
@@ -2346,7 +2376,26 @@
       "categorie": "travail",
       "action": "compter",
       "ligne": "id",
-      "origine": "server/litterature/file.ts (lot L3)"
+      "origine": "server/litterature/file.ts ; « couple » (méthode A) : entite_id est la plante (lot L3)"
+    },
+    {
+      "genre": "type",
+      "table": "litterature_liens",
+      "colonneType": "entite_type",
+      "colonneId": "entite_id2",
+      "types": {
+        "couple": "molecules"
+      },
+      "typesHorsCarte": [
+        "plante",
+        "molecule",
+        "axe"
+      ],
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "« couple » (méthode A) : entite_id2 est la molécule ; 0 pour les autres types (lot L3)"
     },
     {
       "genre": "type",
@@ -2383,6 +2432,46 @@
       "action": "compter",
       "ligne": "id",
       "origine": "server/litterature/ (lot L3)"
+    },
+    {
+      "genre": "type",
+      "table": "fusions",
+      "colonneType": "table_nom",
+      "colonneId": "garde_id",
+      "types": {
+        "plants": "plants",
+        "molecules": "molecules",
+        "recettes": "recettes",
+        "raw_materials": "raw_materials",
+        "bibliography_entries": "bibliography_entries"
+      },
+      "typesHorsCarte": [],
+      "nulle": false,
+      "categorie": "journal",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "lot N2 : le type est un nom de table ; la fiche gardée d'une fusion"
+    },
+    {
+      "genre": "type",
+      "table": "nettoyage_cles",
+      "colonneType": "table_nom",
+      "colonneId": "ligne_id",
+      "types": {
+        "plants": "plants",
+        "molecules": "molecules",
+        "recettes": "recettes",
+        "raw_materials": "raw_materials",
+        "bibliography_entries": "bibliography_entries"
+      },
+      "typesHorsCarte": [],
+      "nulle": false,
+      "categorie": "journal",
+      "action": "compter",
+      "ligne": [
+        "cle"
+      ],
+      "origine": "lot N2 : le type est un nom de table ; la fiche créée sous une clé E01…"
     },
     {
       "genre": "type",
@@ -2728,6 +2817,17 @@
       "symetrique": false,
       "ligne": "id",
       "uniqueDejaEnBase": true,
+      "raison": "table de liens de la carte : mêmes références"
+    },
+    {
+      "table": "plante_rattachements",
+      "cle": [
+        "espece_id",
+        "plant_id"
+      ],
+      "symetrique": false,
+      "ligne": "id",
+      "uniqueDejaEnBase": false,
       "raison": "table de liens de la carte : mêmes références"
     },
     {

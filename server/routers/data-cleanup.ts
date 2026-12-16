@@ -21,6 +21,14 @@ import { molecules, rawMaterials } from "../../drizzle/schema";
 import { sql, eq } from "drizzle-orm";
 import { fusionDesactivee } from "../_core/fusionsDesactivees";
 
+/**
+ * Compléments du lot N2 (16.12) : les trois reclassements de molécules
+ * (reclassifyToRawMaterial, reclassifyAllBatch, deleteMisclassified)
+ * supprimaient une molécule après ses lignes dans 27 tables, au lieu de les
+ * rediriger. Ils refusent ; leur code reste, pour mémoire et pour leurs types.
+ */
+const RECLASSEMENTS_DESACTIVES: boolean = true;
+
 // Fonction utilitaire partagée : supprime toutes les FK d'une molécule avant DELETE
 async function deleteAllMoleculeFKs(db: Awaited<ReturnType<typeof getDb>>, molId: number) {
   const fkDeleteSqls = [
@@ -176,7 +184,8 @@ export const dataCleanupRouter = router({
   }),
   
   // Mettre à jour une molécule individuelle
-  updateMolecule: protectedProcedure
+  // Compléments du lot N2 (16.12) : réservée, elle modifie la fiche d'une molécule.
+  updateMolecule: adminProcedure
     .input(z.object({
       id: z.number(),
       formula: z.string().optional(),
@@ -293,6 +302,9 @@ export const dataCleanupRouter = router({
       dryRun: z.boolean().default(false),
     }))
     .mutation(async ({ input }) => {
+      // Compléments du lot N2 : elle supprimait la molécule après ses lignes
+      // dans 27 tables, au lieu de les rediriger. Désactivée.
+      if (RECLASSEMENTS_DESACTIVES) return fusionDesactivee();
       const db = await getDb();
       if (!db) return { success: false as const, error: "DB non disponible" };
 
@@ -353,6 +365,8 @@ export const dataCleanupRouter = router({
   // Reclassifier toutes les molécules mal classées en lot
   reclassifyAllBatch: adminProcedure
     .mutation(async () => {
+      // Compléments du lot N2 : même défaut que reclassifyToRawMaterial. Désactivée.
+      if (RECLASSEMENTS_DESACTIVES) return fusionDesactivee();
       const db = await getDb();
       if (!db) return { success: false as const, error: "DB non disponible", processed: 0, errors: [] };
 
@@ -445,6 +459,8 @@ export const dataCleanupRouter = router({
   deleteMisclassified: adminProcedure
     .input(z.object({ id: z.number() }))
     .mutation(async ({ input }) => {
+      // Compléments du lot N2 : elle supprimait la molécule et ses lignes. Désactivée.
+      if (RECLASSEMENTS_DESACTIVES) return fusionDesactivee();
       const db = await getDb();
       if (!db) return { success: false as const };
       // Nettoyer toutes les FK avant suppression (via fonction partagée)

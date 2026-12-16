@@ -49,4 +49,5 @@ export * from "./schema-modules/sparql-saved-queries";
 export * from "./schema-modules/shadow-tables";
 export * from "./schema-modules/sources-ted";
 export * from "./schema-modules/litterature";
+export * from "./schema-modules/nettoyage";
 export * from "./schema-modules/_relations";

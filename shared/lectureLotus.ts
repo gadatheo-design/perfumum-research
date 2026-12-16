@@ -41,9 +41,15 @@ export function sorteDErreurLotus(message: string | null | undefined): SorteDErr
  *   redémarrage). Elle saute les plantes lues et relit celles en erreur.
  * - « Relire les plantes en erreur » : une lecture finie qui a des plantes en erreur. Seules
  *   celles-là sont relues.
+ * - « Abandonner » (lot N2) : une lecture pas finie qui ne tourne pas. Abandonnée, elle ne se
+ *   reprend plus et ne s'applique pas.
  */
-export function actionsDeLaLecture(l: { etat: string; erreurs: number; tourne: boolean }): { reprendre: boolean; relireErreurs: boolean } {
-  if (l.tourne) return { reprendre: false, relireErreurs: false };
-  if (l.etat !== "fini") return { reprendre: true, relireErreurs: false };
-  return { reprendre: false, relireErreurs: l.erreurs > 0 };
+export function actionsDeLaLecture(l: { etat: string; erreurs: number; tourne: boolean }): {
+  reprendre: boolean;
+  relireErreurs: boolean;
+  abandonner: boolean;
+} {
+  if (l.tourne || l.etat === "abandonné") return { reprendre: false, relireErreurs: false, abandonner: false };
+  if (l.etat !== "fini") return { reprendre: true, relireErreurs: false, abandonner: true };
+  return { reprendre: false, relireErreurs: l.erreurs > 0, abandonner: false };
 }

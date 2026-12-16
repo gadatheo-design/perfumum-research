@@ -1,0 +1,689 @@
+/**
+ * Lot N2 : fusionner deux fiches d'une même table, ou supprimer une fiche,
+ * d'après la carte des références du lot N1 (references.json).
+ *
+ * Fusion d'un couple (fiche gardée, fiche absorbée), en une transaction :
+ *   1. archive les deux lignes dans archive_valeurs (origine « nettoyage-N2 ») ;
+ *   2. redirige vers la gardée toutes les références de la carte qui visent
+ *      l'absorbée : clés simples, liens à type d'entité, identifiants rangés
+ *      en texte, tables des lots L2 et L3 comprises. Les journaux
+ *      (analytics_events, modification_history…) ne bougent pas.
+ *      Une ligne redirigée qui existe déjà pour la gardée (même clé unique,
+ *      même clé de doublon, ou ligne de lien identique) : la ligne existante
+ *      reste et reçoit les champs vides que portait la redirigée, puis la
+ *      redirigée est archivée et retirée ;
+ *   3. complète les champs vides de la gardée avec ceux de l'absorbée (sauf
+ *      l'id, le nom ou le titre, les dates) ; un identifiant externe
+ *      différent reste celui de la gardée et se note ;
+ *   4. retire l'absorbée, ferme les cas de qualité que la fusion règle, écrit
+ *      la ligne de `fusions`.
+ *
+ * Suppression d'une fiche : une ligne qui n'est qu'un lien est archivée puis
+ * retirée ; une ligne qui est une fiche à part entière (une matière, une
+ * recette, un énoncé…) n'est jamais retirée : sa référence est reportée sur
+ * la fiche de report, ou vidée, après archive. Puis la fiche est archivée et
+ * retirée.
+ *
+ * Sans `appliquer`, rien n'est écrit : le résultat dit ce qui serait fait.
+ * Rejouer une fusion faite ne fait rien (« deja-faite »).
+ */
+import { chargerCarte, enTransaction, identifiantsDuTexte, lireStructure, morceaux, presente, q } from "./commun.mjs";
+
+export const ORIGINE_N2 = "nettoyage-N2";
+export const TABLES_FICHES = ["plants", "molecules", "recettes", "bibliography_entries", "raw_materials"];
+
+/** Colonnes d'une fiche que la fusion ne complète jamais. */
+const PROTEGEES = new Set(["id", "name", "title", "created_at", "createdAt", "cree_le", "updated_at", "updatedAt", "modifie_le"]);
+/** Colonnes d'une ligne de lien qu'on ne compare ni ne complète. */
+const HORS_COMPARAISON = new Set(["id", "created_at", "updated_at", "createdAt", "updatedAt", "cree_le", "modifie_le"]);
+
+/** Identifiants externes : s'ils diffèrent, la gardée garde le sien et l'autre se note. */
+export const IDENTIFIANTS_EXTERNES = {
+  plants: ["wikidata_qid", "gbif_id", "itis_id", "pow_id", "ncbi_tax_id", "europeana_id", "iucn_id"],
+  molecules: ["pubchem_cid", "cas_number", "inchi_key", "chebi_id", "coconut_id", "wikidata_qid"],
+  recettes: ["wikidata_qid"],
+  bibliography_entries: ["doi", "isbn", "issn", "pmid", "arxiv_id", "wikidata_qid"],
+  raw_materials: ["wikidata_qid"],
+};
+
+/** Profil radar : 50 partout est la valeur par défaut, pas une mesure (CLAUDE.md). */
+const RADAR = ["radar_earthiness", "radar_freshness", "radar_intensity", "radar_spiciness", "radar_sweetness", "radar_warmth"];
+
+/** Tables de travail (L2, L3) dont une ligne n'est qu'un lien : retirée quand sa fiche est supprimée. */
+const LIENS_DE_TRAVAIL = new Set([
+  "litterature_liens",
+  "litterature_lotus_lectures",
+  "litterature_lotus_enonces",
+  "litterature_file",
+  "document_entree_liens",
+  "enonce_entree_liens",
+]);
+
+// --------------------------------------------------------------------------
+// Contexte : la carte, la structure de la base, ses clés uniques.
+
+const contextes = new WeakMap();
+
+export async function contexte(conn) {
+  if (contextes.has(conn)) return contextes.get(conn);
+  const carte = chargerCarte();
+  const structure = await lireStructure(conn);
+  const [stats] = await conn.query(
+    `SELECT TABLE_NAME AS t, INDEX_NAME AS i, COLUMN_NAME AS c FROM information_schema.STATISTICS
+      WHERE TABLE_SCHEMA = DATABASE() AND NON_UNIQUE = 0 ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX`
+  );
+  const uniques = new Map();
+  for (const s of stats) {
+    const cle = `${s.t}\u0000${s.i}`;
+    if (!uniques.has(cle)) uniques.set(cle, { table: s.t, colonnes: [] });
+    uniques.get(cle).colonnes.push(s.c);
+  }
+  const parTable = new Map();
+  for (const u of uniques.values()) {
+    if (u.colonnes.length === 1 && u.colonnes[0] === "id") continue;
+    parTable.set(u.table, [...(parTable.get(u.table) ?? []), u.colonnes]);
+  }
+  const [nullables] = await conn.query(
+    "SELECT TABLE_NAME AS t, COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND IS_NULLABLE = 'YES'"
+  );
+  const ctx = {
+    carte,
+    structure,
+    uniques: parTable,
+    nullable: new Set(nullables.map(n => `${n.t}.${n.c}`)),
+  };
+  contextes.set(conn, ctx);
+  return ctx;
+}
+
+/** Oublie le contexte d'une connexion (après une migration, dans un test). */
+export function oublierContexte(conn) {
+  contextes.delete(conn);
+}
+
+/**
+ * Les journaux ne se redirigent jamais (compléments N2, 16.12) : ils gardent
+ * l'identifiant d'origine, que la table fusions permet de retrouver. Écrits
+ * ici en plus de la carte, pour qu'une carte refaite ne les fasse pas bouger.
+ */
+/** Le lien d'article que bibliography_sources peut aussi viser (compléments N2, point 4). */
+const LIEN_ARTICLE = { table: "bibliography_entity_links", colonne: "bibliography_id" };
+
+async function existeDansSources(conn, ctx, id) {
+  if (!ctx.structure.has("bibliography_sources")) return false;
+  const [r] = await conn.query("SELECT 1 FROM bibliography_sources WHERE id = ? LIMIT 1", [id]);
+  return r.length > 0;
+}
+
+export const JOURNAUX = new Set(["analytics_events", "modification_history", "descriptor_link_audit_log"]);
+
+/**
+ * Les morceaux de la carte qui visent `cible` : une clé simple, une valeur de
+ * type d'un lien à type, ou une colonne de texte. Journaux exclus.
+ */
+function morceauxVers(ctx, cible) {
+  const { carte, structure } = ctx;
+  const sortie = [];
+  for (const ref of carte.references) {
+    if (ref.categorie === "journal" || JOURNAUX.has(ref.table) || ref.table === "archive_valeurs") continue;
+    if (!presente(structure, ref, carte)) continue;
+    const cols = structure.get(ref.table);
+    const ligne = ref.ligne === "id" || !ref.ligne ? (cols.includes("id") ? ["id"] : null) : ref.ligne;
+    if (ref.genre === "texte") {
+      if (ref.cible === cible && ligne) sortie.push({ ref, table: ref.table, colonne: ref.colonne, texte: true, ligne, libelle: `${ref.colonne} (texte)` });
+      continue;
+    }
+    for (const m of morceaux(ref, carte, structure)) {
+      if (m.cible !== cible) continue;
+      sortie.push({ ref, table: ref.table, colonne: m.colonne, type: m.type, colonneType: ref.colonneType, ligne: ligne ?? cols, libelle: m.libelle });
+    }
+  }
+  return sortie;
+}
+
+// --------------------------------------------------------------------------
+// Petits outils
+
+export function vide(v) {
+  if (v === null || v === undefined) return true;
+  if (typeof v === "string") return v.trim() === "";
+  if (Array.isArray(v)) return v.length === 0;
+  if (typeof v === "object" && v.constructor === Object) return Object.keys(v).length === 0;
+  return false;
+}
+
+function norme(v) {
+  if (v === null || v === undefined) return "∅";
+  if (v instanceof Date) return v.toISOString();
+  if (Buffer.isBuffer(v)) return v.toString("hex");
+  if (typeof v === "object") return JSON.stringify(v);
+  return String(v);
+}
+
+/** Valeur à passer en paramètre : un objet JSON en texte. */
+function param(ctx, table, colonne, v) {
+  if (v !== null && typeof v === "object" && !(v instanceof Date) && !Buffer.isBuffer(v)) return JSON.stringify(v);
+  if (ctx.structure.types.get(`${table}.${colonne}`) === "json" && typeof v !== "string" && v !== null && v !== undefined) return JSON.stringify(v);
+  return v;
+}
+
+/** Désigne une ligne par ses colonnes (`id`, ou les colonnes de sa clé). */
+function designer(ctx, table, ligne, row) {
+  return {
+    sql: ligne.map(c => `${q(c)} <=> ?`).join(" AND "),
+    params: ligne.map(c => param(ctx, table, c, row[c])),
+    limite: !(ligne.length === 1 && ligne[0] === "id") ? " LIMIT 1" : "",
+  };
+}
+
+/** Archive une ligne entière (désignée par `ligne`) dans archive_valeurs. */
+async function archiver(conn, ctx, table, ligne, row, raison) {
+  const colonnes = ctx.structure.get(table);
+  const d = designer(ctx, table, ligne, row);
+  const parId = ligne.length === 1 && ligne[0] === "id";
+  const valeurs = `JSON_OBJECT(${colonnes.map(c => `'${c.replace(/'/g, "''")}', ${q(c)}`).join(", ")})`;
+  const ligneId = parId ? "IF(id BETWEEN -2147483648 AND 2147483647, id, NULL)" : "NULL";
+  const ligneCle = parId
+    ? "IF(id BETWEEN -2147483648 AND 2147483647, NULL, JSON_OBJECT('id', id))"
+    : `JSON_OBJECT(${ligne.map(c => `'${c.replace(/'/g, "''")}', ${q(c)}`).join(", ")})`;
+  const [r] = await conn.query(
+    `INSERT INTO archive_valeurs (table_nom, ligne_id, ligne_cle, valeurs, raison, origine)
+     SELECT ?, ${ligneId}, ${ligneCle}, ${valeurs}, ?, ? FROM ${q(table)} WHERE ${d.sql}${d.limite}`,
+    [table, String(raison).slice(0, 255), ORIGINE_N2, ...d.params]
+  );
+  if (r.affectedRows !== 1) throw new Error(`${table} : ${r.affectedRows} lignes archivées pour une ligne désignée ; arrêt.`);
+}
+
+async function retirer(conn, ctx, table, ligne, row) {
+  const d = designer(ctx, table, ligne, row);
+  const [r] = await conn.query(`DELETE FROM ${q(table)} WHERE ${d.sql}${d.limite}`, d.params);
+  if (r.affectedRows !== 1) throw new Error(`${table} : ${r.affectedRows} lignes retirées pour une ligne désignée ; arrêt.`);
+}
+
+async function modifier(conn, ctx, table, ligne, row, valeurs) {
+  const cols = Object.keys(valeurs);
+  if (!cols.length) return;
+  const d = designer(ctx, table, ligne, row);
+  const [r] = await conn.query(
+    `UPDATE ${q(table)} SET ${cols.map(c => `${q(c)} = ?`).join(", ")} WHERE ${d.sql}${d.limite}`,
+    [...cols.map(c => param(ctx, table, c, valeurs[c])), ...d.params]
+  );
+  if (r.affectedRows !== 1) throw new Error(`${table} : ${r.affectedRows} lignes modifiées pour une ligne désignée ; arrêt.`);
+}
+
+// --------------------------------------------------------------------------
+// Les clés qui disent qu'une ligne redirigée existe déjà.
+
+function clesDeConflit(ctx, m) {
+  const { table, colonne, ref } = m;
+  const doublon = ctx.carte.doublons.find(d => d.table === table);
+  const symetrique = c => !!(doublon?.symetrique && doublon.cle.length === c.length && doublon.cle.every(x => c.includes(x)));
+  const uniques = (ctx.uniques.get(table) ?? []).filter(c => c.includes(colonne));
+  if (uniques.length) return uniques.map(c => ({ colonnes: c, symetrique: symetrique(c) }));
+  if (doublon?.cle.includes(colonne)) return [{ colonnes: doublon.cle, symetrique: !!doublon.symetrique }];
+  if (ref.categorie === "liaison" || LIENS_DE_TRAVAIL.has(table)) {
+    const colonnes = ctx.structure.get(table).filter(c => !HORS_COMPARAISON.has(c));
+    return [{ colonnes, symetrique: false }];
+  }
+  return [];
+}
+
+function empreinte(cle, row) {
+  const v = cle.colonnes.map(c => norme(row[c]));
+  if (cle.symetrique) v.sort();
+  return v.join("\u0001");
+}
+
+/** Colonnes de la même table qui désignent aussi la cible (paire a,b). */
+function voisines(ctx, m, cible) {
+  if (m.texte || m.type !== undefined) return [];
+  return ctx.carte.references
+    .filter(r => r.genre === "cle" && r.table === m.table && r.cible === cible && r.colonne !== m.colonne)
+    .map(r => r.colonne)
+    .filter(c => ctx.structure.get(m.table)?.includes(c));
+}
+
+// --------------------------------------------------------------------------
+// Un morceau : rediriger (de → vers), vider (vers = null), ou retirer.
+
+/**
+ * mode : "rediriger" (vers une autre fiche), "vider", "retirer".
+ * Rend { table, reference, lignes, redirigees, conflits, retirees, videes }.
+ */
+async function traiterMorceau(conn, ctx, m, { cible, de, vers, mode, appliquer, raison }) {
+  const bilan = { table: m.table, reference: m.libelle, lignes: 0, redirigees: 0, conflits: 0, retirees: 0, videes: 0 };
+  if (m.texte) return traiterTexte(conn, ctx, m, { de, vers, mode, appliquer, raison, bilan });
+
+  const typeSql = m.type !== undefined ? ` AND ${q(m.colonneType)} = ?` : "";
+  const typeParams = m.type !== undefined ? [m.type] : [];
+  const [aTraiter] = await conn.query(
+    `SELECT * FROM ${q(m.table)} WHERE ${q(m.colonne)} = ?${typeSql}${appliquer ? " FOR UPDATE" : ""}`,
+    [de, ...typeParams]
+  );
+  bilan.lignes = aTraiter.length;
+  if (!aTraiter.length) return bilan;
+  const libelle = m.type !== undefined ? `${m.colonneType} = '${m.type}' : ${m.colonne}` : m.colonne;
+  const nullable = ctx.nullable.has(`${m.table}.${m.colonne}`);
+
+  if (mode === "retirer") {
+    for (const r of aTraiter) {
+      if (appliquer) {
+        await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : lien retiré (${libelle} = ${de})`);
+        await retirer(conn, ctx, m.table, m.ligne, r);
+      }
+      bilan.retirees++;
+    }
+    return bilan;
+  }
+
+  if (mode === "vider") {
+    if (!nullable) throw new Error(`${m.table}.${m.colonne} ne peut pas être vidé (NOT NULL) et aucune fiche de report n'est donnée.`);
+    for (const r of aTraiter) {
+      if (appliquer) {
+        await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : ${libelle} ${de} vidé`);
+        await modifier(conn, ctx, m.table, m.ligne, r, { [m.colonne]: null });
+      }
+      bilan.videes++;
+    }
+    return bilan;
+  }
+
+  // Rediriger : les lignes qui existent déjà pour la fiche visée.
+  const cles = clesDeConflit(ctx, m);
+  const autres = voisines(ctx, m, cible);
+  const partenaires = [...new Set(cles.filter(c => c.symetrique).flatMap(c => c.colonnes).filter(c => c !== m.colonne))];
+  const [existantes] = cles.length
+    ? await conn.query(
+        `SELECT * FROM ${q(m.table)} WHERE (${[m.colonne, ...partenaires].map(c => `${q(c)} = ?`).join(" OR ")})${typeSql}${appliquer ? " FOR UPDATE" : ""}`,
+        [...[m.colonne, ...partenaires].map(() => vers), ...typeParams]
+      )
+    : [[]];
+  const index = cles.map(() => new Map());
+  const indexer = row => cles.forEach((c, i) => index[i].set(empreinte(c, row), row));
+  existantes.forEach(indexer);
+  const exclues = new Set(cles.flatMap(c => c.colonnes));
+
+  for (const r of aTraiter) {
+    const nouvelle = { ...r, [m.colonne]: vers };
+    // La fiche se désignerait elle-même (une recette parente d'elle-même).
+    const soiMeme = m.table === cible && Number(r.id) === Number(vers);
+    // Une paire qui deviendrait (g, g).
+    const boucle = autres.some(c => Number(nouvelle[c]) === Number(vers));
+    if (soiMeme || boucle) {
+      const lien = m.ref.categorie === "liaison" || LIENS_DE_TRAVAIL.has(m.table);
+      if (boucle && lien) {
+        if (appliquer) {
+          await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : ${libelle} ${de} → ${vers} ferait une paire (${vers}, ${vers}) ; retirée`);
+          await retirer(conn, ctx, m.table, m.ligne, r);
+        }
+        bilan.retirees++;
+      } else {
+        if (!nullable) throw new Error(`${m.table}.${m.colonne} : la ligne se désignerait elle-même et ne peut pas être vidée.`);
+        if (appliquer) {
+          await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : ${libelle} ${de} → ${vers} se désignerait lui-même ; vidé`);
+          await modifier(conn, ctx, m.table, m.ligne, r, { [m.colonne]: null });
+        }
+        bilan.videes++;
+      }
+      continue;
+    }
+    let existante = null;
+    for (let i = 0; i < cles.length && !existante; i++) existante = index[i].get(empreinte(cles[i], nouvelle)) ?? null;
+    if (existante) {
+      // Garder l'existante, compléter ses champs vides, retirer la redirigée.
+      const champs = {};
+      for (const c of ctx.structure.get(m.table)) {
+        if (HORS_COMPARAISON.has(c) || exclues.has(c) || c === m.colonne || autres.includes(c)) continue;
+        if (vide(existante[c]) && !vide(r[c])) champs[c] = r[c];
+      }
+      if (appliquer) {
+        if (Object.keys(champs).length) {
+          await archiver(conn, ctx, m.table, m.ligne, existante, `${raison} : ligne complétée par celle de ${libelle} = ${de}`);
+          await modifier(conn, ctx, m.table, m.ligne, existante, champs);
+        }
+        await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : ${libelle} ${de} → ${vers} existait déjà ; retirée`);
+        await retirer(conn, ctx, m.table, m.ligne, r);
+      }
+      Object.assign(existante, champs);
+      bilan.conflits++;
+      bilan.retirees++;
+      continue;
+    }
+    if (appliquer) {
+      await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : ${libelle} ${de} → ${vers}`);
+      await modifier(conn, ctx, m.table, m.ligne, r, { [m.colonne]: vers });
+    }
+    indexer(nouvelle);
+    bilan.redirigees++;
+  }
+  return bilan;
+}
+
+/** Remplace (ou retire, si `nouveau` est null) un identifiant dans une liste rangée en texte. */
+export function remplacerDansTexte(valeur, ancien, nouveau) {
+  const idDe = x => {
+    if (x !== null && typeof x === "object") {
+      const cle = ["id", "molecule_id", "plant_id"].find(k => x[k] !== undefined);
+      return cle ? { cle, n: Number(x[cle]) } : { cle: null, n: NaN };
+    }
+    return { cle: null, n: Number(x) };
+  };
+  const remplacer = x => {
+    const { cle, n } = idDe(x);
+    if (n !== ancien) return x;
+    if (nouveau === null) return undefined;
+    if (cle) return { ...x, [cle]: typeof x[cle] === "string" ? String(nouveau) : nouveau };
+    return typeof x === "string" ? String(nouveau) : nouveau;
+  };
+  const dedoublonner = liste => {
+    const vus = new Set();
+    return liste.filter(x => {
+      if (x === undefined) return false;
+      const { n } = idDe(x);
+      if (!Number.isInteger(n)) return true;
+      if (vus.has(n)) return false;
+      vus.add(n);
+      return true;
+    });
+  };
+  let v = valeur;
+  let enJson = typeof v !== "string";
+  if (typeof v === "string") {
+    try {
+      const p = JSON.parse(v);
+      if (Array.isArray(p) || typeof p === "number") {
+        v = p;
+        enJson = true;
+      }
+    } catch {
+      /* liste séparée */
+    }
+  }
+  if (enJson) {
+    const liste = Array.isArray(v) ? v : [v];
+    return JSON.stringify(dedoublonner(liste.map(remplacer)));
+  }
+  const s = String(v);
+  const sep = (s.match(/\s*[,;]\s*/) ?? [", "])[0];
+  return dedoublonner(s.split(/[\s,;]+/).filter(Boolean).map(remplacer)).join(sep);
+}
+
+async function traiterTexte(conn, ctx, m, { de, vers, mode, appliquer, raison, bilan }) {
+  const [candidates] = await conn.query(
+    `SELECT * FROM ${q(m.table)} WHERE CAST(${q(m.colonne)} AS CHAR) LIKE ?${appliquer ? " FOR UPDATE" : ""}`,
+    [`%${de}%`]
+  );
+  for (const r of candidates) {
+    if (!identifiantsDuTexte(r[m.colonne]).includes(de)) continue;
+    bilan.lignes++;
+    const nouveau = remplacerDansTexte(r[m.colonne], de, mode === "rediriger" ? vers : null);
+    if (appliquer) {
+      await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : ${m.colonne} (texte) ${de} → ${mode === "rediriger" ? vers : "retiré"}`);
+      await modifier(conn, ctx, m.table, m.ligne, r, { [m.colonne]: nouveau });
+    }
+    if (mode === "rediriger") bilan.redirigees++;
+    else bilan.videes++;
+  }
+  return bilan;
+}
+
+// --------------------------------------------------------------------------
+// Les cas de qualité qu'une fusion règle.
+
+async function casAFermer(conn, table, garde, absorbe) {
+  const groupes = [];
+  if (table === "molecules") {
+    for (const f of [garde, absorbe]) {
+      const cas = f.cas_number === null || f.cas_number === undefined ? "" : String(f.cas_number).trim();
+      if (!cas) continue;
+      const [[{ n }]] = await conn.query("SELECT COUNT(*) AS n FROM molecules WHERE cas_number = ? AND id <> ?", [cas, absorbe.id]);
+      if (Number(n) <= 1) groupes.push({ type: "cas_conflict", cle: `cas:${cas}` });
+    }
+  }
+  if (table === "bibliography_entries") {
+    for (const f of [garde, absorbe]) {
+      const doi = f.doi === null || f.doi === undefined ? "" : String(f.doi).trim().toLowerCase();
+      if (!doi) continue;
+      const [[{ n }]] = await conn.query("SELECT COUNT(*) AS n FROM bibliography_entries WHERE LOWER(TRIM(doi)) = ? AND id <> ?", [doi, absorbe.id]);
+      if (Number(n) <= 1) groupes.push({ type: "bibliography_duplicate", cle: `doi:${doi}` });
+    }
+  }
+  const sortie = [];
+  for (const g of groupes) {
+    const [cas] = await conn.query(
+      "SELECT * FROM data_quality_remediation_cases WHERE case_type = ? AND group_key = ? AND status IN ('open', 'reviewed')",
+      [g.type, g.cle]
+    );
+    for (const c of cas) if (!sortie.some(s => s.id === c.id)) sortie.push(c);
+  }
+  return sortie;
+}
+
+// --------------------------------------------------------------------------
+// Fusion
+
+async function lire(conn, table, id, verrou) {
+  const [[l]] = await conn.query(`SELECT * FROM ${q(table)} WHERE id = ?${verrou ? " FOR UPDATE" : ""}`, [id]);
+  return l ?? null;
+}
+
+async function fusionDe(conn, table, absorbe) {
+  try {
+    const [[f]] = await conn.query("SELECT * FROM fusions WHERE table_nom = ? AND absorbe_id = ?", [table, absorbe]);
+    return f ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fusionne `absorbe` dans `garde` (même table). Rend
+ * { table, garde, absorbe, etat: "a-faire" | "faite" | "deja-faite" | "refusee",
+ *   motif?, references, champs, identifiantsDifferents, casFermes }.
+ */
+export async function fusionner(conn, { table, garde, absorbe, raison, appliquer = false }) {
+  const ctx = await contexte(conn);
+  garde = Number(garde);
+  absorbe = Number(absorbe);
+  const sortie = { table, garde, absorbe, etat: "a-faire", motif: null, references: [], champs: [], identifiantsDifferents: [], casFermes: 0 };
+  const refus = motif => Object.assign(sortie, { etat: "refusee", motif });
+  if (!TABLES_FICHES.includes(table)) return refus(`table ${table} hors des fiches fusionnables`);
+  if (garde === absorbe) return refus("la fiche gardée et la fiche absorbée sont la même");
+
+  const verifier = async verrou => {
+    const g = await lire(conn, table, garde, verrou);
+    const a = await lire(conn, table, absorbe, verrou);
+    if (!a) {
+      const f = await fusionDe(conn, table, absorbe);
+      if (f && Number(f.garde_id) === garde) return { deja: true };
+      if (f) return { motif: `fiche absorbée ${absorbe} absente : déjà absorbée par ${f.garde_id}` };
+      return { motif: `fiche absorbée ${absorbe} absente de ${table}` };
+    }
+    if (!g) {
+      const f = await fusionDe(conn, table, garde);
+      return { motif: `fiche gardée ${garde} absente de ${table}${f ? ` : absorbée par ${f.garde_id}` : ""}` };
+    }
+    return { g, a };
+  };
+
+  const premier = await verifier(false);
+  if (premier.deja) return Object.assign(sortie, { etat: "deja-faite" });
+  if (premier.motif) return refus(premier.motif);
+
+  const travail = async conn => {
+    const v = await verifier(appliquer);
+    if (v.deja || v.motif) throw new Error(v.motif ?? "fusion faite entre-temps");
+    const { g, a } = v;
+
+    // Champs de la gardée à compléter, identifiants différents.
+    const colonnes = ctx.structure.get(table);
+    for (const c of colonnes) {
+      if (PROTEGEES.has(c) || RADAR.includes(c)) continue;
+      if (vide(g[c]) && !vide(a[c])) sortie.champs.push(c);
+    }
+    if (table === "molecules" && RADAR.every(c => colonnes.includes(c))) {
+      const parDefaut = f => RADAR.every(c => f[c] === null || Number(f[c]) === 50);
+      if (parDefaut(g) && !parDefaut(a)) sortie.champs.push(...RADAR);
+    }
+    for (const c of IDENTIFIANTS_EXTERNES[table] ?? []) {
+      if (!colonnes.includes(c) || vide(g[c]) || vide(a[c])) continue;
+      if (String(g[c]).trim().toLowerCase() !== String(a[c]).trim().toLowerCase()) {
+        sortie.identifiantsDifferents.push({ colonne: c, garde: g[c], absorbe: a[c] });
+      }
+    }
+    const notes = sortie.identifiantsDifferents.map(d => `${d.colonne} différent : gardé ${d.garde}, absorbé ${d.absorbe}`);
+    const raisonFusion = `fusion ${table} ${absorbe} → ${garde}`;
+
+    if (appliquer) {
+      await archiver(conn, ctx, table, ["id"], g, `${raisonFusion} : fiche gardée, avant la fusion`);
+      await archiver(conn, ctx, table, ["id"], a, `${raisonFusion} : fiche absorbée`);
+    }
+
+    // Compléments N2 (point 4) : un lien d'article dont le bibliography_id
+    // existe dans bibliography_sources vise cette table, pas l'article : il ne
+    // suit jamais la fusion. Vérifié pour chaque article absorbé, et dit.
+    const dansSources = table === "bibliography_entries" && (await existeDansSources(conn, ctx, absorbe));
+    if (table === "bibliography_entries") sortie.sourcesVerifiee = true;
+
+    for (const m of morceauxVers(ctx, table)) {
+      if (dansSources && m.table === LIEN_ARTICLE.table && m.colonne === LIEN_ARTICLE.colonne && m.type === undefined) {
+        const [[{ n }]] = await conn.query(`SELECT COUNT(*) AS n FROM ${q(m.table)} WHERE ${q(m.colonne)} = ?`, [absorbe]);
+        sortie.liensSources = { table: m.table, colonne: m.colonne, lignes: Number(n) };
+        continue;
+      }
+      const b = await traiterMorceau(conn, ctx, m, { cible: table, de: absorbe, vers: garde, mode: "rediriger", appliquer, raison: raisonFusion });
+      if (b.lignes) sortie.references.push(b);
+    }
+
+    const cas = await casAFermer(conn, table, g, a);
+    sortie.casFermes = cas.length;
+
+    if (appliquer) {
+      if (sortie.champs.length) {
+        await conn.query(
+          `UPDATE ${q(table)} g JOIN ${q(table)} a ON a.id = ? SET ${sortie.champs.map(c => `g.${q(c)} = a.${q(c)}`).join(", ")} WHERE g.id = ?`,
+          [absorbe, garde]
+        );
+      }
+      const [del] = await conn.query(`DELETE FROM ${q(table)} WHERE id = ?`, [absorbe]);
+      if (del.affectedRows !== 1) throw new Error(`${table} ${absorbe} : retrait impossible ; arrêt.`);
+      for (const c of await casAFermer(conn, table, g, a)) {
+        await archiver(conn, ctx, "data_quality_remediation_cases", ["id"], c, `${raisonFusion} : cas réglé par la fusion`);
+        await conn.query("UPDATE data_quality_remediation_cases SET status = 'accepted' WHERE id = ?", [c.id]);
+      }
+      await conn.query("INSERT INTO fusions (table_nom, garde_id, absorbe_id, raison, origine) VALUES (?, ?, ?, ?, ?)", [
+        table,
+        garde,
+        absorbe,
+        [raison, ...notes].filter(Boolean).join(" ; "),
+        ORIGINE_N2,
+      ]);
+    }
+  };
+
+  if (appliquer) {
+    await enTransaction(conn, travail);
+    sortie.etat = "faite";
+  } else {
+    await travail(conn);
+  }
+  return sortie;
+}
+
+// --------------------------------------------------------------------------
+// Suppression
+
+/**
+ * Supprime la fiche `id` de `table`. `report` : fiche de la même table qui
+ * reçoit les références des fiches à part entière (ou null : elles sont
+ * vidées). Rend { table, id, report, etat, motif?, references }.
+ */
+export async function supprimer(conn, { table, id, report = null, raison, appliquer = false }) {
+  const ctx = await contexte(conn);
+  id = Number(id);
+  report = report === null || report === undefined || report === "" ? null : Number(report);
+  const sortie = { table, id, report, etat: "a-faire", motif: null, references: [] };
+  const refus = motif => Object.assign(sortie, { etat: "refusee", motif });
+  if (!TABLES_FICHES.includes(table)) return refus(`table ${table} hors des fiches du lot`);
+  if (report === id) return refus("la fiche de report est la fiche supprimée");
+
+  const fiche = await lire(conn, table, id, false);
+  if (!fiche) {
+    const [[a]] = await conn.query(
+      "SELECT id FROM archive_valeurs WHERE origine = ? AND table_nom = ? AND ligne_id = ? AND raison LIKE 'suppression%' LIMIT 1",
+      [ORIGINE_N2, table, id]
+    );
+    if (a) return Object.assign(sortie, { etat: "deja-faite" });
+    return refus(`fiche ${id} absente de ${table}`);
+  }
+  if (report !== null && !(await lire(conn, table, report, false))) return refus(`fiche de report ${report} absente de ${table}`);
+
+  const raisonSuppr = `suppression ${table} ${id}${raison ? ` (${raison})` : ""}`;
+  const travail = async conn => {
+    for (const m of morceauxVers(ctx, table)) {
+      const lien = !m.texte && (m.ref.categorie === "liaison" || LIENS_DE_TRAVAIL.has(m.table));
+      const mode = lien ? "retirer" : report !== null ? "rediriger" : "vider";
+      const b = await traiterMorceau(conn, ctx, m, { cible: table, de: id, vers: report, mode, appliquer, raison: raisonSuppr });
+      if (b.lignes) sortie.references.push({ ...b, action: mode === "rediriger" ? "reporter" : mode });
+    }
+    if (appliquer) {
+      const f = await lire(conn, table, id, true);
+      await archiver(conn, ctx, table, ["id"], f, raisonSuppr);
+      const [del] = await conn.query(`DELETE FROM ${q(table)} WHERE id = ?`, [id]);
+      if (del.affectedRows !== 1) throw new Error(`${table} ${id} : retrait impossible ; arrêt.`);
+    }
+  };
+  try {
+    if (appliquer) {
+      await enTransaction(conn, travail);
+      sortie.etat = "faite";
+    } else {
+      await travail(conn);
+    }
+  } catch (e) {
+    return refus(e.message);
+  }
+  return sortie;
+}
+
+/** Le journal d'une fusion ou d'une suppression, en quelques lignes. */
+export function decrireOperation(r) {
+  const tete =
+    r.garde !== undefined
+      ? `${r.table} : ${r.absorbe} → ${r.garde}`
+      : `${r.table} : suppression de ${r.id}${r.report !== null ? `, report sur ${r.report}` : ""}`;
+  if (r.etat === "refusee") return [`${tete} — REFUSÉE : ${r.motif}`];
+  if (r.etat === "deja-faite") return [`${tete} — déjà faite, rien à faire`];
+  const sortie = [`${tete}${r.etat === "faite" ? " — faite" : ""}`];
+  for (const b of r.references) {
+    const parts = [];
+    if (b.redirigees) parts.push(`${b.redirigees} ${r.garde !== undefined ? "redirigées" : "reportées"}`);
+    if (b.conflits) parts.push(`${b.conflits} en conflit (ligne existante gardée, complétée)`);
+    if (b.retirees - (b.conflits ?? 0) > 0) parts.push(`${b.retirees - (b.conflits ?? 0)} retirées`);
+    if (b.videes) parts.push(`${b.videes} vidées`);
+    sortie.push(`    ${b.table}.${b.reference} : ${b.lignes} lignes — ${parts.join(", ")}`);
+  }
+  if (r.champs?.length) sortie.push(`    champs complétés : ${r.champs.join(", ")}`);
+  for (const d of r.identifiantsDifferents ?? []) sortie.push(`    ${d.colonne} différent : gardé ${d.garde}, absorbé ${d.absorbe} (noté)`);
+  if (r.casFermes) sortie.push(`    cas de qualité fermés : ${r.casFermes}`);
+  if (r.liensSources) {
+    sortie.push(
+      `    ${r.liensSources.table}.${r.liensSources.colonne} : ${r.liensSources.lignes} lignes laissées telles quelles — ${r.absorbe} existe dans bibliography_sources`
+    );
+  }
+  return sortie;
+}
+
+/**
+ * Une seule référence de la carte (`table.colonne` vers `cible`) : redirige
+ * les lignes qui désignent `de` vers `vers`, ou les retire (mode "retirer"),
+ * avec le même règlement des conflits qu'une fusion. Sert aux lignes de
+ * recettes orphelines (étape 6). Une transaction quand `appliquer`.
+ */
+export async function traiterReference(conn, { table, colonne, cible, de, vers = null, mode, appliquer = false, raison }) {
+  const ctx = await contexte(conn);
+  const m = morceauxVers(ctx, cible).find(x => x.table === table && x.colonne === colonne && x.type === undefined && !x.texte);
+  if (!m) throw new Error(`${table}.${colonne} → ${cible} : référence absente de la carte ou de la base`);
+  const travail = c => traiterMorceau(c, ctx, m, { cible, de: Number(de), vers: vers === null ? null : Number(vers), mode, appliquer, raison });
+  return appliquer ? enTransaction(conn, travail) : travail(conn);
+}

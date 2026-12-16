@@ -1,0 +1,175 @@
+plante	nom	fiche d'espèce	nom de l'espèce	type	raison
+7	Virginia (flue-cured)	330002	Tabac cultivé	variete_de	catalogue de variétés
+8	Burley (air-cured)	330002	Tabac cultivé	variete_de	catalogue de variétés
+9	Criollo (sun-cured)	330002	Tabac cultivé	variete_de	catalogue de variétés
+150001	Perique	330002	Tabac cultivé	variete_de	catalogue de variétés
+150002	Latakia	330002	Tabac cultivé	variete_de	catalogue de variétés
+150004	Oriental Katerini	330002	Tabac cultivé	variete_de	catalogue de variétés
+150005	Yenidje	330002	Tabac cultivé	variete_de	catalogue de variétés
+360003	Ambil	330002	Tabac cultivé	variete_de	catalogue de variétés
+600018	Tabac Xanthi	330002	Tabac cultivé	variete_de	catalogue de variétés
+840001	Samsun	330002	Tabac cultivé	variete_de	catalogue de variétés
+840002	Basma	330002	Tabac cultivé	variete_de	catalogue de variétés
+840006	Bidi	330002	Tabac cultivé	variete_de	catalogue de variétés
+870012	Izmir (Smyrna)	330002	Tabac cultivé	variete_de	catalogue de variétés
+870013	Djebel (Dubec)	330002	Tabac cultivé	variete_de	catalogue de variétés
+870014	Corojo	330002	Tabac cultivé	variete_de	catalogue de variétés
+870015	Connecticut Shade	330002	Tabac cultivé	variete_de	catalogue de variétés
+870016	Connecticut Broadleaf	330002	Tabac cultivé	variete_de	catalogue de variétés
+870017	Deli (Sumatra)	330002	Tabac cultivé	variete_de	catalogue de variétés
+870018	Nipani	330002	Tabac cultivé	variete_de	catalogue de variétés
+870019	Mata Fina	330002	Tabac cultivé	variete_de	catalogue de variétés
+870020	Malawi Burley	330002	Tabac cultivé	variete_de	catalogue de variétés
+870021	Habano	330002	Tabac cultivé	variete_de	catalogue de variétés
+870022	Arapiraca	330002	Tabac cultivé	variete_de	catalogue de variétés
+900001	Shirazi	330002	Tabac cultivé	variete_de	catalogue de variétés
+900002	Isfahan	330002	Tabac cultivé	variete_de	catalogue de variétés
+900003	Jahrom	330002	Tabac cultivé	variete_de	catalogue de variétés
+900004	Yunnan Flue-Cured	330002	Tabac cultivé	variete_de	catalogue de variétés
+900005	Bishan Wild Tobacco	330002	Tabac cultivé	variete_de	catalogue de variétés
+900006	Badan Wild Tobacco	330002	Tabac cultivé	variete_de	catalogue de variétés
+900007	Liangqiao Sun-Cured	330002	Tabac cultivé	variete_de	catalogue de variétés
+990001	Nicotiana tabacum var. Caporal	330002	Tabac cultivé	variete_de	catalogue de variétés
+990004	Nicotiana tabacum var. Virginia Bright	330002	Tabac cultivé	variete_de	catalogue de variétés
+990005	Smyrna	330002	Tabac cultivé	variete_de	catalogue de variétés
+990007	Bashi Bagli	330002	Tabac cultivé	variete_de	catalogue de variétés
+990008	Xanthi Yaka	330002	Tabac cultivé	variete_de	catalogue de variétés
+990009	Yaka	330002	Tabac cultivé	variete_de	catalogue de variétés
+990010	Otlia	330002	Tabac cultivé	variete_de	catalogue de variétés
+990011	Agonya	330002	Tabac cultivé	variete_de	catalogue de variétés
+990012	Tasoua	330002	Tabac cultivé	variete_de	catalogue de variétés
+990013	Dupnitsa	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010003	Nicotiana tabacum var. lancifolia	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010004	Nicotiana tabacum var. macrophylla	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010005	Nicotiana tabacum var. angustifolia	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010006	Nicotiana tabacum var. brasiliensis	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010007	Nicotiana tabacum var. goyanum	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010008	Nicotiana tabacum var. latissima	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010009	Nicotiana tabacum var. loxensis	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010010	Nicotiana tabacum var. undulata	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010011	Nicotiana tabacum var. virginica	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010012	Nicotiana tabacum var. attenuata	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010013	Nicotiana tabacum var. pallescens	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010014	Nicotiana tabacum var. alipes	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010015	Nicotiana tabacum var. serotina	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010016	Nicotiana tabacum var. gracilipes	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010017	Nicotiana tabacum var. verdon	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010018	Nicotiana tabacum var. lingua	330002	Tabac cultivé	variete_de	catalogue de variétés
+2010019	Nicotiana tabacum f. fruticosa	330002	Tabac cultivé	variete_de	catalogue de variétés
+120001	Kerala Gold	330001	Cannabis	variete_de	catalogue de variétés
+120002	Malana Cream	330001	Cannabis	variete_de	catalogue de variétés
+120003	Idukki Gold	330001	Cannabis	variete_de	catalogue de variétés
+120004	Thai Stick	330001	Cannabis	variete_de	catalogue de variétés
+120005	Chocolate Thai	330001	Cannabis	variete_de	catalogue de variétés
+120006	Cambodian	330001	Cannabis	variete_de	catalogue de variétés
+120007	Afghan Kush	330001	Cannabis	variete_de	catalogue de variétés
+120008	Mazar-i-Sharif	330001	Cannabis	variete_de	catalogue de variétés
+120009	Kandahar	330001	Cannabis	variete_de	catalogue de variétés
+120010	Chitral	330001	Cannabis	variete_de	catalogue de variétés
+120011	Pakistani Kush	330001	Cannabis	variete_de	catalogue de variétés
+120012	Durban Poison	330001	Cannabis	variete_de	catalogue de variétés
+120013	Malawi Gold	330001	Cannabis	variete_de	catalogue de variétés
+120014	Swazi Gold	330001	Cannabis	variete_de	catalogue de variétés
+120015	Kilimanjaro	330001	Cannabis	variete_de	catalogue de variétés
+120016	Ethiopian Highland	330001	Cannabis	variete_de	catalogue de variétés
+120018	Panama Red	330001	Cannabis	variete_de	catalogue de variétés
+120019	Colombian Gold	330001	Cannabis	variete_de	catalogue de variétés
+120020	Lamb's Bread	330001	Cannabis	variete_de	catalogue de variétés
+120021	Hawaiian	330001	Cannabis	variete_de	catalogue de variétés
+120022	Maui Wowie	330001	Cannabis	variete_de	catalogue de variétés
+150007	Ketama	330001	Cannabis	variete_de	catalogue de variétés
+720004	OG Kush	330001	Cannabis	variete_de	catalogue de variétés
+720005	Haze	330001	Cannabis	variete_de	catalogue de variétés
+870002	Hindu Kush	330001	Cannabis	variete_de	catalogue de variétés
+870003	Thai / Thai Stick	330001	Cannabis	variete_de	catalogue de variétés
+870004	Angola Red	330001	Cannabis	variete_de	catalogue de variétés
+870007	Lebanese Red	330001	Cannabis	variete_de	catalogue de variétés
+870010	Acapulco Gold	330001	Cannabis	variete_de	catalogue de variétés
+870011	Oaxacan	330001	Cannabis	variete_de	catalogue de variétés
+2010070	Cannabis sativa subsp. indica	330001	Cannabis	variete_de	catalogue de variétés
+2010071	Cannabis sativa var. sativa	330001	Cannabis	variete_de	catalogue de variétés
+2010072	Cannabis sativa var. kafiristanica	330001	Cannabis	variete_de	catalogue de variétés
+2010073	Cannabis sativa var. indica	330001	Cannabis	variete_de	catalogue de variétés
+2010074	Cannabis sativa ruderalis	330001	Cannabis	variete_de	catalogue de variétés
+2010075	Cannabis sativa var. afghanica	330001	Cannabis	variete_de	catalogue de variétés
+2010076	Cannabis sativa f. afghanica	330001	Cannabis	variete_de	catalogue de variétés
+750006	Lavande des Pyrénées	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010077	Lavandula angustifolia subsp. angustifolia	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010078	Lavandula angustifolia f. albiflora	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010079	Lavandula angustifolia subsp. turolensis	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010080	Lavandula angustifolia var. delphinensis	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010081	Lavandula angustifolia var. turolensis	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010082	Lavandula angustifolia ʽAlba’	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010083	Lavandula angustifolia ʽBetty Blue’	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010084	Lavandula angustifolia ʽGrosso’	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010085	Lavandula angustifolia ʽHidcote’	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010086	Lavandula angustifolia ʽJean Davis’	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010087	Lavandula angustifolia ʽLavenite Petite’	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010088	Lavandula angustifolia ʽMelissa’	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010089	Lavandula angustifolia ʽMunstead’	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+2010090	Lavandula angustifolia ʽRosea’	E01	Lavandula angustifolia (fiche à créer E01)	variete_de	catalogue de variétés
+1830003	Cascade (houblon)	1830002	Houblon (Humulus lupulus)	variete_de	catalogue de variétés
+1830004	Saaz (houblon)	1830002	Houblon (Humulus lupulus)	variete_de	catalogue de variétés
+1830005	Hallertau Mittelfrüh (houblon)	1830002	Houblon (Humulus lupulus)	variete_de	catalogue de variétés
+1830006	Centennial (houblon)	1830002	Houblon (Humulus lupulus)	variete_de	catalogue de variétés
+1830007	Citra (houblon)	1830002	Houblon (Humulus lupulus)	variete_de	catalogue de variétés
+1830008	Simcoe (houblon)	1830002	Houblon (Humulus lupulus)	variete_de	catalogue de variétés
+1830009	Galaxy (houblon)	1830002	Houblon (Humulus lupulus)	variete_de	catalogue de variétés
+2250002	Peganum harmala var. multisectum	2280002	Peganum harmala	variete_de	catalogue de variétés
+2250003	Peganum harmala var. grandiflorum	2280002	Peganum harmala	variete_de	catalogue de variétés
+2250004	Peganum harmala var. harmala	2280002	Peganum harmala	variete_de	catalogue de variétés
+30001	Lavande vraie	E01	Lavandula angustifolia (fiche à créer E01)	matiere_de	« Lavande vraie » : l'huile essentielle
+480024	Rosa × damascena (rose de Damas)	E02	Rosa × damascena (fiche à créer E02)	matiere_de	l'absolue de rose de Damas
+1860002	Rose de Kazanlık (Trigintipetala)	E02	Rosa × damascena (fiche à créer E02)	variete_de	cultivar « Trigintipetala » (rose de Kazanlık)
+750005	Rose de Kazanlak	1860002	Rose de Kazanlık (Trigintipetala)	matiere_de	l'absolue de rose de Kazanlak, tirée du cultivar Trigintipetala
+30009	Ylang-Ylang	E03	Cananga odorata (fiche à créer E03)	matiere_de	l'absolue d'ylang-ylang
+750013	Ylang-ylang compact	E03	Cananga odorata (fiche à créer E03)	matiere_de	l'absolue d'ylang-ylang « compact » (var. fruticosa)
+420004	Genévrier	E04	Juniperus communis (fiche à créer E04)	matiere_de	« Genévrier » : l'huile essentielle
+2010798	Juniperus communis depressa	E04	Juniperus communis (fiche à créer E04)	variete_de	Juniperus communis var. depressa
+450010	Cempasúchil	E05	Tagetes erecta (fiche à créer E05)	matiere_de	« Cempasúchil » : l'huile essentielle
+2010550	Tagetes erecta ʽSparkler’	E05	Tagetes erecta (fiche à créer E05)	variete_de	cultivar « Sparkler »
+690086	Lentisque (Mastic)	E06	Pistacia lentiscus (fiche à créer E06)	matiere_de	le mastic (résine du lentisque)
+780001	Mastiha (Mastic de Chios)	E06	Pistacia lentiscus (fiche à créer E06)	matiere_de	le mastic de Chios (var. chia)
+360001	Coca amazonienne (Mambe)	E07	Erythroxylum coca (fiche à créer E07)	matiere_de	le mambe, préparation de la var. ipadu
+420001	Bigaradier	E08	Citrus × aurantium (fiche à créer E08)	matiere_de	« Bigaradier » : une huile (acétate de linalyle en tête) ; le nom est celui de l'arbre, à revoir (N3)
+420002	Orange amère	E08	Citrus × aurantium (fiche à créer E08)	matiere_de	« Orange amère » : l'essence de zeste (limonène 90 %)
+690175	Néroli (Oranger amer)	E08	Citrus × aurantium (fiche à créer E08)	matiere_de	le néroli (fleur)
+690237	Petitgrain bigarade	E08	Citrus × aurantium (fiche à créer E08)	matiere_de	le petitgrain bigarade (feuille)
+1860004	Feuille d'oranger sèche	E08	Citrus × aurantium (fiche à créer E08)	matiere_de	la feuille d'oranger séchée
+90001	Ambrette	E09	Abelmoschus moschatus (fiche à créer E09)	matiere_de	l'absolue d'ambrette
+1020001	Ambrette seed	E09	Abelmoschus moschatus (fiche à créer E09)	matiere_de	la graine d'ambrette
+240002	Bois d'agar	E10	Aquilaria crassna (fiche à créer E10)	matiere_de	le bois d'agar (oud)
+270012	Élémi	E11	Canarium luzonicum (fiche à créer E11)	matiere_de	la résine d'élémi
+690109	Elemi	E11	Canarium luzonicum (fiche à créer E11)	matiere_de	l'huile essentielle d'élémi
+30008	Vétiver	E12	Chrysopogon zizanioides (fiche à créer E12)	matiere_de	« Vétiver » : l'huile essentielle (nom latin synonyme Vetiveria zizanioides)
+270007	Vétiver d'Haïti	E12	Chrysopogon zizanioides (fiche à créer E12)	matiere_de	la racine de vétiver d'Haïti
+150011	Myrrhe	E13	Commiphora myrrha (fiche à créer E13)	matiere_de	la résine de myrrhe
+1890009	MYRRH OIL	E13	Commiphora myrrha (fiche à créer E13)	matiere_de	l'huile de myrrhe
+420008	Muscade	E14	Myristica fragrans (fiche à créer E14)	matiere_de	la muscade (noix) : composition propre
+690213	Macis	E14	Myristica fragrans (fiche à créer E14)	matiere_de	le macis (arille) : composition propre
+420007	Poivre noir	E15	Piper nigrum (fiche à créer E15)	matiere_de	l'huile essentielle de poivre noir
+270005	Costus	E16	Saussurea costus (fiche à créer E16)	matiere_de	la racine de costus
+600016	Benjoin du Siam	E17	Styrax tonkinensis (fiche à créer E17)	matiere_de	le benjoin du Siam
+660194	Benjoin (Styrax benzoin)	E18	Styrax benzoin (fiche à créer E18)	matiere_de	le benjoin de Sumatra
+570010	Angélique	660006	Angélique Officinale	matiere_de	l'huile essentielle d'angélique
+480005	Copal Blanco	540015	Bursera bipinnata	matiere_de	le copal blanco, résine de Bursera bipinnata
+480006	Copal Negro	540014	Bursera copallifera	matiere_de	le copal negro, résine de Bursera copallifera
+210004	Palo santo	540013	Bursera graveolens	matiere_de	le palo santo, bois et huile de Bursera graveolens
+210006	Tonka (graine)	690015	Fève Tonka	matiere_de	la tonka (huile)
+210005	Balsamier (baume)	540017	Myroxylon balsamum	matiere_de	le baume de Myroxylon balsamum
+210003	Breu branco (résine)	540016	Protium heptaphyllum	matiere_de	le breu branco, résine de Protium heptaphyllum
+210030	Cannabis feuille sèche #3	330001	Cannabis	matiere_de	« Cannabis feuille sèche #3 » : un échantillon de feuille séchée
+210040	Aniba	1020006	Bois de rose	matiere_de	« Aniba » : l'huile essentielle de bois de rose
+570008	Camphrier	690104	Camphre japonais (Okusu)	matiere_de	« Camphrier » : l'huile essentielle
+690117	Combava (Feuille)	660755	Combava	matiere_de	la feuille de combava
+690077	Citronnelle	660766	Citronnelle (nard)	matiere_de	l'huile essentielle de citronnelle
+660865	Ayahuasca	540007	Banisteriopsis caapi	matiere_de	l'ayahuasca (avec le yagé), préparation de Banisteriopsis caapi
+660851	Poyomatli (Fleur de cacao)	540027	Quararibea funebris	matiere_de	le poyomatli (fleur)
+450008	Origan Mexicain	540032	Lippia graveolens	matiere_de	« Origan mexicain » : l'huile essentielle
+480003	Epazote	540034	Dysphania ambrosioides	matiere_de	« Epazote » : l'huile essentielle
+450001	Hoja Santa	540033	Piper auritum	matiere_de	« Hoja santa » : l'huile essentielle
+660846	Copalme d'Amérique (Styrax)	540022	Liquidambar styraciflua	matiere_de	le styrax d'Amérique (résine du copalme)
+750011	Jasmin Maid of Orleans	660883	Jasmin sambac	matiere_de	l'absolue de jasmin « Maid of Orleans »
+750007	Lavandin Grosso	660907	Lavandin	matiere_de	l'huile essentielle de lavandin « Grosso »
+270008	Silphium	480023	Silphium (plante antique disparue)	matiere_de	la résine (laser) du silphion ; l'attribution à Ferula drudeana reste une hypothèse
+660827	Sclerocarya birrea subsp. caffra	810015	Marula (fr)	variete_de	sous-espèce caffra

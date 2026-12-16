@@ -5,6 +5,7 @@ import { endangeredPlantsSql } from "../db/verifiableQueries";
 import { readJsonColumn } from "../db/jsonColumn";
 import { getMysqlConnection } from "../db/mysqlPool";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
+import { rattachementsDeLaPlante } from "../db/rattachements";
 import { TRPCError } from "@trpc/server";
 import * as db from "../db";
 import { sql } from "drizzle-orm";
@@ -264,6 +265,10 @@ export const plantsRouter = router({
         const demande = typeof input === "number" ? { plantId: input, limit: COUPLES_PAGE_DEFAUT, offset: 0 } : input;
         return moleculesDeLaPlante(demande.plantId, demande);
       }),
+    // Lot N2 : variété de / matière tirée de, et ce qui est rattaché à une espèce.
+    rattachements: publicProcedure
+      .input(z.object({ plantId: z.number().int() }))
+      .query(async ({ input }) => rattachementsDeLaPlante(input.plantId)),
     // Gestion des images botaniques
     uploadImage: protectedProcedure
       .input(z.object({

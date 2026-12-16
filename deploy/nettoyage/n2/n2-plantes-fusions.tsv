@@ -1,0 +1,46 @@
+absorber	nom absorbé	garder	nom gardé	raison
+1890002	Yagé (Banisteriopsis caapi)	660865	Ayahuasca	« Yagé » et « Ayahuasca » : la même préparation (compositions 0,88)
+540004	Anadenanthera colubrina	660856	Cebil (Vilca)	import du binôme ; même plante
+540003	Anadenanthera peregrina	660855	Yopo	import du binôme ; même plante (même QID)
+660742	Oud (Agarwood)	240002	Bois d'agar	« Oud » et « Bois d'agar » : la même matière, le bois d'Aquilaria crassna
+540029	Argemone mexicana	660847	Chicalote	import du binôme ; même plante
+540025	Attalea speciosa	660853	Babassu	import du binôme ; même plante (même QID)
+2100178	Cajanus indicus	2100136	pois d'Angole ( Cajanus cajan)	Cajanus indicus est un synonyme de Cajanus cajan
+750014	Vétiver de Haïti	270007	Vétiver d'Haïti	« Vétiver de Haïti » et « Vétiver d'Haïti » : la même racine (même QID)
+540018	Copaifera officinalis	690048	Copaïba	import du binôme ; même plante (même QID)
+540030	Croton lechleri	660848	Sangre de Drago	import du binôme ; même plante (même QID)
+540028	Cymbopetalum penduliflorum	660852	Xochinacaztli	import du binôme ; même plante (même QID)
+960010	Cymbopogon caesius subsp. Giganteus	660765	Cymbopogon caesius subsp. giganteus	même sous-espèce, deux fiches
+540012	Datura stramonium	660094	Datura stramonium (Toloache)	import du binôme ; même plante
+540011	Heimia salicifolia	480013	Sinicuichi	import du binôme ; même plante (même QID)
+540008	Lophophora williamsii	660869	Peyotl	import du binôme ; même plante (même QID)
+540001	Mimosa tenuiflora	660090	Mimosa tenuiflora (Tepezcohuite)	import du binôme ; même plante (même QID)
+540024	Nymphaea ampla	660850	Nénuphar blanc sacré	import du binôme ; même plante (même QID)
+510007	Ambergris (patrimoine) — Physeter macrocephalus (échouages)	480025	Ambergris (matière patrimoniale)	ambre gris : deux fiches de la même matière (composition 1,0)
+540021	Polianthes tuberosa	660081	Tubéreuse	import du binôme ; même plante (même QID)
+540006	Psychotria viridis	660862	Chacruna	import du binôme ; même plante (même QID)
+540009	Salvia divinorum	480012	Pipiltzintzintli / Salvia divinorum	import du binôme ; même plante (même QID)
+1020008	Costus root	270005	Costus	« Costus root » et « Costus » : la même racine (0,82)
+540019	Tagetes lucida	630012	Pericón (Tagetes lucida)	import du binôme ; même plante
+540026	Theobroma bicolor	660877	Pataxte	import du binôme ; même plante (même QID)
+540010	Turbina corymbosa	660870	Ololiuqui	import du binôme ; même plante (même QID)
+540031	Uncaria tomentosa	660849	Griffe de Chat	import du binôme ; même plante (même QID)
+540020	Vanilla planifolia	630009	Vanille mexicaine	import du binôme ; même plante (même QID)
+540005	Virola theiodora	660857	Virola theiodora (Epená)	import du binôme ; même plante (même QID)
+30010	Rose de Damas	480024	Rosa × damascena (rose de Damas)	deux fiches de la même absolue de rose de Damas ; chaque couple garde sa source
+540023	Silphium sp.	480023	Silphium (plante antique disparue)	deux fiches du silphion antique
+480022	Styrax benzoin (benjoin)	660194	Benjoin (Styrax benzoin)	« Styrax benzoin (benjoin) » : le benjoin de Sumatra, déjà décrit par « Benjoin (Styrax benzoin) » ; son QID, celui du benjoin du Siam, n'est pas repris
+990014	Criollo	9	Criollo (sun-cured)	même variété, deux fiches (« Criollo » et « Criollo (sun-cured) »)
+840003	Perique	150001	Perique	même variété, deux fiches (« Perique » et « Perique »)
+810026	Tabac Latakia	150002	Latakia	même variété, deux fiches (« Tabac Latakia » et « Latakia »)
+840005	Latakia	150002	Latakia	même variété, deux fiches (« Latakia » et « Latakia »)
+990002	Nicotiana tabacum var. Latakia	150002	Latakia	même variété, deux fiches (« Nicotiana tabacum var. Latakia » et « Latakia »)
+810024	Tabac Yenidje	150005	Yenidje	même variété, deux fiches (« Tabac Yenidje » et « Yenidje »)
+810025	Tabac Xanthi	600018	Tabac Xanthi	même variété, deux fiches (« Tabac Xanthi » et « Tabac Xanthi »)
+990003	Nicotiana tabacum var. Samsun	840001	Samsun	même variété, deux fiches (« Nicotiana tabacum var. Samsun » et « Samsun »)
+990006	Djebel	870013	Djebel (Dubec)	même variété, deux fiches (« Djebel » et « Djebel (Dubec) »)
+870001	Afghan Kush	120007	Afghan Kush	même variété, deux fiches (« Afghan Kush » et « Afghan Kush »)
+870006	Durban Poison	120012	Durban Poison	même variété, deux fiches (« Durban Poison » et « Durban Poison »)
+870005	Malawi Gold	120013	Malawi Gold	même variété, deux fiches (« Malawi Gold » et « Malawi Gold »)
+870008	Panama Red	120018	Panama Red	même variété, deux fiches (« Panama Red » et « Panama Red »)
+870009	Colombian Gold	120019	Colombian Gold	même variété, deux fiches (« Colombian Gold » et « Colombian Gold »)

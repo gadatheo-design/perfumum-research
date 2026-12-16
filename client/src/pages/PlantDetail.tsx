@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { RattachementsPlante } from "@/components/RattachementsPlante";
 import { Separator } from "@/components/ui/separator";
 import {
   ArrowLeft, 
@@ -327,6 +328,7 @@ export default function PlantDetail() {
                 </Link>
               </div>
             )}
+            <RattachementsPlante plantId={plantId} />
             <div className="flex flex-wrap items-center gap-2 mt-4">
               <AIEnrichButton
                 entityType="plant"
