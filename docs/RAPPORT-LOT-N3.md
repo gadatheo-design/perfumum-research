@@ -47,8 +47,11 @@ Demandé par Ted avant la fusion, sur la même branche. Rien n'a été lancé su
 | `862e0f3` | Test rouge : cibles LOTUS. Quatre cibles vides, chacune avec sa raison. Chaque ligne de `n3-cibles-fausses.tsv` doit avoir une cible vide. Q469652 → 540022 et Q585844 → 540033 ne changent pas. Aucune fiche d'espèce E ne reçoit un taxon de plante dont le P225 n'est pas son binôme, sauf le synonyme du vétiver, nommé. Test du vérificateur : E68 « Cymbopogon martini », « ok », Q2671107. | Rouge : 5 échecs. La garde des binômes trouvait aussi E68. |
 | `a910898` | `n2-lotus-cibles.tsv` : Q165137, Q193178, Q165145 et Q311117 passent sans cible, avec 0 couple attendu et une règle qui dit pourquoi. E68 passe à « Cymbopogon martini » dans 5 fichiers (lignes ci-dessous). `n3-qid-verifier --ecrire` est relancé sur Wikidata. | 31 tests sur 31 (cibles, vérificateur, clés, natures). Le vérificateur donne 150 « ok », 5 « écart », 0 « introuvable » ; seule la ligne E68 change. |
 | `1cdd76e` | `docs/donnees/tables-lues-par-main.tsv` refait : le script de retrait lit six tables. | `pnpm tables-lues --verifier` : à jour. |
+| `816a373` | Ce rapport (section du complément) et `CLAUDE.md`. | Requêtes à rejouer passées sur la base de test, sans erreur de syntaxe. |
+| `d27f1e1` | Test rouge, trouvé à la relecture du script de retrait. Un lien du même lot et de la même fiche dont le détail est vide (NULL) rendait la condition SQL NULL. Ce lien n'était compté ni comme visé ni comme restant : sa fiche l3- aurait été retirée alors qu'il la désigne encore. | Rouge : 2 échecs, la fiche est comptée « à retirer ». |
+| `33540d5` | La condition des liens visés passe par `COALESCE(…, FALSE)`. | 5 tests sur 5 ; `pnpm test:nettoyage` 54 sur 54 sur une base rechargée. |
 
-Plus le commit de ce rapport et de `CLAUDE.md`. Il corrige aussi un mot d'un commentaire du test des cibles : *Vetiveria zizanioides* est un synonyme de *Chrysopogon zizanioides*, pas son basionyme (le message de `862e0f3` garde l'ancien mot).
+Plus le commit qui ajoute ces deux lignes au rapport. Le commit `816a373` corrige aussi un mot d'un commentaire du test des cibles : *Vetiveria zizanioides* est un synonyme de *Chrysopogon zizanioides*, pas son basionyme (le message de `862e0f3` garde l'ancien mot).
 
 **Lignes changées dans les fichiers de l'annexe** (`a910898`) :
 - `n2/n2-lotus-cibles.tsv`, quatre lignes. La règle s'écrit telle quelle ; les colonnes « fiches lues » restent :
