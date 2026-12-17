@@ -19,7 +19,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { lecteurDuSite, lireReferentiel, type Referentiel } from "./bibliographie/base";
 import { estMasquee } from "./db/fichesMasquees";
-import { apercuLotus, executerApplication, lireLotus, preparerApplication, preparerLecture, relireLesErreurs } from "./litterature/lotusEnMasse";
+import { apercuLotus, executerApplication, lireLotus, preparerApplication, preparerLecture, relireLesErreurs, remplacerCiblesLotus } from "./litterature/lotusEnMasse";
 import { sparqlQuery } from "./utils/sparql";
 import { appRouter } from "./routers";
 import { contexte, inserer, openalexLotDoi, rejouerLeReseau, sql } from "./test-support/litterature/base";
@@ -76,6 +76,11 @@ async function nettoyer() {
 export function casLotusEnMasse(): void {
   beforeAll(async () => {
     await nettoyer();
+    // Ces cas portent sur la méthode A en masse, pas sur les décisions de Ted : aucune cible, chaque
+    // QID va à la fiche lue. Le fichier de l'annexe (n2-lotus-cibles.tsv) saute depuis le quatrième
+    // complément du lot N2 (17.12) le QID de Boswellia sacra (Q133964, 150008 « Oliban (Encens) »,
+    // matière sans fiche d'espèce), dont ces cas rejouent la réponse enregistrée.
+    remplacerCiblesLotus(new Map());
     ids.plante = await inserer("INSERT INTO plants (name, latin_name, category, wikidata_qid) VALUES (?, 'Boswellia sacra', 'resine', ?)", [`Encens ${JETON}`, QID_BOSWELLIA]);
     // Une seconde plante au même identifiant Wikidata : elle sert l'essai du mode « proposé ».
     ids.plante2 = await inserer("INSERT INTO plants (name, latin_name, category, wikidata_qid) VALUES (?, 'Boswellia sacra', 'resine', ?)", [`Encens bis ${JETON}`, QID_BOSWELLIA]);
@@ -94,6 +99,7 @@ export function casLotusEnMasse(): void {
 
   afterAll(async () => {
     vi.unstubAllGlobals();
+    remplacerCiblesLotus(null);
     await nettoyer();
   }, 60_000);
 
