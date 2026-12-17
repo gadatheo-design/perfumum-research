@@ -147,7 +147,9 @@ export function casLotusParTaxon(): void {
       const regle = "matière 30002 (Citron) sans fiche d'espèce : sautée jusqu'à la création de l'espèce au lot N3";
       expect(annexe.get(QID_MATIERE_SANS_ESPECE)).toEqual({ cible: "", regle });
       expect(annexe.get(QID_VERS_ESPECE)).toEqual({ cible: String(ESPECE_EXISTANTE), regle: expect.stringContaining("Labdanum") });
-      expect(annexe.get("Q26811")?.cible).toBe("2100014"); // le carvi, vers sa fiche d'espèce existante
+      // Cinquième complément : le carvi (Q26811) est sauté, comme les autres matières sans fiche
+      // d'espèce. 2100014 est Carum carvifolium, une autre espèce.
+      expect(annexe.get("Q26811")).toEqual({ cible: "", regle: expect.stringContaining("Carvi") });
 
       const a = await apercuLotus(ids.lectureAnnexe);
       expect(a.taxons.qidSautes).toEqual([expect.objectContaining({ qid: QID_MATIERE_SANS_ESPECE, regle, fichesLues: [ids.citron] })]);
