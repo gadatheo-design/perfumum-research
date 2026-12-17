@@ -37,6 +37,7 @@ const LOT_COURS = ID + 24; // une application en cours : arrête le script
 const F_SEULE = ID + 31; // fiche l3- que seuls des liens retirés désignent : retirée
 const F_TENUE = ID + 32; // fiche l3- désignée aussi par un lien d'un autre QID : gardée
 const F_OLD = ID + 33; // fiche d'avant : gardée
+const F_NUL = ID + 34; // fiche l3- désignée aussi par un lien du lot sans détail : gardée
 const L1 = ID + 41; // QID, E, couple (E, M1) créé, F_SEULE, jugé : retiré, couple retiré
 const L2 = ID + 42; // QID, E, couple (E, M2) créé, F_TENUE : retiré, couple gardé (soutenu par L3)
 const L3 = ID + 43; // autre QID, E, couple (E, M2), F_OLD : reste, et soutient le couple
@@ -46,6 +47,8 @@ const L6 = ID + 46; // QID, E, validé, couple (E, M4) créé : reste
 const L7 = ID + 47; // QID, E, autre lot, couple (E, M5) créé : reste
 const L8 = ID + 48; // Q1651370 (le QID suivi d'un chiffre), E, couple (E, M6) créé : reste
 const L9 = ID + 49; // autre QID, E, couple (E, M3), F_TENUE : reste, et tient F_TENUE
+const L10 = ID + 50; // QID, E, couple (E, M1), F_NUL : retiré
+const L11 = ID + 52; // même lot, E, couple (E, M2), F_NUL, détail vide : reste, et tient F_NUL
 const J1 = ID + 51;
 
 const LIGNE = { QID, fiche: String(E), lot: String(LOT), raison: "Q165137 est Prunus avium, porté à tort par la fiche d'essai" };
@@ -126,10 +129,10 @@ beforeAll(async () => {
     ] as const) {
       await inserer(conn, "litterature_lots", { id, nature, methode: "A", etat: e });
     }
-    for (const [id, cle] of [[F_SEULE, "l3-n3r-seule"], [F_TENUE, "l3-n3r-tenue"], [F_OLD, "n3r-ancienne"]] as const) {
+    for (const [id, cle] of [[F_SEULE, "l3-n3r-seule"], [F_TENUE, "l3-n3r-tenue"], [F_OLD, "n3r-ancienne"], [F_NUL, "l3-n3r-nul"]] as const) {
       await cloner(conn, "bibliography_entries", { id, entry_key: cle, title: `N3R ${cle}`, doi: null, wikidata_qid: null }, ID);
     }
-    for (const fiche of [F_SEULE, F_TENUE]) await inserer(conn, "litterature_fiches", { bibliography_entry_id: fiche, methode: "A", lot_id: LOT, doi: null });
+    for (const fiche of [F_SEULE, F_TENUE, F_NUL]) await inserer(conn, "litterature_fiches", { bibliography_entry_id: fiche, methode: "A", lot_id: LOT, doi: null });
     await inserer(conn, "plant_molecules", couple(E, M[1], LOT, QID));
     await inserer(conn, "plant_molecules", couple(E, M[2], LOT, QID));
     await inserer(conn, "plant_molecules", { plant_id: E, molecule_id: M[3], source: "N3R biblio d'avant" });
@@ -147,6 +150,9 @@ beforeAll(async () => {
       lien(L7, LOT_AUTRE, E, M[5], F_OLD, QID, "automatique", 1),
       lien(L8, LOT, E, M[6], F_OLD, "Q1651370", "automatique", 1),
       lien(L9, LOT, E, M[3], F_TENUE, "Q12345", "automatique", 0),
+      lien(L10, LOT, E, M[1], F_NUL, QID, "automatique", 0),
+      // Un lien sans détail : la condition SQL des liens visés y vaut NULL, pas FAUX ; il tient sa fiche.
+      { ...lien(L11, LOT, E, M[2], F_NUL, QID, "automatique", 0), detail: null },
     ]) {
       await inserer(conn, "litterature_liens", l);
     }
@@ -196,11 +202,11 @@ describe("lot N3a, complément : retrait des écritures de LOTUS sous un QID qui
       expect(r.ecrit).toBe(false);
       const [l, absente] = r.lignes;
       expect(l).toMatchObject({ qid: QID, fiche: E, lot: LOT, motif: null });
-      expect(l.liens).toMatchObject({ aRetirer: 3, gardes: 1 });
+      expect(l.liens).toMatchObject({ aRetirer: 4, gardes: 1 });
       expect(l.couples).toMatchObject({ candidats: 2, aRetirer: 1, soutenus: 1 });
       expect(absente.motif).toMatch(/E08 absente de nettoyage_cles/);
       expect(absente.liens.aRetirer).toBe(0);
-      expect(r.fiches).toMatchObject({ candidates: 2, aRetirer: 1, gardees: 1 });
+      expect(r.fiches).toMatchObject({ candidates: 3, aRetirer: 1, gardees: 2 });
       const [[{ n }]] = (await conn.query("SELECT COUNT(*) AS n FROM plant_molecules")) as unknown as [[{ n: number }]];
       expect(r.plantMolecules).toEqual({ avant: Number(n), apres: Number(n) - 1 });
       const texte = retrait.decrire(r);
@@ -214,20 +220,20 @@ describe("lot N3a, complément : retrait des écritures de LOTUS sous un QID qui
     await withMysqlConnection(async conn => {
       const r = await retrait.executer(conn, { appliquer: true, decisions: [LIGNE] });
       expect(r.ecrit).toBe(true);
-      expect(r.lignes[0].liens.retires).toBe(3);
+      expect(r.lignes[0].liens.retires).toBe(4);
       expect(r.lignes[0].couples.retires).toBe(1);
       expect(r.fiches.retirees).toBe(1);
 
       // Un lien retiré, avec son jugement ; les autres restent.
       const ids = (await lignes(conn, "SELECT id FROM litterature_liens WHERE id BETWEEN ? AND ? ORDER BY id", [ID, ID + 999])).map(x => Number(x.id));
-      expect(ids).toEqual([L3, L5, L6, L7, L8, L9]);
+      expect(ids).toEqual([L3, L5, L6, L7, L8, L9, L11]);
       expect(await existe(conn, "SELECT 1 FROM litterature_jugements WHERE id = ?", [J1])).toBe(false);
       // Un couple retiré ; celui que soutient un autre lien, celui d'avant, ceux d'une autre fiche, d'un lien validé, d'un autre lot ou d'un autre QID restent.
       const couples = (await lignes(conn, "SELECT plant_id, molecule_id FROM plant_molecules WHERE plant_id BETWEEN ? AND ? ORDER BY 1, 2", [ID, ID + 999])).map(c => `${c.plant_id}:${c.molecule_id}`);
       expect(couples).toEqual([`${E}:${M[2]}`, `${E}:${M[3]}`, `${E}:${M[4]}`, `${E}:${M[5]}`, `${E}:${M[6]}`, `${P_AUTRE}:${M[1]}`]);
       // La fiche l3- orpheline est retirée, avec sa provenance ; la fiche encore désignée et la fiche d'avant restent.
       const fiches = (await lignes(conn, "SELECT id FROM bibliography_entries WHERE id BETWEEN ? AND ? ORDER BY id", [ID, ID + 999])).map(f => Number(f.id));
-      expect(fiches).toEqual([F_TENUE, F_OLD]);
+      expect(fiches).toEqual([F_TENUE, F_OLD, F_NUL]);
       expect(await existe(conn, "SELECT 1 FROM litterature_fiches WHERE bibliography_entry_id = ?", [F_SEULE])).toBe(false);
       expect(await existe(conn, "SELECT 1 FROM litterature_fiches WHERE bibliography_entry_id = ?", [F_TENUE])).toBe(true);
       // Les lectures restent.
@@ -236,7 +242,7 @@ describe("lot N3a, complément : retrait des écritures de LOTUS sous un QID qui
       // Tout ce qui est retiré est archivé d'abord, origine nettoyage-N3.
       const archive = async (table: string, id: number) =>
         existe(conn, "SELECT 1 FROM archive_valeurs WHERE origine = ? AND table_nom = ? AND CAST(ligne_id AS CHAR) = ?", [ORIGINE_N3, table, String(id)]);
-      for (const id of [L1, L2, L4]) expect(await archive("litterature_liens", id), `lien ${id}`).toBe(true);
+      for (const id of [L1, L2, L4, L10]) expect(await archive("litterature_liens", id), `lien ${id}`).toBe(true);
       expect(await archive("litterature_jugements", J1)).toBe(true);
       expect(await archive("bibliography_entries", F_SEULE)).toBe(true);
       expect(
