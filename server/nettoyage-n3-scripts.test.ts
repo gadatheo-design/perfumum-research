@@ -7,8 +7,9 @@
  *   égale celui de son espèce, une matière signalée quand il diffère ; relance sans effet.
  *
  * Les décisions sont passées au script par le test (identifiants à partir de 9 870 001, clés
- * E71, E72, E73 et E171, QID inventés Q99000xxxx) : ni les fichiers de l'annexe ni aucune donnée
- * réelle ne sont lus ici. Les cas se jouent en séquence.
+ * E71, E72, E73, E171 pour l'annexe n3, E74, E75 et E77 pour des fiches d'espèce « du lot N2 »,
+ * QID inventés Q99000xxxx) : ni les fichiers de l'annexe ni aucune donnée réelle ne sont lus ici.
+ * Les cas se jouent en séquence.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PoolConnection } from "mysql2/promise";
@@ -18,17 +19,28 @@ import { cloner, lignes, type Ligne } from "./test-support/nettoyageLignes";
 import * as creations from "../deploy/nettoyage/n2-creations.mjs";
 // @ts-expect-error — scripts .mjs sans déclarations de types
 import * as rattachements from "../deploy/nettoyage/n2-rattachements.mjs";
+// @ts-expect-error — scripts .mjs sans déclarations de types
+import * as n3qid from "../deploy/nettoyage/n3-qid.mjs";
 // @ts-expect-error — module .mjs sans déclarations de types
 import { ORIGINE_N3, annexe } from "../deploy/nettoyage/n2-commun.mjs";
 
 const ID = 9_870_000;
-const CLES = ["E71", "E72", "E73", "E171"];
+const CLES = ["E71", "E72", "E73", "E171", "E74", "E75", "E77"];
 
 const MAT_OK = ID + 1; // matière de E71 : porte le binôme en latin_name et le QID de l'espèce
 const MAT_ECART = ID + 2; // matière de E72 : QID en écart, l'espèce est créée sans QID
 const MAT_CENT = ID + 3; // matière de E171 (clé à trois chiffres)
 const MAT_EXISTANTE = ID + 4; // matière rattachée à une fiche d'espèce déjà en base
 const ESPECE_EXISTANTE = ID + 5;
+// n3-qid : des fiches d'espèce « du lot N2 », sans QID, et leurs matières (origine nettoyage-N2).
+const ESPECE_N2 = ID + 6; // E74, QID vérifié « ok » : Q990000074
+const ESPECE_N2_ECART = ID + 7; // E75, verdict « écart » : laissée sans QID
+const ESPECE_N2_AUTRE = ID + 8; // E77, porte déjà un autre QID : signalée
+const MAT_N2_EGAL = ID + 11; // matière de E74, porte Q990000074 : vidé
+const MAT_N2_DIFF = ID + 12; // matière de E74, porte un autre QID (un produit ?) : signalée
+const MAT_N2_SANS = ID + 13; // matière de E74 sans QID : rien
+const VAR_N2 = ID + 14; // variété de E74, porte Q990000074 : pas une matière, pas touchée
+const RAISON_VIDE = "QID de l'espèce, portée par la fiche d'espèce depuis le lot N3";
 
 const existe = async (conn: PoolConnection, sql: string, params: unknown[]) => (await lignes(conn, sql, params)).length > 0;
 const une = async (conn: PoolConnection, sql: string, params: unknown[]) => (await lignes(conn, sql, params))[0];
@@ -87,6 +99,8 @@ beforeAll(async () => {
 afterAll(async () => {
   await withMysqlConnection(nettoyer);
 });
+
+const qidDe = async (conn: PoolConnection, id: number) => (await une(conn, "SELECT wikidata_qid FROM plants WHERE id = ?", [id])).wikidata_qid;
 
 describe("lot N3a : créations et rattachements de l'annexe n3", () => {
   it("l'annexe n3 : son dossier, ses fichiers, son origine « nettoyage-N3 », sa note", () => {
@@ -193,6 +207,106 @@ describe("lot N3a : créations et rattachements de l'annexe n3", () => {
       expect(r.arrete).toBe(true);
       expect(rattachements.decrire(r)).toMatch(/clé E73 absente de nettoyage_cles/);
       expect(await lignes(conn, "SELECT COUNT(*) AS n FROM plante_rattachements")).toEqual(avant);
+    });
+  });
+});
+
+describe("lot N3a : n3-qid — QID des fiches d'espèce du lot N2, QID retiré des matières", () => {
+  const decisionsQid = {
+    especes: ["E74", "E75", "E77"],
+    qidVerifies: new Map([
+      ["E74", { qid: "Q990000074", verdict: "ok" }],
+      ["E75", { qid: "", verdict: "écart" }],
+      ["E77", { qid: "Q990000077", verdict: "ok" }],
+    ]),
+  };
+  const nos = (liste: Ligne[]) => liste.filter(m => Number(m.plante) >= ID && Number(m.plante) <= ID + 999);
+  const etats = (r: { matieres: Ligne[] }) => Object.fromEntries(nos(r.matieres).map(m => [Number(m.plante), m.etat]));
+
+  beforeAll(async () => {
+    await withMysqlConnection(async conn => {
+      await cloner(conn, "plants", { id: ESPECE_N2, name: "N3 espèce du lot N2", latin_name: "N3us secundus", category: "autre", wikidata_qid: null }, ID);
+      await cloner(conn, "plants", { id: ESPECE_N2_ECART, name: "N3 espèce en écart", latin_name: "N3us dubius", category: "autre", wikidata_qid: null }, ID);
+      await cloner(conn, "plants", { id: ESPECE_N2_AUTRE, name: "N3 espèce à QID", latin_name: "N3us alius", category: "autre", wikidata_qid: "Q990000770" }, ID);
+      for (const [cle, id] of [["E74", ESPECE_N2], ["E75", ESPECE_N2_ECART], ["E77", ESPECE_N2_AUTRE]] as const) {
+        await conn.query("INSERT INTO nettoyage_cles (cle, table_nom, ligne_id) VALUES (?, 'plants', ?)", [cle, id]);
+      }
+      await cloner(conn, "plants", { id: MAT_N2_EGAL, name: "N3 matière égale", latin_name: null, category: "resine", wikidata_qid: "Q990000074" }, ID);
+      await cloner(conn, "plants", { id: MAT_N2_DIFF, name: "N3 matière produit", latin_name: null, category: "resine", wikidata_qid: "Q990000999" }, ID);
+      await cloner(conn, "plants", { id: MAT_N2_SANS, name: "N3 matière sans QID", latin_name: null, category: "resine", wikidata_qid: null }, ID);
+      await cloner(conn, "plants", { id: VAR_N2, name: "N3 variété", latin_name: null, category: "fleur", wikidata_qid: "Q990000074" }, ID);
+      for (const [plante, type] of [[MAT_N2_EGAL, "matiere_de"], [MAT_N2_DIFF, "matiere_de"], [MAT_N2_SANS, "matiere_de"], [VAR_N2, "variete_de"]] as const) {
+        await conn.query("INSERT INTO plante_rattachements (plant_id, espece_id, type, raison, origine) VALUES (?, ?, ?, 'test', 'nettoyage-N2')", [plante, ESPECE_N2, type]);
+      }
+    });
+  });
+
+  it("--liste : le QID « ok » à poser sur E74 ; E75 (écart) et E77 (autre QID) signalées ; les matières à vider et à signaler ; rien d'écrit", async () => {
+    await withMysqlConnection(async conn => {
+      const r = await n3qid.executer(conn, { appliquer: false, decisions: decisionsQid });
+      expect(r.ecrit).toBe(false);
+      const parCle = Object.fromEntries(r.especes.map((e: Ligne) => [e.cle, e]));
+      expect(parCle.E74).toMatchObject({ id: ESPECE_N2, etat: "a-poser", qid: "Q990000074" });
+      expect(parCle.E75).toMatchObject({ etat: "signalee", motif: expect.stringContaining("écart") });
+      expect(parCle.E77).toMatchObject({ etat: "signalee", motif: expect.stringContaining("Q990000770") });
+      expect(etats(r)).toEqual({
+        [MAT_OK]: "a-vider", // E71 porte Q990000071 depuis sa création
+        [MAT_ECART]: "signalee", // E72 sans QID : la matière garde le sien
+        [MAT_CENT]: "a-vider",
+        [MAT_EXISTANTE]: "a-vider", // la fiche d'espèce existante porte le même QID
+        [MAT_N2_EGAL]: "a-vider", // le QID que E74 recevra
+        [MAT_N2_DIFF]: "signalee",
+        [MAT_N2_SANS]: "sans-qid",
+      });
+      expect(nos(r.matieres).find(m => Number(m.plante) === MAT_N2_DIFF)?.motif).toMatch(/Q990000999.*diffère.*Q990000074/);
+      expect(nos(r.matieres).find(m => Number(m.plante) === MAT_ECART)?.motif).toMatch(/l'espèce n'a pas de QID/);
+      expect(await qidDe(conn, ESPECE_N2)).toBeNull();
+      expect(await qidDe(conn, MAT_OK)).toBe("Q990000071");
+      const texte = n3qid.decrire(r);
+      expect(texte).toContain("E74 N3us secundus");
+      expect(texte).toContain("Rien n'a été écrit");
+    });
+  });
+
+  it("--appliquer : QID posé sur E74, QID des matières vidé, chaque ligne archivée d'abord (nettoyage-N3) ; signalées et variété intactes", async () => {
+    await withMysqlConnection(async conn => {
+      const r = await n3qid.executer(conn, { appliquer: true, decisions: decisionsQid });
+      expect(r.ecrit).toBe(true);
+      expect(await qidDe(conn, ESPECE_N2)).toBe("Q990000074");
+      expect(await qidDe(conn, ESPECE_N2_ECART)).toBeNull();
+      expect(await qidDe(conn, ESPECE_N2_AUTRE)).toBe("Q990000770");
+      for (const id of [MAT_OK, MAT_CENT, MAT_EXISTANTE, MAT_N2_EGAL]) expect(await qidDe(conn, id)).toBeNull();
+      expect(await qidDe(conn, MAT_ECART)).toBe("Q990000072");
+      expect(await qidDe(conn, MAT_N2_DIFF)).toBe("Q990000999");
+      expect(await qidDe(conn, VAR_N2)).toBe("Q990000074");
+
+      const archives = await lignes(conn, "SELECT ligne_id, raison, JSON_UNQUOTE(JSON_EXTRACT(valeurs, '$.wikidata_qid')) AS ancien, JSON_EXTRACT(valeurs, '$.name') AS nom FROM archive_valeurs WHERE origine = 'nettoyage-N3' AND table_nom = 'plants' ORDER BY ligne_id");
+      const parLigne = Object.fromEntries(archives.map(a => [Number(a.ligne_id), a]));
+      expect(Object.keys(parLigne).map(Number).sort()).toEqual([MAT_OK, MAT_CENT, MAT_EXISTANTE, ESPECE_N2, MAT_N2_EGAL].sort());
+      expect(parLigne[MAT_N2_EGAL]).toMatchObject({ raison: RAISON_VIDE, ancien: "Q990000074" });
+      expect(parLigne[MAT_OK]).toMatchObject({ raison: RAISON_VIDE, ancien: "Q990000071" });
+      expect(parLigne[ESPECE_N2].raison).toMatch(/QID vérifié sur Wikidata/);
+      expect(parLigne[ESPECE_N2].ancien).toBe("null");
+      expect(n3qid.decrire(r)).toContain("Écrit");
+    });
+  });
+
+  it("relancé : rien de plus — le QID de E74 est déjà posé, les matières vidées n'ont plus de QID", async () => {
+    await withMysqlConnection(async conn => {
+      const avant = await lignes(conn, "SELECT COUNT(*) AS n FROM archive_valeurs WHERE origine = 'nettoyage-N3'");
+      const r = await n3qid.executer(conn, { appliquer: true, decisions: decisionsQid });
+      expect(r.especes.find((e: Ligne) => e.cle === "E74")).toMatchObject({ etat: "deja", qid: "Q990000074" });
+      expect(etats(r)).toEqual({
+        [MAT_OK]: "sans-qid",
+        [MAT_ECART]: "signalee",
+        [MAT_CENT]: "sans-qid",
+        [MAT_EXISTANTE]: "sans-qid",
+        [MAT_N2_EGAL]: "sans-qid",
+        [MAT_N2_DIFF]: "signalee",
+        [MAT_N2_SANS]: "sans-qid",
+      });
+      expect(r.ecrit).toBe(false);
+      expect(await lignes(conn, "SELECT COUNT(*) AS n FROM archive_valeurs WHERE origine = 'nettoyage-N3'")).toEqual(avant);
     });
   });
 });
