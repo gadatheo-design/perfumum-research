@@ -155,7 +155,7 @@ describe("lot N3a, complément du 17.12 : aucune cible pour un QID qui n'est pas
       const noms = n.P225.split(" | ").map(norm);
       if (!noms.some(p => p === b || p.startsWith(`${b} `))) ecarts.push(`${l.QID} → ${cle} : P225 « ${n.P225} », binôme « ${binomes.get(cle)} »`);
     }
-    // Vetiveria zizanioides est le basionyme de Chrysopogon zizanioides : la même plante.
+    // Vetiveria zizanioides est un synonyme de Chrysopogon zizanioides : la même plante.
     expect(ecarts).toEqual(["Q87591390 → E12 : P225 « Vetiveria zizanioides », binôme « Chrysopogon zizanioides »"]);
   });
 });
