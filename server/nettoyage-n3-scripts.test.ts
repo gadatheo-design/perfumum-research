@@ -33,13 +33,15 @@ const MAT_CENT = ID + 3; // matière de E171 (clé à trois chiffres)
 const MAT_EXISTANTE = ID + 4; // matière rattachée à une fiche d'espèce déjà en base
 const ESPECE_EXISTANTE = ID + 5;
 // n3-qid : des fiches d'espèce « du lot N2 », sans QID, et leurs matières (origine nettoyage-N2).
-const ESPECE_N2 = ID + 6; // E74, QID vérifié « ok » : Q990000074
-const ESPECE_N2_ECART = ID + 7; // E75, verdict « écart » : laissée sans QID
-const ESPECE_N2_AUTRE = ID + 8; // E77, porte déjà un autre QID : signalée
-const MAT_N2_EGAL = ID + 11; // matière de E74, porte Q990000074 : vidé
-const MAT_N2_DIFF = ID + 12; // matière de E74, porte un autre QID (un produit ?) : signalée
-const MAT_N2_SANS = ID + 13; // matière de E74 sans QID : rien
-const VAR_N2 = ID + 14; // variété de E74, porte Q990000074 : pas une matière, pas touchée
+// À partir de ID + 500 : les fiches que créent les essais de n2-creations prennent l'identifiant
+// suivant (ID + 6… sur une base fraîche) et ne doivent pas les rencontrer.
+const ESPECE_N2 = ID + 506; // E74, QID vérifié « ok » : Q990000074
+const ESPECE_N2_ECART = ID + 507; // E75, verdict « écart » : laissée sans QID
+const ESPECE_N2_AUTRE = ID + 508; // E77, porte déjà un autre QID : signalée
+const MAT_N2_EGAL = ID + 511; // matière de E74, porte Q990000074 : vidé
+const MAT_N2_DIFF = ID + 512; // matière de E74, porte un autre QID (un produit ?) : signalée
+const MAT_N2_SANS = ID + 513; // matière de E74 sans QID : rien
+const VAR_N2 = ID + 514; // variété de E74, porte Q990000074 : pas une matière, pas touchée
 const RAISON_VIDE = "QID de l'espèce, portée par la fiche d'espèce depuis le lot N3";
 
 const existe = async (conn: PoolConnection, sql: string, params: unknown[]) => (await lignes(conn, sql, params)).length > 0;
