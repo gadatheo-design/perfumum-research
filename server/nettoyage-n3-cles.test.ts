@@ -58,4 +58,20 @@ describe("lot N3a : les clés E à trois chiffres", () => {
     expect(r.rapports.map(e => e.plantId).sort()).toEqual([3_000_055, 3_000_102]);
     expect(r.clesDesCibles.get(3_000_102)).toBe("E102");
   });
+
+  it("une clé du lot N3 absente de nettoyage_cles : LOTUS saute le QID et dit quelle commande lancer (--annexe=n3)", async () => {
+    remplacerCiblesLotus(
+      new Map([
+        ["Q102165594", { cible: "E102", regle: "fiche d'espèce E102 (Mentha piperita) créée au lot N3" }],
+        ["Q990000018", { cible: "E18", regle: "fiche d'espèce du lot N2" }],
+      ])
+    );
+    const { conn } = connexion({});
+    const enonce = (plantId: number, planteQid: string) => ({ plantId, planteQid, moleculeId: 1, referenceQid: "Q1", doi: "10.1/x" });
+    const r = await ciblerParTaxon(conn, [enonce(30005, "Q102165594"), enonce(30006, "Q990000018")]);
+    expect(r.rapports).toEqual([]);
+    const sautes = Object.fromEntries(r.qidSautes.map(s => [s.qid, s.regle]));
+    expect(sautes.Q102165594).toBe("clé E102 absente de nettoyage_cles : lancer d'abord deploy/nettoyage/n2-creations.mjs --annexe=n3");
+    expect(sautes.Q990000018).toBe("clé E18 absente de nettoyage_cles : lancer d'abord deploy/nettoyage/n2-creations.mjs");
+  });
 });
