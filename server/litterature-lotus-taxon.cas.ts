@@ -10,7 +10,9 @@
  *   finie peut être abandonnée ; « Appliquer » refuse une lecture qui n'est pas « fini ».
  *
  * Aucune lecture du réseau : les énoncés sont écrits par le test dans les tables de travail.
- * Les cibles sont données au module (remplacerCiblesLotus), pas lues dans l'annexe.
+ * Les cibles sont données au module (remplacerCiblesLotus) : celles du test, plus les lignes du
+ * fichier de l'annexe (n2-lotus-cibles.tsv), pour le quatrième complément (17.12) : une matière
+ * sans fiche d'espèce est sautée avec sa règle ; une cible numérique reçoit la composition.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -21,6 +23,7 @@ import {
   preparerApplication,
   remplacerCiblesLotus,
 } from "./litterature/lotusEnMasse";
+import { lireCiblesLotus, type CibleLotus } from "./litterature/lotusParTaxon";
 import { inserer, openalexLotDoi, sql } from "./test-support/litterature/base";
 
 const JETON = "n2taxon-7c1d";
@@ -30,8 +33,13 @@ const QID_VIDE = "Q990000003"; // cible vide : sauté
 const QID_LIBRE = "Q990000004"; // absent du fichier, lu sur une fiche absorbée par une fusion
 const QID_DOUBLE = "Q990000005"; // absent du fichier, lu sur deux fiches : sauté
 const CLE = "E93";
+// Quatrième complément (17.12) : deux lignes du fichier de l'annexe, avec leurs vrais QID.
+const QID_MATIERE_SANS_ESPECE = "Q500"; // Citron (30002) : cible vide, sauté jusqu'au lot N3
+const QID_VERS_ESPECE = "Q789800"; // Labdanum (150010) : la composition va à la fiche d'espèce 690088
+const ESPECE_EXISTANTE = 690088;
+let annexe = new Map<string, CibleLotus>();
 
-const ids = { p: [] as number[], espece: 0, absorbee: 0, garde: 0, double: [] as number[], molecule: 0, fiche: 0, lecture: 0, lots: [] as number[] };
+const ids = { p: [] as number[], espece: 0, absorbee: 0, garde: 0, double: [] as number[], molecule: 0, fiche: 0, lecture: 0, lots: [] as number[], citron: 0, labdanum: 0, lectureAnnexe: 0 };
 
 async function nettoyer() {
   const plantes = (await sql("SELECT id FROM plants WHERE name LIKE ?", [`%${JETON}%`])).map(r => Number(r.id));
@@ -88,8 +96,16 @@ export function casLotusParTaxon(): void {
     ids.double = [await plante("Double un", QID_DOUBLE), await plante("Double deux", QID_DOUBLE)];
     ids.molecule = await inserer("INSERT INTO molecules (name) VALUES (?)", [`Molécule ${JETON}`]);
     ids.fiche = await inserer("INSERT INTO bibliography_entries (entry_key, title, year, doi) VALUES (?, 'Article N2', 2020, '10.9999/n2-taxon')", [`${JETON}-fiche`]);
+    // Le fichier de l'annexe, lu tel quel (nettoyer() a remis remplacerCiblesLotus à null).
+    annexe = lireCiblesLotus();
+    ids.citron = await plante("Citron (matière)", QID_MATIERE_SANS_ESPECE);
+    ids.labdanum = await plante("Labdanum (matière)", QID_VERS_ESPECE);
+    if (!(await sql("SELECT 1 AS un FROM plants WHERE id = ?", [ESPECE_EXISTANTE])).length) {
+      await sql("INSERT INTO plants (id, name, latin_name, category) VALUES (?, ?, 'N2 taxon', 'autre')", [ESPECE_EXISTANTE, `Ciste ladanifère ${JETON}`]);
+    }
     remplacerCiblesLotus(
       new Map([
+        ...annexe,
         [QID_GROUPE, { cible: String(ids.p[1]), regle: "fiche d'espèce ou fiche gardée du groupe" }],
         [QID_CLE, { cible: CLE, regle: "seule fiche du taxon" }],
         [QID_VIDE, { cible: "", regle: "aucune : homonymie" }],
@@ -101,6 +117,10 @@ export function casLotusParTaxon(): void {
       { id: ids.p[4], qid: QID_VIDE },
       { id: ids.absorbee, qid: QID_LIBRE },
       ...ids.double.map(id => ({ id, qid: QID_DOUBLE })),
+    ]);
+    ids.lectureAnnexe = await lecture([
+      { id: ids.citron, qid: QID_MATIERE_SANS_ESPECE },
+      { id: ids.labdanum, qid: QID_VERS_ESPECE },
     ]);
   }, 60_000);
 
@@ -119,6 +139,23 @@ export function casLotusParTaxon(): void {
       expect(sautes[QID_DOUBLE]).toMatch(/plusieurs fiches/);
       expect(a.comptes.couples).toBe(3);
       expect(a.comptes.fiches_l3_reprises).toBe(0);
+    });
+
+    it("quatrième complément : avec les lignes de l'annexe, une matière sans fiche d'espèce est sautée avec sa règle ; une cible numérique reçoit la composition", async () => {
+      // Le fichier du lot N2 avait 78 lignes ; le quatrième complément en ajoute 140.
+      expect(annexe.size).toBeGreaterThanOrEqual(78 + 140);
+      const regle = "matière 30002 (Citron) sans fiche d'espèce : sautée jusqu'à la création de l'espèce au lot N3";
+      expect(annexe.get(QID_MATIERE_SANS_ESPECE)).toEqual({ cible: "", regle });
+      expect(annexe.get(QID_VERS_ESPECE)).toEqual({ cible: String(ESPECE_EXISTANTE), regle: expect.stringContaining("Labdanum") });
+      expect(annexe.get("Q26811")?.cible).toBe("2100014"); // le carvi, vers sa fiche d'espèce existante
+
+      const a = await apercuLotus(ids.lectureAnnexe);
+      expect(a.taxons.qidSautes).toEqual([expect.objectContaining({ qid: QID_MATIERE_SANS_ESPECE, regle, fichesLues: [ids.citron] })]);
+      expect(a.taxons.couplesParCible).toEqual([expect.objectContaining({ plantId: ESPECE_EXISTANTE, cle: null, couplesNouveaux: 1 })]);
+      expect(a.taxons.total).toBe(1);
+      // Aucun couple sur les matières elles-mêmes.
+      expect(a.taxons.couplesParCible.map(c => c.plantId)).not.toContain(ids.citron);
+      expect(a.taxons.couplesParCible.map(c => c.plantId)).not.toContain(ids.labdanum);
     });
 
     it("l'aperçu compte ce qu'il écarte ou regroupe, et pourquoi (chiffres de production, 16.12)", async () => {

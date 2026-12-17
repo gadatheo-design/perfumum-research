@@ -113,7 +113,7 @@ describe("lot N2 : les scripts de l'annexe sur la base de test", () => {
     expect(lireTsv("n2-plantes-rattachements.tsv")).toHaveLength(174);
     expect(lireTsv("n2-suppressions.tsv")).toHaveLength(6);
     expect(lireTsv("n2-recettes-orphelines.tsv")).toHaveLength(11);
-    expect(lireTsv("n2-lotus-cibles.tsv")).toHaveLength(78);
+    expect(lireTsv("n2-lotus-cibles.tsv")).toHaveLength(78 + 140); // 140 lignes du quatrième complément (17.12)
   });
 
   it("créations : --liste n'écrit rien ; --appliquer crée la fiche d'espèce et sa clé ; rejoué, rien", async () => {
