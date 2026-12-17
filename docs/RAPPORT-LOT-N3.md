@@ -30,7 +30,7 @@ Demandé par Ted avant la fusion, sur la même branche. Rien n'a été lancé su
   - quand l'espèce porte un QID absent de Wikidata et que sa matière porte une plante dont le P225 est le binôme de l'espèce, ce QID est copié sur l'espèce, puis vidé sur la matière (540022 et 540033) ;
   - les autres restent signalés.
 - **E68 s'écrit « Cymbopogon martini »** (décision de Ted). La clé passe « ok » avec Q2671107, et la création lui donne son QID.
-- **Deux autres cibles sont vidées** en plus des deux demandées. Le brief ne les nomme pas, et Ted peut revenir dessus (deux lignes à remettre) :
+- **Deux autres cibles sont vidées** en plus des deux demandées. Le brief ne les nommait pas ; le choix a été confirmé le 17.12, après la poussée du complément :
   - **Q165145** (*Quercus robur*, chêne pédonculé), porté par la feuille d'oranger 1860004, avait pour cible E08 (*Citrus × aurantium*). La paire est aussi dans `n3-cibles-fausses.tsv` : si le lot 90001 y a écrit, le retrait l'enlève, et la seconde application ne la reposera pas.
   - **Q311117** (*Senna*, un genre), porté par le copal 150009, avait pour cible E42 (*Bursera spp*) depuis la mise à jour de Ted. Le lot 90001 n'y a rien écrit (la cible était vide le 17.12), mais la seconde application y aurait posé 3 couples de *Senna*.
 
