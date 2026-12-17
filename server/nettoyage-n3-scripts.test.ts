@@ -4,7 +4,11 @@
  *   --annexe=n3) : le QID vérifié écrit à la création s'il est « ok », sinon NULL ; un
  *   rattachement vers une clé N3, un vers une fiche existante ;
  * - n3-qid.mjs : le QID posé sur une fiche d'espèce du lot N2, celui d'une matière vidé quand il
- *   égale celui de son espèce, une matière signalée quand il diffère ; relance sans effet.
+ *   égale celui de son espèce, une matière signalée quand il diffère ; relance sans effet ;
+ * - n3-qid.mjs, complément du 17.12 : le QID d'une matière qui ne désigne pas une plante (pas un
+ *   taxon, ou un taxon d'un autre règne) est vidé ; celui d'une matière dont l'espèce porte un QID
+ *   absent de Wikidata est copié sur l'espèce si son P225 est le binôme de l'espèce, puis vidé ;
+ *   une autre plante est signalée. Ce que désigne chaque QID est passé par le test.
  *
  * Les décisions sont passées au script par le test (identifiants à partir de 9 870 001, clés
  * E71, E72, E73, E171 pour l'annexe n3, E74, E75 et E77 pour des fiches d'espèce « du lot N2 »,
@@ -221,6 +225,8 @@ describe("lot N3a : n3-qid — QID des fiches d'espèce du lot N2, QID retiré d
       ["E75", { qid: "", verdict: "écart" }],
       ["E77", { qid: "Q990000077", verdict: "ok" }],
     ]),
+    // Aucun QID d'essai n'a de nature connue : les QID différents restent signalés.
+    natures: new Map(),
   };
   const nos = (liste: Ligne[]) => liste.filter(m => Number(m.plante) >= ID && Number(m.plante) <= ID + 999);
   const etats = (r: { matieres: Ligne[] }) => Object.fromEntries(nos(r.matieres).map(m => [Number(m.plante), m.etat]));
@@ -308,6 +314,130 @@ describe("lot N3a : n3-qid — QID des fiches d'espèce du lot N2, QID retiré d
         [MAT_N2_SANS]: "sans-qid",
       });
       expect(r.ecrit).toBe(false);
+      expect(await lignes(conn, "SELECT COUNT(*) AS n FROM archive_valeurs WHERE origine = 'nettoyage-N3'")).toEqual(avant);
+    });
+  });
+});
+
+describe("lot N3a, complément : n3-qid — un QID qui n'est pas une plante est vidé, un QID absent de Wikidata est remplacé", () => {
+  // Fiches à partir de ID + 520 ; E74 (ESPECE_N2) porte Q990000074 depuis les cas précédents.
+  const ESPECE_MORTE = ID + 521; // espèce existante, porte un QID absent de Wikidata
+  const MAT_VIVANTE = ID + 522; // sa matière, porte le QID de l'espèce (P225 = binôme) : copié sur l'espèce, puis vidé
+  const MAT_PAS_TAXON = ID + 523; // matière de E74, QID d'un parti politique : vidé
+  const MAT_ANIMAL = ID + 524; // matière de E74, QID d'un taxon animal : vidé
+  const MAT_AUTRE_PLANTE = ID + 525; // matière de E74, QID d'une autre plante : signalée
+  const ESPECE_MORTE2 = ID + 526; // espèce existante, QID absent de Wikidata
+  const MAT_MAUVAIS_BINOME = ID + 527; // sa matière, une plante dont le P225 n'est pas le binôme : signalée
+  const MAT_REGNE_INCONNU = ID + 528; // matière de E74, taxon sans règne connu : signalée
+  const NOUVELLES = [MAT_VIVANTE, MAT_PAS_TAXON, MAT_ANIMAL, MAT_AUTRE_PLANTE, MAT_MAUVAIS_BINOME, MAT_REGNE_INCONNU];
+  const nature = (qid: string, n: Partial<Record<string, unknown>>) => [qid, { qid, existe: "oui", libelle: "", p225: "", nature: "", taxon: false, regne: "", plante: false, ...n }] as const;
+  const decisions = {
+    especes: ["E74", "E75", "E77"],
+    qidVerifies: new Map([
+      ["E74", { qid: "Q990000074", verdict: "ok" }],
+      ["E75", { qid: "", verdict: "écart" }],
+      ["E77", { qid: "Q990000077", verdict: "ok" }],
+    ]),
+    natures: new Map([
+      nature("Q990000900", { existe: "non" }),
+      nature("Q990000901", { libelle: "N3 vivant", p225: "N3us mortuus", nature: "taxon (Q16521)", taxon: true, regne: "Plantae", plante: true }),
+      nature("Q990000902", { libelle: "Les Verts d'essai", nature: "parti politique (Q7278)" }),
+      nature("Q990000903", { libelle: "Sterne d'essai", p225: "Thalasseus testus", nature: "taxon (Q16521)", taxon: true, regne: "Animalia" }),
+      nature("Q990000904", { libelle: "merisier", p225: "Prunus avium", nature: "taxon (Q16521)", taxon: true, regne: "Plantae", plante: true }),
+      nature("Q990000905", { existe: "non" }),
+      nature("Q990000906", { libelle: "N3 autre", p225: "N3us alius", nature: "taxon (Q16521)", taxon: true, regne: "Plantae", plante: true }),
+      nature("Q990000907", { libelle: "N3 sans règne", p225: "N3us orphanus", nature: "taxon (Q16521)", taxon: true, regne: "" }),
+    ]),
+  };
+  const nouvelles = (r: { matieres: Ligne[] }) => Object.fromEntries(r.matieres.filter(m => NOUVELLES.includes(Number(m.plante))).map(m => [Number(m.plante), m]));
+
+  beforeAll(async () => {
+    await withMysqlConnection(async conn => {
+      await cloner(conn, "plants", { id: ESPECE_MORTE, name: "N3 espèce au QID mort", latin_name: "N3us mortuus", category: "autre", wikidata_qid: "Q990000900" }, ID);
+      await cloner(conn, "plants", { id: ESPECE_MORTE2, name: "N3 autre espèce au QID mort", latin_name: "N3us mortuus secundus", category: "autre", wikidata_qid: "Q990000905" }, ID);
+      for (const [id, name, qid] of [
+        [MAT_VIVANTE, "N3 matière au bon QID", "Q990000901"],
+        [MAT_PAS_TAXON, "N3 matière au QID d'un parti", "Q990000902"],
+        [MAT_ANIMAL, "N3 matière au QID d'une sterne", "Q990000903"],
+        [MAT_AUTRE_PLANTE, "N3 matière au QID du merisier", "Q990000904"],
+        [MAT_MAUVAIS_BINOME, "N3 matière d'une autre plante", "Q990000906"],
+        [MAT_REGNE_INCONNU, "N3 matière d'un taxon sans règne", "Q990000907"],
+      ] as const) {
+        await cloner(conn, "plants", { id, name, latin_name: null, category: "resine", wikidata_qid: qid }, ID);
+      }
+      for (const [plante, espece] of [
+        [MAT_VIVANTE, ESPECE_MORTE],
+        [MAT_PAS_TAXON, ESPECE_N2],
+        [MAT_ANIMAL, ESPECE_N2],
+        [MAT_AUTRE_PLANTE, ESPECE_N2],
+        [MAT_MAUVAIS_BINOME, ESPECE_MORTE2],
+        [MAT_REGNE_INCONNU, ESPECE_N2],
+      ] as const) {
+        await conn.query("INSERT INTO plante_rattachements (plant_id, espece_id, type, raison, origine) VALUES (?, ?, 'matiere_de', 'test', 'nettoyage-N2')", [plante, espece]);
+      }
+    });
+  });
+
+  it("--liste : QID non plante à vider, QID copié sur l'espèce au QID mort, les autres signalés ; rien d'écrit", async () => {
+    await withMysqlConnection(async conn => {
+      const r = await n3qid.executer(conn, { appliquer: false, decisions });
+      expect(r.ecrit).toBe(false);
+      const m = nouvelles(r);
+      expect(m[MAT_VIVANTE]).toMatchObject({ etat: "a-vider", pourquoi: "copie", qidEspece: "Q990000901" });
+      expect(m[MAT_PAS_TAXON]).toMatchObject({ etat: "a-vider", pourquoi: "pas-plante" });
+      expect(m[MAT_PAS_TAXON].motif).toMatch(/parti politique/);
+      expect(m[MAT_ANIMAL]).toMatchObject({ etat: "a-vider", pourquoi: "pas-plante" });
+      expect(m[MAT_ANIMAL].motif).toMatch(/Animalia/);
+      expect(m[MAT_AUTRE_PLANTE]).toMatchObject({ etat: "signalee" });
+      expect(m[MAT_AUTRE_PLANTE].motif).toMatch(/Prunus avium/);
+      expect(m[MAT_MAUVAIS_BINOME]).toMatchObject({ etat: "signalee" });
+      expect(m[MAT_MAUVAIS_BINOME].motif).toMatch(/N3us alius/);
+      expect(m[MAT_REGNE_INCONNU]).toMatchObject({ etat: "signalee" });
+      expect(m[MAT_REGNE_INCONNU].motif).toMatch(/règne/);
+      expect(r.copies).toEqual([expect.objectContaining({ espece: ESPECE_MORTE, ancien: "Q990000900", qid: "Q990000901", matiere: MAT_VIVANTE, etat: "a-copier" })]);
+      expect(r.comptes).toMatchObject({ aCopier: 1, pasPlante: 2 });
+      expect(await qidDe(conn, ESPECE_MORTE)).toBe("Q990000900");
+      expect(await qidDe(conn, MAT_PAS_TAXON)).toBe("Q990000902");
+      const texte = n3qid.decrire(r);
+      expect(texte).toMatch(/Q990000900 → Q990000901/);
+      expect(texte).toMatch(/ne désigne pas une plante/);
+      expect(texte).toContain("Rien n'a été écrit");
+    });
+  });
+
+  it("--appliquer : l'espèce reçoit le QID de sa matière, les QID non plante sont vidés, chaque ligne archivée d'abord ; les autres intactes", async () => {
+    await withMysqlConnection(async conn => {
+      await conn.query("DELETE FROM archive_valeurs WHERE origine = ?", [ORIGINE_N3]);
+      const r = await n3qid.executer(conn, { appliquer: true, decisions });
+      expect(r.ecrit).toBe(true);
+      expect(await qidDe(conn, ESPECE_MORTE)).toBe("Q990000901");
+      for (const id of [MAT_VIVANTE, MAT_PAS_TAXON, MAT_ANIMAL]) expect(await qidDe(conn, id)).toBeNull();
+      expect(await qidDe(conn, MAT_AUTRE_PLANTE)).toBe("Q990000904");
+      expect(await qidDe(conn, ESPECE_MORTE2)).toBe("Q990000905");
+      expect(await qidDe(conn, MAT_MAUVAIS_BINOME)).toBe("Q990000906");
+      expect(await qidDe(conn, MAT_REGNE_INCONNU)).toBe("Q990000907");
+      expect(r.copies[0].etat).toBe("copiee");
+
+      const archives = await lignes(conn, "SELECT ligne_id, raison, JSON_UNQUOTE(JSON_EXTRACT(valeurs, '$.wikidata_qid')) AS ancien FROM archive_valeurs WHERE origine = 'nettoyage-N3' AND table_nom = 'plants' ORDER BY ligne_id");
+      const parLigne = Object.fromEntries(archives.map(a => [Number(a.ligne_id), a]));
+      expect(Object.keys(parLigne).map(Number).sort()).toEqual([ESPECE_MORTE, MAT_VIVANTE, MAT_PAS_TAXON, MAT_ANIMAL].sort());
+      expect(parLigne[ESPECE_MORTE]).toMatchObject({ ancien: "Q990000900" });
+      expect(parLigne[ESPECE_MORTE].raison).toMatch(/absent de Wikidata.*copié de la matière/);
+      expect(parLigne[MAT_VIVANTE]).toMatchObject({ raison: RAISON_VIDE, ancien: "Q990000901" });
+      expect(parLigne[MAT_PAS_TAXON].raison).toMatch(/ne désigne pas une plante.*parti politique/);
+      expect(parLigne[MAT_ANIMAL].raison).toMatch(/ne désigne pas une plante.*Animalia/);
+    });
+  });
+
+  it("relancé : rien de plus", async () => {
+    await withMysqlConnection(async conn => {
+      const avant = await lignes(conn, "SELECT COUNT(*) AS n FROM archive_valeurs WHERE origine = 'nettoyage-N3'");
+      const r = await n3qid.executer(conn, { appliquer: true, decisions });
+      expect(r.ecrit).toBe(false);
+      expect(r.copies).toEqual([]);
+      const m = nouvelles(r);
+      for (const id of [MAT_VIVANTE, MAT_PAS_TAXON, MAT_ANIMAL]) expect(m[id].etat).toBe("sans-qid");
+      for (const id of [MAT_AUTRE_PLANTE, MAT_MAUVAIS_BINOME, MAT_REGNE_INCONNU]) expect(m[id].etat).toBe("signalee");
       expect(await lignes(conn, "SELECT COUNT(*) AS n FROM archive_valeurs WHERE origine = 'nettoyage-N3'")).toEqual(avant);
     });
   });
