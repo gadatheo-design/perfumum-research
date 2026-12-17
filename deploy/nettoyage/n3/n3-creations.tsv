@@ -1,0 +1,138 @@
+clé	nom et nom latin	famille	QID candidat (celui de la matière ; à vérifier par P225 avant écriture)	matière rattachée	raison
+E19	Abies balsamea	Pinaceae	Q428023	570007 Sapin baumier	espèce de la matière « Sapin baumier » (huile_essentielle), règle du 15.12
+E20	Acacia farnesiana	Fabaceae	Q932729	570003 Cassie	espèce de la matière « Cassie » (huile_essentielle), règle du 15.12
+E21	Aframomum melegueta	Zingiberaceae	Q1503476	480018 Aframomum melegueta (grains of paradise)	espèce de la matière « Aframomum melegueta (grains of paradise) » (huile_essentielle), règle du 15.12
+E22	Aloysia citrodora	Verbenaceae	Q206532	480004 Cedrón	espèce de la matière « Cedrón » (huile_essentielle), règle du 15.12
+E23	Amyris balsamifera	Rutaceae	Q15399279	210012 Amyris (bois)	espèce de la matière « Amyris (bois) » (huile_essentielle), règle du 15.12
+E24	Anethum graveolens	Apiaceae	Q26686	60004 Aneth	espèce de la matière « Aneth » (huile_essentielle), règle du 15.12
+E25	Aniba perutilis	Lauraceae	Q5676960	210001 Bois de rose colombien	espèce de la matière « Bois de rose colombien » (huile_essentielle), règle du 15.12
+E26	Aquilaria agallocha	Thymelaeaceae	Q50827286	600002 Agar indien (Agarwood sauvage)	espèce de la matière « Agar indien (Agarwood sauvage) » (bois_copeaux), règle du 15.12
+E27	Aquilaria filaria	Thymelaeaceae	Q17581744	1950002 Oud de Papouasie	espèce de la matière « Oud de Papouasie » (bois_copeaux), règle du 15.12
+E28	Aquilaria malaccensis	Aquilariaceae	Q2249742	210038 Aquilaria	espèce de la matière « Aquilaria » (huile_essentielle), règle du 15.12
+E29	Artemisia dracunculus	Asteraceae	Q155814	60002 Estragon	espèce de la matière « Estragon » (huile_essentielle), règle du 15.12
+E30	Artemisia pallens	Asteraceae	Q3764734	600024 Davana	espèce de la matière « Davana » (huile_essentielle), règle du 15.12
+E31	Artemisia vulgaris	Asteraceae	Q26663	150015 Armoise	espèce de la matière « Armoise » (huile_essentielle), règle du 15.12
+E32	Boswellia carterii	Burseraceae	Q5732578	30014 Encens / Oliban	espèce de la matière « Encens / Oliban » (resine_brute), règle du 15.12
+E33	Boswellia dalzielii	Burseraceae	Q4948338	210016 Encens ouest-africain	espèce de la matière « Encens ouest-africain » (huile_essentielle), règle du 15.12
+E34	Boswellia neglecta	Burseraceae	Q769057	270004 Encens négligé	espèce de la matière « Encens négligé » (resine_brute), règle du 15.12
+E35	Boswellia papyrifera	Burseraceae	Q2367386	270002 Encens d'Éthiopie	espèce de la matière « Encens d'Éthiopie » (resine_brute), règle du 15.12
+E36	Boswellia rivae	Burseraceae	Q15538990	270003 Encens de Rivae	espèce de la matière « Encens de Rivae » (resine_brute), règle du 15.12
+E37	Boswellia sacra	Burseraceae	Q133964	150008 Oliban (Encens)	espèce de la matière « Oliban (Encens) » (resine_brute), règle du 15.12
+E38	Boswellia serrata	Burseraceae	Q2367334	690259 Oliban (Boswellia serrata)	espèce de la matière « Oliban (Boswellia serrata) » (resine_brute), règle du 15.12
+E39	Bulnesia sarmientoi	Zygophyllaceae	Q1766790	510001 Palo santo (Gran Chaco) — Bulnesia sarmientoi (CITES)	espèce de la matière « Palo santo (Gran Chaco) — Bulnesia sarmientoi (CITES) » (bois_copeaux), règle du 15.12
+E40	Bursera glabrifolia	Burseraceae	Q5000598	480007 Copal de Piedra	espèce de la matière « Copal de Piedra » (resine_brute), règle du 15.12
+E41	Bursera simaruba	Burseraceae	Q164698	210015 Bois de mastic caribéen	espèce de la matière « Bois de mastic caribéen » (huile_essentielle), règle du 15.12
+E42	Bursera spp	Burseraceae	Q311117	150009 Copal	espèce de la matière « Copal » (resine_brute), règle du 15.12
+E43	Canella winterana	Canellaceae	Q2706419	210013 Canella (écorce)	espèce de la matière « Canella (écorce) » (huile_essentielle), règle du 15.12
+E44	Carum carvi	Apiaceae	Q26811	60003 Carvi	espèce de la matière « Carvi » (huile_essentielle), règle du 15.12
+E45	Castilla elastica	Moraceae	Q1768699	450014 Hule	espèce de la matière « Hule » (huile_essentielle), règle du 15.12
+E46	Cedrus atlantica	Pinaceae	Q623489	30015 Cèdre de l'Atlas	espèce de la matière « Cèdre de l'Atlas » (bois_copeaux), règle du 15.12
+E47	Centella asiatica	Apiaceae	Q324714	780002 Gotu Kola (Centella asiatica)	espèce de la matière « Gotu Kola (Centella asiatica) » (huile_essentielle), règle du 15.12
+E48	Cestrum nocturnum	Solanaceae	Q36125	450009 Jasmin nocturne	espèce de la matière « Jasmin nocturne » (huile_essentielle), règle du 15.12
+E49	Chamaecyparis obtusa	Cupressaceae	Q917187	600003 Hinoki (Cyprès japonais)	espèce de la matière « Hinoki (Cyprès japonais) » (bois_copeaux), règle du 15.12
+E50	Chamaemelum nobile	Asteraceae	Q5723577	420009 Camomille romaine	espèce de la matière « Camomille romaine » (absolue), règle du 15.12
+E51	Chiranthodendron pentadactylon	Malvaceae	Q138333	480010 Flor de Manita	espèce de la matière « Flor de Manita » (absolue), règle du 15.12
+E52	Chrysopogon nigritanus	Poaceae	Q15513123	210024 Vétiver ouest-africain	espèce de la matière « Vétiver ouest-africain » (huile_essentielle), règle du 15.12
+E53	Cinnamomum verum	Lauraceae	Q370239	240003 Cannelier de Ceylan	espèce de la matière « Cannelier de Ceylan » (bois_copeaux), règle du 15.12
+E54	Citrus bergamia	Rutaceae	Q109196	30004 Bergamote	espèce de la matière « Bergamote » (huile_essentielle), règle du 15.12
+E55	Citrus limon	Rutaceae	Q500	30002 Citron	espèce de la matière « Citron » (huile_essentielle), règle du 15.12
+E56	Citrus sinensis	Rutaceae	Q3355098	30003 Orange douce	espèce de la matière « Orange douce » (huile_essentielle), règle du 15.12
+E57	Commiphora africana	Burseraceae	Q559137	630016 Commiphora africain	espèce de la matière « Commiphora africain » (resine_brute), règle du 15.12
+E58	Commiphora erythraea	Burseraceae	Q12156690	660743 Opoponax (Absolue)	espèce de la matière « Opoponax (Absolue) » (absolue), règle du 15.12
+E59	Commiphora guidottii	Burseraceae	Q15543983	270010 Opoponax (Myrrhe douce)	espèce de la matière « Opoponax (Myrrhe douce) » (resine_brute), règle du 15.12
+E60	Commiphora wightii	Burseraceae	Q901803	210039 Commiphora	espèce de la matière « Commiphora » (huile_essentielle), règle du 15.12
+E61	Copaifera sp	Fabaceae	Q1115847	480016 Copaifera spp. (copaiba)	espèce de la matière « Copaifera spp. (copaiba) » (resine_brute), règle du 15.12
+E62	Coriandrum sativum	Apiaceae	Q41611	420006 Coriandre	espèce de la matière « Coriandre » (huile_essentielle), règle du 15.12
+E63	Cuminum cyminum	Apiaceae	Q132624	420013 Cumin	espèce de la matière « Cumin » (huile_essentielle), règle du 15.12
+E64	Cupressus sempervirens	Cupressaceae	Q147513	420003 Cyprès	espèce de la matière « Cyprès » (huile_essentielle), règle du 15.12
+E65	Curcuma longa	Zingiberaceae	Q42562	570006 Curcuma	espèce de la matière « Curcuma » (huile_essentielle), règle du 15.12
+E66	Cymbopogon citratus	Poaceae	Q33913	2 Lemongrass / Citronnelle	espèce de la matière « Lemongrass / Citronnelle » (huile_essentielle), règle du 15.12
+E67	Cymbopogon giganteus	Poaceae	Q15515143	210020 Citronnelle africaine	espèce de la matière « Citronnelle africaine » (huile_essentielle), règle du 15.12
+E68	Cymbopogon martinii	Poaceae	Q2671107	420005 Palmarosa	espèce de la matière « Palmarosa » (huile_essentielle), règle du 15.12
+E69	Dalbergia nigra	Fabaceae	Q1076881	510003 Bois de rose (lutherie) — Dalbergia nigra (CITES)	espèce de la matière « Bois de rose (lutherie) — Dalbergia nigra (CITES) » (bois_copeaux), règle du 15.12
+E70	Elettaria cardamomum	Zingiberaceae	Q33466	390005 Cardamome	espèce de la matière « Cardamome » (huile_essentielle), règle du 15.12
+E71	Eryngium foetidum	Apiaceae	Q1146782	210010 Culantro (feuille)	espèce de la matière « Culantro (feuille) » (huile_essentielle), règle du 15.12
+E72	Eucalyptus globulus	Myrtaceae	Q159528	30006 Eucalyptus globulus	espèce de la matière « Eucalyptus globulus » (huile_essentielle), règle du 15.12
+E73	Evernia prunastri	Parmeliaceae	Q904074	1050001 Mousse de Chêne (Oakmoss)	espèce de la matière « Mousse de Chêne (Oakmoss) » (absolue), règle du 15.12
+E74	Ferula galbaniflua	Apiaceae	Q17139625	480029 Ferula galbaniflua (galbanum)	espèce de la matière « Ferula galbaniflua (galbanum) » (resine_brute), règle du 15.12
+E75	Ferula gummosa	Apiaceae	Q4483170	270011 Galbanum	espèce de la matière « Galbanum » (resine_brute), règle du 15.12
+E76	Foeniculum vulgare	Apiaceae	Q43511	60005 Fenouil	espèce de la matière « Fenouil » (huile_essentielle), règle du 15.12
+E77	Fragaria vesca	Rosaceae	Q146684	660889 Fraise des bois	espèce de la matière « Fraise des bois » (bois_copeaux), règle du 15.12
+E78	Glycyrrhiza glabra	Fabaceae	Q257106	570001 Réglisse	espèce de la matière « Réglisse » (huile_essentielle), règle du 15.12
+E79	Guaiacum officinale	Zygophyllaceae	Q2051175	210011 Gaïac (bois)	espèce de la matière « Gaïac (bois) » (huile_essentielle), règle du 15.12
+E80	Guaiacum sanctum	Zygophyllaceae	Q2248958	510002 Gaïac — Guaiacum sanctum (proxy)	espèce de la matière « Gaïac — Guaiacum sanctum (proxy) » (bois_copeaux), règle du 15.12
+E81	Helichrysum italicum	Asteraceae	Q1587861	420011 Immortelle	espèce de la matière « Immortelle » (absolue), règle du 15.12
+E82	Hibiscus sabdariffa	Malvaceae	Q319390	630005 Bissap (Hibiscus)	espèce de la matière « Bissap (Hibiscus) » (absolue), règle du 15.12
+E83	Hyptis suaveolens	Lamiaceae	Q2235341	210022 Hyptis (menthe sauvage)	espèce de la matière « Hyptis (menthe sauvage) » (huile_essentielle), règle du 15.12
+E84	Illicium verum	Illiciaceae	Q2878644	420012 Anis étoilé	espèce de la matière « Anis étoilé » (huile_essentielle), règle du 15.12
+E85	Jasminum grandiflorum	Oleaceae	Q2718279	30011 Jasmin grandiflorum	espèce de la matière « Jasmin grandiflorum » (absolue), règle du 15.12
+E86	Jasminum officinale	Oleaceae	Q515610	750009 Jasmin commun	espèce de la matière « Jasmin commun » (absolue), règle du 15.12
+E87	Jasminum polyanthum	Oleaceae	Q282635	750010 Jasmin polyanthum	espèce de la matière « Jasmin polyanthum » (absolue), règle du 15.12
+E88	Juglans neotropica	Juglandaceae	Q6304900	1890006 Nogal Colombien	espèce de la matière « Nogal Colombien » (bois_copeaux), règle du 15.12
+E89	Juniperus virginiana	Cupressaceae	Q157522	600013 Cèdre de Virginie	espèce de la matière « Cèdre de Virginie » (bois_copeaux), règle du 15.12
+E90	Laurus nobilis	Lauraceae	Q26006	570009 Laurier noble	espèce de la matière « Laurier noble » (huile_essentielle), règle du 15.12
+E91	Lavandula stoechas	Lamiaceae	Q1342976	750008 Lavande stoechade	espèce de la matière « Lavande stoechade » (huile_essentielle), règle du 15.12
+E92	Leonotis leonurus	Lamiaceae	Q2583942	150014 Wild Dagga	espèce de la matière « Wild Dagga » (huile_essentielle), règle du 15.12
+E93	Leonotis nepetifolia	Lamiaceae	Q2512194	150018 Klip Dagga	espèce de la matière « Klip Dagga » (huile_essentielle), règle du 15.12
+E94	Lippia alba	Verbenaceae	Q10954705	3 Lippia alba	espèce de la matière « Lippia alba » (huile_essentielle), règle du 15.12
+E95	Lippia multiflora	Verbenaceae	Q15434299	210019 Lippia africaine	espèce de la matière « Lippia africaine » (huile_essentielle), règle du 15.12
+E96	Lippia origanoides	Verbenaceae	Q15433814	210007 Origan colombien	espèce de la matière « Origan colombien » (huile_essentielle), règle du 15.12
+E97	Liquidambar orientalis	Altingiaceae	Q2093169	240005 Styrax liquide	espèce de la matière « Styrax liquide » (resine_brute), règle du 15.12
+E98	Malva moschata	Malvaceae	Q157920	510008 Musk mallow (Malva moschata) — note patrimoniale	espèce de la matière « Musk mallow (Malva moschata) — note patrimoniale » (absolue), règle du 15.12
+E99	Matricaria chamomilla	Asteraceae	Q28437	420010 Camomille allemande	espèce de la matière « Camomille allemande » (absolue), règle du 15.12
+E100	Melaleuca alternifolia	Myrtaceae	Q782073	390004 Tea tree	espèce de la matière « Tea tree » (huile_essentielle), règle du 15.12
+E101	Melaleuca quinquenervia	Myrtaceae	Q1813408	570004 Niaouli	espèce de la matière « Niaouli » (huile_essentielle), règle du 15.12
+E102	Mentha piperita	Lamiaceae	Q102165594	30005 Menthe poivrée	espèce de la matière « Menthe poivrée » (huile_essentielle), règle du 15.12
+E103	Mentha pulegium	Lamiaceae	Q161235	480002 Poleo	espèce de la matière « Poleo » (huile_essentielle), règle du 15.12
+E104	Mentha spicata	Lamiaceae	Q160114	5 Menthe verte	espèce de la matière « Menthe verte » (huile_essentielle), règle du 15.12
+E105	Myrtus communis	Myrtaceae	Q6122027	570005 Myrte	espèce de la matière « Myrte » (huile_essentielle), règle du 15.12
+E106	Nymphaea caerulea	Nymphaeaceae	Q148880	150013 Lotus Bleu	espèce de la matière « Lotus Bleu » (absolue), règle du 15.12
+E107	Ocimum basilicum	Lamiaceae	Q38859	4 Basilic	espèce de la matière « Basilic » (huile_essentielle), règle du 15.12
+E108	Ocimum canum	Lamiaceae	Q50853942	300002 Basilic africain	espèce de la matière « Basilic africain » (huile_essentielle), règle du 15.12
+E109	Ocimum gratissimum	Lamiaceae	Q2355390	210021 Basilic clou de girofle	espèce de la matière « Basilic clou de girofle » (huile_essentielle), règle du 15.12
+E110	Origanum vulgare	Lamiaceae	Q134283	6 Origan	espèce de la matière « Origan » (huile_essentielle), règle du 15.12
+E111	Osmanthus fragrans	Oleaceae	Q1209922	600021 Osmanthus	espèce de la matière « Osmanthus » (absolue), règle du 15.12
+E112	Passiflora incarnata	Passifloraceae	Q128939	150017 Passiflore	espèce de la matière « Passiflore » (huile_essentielle), règle du 15.12
+E113	Pelargonium graveolens	Geraniaceae	Q164306	30016 Géranium rosat	espèce de la matière « Géranium rosat » (huile_essentielle), règle du 15.12
+E114	Pimenta dioica	Myrtaceae	Q158468	210014 Pimenta dioica (allspice)	espèce de la matière « Pimenta dioica (allspice) » (huile_essentielle), règle du 15.12
+E115	Pimenta racemosa	Myrtaceae	Q812057	1 West Indian Bay / Bay rum tree	espèce de la matière « West Indian Bay / Bay rum tree » (huile_essentielle), règle du 15.12
+E116	Pimpinella anisum	Apiaceae	Q28692	570011 Anis vert	espèce de la matière « Anis vert » (huile_essentielle), règle du 15.12
+E117	Pinus edulis	Pinaceae	Q133096	450006 Pin Pinyon	espèce de la matière « Pin Pinyon » (huile_essentielle), règle du 15.12
+E118	Pinus montezumae	Pinaceae	Q1640268	480008 Ocote	espèce de la matière « Ocote » (resine_brute), règle du 15.12
+E119	Pinus sylvestris	Pinaceae	Q133128	390003 Pin sylvestre	espèce de la matière « Pin sylvestre » (bois_copeaux), règle du 15.12
+E120	Piper aduncum	Piperaceae	Q3281616	210008 Matico (Piper)	espèce de la matière « Matico (Piper) » (huile_essentielle), règle du 15.12
+E121	Plumeria rubra	Apocynaceae	Q1097328	450002 Cacaloxochitl	espèce de la matière « Cacaloxochitl » (huile_essentielle), règle du 15.12
+E122	Pogostemon cablin	Lamiaceae	Q257757	30012 Patchouli	espèce de la matière « Patchouli » (huile_essentielle), règle du 15.12
+E123	Protium copal	Burseraceae	Q15546961	690043 Copal Santo	espèce de la matière « Copal Santo » (resine_brute), règle du 15.12
+E124	Protium sp	Burseraceae	Q1370297	480017 Protium spp. (copal)	espèce de la matière « Protium spp. (copal) » (resine_brute), règle du 15.12
+E125	Psidium guajava	Myrtaceae	Q166843	210028 Feuille de goyave	espèce de la matière « Feuille de goyave » (huile_essentielle), règle du 15.12
+E126	Pterocarpus santalinus	Fabaceae	Q2392887	510004 Bois de santal rouge — Pterocarpus santalinus	espèce de la matière « Bois de santal rouge — Pterocarpus santalinus » (bois_copeaux), règle du 15.12
+E127	Rosa canina	Rosaceae	Q146066	750002 Rosier des chiens	espèce de la matière « Rosier des chiens » (absolue), règle du 15.12
+E128	Rosa gallica	Rosaceae	Q157668	750001 Rose de Provins	espèce de la matière « Rose de Provins » (absolue), règle du 15.12
+E129	Rosa moschata	Rosaceae	Q141182	750003 Rosier musqué	espèce de la matière « Rosier musqué » (absolue), règle du 15.12
+E130	Rosa × alba	Rosaceae	Q478530	750004 Rose blanche	espèce de la matière « Rose blanche » (absolue), règle du 15.12
+E131	Rosa × centifolia	Rosaceae	Q640505	720006 Rose de Mai	espèce de la matière « Rose de Mai » (absolue), règle du 15.12
+E132	Rosmarinus officinalis	Lamiaceae	Q122679	30007 Romarin	espèce de la matière « Romarin » (huile_essentielle), règle du 15.12
+E133	Ruta graveolens	Rutaceae	Q25062	480001 Ruda	espèce de la matière « Ruda » (huile_essentielle), règle du 15.12
+E134	Salvia apiana	Lamiaceae	Q899812	450007 Sauge Blanche	espèce de la matière « Sauge Blanche » (huile_essentielle), règle du 15.12
+E135	Salvia sclarea	Lamiaceae	Q157872	390002 Sauge sclarée	espèce de la matière « Sauge sclarée » (huile_essentielle), règle du 15.12
+E136	Santalum album	Santalaceae	Q210858	30013 Bois de Santal	espèce de la matière « Bois de Santal » (bois_copeaux), règle du 15.12
+E137	Santalum spicatum	Santalaceae	Q3018287	240001 Sandalwood australien	espèce de la matière « Sandalwood australien » (bois_copeaux), règle du 15.12
+E138	Satureja montana	Lamiaceae	Q160186	60006 Sarriette	espèce de la matière « Sarriette » (huile_essentielle), règle du 15.12
+E139	Sceletium tortuosum	Aizoaceae	Q933587	150016 Kanna	espèce de la matière « Kanna » (huile_essentielle), règle du 15.12
+E140	Securidaca longepedunculata	Polygalaceae	Q104375799	210025 Violet tree (racine)	espèce de la matière « Violet tree (racine) » (huile_essentielle), règle du 15.12
+E141	Senegalia senegal	Fabaceae	Q23055621	510005 Gomme arabique — Senegalia senegal (filière fragile)	espèce de la matière « Gomme arabique — Senegalia senegal (filière fragile) » (resine_brute), règle du 15.12
+E142	Spartium junceum	Fabaceae	Q910358	570002 Genêt	espèce de la matière « Genêt » (huile_essentielle), règle du 15.12
+E143	Syzygium aromaticum	Myrtaceae	Q26736	240004 Giroflier	espèce de la matière « Giroflier » (absolue), règle du 15.12
+E144	Tagetes minuta	Asteraceae	Q599870	210009 Tagète (huile)	espèce de la matière « Tagète (huile) » (huile_essentielle), règle du 15.12
+E145	Talauma mexicana	Magnoliaceae	Q50871344	480014 Yoloxóchitl	espèce de la matière « Yoloxóchitl » (absolue), règle du 15.12
+E146	Taxodium mucronatum	Cupressaceae	Q1429751	450011 Ahuehuete	espèce de la matière « Ahuehuete » (huile_essentielle), règle du 15.12
+E147	Theobroma cacao	Malvaceae	Q42385	450013 Cacao	espèce de la matière « Cacao » (huile_essentielle), règle du 15.12
+E148	Thymus vulgaris	Lamiaceae	Q148668	60001 Thym	espèce de la matière « Thym » (huile_essentielle), règle du 15.12
+E149	Trachyspermum ammi	Apiaceae	Q413254	60007 Ajowan	espèce de la matière « Ajowan » (huile_essentielle), règle du 15.12
+E150	Turnera diffusa	Passifloraceae	Q932516	150012 Damiana	espèce de la matière « Damiana » (huile_essentielle), règle du 15.12
+E151	Vachellia farnesiana	Fabaceae	Q158014	690080 Cassie (Absolue)	espèce de la matière « Cassie (Absolue) » (absolue), règle du 15.12
+E152	Valeriana edulis	Caprifoliaceae	Q15396643	450004 Valériane mexicaine	espèce de la matière « Valériane mexicaine » (huile_essentielle), règle du 15.12
+E153	Vepris lanceolata	Rutaceae	Q3643970	660896 White ironwood	espèce de la matière « White ironwood » (bois_copeaux), règle du 15.12
+E154	Vitellaria paradoxa	Sapotaceae	Q1348567	630006 Karité	espèce de la matière « Karité » (beurre_vegetal), règle du 15.12
+E155	Xylopia aethiopica	Annonaceae	Q2717116	210018 Poivre de Guinée (fruit)	espèce de la matière « Poivre de Guinée (fruit) » (huile_essentielle), règle du 15.12
