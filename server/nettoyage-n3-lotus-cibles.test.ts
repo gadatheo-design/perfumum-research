@@ -7,7 +7,14 @@
  * - 3 lignes restent telles quelles (540022, 540033 : toujours sautées ; le labdanum : 690088) ;
  * - 218 lignes avant et après ; 7 cibles vides restent, chacune nommée.
  *
- * Aucune base : le test ne lit que les deux fichiers.
+ * Complément du 17.12 (des QID qui ne sont pas la plante) : quatre cibles sont vidées, chacune
+ * avec sa raison — Q165137 (Prunus avium, porté par la rose de Damas), Q193178 (un parti
+ * politique), Q165145 (Quercus robur, porté par la feuille d'oranger), Q311117 (Senna, porté par
+ * le copal) ; chaque ligne de n3-cibles-fausses.tsv a une cible vide ; aucune fiche d'espèce E ne
+ * reçoit un taxon de plante dont le P225 n'est pas son binôme (n3-qid-natures.tsv), sauf le
+ * synonyme du vétiver, nommé.
+ *
+ * Aucune base : le test ne lit que des fichiers.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -29,6 +36,14 @@ const CLES_N2 = new Set(lire("deploy/nettoyage/n2/n2-creations.tsv").lignes.map(
 const parQid = new Map(CIBLES.lignes.map(l => [l.QID, l]));
 const CLE = /^E\d{2,3}$/;
 
+/** Complément du 17.12 : les cibles vidées parce que le QID n'est pas la plante de la fiche. */
+const VIDEES_COMPLEMENT: Record<string, RegExp> = {
+  Q165137: /^Q165137 est Prunus avium, porté à tort par la rose de Damas ; aucune cible$/,
+  Q193178: /^Q193178 est un parti politique .*pas Rosa × damascena.* ; aucune cible$/,
+  Q165145: /^Q165145 est Quercus robur, porté à tort par la feuille d'oranger 1860004 ; aucune cible$/,
+  Q311117: /^Q311117 est Senna .*porté à tort par le copal 150009 ; aucune cible$/,
+};
+
 describe("lot N3a : n2-lotus-cibles.tsv suit n3-lotus-cibles-maj.tsv", () => {
   it("218 lignes, mêmes colonnes, un QID par ligne", () => {
     expect(CIBLES.entetes).toEqual(["QID", "fiche cible", "fiches lues", "règle", "couples nouveaux attendus"]);
@@ -45,6 +60,8 @@ describe("lot N3a : n2-lotus-cibles.tsv suit n3-lotus-cibles-maj.tsv", () => {
       const l = parQid.get(m.QID);
       expect(l, m.QID).toBeDefined();
       expect(CLES_N3.has(m["nouvelle cible"]), `${m.QID} : ${m["nouvelle cible"]} n'est pas une clé de n3-creations.tsv`).toBe(true);
+      // Complément du 17.12 : Q311117 (Senna) n'est pas le copal ; sa cible est vidée (cas suivants).
+      if (m.QID in VIDEES_COMPLEMENT) continue;
       expect({ qid: m.QID, cible: l!["fiche cible"], regle: l!["règle"], lues: l!["fiches lues"], couples: l!["couples nouveaux attendus"] }).toEqual({
         qid: m.QID,
         cible: m["nouvelle cible"],
@@ -69,9 +86,10 @@ describe("lot N3a : n2-lotus-cibles.tsv suit n3-lotus-cibles-maj.tsv", () => {
     expect(parQid.get("Q92908068")!["règle"]).toContain("540022");
   });
 
-  it("sept cibles vides restent, chacune nommée ; toute clé du fichier vient d'une annexe", () => {
+  it("onze cibles vides, chacune nommée ; toute clé du fichier vient d'une annexe", () => {
     const vides = CIBLES.lignes.filter(l => !l["fiche cible"]).map(l => l.QID).sort();
-    expect(vides).toEqual(["Q1064573", "Q1267255", "Q15577996", "Q156537", "Q81214", "Q90461627", "Q92908068"]);
+    // Sept cibles vides du lot N2, et les quatre du complément du 17.12.
+    expect(vides).toEqual(["Q1064573", "Q1267255", "Q15577996", "Q156537", "Q165137", "Q165145", "Q193178", "Q311117", "Q81214", "Q90461627", "Q92908068"]);
     for (const l of CIBLES.lignes) {
       const c = l["fiche cible"];
       if (CLE.test(c)) expect(CLES_N2.has(c) || CLES_N3.has(c), `${l.QID} : clé ${c} absente des annexes`).toBe(true);
@@ -88,5 +106,56 @@ describe("lot N3a : n2-lotus-cibles.tsv suit n3-lotus-cibles-maj.tsv", () => {
     expect(cibles.get("Q102165594")?.cible).toBe("E102");
     expect(cibles.get("Q26811")).toEqual({ cible: "E44", regle: expect.stringContaining("Carum carvi") });
     expect(cibles.get("Q789800")?.cible).toBe("690088");
+  });
+});
+
+describe("lot N3a, complément du 17.12 : aucune cible pour un QID qui n'est pas la plante", () => {
+  const NATURES = lire("deploy/nettoyage/n3/n3-qid-natures.tsv").lignes;
+  const natureDe = new Map(NATURES.map(n => [n.QID, n]));
+  const binomes = new Map(
+    [...lire("deploy/nettoyage/n2/n2-creations.tsv").lignes, ...lire("deploy/nettoyage/n3/n3-creations.tsv").lignes].map(l => [l["clé"], l["nom et nom latin"]])
+  );
+  const norm = (s: string) => s.replace(/×/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+
+  it("les quatre cibles vidées : cible vide, raison dite, aucun couple attendu", () => {
+    for (const [qid, regle] of Object.entries(VIDEES_COMPLEMENT)) {
+      const l = parQid.get(qid)!;
+      expect(l, qid).toBeDefined();
+      expect(l["fiche cible"], qid).toBe("");
+      expect(l["règle"], qid).toMatch(regle);
+      expect(l["couples nouveaux attendus"], qid).toBe("0");
+    }
+    // Q193178 n'a pas de P225 : il ne désigne pas Rosa × damascena, et E02 reste sans composition LOTUS.
+    expect(natureDe.get("Q193178")).toMatchObject({ P225: "", taxon: "non", plante: "non" });
+    expect(CIBLES.lignes.filter(l => l["fiche cible"] === "E02")).toEqual([]);
+    const cibles = lireCiblesLotus();
+    expect(cibles.get("Q165137")).toEqual({ cible: "", regle: "Q165137 est Prunus avium, porté à tort par la rose de Damas ; aucune cible" });
+  });
+
+  it("chaque ligne de n3-cibles-fausses.tsv a une cible vide : la seconde application ne repose rien", () => {
+    const fausses = lire("deploy/nettoyage/n3/n3-cibles-fausses.tsv").lignes;
+    expect(fausses.map(f => f.QID)).toEqual(["Q165137", "Q165145"]);
+    for (const f of fausses) expect(parQid.get(f.QID)?.["fiche cible"], f.QID).toBe("");
+  });
+
+  it("540022 et 540033 gardent leur cible : Q469652 et Q585844, qu'elles recevront de leurs matières", () => {
+    expect(parQid.get("Q469652")).toMatchObject({ "fiche cible": "540022", "règle": "seule fiche du taxon" });
+    expect(parQid.get("Q585844")).toMatchObject({ "fiche cible": "540033", "règle": "seule fiche du taxon" });
+    expect(natureDe.get("Q469652")).toMatchObject({ P225: "Liquidambar styraciflua", plante: "oui" });
+    expect(natureDe.get("Q585844")).toMatchObject({ P225: "Piper auritum", plante: "oui" });
+  });
+
+  it("aucune fiche d'espèce E ne reçoit un taxon de plante dont le P225 n'est pas son binôme (sauf le synonyme du vétiver)", () => {
+    const ecarts: string[] = [];
+    for (const l of CIBLES.lignes) {
+      const cle = l["fiche cible"];
+      const n = natureDe.get(l.QID);
+      if (!CLE.test(cle) || n?.plante !== "oui") continue;
+      const b = norm(binomes.get(cle) ?? "");
+      const noms = n.P225.split(" | ").map(norm);
+      if (!noms.some(p => p === b || p.startsWith(`${b} `))) ecarts.push(`${l.QID} → ${cle} : P225 « ${n.P225} », binôme « ${binomes.get(cle)} »`);
+    }
+    // Vetiveria zizanioides est le basionyme de Chrysopogon zizanioides : la même plante.
+    expect(ecarts).toEqual(["Q87591390 → E12 : P225 « Vetiveria zizanioides », binôme « Chrysopogon zizanioides »"]);
   });
 });

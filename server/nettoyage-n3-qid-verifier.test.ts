@@ -128,4 +128,11 @@ describe("lot N3a : le fichier versionné n3-qid-verifies.tsv", () => {
       expect(v["détail"]).not.toBe("");
     }
   });
+
+  it("E68 (complément du 17.12, décision de Ted) : « Cymbopogon martini », la graphie de Wikidata et de POWO, « ok » avec Q2671107", () => {
+    const e68 = verifies.find(v => v["clé"] === "E68");
+    expect(e68).toMatchObject({ "binôme": "Cymbopogon martini", "QID retenu": "Q2671107", verdict: "ok" });
+    const creation = verificateur.lireTsvN3("n3-creations.tsv").find((l: Record<string, string>) => l["clé"] === "E68");
+    expect(creation["nom et nom latin"]).toBe("Cymbopogon martini");
+  });
 });
