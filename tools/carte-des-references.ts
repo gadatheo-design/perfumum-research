@@ -40,7 +40,7 @@ const JOURNAUX: Record<string, string> = {
   modification_history: "historique des modifications : garder la trace d'une fiche disparue",
   descriptor_link_audit_log: "journal d'audit des liens de descripteurs",
   fusions: "lot N2 : trace des fusions ; la fiche absorbée n'existe plus, la gardée est suivie à part",
-  nettoyage_cles: "lot N2 : clés des fiches créées par le nettoyage (E01 à E18), suivies à travers fusions",
+  nettoyage_cles: "lots N2 et N3 : clés des fiches créées par le nettoyage (E01 à E18 au lot N2, E19 à E155 au lot N3), suivies à travers fusions",
 };
 
 /** Tables de travail des lots L2 et L3 (migrations de deploy/schema/migrations/) et l'archive. */
