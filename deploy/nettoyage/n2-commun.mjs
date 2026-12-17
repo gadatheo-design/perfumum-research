@@ -5,16 +5,21 @@
  *   (fichiers séparés par des tabulations, une ligne d'en-tête) ;
  * - les clés E01 à E18 des fiches d'espèce créées par le lot (E19 à E155 au
  *   lot N3 : deux ou trois chiffres), lues dans nettoyage_cles ;
- * - la trace des fusions (table fusions).
+ * - la trace des fusions (table fusions) ;
+ * - les annexes (lot N3) : n2-creations et n2-rattachements lisent celle du lot
+ *   N2 (deploy/nettoyage/n2/) par défaut, celle du lot N3 avec --annexe=n3.
  */
 import { readFileSync } from "node:fs";
+import { ORIGINE_N2 } from "./fusionner.mjs";
+import { lireVerifies } from "./n3-qid-verifier.mjs";
 
 export const DOSSIER = new URL("./n2/", import.meta.url);
 export const CLE_E = /^E\d{2,3}$/;
+export const ORIGINE_N3 = "nettoyage-N3";
 
 /** Lit un fichier de l'annexe : une ligne par décision, champs nommés par l'en-tête. */
-export function lireTsv(nom) {
-  const texte = readFileSync(new URL(nom, DOSSIER), "utf8").replace(/\r/g, "");
+export function lireTsv(nom, dossier = DOSSIER) {
+  const texte = readFileSync(new URL(nom, dossier), "utf8").replace(/\r/g, "");
   const [tete, ...corps] = texte.split("\n").filter(l => l.trim() !== "");
   const entetes = tete.split("\t");
   return corps.map(l => {
@@ -23,17 +28,70 @@ export function lireTsv(nom) {
   });
 }
 
-/** Options d'un script n2 : --liste (défaut), --appliquer, --json, --famille=… */
+/** Options d'un script n2 : --liste (défaut), --appliquer, --json, --famille=…, --annexe=n2|n3 */
 export function lireOptionsN2(argv, permises = []) {
-  const options = { appliquer: false, json: false, famille: null, inconnues: [] };
+  const options = { appliquer: false, json: false, famille: null, annexe: "n2", inconnues: [] };
   for (const a of argv) {
     if (a === "--liste") continue;
     else if (a === "--appliquer") options.appliquer = true;
     else if (a === "--json") options.json = true;
     else if (a.startsWith("--famille=") && permises.includes("--famille")) options.famille = a.slice("--famille=".length);
+    else if (a.startsWith("--annexe=") && permises.includes("--annexe") && ANNEXES[a.slice("--annexe=".length)]) options.annexe = a.slice("--annexe=".length);
     else options.inconnues.push(a);
   }
   return options;
+}
+
+/**
+ * Les annexes que lisent n2-creations et n2-rattachements : leur dossier, leurs fichiers,
+ * l'origine écrite dans plante_rattachements, la note des fiches d'espèce créées. Le lot N3
+ * n'a ni suppressions ni homonymes listés ; ses créations lisent le QID vérifié
+ * (n3-qid-verifies.tsv, n3-qid-verifier.mjs).
+ */
+export const ANNEXES = {
+  n2: {
+    nom: "n2",
+    lot: "N2",
+    dossier: DOSSIER,
+    origine: ORIGINE_N2,
+    creations: "n2-creations.tsv",
+    rattachements: "n2-plantes-rattachements.tsv",
+    suppressions: "n2-suppressions.tsv",
+    homonymes: "n2-homonymes-attendus.tsv",
+    qidVerifies: null,
+    note: "Fiche d'espèce créée par le nettoyage (lot N2, 15.12.2026) pour rattacher ses matières premières et ses variétés.",
+  },
+  n3: {
+    nom: "n3",
+    lot: "N3",
+    dossier: new URL("./n3/", import.meta.url),
+    origine: ORIGINE_N3,
+    creations: "n3-creations.tsv",
+    rattachements: "n3-rattachements.tsv",
+    suppressions: null,
+    homonymes: null,
+    qidVerifies: "n3-qid-verifies.tsv",
+    note: "Fiche d'espèce créée par le nettoyage (lot N3, 17.12.2026)",
+  },
+};
+
+/** L'annexe nommée, avec `lire(fichier)` (un fichier absent de l'annexe : aucune ligne). */
+export function annexe(nom = "n2") {
+  const a = ANNEXES[nom];
+  if (!a) throw new Error(`annexe « ${nom} » inconnue (n2 ou n3)`);
+  return {
+    ...a,
+    lire: fichier => (fichier ? lireTsv(fichier, a.dossier) : []),
+    /** Les QID vérifiés de l'annexe : clé → { qid (vide hors « ok »), verdict } ; null sans fichier prévu. */
+    qid: () => {
+      if (!a.qidVerifies) return null;
+      try {
+        return lireVerifies(a.dossier);
+      } catch (e) {
+        throw new Error(`${a.qidVerifies} illisible (${e.message}) : lancer d'abord node deploy/nettoyage/n3-qid-verifier.mjs --ecrire`);
+      }
+    },
+  };
 }
 
 /** La fiche qu'une clé E désigne (nettoyage_cles), ou null. */
@@ -51,7 +109,7 @@ export async function resoudre(conn, valeur, table = "plants") {
   if (!v) return { id: null, cle: null, motif: null };
   if (CLE_E.test(v)) {
     const f = await ficheDeCle(conn, v);
-    if (!f) return { id: null, cle: v, motif: `clé ${v} absente de nettoyage_cles : lancer d'abord n2-creations` };
+    if (!f) return { id: null, cle: v, motif: `clé ${v} absente de nettoyage_cles : lancer d'abord n2-creations${Number(v.slice(1)) > 18 ? " --annexe=n3" : ""}` };
     if (f.table !== table) return { id: null, cle: v, motif: `clé ${v} : fiche de ${f.table}, pas de ${table}` };
     return { id: f.id, cle: v, motif: null };
   }
