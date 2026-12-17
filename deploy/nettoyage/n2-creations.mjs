@@ -2,7 +2,7 @@
 /**
  * Lot N2, étape 4 : les 18 fiches d'espèce (E01 à E18) de n2-creations.tsv.
  *
- *   node deploy/nettoyage/n2-creations.mjs [--liste|--appliquer] [--json]
+ *   node deploy/nettoyage/n2-creations.mjs [--liste|--appliquer] [--json] [--annexe=n3]
  *
  * Chaque fiche : nom et nom latin = le binôme ; famille du fichier ; règne
  * Plantae ; aucun type de matière ; catégorie de la première matière qui lui
@@ -18,11 +18,16 @@
  *   - supprime (n2-suppressions.tsv, table plants) : « supprimée » ;
  *   - liste pour cette clé dans n2-homonymes-attendus.tsv : « listée ».
  * Chaque création dit ses homonymes attendus, avec leur cas.
+ *
+ * Lot N3 (17.12) : --annexe=n3 lit deploy/nettoyage/n3/ (n3-creations.tsv,
+ * n3-rattachements.tsv ; ni suppressions ni homonymes listés). La fiche reçoit
+ * le QID de n3-qid-verifies.tsv si son verdict est « ok », sinon NULL ; sa note
+ * est celle du lot N3. Sans option, l'annexe du lot N2, comme avant.
  */
 import { enTransaction, lancer, ouvrir } from "./commun.mjs";
-import { ficheDeCle, lireOptionsN2, lireTsv } from "./n2-commun.mjs";
+import { ANNEXES, annexe as lireAnnexe, ficheDeCle, lireOptionsN2 } from "./n2-commun.mjs";
 
-export const NOTE = "Fiche d'espèce créée par le nettoyage (lot N2, 15.12.2026) pour rattacher ses matières premières et ses variétés.";
+export const NOTE = ANNEXES.n2.note;
 
 async function categorieDe(conn, cle, rattachements) {
   const ordre = [
@@ -49,16 +54,28 @@ function homonymesAttendus(cle, { rattachements, suppressions, homonymes }) {
   return attendus;
 }
 
-export async function executer(conn, { appliquer = false, decisions = {} } = {}) {
-  const lignes = decisions.creations ?? lireTsv("n2-creations.tsv");
-  const rattachements = decisions.rattachements ?? lireTsv("n2-plantes-rattachements.tsv");
-  const suppressions = decisions.suppressions ?? lireTsv("n2-suppressions.tsv");
-  const homonymes = decisions.homonymes ?? lireTsv("n2-homonymes-attendus.tsv");
-  const sortie = { ecrit: false, aCreer: 0, creees: 0, dejaCreees: 0, signalees: 0, fiches: [] };
+/** Le QID qu'une clé recevra : { qid, motif } (qid null et motif quand il n'y en a pas). */
+function qidDeCle(cle, verifies, fichier) {
+  if (!verifies) return { qid: null, motif: null };
+  const v = verifies.get(cle);
+  if (!v) return { qid: null, motif: `clé absente de ${fichier}` };
+  if (v.verdict !== "ok" || !v.qid) return { qid: null, motif: `verdict « ${v.verdict} »` };
+  return { qid: v.qid, motif: null };
+}
+
+export async function executer(conn, { appliquer = false, decisions = {}, annexe = "n2" } = {}) {
+  const a = lireAnnexe(annexe);
+  const lignes = decisions.creations ?? a.lire(a.creations);
+  const rattachements = decisions.rattachements ?? a.lire(a.rattachements);
+  const suppressions = decisions.suppressions ?? a.lire(a.suppressions);
+  const homonymes = decisions.homonymes ?? a.lire(a.homonymes);
+  const verifies = a.qidVerifies ? (decisions.qidVerifies ?? a.qid()) : null;
+  const sortie = { ecrit: false, annexe: a.nom, fichier: a.creations, aCreer: 0, creees: 0, dejaCreees: 0, signalees: 0, avecQid: 0, sansQid: 0, fiches: [] };
   for (const l of lignes) {
     const cle = l["clé"];
     const nom = l["nom et nom latin"];
     const fiche = { cle, nom, famille: l.famille, etat: null, id: null, categorie: null, motif: null, homonymesAttendus: [], homonymesBloquants: [] };
+    if (verifies) Object.assign(fiche, (({ qid, motif }) => ({ qid, qidMotif: motif }))(qidDeCle(cle, verifies, a.qidVerifies)));
     sortie.fiches.push(fiche);
     const deja = await ficheDeCle(conn, cle);
     if (deja) {
@@ -81,13 +98,14 @@ export async function executer(conn, { appliquer = false, decisions = {} } = {})
         etat: "signalee",
         motif:
           `une fiche porte déjà ce nom : ${fiche.homonymesBloquants.map(h => `${h.id} ${h.nom}`).join(", ")} ; ` +
-          "ni rattachée à cette clé, ni supprimée, ni listée dans n2-homonymes-attendus.tsv ; décision à revoir, rien de créé",
+          `ni rattachée à cette clé, ni supprimée, ni listée dans ${a.homonymes ?? "un fichier d'homonymes attendus (aucun pour cette annexe)"} ; décision à revoir, rien de créé`,
       });
       sortie.signalees++;
       continue;
     }
     const { categorie, depuis } = await categorieDe(conn, cle, rattachements);
     Object.assign(fiche, { categorie, depuisFiche: depuis });
+    if (verifies) sortie[fiche.qid ? "avecQid" : "sansQid"]++;
     if (!appliquer) {
       fiche.etat = "a-creer";
       sortie.aCreer++;
@@ -96,8 +114,8 @@ export async function executer(conn, { appliquer = false, decisions = {} } = {})
     fiche.id = await enTransaction(conn, async c => {
       const [ins] = await c.query(
         `INSERT INTO plants (name, latin_name, family, kingdom, category, material_type, validation_status, wikidata_qid, notes)
-         VALUES (?, ?, ?, 'Plantae', ?, NULL, 'brouillon', NULL, ?)`,
-        [nom, nom, l.famille || null, categorie, NOTE]
+         VALUES (?, ?, ?, 'Plantae', ?, NULL, 'brouillon', ?, ?)`,
+        [nom, nom, l.famille || null, categorie, fiche.qid ?? null, a.note]
       );
       await c.query("INSERT INTO nettoyage_cles (cle, table_nom, ligne_id) VALUES (?, 'plants', ?)", [cle, ins.insertId]);
       return ins.insertId;
@@ -112,30 +130,33 @@ export async function executer(conn, { appliquer = false, decisions = {} } = {})
 const cas = h => (h.cas === "listée" && h.raison ? `listée : ${h.raison}` : h.cas);
 const attendus = f => (f.homonymesAttendus?.length ? ` ; homonymes attendus : ${f.homonymesAttendus.map(h => `${h.id} ${h.nom} (${cas(h)})`).join(", ")}` : "");
 
+const qid = f => (!("qid" in f) ? "" : f.qid ? ` ; QID ${f.qid}` : ` ; sans QID (${f.qidMotif})`);
+
 export function decrire(r) {
-  const out = ["=== Fiches d'espèce (n2-creations.tsv) ==="];
+  const out = [`=== Fiches d'espèce (${r.fichier ?? "n2-creations.tsv"}) ===`];
   for (const f of r.fiches) {
     if (f.etat === "deja-creee") out.push(`${f.cle} ${f.nom} : déjà créée (plants ${f.id})`);
     else if (f.etat === "signalee") out.push(`${f.cle} ${f.nom} : SIGNALÉE — ${f.motif}${attendus(f)}`);
     else
       out.push(
-        `${f.cle} ${f.nom} : ${f.etat === "creee" ? `créée (plants ${f.id})` : "à créer"} ; famille ${f.famille || "—"} ; catégorie ${f.categorie}${f.depuisFiche ? ` (celle de ${f.depuisFiche})` : ""}${attendus(f)}`
+        `${f.cle} ${f.nom} : ${f.etat === "creee" ? `créée (plants ${f.id})` : "à créer"} ; famille ${f.famille || "—"} ; catégorie ${f.categorie}${f.depuisFiche ? ` (celle de ${f.depuisFiche})` : ""}${qid(f)}${attendus(f)}`
       );
   }
   out.push(`Total : ${r.creees} créées, ${r.aCreer} à créer, ${r.dejaCreees} déjà créées, ${r.signalees} signalées.`);
+  if (r.avecQid || r.sansQid) out.push(`QID : ${r.avecQid} fiches avec le QID vérifié (« ok »), ${r.sansQid} sans QID.`);
   out.push(r.ecrit ? "Écrit : fiches créées et clés inscrites dans nettoyage_cles." : "Rien n'a été écrit (--liste).");
   return out.join("\n");
 }
 
 lancer(import.meta.url, async () => {
-  const o = lireOptionsN2(process.argv.slice(2));
+  const o = lireOptionsN2(process.argv.slice(2), ["--annexe"]);
   if (o.inconnues.length) {
     console.error(`Options inconnues : ${o.inconnues.join(" ")}`);
     return 2;
   }
   const conn = await ouvrir();
   try {
-    const r = await executer(conn, { appliquer: o.appliquer });
+    const r = await executer(conn, { appliquer: o.appliquer, annexe: o.annexe });
     console.log(o.json ? JSON.stringify(r, null, 2) : decrire(r));
     return r.signalees ? 3 : 0;
   } finally {

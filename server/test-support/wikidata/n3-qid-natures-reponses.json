@@ -1,0 +1,437 @@
+{
+ "enregistre_le": "2026-12-17",
+ "echanges": [
+  {
+   "requete": "SELECT ?item\n  (GROUP_CONCAT(DISTINCT ?nom; separator=\"|\") AS ?noms)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?rang), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?rangs)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?nature), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?natures)\n  (SAMPLE(STRAFTER(STR(?cible), \"http://www.wikidata.org/entity/\")) AS ?redirige)\n  (SAMPLE(?version) AS ?existe)\nWHERE {\n  VALUES ?item { wd:Q165137 wd:Q469652 wd:Q27547 wd:Q1394547 wd:Q193178 wd:Q1077358 wd:Q12826071 }\n  OPTIONAL { ?item wdt:P225 ?nom }\n  OPTIONAL { ?item wdt:P105 ?rang }\n  OPTIONAL { ?item wdt:P31 ?nature }\n  OPTIONAL { ?item owl:sameAs ?cible }\n  OPTIONAL { ?item schema:version ?version }\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1077358"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q12826071"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "246694254"
+     },
+     "redirige": {
+      "type": "literal",
+      "value": "Q500"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1394547"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2575073067"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q112826905"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165137"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Prunus avium"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583239653"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q193178"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2357698014"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q7278"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q469652"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Liquidambar styraciflua"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2569015322"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27547"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Thalasseus sandvicensis"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583356818"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521|Q1040689"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item\n  (GROUP_CONCAT(DISTINCT ?nom; separator=\"|\") AS ?noms)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?rang), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?rangs)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?nature), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?natures)\n  (SAMPLE(STRAFTER(STR(?cible), \"http://www.wikidata.org/entity/\")) AS ?redirige)\n  (SAMPLE(?version) AS ?existe)\nWHERE {\n  VALUES ?item { wd:Q500 }\n  OPTIONAL { ?item wdt:P225 ?nom }\n  OPTIONAL { ?item wdt:P105 ?rang }\n  OPTIONAL { ?item wdt:P31 ?nature }\n  OPTIONAL { ?item owl:sameAs ?cible }\n  OPTIONAL { ?item schema:version ?version }\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q500"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Citrus × limon"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432|Q1306176"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521|Q42621"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583676177"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q7278 wd:Q7432 wd:Q16521 wd:Q42621 wd:Q1040689 wd:Q1306176 wd:Q112826905 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1040689"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "synonym"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "synonyme"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q112826905"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "class of anatomical entity"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "classe d'entité anatomique"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1306176"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "nothospecies"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "nothoespèce"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q16521"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "taxon"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "taxon"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q42621"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "hybrid"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "hybride"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q7278"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "political party"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "parti politique"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q7432"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "species"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "espèce"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q500 wd:Q27547 wd:Q165137 wd:Q193178 wd:Q469652 wd:Q1394547 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1394547"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "lumbricals of the hand"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "muscle lombrical"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165137"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Prunus avium"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "merisier"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q193178"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The Greens – The Green Alternative"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Les Verts - L'Alternative verte"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q469652"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Liquidambar styraciflua"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Liquidambar styraciflua"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27547"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Sandwich Tern"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Sterne caugek"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q500"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Citrus × limon"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "citronnier"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item (GROUP_CONCAT(DISTINCT STRAFTER(STR(?regne), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?regnes)\nWHERE {\n  VALUES ?item { wd:Q500 wd:Q27547 wd:Q165137 wd:Q469652 }\n  VALUES ?regne { wd:Q756 wd:Q879246 wd:Q729 wd:Q764 wd:Q10876 wd:Q10872 }\n  ?item wdt:P171* ?regne .\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165137"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q469652"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27547"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q729"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q500"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    }
+   ]
+  }
+ ]
+}
