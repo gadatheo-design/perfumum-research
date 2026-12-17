@@ -1,0 +1,438 @@
+{
+ "enregistre_le": "2026-12-17",
+ "echanges": [
+  {
+   "requete": "SELECT ?item\n  (GROUP_CONCAT(DISTINCT ?nom; separator=\"|\") AS ?noms)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?rang), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?rangs)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?nature), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?natures)\n  (SAMPLE(STRAFTER(STR(?cible), \"http://www.wikidata.org/entity/\")) AS ?redirige)\n  (SAMPLE(?version) AS ?existe)\nWHERE {\n  VALUES ?item { wd:Q5723577 wd:Q2671107 wd:Q38848577 wd:Q12826071 wd:Q27547 wd:Q147096 wd:Q165145 wd:Q478530 wd:Q155814 wd:Q1115847 wd:Q165137 wd:Q193178 }\n  OPTIONAL { ?item wdt:P225 ?nom }\n  OPTIONAL { ?item wdt:P105 ?rang }\n  OPTIONAL { ?item wdt:P31 ?nature }\n  OPTIONAL { ?item owl:sameAs ?cible }\n  OPTIONAL { ?item schema:version ?version }\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1115847"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q318"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2532746512"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q12826071"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "246694254"
+     },
+     "redirige": {
+      "type": "literal",
+      "value": "Q500"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q147096"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Citrus × aurantium"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2571718852"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q155814"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Artemisia dracunculus"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583273361"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165137"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Prunus avium"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583239653"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165145"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Quercus robur"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521|Q188840"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583252500"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q193178"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q7278"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2357698014"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2671107"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cymbopogon martini"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2567791061"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q38848577"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q478530"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Rosa × alba"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q136343650"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2567837175"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432|Q1306176"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q5723577"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Chamaemelum nobile"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2582198265"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27547"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Thalasseus sandvicensis"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521|Q1040689"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583356818"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item\n  (GROUP_CONCAT(DISTINCT ?nom; separator=\"|\") AS ?noms)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?rang), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?rangs)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?nature), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?natures)\n  (SAMPLE(STRAFTER(STR(?cible), \"http://www.wikidata.org/entity/\")) AS ?redirige)\n  (SAMPLE(?version) AS ?existe)\nWHERE {\n  VALUES ?item { wd:Q500 }\n  OPTIONAL { ?item wdt:P225 ?nom }\n  OPTIONAL { ?item wdt:P105 ?rang }\n  OPTIONAL { ?item wdt:P31 ?nature }\n  OPTIONAL { ?item owl:sameAs ?cible }\n  OPTIONAL { ?item schema:version ?version }\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q500"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Citrus × limon"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432|Q1306176"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521|Q42621"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583676177"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q318 wd:Q7278 wd:Q7432 wd:Q16521 wd:Q42621 wd:Q188840 wd:Q1040689 wd:Q1306176 wd:Q136343650 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1040689"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "synonym"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "synonyme"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1306176"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "nothospecies"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "nothoespèce"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q136343650"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "hybrid taxon"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "taxon hybride"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q188840"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "medicinal plant"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "plante médicinale"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q16521"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "taxon"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "taxon"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q318"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "galaxy"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "galaxie"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q42621"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "hybrid"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "hybride"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q7278"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "political party"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "parti politique"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q7432"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "species"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "espèce"
+     }
+    }
+   ]
+  }
+ ]
+}
