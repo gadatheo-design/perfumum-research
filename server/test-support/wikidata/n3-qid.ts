@@ -10,6 +10,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const FICHIER_REPONSES = path.resolve(process.cwd(), "server/test-support/wikidata/n3-qid-reponses.json");
+/** Complément du 17.12 : ce que désigne un QID (deploy/nettoyage/n3-qid-natures.mjs). */
+export const FICHIER_REPONSES_NATURES = path.resolve(process.cwd(), "server/test-support/wikidata/n3-qid-natures-reponses.json");
 
 export const LIGNES_N3_QID = [
   { "clé": "X1", "binôme attendu": "Chamaemelum nobile", "QID candidats": "Q5723577", attendu: "ok : P225 égal, taxon" },
@@ -23,12 +25,23 @@ export const LIGNES_N3_QID = [
   { "clé": "X9", "binôme attendu": "Rosa × damascena", "QID candidats": "Q165137, Q193178", attendu: "écart : aucun des deux" },
 ];
 
+/** Des QID publics et ce qu'ils désignent, pour la lecture des natures (complément du 17.12). */
+export const QIDS_NATURES = [
+  { qid: "Q165137", attendu: "plante : Prunus avium" },
+  { qid: "Q469652", attendu: "plante : Liquidambar styraciflua" },
+  { qid: "Q27547", attendu: "taxon du règne Animalia (une sterne) : pas une plante" },
+  { qid: "Q1394547", attendu: "pas un taxon (anatomie) : pas une plante" },
+  { qid: "Q193178", attendu: "pas un taxon (parti politique) : pas une plante" },
+  { qid: "Q1077358", attendu: "absent de Wikidata : pas une plante" },
+  { qid: "Q12826071", attendu: "fusionné dans Q500 (Citrus × limon) : une plante" },
+];
+
 export type Echange = { requete: string; reponse: unknown[] };
 export type Enregistrement = { enregistre_le: string; echanges: Echange[] };
 
 /** Rejoue les réponses enregistrées : une requête non enregistrée échoue, rien ne part sur le réseau. */
-export function interrogerEnregistre(): { interroger: (requete: string) => Promise<unknown[]>; demandees: string[] } {
-  const enregistrement = JSON.parse(fs.readFileSync(FICHIER_REPONSES, "utf8")) as Enregistrement;
+export function interrogerEnregistre(fichier = FICHIER_REPONSES): { interroger: (requete: string) => Promise<unknown[]>; demandees: string[] } {
+  const enregistrement = JSON.parse(fs.readFileSync(fichier, "utf8")) as Enregistrement;
   const demandees: string[] = [];
   return {
     demandees,
