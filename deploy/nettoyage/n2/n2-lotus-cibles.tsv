@@ -29,13 +29,13 @@ Q158722	690104	570008	seule fiche du taxon	0
 Q159812	E06	690086	seule fiche du taxon	54
 Q1639832	480013	480013, 540011	fiche d'espèce ou fiche gardée du groupe	0
 Q164609	E13	150011	seule fiche du taxon	51
-Q165137	E02	480024, 750005	fiche d'espèce ou fiche gardée du groupe	224
-Q165145	E08	1860004	seule fiche du taxon	0
+Q165137		480024, 750005	Q165137 est Prunus avium, porté à tort par la rose de Damas ; aucune cible	0
+Q165145		1860004	Q165145 est Quercus robur, porté à tort par la feuille d'oranger 1860004 ; aucune cible	0
 Q1661525	E16	270005, 1020008	fiche d'espèce ou fiche gardée du groupe	11
 Q17270998	660081	540021, 660081	fiche d'espèce ou fiche gardée du groupe	0
 Q1761719	540032	450008, 540032	fiche d'espèce ou fiche gardée du groupe	51
 Q181095	330002	7, 8, 9, 150001, 150002, 150004, 150005, 330002, 360003, 600018, 810024, 810025, 810026, 840001, 840002, 840003, 840005, 840006, 870012, 870013, 870014, 870015, 870016, 870017, 870018, 870019, 870020, 870021, 870022, 900001, 900002, 900003, 900004, 900005, 900006, 900007, 990001, 990002, 990003, 990004, 990005, 990006, 990007, 990008, 990009, 990010, 990011, 990012, 990013, 990014	fiche d'espèce ou fiche gardée du groupe	5
-Q193178	E02	30010	seule fiche du taxon	0
+Q193178		30010	Q193178 est un parti politique (Les Verts - L'Alternative verte), pas Rosa × damascena : aucun P225 ; aucune cible	0
 Q1955610	660090	540001, 660090	fiche d'espèce ou fiche gardée du groupe	0
 Q207745	660006	570010	seule fiche du taxon	62
 Q2086536	E09	90001, 1020001	fiche d'espèce ou fiche gardée du groupe	3
@@ -103,7 +103,7 @@ Q43511	E76	60005	fiche d'espèce E76 (Foeniculum vulgare) créée au lot N3 ; la
 Q160186	E138	60006	fiche d'espèce E138 (Satureja montana) créée au lot N3 ; la matière 60006 garde sa composition	9
 Q413254	E149	60007	fiche d'espèce E149 (Trachyspermum ammi) créée au lot N3 ; la matière 60007 garde sa composition	0
 Q133964	E37	150008	fiche d'espèce E37 (Boswellia sacra) créée au lot N3 ; la matière 150008 garde sa composition	2
-Q311117	E42	150009	fiche d'espèce E42 (Bursera spp) créée au lot N3 ; la matière 150009 garde sa composition	3
+Q311117		150009	Q311117 est Senna (un genre de Fabaceae), porté à tort par le copal 150009 ; aucune cible	0
 Q789800	690088	150010	matière 150010 (Labdanum) : la composition du taxon va à la fiche d'espèce existante	32
 Q932516	E150	150012	fiche d'espèce E150 (Turnera diffusa) créée au lot N3 ; la matière 150012 garde sa composition	3
 Q148880	E106	150013	fiche d'espèce E106 (Nymphaea caerulea) créée au lot N3 ; la matière 150013 garde sa composition	0
@@ -148,7 +148,7 @@ Q133128	E119	390003	fiche d'espèce E119 (Pinus sylvestris) créée au lot N3 ; 
 Q782073	E100	390004	fiche d'espèce E100 (Melaleuca alternifolia) créée au lot N3 ; la matière 390004 garde sa composition	3
 Q33466	E70	390005	fiche d'espèce E70 (Elettaria cardamomum) créée au lot N3 ; la matière 390005 garde sa composition	0
 Q147513	E64	420003	fiche d'espèce E64 (Cupressus sempervirens) créée au lot N3 ; la matière 420003 garde sa composition	3
-Q2671107	E68	420005	fiche d'espèce E68 (Cymbopogon martinii) créée au lot N3 ; la matière 420005 garde sa composition	43
+Q2671107	E68	420005	fiche d'espèce E68 (Cymbopogon martini) créée au lot N3 ; la matière 420005 garde sa composition	43
 Q41611	E62	420006	fiche d'espèce E62 (Coriandrum sativum) créée au lot N3 ; la matière 420006 garde sa composition	3
 Q5723577	E50	420009	fiche d'espèce E50 (Chamaemelum nobile) créée au lot N3 ; la matière 420009 garde sa composition	5
 Q28437	E99	420010	fiche d'espèce E99 (Matricaria chamomilla) créée au lot N3 ; la matière 420010 garde sa composition	8
