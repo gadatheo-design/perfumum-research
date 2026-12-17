@@ -378,6 +378,28 @@ Chaque ligne dit ses homonymes attendus. Seules y figurent les fiches qui porten
 
 La marche à suivre reste celle de ce rapport (plus bas), avec un seul ajout à l'étape 6 : **après la mise en ligne de cette pull request, rouvrir le Shell de Render avant de lancer `n2-creations`**. Un Shell ouvert avant le déploiement tourne encore sur l'ancienne image, avec l'ancien script.
 
+## Quatrième complément : LOTUS n'écrit pas sur les matières sans fiche d'espèce (17.12)
+
+- **Pourquoi.** D'après la règle de Ted, la composition d'un taxon va à la fiche d'espèce, jamais à une matière. Or 140 matières lues par LOTUS (Citron, Bergamote, Romarin…) sont la seule fiche de leur QID et n'ont pas encore de fiche d'espèce. Sans ligne dans le fichier, l'application par taxon leur aurait donné la composition de l'espèce : 573 couples sur la copie du 14.12.
+- **Ce qui change.** Seul `deploy/nettoyage/n2/n2-lotus-cibles.tsv`, qui passe de 78 à 218 lignes. Les 140 lignes de l'annexe sont ajoutées telles quelles à la fin du fichier :
+  - 138 lignes à cible vide : le QID est sauté, la règle de la ligne servant de motif ;
+  - 2 lignes qui renvoient à une fiche d'espèce existante : Q26811 (carvi) à 2100014, Q789800 (labdanum) à 690088.
+
+  Aucun QID n'était déjà dans le fichier, et les 78 lignes du lot N2 n'ont pas changé. Le code et les scripts ne changent pas.
+- **Ce que dira l'aperçu.** Environ 143 QID sautés en tout : les 5 du lot N2 et les 138 de ce complément. Environ 4 300 couples nouveaux au lieu de 4 900.
+- **Les couples reportés.** Les 573 couples ne vont plus aux matières. Les 541 des QID sautés viendront par une seconde application de la même lecture, après le lot N3. Les 32 du labdanum vont dès maintenant à 690088 ; ils ont été comptés pour la matière 150010, et une partie peut déjà exister sur 690088.
+- **À revoir au lot N3.** Deux lignes de l'annexe disent « matière sans fiche d'espèce » d'une fiche que l'annexe du lot N2 traite en fiche d'espèce :
+  - 540022 (*Liquidambar styraciflua*), à laquelle est rattachée la matière 660846, et qui est la cible de Q469652 (67 couples) ;
+  - 540033 (*Piper auritum*), à laquelle est rattachée la matière 450001, et qui est la cible de Q585844 (117 couples).
+
+  Elles ne font sauter que leur second QID (Q92908068 et Q90461627), qui n'attend aucun couple : elles sont ajoutées telles quelles, et les cibles du lot N2 restent valables.
+- **Les tests.**
+  - `51e4e85` (test rouge) : le décompte du fichier passe à 78 + 140 lignes. Le cas de l'aperçu par taxon lit maintenant aussi les lignes de l'annexe : Q500 (Citron) doit être sauté avec sa règle, Q789800 doit aller à 690088. Avant l'ajout des lignes, ces deux tests échouaient, chacun dans sa suite : le fichier n'avait que 78 lignes.
+  - `48bb19f` : avec les 140 lignes, quatre cas du lot L3 échouaient, parce qu'ils rejouent la réponse enregistrée de *Boswellia sacra* (Q133964), que l'annexe saute désormais. Ces cas portent sur la méthode A, pas sur les décisions de Ted : ils reçoivent maintenant des cibles vides, comme avant l'annexe.
+  - `4264825` : les 140 lignes.
+  - Vérifications passées : `pnpm test` (2 284 tests), `test:litterature` (49), `test:nettoyage` (36) et `pnpm check`.
+- **Pour Ted.** La marche à suivre est inchangée. L'étape 9 (l'aperçu) se fait après la mise en ligne de cette pull request. L'aperçu se lit sur la page `/admin/bibliographie/lotus` et le serveur relit le fichier à chaque aperçu : rouvrir le Shell n'est utile que pour les scripts.
+
 ## Marche à suivre de Ted (Shell de Render)
 
 Chaque commande se lance depuis le Shell du service, comme `deploy/verifier-tidb.mjs` : la connexion est celle de `DATABASE_URL`. Chaque script est en `--liste` par défaut et n'écrit rien. Coller chaque sortie à Cowork.
@@ -465,7 +487,7 @@ Chaque commande se lance depuis le Shell du service, comme `deploy/verifier-tidb
    node deploy/nettoyage/controle-integrite.mjs
    ```
 8. **La seconde lecture LOTUS**, « interrompu » depuis le démarrage : sur `/admin/bibliographie/lotus`, « Abandonner ». Elle passe « abandonné ».
-9. **Aperçu de LOTUS par taxon.** Sur la même page, ouvrir l'« Aperçu » de la lecture finie et coller à Cowork : les comptes (dont les fiches l3- reprises par leur DOI), « Une fiche par taxon » (couples par fiche cible, QID sautés) et « Ce que l'application écarte ou réunit, et pourquoi ».
+9. **Aperçu de LOTUS par taxon**, une fois en ligne la pull request du quatrième complément (matières sans fiche d'espèce). Sur la même page, ouvrir l'« Aperçu » de la lecture finie et coller à Cowork : les comptes (dont les fiches l3- reprises par leur DOI), « Une fiche par taxon » (couples par fiche cible, QID sautés) et « Ce que l'application écarte ou réunit, et pourquoi ».
 10. **Application**, seulement ensuite : « Appliquer ». Puis coller à Cowork la ligne « fin » de son journal (fiches créées, couples créés, DOI introuvables, couples sans aucune fiche d'article).
 
 Un script rend le code 3 s'il a refusé ou signalé une décision (ou, pour le retrait, s'il s'est arrêté), et le code 4 si `n2-rattachements` s'est arrêté : rien n'est alors écrit.
