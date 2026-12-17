@@ -400,6 +400,11 @@ La marche à suivre reste celle de ce rapport (plus bas), avec un seul ajout à 
   - Vérifications passées : `pnpm test` (2 284 tests), `test:litterature` (49), `test:nettoyage` (36) et `pnpm check`.
 - **Pour Ted.** La marche à suivre est inchangée. L'étape 9 (l'aperçu) se fait après la mise en ligne de cette pull request. L'aperçu se lit sur la page `/admin/bibliographie/lotus` et le serveur relit le fichier à chaque aperçu : rouvrir le Shell n'est utile que pour les scripts.
 
+**Cinquième complément (17.12) : la ligne du carvi corrigée.**
+- `Q26811	2100014	60003	…` devient `Q26811		60003	matière 60003 (Carvi) sans fiche d'espèce : sautée jusqu'à la création de l'espèce au lot N3	0` : cible vide, le QID est sauté comme les 138 autres matières sans fiche d'espèce ; les 217 autres lignes ne changent pas.
+- Pourquoi : 2100014 est « Carum carvifolium » (Q15567291), une autre espèce, que le quatrième complément avait prise pour la fiche du carvi en comparant un préfixe (« Carum carvi% ») ; l'aperçu du 17.12 lui donnait 71 couples nouveaux.
+- L'aperçu doit maintenant dire 110 QID sautés (109 + le carvi) et 71 couples nouveaux de moins (environ 4 280 au lieu de 4 353). Commits `814e848` (test rouge : cible vide et règle « Carvi » attendues) et `36f87bd` (la ligne) ; `pnpm test`, `test:litterature`, `test:nettoyage` et `pnpm check` passent.
+
 ## Marche à suivre de Ted (Shell de Render)
 
 Chaque commande se lance depuis le Shell du service, comme `deploy/verifier-tidb.mjs` : la connexion est celle de `DATABASE_URL`. Chaque script est en `--liste` par défaut et n'écrit rien. Coller chaque sortie à Cowork.
