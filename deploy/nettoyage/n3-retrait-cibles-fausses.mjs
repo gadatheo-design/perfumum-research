@@ -48,10 +48,14 @@ const viseLigne = d => ({
   params: [d.lot, d.fiche, `%trouvé dans ${d.qid} ;%`, ...STATUTS_RETIRES],
 });
 
-/** La condition des liens visés par toutes les lignes (FALSE si aucune). */
+/**
+ * La condition des liens visés par toutes les lignes (FALSE si aucune). COALESCE : pour un lien au
+ * détail vide, LIKE vaut NULL, et « NOT (…) » aussi ; sans lui, ce lien ne serait compté ni visé ni
+ * restant, et ne tiendrait plus sa fiche ni son couple.
+ */
 function viseTout(lignes) {
   const v = lignes.map(viseLigne);
-  return v.length ? { sql: `(${v.map(x => x.sql).join(" OR ")})`, params: v.flatMap(x => x.params) } : { sql: "FALSE", params: [] };
+  return v.length ? { sql: `COALESCE(${v.map(x => x.sql).join(" OR ")}, FALSE)`, params: v.flatMap(x => x.params) } : { sql: "FALSE", params: [] };
 }
 
 /**
