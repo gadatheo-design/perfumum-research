@@ -7,7 +7,7 @@
  *
  * Règle : les énoncés d'un QID sont écrits sur une seule fiche.
  * - Si le QID est dans deploy/nettoyage/n2/n2-lotus-cibles.tsv (décisions de Ted), sa « fiche
- *   cible » : un identifiant, ou une clé E01 à E18 lue dans nettoyage_cles (fusions suivies). Une
+ *   cible » : un identifiant, ou une clé E01 à E155 lue dans nettoyage_cles (fusions suivies). Une
  *   cible vide : le QID est sauté et compté, avec sa règle.
  * - Sinon, la fiche lue, fusions suivies. Lu sur plusieurs fiches distinctes sans cible : sauté.
  * Aucune autre fiche lue ne reçoit de couple. Sans le fichier, aperçu et application refusent.
@@ -18,7 +18,7 @@ import type { PoolConnection } from "mysql2/promise";
 import { requete, texte } from "./commun";
 
 export const FICHIER_CIBLES_LOTUS = "deploy/nettoyage/n2/n2-lotus-cibles.tsv";
-const CLE_E = /^E\d{2}$/;
+const CLE_E = /^E\d{2,3}$/;
 
 export type CibleLotus = { cible: string; regle: string };
 export type QidSaute = { qid: string; regle: string; fichesLues: number[]; enonces: number };

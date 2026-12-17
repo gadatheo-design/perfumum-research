@@ -3,14 +3,14 @@
  *
  * - les décisions de Ted, rangées telles quelles dans deploy/nettoyage/n2/
  *   (fichiers séparés par des tabulations, une ligne d'en-tête) ;
- * - les clés E01 à E18 des fiches d'espèce créées par le lot, lues dans
- *   nettoyage_cles ;
+ * - les clés E01 à E18 des fiches d'espèce créées par le lot (E19 à E155 au
+ *   lot N3 : deux ou trois chiffres), lues dans nettoyage_cles ;
  * - la trace des fusions (table fusions).
  */
 import { readFileSync } from "node:fs";
 
 export const DOSSIER = new URL("./n2/", import.meta.url);
-export const CLE_E = /^E\d{2}$/;
+export const CLE_E = /^E\d{2,3}$/;
 
 /** Lit un fichier de l'annexe : une ligne par décision, champs nommés par l'en-tête. */
 export function lireTsv(nom) {
@@ -44,7 +44,7 @@ export async function ficheDeCle(conn, cle) {
 
 /**
  * Lit une valeur de l'annexe qui désigne une fiche : un identifiant, ou une
- * clé E01 à E18. Rend { id, cle, motif } (id null et motif si introuvable).
+ * clé E01 à E155. Rend { id, cle, motif } (id null et motif si introuvable).
  */
 export async function resoudre(conn, valeur, table = "plants") {
   const v = String(valeur ?? "").trim();
