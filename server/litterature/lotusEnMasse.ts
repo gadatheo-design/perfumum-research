@@ -38,7 +38,7 @@ import {
 import { ficheDepuisOpenAlex, indexDesFiches } from "./fiches";
 import { lancerEnFond, liberer, noterAvancement, reserver } from "./travaux";
 import { sorteDErreurLotus, type SorteDErreurLotus } from "../../shared/lectureLotus";
-import { ciblerParTaxon, nomsDesPlantes, type QidSaute } from "./lotusParTaxon";
+import { ciblerParTaxon, groupesDeLecture, nomsDesPlantes, type QidSaute } from "./lotusParTaxon";
 
 export { remplacerCiblesLotus } from "./lotusParTaxon";
 
@@ -89,12 +89,12 @@ export async function preparerLecture(opts: OptionsLecture): Promise<number> {
   });
 }
 
-export type ComptesLecture = { plantes_a_lire: number; plantes_lues: number; plantes_en_erreur: number; enonces_lus: number; enonces_rapproches: number };
+export type ComptesLecture = { plantes_a_lire: number; plantes_lues: number; plantes_en_erreur: number; plantes_sautees: number; enonces_lus: number; enonces_rapproches: number };
 
 async function comptesDeLecture(conn: PoolConnection, lotId: number, aLire: number): Promise<ComptesLecture> {
   const [l] = await requete(
     conn,
-    "SELECT SUM(etat = 'lu') AS lues, SUM(etat = 'erreur') AS erreurs, COALESCE(SUM(enonces), 0) AS enonces FROM litterature_lotus_lectures WHERE lot_id = ?",
+    "SELECT SUM(etat = 'lu') AS lues, SUM(etat = 'erreur') AS erreurs, SUM(etat = 'sauté') AS sautees, COALESCE(SUM(enonces), 0) AS enonces FROM litterature_lotus_lectures WHERE lot_id = ?",
     [lotId]
   );
   const [e] = await requete(conn, "SELECT COUNT(*) AS n FROM litterature_lotus_enonces WHERE lot_id = ?", [lotId]);
@@ -102,6 +102,7 @@ async function comptesDeLecture(conn: PoolConnection, lotId: number, aLire: numb
     plantes_a_lire: aLire,
     plantes_lues: Number(l?.lues ?? 0),
     plantes_en_erreur: Number(l?.erreurs ?? 0),
+    plantes_sautees: Number(l?.sautees ?? 0),
     enonces_lus: Number(l?.enonces ?? 0),
     enonces_rapproches: Number(e?.n ?? 0),
   };
@@ -120,16 +121,18 @@ export async function lireLotus(lotId: number, opts: OptionsLecture): Promise<Co
     const comptes = (typeof lot[0].comptes === "string" ? JSON.parse(lot[0].comptes) : lot[0].comptes) as { plantes?: number[] | null } | null;
     const seulement = opts.plantes ?? comptes?.plantes ?? undefined;
     const plantes = await withMysqlConnection(conn => plantesALire(conn, seulement ?? undefined));
-    const dejaLues = new Set(
-      (await withMysqlConnection(conn => requete(conn, "SELECT plant_id FROM litterature_lotus_lectures WHERE lot_id = ? AND etat = 'lu'", [lotId]))).map(r => Number(r.plant_id))
+    // Lot L4 : une fiche est faite quand sa ligne est « lu » ou « sauté ». Un QID déjà lu pour de bon
+    // dans ce lot (ligne « lu » sans note) n'est pas relu : ses autres fiches le reprennent.
+    const lignesDuLot = await withMysqlConnection(conn =>
+      requete(conn, "SELECT plant_id, plante_qid, etat, erreur FROM litterature_lotus_lectures WHERE lot_id = ?", [lotId])
     );
+    const faites = new Set(lignesDuLot.filter(r => r.etat === "lu" || r.etat === "sauté").map(r => Number(r.plant_id)));
+    const lectureDuQid = new Map<string, number>();
+    for (const r of lignesDuLot) if (r.etat === "lu" && (r.erreur === null || r.erreur === undefined)) lectureDuQid.set(texte(r.plante_qid), Number(r.plant_id));
     // « Relire les plantes en erreur » : celles-là seules ; la portée du lot ne change pas.
-    const enErreur = opts.seulementErreurs
-      ? new Set(
-          (await withMysqlConnection(conn => requete(conn, "SELECT plant_id FROM litterature_lotus_lectures WHERE lot_id = ? AND etat = 'erreur'", [lotId]))).map(r => Number(r.plant_id))
-        )
-      : null;
+    const enErreur = opts.seulementErreurs ? new Set(lignesDuLot.filter(r => r.etat === "erreur").map(r => Number(r.plant_id))) : null;
     const aLire = enErreur ? plantes.filter(p => enErreur.has(p.id)) : plantes;
+    const groupes = await withMysqlConnection(conn => groupesDeLecture(conn, aLire));
     const referentiel = opts.referentiel ?? (await lireReferentiel(lecteurDuSite));
     const limite = opts.limite ?? LIMITE_LOTUS_PAR_PLANTE;
     const pause = opts.pauseMs ?? PAUSE_ENTRE_PLANTES_MS;
@@ -140,7 +143,7 @@ export async function lireLotus(lotId: number, opts: OptionsLecture): Promise<Co
     const taillePage = opts.taillePage ?? TAILLE_PAGE_LOTUS;
 
     await withMysqlConnection(conn => conn.query("UPDATE litterature_lots SET etat = 'en cours', fini_le = NULL WHERE id = ?", [lotId]));
-    let fait = enErreur ? 0 : dejaLues.size;
+    let fait = enErreur ? 0 : aLire.filter(p => faites.has(p.id)).length;
     noterAvancement(lotId, sorte, {
       total: aLire.length,
       fait,
@@ -150,64 +153,97 @@ export async function lireLotus(lotId: number, opts: OptionsLecture): Promise<Co
       erreur: null,
     });
 
-    let premier = true;
-    for (const plante of aLire) {
-      if (dejaLues.has(plante.id)) continue;
-      if (!premier) await sleep(pause);
-      premier = false;
-      let etat = "lu";
-      let erreur: string | null = null;
-      let enonces: ReturnType<typeof enoncesLotus> = [];
-      try {
-        const lu = await lireTaxonParPages(plante.qid, { lireSparql, taille: taillePage, plafond: limite, pauseMs: pause, sleep });
-        enonces = enoncesLotus(lu.bindings, "compound");
-      } catch (err) {
-        etat = "erreur";
-        erreur = (err instanceof Error ? err.message : String(err)).slice(0, 500);
-      }
-      const lignes: unknown[][] = [];
-      for (const enonce of enonces) {
-        let ids = referentiel.moleculesParQid.get(enonce.qid) ?? [];
-        let par = "identifiant Wikidata";
-        if (ids.length === 0 && enonce.inchikey) {
-          ids = referentiel.moleculesParInchikey.get(enonce.inchikey.toUpperCase()) ?? [];
-          par = "InChIKey";
-        }
-        for (const moleculeId of ids) {
-          lignes.push([
-            lotId,
-            plante.id,
-            enonce.qid,
-            enonce.nom.slice(0, 255) || null,
-            enonce.inchikey.slice(0, 30) || null,
-            enonce.referenceQid,
-            (normalizeDoi(enonce.doi) ?? "").slice(0, 100) || null,
-            enonce.titre.slice(0, 500) || null,
-            enonce.annee,
-            moleculeId,
-            par,
-          ]);
-        }
-      }
-      await withMysqlConnection(async conn => {
-        for (let i = 0; i < lignes.length; i += 500) {
-          const paquet = lignes.slice(i, i + 500);
-          await conn.query(
-            `INSERT IGNORE INTO litterature_lotus_enonces (lot_id, plant_id, compose_qid, compose_nom, inchikey, reference_qid, doi, titre, annee, molecule_id, rapproche_par) VALUES ${paquet
-              .map(() => "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-              .join(", ")}`,
-            paquet.flat()
-          );
-        }
-        await conn.query(
+    const ecrireLigne = (plantId: number, qid: string, etat: string, enonces: number, erreur: string | null) =>
+      withMysqlConnection(conn =>
+        conn.query(
           `INSERT INTO litterature_lotus_lectures (lot_id, plant_id, plante_qid, etat, enonces, erreur) VALUES (?, ?, ?, ?, ?, ?)
            ON DUPLICATE KEY UPDATE etat = VALUES(etat), enonces = VALUES(enonces), erreur = VALUES(erreur), lu_le = CURRENT_TIMESTAMP`,
-          [lotId, plante.id, plante.qid, etat, enonces.length, erreur]
-        );
-      });
-      dejaLues.add(plante.id);
-      fait++;
-      noterAvancement(lotId, sorte, { fait, message: `${plante.qid} : ${enonces.length} énoncés${erreur ? ` (erreur : ${erreur})` : ""}` });
+          [lotId, plantId, qid, etat, enonces, erreur === null ? null : erreur.slice(0, 500)]
+        )
+      );
+
+    let premier = true;
+    for (const groupe of groupes) {
+      const restantes = groupe.fiches.filter(id => !faites.has(id));
+      if (!restantes.length) continue;
+      const qid = groupe.qid;
+      // Un QID à cible vide n'est pas lu du tout.
+      if (groupe.saute !== null || groupe.lecteur === null) {
+        for (const id of restantes) {
+          await ecrireLigne(id, qid, "sauté", 0, `QID sauté (fichier des cibles) : ${groupe.saute ?? "aucune fiche cible"}`);
+          faites.add(id);
+          fait++;
+        }
+        noterAvancement(lotId, sorte, { fait, message: `${qid} : sauté (fichier des cibles)` });
+        continue;
+      }
+      let lecteur = lectureDuQid.get(qid) ?? null;
+      let etat = "lu";
+      let erreur: string | null = null;
+      if (lecteur === null) {
+        lecteur = groupe.lecteur;
+        if (!premier) await sleep(pause);
+        premier = false;
+        let enonces: ReturnType<typeof enoncesLotus> = [];
+        try {
+          const lu = await lireTaxonParPages(qid, { lireSparql, taille: taillePage, plafond: limite, pauseMs: pause, sleep });
+          enonces = enoncesLotus(lu.bindings, "compound");
+        } catch (err) {
+          etat = "erreur";
+          erreur = (err instanceof Error ? err.message : String(err)).slice(0, 500);
+        }
+        const lignes: unknown[][] = [];
+        for (const enonce of enonces) {
+          let ids = referentiel.moleculesParQid.get(enonce.qid) ?? [];
+          let par = "identifiant Wikidata";
+          if (ids.length === 0 && enonce.inchikey) {
+            ids = referentiel.moleculesParInchikey.get(enonce.inchikey.toUpperCase()) ?? [];
+            par = "InChIKey";
+          }
+          for (const moleculeId of ids) {
+            lignes.push([
+              lotId,
+              lecteur,
+              enonce.qid,
+              enonce.nom.slice(0, 255) || null,
+              enonce.inchikey.slice(0, 30) || null,
+              enonce.referenceQid,
+              (normalizeDoi(enonce.doi) ?? "").slice(0, 100) || null,
+              enonce.titre.slice(0, 500) || null,
+              enonce.annee,
+              moleculeId,
+              par,
+            ]);
+          }
+        }
+        await withMysqlConnection(async conn => {
+          for (let i = 0; i < lignes.length; i += 500) {
+            const paquet = lignes.slice(i, i + 500);
+            await conn.query(
+              `INSERT IGNORE INTO litterature_lotus_enonces (lot_id, plant_id, compose_qid, compose_nom, inchikey, reference_qid, doi, titre, annee, molecule_id, rapproche_par) VALUES ${paquet
+                .map(() => "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                .join(", ")}`,
+              paquet.flat()
+            );
+          }
+        });
+        await ecrireLigne(lecteur, qid, etat, enonces.length, erreur);
+        if (etat === "lu") {
+          faites.add(lecteur);
+          lectureDuQid.set(qid, lecteur);
+        }
+        if (restantes.includes(lecteur)) fait++;
+        noterAvancement(lotId, sorte, { fait, message: `${qid} : ${enonces.length} énoncés${erreur ? ` (erreur : ${erreur})` : ""}` });
+      }
+      // Les autres fiches du QID : pas de requête, une ligne qui renvoie à la fiche lue.
+      for (const id of restantes) {
+        if (id === lecteur) continue;
+        const note = `même QID que la fiche ${lecteur}`;
+        await ecrireLigne(id, qid, etat, 0, erreur === null ? note : `${note} : ${erreur}`);
+        if (etat === "lu") faites.add(id);
+        fait++;
+      }
+      if (restantes.length > 1) noterAvancement(lotId, sorte, { fait });
     }
 
     return await withMysqlConnection(async conn => {
@@ -422,7 +458,13 @@ async function planDuLotus(conn: PoolConnection, lectureLotId: number): Promise<
     lus.push(rapport);
   }
   // Lot N2 : une seule fiche par taxon (QID).
-  const ciblage = await ciblerParTaxon(conn, lus);
+  // Lot L4 : les fiches qui portaient le QID sans le relire comptent comme lues (règle « plusieurs fiches »).
+  const autresFichesLues = new Map<string, number[]>();
+  for (const l of await requete(conn, "SELECT plant_id, plante_qid FROM litterature_lotus_lectures WHERE lot_id = ? AND etat = 'lu'", [lectureLotId])) {
+    const qid = texte(l.plante_qid);
+    autresFichesLues.set(qid, [...(autresFichesLues.get(qid) ?? []), Number(l.plant_id)]);
+  }
+  const ciblage = await ciblerParTaxon(conn, lus, autresFichesLues);
   const rapports = ciblage.rapports;
   const qidSautes = new Set(ciblage.qidSautes.map(q => q.qid));
   const couplesSautes = new Set(lus.filter(r => qidSautes.has(r.planteQid)).map(r => cleCouple(r.plantId, r.moleculeId)));
