@@ -34,6 +34,7 @@ const ACTION_LIBELLE: Record<string, string> = {
   relie: "relié",
   conflit: "conflit",
   echec: "échec",
+  suspendu: "suspendu",
 };
 
 const PAR_LIBELLE: Record<string, string> = {
@@ -99,6 +100,105 @@ function Liste<T>({ titre, lignes, colonnes, vide }: {
   );
 }
 
+const CHAMPS_LUS: Array<[string, string]> = [
+  ["assertion", "Assertion"],
+  ["sujet", "Sujet"],
+  ["predicat", "Prédicat"],
+  ["objet", "Objet"],
+  ["type_relation", "Type de relation"],
+  ["conditions", "Conditions"],
+];
+
+const affiche = (v: unknown) => (v === null || v === undefined || v === "" ? "—" : String(v));
+
+/**
+ * Les énoncés sous décision dont le paquet change le fond. La décision a été prise
+ * sur l'ancienne lecture : on montre les deux, et l'application est refusée. Rien
+ * n'est gardé en attente : un nouvel aperçu recalcule tout.
+ */
+function Suspensions({ suspensions }: { suspensions: Apercu["suspensions"] }) {
+  if (suspensions.length === 0) return null;
+  return (
+    <section className="space-y-3" data-suspensions={suspensions.length}>
+      <div className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm" role="alert">
+        <div className="flex items-center gap-2 font-medium">
+          <TriangleAlert className="h-4 w-4" /> Paquet suspendu : {suspensions.length} énoncé(s) sous décision changent de fond
+        </div>
+        <p className="mt-1">
+          Une décision reste liée à ce qui a été lu. Ce paquet ne peut pas être appliqué tel quel : rien n'est écrit, et rien
+          n'est mis en attente. Relire ces énoncés, puis demander un nouvel aperçu.
+        </p>
+      </div>
+      {suspensions.map(s => (
+        <div key={s.cle} className="rounded-md border p-3 space-y-2 text-sm" data-suspension={s.cle}>
+          <div className="flex flex-wrap items-center gap-2">
+            <code className="text-xs">{s.cle}</code>
+            <Badge variant="destructive">suspendu</Badge>
+            <span>
+              décision : <strong>{affiche(s.decision.statut)}</strong>
+              {s.decision.locale ? " (réglée sur le site)" : " (venue d'un paquet)"}
+              {s.decision.justification ? ` — « ${s.decision.justification} »` : ""}
+            </span>
+            <span className="text-muted-foreground">motifs : {s.motifs.join(", ")}</span>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {(
+              [
+                ["Lecture décidée (ancienne)", s.ancienne],
+                ["Lecture du paquet (nouvelle)", s.nouvelle],
+              ] as const
+            ).map(([titre, lecture]) => (
+              <div key={titre} className="rounded border p-2">
+                <div className="font-medium">{titre}</div>
+                <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-2">
+                  {CHAMPS_LUS.map(([cle, libelle]) => (
+                    <div key={cle} className="contents">
+                      <dt className="text-muted-foreground">{libelle}</dt>
+                      <dd className={s.champs.includes(cle) ? "font-medium" : undefined}>{affiche(lecture[cle])}</dd>
+                    </div>
+                  ))}
+                  <dt className="text-muted-foreground">Statut</dt>
+                  <dd>{affiche(lecture.statut)}</dd>
+                </dl>
+              </div>
+            ))}
+          </div>
+          <div>
+            <span className="text-muted-foreground">Pièces lues : </span>
+            {s.ancienne.documents.length === 0 ? "aucune" : null}
+            <ul className="list-disc pl-5">
+              {s.ancienne.documents.map(d => (
+                <li key={d.notionId}>
+                  <code className="text-xs">{d.notionId}</code>
+                  {d.reserve ? <span className="text-destructive"> — réserve : {d.reserve}</span> : null}
+                </li>
+              ))}
+            </ul>
+            <span className="text-muted-foreground">Pièces citées par le paquet : </span>
+            {s.nouvelle.documents.length === 0 ? "aucune" : s.nouvelle.documents.join(", ")}
+          </div>
+          {s.liens && (
+            <p>
+              Liens : {s.liens.ajoutes.length > 0 && <>ajoutés {s.liens.ajoutes.join(", ")} ; </>}
+              {s.liens.absents.length > 0 && <>absents du paquet {s.liens.absents.join(", ")} ; </>}
+              portée {s.liens.portee === "ajout" ? "ajout" : "incertaine (retrait, remplacement non déclaré ou paquet partiel)"}.
+            </p>
+          )}
+          {s.pieces.map(p => (
+            <details key={p.notionId}>
+              <summary>Texte de la pièce {p.notionId} changé</summary>
+              <div className="grid gap-2 md:grid-cols-2">
+                <pre className="whitespace-pre-wrap rounded border p-2 text-xs">{affiche(p.avant)}</pre>
+                <pre className="whitespace-pre-wrap rounded border p-2 text-xs">{affiche(p.apres)}</pre>
+              </div>
+            </details>
+          ))}
+        </div>
+      ))}
+    </section>
+  );
+}
+
 function ApercuDuPaquet({ apercu }: { apercu: Apercu }) {
   const c = apercu.comptes;
   const changes = <T extends { action: string }>(lignes: T[]) => lignes.filter(l => l.action !== "inchange");
@@ -134,6 +234,7 @@ function ApercuDuPaquet({ apercu }: { apercu: Apercu }) {
               ["remplacés (archivés)", k.remplaces],
               ["inchangés", k.inchanges],
               ["ignorés", k.ignores],
+              ...("suspendus" in k ? ([["suspendus", k.suspendus]] as Array<[string, number]>) : []),
             ]}
           />
         ))}
@@ -154,6 +255,8 @@ function ApercuDuPaquet({ apercu }: { apercu: Apercu }) {
           travail, les énoncés et les notes du paquet restent réservés à l'administration.
         </p>
       )}
+
+      <Suspensions suspensions={apercu.suspensions} />
 
       <Liste
         titre="Conflits et remarques"
@@ -271,7 +374,8 @@ export default function SourcesImport() {
   };
 
   const donnees = apercu.data;
-  const bloque = !donnees || donnees.erreurs.length > 0 || appliquer.isPending || !!resultat;
+  const suspendu = !!donnees && donnees.suspensions.length > 0;
+  const bloque = !donnees || donnees.erreurs.length > 0 || suspendu || appliquer.isPending || !!resultat;
 
   return (
     <div className="min-h-screen bg-background p-4 md:p-8">
@@ -371,7 +475,9 @@ export default function SourcesImport() {
                   Appliquer
                 </Button>
                 <span className="text-sm text-muted-foreground">
-                  Écrit ce que montre l'aperçu, dans une seule transaction.
+                  {suspendu
+                    ? "Paquet suspendu : un énoncé sous décision change de fond. Nouvel aperçu exigé après relecture."
+                    : "Écrit ce que montre l'aperçu, dans une seule transaction."}
                 </span>
               </div>
               {appliquer.error && <p className="text-sm text-destructive">Import refusé : {appliquer.error.message}</p>}

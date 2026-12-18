@@ -15,6 +15,13 @@
  * - rien n'est supprimé, aucun lien n'est retiré ;
  * - ce que Ted règle sur le site (statut, origine et publication d'un
  *   document ; statut d'un énoncé changé sur le site) n'est pas écrasé ;
+ * - une décision reste liée à ce qui a été lu : un énoncé « Canonique » ou
+ *   « Rejetée », ou dont le statut a été réglé sur le site, dont le paquet
+ *   change le fond (formulation, conditions et autres champs de contenu, pièce
+ *   citée, texte d'une pièce liée) est « suspendu ». L'aperçu montre l'ancienne
+ *   et la nouvelle lecture ; l'application refuse le paquet entier, sans rien
+ *   écrire (PaquetSuspendu), et exige un nouvel aperçu. Aucune attente n'est
+ *   gardée : sans table pour la garder, chaque aperçu la recalcule ;
  * - un document n'est jamais public par défaut ;
  * - bibliography_entity_links n'est pas touchée.
  */
@@ -66,7 +73,44 @@ export const etatVide = (): EtatBase => ({
 });
 
 export type Conflit = { objet: string; cle: string; message: string };
-export type ActionLigne = "cree" | "remplace" | "inchange" | "ignore";
+export type ActionLigne = "cree" | "remplace" | "inchange" | "ignore" | "suspendu";
+
+/** Une lecture d'un énoncé : les champs de fond et les pièces qu'il cite. */
+export type Lecture = Record<string, unknown>;
+
+/**
+ * Un énoncé sous décision dont le paquet change le fond. Rien n'est écrit tant
+ * qu'il en reste une : l'aperçu la montre, l'application refuse le paquet.
+ */
+export type Suspension = {
+  cle: string;
+  /** La décision en base : prise sur l'ancienne lecture. */
+  decision: { statut: string | null; locale: boolean; date: unknown; justification: string | null };
+  motifs: Array<"formulation" | "conditions" | "autres champs de fond" | "cible du lien" | "texte de la pièce">;
+  /** Les champs de fond qui changent. */
+  champs: string[];
+  /** Ce qui a été lu, avec une réserve par pièce si sa source a changé ou n'est plus citée. */
+  ancienne: Lecture & { documents: Array<{ notionId: string; reserve: string | null }> };
+  /** Ce que dit le paquet (le statut est celui du paquet, pas celui du site). */
+  nouvelle: Lecture & { documents: string[] };
+  /**
+   * Les pièces citées qui changent. « ajout » : le paquet cite en plus une pièce ;
+   * « incertaine » : il en cite une autre et n'en cite plus une : retrait, remplacement
+   * non déclaré ou paquet partiel, le format v1 ne le dit pas. Jamais de remplacement inféré.
+   */
+  liens: { ajoutes: string[]; absents: string[]; portee: "ajout" | "incertaine" } | null;
+  /** Les pièces liées dont le texte change. */
+  pieces: Array<{ notionId: string; avant: string | null; apres: string | null }>;
+};
+
+/** Sous décision : un statut qui tranche, ou un statut réglé sur le site. */
+const STATUTS_DECISION = new Set(["Canonique", "Rejetée"]);
+export const sousDecision = (e: Ligne | undefined): boolean =>
+  !!e && (STATUTS_DECISION.has(String(e.statut)) || e.statut_modifie_le != null);
+/** Ce qui n'est pas du fond : la décision elle-même, la méthode, les étiquettes. */
+const HORS_FOND = new Set(["methode", "etiquettes", "statut", "date_verification", "date_verification_texte", "justification"]);
+const FORMULATION = new Set(["assertion", "sujet", "predicat", "objet", "type_relation"]);
+const LECTURE = ["assertion", "sujet", "predicat", "objet", "type_relation", "conditions"];
 
 export type PlanEntree = {
   cle: string;
@@ -119,9 +163,11 @@ export type PlanImport = {
     liens: { documentEntree: number; enonceDocument: number; enonceEntree: number };
   };
   conflits: Conflit[];
+  /** Les énoncés sous décision dont le fond change : tant qu'il y en a une, le paquet ne s'applique pas. */
+  suspensions: Suspension[];
 };
 
-type Comptes = { total: number; nouveaux: number; remplaces: number; inchanges: number; ignores: number };
+type Comptes = { total: number; nouveaux: number; remplaces: number; inchanges: number; ignores: number; suspendus: number };
 
 // ── Comparaison de valeurs ───────────────────────────────────────────────────
 
@@ -340,6 +386,7 @@ function compter(lignes: PlanLigne[]): Comptes {
     remplaces: lignes.filter(l => l.action === "remplace").length,
     inchanges: lignes.filter(l => l.action === "inchange").length,
     ignores: lignes.filter(l => l.action === "ignore").length,
+    suspendus: lignes.filter(l => l.action === "suspendu").length,
   };
 }
 
@@ -390,6 +437,16 @@ export function planifierImport(paquet: Paquet, etat: EtatBase, options: Options
     return { ...comparer(d.notion_id, valeurs.titre, docsBase.get(d.notion_id), valeurs, ["paquet_origine"]), entrees: d.entrees };
   });
   const notionIdsDuPaquet = new Set(paquet.documents.map(d => d.notion_id));
+  const docPlanParNotionId = new Map(documents.map(d => [d.cle, d]));
+  const notionIdParDocId = new Map(etat.documents.map(d => [Number(d.id), String(d.notion_id)]));
+  /** Les pièces liées en base à un énoncé, sans doublon : deux liens vers une pièce ne valent pas deux confirmations. */
+  const piecesLiees = (enonceId: number) =>
+    Array.from(
+      new Set(
+        etat.liensEnonceDocument.filter(([e]) => e === enonceId).flatMap(([, d]) => (notionIdParDocId.has(d) ? [notionIdParDocId.get(d)!] : []))
+      )
+    );
+  const suspensions: Suspension[] = [];
 
   // Énoncés
   const enoncesBase = new Map(etat.enonces.map(e => [String(e.cle), e]));
@@ -455,6 +512,54 @@ export function planifierImport(paquet: Paquet, etat: EtatBase, options: Options
       }
     }
     for (const cle of e.entrees) if (!entreeParCle.has(cle)) conflitEnonce(`Entrée « ${cle} » absente du paquet`);
+
+    // Une décision reste liée à ce qui a été lu.
+    if (avant && plan.action !== "ignore" && sousDecision(avant)) {
+      const champs = plan.champs.filter(c => !HORS_FOND.has(c));
+      const lues = piecesLiees(Number(avant.id));
+      const citees = Array.from(new Set(e.documents_sources)).filter(n => notionIdsDuPaquet.has(n) || docsBase.has(n));
+      const ajoutes = citees.filter(n => !lues.includes(n));
+      const absents = lues.filter(n => !citees.includes(n));
+      const pieces = lues.flatMap(n => {
+        const d = docPlanParNotionId.get(n);
+        return d && d.action === "remplace" && d.champs.includes("texte_markdown")
+          ? [{ notionId: n, avant: (d.avant?.texte_markdown ?? null) as string | null, apres: (d.valeurs.texte_markdown ?? null) as string | null }]
+          : [];
+      });
+      const motifs: Suspension["motifs"] = [];
+      if (champs.some(c => FORMULATION.has(c))) motifs.push("formulation");
+      if (champs.includes("conditions")) motifs.push("conditions");
+      if (champs.some(c => !FORMULATION.has(c) && c !== "conditions")) motifs.push("autres champs de fond");
+      if (ajoutes.length) motifs.push("cible du lien");
+      if (pieces.length) motifs.push("texte de la pièce");
+      if (motifs.length) {
+        plan.action = "suspendu";
+        const lire = (source: Ligne) => Object.fromEntries([...LECTURE, ...champs.filter(c => !LECTURE.includes(c))].map(c => [c, source[c] ?? null]));
+        const reserve = (n: string) =>
+          pieces.some(p => p.notionId === n)
+            ? `le texte de ${n} a changé depuis la décision : l'ancienne lecture n'est plus garantie par sa source`
+            : absents.includes(n) && ajoutes.length
+              ? `${n} n'est plus citée par le paquet (retrait, remplacement non déclaré ou paquet partiel : on ne sait pas) : l'ancienne lecture reste sous réserve`
+              : null;
+        suspensions.push({
+          cle: e.cle,
+          decision: {
+            statut: (avant.statut ?? null) as string | null,
+            locale: avant.statut_modifie_le != null,
+            date: avant.date_verification ?? null,
+            justification: (avant.justification ?? null) as string | null,
+          },
+          motifs,
+          champs,
+          ancienne: { ...lire(avant), statut: avant.statut ?? null, documents: lues.map(n => ({ notionId: n, reserve: reserve(n) })) },
+          nouvelle: { ...lire(valeurs), statut, documents: citees },
+          liens: ajoutes.length ? { ajoutes, absents, portee: absents.length ? "incertaine" : "ajout" } : null,
+          pieces,
+        });
+      } else {
+        for (const n of absents) conflitEnonce(`lien vers « ${n} » absent du paquet : gardé ; portée inconnue (retrait ou paquet partiel)`);
+      }
+    }
     return { ...plan, documents: e.documents_sources, entrees: e.entrees };
   });
 
@@ -528,7 +633,8 @@ export function planifierImport(paquet: Paquet, etat: EtatBase, options: Options
   }
   const dejaEnonce = new Set<string>();
   for (const e of enonces) {
-    if (e.action === "ignore") continue;
+    // Un énoncé suspendu ne reçoit aucun lien : la décision prise sur une pièce ne passe pas à une autre.
+    if (e.action === "ignore" || e.action === "suspendu") continue;
     for (const notionId of e.documents) {
       if (!notionIdsDuPaquet.has(notionId) && !docsBase.has(notionId)) continue;
       if (dejaEnonce.has(`d|${e.cle}|${notionId}`)) continue;
@@ -577,6 +683,7 @@ export function planifierImport(paquet: Paquet, etat: EtatBase, options: Options
       },
     },
     conflits,
+    suspensions,
   };
 }
 
@@ -653,6 +760,7 @@ function resumerPlan(plan: PlanImport) {
     termes: plan.termes.map(t => ({ cle: t.cle, titre: t.libelle, action: t.action, champs: t.champs })),
     lieux: plan.lieux.map(l => ({ cle: l.cle, nom: l.libelle, action: l.action, champs: l.champs })),
     conflits: plan.conflits,
+    suspensions: plan.suspensions,
   };
 }
 
@@ -725,6 +833,17 @@ export type ResultatImport = { importId: number; comptes: PlanImport["comptes"];
 
 export class EmpreinteDifferente extends Error {}
 export class PaquetIllisible extends Error {}
+/** Un énoncé sous décision change de fond : le paquet entier est suspendu, rien n'est écrit. */
+export class PaquetSuspendu extends Error {
+  constructor(readonly suspensions: Suspension[]) {
+    super(
+      `Paquet suspendu : ${suspensions.length} énoncé(s) sous décision changent de fond (${suspensions
+        .slice(0, 10)
+        .map(x => x.cle)
+        .join(", ")}${suspensions.length > 10 ? ", …" : ""}). Rien n'est écrit : la décision a été prise sur l'ancienne lecture. Relire ces énoncés, puis relancer un nouvel aperçu.`
+    );
+  }
+}
 
 export async function appliquerImport(
   conn: PoolConnection,
@@ -743,6 +862,8 @@ export async function appliquerImport(
   await conn.beginTransaction();
   try {
     const plan = planifierImport(paquet, await lireEtatBase(conn), { userId: options.userId });
+    // Le plan est recalculé ici : une décision prise entre l'aperçu et l'application compte aussi.
+    if (plan.suspensions.length) throw new PaquetSuspendu(plan.suspensions);
     const importId = await inserer(conn, "sources_imports", {
       empreinte,
       format: paquet.format,

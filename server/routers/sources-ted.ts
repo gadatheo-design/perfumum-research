@@ -15,7 +15,7 @@ import { TRPCError } from "@trpc/server";
 import { adminProcedure, router } from "../_core/trpc";
 import { withMysqlConnection } from "../db/mysqlPool";
 import { sqlInt } from "../db/sqlInt";
-import { apercuImport, appliquerImport, EmpreinteDifferente, PaquetIllisible } from "../sources/import";
+import { apercuImport, appliquerImport, EmpreinteDifferente, PaquetIllisible, PaquetSuspendu } from "../sources/import";
 import {
   changerStatutEnonce,
   ficheEntree,
@@ -294,6 +294,7 @@ export const sourcesTedRouter = router({
       } catch (error) {
         if (error instanceof EmpreinteDifferente) throw new TRPCError({ code: "CONFLICT", message: error.message });
         if (error instanceof PaquetIllisible) throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+        if (error instanceof PaquetSuspendu) throw new TRPCError({ code: "CONFLICT", message: error.message });
         throw error;
       }
     }),
