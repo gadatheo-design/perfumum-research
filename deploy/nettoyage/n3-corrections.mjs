@@ -8,7 +8,8 @@
  * --partie=corrections, d'après Wikidata) : une ligne par champ, avec son action.
  * - « écrire » : la valeur retenue est écrite si la fiche porte encore la valeur actuelle relevée
  *   (ou si rien n'a été relevé) ; une autre valeur est signalée. Un QID n'est jamais écrit sur une
- *   matière rattachée (plante_rattachements, matiere_de : règle du lot N3a) ;
+ *   matière rattachée (plante_rattachements, matiere_de : règle du lot N3a), ni sur une fiche quand
+ *   une autre porte déjà ce QID (690128 : E155 porte Q2717116 depuis le lot N3a) ;
  * - « garder » : la fiche doit porter la valeur retenue ; sinon signalée ;
  * - « déplacer » (690128, Xylopia) : les couples plante–molécule dont la source ou les notes disent
  *   « Piper nigrum », « Q43084 » ou « LOTUS » vont à la fiche d'espèce du poivre noir (E15) ; les
@@ -150,6 +151,21 @@ async function proposerNom(conn, fiche) {
   return { fiche, couples: lues.length, parts, tete, nom, motif };
 }
 
+/**
+ * Les autres fiches qui portent déjà ce QID, avec leur clé E s'il y en a une. Écrire le QID sur une
+ * seconde fiche referait ce que le lot N2 et le point B2 défont (un taxon, deux fiches) : la ligne
+ * est signalée, et Ted tranche (par exemple : rattacher la fiche à l'espèce E, type matiere_de).
+ */
+async function autresPorteurs(conn, qid, id) {
+  const [r] = await conn.query(
+    `SELECT p.id, p.name, c.cle FROM plants p
+       LEFT JOIN nettoyage_cles c ON c.table_nom = 'plants' AND c.ligne_id = p.id
+      WHERE p.wikidata_qid = ? AND p.id <> ? ORDER BY p.id`,
+    [qid, id],
+  );
+  return r.map(x => `${x.cle ? `${x.cle} = ` : ""}${x.id} « ${x.name} »`);
+}
+
 export async function executer(conn, { appliquer = false, decisions = null } = {}) {
   const sortie = { ecrit: false, lignes: [], deplacement: null, proposition: null, comptes: {} };
   for (const d of decisions ?? lireDecisions()) {
@@ -170,7 +186,9 @@ export async function executer(conn, { appliquer = false, decisions = null } = {
       else if (l.champ === "wikidata_qid" && (await especeDeMatiere(conn, id))) signaler(`matière rattachée à ${await especeDeMatiere(conn, id)} : pas de QID de taxon sur une matière (règle du lot N3a)`);
       else if (egales(p[l.champ], l.retenue)) l.etat = "déjà";
       else if (relevee(l.actuelle) && !egales(p[l.champ], l.actuelle)) signaler(`la fiche porte « ${montrer(p[l.champ])} », pas « ${l.actuelle} » : changée depuis la lecture`);
-      else Object.assign(l, { etat: "à écrire", avant: p[l.champ], apres: l.retenue, raison: raison(`${l.champ} ${montrer(p[l.champ])} → ${l.retenue}`) });
+      else if (l.champ === "wikidata_qid" && (await autresPorteurs(conn, l.retenue, id)).length) {
+        signaler(`${l.retenue} est déjà porté par ${(await autresPorteurs(conn, l.retenue, id)).join(", ")} : une seconde fiche du même taxon ; rien n'est écrit pour ce champ, Ted tranche (rattacher la fiche à l'espèce, type matiere_de ?)`);
+      } else Object.assign(l, { etat: "à écrire", avant: p[l.champ], apres: l.retenue, raison: raison(`${l.champ} ${montrer(p[l.champ])} → ${l.retenue}`) });
     } else if (l.action === "garder") {
       if (egales(p[l.champ], l.retenue)) l.etat = "déjà";
       else signaler(`la fiche porte « ${montrer(p[l.champ])} », pas « ${l.retenue} » à garder`);
