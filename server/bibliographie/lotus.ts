@@ -48,6 +48,43 @@ ${referenceBlock()}
 }`;
 }
 
+/**
+ * Lot L4 : la référence d'un énoncé qui n'en a pas. Sans elle, ?ref arrive non lié au service des
+ * articles, qui lit alors tous les articles qui ont un DOI et dépasse son délai : c'est ce qui
+ * faisait échouer les gros taxons (vérifié le 18.12.2026 sur Juniperus communis, Q26325 : la page
+ * qui contient un énoncé sans référence répond HTTP 500 après 60 s, les autres en moins de 3 s).
+ * Une adresse qui n'est pas une entité de Wikidata : enoncesLotus n'y lit aucun QID.
+ */
+export const SANS_REFERENCE = "urn:perfumum:sans-reference";
+
+/**
+ * Lot L4 : une page des composés d'un taxon. Même requête que lotusQueryForTaxon, rangée (composé,
+ * référence, InChIKey, nom) pour que LIMIT et OFFSET découpent toujours la même liste : la suite des
+ * pages rend les lignes d'une seule requête. Le service des articles n'est appelé que pour les
+ * références de la page — c'est lui qui dépassait le délai sur les gros taxons (lecture du 14.12).
+ */
+export function lotusQueryForTaxonPage(taxonQid: string, page: { offset: number; limit: number }): string {
+  const limit = Math.trunc(page.limit);
+  const offset = Math.trunc(page.offset);
+  if (!(limit > 0) || !(offset >= 0)) throw new Error(`Page invalide : ${offset}, ${limit}`);
+  return `SELECT ?compound ?compoundLabel ?inchikey ?ref ?doi ?title ?date WHERE {
+  {
+    SELECT ?compound ?compoundLabel ?inchikey ?ref WHERE {
+      ?compound p:P703 ?st .
+      ?st ps:P703 wd:${checked(taxonQid)} .
+      OPTIONAL { ?compound wdt:P235 ?inchikey }
+      OPTIONAL { ?compound rdfs:label ?compoundLabel FILTER(LANG(?compoundLabel) = "en") }
+      OPTIONAL { ?st prov:wasDerivedFrom ?refnode . ?refnode pr:P248 ?refLue }
+      BIND(COALESCE(?refLue, <${SANS_REFERENCE}>) AS ?ref)
+    }
+    ORDER BY ?compound ?ref ?inchikey ?compoundLabel
+    LIMIT ${limit}
+    OFFSET ${offset}
+  }
+${referenceBlock()}
+}`;
+}
+
 /** Les taxons où un composé a été trouvé, avec la référence de chaque énoncé. */
 export function lotusQueryForCompound(compoundQid: string, limit = 3000): string {
   return `SELECT ?taxon ?taxonName ?ref ?doi ?title ?date WHERE {

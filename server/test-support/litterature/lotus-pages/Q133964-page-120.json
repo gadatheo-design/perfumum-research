@@ -1,0 +1,1309 @@
+{
+ "demande": "https://query.wikidata.org/sparql?query=SELECT+%3Fcompound+%3FcompoundLabel+%3Finchikey+%3Fref+%3Fdoi+%3Ftitle+%3Fdate+WHERE+%7B%0A++%7B%0A++++SELECT+%3Fcompound+%3FcompoundLabel+%3Finchikey+%3Fref+WHERE+%7B%0A++++++%3Fcompound+p%3AP703+%3Fst+.%0A++++++%3Fst+ps%3AP703+wd%3AQ133964+.%0A++++++OPTIONAL+%7B+%3Fcompound+wdt%3AP235+%3Finchikey+%7D%0A++++++OPTIONAL+%7B+%3Fcompound+rdfs%3Alabel+%3FcompoundLabel+FILTER%28LANG%28%3FcompoundLabel%29+%3D+%22en%22%29+%7D%0A++++++OPTIONAL+%7B+%3Fst+prov%3AwasDerivedFrom+%3Frefnode+.+%3Frefnode+pr%3AP248+%3FrefLue+%7D%0A++++++BIND%28COALESCE%28%3FrefLue%2C+%3Curn%3Aperfumum%3Asans-reference%3E%29+AS+%3Fref%29%0A++++%7D%0A++++ORDER+BY+%3Fcompound+%3Fref+%3Finchikey+%3FcompoundLabel%0A++++LIMIT+60%0A++++OFFSET+120%0A++%7D%0A++OPTIONAL+%7B%0A++++SERVICE+%3Chttps%3A%2F%2Fquery-scholarly.wikidata.org%2Fsparql%3E+%7B%0A++++++%3Fref+wdt%3AP356+%3Fdoi+.%0A++++++OPTIONAL+%7B+%3Fref+wdt%3AP1476+%3Ftitle+%7D%0A++++++OPTIONAL+%7B+%3Fref+wdt%3AP577+%3Fdate+%7D%0A++++%7D%0A++%7D%0A%7D&format=json",
+ "enregistre_le": "2026-12-18",
+ "statut": 200,
+ "corps": {
+  "head": {
+   "vars": [
+    "compound",
+    "compoundLabel",
+    "inchikey",
+    "ref",
+    "doi",
+    "title",
+    "date"
+   ]
+  },
+  "results": {
+   "bindings": [
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q48237176"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2011-08-20T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "A Thin‐layer Chromatography Method for the Identification of Three Different Olibanum Resins (Boswellia serrata, Boswellia papyrifera and Boswellia carterii, respectively, Boswellia sacra)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1002/PCA.1341"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27274271"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "β-boswellic acid"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "NBGQZFQREPIKMG-PONOSELZSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q48741900"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2000-12-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "3-Acetoxy group of genuine AKBA (acetyl-11-keto-beta-boswellic acid) is alpha-configurated"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2000-9614"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27274271"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "β-boswellic acid"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "NBGQZFQREPIKMG-PONOSELZSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q83628397"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2011-03-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Two new triterpenoids from the resin of Boswellia carterii"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10286020.2010.548808"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27274271"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "β-boswellic acid"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "NBGQZFQREPIKMG-PONOSELZSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q83628397"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2011-03-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Two new triterpenoids from the resin ofBoswellia carterii"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10286020.2010.548808"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27274271"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "β-boswellic acid"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "NBGQZFQREPIKMG-PONOSELZSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q97874829"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2020-07-23T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Boswellia carteri extract and 3-O-acetyl-alpha-boswellic acid suppress T cell function"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/J.FITOTE.2020.104694"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27274271"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "β-boswellic acid"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "NBGQZFQREPIKMG-PONOSELZSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q83628397"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2011-03-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Two new triterpenoids from the resin of Boswellia carterii"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10286020.2010.548808"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27274850"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "3-acetyl-11-keto-β-boswellic acid"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "HMMGKOVEOFBCAU-BCDBGHSCSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q83628397"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2011-03-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Two new triterpenoids from the resin ofBoswellia carterii"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10286020.2010.548808"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27274850"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "3-acetyl-11-keto-β-boswellic acid"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "HMMGKOVEOFBCAU-BCDBGHSCSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q39269334"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2010-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Four new ursane-type triterpenes, olibanumols K, L, M, and N, from traditional egyptian medicine olibanum, the gum-resin of Boswellia carterii"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1248/CPB.58.1541"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27277014"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "epilupeol"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "MQYXUWHLBZFQQO-ISZJTHHZSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q84500825"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2009-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Absolute stereostructures of olibanumols A, B, C, H, I, and J from olibanum, gum-resin of Boswellia carterii, and inhibitors of nitric oxide production in lipopolysaccharide-activated mouse peritoneal macrophages"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1248/CPB.57.957"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27277014"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "epilupeol"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "MQYXUWHLBZFQQO-ISZJTHHZSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27291927"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "decyl acetate"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "NUPSHWCALHZGOV-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104957748"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2004-12-29T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "de",
+      "type": "literal",
+      "value": "Über die Zusammensetzung des Pyrolysates von Weihrauch „Aden”, dem Gummiharz von Boswellia carteri Birdw., 1. Mitt."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1007/BF00900765"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q27293894"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "α-amyrenone"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "DIFWJJFSELKWGA-IPQOMUISSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374563"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Differentiation between ResinsBoswellia carteriiandBoswellia frereana(Frankincense) of Somali Origin"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1991.9700500"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q278809"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "(±)-limonene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "XMGQYMWWDOXHJM-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q278809"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "(±)-limonene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "XMGQYMWWDOXHJM-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374563"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Differentiation between ResinsBoswellia carteriiandBoswellia frereana(Frankincense) of Somali Origin"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1991.9700500"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q284072"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "p-cymene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "HFPZCAJZSCWRBC-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q284072"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "p-cymene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "HFPZCAJZSCWRBC-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q39197362"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-06-28T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical differentiation of Boswellia sacra and Boswellia carterii essential oils by gas chromatography and chiral gas chromatography-mass spectrometry"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/J.CHROMA.2012.06.073"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q300852"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "(-)-alpha-pinene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "GRWFGVWFFZKLTI-IUCAKERBSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q300928"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "β-pinene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "WTARULDDTDQWMU-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q97874829"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2020-07-23T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Boswellia carteri extract and 3-O-acetyl-alpha-boswellic acid suppress T cell function"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/J.FITOTE.2020.104694"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q407426"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "linoleic acid"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "OYHQOLUKZRVURQ-HZJYTTRNSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q39269334"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2010-01-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Four new ursane-type triterpenes, olibanumols K, L, M, and N, from traditional egyptian medicine olibanum, the gum-resin of Boswellia carterii"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1248/CPB.58.1541"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q409366"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "lupeol"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "MQYXUWHLBZFQQO-QGTGJCAVSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q44561857"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2003-07-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Immunomodulatory triterpenoids from the oleogum resin of Boswellia carterii Birdwood"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1515/ZNC-2003-7-811"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q409366"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "lupeol"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "MQYXUWHLBZFQQO-QGTGJCAVSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q410932"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "linalool"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "CDOSHBSSFJOMGT-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q416114"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "(+/-)-4-terpineol"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "WRYLYDPHFGVWKC-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q39197362"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-06-28T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Chemical differentiation of Boswellia sacra and Boswellia carterii essential oils by gas chromatography and chiral gas chromatography-mass spectrometry"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1016/J.CHROMA.2012.06.073"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q416775"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "camphene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "CRPUJAZIXJMDBK-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q416775"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "camphene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "CRPUJAZIXJMDBK-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q418672"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "hexyl acetate"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "AOGQPLXWSUTHQB-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374563"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Differentiation between ResinsBoswellia carteriiandBoswellia frereana(Frankincense) of Somali Origin"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1991.9700500"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q421278"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "sabinene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "NDVASEGYNIMXJL-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q421278"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "sabinene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "NDVASEGYNIMXJL-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104374563"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2012-04-24T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Differentiation between ResinsBoswellia carteriiandBoswellia frereana(Frankincense) of Somali Origin"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10412905.1991.9700500"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q421614"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "caryophyllene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "NPNUFJAVOOONJE-GFUGXAQUSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q423851"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "α-terpinene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "YHQGMYUVUMAZJR-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q423975"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "γ‑terpinene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "YKFLAYDHMOASIY-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q424577"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "myrcene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "UAHWPYUMFXYFJY-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q426437"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "geranyl acetate"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "HIGQPQRQIQDZMP-DHZHZOJOSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104950734"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1985-12-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Studies on triterpenoid corticomimetics (III)"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1007/BF02856493"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q63392254"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "alpha-boswellic acid"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "BZXULBWGROURAF-IKNLXHIFSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q48741900"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2000-12-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "3-Acetoxy group of genuine AKBA (acetyl-11-keto-beta-boswellic acid) is alpha-configurated"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2000-9614"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q63392254"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "alpha-boswellic acid"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "BZXULBWGROURAF-IKNLXHIFSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q83628397"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2011-03-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Two new triterpenoids from the resin of Boswellia carterii"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10286020.2010.548808"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q63392254"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "alpha-boswellic acid"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "BZXULBWGROURAF-IKNLXHIFSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q83628397"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2011-03-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Two new triterpenoids from the resin ofBoswellia carterii"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1080/10286020.2010.548808"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q63392254"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "alpha-boswellic acid"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "BZXULBWGROURAF-IKNLXHIFSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q780165"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "bornyl acetate"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "KGEKLUUHTZCSIP-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q104957748"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "2004-12-29T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "de",
+      "type": "literal",
+      "value": "Über die Zusammensetzung des Pyrolysates von Weihrauch „Aden”, dem Gummiharz von Boswellia carteri Birdw., 1. Mitt."
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1007/BF00900765"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q82022262"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "1-Acetyl-4-isopropylidene-cyclopentene"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "CGJITSGJZMOQEU-UHFFFAOYSA-N"
+     }
+    },
+    {
+     "ref": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q79704003"
+     },
+     "date": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#dateTime",
+      "type": "literal",
+      "value": "1987-08-01T00:00:00Z"
+     },
+     "title": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The essential oil of olibanum"
+     },
+     "doi": {
+      "type": "literal",
+      "value": "10.1055/S-2006-962745"
+     },
+     "compound": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q47118"
+     },
+     "compoundLabel": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "1-decanol"
+     },
+     "inchikey": {
+      "type": "literal",
+      "value": "MWKFXSUHUHTGQN-UHFFFAOYSA-N"
+     }
+    }
+   ]
+  }
+ }
+}
