@@ -64,7 +64,7 @@ matière	nom	espèce	QID de l'espèce	produit	libellé	nature du produit	relatio
 570008	Camphrier	690104	Q158722	Q1123087	camphor oil		P1582, P1672
 570008	Camphrier	690104	Q158722	Q124695191	bois de camphrier	hardwood, type of wood	P1582, P1672
 690117	Combava (Feuille)	660755	Q465934				aucun produit sur Wikidata
-690077	Citronnelle	660766	Q1077358				aucun produit sur Wikidata
+690077	Citronnelle	660766					espèce sans QID vérifié : rien à chercher
 660865	Ayahuasca	540007	Q133573				aucun produit sur Wikidata
 660851	Poyomatli (Fleur de cacao)	540027	Q7269144				aucun produit sur Wikidata
 450008	Origan Mexicain	540032	Q1761719				aucun produit sur Wikidata
@@ -74,7 +74,7 @@ matière	nom	espèce	QID de l'espèce	produit	libellé	nature du produit	relatio
 660846	Copalme d'Amérique (Styrax)	540022	Q469652	Q135993028	sweetgum	hardwood, type of wood	P1582, P1672
 660846	Copalme d'Amérique (Styrax)	540022	Q469652	Q139259373	Liquidambar styraciflua resin	resin	P1582, P1672
 750011	Jasmin Maid of Orleans	660883	Q1356614				aucun produit sur Wikidata
-750007	Lavandin Grosso	660907	Q1394547				aucun produit sur Wikidata
+750007	Lavandin Grosso	660907					espèce sans QID vérifié : rien à chercher
 270008	Silphium	480023					espèce sans QID vérifié : rien à chercher
 570007	Sapin baumier	E19	Q428023	Q99762068	Abies balsamea leaf oil	essential oil	P1582, P1672
 570003	Cassie	E20	Q932729				aucun produit sur Wikidata
