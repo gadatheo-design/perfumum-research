@@ -143,7 +143,7 @@ const structure = (cid: string, cle: string, formule: string, masse: string) => 
   ["molecularWeight", masse],
 ];
 const LIGNES_MOLECULES = [
-  ...structure("8194", "SYNTHE-TIQUEN3B-UHFFFAOYSA-N", "C12H24O", "184").map(([champ, v]) => ({
+  ...structure("8194", "SYNTHETIQUEN3B-UHFFFAOYSA-N", "C12H24O", "184").map(([champ, v]) => ({
     "molécule": String(MOL_FAUSSE), nom: "Aldéhyde d'essai", CAS: "9890-30-1", champ, "valeur actuelle": champ === "pubchem_cid" ? "61031" : "(non relevée)", "valeur PubChem": v, verdict: "corriger", preuve: "CAS → CID 8194",
   })),
   ...structure("7410", "JUSTEC-LEN3B-UHFFFAOYSA-N", "C10H18O", "154").map(([champ, v]) => ({
@@ -423,7 +423,7 @@ describe("lot N3b, C : n3-molecules", () => {
       const avant = await archives(conn);
       await molecules.executer(conn, { appliquer: true, decisions: LIGNES_MOLECULES });
       const m = await molecule(conn, MOL_FAUSSE);
-      expect(m).toMatchObject({ pubchem_cid: 8194, inchi_key: "SYNTHE-TIQUEN3B-UHFFFAOYSA-N", formula: "C12H24O", molecularWeight: 184 });
+      expect(m).toMatchObject({ pubchem_cid: 8194, inchi_key: "SYNTHETIQUEN3B-UHFFFAOYSA-N", formula: "C12H24O", molecularWeight: 184 });
       expect((await archives(conn)) - avant).toBe(1);
       expect(await molecule(conn, MOL_JUSTE)).toMatchObject({ pubchem_cid: 7410, inchi_key: "JUSTEC-LEN3B-UHFFFAOYSA-N" });
       expect(await molecule(conn, MOL_BOUGEE)).toMatchObject({ pubchem_cid: 555, inchi_key: "AUTRE-N3B-UHFFFAOYSA-N" });

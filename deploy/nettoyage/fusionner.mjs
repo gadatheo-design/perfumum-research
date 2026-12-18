@@ -176,8 +176,8 @@ function designer(ctx, table, ligne, row) {
   };
 }
 
-/** Archive une ligne entière (désignée par `ligne`) dans archive_valeurs. */
-async function archiver(conn, ctx, table, ligne, row, raison) {
+/** Archive une ligne entière (désignée par `ligne`) dans archive_valeurs (origine « nettoyage-N2 » par défaut). */
+async function archiver(conn, ctx, table, ligne, row, raison, origine = ORIGINE_N2) {
   const colonnes = ctx.structure.get(table);
   const d = designer(ctx, table, ligne, row);
   const parId = ligne.length === 1 && ligne[0] === "id";
@@ -189,7 +189,7 @@ async function archiver(conn, ctx, table, ligne, row, raison) {
   const [r] = await conn.query(
     `INSERT INTO archive_valeurs (table_nom, ligne_id, ligne_cle, valeurs, raison, origine)
      SELECT ?, ${ligneId}, ${ligneCle}, ${valeurs}, ?, ? FROM ${q(table)} WHERE ${d.sql}${d.limite}`,
-    [table, String(raison).slice(0, 255), ORIGINE_N2, ...d.params]
+    [table, String(raison).slice(0, 255), origine, ...d.params]
   );
   if (r.affectedRows !== 1) throw new Error(`${table} : ${r.affectedRows} lignes archivées pour une ligne désignée ; arrêt.`);
 }
@@ -248,17 +248,22 @@ function voisines(ctx, m, cible) {
 
 /**
  * mode : "rediriger" (vers une autre fiche), "vider", "retirer".
+ * `origine` : celle des lignes archivées (nettoyage-N2 par défaut). `filtre` (lot N3b) :
+ * { sql, params }, une condition de plus sur les lignes à traiter (pas sur les lignes existantes
+ * de la fiche visée, qui servent au règlement des conflits).
  * Rend { table, reference, lignes, redirigees, conflits, retirees, videes }.
  */
-async function traiterMorceau(conn, ctx, m, { cible, de, vers, mode, appliquer, raison }) {
+async function traiterMorceau(conn, ctx, m, { cible, de, vers, mode, appliquer, raison, origine = ORIGINE_N2, filtre = null }) {
   const bilan = { table: m.table, reference: m.libelle, lignes: 0, redirigees: 0, conflits: 0, retirees: 0, videes: 0 };
-  if (m.texte) return traiterTexte(conn, ctx, m, { de, vers, mode, appliquer, raison, bilan });
+  if (m.texte) return traiterTexte(conn, ctx, m, { de, vers, mode, appliquer, raison, bilan, origine });
+  const archiver_ = (table, ligne, row, texte) => archiver(conn, ctx, table, ligne, row, texte, origine);
 
   const typeSql = m.type !== undefined ? ` AND ${q(m.colonneType)} = ?` : "";
   const typeParams = m.type !== undefined ? [m.type] : [];
+  const filtreSql = filtre ? ` AND (${filtre.sql})` : "";
   const [aTraiter] = await conn.query(
-    `SELECT * FROM ${q(m.table)} WHERE ${q(m.colonne)} = ?${typeSql}${appliquer ? " FOR UPDATE" : ""}`,
-    [de, ...typeParams]
+    `SELECT * FROM ${q(m.table)} WHERE ${q(m.colonne)} = ?${typeSql}${filtreSql}${appliquer ? " FOR UPDATE" : ""}`,
+    [de, ...typeParams, ...(filtre?.params ?? [])]
   );
   bilan.lignes = aTraiter.length;
   if (!aTraiter.length) return bilan;
@@ -268,7 +273,7 @@ async function traiterMorceau(conn, ctx, m, { cible, de, vers, mode, appliquer, 
   if (mode === "retirer") {
     for (const r of aTraiter) {
       if (appliquer) {
-        await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : lien retiré (${libelle} = ${de})`);
+        await archiver_(m.table, m.ligne, r, `${raison} : lien retiré (${libelle} = ${de})`);
         await retirer(conn, ctx, m.table, m.ligne, r);
       }
       bilan.retirees++;
@@ -280,7 +285,7 @@ async function traiterMorceau(conn, ctx, m, { cible, de, vers, mode, appliquer, 
     if (!nullable) throw new Error(`${m.table}.${m.colonne} ne peut pas être vidé (NOT NULL) et aucune fiche de report n'est donnée.`);
     for (const r of aTraiter) {
       if (appliquer) {
-        await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : ${libelle} ${de} vidé`);
+        await archiver_(m.table, m.ligne, r, `${raison} : ${libelle} ${de} vidé`);
         await modifier(conn, ctx, m.table, m.ligne, r, { [m.colonne]: null });
       }
       bilan.videes++;
@@ -313,14 +318,14 @@ async function traiterMorceau(conn, ctx, m, { cible, de, vers, mode, appliquer, 
       const lien = m.ref.categorie === "liaison" || LIENS_DE_TRAVAIL.has(m.table);
       if (boucle && lien) {
         if (appliquer) {
-          await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : ${libelle} ${de} → ${vers} ferait une paire (${vers}, ${vers}) ; retirée`);
+          await archiver_(m.table, m.ligne, r, `${raison} : ${libelle} ${de} → ${vers} ferait une paire (${vers}, ${vers}) ; retirée`);
           await retirer(conn, ctx, m.table, m.ligne, r);
         }
         bilan.retirees++;
       } else {
         if (!nullable) throw new Error(`${m.table}.${m.colonne} : la ligne se désignerait elle-même et ne peut pas être vidée.`);
         if (appliquer) {
-          await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : ${libelle} ${de} → ${vers} se désignerait lui-même ; vidé`);
+          await archiver_(m.table, m.ligne, r, `${raison} : ${libelle} ${de} → ${vers} se désignerait lui-même ; vidé`);
           await modifier(conn, ctx, m.table, m.ligne, r, { [m.colonne]: null });
         }
         bilan.videes++;
@@ -338,10 +343,10 @@ async function traiterMorceau(conn, ctx, m, { cible, de, vers, mode, appliquer, 
       }
       if (appliquer) {
         if (Object.keys(champs).length) {
-          await archiver(conn, ctx, m.table, m.ligne, existante, `${raison} : ligne complétée par celle de ${libelle} = ${de}`);
+          await archiver_(m.table, m.ligne, existante, `${raison} : ligne complétée par celle de ${libelle} = ${de}`);
           await modifier(conn, ctx, m.table, m.ligne, existante, champs);
         }
-        await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : ${libelle} ${de} → ${vers} existait déjà ; retirée`);
+        await archiver_(m.table, m.ligne, r, `${raison} : ${libelle} ${de} → ${vers} existait déjà ; retirée`);
         await retirer(conn, ctx, m.table, m.ligne, r);
       }
       Object.assign(existante, champs);
@@ -350,7 +355,7 @@ async function traiterMorceau(conn, ctx, m, { cible, de, vers, mode, appliquer, 
       continue;
     }
     if (appliquer) {
-      await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : ${libelle} ${de} → ${vers}`);
+      await archiver_(m.table, m.ligne, r, `${raison} : ${libelle} ${de} → ${vers}`);
       await modifier(conn, ctx, m.table, m.ligne, r, { [m.colonne]: vers });
     }
     indexer(nouvelle);
@@ -408,7 +413,7 @@ export function remplacerDansTexte(valeur, ancien, nouveau) {
   return dedoublonner(s.split(/[\s,;]+/).filter(Boolean).map(remplacer)).join(sep);
 }
 
-async function traiterTexte(conn, ctx, m, { de, vers, mode, appliquer, raison, bilan }) {
+async function traiterTexte(conn, ctx, m, { de, vers, mode, appliquer, raison, bilan, origine = ORIGINE_N2 }) {
   const [candidates] = await conn.query(
     `SELECT * FROM ${q(m.table)} WHERE CAST(${q(m.colonne)} AS CHAR) LIKE ?${appliquer ? " FOR UPDATE" : ""}`,
     [`%${de}%`]
@@ -418,7 +423,7 @@ async function traiterTexte(conn, ctx, m, { de, vers, mode, appliquer, raison, b
     bilan.lignes++;
     const nouveau = remplacerDansTexte(r[m.colonne], de, mode === "rediriger" ? vers : null);
     if (appliquer) {
-      await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : ${m.colonne} (texte) ${de} → ${mode === "rediriger" ? vers : "retiré"}`);
+      await archiver(conn, ctx, m.table, m.ligne, r, `${raison} : ${m.colonne} (texte) ${de} → ${mode === "rediriger" ? vers : "retiré"}`, origine);
       await modifier(conn, ctx, m.table, m.ligne, r, { [m.colonne]: nouveau });
     }
     if (mode === "rediriger") bilan.redirigees++;
@@ -686,4 +691,25 @@ export async function traiterReference(conn, { table, colonne, cible, de, vers =
   if (!m) throw new Error(`${table}.${colonne} → ${cible} : référence absente de la carte ou de la base`);
   const travail = c => traiterMorceau(c, ctx, m, { cible, de: Number(de), vers: vers === null ? null : Number(vers), mode, appliquer, raison });
   return appliquer ? enTransaction(conn, travail) : travail(conn);
+}
+
+/**
+ * Lot N3b : déplace vers la fiche `vers` les lignes qui désignent la fiche `de` dans quelques
+ * références de la carte, restreintes chacune par un filtre, avec le règlement des conflits d'une
+ * fusion (une ligne qui existe déjà pour `vers` reste, complétée ; la déplacée est archivée puis
+ * retirée). Sert à déplacer une partie des couples d'une plante vers une autre (n3-corrections).
+ * references : [{ table, colonne, type?, filtre?: { sql, params } }] ; `type` : la valeur de type
+ * d'un lien à type d'entité (litterature_liens, « couple »). N'ouvre pas de transaction : quand
+ * `appliquer`, l'appelant l'ouvre (enTransaction). Rend un bilan par référence.
+ */
+export async function deplacerLignes(conn, { cible, de, vers, references, appliquer = false, raison, origine = ORIGINE_N2 }) {
+  const ctx = await contexte(conn);
+  const tous = morceauxVers(ctx, cible);
+  const bilans = [];
+  for (const r of references) {
+    const m = tous.find(x => !x.texte && x.table === r.table && x.colonne === r.colonne && (r.type === undefined ? x.type === undefined : x.type === r.type));
+    if (!m) throw new Error(`${r.table}.${r.colonne}${r.type !== undefined ? ` (${r.type})` : ""} → ${cible} : référence absente de la carte ou de la base`);
+    bilans.push(await traiterMorceau(conn, ctx, m, { cible, de: Number(de), vers: Number(vers), mode: "rediriger", appliquer, raison, origine, filtre: r.filtre ?? null }));
+  }
+  return bilans;
 }
