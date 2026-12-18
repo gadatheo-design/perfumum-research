@@ -431,4 +431,140 @@ export function casLotusEnMasse(): void {
       expect(await ligneDe(lot, ids.plante2)).toEqual({ etat: "lu", enonces: 0, erreur: `même QID que la fiche ${ids.plante}` });
     });
   });
+
+  // Lot L4, point 3 : « Lire les QID jamais lus » et « Lire ces fiches ».
+  describe("lecture limitée : les QID jamais lus, ou une liste de fiches", () => {
+    const admin = () => appRouter.createCaller(contexte("admin")).litterature.lotus;
+    const Q = (n: number) => `Q99000000${n}`;
+    const f = { espece: 0, matiere: 0, luAilleurs: 0, autreFiche: 0, luVide: 0, enErreur: 0, double1: 0, double2: 0 };
+    const deLEssai = (g: { qid: string }) => g.qid.startsWith("Q99000000");
+
+    beforeAll(async () => {
+      remplacerCiblesLotus(new Map());
+      const plante = (nom: string, qid: string | null) =>
+        inserer("INSERT INTO plants (name, latin_name, category, wikidata_qid) VALUES (?, 'Essai L4', 'plante', ?)", [`${nom} ${JETON}`, qid]);
+      // Une matière sans QID, dont l'espèce (clé E) porte un QID jamais lu (comme après le lot N3a).
+      f.espece = await plante("Espèce E", Q(1));
+      f.matiere = await plante("Matière de l'espèce E", null);
+      await sql("INSERT INTO nettoyage_cles (cle, table_nom, ligne_id) VALUES ('E991', 'plants', ?) ON DUPLICATE KEY UPDATE ligne_id = VALUES(ligne_id)", [f.espece]);
+      // Un QID lu avec succès sur une autre fiche, dans une autre lecture.
+      f.luAilleurs = await plante("QID lu ailleurs", Q(2));
+      f.autreFiche = await plante("Autre fiche du même QID", null);
+      // Un QID lu avec 0 énoncé : il compte comme lu.
+      f.luVide = await plante("QID lu sans énoncé", Q(3));
+      // Un QID seulement en erreur : jamais lu.
+      f.enErreur = await plante("QID en erreur", Q(4));
+      // Deux fiches d'un QID jamais lu.
+      f.double1 = await plante("QID double 1", Q(5));
+      f.double2 = await plante("QID double 2", Q(5));
+      const ancien = await inserer("INSERT INTO litterature_lots (nature, methode, etat, note) VALUES ('lotus-lecture', 'A', 'fini', ?)", [`ancienne lecture ${JETON}`]);
+      lots.push(ancien);
+      await sql(
+        "INSERT INTO litterature_lotus_lectures (lot_id, plant_id, plante_qid, etat, enonces, erreur) VALUES (?, ?, ?, 'lu', 12, NULL), (?, ?, ?, 'lu', 0, NULL), (?, ?, ?, 'erreur', 0, 'SPARQL HTTP 502: Bad Gateway')",
+        [ancien, f.autreFiche, Q(2), ancien, f.luVide, Q(3), ancien, f.enErreur, Q(4)]
+      );
+    }, 60_000);
+
+    afterAll(async () => {
+      await sql("DELETE FROM nettoyage_cles WHERE cle = 'E991'");
+    });
+
+    it("la liste des QID jamais lus : par QID, avec le nom, la clé E et la fiche lue ; rien n'est lancé", async () => {
+      const lotsAvant = (await sql("SELECT COUNT(*) AS n FROM litterature_lots"))[0].n;
+      const liste = await admin().qidJamaisLus();
+      const groupes = liste.groupes.filter(deLEssai);
+      expect(groupes.map(g => g.qid)).toEqual([Q(1), Q(4), Q(5)]);
+      expect(groupes[0]).toMatchObject({
+        qid: Q(1),
+        saute: null,
+        lecteur: f.espece,
+        fiches: [{ id: f.espece, nom: `Espèce E ${JETON}`, cle: "E991" }],
+      });
+      expect(groupes[2]).toMatchObject({ qid: Q(5), lecteur: f.double1, fiches: [{ id: f.double1 }, { id: f.double2 }] });
+      const ids = groupes.flatMap(g => g.fiches.map(x => x.id));
+      for (const absent of [f.matiere, f.luAilleurs, f.autreFiche, f.luVide]) expect(ids).not.toContain(absent);
+      expect(liste.plantes).toEqual(expect.arrayContaining([f.espece, f.enErreur, f.double1, f.double2]));
+      expect(liste.fiches).toBe(liste.plantes.length);
+      expect(liste.qids).toBe(liste.groupes.length);
+      expect((await sql("SELECT COUNT(*) AS n FROM litterature_lots"))[0].n).toBe(lotsAvant);
+    });
+
+    it("« Lire ces fiches » : la même liste pour des identifiants donnés ; sans QID et inconnues à part", async () => {
+      const liste = await admin().listeDesFiches({ plantes: [f.enErreur, f.matiere, f.double2, 2_000_000_000, f.double1] });
+      expect(liste.groupes.map(g => [g.qid, g.lecteur, g.fiches.map(x => x.id)])).toEqual([
+        [Q(4), f.enErreur, [f.enErreur]],
+        [Q(5), f.double1, [f.double1, f.double2]],
+      ]);
+      expect(liste.sansQid).toEqual([{ id: f.matiere, nom: `Matière de l'espèce E ${JETON}` }]);
+      expect(liste.inconnues).toEqual([2_000_000_000]);
+      expect(liste).toMatchObject({ fiches: 3, qids: 2, aLire: 3, sautees: 0 });
+      // Un QID sauté par le fichier des cibles est montré comme tel.
+      remplacerCiblesLotus(new Map([[Q(4), { cible: "", regle: "essai : sauté" }]]));
+      try {
+        const sautee = await admin().listeDesFiches({ plantes: [f.enErreur] });
+        expect(sautee.groupes).toEqual([expect.objectContaining({ qid: Q(4), saute: "essai : sauté", lecteur: null })]);
+        expect(sautee).toMatchObject({ aLire: 0, sautees: 1 });
+      } finally {
+        remplacerCiblesLotus(new Map());
+      }
+    });
+
+    it("une lecture limitée, puis son aperçu et son application ; appliquer de nouveau ne crée aucun doublon", async () => {
+      const liste = await admin().qidJamaisLus();
+      const plantes = liste.groupes.filter(deLEssai).flatMap(g => g.fiches.map(x => x.id));
+      const lot = await preparerLecture({ userId: 7, plantes, motif: "jamais-lus" });
+      lots.push(lot);
+      const [{ note }] = await sql("SELECT note FROM litterature_lots WHERE id = ?", [lot]);
+      expect(note).toMatch(/QID jamais lus/);
+      // Wikidata : la réponse enregistrée de Boswellia pour l'espèce E, rien pour les autres.
+      rejouerLeReseau();
+      const requetes: string[] = [];
+      const comptes = await lireLotus(lot, {
+        userId: 7,
+        ...sansPause,
+        lireSparql: async q => {
+          requetes.push(q);
+          return q.includes(`wd:${Q(1)} .`) ? sparqlQuery(q.replace(`wd:${Q(1)} .`, `wd:${QID_BOSWELLIA} .`), { maxRetries: 0 }) : [];
+        },
+      });
+      expect(requetes).toHaveLength(3);
+      expect(comptes).toMatchObject({ plantes_a_lire: 4, plantes_lues: 4, plantes_en_erreur: 0, enonces_rapproches: 7 });
+
+      const apercu = await apercuLotus(lot);
+      expect(apercu.taxons.qidSautes).toEqual([]);
+      expect(apercu.taxons.couplesParCible).toEqual([expect.objectContaining({ plantId: f.espece })]);
+      expect(apercu.comptes).toMatchObject({ couples: 4, couples_existants: 0, couples_a_creer: 4 });
+
+      const avant = await compter();
+      const lotId = await preparerApplication(lot, 7);
+      lots.push(lotId);
+      const res = await executerApplication(lotId, lot, { userId: 7, openalex: openalexLotDoi().client });
+      expect(res.comptes).toMatchObject({ couples_crees: 4 });
+      const apres = await compter();
+      expect(apres.plant_molecules - avant.plant_molecules).toBe(4);
+      const couples = await sql("SELECT plant_id, COUNT(*) AS n FROM plant_molecules WHERE plant_id IN (?) GROUP BY plant_id", [plantes]);
+      expect(couples.map(c => [Number(c.plant_id), Number(c.n)])).toEqual([[f.espece, 4]]);
+
+      const encore = await preparerApplication(lot, 7);
+      lots.push(encore);
+      const res2 = await executerApplication(encore, lot, { userId: 7, openalex: openalexLotDoi().client });
+      expect(res2.comptes).toMatchObject({ couples_crees: 0, liens_automatiques: 0, fiches_creees: 0 });
+      expect(await compter()).toEqual(apres);
+      const [doublons] = await sql(
+        "SELECT COUNT(*) AS n FROM (SELECT entite_id, entite_id2, bibliography_entry_id, COUNT(*) AS c FROM litterature_liens WHERE entite_type = 'couple' AND entite_id = ? GROUP BY entite_id, entite_id2, bibliography_entry_id HAVING c > 1) x",
+        [f.espece]
+      );
+      expect(Number(doublons.n)).toBe(0);
+    });
+
+    it("tout est réservé à l'administration", async () => {
+      for (const appel of [
+        (c: ReturnType<typeof appRouter.createCaller>) => c.litterature.lotus.qidJamaisLus(),
+        (c: ReturnType<typeof appRouter.createCaller>) => c.litterature.lotus.listeDesFiches({ plantes: [f.espece] }),
+      ]) {
+        await expect(appel(appRouter.createCaller(contexte(null)))).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+        await expect(appel(appRouter.createCaller(contexte("user")))).rejects.toMatchObject({ code: "FORBIDDEN" });
+      }
+    });
+  });
 }
