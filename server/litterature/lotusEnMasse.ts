@@ -60,6 +60,8 @@ export type OptionsLecture = {
   referentiel?: Referentiel;
   /** Ne relire que les plantes en erreur de ce lot (« Relire les plantes en erreur »). */
   seulementErreurs?: boolean;
+  /** Lot L4 : d'où vient la liste (la note du lot le dit). */
+  motif?: "jamais-lus" | "choisies";
 };
 
 const dormir = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
@@ -82,7 +84,9 @@ export async function preparerLecture(opts: OptionsLecture): Promise<number> {
       nature: "lotus-lecture",
       methode: "A",
       userId: opts.userId,
-      note: opts.plantes?.length ? `Plantes choisies : ${opts.plantes.join(", ")}` : "Toutes les plantes qui ont un identifiant Wikidata",
+      note: opts.plantes?.length
+        ? `${opts.motif === "jamais-lus" ? `QID jamais lus (lot L4), ${opts.plantes.length} fiches` : "Plantes choisies"} : ${opts.plantes.join(", ")}`
+        : "Toutes les plantes qui ont un identifiant Wikidata",
     });
     await conn.query("UPDATE litterature_lots SET comptes = ? WHERE id = ?", [JSON.stringify({ plantes_a_lire: plantes.length, plantes: opts.plantes ?? null }), lotId]);
     return lotId;
@@ -265,6 +269,110 @@ export async function lireLotus(lotId: number, opts: OptionsLecture): Promise<Co
 /** Lance la lecture sans l'attendre (la page suit l'avancement). */
 export function lancerLecture(lotId: number, opts: OptionsLecture): void {
   lancerEnFond(lotId, "lotus-lecture", () => lireLotus(lotId, opts));
+}
+
+// ─── 1 ter. Lecture limitée : la liste avant lancement (lot L4) ───────────────
+
+export type FicheDeLaListe = { id: number; nom: string; cle: string | null };
+
+export type GroupeDeLaListe = {
+  qid: string;
+  /** Règle du fichier des cibles quand le QID est sauté (pas lu). */
+  saute: string | null;
+  /** La fiche qui lira le QID ; les autres recevront « même QID que la fiche N ». */
+  lecteur: number | null;
+  /** La cible du fichier des cibles, si elle en donne une (fusions suivies). */
+  cible: FicheDeLaListe | null;
+  fiches: FicheDeLaListe[];
+};
+
+export type ListeAvantLecture = {
+  /** Fiches qui ont un QID : celles que la lecture recevra. */
+  fiches: number;
+  qids: number;
+  /** Fiches des QID qui seront lus (les autres sont sautées). */
+  aLire: number;
+  sautees: number;
+  groupes: GroupeDeLaListe[];
+  sansQid: Array<{ id: number; nom: string }>;
+  inconnues: number[];
+  /** Les identifiants à passer à « lancer la lecture ». */
+  plantes: number[];
+};
+
+async function clesE(conn: PoolConnection, ids: number[]): Promise<Map<number, string>> {
+  if (!ids.length) return new Map();
+  try {
+    const rows = await requete(conn, `SELECT cle, ligne_id FROM nettoyage_cles WHERE table_nom = 'plants' AND ligne_id IN (${ids.map(() => "?").join(", ")}) ORDER BY cle`, ids);
+    const cles = new Map<number, string>();
+    for (const r of rows) if (!cles.has(Number(r.ligne_id))) cles.set(Number(r.ligne_id), texte(r.cle));
+    return cles;
+  } catch (err) {
+    if ((err as { code?: string })?.code === "ER_NO_SUCH_TABLE") return new Map();
+    throw err;
+  }
+}
+
+async function construireLaListe(
+  conn: PoolConnection,
+  plantes: Array<{ id: number; qid: string }>,
+  sansQid: Array<{ id: number; nom: string }>,
+  inconnues: number[]
+): Promise<ListeAvantLecture> {
+  const groupes = await groupesDeLecture(conn, plantes);
+  const ids = [...new Set([...plantes.map(p => p.id), ...groupes.flatMap(g => (g.cible !== null ? [g.cible] : []))])];
+  const noms = await nomsDesPlantes(conn, ids);
+  const cles = await clesE(conn, ids);
+  const fiche = (id: number): FicheDeLaListe => ({ id, nom: noms.get(id) ?? "", cle: cles.get(id) ?? null });
+  const liste = groupes.map(g => ({
+    qid: g.qid,
+    saute: g.saute,
+    lecteur: g.lecteur,
+    cible: g.cible !== null ? { ...fiche(g.cible), cle: g.cle ?? cles.get(g.cible) ?? null } : null,
+    fiches: g.fiches.map(fiche),
+  }));
+  const sautees = liste.filter(g => g.saute !== null).reduce((n, g) => n + g.fiches.length, 0);
+  return {
+    fiches: plantes.length,
+    qids: liste.length,
+    aLire: plantes.length - sautees,
+    sautees,
+    groupes: liste,
+    sansQid,
+    inconnues,
+    plantes: liste.flatMap(g => g.fiches.map(f => f.id)),
+  };
+}
+
+/**
+ * « Lire les QID jamais lus » : les fiches dont le QID actuel n'a jamais été lu avec succès — aucune
+ * ligne « lu » de litterature_lotus_lectures avec ce QID, toutes lectures confondues (un QID lu
+ * avec 0 énoncé, ou repris d'une autre fiche, compte comme lu). N'écrit rien.
+ */
+export async function listeDesQidJamaisLus(): Promise<ListeAvantLecture> {
+  return withMysqlConnection(async conn => {
+    const lus = new Set((await requete(conn, "SELECT DISTINCT plante_qid FROM litterature_lotus_lectures WHERE etat = 'lu'")).map(r => texte(r.plante_qid).toUpperCase()));
+    const plantes = (await plantesALire(conn)).filter(p => !lus.has(p.qid));
+    return construireLaListe(conn, plantes, [], []);
+  });
+}
+
+/** « Lire ces fiches » : la même liste pour des identifiants donnés. N'écrit rien. */
+export async function listeDesFiches(ids: number[]): Promise<ListeAvantLecture> {
+  const uniques = [...new Set(ids.filter(id => Number.isInteger(id) && id > 0))];
+  return withMysqlConnection(async conn => {
+    if (!uniques.length) return construireLaListe(conn, [], [], []);
+    const rows = await requete(conn, `SELECT id, name, latin_name, wikidata_qid FROM plants WHERE id IN (${uniques.map(() => "?").join(", ")}) ORDER BY id`, uniques);
+    const trouvees = new Set(rows.map(r => Number(r.id)));
+    const plantes: Array<{ id: number; qid: string }> = [];
+    const sansQid: Array<{ id: number; nom: string }> = [];
+    for (const r of rows) {
+      const qid = /Q[1-9]\d*/i.exec(texte(r.wikidata_qid))?.[0].toUpperCase() ?? "";
+      if (qid) plantes.push({ id: Number(r.id), qid });
+      else sansQid.push({ id: Number(r.id), nom: texte(r.name) || texte(r.latin_name) });
+    }
+    return construireLaListe(conn, plantes, sansQid, uniques.filter(id => !trouvees.has(id)).sort((a, b) => a - b));
+  });
 }
 
 // ─── 1 bis. Les plantes en erreur (14.12) ────────────────────────────────────
