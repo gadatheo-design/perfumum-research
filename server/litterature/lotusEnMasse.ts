@@ -19,7 +19,8 @@ import type { PoolConnection } from "mysql2/promise";
 import { getOpenAlexClient, normalizeDoi, type OpenAlexMeter } from "../_core/openalex";
 import { withMysqlConnection } from "../db/mysqlPool";
 import { lecteurDuSite, lireReferentiel, type Referentiel } from "../bibliographie/base";
-import { enoncesLotus, lotusQueryForTaxon, type Binding } from "../bibliographie/lotus";
+import { enoncesLotus, type Binding } from "../bibliographie/lotus";
+import { DELAI_SPARQL_LOTUS_MS, lireTaxonParPages, TAILLE_PAGE_LOTUS } from "./lotusPages";
 import { sparqlQuery } from "../utils/sparql";
 import {
   CHAMPS_FICHE,
@@ -49,7 +50,10 @@ export type OptionsLecture = {
   userId: number | null;
   /** Seulement ces plantes (sinon : toutes celles qui ont un identifiant Wikidata). */
   plantes?: number[];
+  /** Énoncés lus au plus par plante (LIMITE_LOTUS_PAR_PLANTE). */
   limite?: number;
+  /** Lignes par page (lot L4 : TAILLE_PAGE_LOTUS). */
+  taillePage?: number;
   pauseMs?: number;
   sleep?: (ms: number) => Promise<void>;
   lireSparql?: (requete: string) => Promise<Binding[]>;
@@ -130,7 +134,10 @@ export async function lireLotus(lotId: number, opts: OptionsLecture): Promise<Co
     const limite = opts.limite ?? LIMITE_LOTUS_PAR_PLANTE;
     const pause = opts.pauseMs ?? PAUSE_ENTRE_PLANTES_MS;
     const sleep = opts.sleep ?? dormir;
-    const lireSparql = opts.lireSparql ?? (q => sparqlQuery(q, { maxRetries: 2, timeoutMs: 25_000 }));
+    // Lot L4 : un essai de plus au client (délai, débit, réseau), 55 s par essai ; le reste est
+    // réessayé ou redécoupé page par page (lotusPages.ts).
+    const lireSparql = opts.lireSparql ?? (q => sparqlQuery(q, { maxRetries: 1, timeoutMs: DELAI_SPARQL_LOTUS_MS }));
+    const taillePage = opts.taillePage ?? TAILLE_PAGE_LOTUS;
 
     await withMysqlConnection(conn => conn.query("UPDATE litterature_lots SET etat = 'en cours', fini_le = NULL WHERE id = ?", [lotId]));
     let fait = enErreur ? 0 : dejaLues.size;
@@ -152,7 +159,8 @@ export async function lireLotus(lotId: number, opts: OptionsLecture): Promise<Co
       let erreur: string | null = null;
       let enonces: ReturnType<typeof enoncesLotus> = [];
       try {
-        enonces = enoncesLotus(await lireSparql(lotusQueryForTaxon(plante.qid, limite)), "compound");
+        const lu = await lireTaxonParPages(plante.qid, { lireSparql, taille: taillePage, plafond: limite, pauseMs: pause, sleep });
+        enonces = enoncesLotus(lu.bindings, "compound");
       } catch (err) {
         etat = "erreur";
         erreur = (err instanceof Error ? err.message : String(err)).slice(0, 500);

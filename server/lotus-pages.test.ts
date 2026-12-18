@@ -25,21 +25,27 @@ const boswellia = lire(`${BOSWELLIA}-unique`);
 const juniperus = lire(`${JUNIPERUS}-unique`);
 const sansAttente = { pauseMs: 0, sleep: async () => undefined };
 
+/** Les lignes de la sous-requête (composé, référence, InChIKey, nom), dans l'ordre de ORDER BY. */
+function lignesRangees(e: Enregistrement): Binding[][] {
+  const groupes = new Map<string, Binding[]>();
+  for (const b of e.corps.results.bindings) {
+    const k = ["compound", "ref", "inchikey", "compoundLabel"].map(v => b[v]?.value ?? "").join("\u0000");
+    groupes.set(k, [...(groupes.get(k) ?? []), b]);
+  }
+  const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  return [...groupes.entries()].sort(([a], [b]) => cmp(a, b)).map(([, g]) => g);
+}
+
 /** La page que rendrait Wikidata : les lignes de la sous-requête (rangées), puis la fédération. */
 function decouper(e: Enregistrement, requete: string): Binding[] {
   const m = /LIMIT (\d+)\s+OFFSET (\d+)/.exec(requete);
   if (!m) throw new Error("requête sans page");
   const [limit, offset] = [Number(m[1]), Number(m[2])];
-  const groupes: Binding[][] = [];
-  let cle = "";
-  for (const b of e.corps.results.bindings) {
-    const k = ["compound", "ref", "inchikey", "compoundLabel"].map(v => b[v]?.value ?? "").join("|");
-    if (k !== cle || !groupes.length) groupes.push([]);
-    groupes[groupes.length - 1].push(b);
-    cle = k;
-  }
-  return groupes.slice(offset, offset + limit).flat();
+  return lignesRangees(e).slice(offset, offset + limit).flat();
 }
+
+/** Wikidata ne garde pas l'ordre de la sous-requête après la fédération : on compare des ensembles. */
+const ensemble = (bindings: Binding[]) => bindings.map(b => JSON.stringify(Object.keys(b).sort().map(k => [k, b[k]?.value]))).sort();
 
 /** Un Wikidata simulé : la page découpée, ou la panne que `panne` rend pour cette page. */
 function serveur(e: Enregistrement, panne?: (page: { offset: number; limit: number }, n: number) => Error | null) {
@@ -55,7 +61,8 @@ function serveur(e: Enregistrement, panne?: (page: { offset: number; limit: numb
   return { lireSparql, demandes };
 }
 
-const enonces = (bindings: Binding[]) => enoncesLotus(bindings, "compound");
+/** Les énoncés, rangés : l'ordre des lignes ne compte pas pour la lecture. */
+const enonces = (bindings: Binding[]) => enoncesLotus(bindings, "compound").sort((a, b) => `${a.qid}|${a.referenceQid}`.localeCompare(`${b.qid}|${b.referenceQid}`));
 
 describe("lecture de LOTUS par pages", () => {
   it("la requête par pages est rangée et bornée ; un énoncé sans référence ne lit aucun QID", () => {
@@ -76,7 +83,7 @@ describe("lecture de LOTUS par pages", () => {
   it("le découpage simulé rend exactement les pages réelles de Wikidata", () => {
     for (const nom of ["page-0", "page-60", "page-120"]) {
       const page = lire(`${BOSWELLIA}-${nom}`);
-      expect(decouper(boswellia, requeteDe(page))).toEqual(page.corps.results.bindings);
+      expect(ensemble(decouper(boswellia, requeteDe(page)))).toEqual(ensemble(page.corps.results.bindings));
     }
   });
 
