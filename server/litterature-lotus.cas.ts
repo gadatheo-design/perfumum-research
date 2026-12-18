@@ -26,7 +26,7 @@ import { contexte, inserer, openalexLotDoi, rejouerLeReseau, sql } from "./test-
 import { DOI_DEJA_EN_BASE, DOIS_A_LIRE, LIMITE_ENREGISTREE, MOLECULES_LOTUS, QID_BOSWELLIA } from "./test-support/litterature/donnees";
 
 const JETON = "l3lotus-5b2e";
-const ids = { plante: 0, plante2: 0, fiche: 0, molecules: {} as Record<string, number> };
+const ids = { plante: 0, plante2: 0, plante3: 0, fiche: 0, molecules: {} as Record<string, number> };
 const lots: number[] = [];
 const sansPause = { pauseMs: 0, sleep: async () => undefined, limite: LIMITE_ENREGISTREE, referentiel: undefined as Referentiel | undefined };
 
@@ -297,30 +297,36 @@ export function casLotusEnMasse(): void {
         ...sansPause,
         lireSparql: async q => {
           appels++;
-          if (appels === 1) throw new Error("Wikidata SPARQL timed out after 25000ms (3 attempts)");
+          if (appels === 1) throw new Error("Wikidata SPARQL timed out after 55000ms (2 attempts)");
           return sparqlQuery(q, { maxRetries: 0, timeoutMs: 25_000 });
         },
       });
-      expect(comptes).toMatchObject({ plantes_a_lire: 2, plantes_lues: 1, plantes_en_erreur: 1 });
+      // Lot L4 : les deux fiches portent le même QID, lu une seule fois (sur la plus petite) ; le
+      // délai dépassé vaut pour les deux, la seconde le dit.
+      expect(appels).toBe(1);
+      expect(comptes).toMatchObject({ plantes_a_lire: 2, plantes_lues: 0, plantes_en_erreur: 2 });
       expect(await enonces(ids.plante)).toBe(0);
-      expect(await enonces(ids.plante2)).toBe(7);
+      expect(await enonces(ids.plante2)).toBe(0);
       const liste = await admin().plantesEnErreur({ lotId: lecture });
       expect(liste).toEqual([
-        expect.objectContaining({ plantId: ids.plante, qid: QID_BOSWELLIA, sorte: "délai", erreur: expect.stringContaining("timed out") }),
+        expect.objectContaining({ plantId: ids.plante, qid: QID_BOSWELLIA, sorte: "délai", erreur: expect.stringMatching(/^Wikidata SPARQL timed out/) }),
+        expect.objectContaining({ plantId: ids.plante2, qid: QID_BOSWELLIA, sorte: "délai", erreur: expect.stringMatching(new RegExp(`^même QID que la fiche ${ids.plante} : Wikidata SPARQL timed out`)) }),
       ]);
       const ligne = (await admin().lectures()).find(l => l.id === lecture);
-      expect(ligne).toMatchObject({ etat: "fini", lues: 1, erreurs: 1, actions: { reprendre: false, relireErreurs: true } });
+      expect(ligne).toMatchObject({ etat: "fini", lues: 0, erreurs: 2, actions: { reprendre: false, relireErreurs: true } });
     });
 
-    it("« Relire les plantes en erreur » relit cette plante seule, sans doublon ni écriture hors des tables de travail", async () => {
+    it("« Relire les plantes en erreur » relit leur QID une fois, sans doublon ni écriture hors des tables de travail", async () => {
       const avant = await compter();
       const [{ comptes: comptesAvant }] = await sql("SELECT comptes FROM litterature_lots WHERE id = ?", [lecture]);
       const reseau = rejouerLeReseau();
       const comptes = await relireLesErreurs(lecture, { userId: 7, ...sansPause });
       expect(reseau.appels).toHaveLength(1);
-      expect(comptes).toMatchObject({ plantes_a_lire: 2, plantes_lues: 2, plantes_en_erreur: 0, enonces_rapproches: 14 });
+      expect(comptes).toMatchObject({ plantes_a_lire: 2, plantes_lues: 2, plantes_en_erreur: 0, enonces_rapproches: 7 });
       expect(await enonces(ids.plante)).toBe(7);
-      expect(await enonces(ids.plante2)).toBe(7);
+      expect(await enonces(ids.plante2)).toBe(0);
+      const [seconde] = await sql("SELECT etat, enonces, erreur FROM litterature_lotus_lectures WHERE lot_id = ? AND plant_id = ?", [lecture, ids.plante2]);
+      expect(seconde).toEqual({ etat: "lu", enonces: 0, erreur: `même QID que la fiche ${ids.plante}` });
       expect(await compter()).toEqual(avant);
       // La portée de la lecture ne change pas : ses deux plantes, pas la seule relue.
       const [{ comptes: comptesApres }] = await sql("SELECT comptes FROM litterature_lots WHERE id = ?", [lecture]);
@@ -339,6 +345,90 @@ export function casLotusEnMasse(): void {
         await expect(appel(appRouter.createCaller(contexte(null)))).rejects.toMatchObject({ code: "UNAUTHORIZED" });
         await expect(appel(appRouter.createCaller(contexte("user")))).rejects.toMatchObject({ code: "FORBIDDEN" });
       }
+    });
+  });
+
+  // Lot L4, point 2 : dans une lecture, un QID n'est lu qu'une fois.
+  describe("un QID lu une seule fois par lecture", () => {
+    const ligneDe = async (lot: number, plante: number) =>
+      (await sql("SELECT etat, enonces, erreur FROM litterature_lotus_lectures WHERE lot_id = ? AND plant_id = ?", [lot, plante]))[0];
+    const enoncesDe = async (lot: number, plante: number) =>
+      Number((await sql("SELECT COUNT(*) AS n FROM litterature_lotus_enonces WHERE lot_id = ? AND plant_id = ?", [lot, plante]))[0].n);
+
+    beforeAll(async () => {
+      ids.plante3 = await inserer("INSERT INTO plants (name, latin_name, category, wikidata_qid) VALUES (?, 'Boswellia sacra', 'resine', ?)", [`Encens ter ${JETON}`, QID_BOSWELLIA]);
+    });
+    afterAll(() => remplacerCiblesLotus(new Map()));
+
+    it("trois fiches d'un QID sans cible : une requête, sur la plus petite ; les autres le disent", async () => {
+      remplacerCiblesLotus(new Map());
+      const reseau = rejouerLeReseau();
+      const lot = await preparerLecture({ userId: 7, plantes: [ids.plante3, ids.plante2, ids.plante] });
+      lots.push(lot);
+      const comptes = await lireLotus(lot, { userId: 7, ...sansPause });
+      expect(reseau.appels).toHaveLength(1);
+      expect(comptes).toMatchObject({ plantes_a_lire: 3, plantes_lues: 3, plantes_en_erreur: 0, plantes_sautees: 0, enonces_rapproches: 7 });
+      expect(await ligneDe(lot, ids.plante)).toEqual({ etat: "lu", enonces: expect.any(Number), erreur: null });
+      expect(await enoncesDe(lot, ids.plante)).toBe(7);
+      for (const autre of [ids.plante2, ids.plante3]) {
+        expect(await ligneDe(lot, autre)).toEqual({ etat: "lu", enonces: 0, erreur: `même QID que la fiche ${ids.plante}` });
+        expect(await enoncesDe(lot, autre)).toBe(0);
+      }
+      // L'aperçu garde la règle du lot N2 : un QID lu sur plusieurs fiches, sans cible, est sauté.
+      const apercu = await apercuLotus(lot);
+      expect(apercu.taxons.qidSautes).toEqual([
+        expect.objectContaining({ qid: QID_BOSWELLIA, fichesLues: [ids.plante, ids.plante2, ids.plante3].sort((a, b) => a - b), regle: expect.stringMatching(/plusieurs fiches lues/) }),
+      ]);
+      expect(apercu.comptes.couples).toBe(0);
+    });
+
+    it("avec une cible dans le fichier des cibles, le QID est lu sur sa cible", async () => {
+      remplacerCiblesLotus(new Map([[QID_BOSWELLIA, { cible: String(ids.plante3), regle: "essai L4" }]]));
+      const reseau = rejouerLeReseau();
+      const lot = await preparerLecture({ userId: 7, plantes: [ids.plante, ids.plante2, ids.plante3] });
+      lots.push(lot);
+      await lireLotus(lot, { userId: 7, ...sansPause });
+      expect(reseau.appels).toHaveLength(1);
+      expect(await enoncesDe(lot, ids.plante3)).toBe(7);
+      for (const autre of [ids.plante, ids.plante2]) {
+        expect(await ligneDe(lot, autre)).toEqual({ etat: "lu", enonces: 0, erreur: `même QID que la fiche ${ids.plante3}` });
+      }
+      const apercu = await apercuLotus(lot);
+      expect(apercu.taxons.qidSautes).toEqual([]);
+      expect(apercu.taxons.couplesParCible.map(c => c.plantId)).toEqual([ids.plante3]);
+    });
+
+    it("un QID sauté par le fichier des cibles (cible vide) n'est pas lu ; la ligne de lecture le dit", async () => {
+      remplacerCiblesLotus(new Map([[QID_BOSWELLIA, { cible: "", regle: "matière sans fiche d'espèce" }]]));
+      const reseau = rejouerLeReseau();
+      const lot = await preparerLecture({ userId: 7, plantes: [ids.plante, ids.plante2] });
+      lots.push(lot);
+      const comptes = await lireLotus(lot, { userId: 7, ...sansPause });
+      expect(reseau.appels).toEqual([]);
+      expect(comptes).toMatchObject({ plantes_a_lire: 2, plantes_lues: 0, plantes_en_erreur: 0, plantes_sautees: 2 });
+      for (const p of [ids.plante, ids.plante2]) {
+        expect(await ligneDe(lot, p)).toEqual({ etat: "sauté", enonces: 0, erreur: "QID sauté (fichier des cibles) : matière sans fiche d'espèce" });
+      }
+      // Relancée, elle ne relit rien et ne réécrit rien.
+      const encore = rejouerLeReseau();
+      await lireLotus(lot, { userId: 7, ...sansPause });
+      expect(encore.appels).toEqual([]);
+    });
+
+    it("la reprise après une coupure ne relit pas un QID déjà lu : elle complète les autres fiches", async () => {
+      remplacerCiblesLotus(new Map());
+      rejouerLeReseau();
+      const lot = await preparerLecture({ userId: 7, plantes: [ids.plante, ids.plante2, ids.plante3] });
+      lots.push(lot);
+      await lireLotus(lot, { userId: 7, ...sansPause });
+      // Une coupure juste après la lecture de la fiche qui lit le QID : les deux autres lignes manquent.
+      await sql("DELETE FROM litterature_lotus_lectures WHERE lot_id = ? AND plant_id IN (?, ?)", [lot, ids.plante2, ids.plante3]);
+      await sql("UPDATE litterature_lots SET etat = 'interrompu' WHERE id = ?", [lot]);
+      const reseau = rejouerLeReseau();
+      const comptes = await lireLotus(lot, { userId: 7, ...sansPause });
+      expect(reseau.appels).toEqual([]);
+      expect(comptes).toMatchObject({ plantes_a_lire: 3, plantes_lues: 3, enonces_rapproches: 7 });
+      expect(await ligneDe(lot, ids.plante2)).toEqual({ etat: "lu", enonces: 0, erreur: `même QID que la fiche ${ids.plante}` });
     });
   });
 }
