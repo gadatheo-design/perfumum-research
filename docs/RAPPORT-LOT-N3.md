@@ -1,5 +1,7 @@
 # Rapport du lot N3 — section N3a : les espèces des matières premières, leurs QID, la seconde application LOTUS
 
+> La section N3b (identifiants et corrections de fiches, 18.12) est à la fin de ce rapport, avec sa propre marche à suivre.
+
 Branche `claude/confident-planck-q8l9k9`, partie de `main` (`dfa2d14`, lot N2 et ses compléments fusionnés) le 17.12.2026. Pull request en brouillon « Lot N3a — espèces des matières premières, QID vérifiés, cibles LOTUS ». Non fusionnée. Le complément du 17.12 (des QID qui ne sont pas la plante) est sur la même branche : sa section suit « En bref ».
 
 **Aucune migration.** Le lot écrit dans les tables du lot N2 (`nettoyage_cles`, `plante_rattachements`), dans `plants` et dans `archive_valeurs`.
@@ -413,3 +415,344 @@ Chaque commande se lance depuis le Shell du service, avec la connexion de `DATAB
    - puis « Appliquer », et coller la ligne « fin » de son journal.
 
 Un script rend le code 3 s'il a signalé ou refusé quelque chose, et le code 4 si `n2-rattachements` s'est arrêté : dans ce dernier cas, rien n'est écrit.
+
+---
+
+# Section N3b — identifiants et corrections de fiches (18.12)
+
+Branche `claude/confident-planck-q8l9k9`, repartie de `main` après la fusion du lot N3a (`adb1007`, pull request #27) le 18.12.2026. Pull request en brouillon « Lot N3b — identifiants et corrections de fiches ». Non fusionnée.
+
+**Aucune migration.** Les scripts écrivent dans `plants`, `plant_molecules`, `molecule_plant_sources`, `litterature_liens`, `molecules` et `archive_valeurs` (origine « nettoyage-N3 »), et le lot modifie deux fichiers de `deploy/nettoyage/n2/` (`n2-lotus-cibles.tsv`) et `n3/` (`n3-qid-natures.tsv`).
+
+**Rien n'a été lancé sur la vraie base.** Les scripts ont tourné sur la base de test, avec des fiches synthétiques. Les lectures du réseau (Wikidata par son service SPARQL, GBIF par `api.gbif.org/v1/species`, PubChem par PUG REST) ont été faites dans la session, en lecture seule ; leur résultat est versionné en TSV (`deploy/nettoyage/n3/`), et les scripts n'écrivent que ce que ces fichiers disent. GBIF et PubChem n'étaient pas permis par le réseau de la session : les deux hôtes ont été ajoutés à l'environnement, avec l'accord de l'utilisateur.
+
+## En bref (N3b)
+
+- **A. Les dix paires.** Dans chaque paire, le QID gardé est le bon. Les QID absorbés n'existent plus sur Wikidata (cinq), sont un synonyme (Q65932111 « Cajanus indicus ») ou l'espèce au lieu de la sous-espèce (Q15238952 « Cymbopogon caesius »). Seule exception : 480024 / 30010, où aucun des deux n'est la rose (Q165137 est le merisier, Q193178 le parti « Les Verts ») : signalée, réglée par D2. Pour GBIF, le babassu garde 2732877 (l'autre clé est « DOUBTFUL »). Deux clés sont signalées, pas écrites : Cajanus (2960386 est un synonyme ; la clé acceptée est 7587087, mais la paire portait la même clé des deux côtés) et Cymbopogon caesius subsp. giganteus (GBIF ne connaît pas la sous-espèce : 4151098 renvoie à l'espèce *Cymbopogon giganteus*). Seule écriture attendue : le nom latin de 2100136 devient « Cajanus cajan ».
+- **B. Corrections.** Xylopia (690128) : nom latin « Xylopia aethiopica » ; les couples de poivre noir vont à E15, le détail par source sort en `--liste`. **Son QID (Q2717116) n'est pas écrit** : le lot N3a a créé E155 « Xylopia aethiopica » avec ce QID, et une seconde fiche du taxon serait ce que le lot défait ailleurs. Le script le signale ; Ted tranche (rattacher 690128 à E155). **Q156537 n'est ni Dracaena ni Gossypium** : c'est « violence domestique ». Les deux fiches le perdent : Q158009 (*Dracaena*, plante ; un homonyme animal, Q655798, est écarté) et Q719312 (*Gossypium*). Silphium : renommée, mentions du silphion antique retirées des notes. Bigaradier : proposition « néroli », avec une réserve (plus bas).
+- **C. Molécules.** Trois structures corrigées d'après le CAS : Humulone (442495, la pulégone → 442911), Aldéhyde C-12 (61031, le MNA → 8194, dodécanal), (E)-α-bisabolène (24798703 → 5315468). Le MNA est juste. **« Epi-β-santalène » est à trancher** : son CAS (25532-79-0) est celui du trans-α-bisabolène, et son nom désigne un autre composé (CID 11106484). **Cade et les deux extraits restent en place, signalés** : le moteur ne sait pas reporter une fiche d'une table vers une autre, et le brief demande de le dire plutôt que d'inventer un mécanisme.
+- **D. Restes du lot N3a.** Trois QID vidés (1860004, 480024, 750005). E02 reçoit Q578904 (« Rosa × damascena », rang nothoespèce), et la ligne Q578904 → E02 entre dans les cibles LOTUS. Les huit cibles qui partaient d'un QID qui n'est pas une plante sont vidées dans `n2-lotus-cibles.tsv` ; `n3-restes` vérifie sur la base qu'aucune lecture n'y a d'énoncé, et s'arrête sinon. Cannabis 330001 reçoit Q26726 (Q41572249 est un livre). Les propositions D4 (trois genres) et D5 (E151 dans E20) ne sont pas écrites.
+- **Trois étiquettes du brief sont croisées** : Q2943256 est « Cave 3rd Generation », Q1370297 est Screen Gems, et Q1077358 n'existe pas sur Wikidata. Les règles écrites dans `n2-lotus-cibles.tsv` suivent Wikidata, pas le brief.
+
+## Commit par commit (N3b)
+
+| Commit | Ce qui est fait | Vérification |
+|---|---|---|
+| `1316522` | Les quatre annexes du brief, telles quelles : `n3-identifiants-differents.tsv`, `n3-corrections.tsv`, `n3-restes.tsv`, `n3-molecules.tsv`. | Relues contre le brief, octet par octet (tabulations). |
+| `7420663` | `n3b-verifier.mjs` : lectures de Wikidata, parties « corrections », « restes », « produits » (et les parties A et C pour Wikidata) ; `--ecrire` écrit les TSV, sans lui le script compare (code 3 si différent). `n3-corrections-verifiees.tsv`, `n3-restes-verifies.tsv`, `n3-produits-proposes.tsv`. Réponses enregistrées (`server/test-support/n3b/`), outil `tools/enregistrer-reponses-n3b.ts`. Test qui rejoue les réponses et retrouve les fichiers versionnés. | `server/nettoyage-n3b-verifier.test.ts` vert. |
+| `295c03d` | Tests rouges des quatre scripts (`server/nettoyage-n3b.test.ts`, fiches à partir de 9 890 000, clé E991). Ajouté à `DB_DEPENDENT_TESTS` et à `pnpm test:nettoyage`. | Échoue au chargement : scripts absents. |
+| `6b7d211` | Les quatre scripts et le moteur : `fusionner.mjs` prend une origine et un filtre, et exporte `deplacerLignes` (une partie des couples d'une fiche vers une autre, même règle de conflit que la fusion). `n3b-commun.mjs` (lecture des fichiers, écriture d'un champ avec archive, `WHERE … <=> valeur lue`). | Les tests du commit précédent passent. |
+| `69c5af9` | Tests rouges du fichier des cibles : les huit cibles vides avec leur raison, la ligne Q578904 → E02, 219 lignes. | Échouent avant le commit suivant. |
+| `173d165` | `n2-lotus-cibles.tsv` : huit cibles vidées, ligne Q578904 → E02. `n3-qid-natures.tsv` refait sur Wikidata : seule la ligne Q578904 s'ajoute. | Tests verts. |
+| `af4d641` | Lectures de GBIF et de PubChem (parties A et C) : `n3-identifiants-verifies.tsv`, `n3-molecules-verifiees.tsv`, réponses enregistrées, tests qui les rejouent. | Verts. **Règle 9 :** ces tests et les règles du vérificateur qu'ils couvrent sont dans le même commit que la lecture : leurs fichiers n'existent qu'après elle. |
+| `546181e` | Le compte du cas LOTUS par taxon passe à 219 lignes (78 + 140 + 1) ; `tables-lues-par-main.tsv` refait par `pnpm tables-lues`. | `test:litterature` 49/49 ; `nettoyage-carte.test.ts` vert. |
+| `8ea51de` | Test rouge : un QID déjà porté par une autre fiche n'est pas écrit par `n3-corrections` (cas de 690128 et E155). | Échoue (2 cas). |
+| `c5b031a` | `n3-corrections` cherche les autres porteurs d'un QID avant de l'écrire ; s'il y en a, la ligne est signalée. | Vert. |
+| `e0ccbee` | `n3-produits-proposes.tsv` relu : deux espèces (660766, 660907) n'ont plus de QID depuis le vidage de leurs cibles, leurs matières n'ont rien à chercher. | Relecture du 18.12 : les quatre autres parties identiques aux fichiers versionnés. |
+| `40f6038` | `tables-lues-par-main.tsv` refait : la garde lit `nettoyage_cles`. | `nettoyage-carte.test.ts` vert ; `pnpm test` vert. |
+| (ce commit) | Ce rapport, CLAUDE.md. | — |
+
+## Vérifications (N3b)
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` | 2 329 réussis, 1 ignoré (183 fichiers) |
+| `pnpm test:nettoyage` (base de test rechargée) | 66 sur 66 |
+| `pnpm test:litterature` (base de test rechargée) | 49 sur 49 |
+| `pnpm check` | sans erreur |
+| `pnpm build:standalone` | réussie |
+| `n3b-verifier.mjs` sans `--ecrire` (Wikidata, GBIF, PubChem relus le 18.12) | identifiants, corrections, restes, molécules : identiques aux fichiers versionnés ; produits : deux lignes différaient (fichier écrit avant le vidage des cibles), réécrit au commit `e0ccbee` |
+| Les quatre scripts en `--liste` sur la base de test, avec les vrais fichiers | tournent sans erreur ; les fiches sont absentes de la base de test, donc signalées ; les huit cibles « vidées sans retrait » (aucune lecture) |
+
+La partie « produits » n'a pas de réponses enregistrées ni de test qui la rejoue : c'est une proposition, que rien n'écrit dans la base ; elle se relit sur le réseau.
+
+Non lancés : `pnpm test:smoke`, `pnpm test:standalone`, `pnpm test:poids`. Le lot ne change ni page, ni procédure, ni réponse publique.
+
+## A. Les dix paires d'identifiants : `n3-identifiants-verifies.tsv`
+
+Règles appliquées : un QID est juste si son P225 est le binôme de la fiche gardée (sans le « × » ni la casse), au rang de la fiche (espèce, hybride ou sous-espèce), avec P31 « taxon » et le règne Plantae. Une clé GBIF est juste si elle est « ACCEPTED » pour ce nom ; une clé « SYNONYM » renvoie à son `acceptedKey`. Pour 2100136, le binôme est le nom accepté décidé par Ted (« Cajanus cajan »), pas le nom porté. Le benjoin est tranché par Ted : les valeurs gardées sont reprises telles quelles, la lecture est donnée pour mémoire.
+
+```tsv
+fiche	champ	valeur gardée	valeur absorbée	valeur retenue	preuve
+660856	wikidata_qid	Q2719018	Q87065787	Q2719018	binôme « Anadenanthera colubrina » : Q2719018 « Anadenanthera colubrina », P225 « Anadenanthera colubrina », rang espèce, taxon, règne Plantae : juste ; Q87065787 n'existe pas sur Wikidata : absent de Wikidata
+240002	wikidata_qid	Q1379627	Q38848577	Q1379627	binôme « Aquilaria crassna » : Q1379627 « Aquilaria crassna », P225 « Aquilaria crassna », rang espèce, taxon, règne Plantae : juste ; Q38848577 n'existe pas sur Wikidata : absent de Wikidata
+660847	wikidata_qid	Q683404	Q128607860	Q683404	binôme « Argemone mexicana » : Q683404 « Argémone mexicaine », P225 « Argemone mexicana », rang espèce, taxon, règne Plantae : juste ; Q128607860 n'existe pas sur Wikidata : absent de Wikidata
+660853	gbif_id	2732877	8174773	2732877	« Attalea speciosa » (SPECIES) : GBIF 2732877 « Attalea speciosa » SPECIES ACCEPTED ; GBIF 8174773 « Attalea speciosa » SPECIES DOUBTFUL
+2100136	wikidata_qid	Q632559	Q65932111	Q632559	binôme « Cajanus cajan » (nom accepté « Cajanus cajan », décision de Ted ; la fiche porte « Cajanus indicus ») : Q632559 « pois d'Angole ( Cajanus cajan) », P225 « Cajanus cajan », rang espèce, taxon, règne Plantae : juste ; Q65932111 « Cajanus indicus », P225 « Cajanus indicus », rang espèce, taxon, règne Plantae : P225 ≠ « Cajanus cajan »
+2100136	gbif_id	2960386	2960386		« Cajanus cajan » (SPECIES) (nom accepté « Cajanus cajan », décision de Ted ; la fiche porte « Cajanus indicus ») : GBIF 2960386 « Cajanus indicus » SPECIES SYNONYM → 7587087 ; GBIF 7587087 « Cajanus cajan » SPECIES ACCEPTED ; la clé est la même dans la paire (seul le QID différait) : proposition 7587087, signalée, Ted tranche
+2100136	latin_name	Cajanus indicus	Cajanus indicus	Cajanus cajan	décision de Ted (n3-corrections.tsv) ; Q632559 « pois d'Angole ( Cajanus cajan) », P225 « Cajanus cajan », rang espèce, taxon, règne Plantae
+660765	wikidata_qid	Q50920499	Q15238952	Q50920499	binôme « Cymbopogon caesius subsp. giganteus » : Q15238952 « Cymbopogon caesius », P225 « Cymbopogon caesius », rang espèce, taxon, règne Plantae : P225 ≠ « Cymbopogon caesius subsp. giganteus » ; Q50920499 « Cymbopogon caesius subsp. giganteus », P225 « Cymbopogon caesius subsp. giganteus », rang sous-espèce, taxon, règne Plantae : juste
+660765	gbif_id	4151098	4151099		« Cymbopogon caesius subsp. giganteus » (SUBSPECIES) : GBIF 4151098 « Cymbopogon caesius giganteus » SUBSPECIES SYNONYM → 4139089 ; GBIF 4139089 « Cymbopogon giganteus » SPECIES ACCEPTED ; GBIF 4151099 « Cymbopogon caesius » SPECIES ACCEPTED ; aucune clé acceptée pour ce nom : signalée
+660094	wikidata_qid	Q30959	Q35084285	Q30959	binôme « Datura stramonium » : Q30959 « Datura stramonium », P225 « Datura stramonium », rang espèce, taxon, règne Plantae : juste ; Q35084285 n'existe pas sur Wikidata : absent de Wikidata
+630012	wikidata_qid	Q2714702	Q39999838	Q2714702	binôme « Tagetes lucida » : Q2714702 « Tagetes lucida », P225 « Tagetes lucida », rang espèce, taxon, règne Plantae : juste ; Q39999838 n'existe pas sur Wikidata : absent de Wikidata
+480024	wikidata_qid	Q165137	Q193178		binôme « Rosa × damascena » : Q165137 « merisier », P225 « Prunus avium », rang espèce, taxon, règne Plantae : P225 ≠ « Rosa × damascena » ; Q193178 « Les Verts - L'Alternative verte », aucun P225, pas un taxon (parti politique (Q7278)) : pas un taxon ; aucun des deux n'est juste : paire signalée
+660194	wikidata_qid	Q2732635	Q3335679	Q2732635	décision de Ted : aucune : la fiche gardée a le bon QID (Styrax benzoin) ; l'absorbée portait celui du benjoin du Siam par erreur ; rien n'est changé ; lu : binôme « Styrax benzoin » : Q2732635 « Styrax benzoin », P225 « Styrax benzoin », rang espèce, taxon, règne Plantae : juste ; Q3335679 « Styrax tonkinensis », P225 « Styrax tonkinensis », rang espèce, taxon, règne Plantae : P225 ≠ « Styrax benzoin »
+660194	gbif_id	5371679	5371676	5371679	décision de Ted : aucune : la fiche gardée a le bon QID (Styrax benzoin) ; l'absorbée portait celui du benjoin du Siam par erreur ; rien n'est changé ; lu : « Styrax benzoin » (SPECIES) : GBIF 5371679 « Styrax benzoin » SPECIES ACCEPTED ; GBIF 5371676 « Styrax tonkinensis » SPECIES ACCEPTED
+```
+
+Ce que fait `n3-identifiants.mjs` d'une ligne : la valeur retenue est écrite si la fiche porte encore la valeur gardée lue (sinon : « changée depuis la lecture », signalée). Une ligne sans valeur retenue est signalée. Quand la fiche gardée est une matière rattachée (`matiere_de`), le QID retenu va à l'espèce, seulement si celle-ci n'a pas déjà un QID vérifié, et la matière perd le sien ; tout est archivé d'abord.
+
+## B. Les corrections : `n3-corrections-verifiees.tsv`
+
+```tsv
+fiche	champ	valeur actuelle	valeur retenue	action	preuve
+690128	latin_name	Piper nigrum	Xylopia aethiopica	écrire	décision de Ted ; Q2717116 « Xylopia aethiopica », P225 « Xylopia aethiopica », rang espèce, taxon, règne Plantae
+690128	wikidata_qid	Q43084	Q2717116	écrire	actuel : Q43084 « poivre », P225 « Piper nigrum », rang espèce, taxon, règne Plantae ; P225 « Xylopia aethiopica » : Q2717116 « Xylopia aethiopica », P225 « Xylopia aethiopica », rang espèce, taxon, règne Plantae : juste
+690128	plant_molecules	360 couples (copie du 14.12)	E15	déplacer	Q43084 « poivre », P225 « Piper nigrum », rang espèce, taxon, règne Plantae : la composition de Piper nigrum, espèce E15 ; couples dont la source ou les notes disent « Piper nigrum », « Q43084 » ou « LOTUS », vers E15
+660880	wikidata_qid	Q156537	Q158009	écrire	Q156537 « violence domestique », aucun P225, pas un taxon (cause de décès (Q1931388), sujet (Q26256810), type de violence (Q137774087)) : ni Dracaena ni Gossypium, retiré ; genre « Dracaena » : Q158009 « Dracaena », P225 « Dracaena », rang genre, taxon, règne Plantae ; écarté : Q655798 « Dracaena », P225 « Dracaena », rang genre, taxon, règne Animalia (taxon du règne Animalia, pas une plante)
+1800014	wikidata_qid	Q156537	Q719312	écrire	Q156537 « violence domestique », aucun P225, pas un taxon (cause de décès (Q1931388), sujet (Q26256810), type de violence (Q137774087)) : ni Dracaena ni Gossypium, retiré ; genre « Gossypium » : Q719312 « Gossypium », P225 « Gossypium », rang genre, taxon, règne Plantae
+660091	name	Silphion (Silphium sp.)	Silphium perfoliatum (cup plant)	écrire	décision de Ted (17.12)
+660091	latin_name	(non relevée)	Silphium perfoliatum	écrire	Q1267255 « Silphium perfoliatum », P225 « Silphium perfoliatum », rang espèce, taxon, règne Plantae
+660091	wikidata_qid	Q1267255	Q1267255	garder	Q1267255 « Silphium perfoliatum », P225 « Silphium perfoliatum », rang espèce, taxon, règne Plantae
+660091	notes	(non relevée)		retirer les mentions	décision de Ted : retirer toute mention du silphion antique (la fiche du silphion antique reste 480023) ; les phrases visées sont listées par n3-corrections --liste
+660091	plante_rattachements	(non relevée)		aucun rattachement	décision de Ted : la fiche n'est rattachée à rien ; un rattachement existant est signalé
+420001	name	Bigaradier		proposer	décision de Ted : proposer un nom de matière d'après la composition (n3-corrections --liste) ; aucune écriture
+2100136	latin_name	Cajanus indicus	Cajanus cajan	voir n3-identifiants	correction écrite par n3-identifiants (paire 2100136 / 2100178)
+```
+
+### B1. Xylopia (690128)
+
+- **Nom latin** : « Piper nigrum » → « Xylopia aethiopica ».
+- **QID** : non écrit, signalé. Q2717116 est le bon taxon, mais **E155 « Xylopia aethiopica » le porte depuis le lot N3a** (espèce de la matière 210018 « Poivre de Guinée (fruit) »), et la cible LOTUS Q2717116 → E155 est déjà dans `n2-lotus-cibles.tsv`. Écrire ce QID sur 690128 ferait deux fiches pour un taxon. Proposition : rattacher 690128 à E155 (`matiere_de`) par une ligne d'annexe au lot suivant ; elle restera sans QID, comme les autres matières. À noter : « Poivre de Selim » et « Poivre de Guinée (fruit) » désignent tous deux le fruit de *Xylopia aethiopica* : 690128 et 210018 sont peut-être un doublon. Ted tranche.
+- **Couples** : ceux dont la source ou les notes disent « Piper nigrum », « Q43084 » ou « LOTUS » vont à E15 (3000016) ; les autres restent. `--liste` donne, source par source, combien partent et combien restent, combien existent déjà sur E15 (gardés sur E15, complétés des champs vides, le déplacé archivé puis retiré), et les lignes d'autres tables laissées sur 690128 (`perfumum_plant_molecules`, `chemotypes`, que le moteur ne déplace pas). Les sources (`molecule_plant_sources`) et les liens de la littérature des couples déplacés suivent. **C'est Ted qui tranche sur cette liste avant `--appliquer`** : si une source est rangée du mauvais côté, la règle se corrige dans le script, pas dans la base.
+
+### B2. Q156537
+
+Le brief supposait qu'il désignait l'un des deux genres. Wikidata dit « violence domestique » (cause de décès, type de violence) : aucune des deux fiches ne le garde. 660880 « Dragon's Blood (Dracaena spp.) » reçoit Q158009 (*Dracaena*, rang genre, Plantae) ; Q655798, un genre d'insectes du même nom, est écarté. 1800014 « Gossypium spp. » reçoit Q719312 (*Gossypium*). Si une autre fiche porte déjà l'un de ces QID, la ligne est signalée et rien n'est écrit (même garde que pour 690128).
+
+### B3. Silphium (660091)
+
+Renommée « Silphium perfoliatum (cup plant) » ; nom latin et QID (Q1267255) inchangés. Dans les notes, chaque phrase qui parle du silphion antique (silphion, Cyrène, laserpicium, antique, disparu, éteint, légendaire…) est retirée ; `--liste` les cite une à une. Un autre champ de texte qui en parle (par exemple `historical_significance`) est cité, pas modifié. Un rattachement existant serait signalé, pas retiré. La fiche du silphion antique reste 480023.
+
+### B4. Bigaradier (420001) : proposition, rien n'est écrit
+
+Règle du brief : petitgrain bigarade si l'acétate de linalyle et le linalol dominent sans indole ; néroli si le linalol, le nérolidol et l'indole dominent. Sur la copie du 14.12 (acétate de linalyle 25 %, nérolidol 3 %, indole 0,5 %), l'indole est présent : la règle donne **néroli**. Réserve : 25 % d'acétate de linalyle est haut pour une huile de néroli et bas pour un petitgrain ; une absolue de fleur d'oranger reste possible (l'anthranilate de méthyle le dirait). `--liste` affiche les parts lues sur la vraie base et les composés en tête. Le nom s'écrira par une ligne d'annexe au lot suivant, avec l'accord de Ted.
+
+### B5. Les éléments de produit des matières : `n3-produits-proposes.tsv` (rien n'est écrit)
+
+Pour chaque matière rattachée (`matiere_de`) des annexes N2 et N3, le fichier liste les éléments Wikidata qui sont un produit de son espèce : `?produit P1582 (produit naturel de) ?espèce`, `?produit P186 (matériau) ?espèce`, ou `?espèce P1672 (produit) ?produit`, avec leur libellé et leur nature (P31 et P279). **189 matières, 96 avec au moins un candidat** (58 avec un seul, 22 avec deux, 14 avec trois, 2 avec quatre ou cinq), 93 sans. Exemples : 30001 « Lavande vraie » → Q900534 « Huile essentielle de lavande » ; 480024 « Rosa × damascena » → Q18416565 « Bulgarsko rozovo maslo ». Une matière sans candidat garde une ligne vide. Ted choisit ; l'écriture viendra par une annexe.
+
+## C. Les molécules : `n3-molecules-verifiees.tsv`
+
+Recherche dans PubChem par le CAS (`/compound/name/<CAS>/cids`), avec contrôle que le CAS est parmi les synonymes du CID trouvé ; quand la décision de Ted n'est pas « corriger par PubChem », le nom est aussi cherché, et un nom qui désigne un autre CID rend la ligne « à trancher ».
+
+```tsv
+molécule	nom	CAS	champ	valeur actuelle	valeur PubChem	verdict	preuve
+570071	Cade		(fiche)			vers les matières	l'InChIKey actuelle est celle du CID 460 « Guaiacol » ; décision de Ted : vers les matières (huile de cade) ; le moteur ne reporte pas d'une table vers une autre : laissée et signalée
+1993320	Humulone	26472-41-3	pubchem_cid	442495	442911	corriger	CAS 26472-41-3 → CID 442911 « Humulone » (CAS parmi ses synonymes) ; le CID actuel 442495 est « (+)-Pulegone »
+1993320	Humulone	26472-41-3	inchi_key	NZGWDASTMWDZIW-MRVPVSSYSA-N	VMSLCPKYRPDHLN-OAQYLSRUSA-N	corriger	CAS 26472-41-3 → CID 442911 « Humulone » (CAS parmi ses synonymes) ; le CID actuel 442495 est « (+)-Pulegone »
+1993320	Humulone	26472-41-3	inchi	(non relevée)	InChI=1S/C21H30O5/c1-12(2)7-8-15-18(23)17(16(22)11-14(5)6)20(25)21(26,19(15)24)10-9-13(3)4/h7,9,14,23-24,26H,8,10-11H2,1-6H3/t21-/m1/s1	corriger	CAS 26472-41-3 → CID 442911 « Humulone » (CAS parmi ses synonymes) ; le CID actuel 442495 est « (+)-Pulegone »
+1993320	Humulone	26472-41-3	smiles	(non relevée)	CC(C)CC(=O)C1=C(C(=C([C@@](C1=O)(CC=C(C)C)O)O)CC=C(C)C)O	corriger	CAS 26472-41-3 → CID 442911 « Humulone » (CAS parmi ses synonymes) ; le CID actuel 442495 est « (+)-Pulegone »
+1993320	Humulone	26472-41-3	formula	(non relevée)	C21H30O5	corriger	CAS 26472-41-3 → CID 442911 « Humulone » (CAS parmi ses synonymes) ; le CID actuel 442495 est « (+)-Pulegone »
+1993320	Humulone	26472-41-3	chemicalFormula	(non relevée)	C21H30O5	corriger	CAS 26472-41-3 → CID 442911 « Humulone » (CAS parmi ses synonymes) ; le CID actuel 442495 est « (+)-Pulegone »
+1993320	Humulone	26472-41-3	molecularWeight	(non relevée)	363	corriger	CAS 26472-41-3 → CID 442911 « Humulone » (CAS parmi ses synonymes) ; le CID actuel 442495 est « (+)-Pulegone »
+1993320	Humulone	26472-41-3	exact_mass	(non relevée)	362.209324	corriger	CAS 26472-41-3 → CID 442911 « Humulone » (CAS parmi ses synonymes) ; le CID actuel 442495 est « (+)-Pulegone »
+1993320	Humulone	26472-41-3	iupac_name	(non relevée)	(6R)-3,5,6-trihydroxy-2-(3-methylbutanoyl)-4,6-bis(3-methylbut-2-enyl)cyclohexa-2,4-dien-1-one	corriger	CAS 26472-41-3 → CID 442911 « Humulone » (CAS parmi ses synonymes) ; le CID actuel 442495 est « (+)-Pulegone »
+120010	Aldéhyde C-12	112-54-9	pubchem_cid	61031	8194	corriger	CAS 112-54-9 → CID 8194 « Dodecanal » (CAS parmi ses synonymes) ; le CID actuel 61031 est « 2-Methylundecanal »
+120010	Aldéhyde C-12	112-54-9	inchi_key	NFAVNWJJYQAGNB-UHFFFAOYSA-N	HFJRKMMYBMWEAD-UHFFFAOYSA-N	corriger	CAS 112-54-9 → CID 8194 « Dodecanal » (CAS parmi ses synonymes) ; le CID actuel 61031 est « 2-Methylundecanal »
+120010	Aldéhyde C-12	112-54-9	inchi	(non relevée)	InChI=1S/C12H24O/c1-2-3-4-5-6-7-8-9-10-11-12-13/h12H,2-11H2,1H3	corriger	CAS 112-54-9 → CID 8194 « Dodecanal » (CAS parmi ses synonymes) ; le CID actuel 61031 est « 2-Methylundecanal »
+120010	Aldéhyde C-12	112-54-9	smiles	(non relevée)	CCCCCCCCCCCC=O	corriger	CAS 112-54-9 → CID 8194 « Dodecanal » (CAS parmi ses synonymes) ; le CID actuel 61031 est « 2-Methylundecanal »
+120010	Aldéhyde C-12	112-54-9	formula	(non relevée)	C12H24O	corriger	CAS 112-54-9 → CID 8194 « Dodecanal » (CAS parmi ses synonymes) ; le CID actuel 61031 est « 2-Methylundecanal »
+120010	Aldéhyde C-12	112-54-9	chemicalFormula	(non relevée)	C12H24O	corriger	CAS 112-54-9 → CID 8194 « Dodecanal » (CAS parmi ses synonymes) ; le CID actuel 61031 est « 2-Methylundecanal »
+120010	Aldéhyde C-12	112-54-9	molecularWeight	(non relevée)	184	corriger	CAS 112-54-9 → CID 8194 « Dodecanal » (CAS parmi ses synonymes) ; le CID actuel 61031 est « 2-Methylundecanal »
+120010	Aldéhyde C-12	112-54-9	exact_mass	(non relevée)	184.182715	corriger	CAS 112-54-9 → CID 8194 « Dodecanal » (CAS parmi ses synonymes) ; le CID actuel 61031 est « 2-Methylundecanal »
+120010	Aldéhyde C-12	112-54-9	iupac_name	(non relevée)	dodecanal	corriger	CAS 112-54-9 → CID 8194 « Dodecanal » (CAS parmi ses synonymes) ; le CID actuel 61031 est « 2-Methylundecanal »
+570024	Aldéhyde C-12 MNA	110-41-8	pubchem_cid	61031	61031	laisser	CAS 110-41-8 → CID 61031 « 2-Methylundecanal » (CAS parmi ses synonymes) ; le nom « Aldehyde C-12 MNA » désigne le même CID ; le CID actuel 61031 est « 2-Methylundecanal » : la structure est juste
+570024	Aldéhyde C-12 MNA	110-41-8	inchi_key	NFAVNWJJYQAGNB-UHFFFAOYSA-N	NFAVNWJJYQAGNB-UHFFFAOYSA-N	laisser	CAS 110-41-8 → CID 61031 « 2-Methylundecanal » (CAS parmi ses synonymes) ; le nom « Aldehyde C-12 MNA » désigne le même CID ; le CID actuel 61031 est « 2-Methylundecanal » : la structure est juste
+570024	Aldéhyde C-12 MNA	110-41-8	inchi	(non relevée)	InChI=1S/C12H24O/c1-3-4-5-6-7-8-9-10-12(2)11-13/h11-12H,3-10H2,1-2H3	laisser	CAS 110-41-8 → CID 61031 « 2-Methylundecanal » (CAS parmi ses synonymes) ; le nom « Aldehyde C-12 MNA » désigne le même CID ; le CID actuel 61031 est « 2-Methylundecanal » : la structure est juste
+570024	Aldéhyde C-12 MNA	110-41-8	smiles	(non relevée)	CCCCCCCCCC(C)C=O	laisser	CAS 110-41-8 → CID 61031 « 2-Methylundecanal » (CAS parmi ses synonymes) ; le nom « Aldehyde C-12 MNA » désigne le même CID ; le CID actuel 61031 est « 2-Methylundecanal » : la structure est juste
+570024	Aldéhyde C-12 MNA	110-41-8	formula	(non relevée)	C12H24O	laisser	CAS 110-41-8 → CID 61031 « 2-Methylundecanal » (CAS parmi ses synonymes) ; le nom « Aldehyde C-12 MNA » désigne le même CID ; le CID actuel 61031 est « 2-Methylundecanal » : la structure est juste
+570024	Aldéhyde C-12 MNA	110-41-8	chemicalFormula	(non relevée)	C12H24O	laisser	CAS 110-41-8 → CID 61031 « 2-Methylundecanal » (CAS parmi ses synonymes) ; le nom « Aldehyde C-12 MNA » désigne le même CID ; le CID actuel 61031 est « 2-Methylundecanal » : la structure est juste
+570024	Aldéhyde C-12 MNA	110-41-8	molecularWeight	(non relevée)	184	laisser	CAS 110-41-8 → CID 61031 « 2-Methylundecanal » (CAS parmi ses synonymes) ; le nom « Aldehyde C-12 MNA » désigne le même CID ; le CID actuel 61031 est « 2-Methylundecanal » : la structure est juste
+570024	Aldéhyde C-12 MNA	110-41-8	exact_mass	(non relevée)	184.182715	laisser	CAS 110-41-8 → CID 61031 « 2-Methylundecanal » (CAS parmi ses synonymes) ; le nom « Aldehyde C-12 MNA » désigne le même CID ; le CID actuel 61031 est « 2-Methylundecanal » : la structure est juste
+570024	Aldéhyde C-12 MNA	110-41-8	iupac_name	(non relevée)	2-methylundecanal	laisser	CAS 110-41-8 → CID 61031 « 2-Methylundecanal » (CAS parmi ses synonymes) ; le nom « Aldehyde C-12 MNA » désigne le même CID ; le CID actuel 61031 est « 2-Methylundecanal » : la structure est juste
+1050026	Epi-β-santalène	25532-79-0	(fiche)			à trancher	CAS 25532-79-0 → CID 24798703 « trans-alpha-Bisabolene » (CAS parmi ses synonymes) ; mais le nom « Epi-beta-santalene » → CID 11106484 « (-)-epi-beta-Santalene » : le CAS (et la structure) ou le nom est faux : à trancher ; le CID actuel 24798703 est « trans-alpha-Bisabolene »
+2054098	(E)-α-bisabolene	70286-32-7	pubchem_cid	24798703	5315468	corriger	CAS 70286-32-7 → CID 5315468 « alpha-Bisabolene, (E)- » (CAS parmi ses synonymes) ; le nom « (E)-alpha-bisabolene » désigne le même CID ; le CID actuel 24798703 est « trans-alpha-Bisabolene »
+2054098	(E)-α-bisabolene	70286-32-7	inchi_key	YHBUQBJHSRGZNF-KEQVLUGWSA-N	YHBUQBJHSRGZNF-VGOFMYFVSA-N	corriger	CAS 70286-32-7 → CID 5315468 « alpha-Bisabolene, (E)- » (CAS parmi ses synonymes) ; le nom « (E)-alpha-bisabolene » désigne le même CID ; le CID actuel 24798703 est « trans-alpha-Bisabolene »
+2054098	(E)-α-bisabolene	70286-32-7	inchi	(non relevée)	InChI=1S/C15H24/c1-12(2)6-5-7-14(4)15-10-8-13(3)9-11-15/h6-8,15H,5,9-11H2,1-4H3/b14-7+	corriger	CAS 70286-32-7 → CID 5315468 « alpha-Bisabolene, (E)- » (CAS parmi ses synonymes) ; le nom « (E)-alpha-bisabolene » désigne le même CID ; le CID actuel 24798703 est « trans-alpha-Bisabolene »
+2054098	(E)-α-bisabolene	70286-32-7	smiles	(non relevée)	CC1=CCC(CC1)/C(=C/CC=C(C)C)/C	corriger	CAS 70286-32-7 → CID 5315468 « alpha-Bisabolene, (E)- » (CAS parmi ses synonymes) ; le nom « (E)-alpha-bisabolene » désigne le même CID ; le CID actuel 24798703 est « trans-alpha-Bisabolene »
+2054098	(E)-α-bisabolene	70286-32-7	formula	(non relevée)	C15H24	corriger	CAS 70286-32-7 → CID 5315468 « alpha-Bisabolene, (E)- » (CAS parmi ses synonymes) ; le nom « (E)-alpha-bisabolene » désigne le même CID ; le CID actuel 24798703 est « trans-alpha-Bisabolene »
+2054098	(E)-α-bisabolene	70286-32-7	chemicalFormula	(non relevée)	C15H24	corriger	CAS 70286-32-7 → CID 5315468 « alpha-Bisabolene, (E)- » (CAS parmi ses synonymes) ; le nom « (E)-alpha-bisabolene » désigne le même CID ; le CID actuel 24798703 est « trans-alpha-Bisabolene »
+2054098	(E)-α-bisabolene	70286-32-7	molecularWeight	(non relevée)	204	corriger	CAS 70286-32-7 → CID 5315468 « alpha-Bisabolene, (E)- » (CAS parmi ses synonymes) ; le nom « (E)-alpha-bisabolene » désigne le même CID ; le CID actuel 24798703 est « trans-alpha-Bisabolene »
+2054098	(E)-α-bisabolene	70286-32-7	exact_mass	(non relevée)	204.187801	corriger	CAS 70286-32-7 → CID 5315468 « alpha-Bisabolene, (E)- » (CAS parmi ses synonymes) ; le nom « (E)-alpha-bisabolene » désigne le même CID ; le CID actuel 24798703 est « trans-alpha-Bisabolene »
+2054098	(E)-α-bisabolene	70286-32-7	iupac_name	(non relevée)	1-methyl-4-[(2E)-6-methylhepta-2,5-dien-2-yl]cyclohexene	corriger	CAS 70286-32-7 → CID 5315468 « alpha-Bisabolene, (E)- » (CAS parmi ses synonymes) ; le nom « (E)-alpha-bisabolene » désigne le même CID ; le CID actuel 24798703 est « trans-alpha-Bisabolene »
+2293426	Gynostemma Extract		(fiche)			vers les matières	décision de Ted : vers les matières (extrait) ; le moteur ne reporte pas d'une table vers une autre : laissée et signalée
+2353321	Flaxseeds extract		(fiche)			vers les matières	décision de Ted : vers les matières (extrait) ; le moteur ne reporte pas d'une table vers une autre : laissée et signalée
+```
+
+- **Les corrections** (Humulone, Aldéhyde C-12, (E)-α-bisabolène) : `n3-molecules.mjs` écrit les champs de structure (`pubchem_cid`, `inchi_key`, `inchi`, `smiles`, `formula`, `chemicalFormula`, `molecularWeight`, `exact_mass`, `iupac_name`) si la fiche porte encore les valeurs relevées. Si une **autre** molécule porte déjà le CID ou l'InChIKey retenus, la fiche est signalée et rien n'est écrit : ce serait un doublon, à fusionner par le moteur des fusions, pas à créer. C'est probable pour le dodécanal (CID 8194) : la requête 6 le dira.
+- **Epi-β-santalène (1050026)** : à trancher. Son CAS 25532-79-0 est celui du trans-α-bisabolène (CID 24798703, la structure qu'elle porte), son nom désigne le (−)-epi-β-santalène (CID 11106484). Soit le nom est faux (et la fiche est un second trans-α-bisabolène), soit le CAS et la structure le sont.
+- **Cade, Gynostemma Extract, Flaxseeds extract** : laissés et signalés, avec le nombre de lignes qui les désignent (carte des références). `fusionner.mjs` fusionne et supprime à l'intérieur d'une table ; il ne sait pas créer une fiche dans `raw_materials` et y reporter des liens d'une autre table. Un tel report demande une règle par table (que devient un couple `plant_molecules` dont la « molécule » devient une matière ?) : à écrire sur brief.
+- Note : « Aldehyde C-12 » cherché par son nom désigne dans PubChem le CID 61031 (le MNA) : le nom commercial est ambigu. La décision de Ted est par le CAS, que le script suit.
+
+## D. Les restes du lot N3a : `n3-restes-verifies.tsv`
+
+```tsv
+fiche ou ligne	champ	valeur actuelle	valeur retenue	action	preuve
+plants 1860004	wikidata_qid	Q165145		vider	Q165145 « chêne pédonculé », P225 « Quercus robur », rang espèce, taxon, règne Plantae : vidé
+plants 480024	wikidata_qid	Q165137		vider	Q165137 « merisier », P225 « Prunus avium », rang espèce, taxon, règne Plantae : vidé
+plants 750005	wikidata_qid	Q165137		vider	Q165137 « merisier », P225 « Prunus avium », rang espèce, taxon, règne Plantae : vidé
+plants 3000003 (E02)	wikidata_qid	(vide)	Q578904	poser après P225	P225 « Rosa × damascena » : Q578904 « Rosa ×damascena », P225 « Rosa × damascena », rang nothoespèce, taxon, règne Plantae : juste
+cibles Q27547	fiche cible	E08		vider la cible	n3-qid-natures.tsv : Q27547 = Sterne caugek ; taxon du règne Animalia : pas une plante ; cible vidée dans n2-lotus-cibles.tsv, après contrôle des lectures sur la base (n3-restes)
+cibles Q2943256	fiche cible	E11		vider la cible	n3-qid-natures.tsv : Q2943256 = Cave 3rd Generation ; article de Wikimédia couvrant plusieurs sujets (Q21484471) : pas une plante ; cible vidée dans n2-lotus-cibles.tsv, après contrôle des lectures sur la base (n3-restes)
+cibles Q1077358	fiche cible	660766		vider la cible	n3-qid-natures.tsv : Q1077358 = absent de Wikidata : pas une plante ; cible vidée dans n2-lotus-cibles.tsv, après contrôle des lectures sur la base (n3-restes)
+cibles Q1394547	fiche cible	660907		vider la cible	n3-qid-natures.tsv : Q1394547 = muscle lombrical ; classe d'entité anatomique (Q112826905) : pas une plante ; cible vidée dans n2-lotus-cibles.tsv, après contrôle des lectures sur la base (n3-restes)
+cibles Q1115847	fiche cible	E61		vider la cible	n3-qid-natures.tsv : Q1115847 = sans libellé ; galaxie (Q318) : pas une plante ; cible vidée dans n2-lotus-cibles.tsv, après contrôle des lectures sur la base (n3-restes)
+cibles Q1370297	fiche cible	E124		vider la cible	n3-qid-natures.tsv : Q1370297 = Screen Gems ; société de production de cinéma (Q1762059), société de production télévisuelle (Q10689397) : pas une plante ; cible vidée dans n2-lotus-cibles.tsv, après contrôle des lectures sur la base (n3-restes)
+cibles Q158014	fiche cible	E151		vider la cible	n3-qid-natures.tsv : Q158014 = (921) Jovita ; astéroïde (Q3863) : pas une plante ; cible vidée dans n2-lotus-cibles.tsv, après contrôle des lectures sur la base (n3-restes)
+cibles Q1177598	fiche cible	E13		vider la cible	n3-qid-natures.tsv : Q1177598 = myrrh oil ; substance chimique (Q79529) : pas une plante ; cible vidée dans n2-lotus-cibles.tsv, après contrôle des lectures sur la base (n3-restes)
+plants E42, E61, E124	nom, wikidata_qid	(vide)	E42 Q2367288 ; E61 Q134428 ; E124 Q2261600	proposer, sans écrire	proposition, sans écriture : E42 → genre « Bursera » : Q2367288 « Bursera », P225 « Bursera », rang genre, taxon, règne Plantae ; E61 → genre « Copaifera » : Q134428 « Copaifera », P225 « Copaifera », rang genre, taxon, règne Plantae ; E124 → genre « Protium » : Q2261600 « Protium », P225 « Protium », rang genre, taxon, règne Plantae
+plants E151	(fiche)	sans QID	Q23055981	proposer, sans écrire	proposition, sans écriture : P225 « Vachellia farnesiana » : Q23055981 « Vachellia farnesiana », P225 « Vachellia farnesiana », rang espèce, taxon, règne Plantae ; Q932729 « Acacia farnesiana », P225 « Acacia farnesiana », rang espèce, taxon, règne Plantae ; liens entre eux : Q23055981 P1420 (taxon synonym) ; Q932729 P12763 (taxon synonym of) ; Q23055981 a pour basionyme (P566) Q21977054 « Mimosa farnesiana » ; Q932729 a pour basionyme (P566) Q21977054 « Mimosa farnesiana »
+plants 330001 (Cannabis)	wikidata_qid	Q41572249	Q26726	poser après P225	binôme « Cannabis sativa » : Q26726 « chanvre cultivé », P225 « Cannabis sativa », rang espèce, taxon, règne Plantae : juste ; Q41572249 « Cannabis sativa L.--botany and biotechnology », aucun P225, pas un taxon (version, édition ou traduction (Q3331189)) : pas un taxon
+```
+
+### D2. Rose de Damas et la lecture de E02
+
+480024 et 750005 perdent Q165137. 750005 « Rose de Kazanlak » est rattachée au cultivar 1860002, pas directement à E02 : sans effet sur l'écriture. E02 (3000003) reçoit **Q578904**, dont P225 est « Rosa × damascena » (rang nothoespèce), et `n2-lotus-cibles.tsv` gagne la ligne `Q578904 → E02`, règle « espèce E02 ; les deux matières de la rose ne portent plus de QID », couples « non lu ». `n3-restes` dit si cette ligne est présente dans le fichier ; il refuse de poser le QID si la fiche visée n'est pas celle de la clé dans `nettoyage_cles`, si c'est une matière rattachée, ou si le P225 lu n'est pas son nom latin.
+
+**Lire E02 seule, plus tard** (ce lot ne lance aucune lecture) : la page LOTUS lance une lecture de toutes les cibles et n'offre pas de choix de fiches ; la procédure `litterature.lotus.lancerLecture` accepte une liste. Depuis `/admin/bibliographie/lotus`, connecté en administrateur, dans la console du navigateur :
+
+```js
+await fetch("/api/trpc/litterature.lotus.lancerLecture", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ json: { plantes: [3000003] } }) }).then(r => r.json())
+```
+
+Attendre l'état « fini » de ce lot sur la page, ouvrir son « Aperçu » (attendu : une seule fiche, E02, sous Q578904), puis « Appliquer ». L'application suivante de toutes les cibles reprendra E02 comme les autres.
+
+### D3. Les huit cibles
+
+Pour chaque QID, `n3-restes` compte sur la base : les lectures (`litterature_lotus_lectures.plante_qid`), leurs énoncés (`litterature_lotus_enonces`), les liens de la littérature dont le détail dit « trouvé dans <QID> », et les couples « LOTUS (Wikidata) » créés par eux. Sans lien ni couple : « vidée sans retrait » (ou « vidée, couples déjà retirés » si les lectures avaient des énoncés que le retrait a déjà défaits). **S'il reste un lien ou un couple, le script s'arrête** sans rien écrire, et affiche les lignes à ajouter à `n3-cibles-fausses.tsv` : on lance alors `n3-retrait-cibles-fausses.mjs`, puis `n3-restes` de nouveau. La cible est déjà vide dans le fichier (commit `173d165`) : le script vérifie que c'est le cas, et signale une ligne qui viserait encore une fiche. Après ce lot, l'aperçu LOTUS comptera **19 QID sautés** (11 avant).
+
+### D4. Trois « espèces » qui sont des genres : proposition, rien n'est écrit
+
+| Clé | Nom | Matière rattachée | Proposition |
+|---|---|---|---|
+| E42 | Bursera spp | 150009 « Copal » | **Fiche de genre** « Bursera (genre) », Q2367288 (P225 « Bursera », rang genre). Le nom « Copal » ne désigne pas une espèce : le copal vient de plusieurs *Bursera* et de *Protium copal*. Si sa composition est celle de *Protium copal*, la rattacher plutôt à E123 (requête 9). |
+| E61 | Copaifera sp | 480016 « Copaifera spp. (copaiba) » | **Fiche de genre** « Copaifera (genre) », Q134428. Le baume de copahu vient de plusieurs espèces ; le nom dit « spp. ». |
+| E124 | Protium sp | 480017 « Protium spp. (copal) » | **Fiche de genre** « Protium (genre) », Q2261600. E123 *Protium copal* existe déjà, avec sa matière 690043 « Copal Santo » ; 480017 ne s'y rattache que si sa composition le dit. |
+
+Le rang est vérifié sur Wikidata (P105 = genre, règne Plantae). Une fiche de genre demande un nom et un QID nouveaux : l'écriture viendra par une annexe, après le choix de Ted.
+
+### D5. E151 et E20, la même espèce : proposition, rien n'est écrit
+
+- `nettoyage_cles` : E20 = 3030003 et E151 = 3030134 d'après la règle E − 17 + 3030000 ; `n3-restes` le vérifie sur la base et signale un écart.
+- Wikidata a **deux éléments** : Q932729 « Acacia farnesiana » (celui de E20) et Q23055981 « Vachellia farnesiana ». Ils sont reliés comme synonymes : Q23055981 P1420 (« taxon synonym ») et Q932729 P12763 (« taxon synonym of »). Tous deux ont pour basionyme (P566) Q21977054 « Mimosa farnesiana » : le basionyme est *Mimosa farnesiana* L., pas *Acacia farnesiana* comme le dit le brief ; les deux noms sont des combinaisons de ce même basionyme.
+- Proposition : fusionner E151 (3030134) dans E20 (3030003) avec `fusionner.mjs` (ligne d'annexe au lot suivant) ; si Ted le veut, renommer la fiche gardée « Vachellia farnesiana » et lui donner Q23055981, le nom accepté ; les matières 570003 « Cassie » et 690080 « Cassie (Absolue) » sont alors toutes deux rattachées à la fiche gardée (la fusion redirige `plante_rattachements.espece_id`). La ligne de cibles `Q932729 → E20` reste ; avec Q23055981, une ligne `Q23055981 → E20` s'ajoute (la cible `Q158014 → E151` est déjà vide).
+
+### D6. Pour mémoire
+
+Q26726 (*Cannabis sativa*, 30 fiches), Q181095 (*Nicotiana tabacum*, 41) et Q104212 (*Humulus lupulus*, 8) : groupes de variétés, dont la cible LOTUS est la fiche d'espèce (330001, 330002, 1830002). Aucune action ; un QID propre aux variétés relève du lot C.
+
+### D7. Cannabis 330001
+
+Q41572249 est un livre (« Cannabis sativa L. — botany and biotechnology », P31 « version, édition ou traduction ») : il n'a aucun P225, ce qui explique sa lecture à 0 énoncé. Q26726 a P225 « Cannabis sativa », rang espèce : il est posé sur 330001 si son nom latin est « Cannabis sativa ». Si la fiche porte « Cannabis » seul, `n3-restes` la signale comme fiche de genre et n'écrit rien. Les variétés ne sont pas touchées. Toutes les lectures de Q26726 étaient en erreur (délai dépassé, réponse coupée) : la fiche n'aura de composition LOTUS que si une lecture de ce gros taxon aboutit.
+
+## Ce que diront les scripts en `--liste` sur la vraie base
+
+D'après les fichiers vérifiés, en supposant faite la marche à suivre du lot N3a (créations, rattachements, `n3-qid`, retrait des cibles fausses).
+
+| Script | Attendu |
+|---|---|
+| `n3-identifiants` | **1 à écrire** : 2100136 `latin_name` « Cajanus indicus » → « Cajanus cajan ». **10 « déjà »** (les QID gardés sont en place ; 240002 et 660194 : « sur l'espèce E10 / E18 », la matière n'a plus de QID depuis le lot N3a). **3 signalées** : 2100136 `gbif_id` (proposition 7587087), 660765 `gbif_id` (aucune clé acceptée), 480024 (aucun des deux QID). Code 3. |
+| `n3-corrections` | **À écrire** : 690128 `latin_name` ; 660880 Q156537 → Q158009 ; 1800014 Q156537 → Q719312 ; 660091 `name`, et ses phrases sur le silphion antique (citées) ; les couples de poivre noir de 690128, avec le détail par source. **Signalée** : 690128 `wikidata_qid` (« Q2717116 est déjà porté par E155 = 3030138 « Xylopia aethiopica » »). **Gardé** : 660091 Q1267255. **Proposition** : 420001 → néroli, avec ses parts. 2100136 : « renvoyée » à `n3-identifiants`. Code 3. |
+| `n3-molecules` | **À corriger** : 1993320, 120010, 2054098, sauf si le CID ou l'InChIKey retenus sont déjà portés par une autre molécule (alors signalée : probable pour 8194). **Déjà juste** : 570024. **Signalées** : 1050026 (à trancher), 570071, 2293426, 2353321 (vers les matières, avec leurs références). Code 3. |
+| `n3-restes` | **À écrire** : 1860004 Q165145 → vide ; 480024 et 750005 Q165137 → vide ; 3000003 (E02) → Q578904 ; 330001 Q41572249 → Q26726. **8 cibles « vidées sans retrait »**, avec leurs lectures (0 énoncé sur la copie du 14.12). **2 propositions** (D4, D5). Code 0, ou 3 si une ligne est signalée ; **« ARRÊT »** si une cible a encore des liens ou des couples. |
+
+## Requêtes à rejouer sur une copie de la vraie base (N3b)
+
+```sql
+-- 1. A : les fiches des paires et leurs rattachements
+SELECT p.id, p.name, p.latin_name, p.wikidata_qid, p.gbif_id, r.espece_id, r.type
+  FROM plants p LEFT JOIN plante_rattachements r ON r.plant_id = p.id
+ WHERE p.id IN (660856, 240002, 660847, 660853, 2100136, 660765, 660094, 630012, 480024, 660194);
+
+-- 2. B1 : les couples de Xylopia par source, et ce qui part vers E15
+SELECT pm.source,
+       SUM(CONCAT_WS(' ', pm.source, pm.notes) REGEXP '(?i)piper[[:space:]]+nigrum|Q43084|LOTUS') AS vers_e15,
+       COUNT(*) AS total
+  FROM plant_molecules pm WHERE pm.plant_id = 690128 GROUP BY pm.source ORDER BY total DESC;
+SELECT id, name, wikidata_qid FROM plants WHERE wikidata_qid IN ('Q2717116', 'Q43084');
+
+-- 3. B2 : qui porte Q156537, Q158009, Q719312
+SELECT id, name, latin_name, wikidata_qid FROM plants WHERE wikidata_qid IN ('Q156537', 'Q158009', 'Q719312');
+
+-- 4. B3 : le silphium
+SELECT id, name, latin_name, wikidata_qid, notes, historical_significance FROM plants WHERE id IN (660091, 480023);
+SELECT * FROM plante_rattachements WHERE plant_id = 660091;
+
+-- 5. B4 : la composition du bigaradier
+SELECT m.name, pm.percentage, pm.source FROM plant_molecules pm JOIN molecules m ON m.id = pm.molecule_id
+ WHERE pm.plant_id = 420001 ORDER BY pm.percentage IS NULL, pm.percentage DESC LIMIT 25;
+
+-- 6. C : doublons possibles des structures retenues
+SELECT id, name, cas_number, pubchem_cid, inchi_key FROM molecules
+ WHERE pubchem_cid IN (442911, 8194, 5315468, 11106484, 24798703, 61031, 442495, 460)
+    OR inchi_key IN ('VMSLCPKYRPDHLN-OAQYLSRUSA-N', 'HFJRKMMYBMWEAD-UHFFFAOYSA-N', 'YHBUQBJHSRGZNF-VGOFMYFVSA-N');
+
+-- 7. D3 : lectures, énoncés et liens sous les huit QID
+SELECT l.plante_qid, l.etat, COUNT(*) AS lectures, SUM(l.enonces) AS enonces
+  FROM litterature_lotus_lectures l
+ WHERE l.plante_qid IN ('Q27547','Q2943256','Q1077358','Q1394547','Q1115847','Q1370297','Q158014','Q1177598')
+ GROUP BY l.plante_qid, l.etat;
+SELECT COUNT(*) FROM litterature_liens WHERE entite_type = 'couple'
+   AND (detail LIKE '%trouvé dans Q27547 %' OR detail LIKE '%trouvé dans Q2943256 %' OR detail LIKE '%trouvé dans Q1077358 %'
+     OR detail LIKE '%trouvé dans Q1394547 %' OR detail LIKE '%trouvé dans Q1115847 %' OR detail LIKE '%trouvé dans Q1370297 %'
+     OR detail LIKE '%trouvé dans Q158014 %' OR detail LIKE '%trouvé dans Q1177598 %');
+
+-- 8. D2, D7 : la rose et le cannabis
+SELECT id, name, latin_name, wikidata_qid FROM plants WHERE id IN (3000003, 480024, 750005, 1860002, 1860004, 330001);
+
+-- 9. D4, D5 : les clés et les compositions des matières de genre
+SELECT cle, ligne_id FROM nettoyage_cles WHERE cle IN ('E02','E15','E20','E42','E61','E123','E124','E151','E155');
+SELECT pm.plant_id, m.name, pm.percentage FROM plant_molecules pm JOIN molecules m ON m.id = pm.molecule_id
+ WHERE pm.plant_id IN (150009, 480016, 480017, 690043) ORDER BY pm.plant_id, pm.percentage IS NULL, pm.percentage DESC;
+```
+
+## Ce qui n'a pas pu être vérifié (N3b)
+
+- Aucun script n'a tourné sur la vraie base ni sur une copie : les comptes attendus viennent des fichiers et de la copie du 14.12. En particulier, le détail par source des couples de 690128, les phrases retirées de 660091, les doublons de structure (requête 6) et les lectures des huit QID (requête 7) ne seront connus qu'en `--liste`.
+- Je ne sais pas si la marche à suivre du lot N3a a été faite entière (seconde application LOTUS comprise). Les scripts ne le supposent pas : ils comparent chaque valeur à celle qu'ils lisent et signalent un écart.
+- Les lectures du réseau sont celles du 18.12 ; `n3b-verifier.mjs` sans `--ecrire` dit si elles ont changé.
+- `pnpm test:smoke`, `pnpm test:standalone` et `pnpm test:poids` n'ont pas été lancés (aucune page, procédure ni réponse publique changée).
+
+## Ce qui reste ouvert, relevé hors périmètre (N3b, non corrigé)
+
+- **690128 et E155** : rattachement à décider (B1), et doublon possible avec 210018.
+- **Cade et les deux extraits** : un report d'une table vers une autre est à concevoir, sur brief.
+- **1050026 « Epi-β-santalène »** : nom ou CAS faux, à trancher.
+- **Les étiquettes croisées du brief** (Q2943256, Q1370297, Q1077358) et le basionyme de *Vachellia farnesiana* (*Mimosa farnesiana*).
+- **Deux clés GBIF** (2100136, 660765) : à trancher. Pour 2100136, Wikidata (P846 de Q632559) donne encore une autre clé, 2960383.
+- **La page LOTUS** ne sait pas lire une seule fiche : la lecture de E02 passe par la console (D2).
+- **La vérification LOTUS de `/admin`** interroge toujours Q193178 en le croyant la rose (relevé au lot N3a).
+
+## Marche à suivre de Ted (N3b, Shell de Render)
+
+Après la marche à suivre du lot N3a. Chaque script est en `--liste` par défaut ; coller chaque sortie à Cowork avant le `--appliquer`. **Faire un export de la base avant le premier `--appliquer`.**
+
+0. Facultatif, sur une machine qui voit Wikidata, GBIF et PubChem : `node deploy/nettoyage/n3b-verifier.mjs` (attendu : « identique » pour chaque partie, code 0). Le Shell de Render n'en a pas besoin.
+1. **Les paires** :
+   ```bash
+   node deploy/nettoyage/n3-identifiants.mjs
+   ```
+   Attendu : 1 à écrire, 10 déjà, 3 signalées (voir le tableau). Puis `--appliquer`.
+2. **Les corrections** :
+   ```bash
+   node deploy/nettoyage/n3-corrections.mjs
+   ```
+   **S'arrêter et coller la sortie** : le détail par source des couples de 690128 et les phrases du silphium attendent l'accord de Ted. Puis, avec son accord, `--appliquer`.
+3. **Les molécules** :
+   ```bash
+   node deploy/nettoyage/n3-molecules.mjs
+   ```
+   Puis `--appliquer`.
+4. **Les restes du lot N3a** :
+   ```bash
+   node deploy/nettoyage/n3-restes.mjs
+   ```
+   Attendu : 5 à écrire, 8 cibles « vidées sans retrait », 2 propositions. **Si la sortie dit « ARRÊT »** : rien n'est écrit. Coller la sortie à Cowork : les lignes qu'elle affiche s'ajoutent à `deploy/nettoyage/n3/n3-cibles-fausses.tsv` dans le dépôt (le script lit le fichier versionné), puis, une fois déployé, `node deploy/nettoyage/n3-retrait-cibles-fausses.mjs`, son `--appliquer`, et `n3-restes` de nouveau. Sinon `--appliquer`.
+5. **Contrôle d'intégrité** :
+   ```bash
+   node deploy/nettoyage/controle-integrite.mjs
+   ```
+6. **Plus tard, la lecture de E02 seule** (D2), puis l'application suivante de LOTUS : l'aperçu comptera 19 QID sautés.
+
+Un script rend le code 3 s'il a signalé ou refusé quelque chose : ce n'est pas une panne, la sortie dit quoi.
