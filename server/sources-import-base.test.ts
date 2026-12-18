@@ -8,7 +8,10 @@
  *   existante sans la réécrire, ne touche pas à bibliography_entity_links ;
  * - un document n'est jamais public par défaut ;
  * - réimporter le même paquet ne crée aucun doublon ;
- * - une valeur remplacée par un paquet plus récent est d'abord archivée.
+ * - une valeur remplacée par un paquet plus récent est d'abord archivée ;
+ * - un énoncé sous décision dont le paquet change le fond suspend le paquet :
+ *   l'application est refusée, rien n'est écrit, même si la décision est prise
+ *   entre l'aperçu et l'application.
  *
  * Données inventées (préfixes l2test-, corpus-v0.1#T, DOI 10.5555/l2-test.*),
  * retirées avant et après.
@@ -68,6 +71,20 @@ async function comptes(conn: PoolConnection) {
     resultat[table] = Number((rows as { n: number }[])[0].n);
   }
   return resultat;
+}
+
+/** Les tables métier : tout sauf la trace des imports (un refus s'y note « echec »). */
+const metier = (c: Record<string, number>) => {
+  const { sources_imports: _i, sources_import_journal: _j, ...reste } = c;
+  return reste;
+};
+
+/** Le dernier import noté : un refus laisse une ligne « echec » et le message dans le journal. */
+async function dernierImport(conn: PoolConnection) {
+  const [[ligne]] = (await conn.query(
+    "SELECT i.statut, j.action, j.detail FROM sources_imports i JOIN sources_import_journal j ON j.import_id = i.id ORDER BY i.id DESC, j.rang DESC LIMIT 1"
+  )) as any;
+  return ligne as { statut: string; action: string; detail: string };
 }
 
 async function ficheExistante(conn: PoolConnection) {
@@ -187,19 +204,25 @@ describe("import des sources de Ted", () => {
     });
   });
 
+  /** Le paquet du test d'archivage : une pièce sans rapport révisée, T2 (sans décision) reformulé. */
+  const paquetRevise = () => {
+    const p = paquetSynthetique();
+    p.documents[1].texte_markdown = "Liste de liens, révisée.";
+    p.enonces[1].assertion = "Un énoncé fictif reformulé.";
+    return p;
+  };
+
   it("une valeur remplacée par un paquet plus récent est d'abord archivée", async () => {
     await withMysqlConnection(async conn => {
-      const [[doc]] = (await conn.query("SELECT id FROM documents_travail WHERE notion_id = 'l2test-doc-0001'")) as any;
+      const [[doc]] = (await conn.query("SELECT id FROM documents_travail WHERE notion_id = 'l2test-doc-0002'")) as any;
       const [[enonce]] = (await conn.query("SELECT id FROM enonces WHERE cle = 'corpus-v0.1#T2'")) as any;
-      const p = paquetSynthetique();
-      p.documents[0].texte_markdown = "# Analyse fictive\n\nTexte révisé.";
-      p.enonces[1].assertion = "Un énoncé fictif reformulé.";
-      const texte2 = texteDuPaquet(p);
+      const texte2 = texteDuPaquet(paquetRevise());
       const avant = await comptes(conn);
       const apercu = await admin().sourcesTed.apercu({ texte: texte2 });
       expect(apercu.comptes.documents).toMatchObject({ remplaces: 1, inchanges: 1 });
-      expect(apercu.comptes.enonces).toMatchObject({ remplaces: 1, inchanges: 1 });
-      expect(apercu.documents.find(d => d.notionId === "l2test-doc-0001")).toMatchObject({ action: "remplace", champs: ["texte_markdown"] });
+      expect(apercu.comptes.enonces).toMatchObject({ remplaces: 1, inchanges: 1, suspendus: 0 });
+      expect(apercu.suspensions).toEqual([]);
+      expect(apercu.documents.find(d => d.notionId === "l2test-doc-0002")).toMatchObject({ action: "remplace", champs: ["texte_markdown"] });
       await admin().sourcesTed.appliquer({ texte: texte2, empreinte: empreinteDuTexte(texte2) });
       const apres = await comptes(conn);
       expect(apres.archive_valeurs).toBe(avant.archive_valeurs + 2);
@@ -212,13 +235,64 @@ describe("import des sources de Ted", () => {
       );
       const lignes = archives as { table_nom: string; valeurs: Record<string, unknown> }[];
       expect(lignes.map(l => l.table_nom)).toEqual(["documents_travail", "enonces"]);
-      expect(lignes[0].valeurs).toMatchObject({ texte_markdown: "# Analyse fictive\n\nUn texte **inventé** pour le test." });
+      expect(lignes[0].valeurs).toMatchObject({ texte_markdown: "Liste de liens." });
       expect(lignes[1].valeurs).toMatchObject({ assertion: "Un énoncé fictif encore à vérifier." });
 
       const [[apresDoc]] = (await conn.query("SELECT texte_markdown, public FROM documents_travail WHERE id = ?", [doc.id])) as any;
-      expect(apresDoc).toEqual({ texte_markdown: "# Analyse fictive\n\nTexte révisé.", public: 0 });
+      expect(apresDoc).toEqual({ texte_markdown: "Liste de liens, révisée.", public: 0 });
       const [[apresEnonce]] = (await conn.query("SELECT assertion, statut FROM enonces WHERE id = ?", [enonce.id])) as any;
       expect(apresEnonce).toEqual({ assertion: "Un énoncé fictif reformulé.", statut: "À vérifier" });
+    });
+  });
+
+  it("la pièce lue par un énoncé décidé change : l'aperçu montre les deux lectures, l'application est refusée sans rien écrire", async () => {
+    await withMysqlConnection(async conn => {
+      const p = paquetRevise();
+      p.documents[0].texte_markdown = "# Analyse fictive\n\nLe texte dit désormais le contraire.";
+      const texte3 = texteDuPaquet(p);
+      const apercu = await admin().sourcesTed.apercu({ texte: texte3 });
+      expect(apercu.comptes.enonces).toMatchObject({ suspendus: 1, remplaces: 0 });
+      expect(apercu.suspensions).toHaveLength(1);
+      expect(apercu.suspensions[0]).toMatchObject({
+        cle: "corpus-v0.1#T1",
+        decision: { statut: "Canonique", locale: false },
+        motifs: ["texte de la pièce"],
+        pieces: [{ notionId: "l2test-doc-0001", avant: "# Analyse fictive\n\nUn texte **inventé** pour le test." }],
+      });
+      expect(apercu.suspensions[0].ancienne.documents[0].reserve).toMatch(/plus garantie/);
+
+      const avant = await comptes(conn);
+      await expect(admin().sourcesTed.appliquer({ texte: texte3, empreinte: empreinteDuTexte(texte3) })).rejects.toMatchObject({
+        code: "CONFLICT",
+        message: expect.stringMatching(/corpus-v0\.1#T1.*nouvel aperçu/s),
+      });
+      const apres = await comptes(conn);
+      expect(metier(apres)).toEqual(metier(avant));
+      expect(apres.sources_imports).toBe(avant.sources_imports + 1);
+      expect(await dernierImport(conn)).toMatchObject({ statut: "echec", action: "echec", detail: expect.stringMatching(/Paquet suspendu.*corpus-v0\.1#T1/s) });
+      const [[doc]] = (await conn.query("SELECT texte_markdown FROM documents_travail WHERE notion_id = 'l2test-doc-0001'")) as any;
+      expect(doc.texte_markdown).toBe("# Analyse fictive\n\nUn texte **inventé** pour le test.");
+    });
+  });
+
+  it("une relecture faite entre l'aperçu et l'application, même fichier : l'application refuse et ne transfère pas la décision", async () => {
+    await withMysqlConnection(async conn => {
+      const p = paquetRevise();
+      p.enonces[1].assertion = "Une troisième formulation, d'un autre sens.";
+      const texte4 = texteDuPaquet(p);
+      const apercu = await admin().sourcesTed.apercu({ texte: texte4 });
+      expect(apercu.suspensions ?? []).toEqual([]);
+      expect(apercu.enonces.find(e => e.cle === "corpus-v0.1#T2")).toMatchObject({ action: "remplace" });
+
+      const [[t2]] = (await conn.query("SELECT id FROM enonces WHERE cle = 'corpus-v0.1#T2'")) as any;
+      await admin().sourcesTed.enonces.changerStatut({ id: t2.id, statut: "Canonique", date: "2026-12-18", justification: "relu sur la formulation en base" });
+
+      const avant = await comptes(conn);
+      await expect(admin().sourcesTed.appliquer({ texte: texte4, empreinte: apercu.empreinte })).rejects.toMatchObject({ code: "CONFLICT" });
+      expect(metier(await comptes(conn))).toEqual(metier(avant));
+      expect(await dernierImport(conn)).toMatchObject({ statut: "echec", detail: expect.stringMatching(/Paquet suspendu.*corpus-v0\.1#T2/s) });
+      const [[apres]] = (await conn.query("SELECT assertion, statut, justification FROM enonces WHERE id = ?", [t2.id])) as any;
+      expect(apres).toMatchObject({ assertion: "Un énoncé fictif reformulé.", statut: "Canonique" });
     });
   });
 });
