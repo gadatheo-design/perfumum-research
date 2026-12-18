@@ -1,0 +1,247 @@
+matière	nom	espèce	QID de l'espèce	produit	libellé	nature du produit	relation
+30001	Lavande vraie	E01	Q42081	Q900534	Huile essentielle de lavande	crude drug, essential oil, flower oil, herbal medicinal product	P1582, P1672
+480024	Rosa × damascena (rose de Damas)	E02	Q578904	Q18416565	Bulgarsko rozovo maslo	essential oil	P1582, P1672
+480024	Rosa × damascena (rose de Damas)	E02	Q578904	Q140298439	rose absolute	fragrance oil	P1582, P1672
+750005	Rose de Kazanlak	1860002					espèce sans QID vérifié : rien à chercher
+30009	Ylang-Ylang	E03	Q220963	Q251104	huile d'ylang ylang	essential oil, type of mixture of chemical entities	P1582, P1672
+30009	Ylang-Ylang	E03	Q220963	Q72515070	cananga oil	essential oil	P1582, P1672
+750013	Ylang-ylang compact	E03	Q220963	Q251104	huile d'ylang ylang	essential oil, type of mixture of chemical entities	P1582, P1672
+750013	Ylang-ylang compact	E03	Q220963	Q72515070	cananga oil	essential oil	P1582, P1672
+420004	Genévrier	E04	Q26325	Q848174	huile essentielle de genévrier	crude drug, essential oil, herbal medicinal product	P1582, P1672
+420004	Genévrier	E04	Q26325	Q110773168	juniper wood	softwood, type of wood	P1582, P1672
+450010	Cempasúchil	E05	Q759876				aucun produit sur Wikidata
+690086	Lentisque (Mastic)	E06	Q159812	Q318367	mastic	biomolecule, crude drug, herbal medicinal product, plant resin	P1582, P1672
+780001	Mastiha (Mastic de Chios)	E06	Q159812	Q318367	mastic	biomolecule, crude drug, herbal medicinal product, plant resin	P1582, P1672
+360001	Coca amazonienne (Mambe)	E07	Q158018	Q89034998	Coca tincture	plant extract, product, tincture	P1582
+420001	Bigaradier	E08	Q147096	Q900616	Néroli	vegetable oil	P1582, P1672
+420001	Bigaradier	E08	Q147096	Q906404	Petitgrain	essential oil, type of mixture of chemical entities	P1582, P1672
+420001	Bigaradier	E08	Q147096	Q12214841	bitter orange oil	vegetable oil	P1582, P1672
+420002	Orange amère	E08	Q147096	Q900616	Néroli	vegetable oil	P1582, P1672
+420002	Orange amère	E08	Q147096	Q906404	Petitgrain	essential oil, type of mixture of chemical entities	P1582, P1672
+420002	Orange amère	E08	Q147096	Q12214841	bitter orange oil	vegetable oil	P1582, P1672
+690175	Néroli (Oranger amer)	E08	Q147096	Q900616	Néroli	vegetable oil	P1582, P1672
+690175	Néroli (Oranger amer)	E08	Q147096	Q906404	Petitgrain	essential oil, type of mixture of chemical entities	P1582, P1672
+690175	Néroli (Oranger amer)	E08	Q147096	Q12214841	bitter orange oil	vegetable oil	P1582, P1672
+690237	Petitgrain bigarade	E08	Q147096	Q900616	Néroli	vegetable oil	P1582, P1672
+690237	Petitgrain bigarade	E08	Q147096	Q906404	Petitgrain	essential oil, type of mixture of chemical entities	P1582, P1672
+690237	Petitgrain bigarade	E08	Q147096	Q12214841	bitter orange oil	vegetable oil	P1582, P1672
+1860004	Feuille d'oranger sèche	E08	Q147096	Q900616	Néroli	vegetable oil	P1582, P1672
+1860004	Feuille d'oranger sèche	E08	Q147096	Q906404	Petitgrain	essential oil, type of mixture of chemical entities	P1582, P1672
+1860004	Feuille d'oranger sèche	E08	Q147096	Q12214841	bitter orange oil	vegetable oil	P1582, P1672
+90001	Ambrette	E09	Q2086536	Q4064042	ambrette seed oil	essential oil	P1582, P1672
+1020001	Ambrette seed	E09	Q2086536	Q4064042	ambrette seed oil	essential oil	P1582, P1672
+240002	Bois d'agar	E10	Q1379627				aucun produit sur Wikidata
+270012	Élémi	E11	Q148430				aucun produit sur Wikidata
+690109	Elemi	E11	Q148430				aucun produit sur Wikidata
+30008	Vétiver	E12	Q378568	Q2017000	huile de vétiver	essential oil	P1582, P1672
+30008	Vétiver	E12	Q378568	Q133448912	vetiverol	extract, mixture, type of mixture of chemical entities	P1582, P1672
+270007	Vétiver d'Haïti	E12	Q378568	Q2017000	huile de vétiver	essential oil	P1582, P1672
+270007	Vétiver d'Haïti	E12	Q378568	Q133448912	vetiverol	extract, mixture, type of mixture of chemical entities	P1582, P1672
+150011	Myrrhe	E13	Q164609	Q203635	myrrhe	balsam, crude drug, herbal medicinal product	P1582, P1672
+150011	Myrrhe	E13	Q164609	Q1177598	myrrh oil	chemical substance, essential oil	P1582, P1672
+1890009	MYRRH OIL	E13	Q164609	Q203635	myrrhe	balsam, crude drug, herbal medicinal product	P1582, P1672
+1890009	MYRRH OIL	E13	Q164609	Q1177598	myrrh oil	chemical substance, essential oil	P1582, P1672
+420008	Muscade	E14	Q2724976	Q72496959	huile essentielle de noix de muscade	essential oil	P1582, P1672
+690213	Macis	E14	Q2724976	Q72496959	huile essentielle de noix de muscade	essential oil	P1582, P1672
+420007	Poivre noir	E15	Q43084	Q998223	huile essentielle de poivre noir	essential oil	P1582
+270005	Costus	E16	Q1661525				aucun produit sur Wikidata
+600016	Benjoin du Siam	E17	Q3335679				aucun produit sur Wikidata
+660194	Benjoin (Styrax benzoin)	E18	Q2732635	Q793163	Benjoin	balsam, benzoin, incense	P1582, P1672
+570010	Angélique	660006	Q207745	Q4065109	Angelica oil	essential oil	P1582, P1672
+480005	Copal Blanco	540015	Q8253732				aucun produit sur Wikidata
+480006	Copal Negro	540014	Q8253735				aucun produit sur Wikidata
+210004	Palo santo	540013	Q1134036				aucun produit sur Wikidata
+210006	Tonka (graine)	690015	Q901484	Q140298457	tonka bean absolute	extract	P1582, P1672
+210005	Balsamier (baume)	540017	Q15290525	Q312710	Baume de Tolu	balsam, plant resin	P1582, P1672
+210005	Balsamier (baume)	540017	Q15290525	Q110797494	balsam wood	type of wood	P1582, P1672
+210003	Breu branco (résine)	540016	Q9063301				aucun produit sur Wikidata
+210030	Cannabis feuille sèche #3	330001	Q26726	Q151980	haschich	cannabis, medication, resin	P1582, P1672
+210030	Cannabis feuille sèche #3	330001	Q26726	Q257128	huile essentielle de fleur de cannabis	essential oil, mixture	P1582, P1672
+210030	Cannabis feuille sèche #3	330001	Q26726	Q912666	huile de hash	flower oil	P1582, P1672
+210030	Cannabis feuille sèche #3	330001	Q26726	Q1575477	huile de chanvre	cooking oil, fuel, seed oil	P1582
+210030	Cannabis feuille sèche #3	330001	Q26726	Q113005802	hempseed	oil seed	P1582, P1672
+210040	Aniba	1020006	Q2235214	Q1253643	rosewood oil	essential oil	P1582, P1672
+570008	Camphrier	690104	Q158722	Q1123087	camphor oil		P1582, P1672
+570008	Camphrier	690104	Q158722	Q124695191	bois de camphrier	hardwood, type of wood	P1582, P1672
+690117	Combava (Feuille)	660755	Q465934				aucun produit sur Wikidata
+690077	Citronnelle	660766	Q1077358				aucun produit sur Wikidata
+660865	Ayahuasca	540007	Q133573				aucun produit sur Wikidata
+660851	Poyomatli (Fleur de cacao)	540027	Q7269144				aucun produit sur Wikidata
+450008	Origan Mexicain	540032	Q1761719				aucun produit sur Wikidata
+480003	Epazote	540034	Q640032	Q104212485	chenopodium oil	essential oil	P1582, P1672
+450001	Hoja Santa	540033	Q585844				aucun produit sur Wikidata
+660846	Copalme d'Amérique (Styrax)	540022	Q469652	Q907000	storax	balsam, plant sap	P1582
+660846	Copalme d'Amérique (Styrax)	540022	Q469652	Q135993028	sweetgum	hardwood, type of wood	P1582, P1672
+660846	Copalme d'Amérique (Styrax)	540022	Q469652	Q139259373	Liquidambar styraciflua resin	resin	P1582, P1672
+750011	Jasmin Maid of Orleans	660883	Q1356614				aucun produit sur Wikidata
+750007	Lavandin Grosso	660907	Q1394547				aucun produit sur Wikidata
+270008	Silphium	480023					espèce sans QID vérifié : rien à chercher
+570007	Sapin baumier	E19	Q428023	Q99762068	Abies balsamea leaf oil	essential oil	P1582, P1672
+570003	Cassie	E20	Q932729				aucun produit sur Wikidata
+480018	Aframomum melegueta (grains of paradise)	E21	Q1503476				aucun produit sur Wikidata
+480004	Cedrón	E22	Q206532	Q99762266	lemon verbena oil	essential oil	P1582, P1672
+210012	Amyris (bois)	E23	Q15399279				aucun produit sur Wikidata
+60004	Aneth	E24	Q26686	Q5276849	huile essentielle d'aneth	essential oil	P1582, P1672
+60004	Aneth	E24	Q26686	Q102252650	dill seed oil	seed oil	P1582, P1672
+210001	Bois de rose colombien	E25	Q5676960				aucun produit sur Wikidata
+600002	Agar indien (Agarwood sauvage)	E26	Q50827286				aucun produit sur Wikidata
+1950002	Oud de Papouasie	E27	Q17581744				aucun produit sur Wikidata
+210038	Aquilaria	E28	Q2249742				aucun produit sur Wikidata
+60002	Estragon	E29	Q155814	Q72509446	tarragon oil	essential oil	P1582, P1672
+600024	Davana	E30	Q3764734	Q72461470	davana oil	chemical compound, type of chemical entity	P1582, P1672
+150015	Armoise	E31	Q26663				aucun produit sur Wikidata
+30014	Encens / Oliban	E32	Q5732578				aucun produit sur Wikidata
+210016	Encens ouest-africain	E33	Q4948338				aucun produit sur Wikidata
+270004	Encens négligé	E34	Q769057				aucun produit sur Wikidata
+270002	Encens d'Éthiopie	E35	Q2367386				aucun produit sur Wikidata
+270003	Encens de Rivae	E36	Q15538990				aucun produit sur Wikidata
+150008	Oliban (Encens)	E37	Q133964	Q173486	encens	balsam, benzoin, incense	P1582, P1672
+690259	Oliban (Boswellia serrata)	E38	Q2367334	Q104412959	Indian frankincense	resin	P1582, P1672
+510001	Palo santo (Gran Chaco) — Bulnesia sarmientoi (CITES)	E39	Q1766790	Q7081433	huile de gaïac	essential oil	P1582, P1672
+510001	Palo santo (Gran Chaco) — Bulnesia sarmientoi (CITES)	E39	Q1766790	Q124310275	verawood	hardwood, type of wood	P1582, P1672
+510001	Palo santo (Gran Chaco) — Bulnesia sarmientoi (CITES)	E39	Q1766790	Q138028140	bois de gaïac	type of wood	P1582, P1672
+480007	Copal de Piedra	E40	Q5000598				aucun produit sur Wikidata
+210015	Bois de mastic caribéen	E41	Q164698				aucun produit sur Wikidata
+150009	Copal	E42					espèce sans QID vérifié : rien à chercher
+210013	Canella (écorce)	E43	Q2706419				aucun produit sur Wikidata
+60003	Carvi	E44	Q26811	Q72515130	huile essentielle de carvi	crude drug, essential oil, herbal medicinal product	P1582, P1672
+450014	Hule	E45	Q1768699				aucun produit sur Wikidata
+30015	Cèdre de l'Atlas	E46	Q623489	Q184321	huile de cèdre	essential oil	P1582, P1672
+780002	Gotu Kola (Centella asiatica)	E47	Q324714	Q142391678	MultiEx BSASM	plant extract	P1582
+450009	Jasmin nocturne	E48	Q36125				aucun produit sur Wikidata
+600003	Hinoki (Cyprès japonais)	E49	Q917187	Q136765174	hinoki wood	softwood, type of wood	P1582, P1672
+420009	Camomille romaine	E50	Q5723577	Q60861328	Huile de camomille romaine (Chamaemelum nobile)	flower oil	P1582
+480010	Flor de Manita	E51	Q138333				aucun produit sur Wikidata
+210024	Vétiver ouest-africain	E52	Q15513123				aucun produit sur Wikidata
+240003	Cannelier de Ceylan	E53	Q370239	Q204193	extrait d'écorce de cannelle	crude drug, essential oil, herbal medicinal product, oil	P1582, P1672
+240003	Cannelier de Ceylan	E53	Q370239	Q62390773	huile essentielle de cannelle de Ceylan	essential oil	P1582
+240003	Cannelier de Ceylan	E53	Q370239	Q72460907	huile de cannelle	chemical substance, essential oil	P1582, P1672
+30004	Bergamote	E54	Q109196	Q488431	Huile essentielle de bergamote	crude drug, essential oil, herbal medicinal product	P1582, P1672
+30004	Bergamote	E54	Q109196	Q3638532		essential oil	P186
+30002	Citron	E55	Q500	Q206541	huile essentielle de citron	essential oil, oil	P1582, P1672
+30002	Citron	E55	Q500	Q136334417	lemon-tree wood	hardwood, type of wood	P1582, P1672
+30002	Citron	E55	Q500	Q137183030	lemon leaf oil	essential oil	P1582, P1672
+30003	Orange douce	E56	Q3355098	Q516584	huile essentielle d'orange	essential oil, vegetable oil	P1582, P1672
+30003	Orange douce	E56	Q3355098	Q72497933	orange sweet oil	vegetable oil	P1582, P1672
+30003	Orange douce	E56	Q3355098	Q110807243	orange wood	hardwood, type of wood	P1582, P1672
+630016	Commiphora africain	E57	Q559137				aucun produit sur Wikidata
+660743	Opoponax (Absolue)	E58	Q12156690	Q21024255	Opopanax (résine)	balsam, plant resin	P1582, P1672
+660743	Opoponax (Absolue)	E58	Q12156690	Q72497916	opoponax oil	essential oil	P1582, P1672
+270010	Opoponax (Myrrhe douce)	E59	Q15543983	Q21024255	Opopanax (résine)	balsam, plant resin	P1582, P1672
+210039	Commiphora	E60	Q901803	Q104413390	guggul	resin	P1582, P1672
+480016	Copaifera spp. (copaiba)	E61					espèce sans QID vérifié : rien à chercher
+420006	Coriandre	E62	Q41611	Q1118978	huile de coriandre	seed oil, vegetable oil	P1582, P1672
+420006	Coriandre	E62	Q41611	Q72461489	coriander extract	chemical substance, plant extract	P1582, P1672
+420013	Cumin	E63	Q132624				aucun produit sur Wikidata
+420003	Cyprès	E64	Q147513				aucun produit sur Wikidata
+570006	Curcuma	E65	Q42562	Q72457787	Curcuma oil	essential oil	P1582, P1672
+2	Lemongrass / Citronnelle	E66	Q33913	Q4257941	huile de citronnelle	cooking oil, essential oil, leaf oil	P1582, P1672
+210020	Citronnelle africaine	E67	Q15515143				aucun produit sur Wikidata
+420005	Palmarosa	E68	Q2671107	Q25401166	palmarosa oil	essential oil	P1582, P1672
+510003	Bois de rose (lutherie) — Dalbergia nigra (CITES)	E69	Q1076881	Q115129696	Brazilian rosewood	rosewood, type of wood	P1582, P1672
+390005	Cardamome	E70	Q33466				aucun produit sur Wikidata
+210010	Culantro (feuille)	E71	Q1146782				aucun produit sur Wikidata
+30006	Eucalyptus globulus	E72	Q159528	Q511687	Huile essentielle d'eucalyptus	crude drug, essential oil, herbal medicinal product, leaf oil	P1582, P1672
+30006	Eucalyptus globulus	E72	Q159528	Q730609	ELOM-080	essential oil, mixture	P1582, P1672
+30006	Eucalyptus globulus	E72	Q159528	Q136308094	blue gum	hardwood, type of wood	P1582, P1672
+1050001	Mousse de Chêne (Oakmoss)	E73	Q904074				aucun produit sur Wikidata
+480029	Ferula galbaniflua (galbanum)	E74	Q17139625	Q909191	galbanum	plant resin	P1582, P1672
+480029	Ferula galbaniflua (galbanum)	E74	Q17139625	Q104248125	galbanum oil	essential oil	P1582, P1672
+270011	Galbanum	E75	Q4483170	Q909191	galbanum	plant resin	P1582, P1672
+60005	Fenouil	E76	Q43511	Q1470519	fennel oil	crude drug, essential oil, herbal medicinal product, mixture	P1582, P1672
+660889	Fraise des bois	E77	Q146684	Q55814360	strawberry seed oil	seed oil	P1582
+570001	Réglisse	E78	Q257106	Q104189182	licorice extract	extract, food ingredient	P1582, P1672
+570001	Réglisse	E78	Q257106	Q142391678	MultiEx BSASM	plant extract	P1582
+210011	Gaïac (bois)	E79	Q2051175	Q1028485	gaïac	hardwood, medicinal wood, type of wood	P1582, P1672
+210011	Gaïac (bois)	E79	Q2051175	Q5618003	Résine de gaïac	food additive, natural gum, natural resin	P1582, P1672
+510002	Gaïac — Guaiacum sanctum (proxy)	E80	Q2248958	Q1028485	gaïac	hardwood, medicinal wood, type of wood	P1582, P1672
+420011	Immortelle	E81	Q1587861				aucun produit sur Wikidata
+630005	Bissap (Hibiscus)	E82	Q319390				aucun produit sur Wikidata
+210022	Hyptis (menthe sauvage)	E83	Q2235341				aucun produit sur Wikidata
+420012	Anis étoilé	E84	Q2878644	Q4075018	badian oil	essential oil	P1582, P1672
+30011	Jasmin grandiflorum	E85	Q2718279	Q10539708	Jasminum flower oil	essential oil, perfume	P1582
+750009	Jasmin commun	E86	Q515610	Q1102633	huile essentielle de jasmin	essential oil, type of chemical entity	P1582, P1672
+750009	Jasmin commun	E86	Q515610	Q10539708	Jasminum flower oil	essential oil, perfume	P1582
+750010	Jasmin polyanthum	E87	Q282635				aucun produit sur Wikidata
+1890006	Nogal Colombien	E88	Q6304900				aucun produit sur Wikidata
+600013	Cèdre de Virginie	E89	Q157522	Q130424779	eastern redcedar	cedar wood (generic), softwood, type of wood	P1582, P1672
+570009	Laurier noble	E90	Q26006	Q11351125	laurel oil		P1582
+570009	Laurier noble	E90	Q26006	Q72444924	bay oil	essential oil	P1582, P1672
+750008	Lavande stoechade	E91	Q1342976				aucun produit sur Wikidata
+150014	Wild Dagga	E92	Q2583942				aucun produit sur Wikidata
+150018	Klip Dagga	E93	Q2512194				aucun produit sur Wikidata
+3	Lippia alba	E94	Q10954705				aucun produit sur Wikidata
+210019	Lippia africaine	E95	Q15434299				aucun produit sur Wikidata
+210007	Origan colombien	E96	Q15433814				aucun produit sur Wikidata
+240005	Styrax liquide	E97	Q2093169	Q907000	storax	balsam, plant sap	P1582
+240005	Styrax liquide	E97	Q2093169	Q104413864	Liquidambar orientalis resin	resin	P1582, P1672
+510008	Musk mallow (Malva moschata) — note patrimoniale	E98	Q157920				aucun produit sur Wikidata
+420010	Camomille allemande	E99	Q28437	Q1103862	huile essentielle de camomille matricaire	crude drug, essential oil, flower oil, herbal medicinal product	P1582, P1672
+420010	Camomille allemande	E99	Q28437	Q60863109	huile de camomille bleue (Matricaria camomilla)	flower oil	P1582
+420010	Camomille allemande	E99	Q28437	Q142391678	MultiEx BSASM	plant extract	P1582
+390004	Tea tree	E100	Q782073	Q48832	huile d'arbre à thé	crude drug, essential oil, herbal medicinal product, mixture	P1582, P1672
+570004	Niaouli	E101	Q1813408	Q60849514	Goménol	essential oil	P1582, P1672
+30005	Menthe poivrée	E102	Q102165594				aucun produit sur Wikidata
+480002	Poleo	E103	Q161235	Q72499652	pennyroyal oil	essential oil	P1582, P1672
+5	Menthe verte	E104	Q160114	Q64211954	spearmint oil	essential oil, mixture	P1582, P1672
+570005	Myrte	E105	Q6122027				aucun produit sur Wikidata
+150013	Lotus Bleu	E106	Q148880				aucun produit sur Wikidata
+4	Basilic	E107	Q38859				aucun produit sur Wikidata
+300002	Basilic africain	E108	Q50853942				aucun produit sur Wikidata
+210021	Basilic clou de girofle	E109	Q2355390				aucun produit sur Wikidata
+6	Origan	E110	Q134283	Q99761723	oregano oil	essential oil	P1582, P1672
+600021	Osmanthus	E111	Q1209922				aucun produit sur Wikidata
+150017	Passiflore	E112	Q128939				aucun produit sur Wikidata
+30016	Géranium rosat	E113	Q164306	Q4135941	Algerian geranium oil	essential oil, geranium oil	P1582, P1672
+210014	Pimenta dioica (allspice)	E114	Q158468	Q72499853	pimenta oil	essential oil	P1582, P1672
+210014	Pimenta dioica (allspice)	E114	Q158468	Q102255743	allspice oil	essential oil	P1582, P1672
+210014	Pimenta dioica (allspice)	E114	Q158468	Q102255829	Pimenta dioica resin	ingredient, plant resin	P1582, P1672
+1	West Indian Bay / Bay rum tree	E115	Q812057	Q102320227	Pimenta racemosa oil	essential oil	P1582, P1672
+570011	Anis vert	E116	Q28692	Q549313	Anis (huile essentielle d')	crude drug, essential oil, herbal medicinal product, seed oil	P1582, P1672
+450006	Pin Pinyon	E117	Q133096	Q118442231	pinyon pine	pine, type of wood	P1582, P1672
+450006	Pin Pinyon	E117	Q133096	Q124664142	piñon pitch	material, wood	P1582, P1672
+480008	Ocote	E118	Q1640268				aucun produit sur Wikidata
+390003	Pin sylvestre	E119	Q133128	Q55814333		seed oil	P1582
+390003	Pin sylvestre	E119	Q133128	Q104122887	essences d'aiguilles de pin	cedar oil, essential oil	P1582, P1672
+390003	Pin sylvestre	E119	Q133128	Q108219502	Scots pine oil	essential oil	P1582, P1672
+390003	Pin sylvestre	E119	Q133128	Q118443893	pin d'Écosse	pine, type of wood	P1582, P1672
+210008	Matico (Piper)	E120	Q3281616	Q97158825	Piper aduncum essential oil	essential oil	P1582, P1672
+450002	Cacaloxochitl	E121	Q1097328				aucun produit sur Wikidata
+30012	Patchouli	E122	Q257757	Q72499572	patchouli extract	essential oil, type of mixture of chemical entities	P1582, P1672
+30012	Patchouli	E122	Q257757	Q72499575	patchouli oil	essential oil	P1582, P1672
+690043	Copal Santo	E123	Q15546961				aucun produit sur Wikidata
+480017	Protium spp. (copal)	E124					espèce sans QID vérifié : rien à chercher
+210028	Feuille de goyave	E125	Q166843	Q110800452	guava wood	type of wood	P1582, P1672
+510004	Bois de santal rouge — Pterocarpus santalinus	E126	Q2392887	Q124303847	red sandalwood	dyewood, hardwood, type of wood	P1582, P1672
+750002	Rosier des chiens	E127	Q146066				aucun produit sur Wikidata
+750001	Rose de Provins	E128	Q157668				aucun produit sur Wikidata
+750003	Rosier musqué	E129	Q141182				aucun produit sur Wikidata
+750004	Rose blanche	E130	Q478530				aucun produit sur Wikidata
+720006	Rose de Mai	E131	Q640505				aucun produit sur Wikidata
+30007	Romarin	E132	Q122679				aucun produit sur Wikidata
+480001	Ruda	E133	Q25062				aucun produit sur Wikidata
+450007	Sauge Blanche	E134	Q899812				aucun produit sur Wikidata
+390002	Sauge sclarée	E135	Q157872	Q72461037	clary sage oil	essential oil	P1582, P1672
+30013	Bois de Santal	E136	Q210858	Q11122366	Santal	hardwood, type of wood	P1582, P1672
+30013	Bois de Santal	E136	Q210858	Q24945054	Mysore Sandalwood Oil	essential oil	P1582, P1672
+30013	Bois de Santal	E136	Q210858	Q137528081	Mysore sandalwood	sandalwood, type of wood	P1582, P1672
+240001	Sandalwood australien	E137	Q3018287				aucun produit sur Wikidata
+60006	Sarriette	E138	Q160186	Q104124222	winter savory oil	essential oil	P1582, P1672
+150016	Kanna	E139	Q933587	Q104975518	Sceletium tortuosum extract	plant extract	P1582
+210025	Violet tree (racine)	E140	Q104375799				aucun produit sur Wikidata
+510005	Gomme arabique — Senegalia senegal (filière fragile)	E141	Q23055621				aucun produit sur Wikidata
+570002	Genêt	E142	Q910358				aucun produit sur Wikidata
+240004	Giroflier	E143	Q26736	Q2195458	huile de giroflier	crude drug, essential oil, herbal medicinal product, mixture, vegetable oil	P1582, P1672
+210009	Tagète (huile)	E144	Q599870	Q4283962	marigold oil	essential oil	P1582, P1672
+480014	Yoloxóchitl	E145	Q50871344				aucun produit sur Wikidata
+450011	Ahuehuete	E146	Q1429751				aucun produit sur Wikidata
+450013	Cacao	E147	Q42385				aucun produit sur Wikidata
+60001	Thym	E148	Q148668	Q1103369	huile essentielle de thym	crude drug, essential oil, herbal medicinal product	P1582, P1672
+60007	Ajowan	E149	Q413254	Q72436882	ajowan oil	vegetable oil	P1582, P1672
+150012	Damiana	E150	Q932516				aucun produit sur Wikidata
+690080	Cassie (Absolue)	E151					espèce sans QID vérifié : rien à chercher
+450004	Valériane mexicaine	E152	Q15396643				aucun produit sur Wikidata
+660896	White ironwood	E153	Q3643970				aucun produit sur Wikidata
+630006	Karité	E154	Q1348567	Q58389594	bois de karité	hardwood, type of wood	P1582, P1672
+210018	Poivre de Guinée (fruit)	E155	Q2717116				aucun produit sur Wikidata
+150010	Labdanum	690088	Q789800	Q72487090	labdanum oil	essential oil	P1582, P1672

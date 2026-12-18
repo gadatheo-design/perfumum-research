@@ -1,0 +1,728 @@
+{
+ "enregistre_le": "2026-12-18",
+ "wikidata": [
+  {
+   "requete": "SELECT ?nom ?item WHERE {\n  VALUES ?nom { \"Bursera\" \"Copaifera\" \"Protium\" \"Rosa × damascena\" \"Vachellia farnesiana\" }\n  ?item wdt:P225 ?nom .\n}\nORDER BY ?nom ?item",
+   "reponse": [
+    {
+     "nom": {
+      "type": "literal",
+      "value": "Bursera"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2367288"
+     }
+    },
+    {
+     "nom": {
+      "type": "literal",
+      "value": "Copaifera"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q134428"
+     }
+    },
+    {
+     "nom": {
+      "type": "literal",
+      "value": "Protium"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2261600"
+     }
+    },
+    {
+     "nom": {
+      "type": "literal",
+      "value": "Rosa × damascena"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q578904"
+     }
+    },
+    {
+     "nom": {
+      "type": "literal",
+      "value": "Vachellia farnesiana"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q23055981"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item\n  (GROUP_CONCAT(DISTINCT ?nom; separator=\"|\") AS ?noms)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?rang), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?rangs)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?nature), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?natures)\n  (SAMPLE(STRAFTER(STR(?cible), \"http://www.wikidata.org/entity/\")) AS ?redirige)\n  (SAMPLE(?version) AS ?existe)\nWHERE {\n  VALUES ?item { wd:Q26726 wd:Q134428 wd:Q165137 wd:Q165145 wd:Q578904 wd:Q932729 wd:Q2261600 wd:Q2367288 wd:Q23055981 wd:Q41572249 }\n  OPTIONAL { ?item wdt:P225 ?nom }\n  OPTIONAL { ?item wdt:P105 ?rang }\n  OPTIONAL { ?item wdt:P31 ?nature }\n  OPTIONAL { ?item owl:sameAs ?cible }\n  OPTIONAL { ?item schema:version ?version }\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q134428"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Copaifera"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q34740"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2578481460"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165137"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Prunus avium"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583239653"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165145"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Quercus robur"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521|Q188840"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583252500"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2261600"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Protium"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q34740"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2579009127"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q23055981"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Vachellia farnesiana"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2554905559"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2367288"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Bursera"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q34740"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2581572460"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q41572249"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q3331189"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2432354875"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q578904"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Rosa × damascena"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q1306176"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q136343650"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2577845396"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q932729"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Acacia farnesiana"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2535263457"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q26726"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cannabis sativa"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2584458351"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q7432 wd:Q16521 wd:Q34740 wd:Q188840 wd:Q1306176 wd:Q3331189 wd:Q136343650 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1306176"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "nothospecies"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "nothoespèce"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q136343650"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "hybrid taxon"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "taxon hybride"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q188840"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "medicinal plant"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "plante médicinale"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3331189"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "version, edition or translation"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "version, édition ou traduction"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q16521"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "taxon"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "taxon"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q34740"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "genus"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "genre"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q7432"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "species"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "espèce"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q26726 wd:Q134428 wd:Q165137 wd:Q165145 wd:Q578904 wd:Q932729 wd:Q2261600 wd:Q2367288 wd:Q23055981 wd:Q41572249 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q134428"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Copaifera"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Copaifera"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165137"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Prunus avium"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "merisier"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165145"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "chêne pédonculé"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2261600"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Protium"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Protium"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q23055981"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Vachellia farnesiana"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Vachellia farnesiana"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2367288"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Bursera"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Bursera"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q41572249"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cannabis sativa L.--botany and biotechnology"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q578904"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Rosa × damascena"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Rosa ×damascena"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q932729"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Acacia farnesiana"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Acacia farnesiana"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q26726"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cannabis sativa"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "chanvre cultivé"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item (GROUP_CONCAT(DISTINCT STRAFTER(STR(?regne), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?regnes)\nWHERE {\n  VALUES ?item { wd:Q26726 wd:Q134428 wd:Q165137 wd:Q165145 wd:Q578904 wd:Q932729 wd:Q2261600 wd:Q2367288 wd:Q23055981 }\n  VALUES ?regne { wd:Q756 wd:Q879246 wd:Q729 wd:Q764 wd:Q10876 wd:Q10872 }\n  ?item wdt:P171* ?regne .\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q134428"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165137"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165145"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2261600"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q23055981"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2367288"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q578904"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q932729"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q26726"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q879246|Q756"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?de ?propriete ?libelle WHERE {\n  VALUES (?de ?vers) { (wd:Q23055981 wd:Q932729) (wd:Q932729 wd:Q23055981) }\n  ?de ?direct ?vers .\n  ?propriete wikibase:directClaim ?direct .\n  OPTIONAL { ?propriete rdfs:label ?libelle FILTER(LANG(?libelle) = \"en\") }\n}\nORDER BY ?de ?propriete",
+   "reponse": [
+    {
+     "propriete": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/P1420"
+     },
+     "libelle": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "taxon synonym"
+     },
+     "de": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q23055981"
+     }
+    },
+    {
+     "propriete": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/P12763"
+     },
+     "libelle": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "taxon synonym of"
+     },
+     "de": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q932729"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item ?basionyme ?nom WHERE {\n  VALUES ?item { wd:Q932729 wd:Q23055981 }\n  ?item wdt:P566 ?basionyme .\n  OPTIONAL { ?basionyme wdt:P225 ?nom }\n}\nORDER BY ?item ?basionyme",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q23055981"
+     },
+     "basionyme": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q21977054"
+     },
+     "nom": {
+      "type": "literal",
+      "value": "Mimosa farnesiana"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q932729"
+     },
+     "basionyme": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q21977054"
+     },
+     "nom": {
+      "type": "literal",
+      "value": "Mimosa farnesiana"
+     }
+    }
+   ]
+  }
+ ],
+ "gbif": [],
+ "pubchem": []
+}
