@@ -2,7 +2,7 @@
  * Finitions L3 (15.12) : les deux grands réseaux plantes–molécules chargent une vue bornée.
  *
  * /graphe-plante-molecule et /reseau-plantes-molecules chargeaient tous les couples
- * (useAllPlantMoleculeLinks) : après LOTUS, environ 79 000 couples, soit environ 20 Mo en
+ * (useAllPlantMoleculeLinks) : après LOTUS, environ 79 000 couples attendus au 15.12 (41 751 relevés le 18.12), soit environ 20 Mo en
  * morceaux. Ils demandent maintenant `plantMoleculeLinks.reseau` :
  *   - la vue : les plantes les plus reliées d'abord, `limit` plantes (25 par défaut, 100 au
  *     plus ; « Charger plus » en ajoute), et pour chacune ses COUPLES_PAR_PLANTE couples les
