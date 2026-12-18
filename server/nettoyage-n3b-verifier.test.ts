@@ -114,3 +114,53 @@ describe("lot N3b : la partie « restes » (D), réponses de Wikidata rejouées"
     }
   });
 });
+
+describe("lot N3b : la partie « identifiants » (A), réponses de Wikidata et de GBIF rejouées", () => {
+  it("rejouée, elle est le fichier versionné n3-identifiants-verifies.tsv", async () => {
+    const { lignes, demandes } = await rejouer("identifiants");
+    expect(demandes.some(d => d.startsWith("gbif "))).toBe(true);
+    expect(v.comparer("identifiants", lignes, v.lireVersionne("identifiants"))).toEqual([]);
+  });
+
+  it("chaque QID gardé est juste, sauf la rose de Damas (signalée) ; le benjoin reste ; le nom de Cajanus est corrigé", () => {
+    const l = versionne("identifiants");
+    const de = (fiche: string, champ: string) => l.find(x => x.fiche === fiche && x.champ === champ)!;
+    for (const f of ["660856", "240002", "660847", "660765", "660094", "630012", "2100136"]) {
+      expect(de(f, "wikidata_qid")["valeur retenue"], f).toBe(de(f, "wikidata_qid")["valeur gardée"]);
+    }
+    expect(de("480024", "wikidata_qid")["valeur retenue"]).toBe("");
+    expect(de("480024", "wikidata_qid").preuve).toMatch(/Prunus avium.*parti politique.*paire signalée/);
+    expect(de("660194", "wikidata_qid")).toMatchObject({ "valeur retenue": "Q2732635" });
+    expect(de("660194", "gbif_id")).toMatchObject({ "valeur retenue": "5371679" });
+    expect(de("660194", "wikidata_qid").preuve).toMatch(/^décision de Ted/);
+    expect(de("2100136", "latin_name")["valeur retenue"]).toBe("Cajanus cajan");
+    // GBIF : le babassu garde sa clé acceptée ; une clé identique dans la paire n'est pas réécrite.
+    expect(de("660853", "gbif_id")["valeur retenue"]).toBe("2732877");
+    expect(de("2100136", "gbif_id")).toMatchObject({ "valeur retenue": "" });
+    expect(de("2100136", "gbif_id").preuve).toMatch(/SYNONYM → 7587087.*proposition 7587087, signalée/);
+    expect(de("660765", "gbif_id")["valeur retenue"]).toBe("");
+  });
+});
+
+describe("lot N3b : la partie « molecules » (C), réponses de PubChem rejouées", () => {
+  it("rejouée, elle est le fichier versionné n3-molecules-verifiees.tsv", async () => {
+    const { lignes } = await rejouer("molecules");
+    expect(v.comparer("molecules", lignes, v.lireVersionne("molecules"))).toEqual([]);
+  });
+
+  it("trois structures corrigées, une juste, une à trancher, trois fiches vers les matières", () => {
+    const l = versionne("molecules");
+    const verdicts = new Map<string, Set<string>>();
+    for (const x of l) verdicts.set(x["molécule"], new Set([...(verdicts.get(x["molécule"]) ?? []), x.verdict]));
+    const un = (m: string) => [...verdicts.get(m)!];
+    expect(un("1993320")).toEqual(["corriger"]);
+    expect(un("120010")).toEqual(["corriger"]);
+    expect(un("2054098")).toEqual(["corriger"]);
+    expect(un("570024")).toEqual(["laisser"]);
+    expect(un("1050026")).toEqual(["à trancher"]);
+    for (const m of ["570071", "2293426", "2353321"]) expect(un(m), m).toEqual(["vers les matières"]);
+    const cid = (m: string) => l.find(x => x["molécule"] === m && x.champ === "pubchem_cid")!["valeur PubChem"];
+    expect([cid("1993320"), cid("120010"), cid("2054098")]).toEqual(["442911", "8194", "5315468"]);
+    expect(l.find(x => x["molécule"] === "1050026")!.preuve).toMatch(/trans-alpha-Bisabolene.*epi-beta-Santalene/);
+  });
+});

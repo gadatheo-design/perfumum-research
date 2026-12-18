@@ -232,20 +232,31 @@ export async function verifierIdentifiants({ paires, corrections }, reseau) {
     const nom = corrige ?? p["nom latin gardé"];
     const rangs = rangsAttendus(nom);
     const surNom = corrige ? ` (nom accepté « ${corrige} », décision de Ted ; la fiche porte « ${p["nom latin gardé"]} »)` : "";
+    // Une paire que Ted a déjà tranchée (« aucune » à vérifier : le benjoin) : la fiche gardée garde ses valeurs.
+    const tranchee = /^aucune\b/i.test(p["à vérifier sur Wikidata / GBIF"] ?? "") ? `décision de Ted : ${p["à vérifier sur Wikidata / GBIF"]} ; rien n'est changé ; lu : ` : "";
     const [qg, qa] = [p["QID gardé"], p["QID absorbé"]];
     if (qg !== qa) {
       const { retenu, doublons, jugements } = retenir(parNumero([qg, qa]), descriptions, nom, rangs);
       const doublon = doublons.length ? ` ; doublon Wikidata : ${doublons.join(", ")} aussi juste, le plus petit numéro gardé` : "";
-      const sans = retenu ? "" : " ; aucun des deux n'est juste : paire signalée";
-      lignes.push([fiche, "wikidata_qid", qg, qa, retenu, `binôme « ${nom} »${surNom} : ${dire(jugements, descriptions)}${doublon}${sans}`]);
+      const sans = retenu || tranchee ? "" : " ; aucun des deux n'est juste : paire signalée";
+      lignes.push([fiche, "wikidata_qid", qg, qa, tranchee ? qg : retenu, `${tranchee}binôme « ${nom} »${surNom} : ${dire(jugements, descriptions)}${doublon}${sans}`]);
     }
     const [gg, ga] = [p["GBIF gardé"], p["GBIF absorbé"]];
     const j = jugerGbif([...new Set([gg, ga].filter(Boolean))], lues, nom);
     const differe = gg !== ga;
     // Une seule clé, juste : rien à dire. Deux clés, ou une clé qui n'est pas acceptée pour ce nom : une ligne.
+    // Une clé identique dans la paire (ce qui diffère est le QID) n'est pas réécrite : proposée et signalée.
     if (differe || j.retenue !== gg) {
-      const sans = j.retenue ? "" : j.justes.length > 1 ? " ; plusieurs clés acceptées : signalée" : " ; aucune clé acceptée pour ce nom : signalée";
-      lignes.push([fiche, "gbif_id", gg, ga, j.retenue, `« ${nom} » (${rangGbif(nom)})${surNom} : ${j.preuve}${sans}`]);
+      let retenue = j.retenue;
+      let sans = j.retenue ? "" : j.justes.length > 1 ? " ; plusieurs clés acceptées : signalée" : " ; aucune clé acceptée pour ce nom : signalée";
+      if (tranchee) {
+        retenue = gg;
+        sans = "";
+      } else if (!differe && j.retenue) {
+        retenue = "";
+        sans = ` ; la clé est la même dans la paire (seul le QID différait) : proposition ${j.retenue}, signalée, Ted tranche`;
+      }
+      lignes.push([fiche, "gbif_id", gg, ga, retenue, `${tranchee}« ${nom} » (${rangGbif(nom)})${surNom} : ${j.preuve}${sans}`]);
     }
     if (corrige) {
       const d = retenir(parNumero([qg, qa]), descriptions, corrige, rangs);
@@ -510,6 +521,16 @@ export function valeurPubchem(champ, p) {
   return String(v);
 }
 
+/** Un nom de la base écrit comme PubChem le cherche : lettres grecques en toutes lettres, sans accents. */
+export function nomPourPubchem(nom) {
+  const grec = { α: "alpha", β: "beta", γ: "gamma", δ: "delta" };
+  return String(nom ?? "")
+    .replace(/[αβγδ]/g, c => grec[c])
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
 async function proprietes(cid, pubchem) {
   return proprietesDe(await pubchem(`compound/cid/${cid}/property/${PROPRIETES_PUBCHEM}/JSON`));
 }
@@ -548,6 +569,16 @@ export async function verifierMolecules({ molecules }, reseau) {
       else {
         retenu = { CID: cids[0], ...p };
         preuve = `CAS ${cas} → CID ${cids[0]} « ${p?.Title ?? "?"} » (CAS parmi ses synonymes)`;
+        // Ted a décidé par le CAS (« corriger par PubChem (CAS … ») : le CAS tranche. Sinon (« vérifier »),
+        // le nom doit désigner le même composé que le CAS ; s'il en désigne un autre, l'un des deux est faux.
+        if (!/corriger par PubChem \(CAS/.test(decision)) {
+          const nom = nomPourPubchem(m.nom);
+          const parNom = cidsDe(await reseau.pubchem(`compound/name/${encodeURIComponent(nom)}/cids/JSON`));
+          if (parNom.length && !parNom.includes(cids[0])) {
+            preuve += ` ; mais le nom « ${nom} » → CID ${parNom.join(", ")} « ${await titre(parNom[0])} » : le CAS (et la structure) ou le nom est faux : à trancher`;
+            retenu = null;
+          } else preuve += parNom.length ? ` ; le nom « ${nom} » désigne le même CID` : ` ; le nom « ${nom} » est inconnu de PubChem`;
+        }
       }
     }
     if (!retenu) {
