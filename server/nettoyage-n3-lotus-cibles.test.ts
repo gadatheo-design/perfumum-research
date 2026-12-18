@@ -14,6 +14,10 @@
  * reçoit un taxon de plante dont le P225 n'est pas son binôme (n3-qid-natures.tsv), sauf le
  * synonyme du vétiver, nommé.
  *
+ * Lot N3b (D2, D3) : huit cibles de plus sont vidées, celles d'un QID qui n'est pas une plante
+ * (vidé des fiches au lot N3a), et une ligne s'ajoute : Q578904, Rosa × damascena, vers E02. Le
+ * fichier a 219 lignes et dix-neuf cibles vides.
+ *
  * Aucune base : le test ne lit que des fichiers.
  */
 import { readFileSync } from "node:fs";
@@ -44,11 +48,23 @@ const VIDEES_COMPLEMENT: Record<string, RegExp> = {
   Q311117: /^Q311117 est Senna .*porté à tort par le copal 150009 ; aucune cible$/,
 };
 
+/** Lot N3b (D3) : les cibles vidées parce que le QID n'est pas une plante (vidé des fiches au lot N3a). */
+const VIDEES_N3B: Record<string, RegExp> = {
+  Q27547: /^Q27547 est la sterne caugek \(Thalasseus sandvicensis\), pas une plante .* ; aucune cible$/,
+  Q2943256: /^Q2943256 est « Cave 3rd Generation » .*pas une plante .* ; aucune cible$/,
+  Q1077358: /^Q1077358 n'existe pas sur Wikidata .* ; aucune cible$/,
+  Q1394547: /^Q1394547 est le muscle lombrical, pas une plante .* ; aucune cible$/,
+  Q1115847: /^Q1115847 est une galaxie, pas une plante .* ; aucune cible$/,
+  Q1370297: /^Q1370297 est Screen Gems .*pas une plante .* ; aucune cible$/,
+  Q158014: /^Q158014 est l'astéroïde \(921\) Jovita, pas une plante .* ; aucune cible$/,
+  Q1177598: /^Q1177598 est le produit « myrrh oil » .*pas Commiphora myrrha .* ; aucune cible$/,
+};
+
 describe("lot N3a : n2-lotus-cibles.tsv suit n3-lotus-cibles-maj.tsv", () => {
-  it("218 lignes, mêmes colonnes, un QID par ligne", () => {
+  it("219 lignes (218, et Q578904 du lot N3b), mêmes colonnes, un QID par ligne", () => {
     expect(CIBLES.entetes).toEqual(["QID", "fiche cible", "fiches lues", "règle", "couples nouveaux attendus"]);
-    expect(CIBLES.lignes).toHaveLength(218);
-    expect(parQid.size).toBe(218);
+    expect(CIBLES.lignes).toHaveLength(219);
+    expect(parQid.size).toBe(219);
     expect(MAJ).toHaveLength(140);
   });
 
@@ -61,7 +77,8 @@ describe("lot N3a : n2-lotus-cibles.tsv suit n3-lotus-cibles-maj.tsv", () => {
       expect(l, m.QID).toBeDefined();
       expect(CLES_N3.has(m["nouvelle cible"]), `${m.QID} : ${m["nouvelle cible"]} n'est pas une clé de n3-creations.tsv`).toBe(true);
       // Complément du 17.12 : Q311117 (Senna) n'est pas le copal ; sa cible est vidée (cas suivants).
-      if (m.QID in VIDEES_COMPLEMENT) continue;
+      // Lot N3b : Q1115847, Q1370297 et Q158014 ne sont pas des plantes ; leur cible est vidée.
+      if (m.QID in VIDEES_COMPLEMENT || m.QID in VIDEES_N3B) continue;
       expect({ qid: m.QID, cible: l!["fiche cible"], regle: l!["règle"], lues: l!["fiches lues"], couples: l!["couples nouveaux attendus"] }).toEqual({
         qid: m.QID,
         cible: m["nouvelle cible"],
@@ -86,10 +103,12 @@ describe("lot N3a : n2-lotus-cibles.tsv suit n3-lotus-cibles-maj.tsv", () => {
     expect(parQid.get("Q92908068")!["règle"]).toContain("540022");
   });
 
-  it("onze cibles vides, chacune nommée ; toute clé du fichier vient d'une annexe", () => {
+  it("dix-neuf cibles vides, chacune nommée ; toute clé du fichier vient d'une annexe", () => {
     const vides = CIBLES.lignes.filter(l => !l["fiche cible"]).map(l => l.QID).sort();
-    // Sept cibles vides du lot N2, et les quatre du complément du 17.12.
-    expect(vides).toEqual(["Q1064573", "Q1267255", "Q15577996", "Q156537", "Q165137", "Q165145", "Q193178", "Q311117", "Q81214", "Q90461627", "Q92908068"]);
+    // Sept cibles vides du lot N2, les quatre du complément du 17.12, les huit du lot N3b.
+    expect(vides).toEqual(
+      ["Q1064573", "Q1267255", "Q15577996", "Q156537", "Q165137", "Q165145", "Q193178", "Q311117", "Q81214", "Q90461627", "Q92908068", ...Object.keys(VIDEES_N3B)].sort()
+    );
     for (const l of CIBLES.lignes) {
       const c = l["fiche cible"];
       if (CLE.test(c)) expect(CLES_N2.has(c) || CLES_N3.has(c), `${l.QID} : clé ${c} absente des annexes`).toBe(true);
@@ -101,7 +120,7 @@ describe("lot N3a : n2-lotus-cibles.tsv suit n3-lotus-cibles-maj.tsv", () => {
 
   it("lu par le module LOTUS : Q500 va à E55, Q102165594 à E102 (trois chiffres), Q26811 à E44, Q789800 reste 690088", () => {
     const cibles = lireCiblesLotus();
-    expect(cibles.size).toBe(218);
+    expect(cibles.size).toBe(219);
     expect(cibles.get("Q500")).toEqual({ cible: "E55", regle: "fiche d'espèce E55 (Citrus limon) créée au lot N3 ; la matière 30002 garde sa composition" });
     expect(cibles.get("Q102165594")?.cible).toBe("E102");
     expect(cibles.get("Q26811")).toEqual({ cible: "E44", regle: expect.stringContaining("Carum carvi") });
@@ -125,9 +144,10 @@ describe("lot N3a, complément du 17.12 : aucune cible pour un QID qui n'est pas
       expect(l["règle"], qid).toMatch(regle);
       expect(l["couples nouveaux attendus"], qid).toBe("0");
     }
-    // Q193178 n'a pas de P225 : il ne désigne pas Rosa × damascena, et E02 reste sans composition LOTUS.
+    // Q193178 n'a pas de P225 : il ne désigne pas Rosa × damascena. E02 ne reçoit que Q578904, le
+    // taxon Rosa × damascena, posé sur elle au lot N3b.
     expect(natureDe.get("Q193178")).toMatchObject({ P225: "", taxon: "non", plante: "non" });
-    expect(CIBLES.lignes.filter(l => l["fiche cible"] === "E02")).toEqual([]);
+    expect(CIBLES.lignes.filter(l => l["fiche cible"] === "E02").map(l => l.QID)).toEqual(["Q578904"]);
     const cibles = lireCiblesLotus();
     expect(cibles.get("Q165137")).toEqual({ cible: "", regle: "Q165137 est Prunus avium, porté à tort par la rose de Damas ; aucune cible" });
   });
@@ -157,5 +177,38 @@ describe("lot N3a, complément du 17.12 : aucune cible pour un QID qui n'est pas
     }
     // Vetiveria zizanioides est un synonyme de Chrysopogon zizanioides : la même plante.
     expect(ecarts).toEqual(["Q87591390 → E12 : P225 « Vetiveria zizanioides », binôme « Chrysopogon zizanioides »"]);
+  });
+});
+
+describe("lot N3b : les cibles d'un QID qui n'est pas une plante, et Rosa × damascena vers E02", () => {
+  const natureDe = new Map(lire("deploy/nettoyage/n3/n3-qid-natures.tsv").lignes.map(n => [n.QID, n]));
+
+  it("les huit cibles vidées : cible vide, raison dite, aucun couple attendu ; aucun ne désigne une plante", () => {
+    for (const [qid, regle] of Object.entries(VIDEES_N3B)) {
+      const l = parQid.get(qid);
+      expect(l, qid).toBeDefined();
+      expect(l!["fiche cible"], qid).toBe("");
+      expect(l!["règle"], qid).toMatch(regle);
+      expect(l!["couples nouveaux attendus"], qid).toBe("0");
+      expect(natureDe.get(qid)?.plante, qid).toBe("non");
+    }
+    // La ligne de n3-restes.tsv de chacun dit « vider la cible ».
+    const restes = lire("deploy/nettoyage/n3/n3-restes.tsv").lignes.filter(l => l.action === "vider la cible");
+    expect(restes.map(l => l["fiche ou ligne"].replace(/^cibles /, "")).sort()).toEqual(Object.keys(VIDEES_N3B).sort());
+  });
+
+  it("Q578904 (P225 « Rosa × damascena ») vers E02 seulement, lu sur la fiche d'espèce 3000003", () => {
+    expect(parQid.get("Q578904")).toEqual({
+      QID: "Q578904",
+      "fiche cible": "E02",
+      "fiches lues": "3000003",
+      "règle": "espèce E02 ; les deux matières de la rose ne portent plus de QID",
+      "couples nouveaux attendus": "non lu",
+    });
+    expect(natureDe.get("Q578904")).toMatchObject({ P225: "Rosa × damascena", taxon: "oui", "règne": "Plantae", plante: "oui" });
+    // Le même QID que n3-restes pose sur E02 (n3-restes-verifies.tsv).
+    const e02 = lire("deploy/nettoyage/n3/n3-restes-verifies.tsv").lignes.find(l => l["fiche ou ligne"] === "plants 3000003 (E02)");
+    expect(e02?.["valeur retenue"]).toBe("Q578904");
+    expect(lireCiblesLotus().get("Q578904")).toEqual({ cible: "E02", regle: "espèce E02 ; les deux matières de la rose ne portent plus de QID" });
   });
 });
