@@ -50,6 +50,8 @@ const G_PERD = ID + 13; // QID partagé, retiré et remplacé
 const SILPHIUM = ID + 14;
 const C_MATIERE = ID + 15; // matière rattachée à POIVRE : un QID n'y est pas écrit
 const BIGARADIER = ID + 16;
+const C_DOUBLE = ID + 17; // le QID retenu est déjà celui d'une fiche d'espèce E : signalé, pas écrit
+const E_DOUBLE = ID + 18; // cette fiche d'espèce
 const M = [0, ID + 21, ID + 22, ID + 23, ID + 24, ID + 25];
 const ACETATE = ID + 26;
 const LINALOL = ID + 27;
@@ -76,6 +78,7 @@ const LOT_APPL = ID + 61;
 const LIEN_FAUX = ID + 62;
 const BIB = ID + 63;
 const CLE_ESPECE = "E991";
+const CLE_DOUBLE = "E992";
 
 const QID_ZERO = "Q9890050";
 const QID_ENONCES = "Q9890051";
@@ -97,7 +100,7 @@ async function nettoyer(conn: PoolConnection) {
     await conn.query("DELETE FROM plant_molecules WHERE plant_id BETWEEN ? AND ?", [ID, ID + 999]);
     await conn.query("DELETE FROM molecule_plant_sources WHERE plant_id BETWEEN ? AND ?", [ID, ID + 999]);
     await conn.query("DELETE FROM plante_rattachements WHERE plant_id BETWEEN ? AND ?", [ID, ID + 999]);
-    await conn.query("DELETE FROM nettoyage_cles WHERE cle = ?", [CLE_ESPECE]);
+    await conn.query("DELETE FROM nettoyage_cles WHERE cle IN (?, ?)", [CLE_ESPECE, CLE_DOUBLE]);
     for (const t of ["litterature_lots", "bibliography_entries", "molecules", "plants"]) await conn.query(`DELETE FROM \`${t}\` WHERE id BETWEEN ? AND ?`, [ID, ID + 999]);
     await conn.query("DELETE FROM archive_valeurs WHERE origine = ?", [ORIGINE_N3]);
   } finally {
@@ -134,6 +137,7 @@ const LIGNES_CORRECTIONS = [
   { fiche: String(SILPHIUM), champ: "plante_rattachements", "valeur actuelle": "(non relevée)", "valeur retenue": "", action: "aucun rattachement", preuve: "décision de Ted" },
   { fiche: String(C_MATIERE), champ: "wikidata_qid", "valeur actuelle": "Q9890015", "valeur retenue": "Q9890016", action: "écrire", preuve: "essai" },
   { fiche: String(BIGARADIER), champ: "name", "valeur actuelle": "Bigaradier d'essai", "valeur retenue": "", action: "proposer", preuve: "décision de Ted" },
+  { fiche: String(C_DOUBLE), champ: "wikidata_qid", "valeur actuelle": "Q9890035", "valeur retenue": "Q9890036", action: "écrire", preuve: "P225" },
 ];
 
 const structure = (cid: string, cle: string, formule: string, masse: string) => [
@@ -195,6 +199,8 @@ beforeAll(async () => {
       ],
       [C_MATIERE, { name: "N3B huile de poivre d'essai", latin_name: null, wikidata_qid: "Q9890015", gbif_id: null }],
       [BIGARADIER, { name: "Bigaradier d'essai", latin_name: "Citrus × aurantium", wikidata_qid: null, gbif_id: null }],
+      [C_DOUBLE, { name: "N3B poivre de Selim d'essai", latin_name: "Xylopia probata", wikidata_qid: "Q9890035", gbif_id: null }],
+      [E_DOUBLE, { name: "Xylopia probata", latin_name: "Xylopia probata", wikidata_qid: "Q9890036", gbif_id: null }],
       [R_MATIERE, { name: "N3B feuille d'essai", latin_name: null, wikidata_qid: "Q9890040", gbif_id: null }],
       [R_ESPECE, { name: "Rosa probata", latin_name: "Rosa probata", wikidata_qid: null, gbif_id: null }],
       [R_MAT2, { name: "N3B absolue d'essai", latin_name: "Rosa probata", wikidata_qid: null, gbif_id: null }],
@@ -207,6 +213,7 @@ beforeAll(async () => {
       await inserer(conn, "plante_rattachements", { plant_id, espece_id, type: "matiere_de", raison: "essai N3B", origine: "nettoyage-N2" });
     }
     await inserer(conn, "nettoyage_cles", { cle: CLE_ESPECE, table_nom: "plants", ligne_id: R_ESPECE });
+    await inserer(conn, "nettoyage_cles", { cle: CLE_DOUBLE, table_nom: "plants", ligne_id: E_DOUBLE });
 
     const mols: Array<[number, string]> = [
       [M[1], "N3B molécule 1"],
@@ -348,6 +355,11 @@ describe("lot N3b, B : n3-corrections", () => {
       expect(d.conflits).toBe(1);
       expect(r.proposition).toMatchObject({ fiche: BIGARADIER, nom: "néroli" });
       expect(r.lignes.find((l: { fiche: number }) => l.fiche === C_MATIERE).etat).toBe("signalée");
+      // Le QID retenu est déjà celui de la fiche d'espèce E992 : une seconde fiche du taxon, signalée.
+      const double = r.lignes.find((l: { fiche: number }) => l.fiche === C_DOUBLE);
+      expect(double.etat).toBe("signalée");
+      expect(double.motif).toContain(CLE_DOUBLE);
+      expect(double.motif).toContain(String(E_DOUBLE));
       const mentions = r.lignes.find((l: { champ: string }) => l.champ === "notes");
       expect(mentions.retirees).toEqual(["Le silphion antique de Cyrène a disparu."]);
       const texte = corrections.decrire(r);
@@ -389,6 +401,7 @@ describe("lot N3b, B : n3-corrections", () => {
       expect(s.notes).toBe("Plante vivace des prairies. Riche en acide caféique.");
       expect(s.wikidata_qid).toBe("Q1267255");
       expect((await plante(conn, C_MATIERE)).wikidata_qid).toBe("Q9890015");
+      expect((await plante(conn, C_DOUBLE)).wikidata_qid).toBe("Q9890035");
       expect((await plante(conn, BIGARADIER)).name).toBe("Bigaradier d'essai");
     });
   });
