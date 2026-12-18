@@ -442,7 +442,7 @@ export function casLotusEnMasse(): void {
     beforeAll(async () => {
       remplacerCiblesLotus(new Map());
       const plante = (nom: string, qid: string | null) =>
-        inserer("INSERT INTO plants (name, latin_name, category, wikidata_qid) VALUES (?, 'Essai L4', 'plante', ?)", [`${nom} ${JETON}`, qid]);
+        inserer("INSERT INTO plants (name, latin_name, category, wikidata_qid) VALUES (?, 'Essai L4', 'resine', ?)", [`${nom} ${JETON}`, qid]);
       // Une matière sans QID, dont l'espèce (clé E) porte un QID jamais lu (comme après le lot N3a).
       f.espece = await plante("Espèce E", Q(1));
       f.matiere = await plante("Matière de l'espèce E", null);
