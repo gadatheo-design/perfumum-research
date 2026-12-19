@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useAllPlantMoleculeLinks } from "@/hooks/useAllPages";
+import { ReseauPlantesMoleculesControles, useReseauPlantesMolecules } from "@/components/ReseauPlantesMoleculesControles";
 import { Header } from "@/components/layout/Header";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Footer } from "@/components/layout/Footer";
@@ -20,52 +20,28 @@ import {
 } from "lucide-react";
 
 export default function PlantMoleculeNetwork() {
-  // Lot P : les colonnes que la page et le graphe lisent, pas les notes ni la source de chaque liaison.
-  const { data: links, isLoading } = useAllPlantMoleculeLinks({
-    fields: [
-      "plantName", "plantLatinName", "plantFamily", "moleculeName", "moleculeFamily",
-      "percentageMin", "percentageMax", "percentageTypical", "isSignature", "role",
-    ],
-  });
-  
+  // Finitions L3 (15.12) : une vue bornée (les plantes les plus reliées, filtres, « Charger
+  // plus ») ; les comptes et les classements sont calculés par le serveur sur tous les couples.
+  const reseau = useReseauPlantesMolecules();
+  const { isLoading } = reseau;
+  const links = reseau.data?.vue.links;
+  const resume = reseau.data?.resume;
+
   // Statistiques
   const stats = {
-    totalLinks: links?.length || 0,
-    uniquePlants: new Set(links?.map(l => l.plantId)).size,
-    uniqueMolecules: new Set(links?.map(l => l.moleculeId)).size,
-    signatureLinks: links?.filter(l => l.isSignature === 1).length || 0,
-    majorLinks: links?.filter(l => l.role === "majeur").length || 0,
+    totalLinks: resume?.totalCouples ?? 0,
+    uniquePlants: resume?.plantes ?? 0,
+    uniqueMolecules: resume?.molecules ?? 0,
+    signatureLinks: resume?.signatures ?? 0,
+    majorLinks: resume?.majeurs ?? 0,
   };
-  
+
   // Top plantes par nombre de molécules
-  const plantStats = links?.reduce((acc, link) => {
-    const key = link.plantName;
-    if (!acc[key]) {
-      acc[key] = { name: key, count: 0, signatures: 0 };
-    }
-    acc[key].count++;
-    if (link.isSignature === 1) acc[key].signatures++;
-    return acc;
-  }, {} as Record<string, { name: string; count: number; signatures: number }>);
-  
-  const topPlants = Object.values(plantStats || {})
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 10);
-  
+  const topPlants = (resume?.topPlantes ?? []).map(p => ({ name: p.nom, count: p.couples, signatures: p.signatures }));
+
   // Top molécules par nombre de plantes
-  const moleculeStats = links?.reduce((acc, link) => {
-    const key = link.moleculeName;
-    if (!acc[key]) {
-      acc[key] = { name: key, family: link.moleculeFamily, count: 0 };
-    }
-    acc[key].count++;
-    return acc;
-  }, {} as Record<string, { name: string; family: string | null; count: number }>);
-  
-  const topMolecules = Object.values(moleculeStats || {})
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 10);
-  
+  const topMolecules = (resume?.topMolecules ?? []).map(m => ({ name: m.nom, family: m.famille, count: m.plantes }));
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
@@ -147,7 +123,8 @@ export default function PlantMoleculeNetwork() {
                 </TabsTrigger>
               </TabsList>
               
-              <TabsContent value="graph">
+              <TabsContent value="graph" className="space-y-4">
+                <ReseauPlantesMoleculesControles reseau={reseau} />
                 <PlantMoleculeGraph 
                   links={(links || []).map(l => ({ ...l, percentageMin: l.percentageMin != null ? String(l.percentageMin) : null, percentageMax: l.percentageMax != null ? String(l.percentageMax) : null, percentageTypical: l.percentageTypical != null ? String(l.percentageTypical) : null }))} 
                   isLoading={isLoading}
@@ -233,16 +210,8 @@ export default function PlantMoleculeNetwork() {
                     </CardHeader>
                     <CardContent>
                       {(() => {
-                        const familyStats = links?.reduce((acc, link) => {
-                          const family = link.plantFamily || "Non classée";
-                          if (!acc[family]) acc[family] = new Set();
-                          acc[family].add(link.plantId);
-                          return acc;
-                        }, {} as Record<string, Set<number>>);
-                        
-                        const familyData = Object.entries(familyStats || {})
-                          .map(([family, plants]) => ({ family, count: plants.size }))
-                          .sort((a, b) => b.count - a.count)
+                        const familyData = (resume?.famillesBotaniques ?? [])
+                          .map(f => ({ family: f.famille || "Non classée", count: f.plantes }))
                           .slice(0, 8);
                         
                         return (
@@ -317,16 +286,8 @@ export default function PlantMoleculeNetwork() {
                     </CardHeader>
                     <CardContent>
                       {(() => {
-                        const familyStats = links?.reduce((acc, link) => {
-                          const family = link.moleculeFamily || "Non classée";
-                          if (!acc[family]) acc[family] = new Set();
-                          acc[family].add(link.moleculeId);
-                          return acc;
-                        }, {} as Record<string, Set<number>>);
-                        
-                        const familyData = Object.entries(familyStats || {})
-                          .map(([family, mols]) => ({ family, count: mols.size }))
-                          .sort((a, b) => b.count - a.count)
+                        const familyData = (resume?.famillesMoleculaires ?? [])
+                          .map(f => ({ family: f.famille || "Non classée", count: f.molecules }))
                           .slice(0, 8);
                         
                         return (

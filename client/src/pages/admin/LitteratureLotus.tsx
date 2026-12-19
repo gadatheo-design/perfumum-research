@@ -14,14 +14,18 @@
  *
  * Lot N2 : l'aperçu dit les couples nouveaux par fiche cible et les QID sautés (une fiche par
  * taxon) ; « Abandonner » ferme une lecture pas finie ; « Appliquer » attend une lecture finie.
+ *
+ * Lot L4 : une lecture lit chaque QID une fois, par pages ; « Lire les QID jamais lus » et « Lire ces
+ * fiches » lancent une lecture limitée, après avoir montré la liste (rien n'est lancé sans elle).
  */
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { trpc } from "@/lib/trpc";
-import { AlertTriangle, Eye, Loader2, Play, RotateCw, XCircle } from "lucide-react";
+import { AlertTriangle, Eye, ListChecks, Loader2, Play, RotateCw, Search, X, XCircle } from "lucide-react";
 import { SORTES_D_ERREUR_LOTUS } from "@shared/lectureLotus";
 import { useState } from "react";
 import { EnTeteLitterature, Erreur, JournalDuLot, dateHeure, usd } from "./litterature/commun";
@@ -86,6 +90,144 @@ function PlantesEnErreur({ lotId }: { lotId: number }) {
           </TableBody>
         </Table>
       </div>
+    </div>
+  );
+}
+
+/** Les identifiants tapés : séparés par des virgules ou des espaces. */
+function identifiants(saisie: string): number[] {
+  return [...new Set(saisie.split(/[\s,;]+/).map(Number).filter(n => Number.isInteger(n) && n > 0))].slice(0, 5000);
+}
+
+type SourceDeLaListe = { sorte: "jamais-lus" } | { sorte: "choisies"; ids: number[] };
+
+/**
+ * Lot L4 : une lecture limitée. La liste (fiches, QID, fiche qui lira chaque QID, cible, clé E, QID
+ * sautés) est montrée d'abord ; la lecture ne part que du bouton sous la liste.
+ */
+function LectureLimitee({ occupe, onLancee }: { occupe: boolean; onLancee: () => void }) {
+  const [source, setSource] = useState<SourceDeLaListe | null>(null);
+  const [saisie, setSaisie] = useState("");
+  const [tout, setTout] = useState(false);
+  const jamais = trpc.litterature.lotus.qidJamaisLus.useQuery(undefined, { enabled: source?.sorte === "jamais-lus", retry: false });
+  const idsChoisis = source?.sorte === "choisies" ? source.ids : [];
+  const choisies = trpc.litterature.lotus.listeDesFiches.useQuery({ plantes: idsChoisis }, { enabled: idsChoisis.length > 0, retry: false });
+  const lancer = trpc.litterature.lotus.lancerLecture.useMutation({
+    onSuccess: () => {
+      setSource(null);
+      onLancee();
+    },
+  });
+  const requete = source?.sorte === "jamais-lus" ? jamais : source?.sorte === "choisies" ? choisies : null;
+  const liste = requete?.data;
+  const groupes = liste ? (tout ? liste.groupes : liste.groupes.slice(0, 50)) : [];
+  const nomDe = (f: { id: number; nom: string; cle: string | null }) => (
+    <>
+      {f.nom || "—"}{" "}
+      <span className="text-xs text-muted-foreground">
+        ({f.id}
+        {f.cle ? `, ${f.cle}` : ""})
+      </span>
+    </>
+  );
+
+  return (
+    <div className="space-y-3 rounded-md border p-3" data-lotus="lecture-limitee">
+      <p className="text-sm font-medium">Lecture limitée</p>
+      <p className="text-sm text-muted-foreground">
+        Chaque QID n'est lu qu'une fois, sur sa fiche cible (fichier des cibles) ou sinon sur la plus petite fiche ; les autres fiches du QID le
+        disent (« même QID que la fiche N »). Un QID à cible vide n'est pas lu.
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" onClick={() => setSource({ sorte: "jamais-lus" })} disabled={occupe}>
+          <ListChecks className="h-4 w-4 mr-2" aria-hidden /> Lire les QID jamais lus
+        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            className="w-72"
+            value={saisie}
+            onChange={e => setSaisie(e.target.value)}
+            placeholder="Lire ces fiches : 3000002, 3030045…"
+            aria-label="Identifiants des fiches à lire, séparés par des virgules ou des espaces"
+          />
+          <Button variant="outline" onClick={() => setSource({ sorte: "choisies", ids: identifiants(saisie) })} disabled={occupe || identifiants(saisie).length === 0}>
+            <Search className="h-4 w-4 mr-2" aria-hidden /> Voir la liste
+          </Button>
+        </div>
+      </div>
+      {requete?.isLoading && <Loader2 className="h-4 w-4 animate-spin" aria-label="Chargement" />}
+      <Erreur erreur={requete?.error ?? lancer.error} />
+      {liste && (
+        <div className="space-y-2" data-lotus="liste-avant-lecture">
+          <p className="text-sm">
+            {source?.sorte === "jamais-lus" ? "QID jamais lus avec succès" : "Fiches choisies"} :{" "}
+            <span className="font-semibold">{liste.fiches}</span> fiches, <span className="font-semibold">{liste.qids}</span> QID ;{" "}
+            {liste.aLire} fiches à lire, {liste.sautees} sautées (fichier des cibles).
+          </p>
+          {liste.sansQid.length > 0 && (
+            <p className="text-sm text-muted-foreground">
+              Sans QID, non lues : {liste.sansQid.map(f => `${f.nom || "—"} (${f.id})`).join(", ")}.
+            </p>
+          )}
+          {liste.inconnues.length > 0 && <p className="text-sm text-muted-foreground">Identifiants inconnus : {liste.inconnues.join(", ")}.</p>}
+          {liste.groupes.length > 0 && (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>QID</TableHead>
+                    <TableHead>Fiches</TableHead>
+                    <TableHead>Lu sur</TableHead>
+                    <TableHead>Cible (fichier des cibles)</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {groupes.map(g => (
+                    <TableRow key={g.qid}>
+                      <TableCell className="font-mono text-xs">{g.qid}</TableCell>
+                      <TableCell className="text-sm">
+                        <ul>
+                          {g.fiches.map(f => (
+                            <li key={f.id}>{nomDe(f)}</li>
+                          ))}
+                        </ul>
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {g.saute !== null ? (
+                          <Badge variant="outline" title={g.saute}>
+                            sauté
+                          </Badge>
+                        ) : (
+                          g.lecteur
+                        )}
+                        {g.saute !== null && <div className="text-xs text-muted-foreground">{g.saute}</div>}
+                      </TableCell>
+                      <TableCell className="text-sm">{g.cible ? nomDe(g.cible) : "—"}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+          {liste.groupes.length > 50 && (
+            <Button size="sm" variant="link" className="h-auto p-0" onClick={() => setTout(!tout)}>
+              {tout ? "Moins" : `Les ${liste.groupes.length} QID`}
+            </Button>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => lancer.mutate({ plantes: liste.plantes, motif: source?.sorte === "jamais-lus" ? "jamais-lus" : "choisies" })}
+              disabled={occupe || lancer.isPending || liste.plantes.length === 0}
+            >
+              {lancer.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" aria-hidden /> : <Play className="h-4 w-4 mr-2" aria-hidden />}
+              Lancer la lecture de ces {liste.plantes.length} fiches
+            </Button>
+            <Button variant="ghost" onClick={() => setSource(null)}>
+              <X className="h-4 w-4 mr-2" aria-hidden /> Fermer
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -267,8 +409,8 @@ export default function LitteratureLotus() {
           <CardHeader>
             <CardTitle className="text-lg">1. Lire LOTUS</CardTitle>
             <CardDescription>
-              Une requête à Wikidata toutes les deux secondes : environ 40 minutes pour 1 000 plantes. La lecture tourne sur le serveur ; elle reprend où
-              elle s'est arrêtée.
+              Une requête à Wikidata toutes les deux secondes, par pages de 500 lignes : environ 40 minutes pour 1 000 plantes. La lecture tourne sur
+              le serveur ; elle reprend où elle s'est arrêtée.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -278,6 +420,7 @@ export default function LitteratureLotus() {
                 Lancer une lecture
               </Button>
             </div>
+            <LectureLimitee occupe={(lectures.data ?? []).some(l => l.tourne)} onLancee={() => utils.litterature.lotus.lectures.invalidate()} />
             <Erreur erreur={lancer.error ?? reprendre.error ?? abandonner.error ?? relire.error ?? lectures.error} />
             {(lectures.data ?? []).length > 0 && (
               <div className="overflow-x-auto">
@@ -308,6 +451,7 @@ export default function LitteratureLotus() {
                         </TableCell>
                         <TableCell>
                           {l.lues} lues, {l.erreurs} en erreur
+                          {Number(l.comptes?.plantes_sautees ?? 0) > 0 && `, ${Number(l.comptes?.plantes_sautees)} sautées`}
                           {l.erreurs > 0 && (
                             <Button size="sm" variant="link" className="h-auto p-0 ml-2" onClick={() => setErreursDe(erreursDe === l.id ? null : l.id)}>
                               {erreursDe === l.id ? "masquer" : "voir"}

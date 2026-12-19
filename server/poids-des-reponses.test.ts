@@ -14,7 +14,11 @@
  * Lancement : pnpm test:poids
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { gzipSync } from "node:zlib";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { closeAllPools } from "./db/mysqlPool";
+import { fichierBibliographie } from "./exports/bibliographieBib";
 import { REPONSES_LOURDES_CONNUES } from "./test-support/depassements-connus";
 import {
   megabytes,
@@ -24,6 +28,11 @@ import {
   weighPublicQueries,
   type Weight,
 } from "./test-support/poids-des-reponses";
+
+/** Fiches de la bibliographie dans le profil à l'échelle (relevé du 18.12 depuis le lot L4). */
+const FICHES_DU_PROFIL: number = JSON.parse(
+  readFileSync(path.resolve(import.meta.dirname, "..", "deploy", "test-db", "echelle-reelle.json"), "utf8")
+).tables.bibliography_entries;
 
 let molecules = 0;
 let weights: Weight[] = [];
@@ -106,4 +115,19 @@ describe("poids des réponses publiques, base à l'échelle", () => {
       []
     );
   });
+
+  // Finitions L3 (15.12) : avec les fiches de LOTUS, la bibliographie passe d'environ 1 700 à
+  // environ 6 800 fiches. L'export complet est un fichier daté, servi compressé
+  // (/exports/bibliographie.bib) ; la procédure n'en rend qu'un extrait, pesé plus haut.
+  // Lot L4 (18.12) : pesé au relevé de Cowork après l'application LOTUS 120001 (6 706 fiches).
+  it("l'export BibTeX complet, un fichier : pesé à toutes les fiches du profil, moins de 2 Mo sur le fil", async ctx => {
+    if (molecules < SCALE_MIN_MOLECULES) ctx.skip();
+    const fichier = await fichierBibliographie();
+    const brut = Buffer.byteLength(fichier.contenu);
+    const compresse = gzipSync(fichier.contenu).length;
+    console.log(`[poids] export BibTeX (fichier) : ${fichier.fiches} fiches, ${megabytes(brut)} brut, ${megabytes(compresse)} compressé (gzip).`);
+    expect(fichier.fiches).toBeGreaterThanOrEqual(FICHES_DU_PROFIL);
+    expect(compresse).toBeLessThan(RESPONSE_LIMIT_BYTES);
+  }, 300_000);
 });
+

@@ -76,8 +76,35 @@ type AvecPlante = { plantId: number; planteQid: string; moleculeId: number; refe
 
 export type Ciblage<R> = { rapports: R[]; qidSautes: QidSaute[]; clesDesCibles: Map<number, string> };
 
-/** Récrit la plante de chaque énoncé vers la fiche cible de son QID ; écarte les QID sautés. */
-export async function ciblerParTaxon<R extends AvecPlante>(conn: PoolConnection, rapports: R[]): Promise<Ciblage<R>> {
+/**
+ * Ce que le fichier des cibles décide pour un QID ; null s'il n'en dit rien.
+ * - `vide` : la cible est vide, le QID est sauté (sa règle dans `saute`) ;
+ * - sinon `cible` : la fiche, fusions suivies ; ou `saute` si sa clé E n'est pas encore créée.
+ */
+export type DecisionQid = { cible: number | null; cle: string | null; saute: string | null; vide: boolean };
+
+export async function decisionDuQid(conn: PoolConnection, qid: string, cibles: Map<string, CibleLotus> = lireCiblesLotus()): Promise<DecisionQid | null> {
+  const decision = cibles.get(qid);
+  if (!decision) return null;
+  if (!decision.cible) return { cible: null, cle: null, saute: decision.regle || "aucune fiche cible", vide: true };
+  if (CLE_E.test(decision.cible)) {
+    const [c] = await lireSiPossible(conn, "SELECT ligne_id FROM nettoyage_cles WHERE cle = ? AND table_nom = 'plants'", [decision.cible]);
+    if (!c) {
+      // E01 à E18 : lot N2 ; E19 à E155 : lot N3 (n2-creations.mjs --annexe=n3).
+      const n3 = Number(decision.cible.slice(1)) > 18 ? " --annexe=n3" : "";
+      return { cible: null, cle: decision.cible, saute: `clé ${decision.cible} absente de nettoyage_cles : lancer d'abord deploy/nettoyage/n2-creations.mjs${n3}`, vide: false };
+    }
+    return { cible: await suivre(conn, Number(c.ligne_id)), cle: decision.cible, saute: null, vide: false };
+  }
+  return { cible: await suivre(conn, Number(decision.cible)), cle: null, saute: null, vide: false };
+}
+
+/**
+ * Récrit la plante de chaque énoncé vers la fiche cible de son QID ; écarte les QID sautés.
+ * `autresFichesLues` (lot L4) : les fiches d'une lecture qui portaient le QID sans le relire
+ * (« même QID que la fiche N ») ; elles comptent comme lues pour la règle « plusieurs fiches ».
+ */
+export async function ciblerParTaxon<R extends AvecPlante>(conn: PoolConnection, rapports: R[], autresFichesLues: Map<string, number[]> = new Map()): Promise<Ciblage<R>> {
   const cibles = lireCiblesLotus();
   const parQid = new Map<string, R[]>();
   for (const r of rapports) parQid.set(r.planteQid, [...(parQid.get(r.planteQid) ?? []), r]);
@@ -88,28 +115,17 @@ export async function ciblerParTaxon<R extends AvecPlante>(conn: PoolConnection,
   const clesDesCibles = new Map<number, string>();
   const vus = new Set<string>();
   for (const [qid, enonces] of parQid) {
-    const fichesLues = [...new Set(enonces.map(e => e.plantId))].sort((a, b) => a - b);
+    const fichesLues = [...new Set([...enonces.map(e => e.plantId), ...(autresFichesLues.get(qid) ?? [])])].sort((a, b) => a - b);
     const sauter = (regle: string) => qidSautes.push({ qid, regle, fichesLues, enonces: enonces.length });
     let cible: number | null = null;
-    const decision = cibles.get(qid);
+    const decision = await decisionDuQid(conn, qid, cibles);
     if (decision) {
-      if (!decision.cible) {
-        sauter(decision.regle || "aucune fiche cible");
+      if (decision.saute !== null) {
+        sauter(decision.saute);
         continue;
       }
-      if (CLE_E.test(decision.cible)) {
-        const [c] = await lireSiPossible(conn, "SELECT ligne_id FROM nettoyage_cles WHERE cle = ? AND table_nom = 'plants'", [decision.cible]);
-        if (!c) {
-          // E01 à E18 : lot N2 ; E19 à E155 : lot N3 (n2-creations.mjs --annexe=n3).
-          const n3 = Number(decision.cible.slice(1)) > 18 ? " --annexe=n3" : "";
-          sauter(`clé ${decision.cible} absente de nettoyage_cles : lancer d'abord deploy/nettoyage/n2-creations.mjs${n3}`);
-          continue;
-        }
-        cible = await suivre(conn, Number(c.ligne_id));
-        clesDesCibles.set(cible, decision.cible);
-      } else {
-        cible = await suivre(conn, Number(decision.cible));
-      }
+      cible = decision.cible;
+      if (decision.cle && cible !== null) clesDesCibles.set(cible, decision.cle);
     } else {
       const restantes = [...new Set(await Promise.all(fichesLues.map(id => suivre(conn, id))))];
       if (restantes.length > 1) {
@@ -118,8 +134,8 @@ export async function ciblerParTaxon<R extends AvecPlante>(conn: PoolConnection,
       }
       cible = restantes[0];
     }
-    if (!Number.isInteger(cible) || !(await existe(cible))) {
-      sauter(`fiche cible ${decision?.cible ?? cible} absente de plants`);
+    if (cible === null || !Number.isInteger(cible) || !(await existe(cible))) {
+      sauter(`fiche cible ${cibles.get(qid)?.cible ?? cible} absente de plants`);
       continue;
     }
     for (const e of enonces) {
@@ -131,6 +147,38 @@ export async function ciblerParTaxon<R extends AvecPlante>(conn: PoolConnection,
   }
   qidSautes.sort((a, b) => a.qid.localeCompare(b.qid));
   return { rapports: sortie, qidSautes, clesDesCibles };
+}
+
+/**
+ * Lot L4, point 2 : les fiches d'une lecture, regroupées par QID. Un QID est lu une fois, sur une
+ * seule fiche : sa cible du fichier des cibles si elle est parmi les fiches, sinon la plus petite.
+ * Un QID à cible vide n'est pas lu (`saute`). Sans le fichier des cibles, la plus petite fiche.
+ * La clé E de la cible et la cible elle-même sont rendues pour la liste avant lancement.
+ */
+export type GroupeDeLecture = { qid: string; fiches: number[]; lecteur: number | null; cible: number | null; cle: string | null; saute: string | null };
+
+export async function groupesDeLecture(conn: PoolConnection, plantes: ReadonlyArray<{ id: number; qid: string }>): Promise<GroupeDeLecture[]> {
+  let cibles: Map<string, CibleLotus>;
+  try {
+    cibles = lireCiblesLotus();
+  } catch {
+    cibles = new Map();
+  }
+  const parQid = new Map<string, number[]>();
+  for (const p of plantes) parQid.set(p.qid, [...(parQid.get(p.qid) ?? []), p.id]);
+  const groupes: GroupeDeLecture[] = [];
+  for (const [qid, ids] of parQid) {
+    const fiches = [...new Set(ids)].sort((a, b) => a - b);
+    const decision = await decisionDuQid(conn, qid, cibles);
+    if (decision?.vide) {
+      groupes.push({ qid, fiches, lecteur: null, cible: null, cle: null, saute: decision.saute });
+      continue;
+    }
+    const cible = decision?.cible ?? null;
+    const lecteur = cible !== null && fiches.includes(cible) ? cible : fiches[0];
+    groupes.push({ qid, fiches, lecteur, cible, cle: decision?.cle ?? null, saute: null });
+  }
+  return groupes.sort((a, b) => a.fiches[0] - b.fiches[0]);
 }
 
 /** Les noms des fiches cibles, pour l'aperçu. */

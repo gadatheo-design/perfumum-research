@@ -13,7 +13,7 @@ import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 import { withMysqlConnection } from "../db/mysqlPool";
 import { SQL_OFFSET_MAX, sqlInt } from "../db/sqlInt";
 import { requete, tablesL3Presentes, texte } from "../litterature/commun";
-import { abandonnerLecture, apercuLotus, lancerApplication, lancerLecture, lancerRelecture, plantesEnErreur, preparerApplication, preparerLecture, refusDeRelecture } from "../litterature/lotusEnMasse";
+import { abandonnerLecture, apercuLotus, lancerApplication, lancerLecture, lancerRelecture, listeDesFiches, listeDesQidJamaisLus, plantesEnErreur, preparerApplication, preparerLecture, refusDeRelecture } from "../litterature/lotusEnMasse";
 import { actionsDeLaLecture } from "../../shared/lectureLotus";
 import { avancementDe, estEnCours, liberer, reserver } from "../litterature/travaux";
 import { enregistrerCandidats } from "../litterature/candidats";
@@ -87,13 +87,22 @@ const lotusRouter = router({
 
   /** Lance une lecture de LOTUS (toutes les plantes qui ont un identifiant Wikidata, ou une liste). */
   lancerLecture: admin
-    .input(z.object({ plantes: z.array(z.number().int().positive()).max(5000).optional() }))
+    .input(z.object({ plantes: z.array(z.number().int().positive()).max(5000).optional(), motif: z.enum(["jamais-lus", "choisies"]).optional() }))
     .mutation(async ({ ctx, input }) => {
       if (estEnCours("lotus-lecture")) throw new TRPCError({ code: "CONFLICT", message: "Une lecture de LOTUS tourne déjà." });
-      const lotId = await preparerLecture({ userId: ctx.user.id, plantes: input.plantes });
+      const lotId = await preparerLecture({ userId: ctx.user.id, plantes: input.plantes, motif: input.motif });
       lancerLecture(lotId, { userId: ctx.user.id });
       return { lotId };
     }),
+
+  /**
+   * Lot L4 : les fiches dont le QID actuel n'a jamais été lu avec succès, par QID, avec la fiche qui
+   * le lira. N'écrit rien : la page la montre avant de lancer la lecture (lancerLecture).
+   */
+  qidJamaisLus: admin.query(async () => listeDesQidJamaisLus()),
+
+  /** Lot L4 : la même liste pour des identifiants de fiches donnés (« Lire ces fiches »). N'écrit rien. */
+  listeDesFiches: admin.input(z.object({ plantes: z.array(z.number().int().positive()).min(1).max(5000) })).query(async ({ input }) => listeDesFiches(input.plantes)),
 
   /** Reprend une lecture interrompue (redémarrage du service, erreur) : les plantes déjà lues sont sautées. */
   reprendreLecture: admin.input(z.object({ lotId: z.number().int().positive() })).mutation(async ({ ctx, input }) => {

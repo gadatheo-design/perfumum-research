@@ -3,25 +3,27 @@
  *
  * Lu par le serveur (liste des plantes en erreur) et par la page /admin/bibliographie/lotus.
  *
- * La sorte d'une erreur se lit dans le message de server/utils/sparql.ts (sparqlQuery, appelé
- * par la lecture avec 2 nouveaux essais et 25 s par essai) :
- *   - délai : aucune réponse en 25 s, trois fois de suite (AbortError, nouvel essai) ;
+ * La sorte d'une erreur se lit dans le message de server/utils/sparql.ts (sparqlQuery). Depuis le
+ * lot L4, la lecture l'appelle avec un nouvel essai et 55 s par essai, page par page
+ * (server/litterature/lotusPages.ts) : une page en panne est réessayée ou redécoupée (500, 250,
+ * 125 lignes) avant que la plante soit déclarée en erreur. Les lectures d'avant le lot L4 avaient
+ * 2 nouveaux essais de 25 s, en une seule requête.
+ *   - délai : aucune réponse dans le délai, après les nouveaux essais (AbortError) ;
  *   - débit : Wikidata a répondu 429 ou 503 trois fois (nouvel essai, Retry-After respecté) ;
- *   - serveur : une autre erreur 5xx (500, 502, 504…), sans nouvel essai ;
- *   - illisible : la réponse n'est pas du JSON (page d'erreur HTML, réponse coupée), sans
- *     nouvel essai ;
- *   - réseau : connexion refusée, coupée, nom introuvable (nouvel essai) ;
+ *   - serveur : une autre erreur 5xx (500, 502, 504…) ;
+ *   - illisible : la réponse n'est pas du JSON (page d'erreur HTML, réponse coupée) ;
+ *   - réseau : connexion refusée, coupée, nom introuvable, réponse interrompue (« terminated ») ;
  *   - autre : le reste (une erreur 4xx, par exemple).
  */
 
 export type SorteDErreurLotus = "délai" | "débit" | "serveur" | "illisible" | "réseau" | "autre";
 
 export const SORTES_D_ERREUR_LOTUS: Record<SorteDErreurLotus, string> = {
-  "délai": "Wikidata n'a pas répondu en 25 s (3 essais)",
-  "débit": "Wikidata limite le débit : HTTP 429 ou 503 (3 essais)",
-  serveur: "erreur du serveur de Wikidata : HTTP 5xx (sans nouvel essai)",
-  illisible: "réponse illisible : pas du JSON (sans nouvel essai)",
-  "réseau": "réseau : connexion refusée ou coupée (3 essais)",
+  "délai": "Wikidata n'a pas répondu dans le délai, même par petites pages",
+  "débit": "Wikidata limite le débit : HTTP 429 ou 503, même après de nouveaux essais",
+  serveur: "erreur du serveur de Wikidata : HTTP 5xx, même par petites pages",
+  illisible: "réponse illisible (pas du JSON, ou coupée), même par petites pages",
+  "réseau": "réseau : connexion refusée, coupée ou interrompue",
   autre: "autre erreur",
 };
 
@@ -31,7 +33,7 @@ export function sorteDErreurLotus(message: string | null | undefined): SorteDErr
   if (/rate limited|HTTP 429\b|HTTP 503\b/i.test(m)) return "débit";
   if (/SPARQL HTTP 5\d\d\b/.test(m)) return "serveur";
   if (/JSON|Unexpected token|Unexpected end|SyntaxError/i.test(m)) return "illisible";
-  if (/fetch failed|ECONNRESET|ENOTFOUND|ECONNREFUSED|EAI_AGAIN|socket hang up|network/i.test(m)) return "réseau";
+  if (/fetch failed|ECONNRESET|ENOTFOUND|ECONNREFUSED|EAI_AGAIN|socket hang up|network|\bterminated\b/i.test(m)) return "réseau";
   return "autre";
 }
 

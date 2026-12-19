@@ -21,6 +21,10 @@ describe("sorte d'une erreur de lecture de LOTUS", () => {
     ["SPARQL HTTP 504: Gateway Timeout", "serveur"],
     ["Unexpected token '<', \"<!DOCTYPE \"... is not valid JSON", "illisible"],
     ["Unexpected end of JSON input", "illisible"],
+    // Lot L4 : les messages relevés sur la lecture 1 (copie du 14.12).
+    ["Expected property name or '}' in JSON at position 237547", "illisible"],
+    ["terminated", "réseau"],
+    ["Wikidata SPARQL timed out after 55000ms (2 attempts) — LOTUS Q26726 : page 0–125 redécoupée jusqu'à 125 lignes, 6 requêtes", "délai"],
     ["fetch failed", "réseau"],
     ["getaddrinfo ENOTFOUND query.wikidata.org", "réseau"],
     ["read ECONNRESET", "réseau"],

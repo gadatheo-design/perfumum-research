@@ -381,6 +381,8 @@ function ordreBibliographie(tri: TriBibliographie): SQL[] {
  */
 export async function getAllBibliographyEntries(filters?: FiltresBibliographie & {
   tri?: TriBibliographie;
+  /** Seulement ces fiches (export BibTeX des fiches demandées). */
+  ids?: number[];
   limit?: number;
   offset?: number;
 }) {
@@ -388,6 +390,10 @@ export async function getAllBibliographyEntries(filters?: FiltresBibliographie &
   if (!db) return { entries: [], total: 0 };
   const conditions = await conditionsBibliographie(filters);
   if (!conditions) return { entries: [], total: 0 };
+  if (filters?.ids) {
+    if (filters.ids.length === 0) return { entries: [], total: 0 };
+    conditions.push(inArray(bibliographyEntries.id, filters.ids));
+  }
   const where = conditions.length > 0 ? and(...conditions) : undefined;
 
   const [countResult] = await db.select({ count: sql<number>`count(*)` }).from(bibliographyEntries).where(where);

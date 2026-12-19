@@ -226,10 +226,12 @@ describe("lot B : procédures corrigées", () => {
 
   it("correlations.getCrossDomainMolecules et plants.getEndangered gardent leur forme", async () => {
     expect(await caller.correlations.getCrossDomainMolecules({})).toMatchObject({ molecules: [] });
+    // Finitions L3 (15.12) : une page, avec le total.
     const endangered = await caller.plants.getEndangered();
-    expect(endangered.map(p => p.id)).toEqual([1, 3]); // EX et CR ; EW n'est pas dans la liste par défaut
-    expect(endangered[0]).toMatchObject({ top_molecules: "name-1" });
-    expect(await caller.plants.getEndangered({ status: [] })).toEqual([]);
+    expect(endangered.items.map(p => p.id)).toEqual([1, 3]); // EX et CR ; EW n'est pas dans la liste par défaut
+    expect(endangered.total).toBe(2);
+    expect(endangered.items[0]).toMatchObject({ top_molecules: "name-1" });
+    expect((await caller.plants.getEndangered({ status: [] })).items).toEqual([]);
   });
 
   it("les procédures « mes… » sont réservées", async () => {

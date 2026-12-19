@@ -20,10 +20,14 @@ const profil = JSON.parse(
   readFileSync(path.resolve(import.meta.dirname, "..", "deploy", "test-db", "echelle-reelle.json"), "utf8")
 );
 
-/** Relevé de Cowork, 12.12.2026 : lignes réelles et octets par ligne (JSON). */
+/**
+ * Relevé de Cowork, 12.12.2026 : lignes réelles et octets par ligne (JSON).
+ * Lot L4 (18.12) : plant_molecules et bibliography_entries suivent le relevé de Cowork
+ * du 18.12.2026, après l'application LOTUS 120001 ; leurs octets par ligne restent ceux du 12.12.
+ */
 const RELEVE: Record<string, [number, number | null]> = {
   pyrfume_olfactory_descriptors: [49011, 211],
-  plant_molecules: [31484, 357],
+  plant_molecules: [41751, 357],
   bibliography_entity_links: [11151, 209],
   molecules: [7473, 3185],
   transformation_recipe_impacts: [7458, 447],
@@ -33,7 +37,7 @@ const RELEVE: Record<string, [number, number | null]> = {
   olfactive_emissions: [1967, 636],
   molecule_analytical_methods: [1906, 320],
   plant_terroirs: [1758, 296],
-  bibliography_entries: [1687, 1049],
+  bibliography_entries: [6706, 1049],
   pyrfume_embeddings: [1042, 1083],
   citations: [741, 366],
   analytics_events: [714, 282],
@@ -48,15 +52,8 @@ const RELEVE: Record<string, [number, number | null]> = {
   molecule_recettes: [0, null],
 };
 
-/**
- * Volumes portés au-delà du relevé, à la demande de Ted, pour anticiper un
- * lot à venir : le test des 2 Mo doit passer avec eux. Le relevé reste celui
- * de Cowork ; le profil dit pourquoi il s'en écarte.
- */
-const ANTICIPATIONS: Record<string, number> = {
-  // Lot P, suite 2 (13.12) : le lot L3 créera une fiche par article trouvé.
-  bibliography_entries: 3000,
-};
+/** Les tables dont le compte vient du relevé du 18.12 (lot L4), après l'application LOTUS 120001. */
+const RELEVE_APRES_LOTUS = ["plant_molecules", "bibliography_entries"];
 
 describe("profil de la base à l'échelle", () => {
   it("dit d'où viennent ses comptes", () => {
@@ -65,15 +62,18 @@ describe("profil de la base à l'échelle", () => {
     expect(profil.origine).toMatch(/comptes seulement/);
   });
 
-  it.each(Object.entries(RELEVE))("%s : le nombre de lignes relevé, ou anticipé", (table, [lignes]) => {
-    expect(profil.tables[table]).toBe(ANTICIPATIONS[table] ?? lignes);
-    expect(profil.tables[table]).toBeGreaterThanOrEqual(lignes);
+  it.each(Object.entries(RELEVE))("%s : le nombre de lignes relevé", (table, [lignes]) => {
+    expect(profil.tables[table]).toBe(lignes);
   });
 
-  it.each(Object.entries(ANTICIPATIONS))("%s : le profil dit pourquoi il porte %i lignes", (table, lignes) => {
-    expect(profil.anticipations?.[table]?.lignes).toBe(lignes);
-    expect(profil.anticipations?.[table]?.releve).toBe(RELEVE[table][0]);
-    expect(profil.anticipations?.[table]?.raison).toMatch(/13\.12\.2026/);
+  it("ne porte plus d'anticipation : le relevé du 18.12 les remplace (lot L4)", () => {
+    expect(profil.anticipations ?? {}).toEqual({});
+  });
+
+  it("dit que plant_molecules et bibliography_entries viennent du relevé du 18.12, après LOTUS 120001", () => {
+    expect(profil.origine).toContain("18.12.2026");
+    expect(profil.origine).toContain("120001");
+    for (const table of RELEVE_APRES_LOTUS) expect(profil.origine).toContain(table);
   });
 
   it.each(Object.entries(RELEVE).filter(([, [, octets]]) => octets !== null))(
