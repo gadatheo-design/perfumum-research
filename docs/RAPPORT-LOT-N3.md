@@ -1057,7 +1057,7 @@ Après les marches à suivre des lots N3a et N3b. Chaque script est en `--liste`
    ```bash
    node deploy/nettoyage/n3-restes-n3b.mjs
    ```
-   Vérifier le détail des couples du bigaradier et du Xylopia, et la plante trouvée pour le cade. Puis `--appliquer`.
+   Vérifier le détail des couples du bigaradier et du Xylopia, la plante trouvée pour le cade, et les lignes « LOTUS : … retirés après archive » de chaque fusion (correctif du 19.12, section suivante). Puis `--appliquer`.
 4. **Les liens du 04.03 (N3c)** :
    ```bash
    node deploy/nettoyage/n3-liens-0403.mjs
@@ -1082,3 +1082,127 @@ Après les marches à suivre des lots N3a et N3b. Chaque script est en `--liste`
    ```bash
    node deploy/nettoyage/controle-integrite.mjs
    ```
+
+# Correctif avant `n3-restes-n3b` : LOTUS et QID à la fusion (19.12)
+
+Demande de Ted, avant l'application de `n3-restes-n3b`, étape 4 (Xylopia 690128 → 210018) : les énoncés LOTUS de 690128, lus sous Q43084 (le poivre noir), ne doivent pas passer à 210018, lue sous Q2717116 ; l'aperçu de LOTUS les attribuerait à *Xylopia aethiopica* (E155). Petite pull request, sur la branche repartie de `main` après la fusion de la #31. Rien n'a été lancé sur la vraie base.
+
+## En bref (correctif)
+
+- **Une lecture LOTUS vaut pour le QID sous lequel elle a été faite** (`litterature_lotus_lectures.plante_qid`), et ses énoncés avec elle (même lot, même fiche ; c'est aussi la jointure que fait l'application). À la fusion de deux plantes, le moteur (`deploy/nettoyage/fusionner.mjs`) ne fait suivre une lecture de l'absorbée et ses énoncés que si la fiche gardée a été lue sous ce QID, ou le portera après la fusion. Sinon il les archive (`archive_valeurs`, origine « nettoyage-N3 », raison « LOTUS, lot …, lu sous … ; la fiche gardée … est lue sous … ») puis les retire, dans la transaction de la fusion, avant de retirer la fiche absorbée. Un énoncé sans lecture de sa fiche (QID inconnu ; l'application ne le lirait pas) est retiré de même. Les lectures de la gardée ne bougent pas. Les lectures en ligne (`litterature_lotus_*`) ailleurs restent.
+- **Étape 4** : la lecture de 690128 sous Q43084 et ses énoncés (835 d'après Ted) sont archivés puis retirés ; rien ne passe à 210018. S'il y a d'autres lectures de 690128 sous Q43084 (la seconde application : « même QID que la fiche … », 0 énoncé), chacune a sa ligne et le même sort.
+- **Le QID de 210018** : le moteur ne pose plus le QID de l'absorbée sur une matière rattachée (`plante_rattachements`, type `matiere_de` ; règle du lot N3a). 210018 reste sans QID ; Q43084 est archivé avec la fiche absorbée et noté dans `fusions.raison` (« wikidata_qid Q43084 non repris : la fiche gardée est une matière rattachée »). `n3-restes-n3b` le vidait lui-même avant la fusion : c'était une écriture hors de la transaction de la fusion, et le `--liste` annonçait encore « champs complétés : wikidata_qid ». Ce passage est retiré ; le moteur seul décide, en `--liste` comme en `--appliquer`.
+- **Molécules, même motif** : un énoncé ne passe à la molécule gardée que si elle porte, après la fusion, le QID du composé (`compose_qid`) ou son InChIKey ; sinon archivé puis retiré (raison « LOTUS, énoncé rapproché par … / … ; la molécule gardée … porte … »).
+
+## Commit par commit (correctif)
+
+| Commit | Ce qui est fait | Vérification |
+|---|---|---|
+| `64da655` | Test rouge (`server/nettoyage-n3e.test.ts`). Données d'essai : le Xylopia lu sous le QID du « poivre » (une lecture, trois énoncés), la matière lue sous le QID de son espèce, E151 lue sous une cible fausse, le bigaradier lu sous le QID de E08, deux énoncés de molécules (l'un rapproché par l'InChIKey d'une autre molécule). Un cas sur le moteur seul : une matière rattachée sans QID absorbe une fiche qui en porte un. | Échouent, pour les raisons attendues : le moteur pose le QID sur la matière ; le `--liste` de l'étape 4 l'annonce ; les énoncés du Xylopia passent à la matière. |
+| `685c234` | Le correctif dans `fusionner.mjs` (lectures et énoncés LOTUS ; QID non repris sur une matière rattachée ; `decrireOperation` le dit) ; `n3-restes-n3b.mjs` ne vide plus le QID lui-même. | `nettoyage-n3e.test.ts` : 8 sur 8. |
+| `9bbcc85` | `docs/donnees/tables-lues-par-main.tsv` refait (`pnpm tables-lues`) : le moteur lit `plante_rattachements`. | `server/nettoyage-carte.test.ts` vert (il échouait au premier `pnpm test`). |
+| (ce commit) | Ce rapport, CLAUDE.md. | — |
+
+## Vérifications (correctif)
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` | 2 399 réussis, 1 ignoré (191 fichiers) ; au premier passage, 1 échec (`tables-lues-par-main.tsv` à refaire), corrigé par `9bbcc85` |
+| `pnpm test:nettoyage` | 88 sur 88 (13 fichiers), dont les 8 du lot N3e |
+| `pnpm test:litterature` | 57 sur 57 (base rechargée avant et après) |
+| `pnpm check`, `pnpm build:standalone` | sans erreur |
+| Les requêtes ci-dessous, sur la base de test | tournent sans erreur (les fiches réelles en sont absentes) |
+
+Non lancés : `test:smoke`, `test:standalone`, `test:poids` : le correctif ne touche que les scripts de `deploy/nettoyage/`, aucune page, procédure ni réponse publique.
+
+## Les autres étapes, relues pour le même motif
+
+| Étape | Ce qui pourrait changer de fiche | Avec le correctif |
+|---|---|---|
+| 1 genres, 5 cannabis, 6 pois | rien : un champ écrit sur une fiche | — |
+| 2 cassie, E151 → E20 | les lectures de E151 | E151 a été la cible de Q158014, l'astéroïde (921) Jovita, jusqu'au lot N3b : une lecture sous ce QID ne passe pas à E20 ; archivée puis retirée. Une lecture de E151 sous le QID de E20 suivrait. |
+| 3 bigaradier, couples 420001 → 690175 | aucune ligne LOTUS : le déplacement ne prend que `plant_molecules`, `molecule_plant_sources` et les liens de couples de `litterature_liens` | inchangé |
+| 3 bigaradier, fusion 420001 → E08 | les lectures de 420001 | Dans `n2-lotus-cibles.tsv`, Q147096 a pour cible E08 et pour fiche lue 420001. Une lecture de 420001 sous Q147096 suit si E08 a été lue sous ce QID ou le porte ; une lecture sous un autre QID (Q27547, la sterne, si 420001 l'a portée) est retirée. Le `--liste` le dit. |
+| 4 Xylopia, 690128 → 210018 | les 835 énoncés lus sous Q43084, la lecture | archivés puis retirés (plus haut) |
+| 7 humulone, 1993320 → 2054822 | les énoncés rapprochés de 1993320 | 1993320 a porté jusqu'au lot N3b l'InChIKey de la pulégone (NZGWDASTMWDZIW-MRVPVSSYSA-N, corrigée en VMSLCPKYRPDHLN-OAQYLSRUSA-N) : un énoncé rapproché par l'ancienne ne passe pas à 2054822 ; archivé puis retiré. |
+| 7 bisabolène, 2054098 → 2054156 | les énoncés rapprochés de 2054098 | même règle : 2054098 partageait son InChIKey avec 1050026 (YHBUQBJHSRGZNF-KEQVLUGWSA-N, corrigée au lot N3b en -VGOFMYFVSA-N). |
+| 8 reports vers les matières | les énoncés des trois molécules | inchangé : sans équivalent dans les matières, archivés puis retirés (`reporterVersMatiere`) |
+
+Hors de `n3-restes-n3b`, le même moteur sert `n3-categories` (C1 : cinq plantes reportées vers les matières, leurs lignes LOTUS archivées puis retirées comme avant) : rien n'y change de fiche.
+
+## Ce que dira `n3-restes-n3b` en `--liste`
+
+Sous chaque fusion, en plus des lignes reportées table par table, une ligne par lecture (plantes) ou par composé (molécules) écartée, par exemple pour l'étape 4 :
+
+```
+à écrire : fusionner : plants 690128
+    litterature_lotus_enonces.plant_id → plants : 835 lignes — 835 retirées
+    litterature_lotus_lectures.plant_id → plants : 1 lignes — 1 retirées
+    wikidata_qid Q43084 non repris : la fiche gardée est une matière rattachée
+    LOTUS : 1 lecture et 835 énoncés lus sous Q43084 retirés après archive (lot …; la fiche gardée est lue sous Q2717116)
+```
+
+(les nombres sont ceux de Ted ; la base de test ne les a pas). Si 210018 n'avait été lue sous aucun QID, la ligne dirait « la fiche gardée n'est lue sous aucun QID » : tout serait retiré de même.
+
+## Requêtes à rejouer sur une copie de la vraie base (correctif)
+
+```sql
+-- Étapes 2, 3, 4 : les lectures des fiches absorbées, et les QID sous lesquels la gardée a été lue.
+SELECT f.absorbe, f.garde, l.lot_id, l.plante_qid, l.etat, l.enonces AS enonces_comptes,
+       (SELECT COUNT(*) FROM litterature_lotus_enonces e WHERE e.lot_id = l.lot_id AND e.plant_id = l.plant_id) AS enonces_en_base,
+       (SELECT GROUP_CONCAT(DISTINCT g.plante_qid ORDER BY g.plante_qid) FROM litterature_lotus_lectures g WHERE g.plant_id = f.garde) AS gardee_lue_sous,
+       (SELECT p.wikidata_qid FROM plants p WHERE p.id = f.garde) AS qid_gardee
+  FROM (SELECT 3030134 AS absorbe, 3030003 AS garde UNION ALL SELECT 420001, 3000009 UNION ALL SELECT 690128, 210018) f
+  JOIN litterature_lotus_lectures l ON l.plant_id = f.absorbe
+ ORDER BY f.absorbe, l.lot_id;
+
+-- Des énoncés sans lecture de leur fiche (QID inconnu : retirés à la fusion).
+SELECT e.plant_id, e.lot_id, COUNT(*) AS enonces
+  FROM litterature_lotus_enonces e
+ WHERE e.plant_id IN (3030134, 420001, 690128)
+   AND NOT EXISTS (SELECT 1 FROM litterature_lotus_lectures l WHERE l.lot_id = e.lot_id AND l.plant_id = e.plant_id)
+ GROUP BY e.plant_id, e.lot_id;
+
+-- Étape 7 : les énoncés des molécules absorbées, et ce que portent les deux fiches.
+SELECT f.absorbe, f.garde, e.compose_qid, e.inchikey, e.rapproche_par, COUNT(*) AS enonces,
+       a.wikidata_qid AS qid_absorbee, a.inchi_key AS inchikey_absorbee, g.wikidata_qid AS qid_gardee, g.inchi_key AS inchikey_gardee
+  FROM (SELECT 1993320 AS absorbe, 2054822 AS garde UNION ALL SELECT 2054098, 2054156) f
+  JOIN litterature_lotus_enonces e ON e.molecule_id = f.absorbe
+  JOIN molecules a ON a.id = f.absorbe
+  JOIN molecules g ON g.id = f.garde
+ GROUP BY f.absorbe, f.garde, e.compose_qid, e.inchikey, e.rapproche_par, a.wikidata_qid, a.inchi_key, g.wikidata_qid, g.inchi_key;
+
+-- Après --appliquer : ce qui a été archivé pour LOTUS ; plus rien sous Q43084 sur 210018 ; 210018 sans QID ; la fusion notée.
+SELECT table_nom, COUNT(*) AS lignes FROM archive_valeurs WHERE origine = 'nettoyage-N3' AND raison LIKE '%: LOTUS, %' GROUP BY table_nom;
+SELECT COUNT(*) AS lectures_poivre_sur_210018 FROM litterature_lotus_lectures WHERE plant_id = 210018 AND plante_qid = 'Q43084';
+SELECT id, wikidata_qid FROM plants WHERE id = 210018;
+SELECT absorbe_id, garde_id, raison FROM fusions WHERE table_nom = 'plants' AND absorbe_id = 690128;
+```
+
+Attendu après `--appliquer` : 835 lignes de `litterature_lotus_enonces` et au moins une de `litterature_lotus_lectures` archivées pour l'étape 4 ; 0 lecture sous Q43084 sur 210018 ; `wikidata_qid` de 210018 vide ; la raison de la fusion porte « wikidata_qid Q43084 non repris ».
+
+## Ce qui n'a pas pu être vérifié (correctif)
+
+- Les nombres de la vraie base : 835 énoncés sous Q43084 est le chiffre de Ted ; la base de test est synthétique. Le `--liste` et les requêtes ci-dessus les donnent.
+- Ce que portent E08 (QID, lectures) et les molécules de l'étape 7 sur la vraie base : la règle est testée sur des données d'essai ; le `--liste` dit, fusion par fusion, ce qui suit et ce qui est retiré.
+
+## Ce qui reste ouvert, relevé hors périmètre (correctif, non corrigé)
+
+- Le correctif ne vise que ce qu'une fusion déplace. Des énoncés rapprochés d'une molécule par une structure fausse, corrigée au lot N3b sans fusion (l'aldéhyde C-12 120010 a porté la structure du MNA), restent sur cette molécule. Pour les compter :
+  ```sql
+  SELECT e.molecule_id, m.name, m.wikidata_qid, m.inchi_key, e.compose_qid, e.inchikey, e.rapproche_par, COUNT(*) AS enonces
+    FROM litterature_lotus_enonces e JOIN molecules m ON m.id = e.molecule_id
+   WHERE NOT (UPPER(e.compose_qid) <=> UPPER(m.wikidata_qid)) AND NOT (UPPER(e.inchikey) <=> UPPER(m.inchi_key))
+   GROUP BY e.molecule_id, m.name, m.wikidata_qid, m.inchi_key, e.compose_qid, e.inchikey, e.rapproche_par
+   ORDER BY enonces DESC LIMIT 50;
+  ```
+- Le correctif retire les énoncés et la lecture, pas ce qu'une application LOTUS aurait déjà posé sur 690128 à partir d'eux (couples « LOTUS (Wikidata) », liens de `litterature_liens`) : ces lignes suivent la fusion comme toute ligne de la fiche. L'application d'avant le lot N2 a été défaite par `n2-lotus-retrait`, et 690128 était exclue de la cible de Q43084 dans `n2-lotus-cibles.tsv` : il ne devrait rien en rester. À vérifier avant `n3-restes-n3b` :
+  ```sql
+  SELECT lot_id, statut, COUNT(*) AS liens FROM litterature_liens WHERE methode = 'A' AND plant_id = 690128 AND detail LIKE '%trouvé dans Q43084 ;%' GROUP BY lot_id, statut;
+  SELECT COUNT(*) AS couples FROM plant_molecules WHERE plant_id = 690128 AND source = 'LOTUS (Wikidata)' AND notes LIKE '%trouvé dans Q43084,%';
+  ```
+  S'il en reste, c'est `n3-retrait-cibles-fausses.mjs` avec une ligne `Q43084	690128	<lot>` dans `n3/n3-cibles-fausses.tsv`, lancé avant `n3-restes-n3b`. Non fait ici, faute de décision.
+
+## Marche à suivre de Ted (correctif)
+
+Inchangée : celle de la section N3c, N3d et N3e, après déploiement du code de cette pull request. À l'étape 3 (`n3-restes-n3b`), lire dans le `--liste` les lignes « LOTUS : … » de chaque fusion et les coller avec le reste.
