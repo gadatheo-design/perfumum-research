@@ -10,6 +10,12 @@
  * qu'un test puisse le rejouer seul. Réécrit server/test-support/pilote/reponses/ : une réponse
  * par demande, sous sa demande exacte, avec les seuls en-têtes utiles (coût, limites, type).
  * La clé OPENALEX_API_KEY n'est pas lue : les demandes enregistrées n'en portent pas.
+ *
+ *   NODE_USE_ENV_PROXY=1 pnpm exec tsx tools/enregistrer-reponses-pilote.ts --seulement-wikidata
+ *
+ * ne réécrit que les réponses de Wikidata (requêtes LOTUS) : les autres demandes sont rejouées
+ * depuis leurs enregistrements, gardés tels quels. Pour une requête LOTUS changée sans toucher aux
+ * réponses d'OpenAlex et d'Europe PMC, dont les demandes n'ont pas changé (19.12.2026).
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -17,7 +23,13 @@ import path from "node:path";
 import { resetOpenAlexClient } from "../server/_core/openalex";
 import { controlerTousLesDoi, lancerPilote, viderLaMemoireDuPilote } from "../server/bibliographie/pilote";
 import { baseSynthetique } from "../server/test-support/pilote/base-synthetique";
-import { DOSSIER_DES_REPONSES, PASSAGES_ENREGISTRES, REGLAGES_ENREGISTRES } from "../server/test-support/pilote/rejouer";
+import { DOSSIER_DES_REPONSES, PASSAGES_ENREGISTRES, REGLAGES_ENREGISTRES, rejouer, type Enregistrement } from "../server/test-support/pilote/rejouer";
+import { SPARQL_ENDPOINT } from "../server/utils/sparql";
+
+const seulementWikidata = process.argv.includes("--seulement-wikidata");
+const deWikidata = (url: string) => url.startsWith(SPARQL_ENDPOINT);
+/** Avec --seulement-wikidata : les enregistrements d'OpenAlex et d'Europe PMC, lus avant toute écriture. */
+const gardes = seulementWikidata ? rejouer() : null;
 
 delete process.env.OPENALEX_API_KEY;
 const vrai = globalThis.fetch;
@@ -25,6 +37,14 @@ const vues = new Set<string>();
 let rang = 0;
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
+  if (gardes && !deWikidata(url)) {
+    // Compté comme au premier enregistrement, pour que les fichiers de Wikidata gardent leur rang.
+    if (!vues.has(url)) {
+      vues.add(url);
+      rang++;
+    }
+    return gardes.fetch(input, init);
+  }
   const reponse = await vrai(input, init);
   if (vues.has(url)) return reponse;
   vues.add(url);
@@ -47,7 +67,12 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   return reponse;
 }) as typeof fetch;
 
-for (const fichier of fs.readdirSync(DOSSIER_DES_REPONSES)) if (fichier.endsWith(".json")) fs.rmSync(path.join(DOSSIER_DES_REPONSES, fichier));
+for (const fichier of fs.readdirSync(DOSSIER_DES_REPONSES)) {
+  if (!fichier.endsWith(".json")) continue;
+  const chemin = path.join(DOSSIER_DES_REPONSES, fichier);
+  if (seulementWikidata && !deWikidata((JSON.parse(fs.readFileSync(chemin, "utf8")) as Enregistrement).demande)) continue;
+  fs.rmSync(chemin);
+}
 
 for (const { type, id } of PASSAGES_ENREGISTRES) {
   resetOpenAlexClient();
@@ -60,3 +85,7 @@ resetOpenAlexClient();
 viderLaMemoireDuPilote();
 const controle = await controlerTousLesDoi({}, { lire: baseSynthetique().lire });
 console.log("== contrôle des DOI", JSON.stringify({ ...controle, tsv: undefined, lignes: controle.lignes.length }));
+if (gardes && gardes.inconnues.length > 0) {
+  console.error("Demandes sans enregistrement (relancer sans --seulement-wikidata) :", gardes.inconnues);
+  process.exitCode = 1;
+}
