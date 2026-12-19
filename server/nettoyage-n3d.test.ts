@@ -87,7 +87,11 @@ const lancer = (conn: PoolConnection, appliquer: boolean) => categories.executer
 beforeAll(async () => {
   // C4 et C6 : les lignes que la vérification rejouée écrit, posées sur des fiches d'essai.
   const { reseau } = reseauEnregistre("categories");
-  const rejouees = (await v.verifier("categories", { reseau, annexes: v.lireAnnexes() })) as Ligne[];
+  // Le vérificateur rend des lignes en tableaux, dans l'ordre des colonnes du fichier versionné.
+  const colonnes = v.PARTIES.categories.colonnes as string[];
+  const rejouees = ((await v.verifier("categories", { reseau, annexes: v.lireAnnexes() })) as unknown[][]).map(r =>
+    Object.fromEntries(colonnes.map((c, i) => [c, String(r[i] ?? "")]))
+  ) as Ligne[];
   const ligne = (fiche: string) => rejouees.find(l => l.fiche === fiche)!;
   VERIFIEES = [
     { ...ligne("2070216"), fiche: String(LAMBERT) },
@@ -192,7 +196,7 @@ describe("lot N3d : n3-categories", () => {
       ]);
       const fumee = await lignes(conn, "SELECT ligne_cle, valeurs FROM archive_valeurs WHERE origine = ? AND table_nom = 'plant_molecules' AND raison LIKE 'N3d (C8)%'", [ORIGINE_N3]);
       expect(fumee).toHaveLength(2);
-      expect(fumee.map(f => (f.valeurs as Ligne).role).sort()).toEqual([null, "majeur"]);
+      expect(fumee.map(f => (f.valeurs as Ligne).role)).toEqual(expect.arrayContaining(["majeur", null]));
     });
   });
 
