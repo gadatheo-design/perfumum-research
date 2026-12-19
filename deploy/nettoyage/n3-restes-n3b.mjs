@@ -8,9 +8,11 @@
  * et n3e-verifies.tsv (écrit par n3b-verifier.mjs --partie=n3e d'après Wikidata et PubChem : le
  * P225 et le rang de chaque QID, la structure du CID). Le moteur des fusions fait le travail :
  * - « renommer genre » (étape 1 : E42, E61, E124) : nom et QID du genre, si le QID est « ok » ;
- * - « fusionner » : fusionner.mjs (plants ou molecules), règle de conflit de la fusion. Avant de
- *   fondre une fiche dans une matière rattachée sans QID (690128 dans 210018), le QID de la fiche
- *   absorbée est vidé, archivé : la fusion ne pose pas le QID d'un taxon sur une matière (lot N3a) ;
+ * - « fusionner » : fusionner.mjs (plants ou molecules), règle de conflit de la fusion. Le moteur
+ *   ne pose pas le QID de l'absorbée sur une matière rattachée (690128 dans 210018 : la règle du
+ *   lot N3a) ; il est archivé avec la fiche absorbée et noté dans fusions. Ce que LOTUS a lu de
+ *   l'absorbée ne suit que si la gardée a été lue sous le même QID ; sinon archivé puis retiré
+ *   (correctif du 19.12 : les 835 énoncés de 690128, lus sous Q43084, le poivre noir) ;
  * - « renommer espèce » (E20) : nom et nom latin ; le QID reste celui de la fiche, même quand son
  *   P225 diffère (Q932729 : « Acacia farnesiana ») — c'est la décision de Ted, et la ligne le dit ;
  * - « déplacer les couples » (420001 → 690175) : deplacerLignes, avec leurs sources et leurs liens ;
@@ -151,22 +153,12 @@ async function traiter(conn, d, { appliquer, verifies, ciblesParQid }) {
   if (l.action === "fusionner") {
     const garde = Number(l.vers);
     if (!Number.isInteger(garde) || garde <= 0) return signaler(`fiche gardée « ${l.vers} » illisible`);
-    const avantFusion = async () => {
-      // Une fiche fondue dans une matière rattachée sans QID : son QID n'y passe pas (règle du lot N3a).
-      if (l.table !== "plants") return;
-      const a = await lireLigne(conn, "plants", l.fiche);
-      const g = await lireLigne(conn, "plants", garde);
-      if (!a || !g || vide(a.wikidata_qid) || !vide(g.wikidata_qid) || !(await especeDeMatiere(conn, garde))) return;
-      l.qidRetire = a.wikidata_qid;
-      if (appliquer) await ecrireChamps(conn, "plants", l.fiche, { wikidata_qid: a.wikidata_qid }, { wikidata_qid: null }, raison(`QID ${a.wikidata_qid} de ${l.fiche} vidé avant sa fusion dans la matière ${garde}`));
-    };
     if (appliquer) {
-      // D'abord ce que dirait la fusion, sans écrire : un refus n'écrit rien, pas même le QID.
+      // D'abord ce que dirait la fusion, sans écrire : un refus n'écrit rien.
       const essai = await fusionner(conn, { table: l.table, garde, absorbe: l.fiche, raison: raison(`fusion ${l.fiche} → ${garde}`), appliquer: false, origine: ORIGINE_N3 });
       if (essai.etat === "refusee") return Object.assign(l, { operation: essai, etat: "signalée", motif: essai.motif });
       if (essai.etat === "deja-faite") return Object.assign(l, { operation: essai, etat: "déjà" });
     }
-    await avantFusion();
     const r = await fusionner(conn, { table: l.table, garde, absorbe: l.fiche, raison: raison(`fusion ${l.fiche} → ${garde}`), appliquer, origine: ORIGINE_N3 });
     return Object.assign(l, { operation: r, etat: ETAT_DU_MOTEUR[r.etat], motif: r.motif ?? null });
   }
@@ -372,7 +364,6 @@ export function decrire(r) {
     const etat = l.etat === "signalée" ? "SIGNALÉE" : l.etat;
     if (l.operation) {
       out.push(`${etat} : ${tete}${l.etat === "signalée" ? ` : ${l.motif}` : ""}`);
-      if (l.qidRetire) out.push(`    QID ${l.qidRetire} de ${l.fiche} vidé d'abord (archivé) : la fiche gardée est une matière rattachée, sans QID`);
       if (l.etat !== "signalée" && l.etat !== "déjà") for (const x of decrireOperation(l.operation)) out.push(`    ${x}`);
     } else if (l.report) {
       out.push(`${etat} : ${tete}${l.etat === "signalée" ? ` : ${l.motif}` : ""}`);
