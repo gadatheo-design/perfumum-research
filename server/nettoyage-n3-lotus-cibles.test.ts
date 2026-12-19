@@ -182,18 +182,35 @@ describe("lot N3a, complément du 17.12 : aucune cible pour un QID qui n'est pas
     expect(natureDe.get("Q585844")).toMatchObject({ P225: "Piper auritum", plante: "oui" });
   });
 
-  it("aucune fiche d'espèce E ne reçoit un taxon de plante dont le P225 n'est pas son binôme (sauf le synonyme du vétiver)", () => {
+  it("aucune fiche d'espèce E ne reçoit un taxon de plante dont le P225 n'est pas son binôme (sauf le synonyme du vétiver et les trois genres du lot N3e)", () => {
+    // Lot N3e (décision de Ted, 19.12) : E42, E61 et E124 (« Bursera spp », « Copaifera sp »,
+    // « Protium sp ») deviennent des fiches de genre et reçoivent le QID du genre, vérifié au rang
+    // genre sur Wikidata (n3e-verifies.tsv). Seuls ces QID, sur ces fiches, sont admis.
+    const genres = new Map(
+      lire("deploy/nettoyage/n3/n3e-decisions.tsv").lignes.filter(l => l.action === "renommer genre").map(l => [l.QID, l["nom attendu"]])
+    );
+    const genresVerifies = new Set(
+      lire("deploy/nettoyage/n3/n3e-verifies.tsv").lignes.filter(l => l.verdict === "ok" && / rang genre,/.test(l.preuve)).map(l => l["QID ou CID"])
+    );
     const ecarts: string[] = [];
+    const admisCommeGenre: string[] = [];
     for (const l of CIBLES.lignes) {
       const cle = l["fiche cible"];
       const n = natureDe.get(l.QID);
       if (!CLE.test(cle) || n?.plante !== "oui") continue;
       const b = norm(binomes.get(cle) ?? "");
       const noms = n.P225.split(" | ").map(norm);
-      if (!noms.some(p => p === b || p.startsWith(`${b} `))) ecarts.push(`${l.QID} → ${cle} : P225 « ${n.P225} », binôme « ${binomes.get(cle)} »`);
+      if (noms.some(p => p === b || p.startsWith(`${b} `))) continue;
+      const genre = genres.get(l.QID);
+      if (genre && genresVerifies.has(l.QID) && noms.includes(norm(genre)) && new RegExp(`^${norm(genre)} spp?\\.?$`).test(b)) {
+        admisCommeGenre.push(`${l.QID} → ${cle}`);
+        continue;
+      }
+      ecarts.push(`${l.QID} → ${cle} : P225 « ${n.P225} », binôme « ${binomes.get(cle)} »`);
     }
     // Vetiveria zizanioides est un synonyme de Chrysopogon zizanioides : la même plante.
     expect(ecarts).toEqual(["Q87591390 → E12 : P225 « Vetiveria zizanioides », binôme « Chrysopogon zizanioides »"]);
+    expect(admisCommeGenre).toEqual(["Q2367288 → E42", "Q134428 → E61", "Q2261600 → E124"]);
   });
 });
 
