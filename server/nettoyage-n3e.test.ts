@@ -17,7 +17,14 @@
  *     créée, rattachée à sa plante, ses recettes et ses liens d'articles reportés, ce qui n'a pas
  *     d'équivalent archivé puis retiré, la molécule supprimée.
  * --liste n'écrit rien ; --appliquer archive d'abord (origine « nettoyage-N3 ») ; relancé, rien de
- * plus. Et la comparaison d'un nom latin avec un P225, sans l'auteur (n3b-commun), qui sert aussi
+ * plus.
+ *
+ * Correctif du 19.12 (étape 4) : un énoncé LOTUS ne change pas de fiche quand la fiche gardée a été
+ * lue sous un autre QID (les énoncés du poivre noir de 690128 ne passent pas à 210018, lue sous le
+ * QID de Xylopia aethiopica) : ils sont archivés puis retirés, avec la lecture. Lue sous le même
+ * QID (le bigaradier et E08), la lecture suit. Une molécule gardée ne reçoit que les énoncés dont
+ * elle porte le QID du composé ou l'InChIKey. Et la fusion ne pose jamais le QID de l'absorbée sur
+ * une matière rattachée (moteur, sans l'aide du script). Et la comparaison d'un nom latin avec un P225, sans l'auteur (n3b-commun), qui sert aussi
  * à n3-restes.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -31,7 +38,7 @@ import * as restes from "../deploy/nettoyage/n3-restes.mjs";
 // @ts-expect-error — script .mjs sans déclarations de types
 import { memeTaxon, nomSansAuteur } from "../deploy/nettoyage/n3b-commun.mjs";
 // @ts-expect-error — script .mjs sans déclarations de types
-import { materialIdDe, reporterVersMatiere } from "../deploy/nettoyage/fusionner.mjs";
+import { decrireOperation, fusionner, materialIdDe, reporterVersMatiere } from "../deploy/nettoyage/fusionner.mjs";
 // @ts-expect-error — script .mjs sans déclarations de types
 import { ORIGINE_N3 } from "../deploy/nettoyage/n2-commun.mjs";
 
@@ -72,6 +79,15 @@ const EXTRAIT = ID + 65;
 const M = [0, ID + 71, ID + 72, ID + 73, ID + 74, ID + 75];
 // n3-restes
 const R_CANNA = ID + 80;
+// LOTUS : une lecture d'avant le lot N2 (une fiche par lecture), une de la seconde application.
+const LOT_ANCIEN = ID + 90;
+const LOT_N2 = ID + 91;
+const QID_POIVRE = "Q9600030"; // le QID que porte le Xylopia d'essai, celui du poivre noir
+const QID_ASTEROIDE = "Q9600019"; // la cible fausse sous laquelle E151 a été lue
+// Le moteur seul : une matière rattachée sans QID absorbe une fiche qui en porte un.
+const MAT_SEULE = ID + 100;
+const ABS_SEULE = ID + 101;
+const ESP_SEULE = ID + 102;
 
 const D = (etape: string, action: string, table: string, fiche: number, champs: Partial<Record<string, string>> = {}) => ({
   etape,
@@ -146,12 +162,14 @@ async function nettoyer(conn: PoolConnection) {
       await conn.query("DELETE FROM raw_materials WHERE id IN (?)", [rm]);
     }
     await conn.query("DELETE FROM bibliography_entity_links WHERE bibliography_id = ?", [ARTICLE]);
+    await conn.query("DELETE FROM litterature_lotus_enonces WHERE lot_id BETWEEN ? AND ?", [ID, ID + 999]);
+    await conn.query("DELETE FROM litterature_lotus_lectures WHERE lot_id BETWEEN ? AND ?", [ID, ID + 999]);
     for (const t of ["molecules_recettes", "recette_molecules"]) await conn.query(`DELETE FROM \`${t}\` WHERE recette_id = ?`, [RECETTE]);
     await conn.query("DELETE FROM plant_molecules WHERE plant_id BETWEEN ? AND ? OR molecule_id BETWEEN ? AND ?", [ID, ID + 999, ID, ID + 999]);
     await conn.query("DELETE FROM molecule_plant_sources WHERE plant_id BETWEEN ? AND ?", [ID, ID + 999]);
     await conn.query("DELETE FROM plante_rattachements WHERE plant_id BETWEEN ? AND ? OR espece_id BETWEEN ? AND ?", [ID, ID + 999, ID, ID + 999]);
     await conn.query("DELETE FROM fusions WHERE garde_id BETWEEN ? AND ? OR absorbe_id BETWEEN ? AND ?", [ID, ID + 999, ID, ID + 999]);
-    for (const t of ["recettes", "bibliography_entries", "molecules", "plants"]) await conn.query(`DELETE FROM \`${t}\` WHERE id BETWEEN ? AND ?`, [ID, ID + 999]);
+    for (const t of ["litterature_lots", "recettes", "bibliography_entries", "molecules", "plants"]) await conn.query(`DELETE FROM \`${t}\` WHERE id BETWEEN ? AND ?`, [ID, ID + 999]);
     await conn.query("DELETE FROM archive_valeurs WHERE origine = ?", [ORIGINE_N3]);
   } finally {
     await conn.query("SET FOREIGN_KEY_CHECKS = 1");
@@ -197,7 +215,7 @@ beforeAll(async () => {
 
     for (const [i, id] of M.entries()) if (i) await cloner(conn, "molecules", { id, name: `N3E molécule ${i}`, cas_number: null, pubchem_cid: null, inchi_key: null }, ID);
     const mol = (id: number, v: Ligne) => cloner(conn, "molecules", { id, cas_number: null, pubchem_cid: null, inchi_key: null, ...v }, ID);
-    await mol(HUMU, { name: "Humulone d'essai", cas_number: "9600-50-1", pubchem_cid: 442911 });
+    await mol(HUMU, { name: "Humulone d'essai", cas_number: "9600-50-1", pubchem_cid: 442911, inchi_key: "HUMULONEN3E-UHFFFAOYSA-N" });
     await mol(HUMU_G, { name: "(+)-humulone d'essai", cas_number: null });
     await mol(BISA, { name: "(E)-α-bisabolène d'essai", inchi_key: "BISAN3E-UHFFFAOYSA-N" });
     await mol(BISA_G, { name: "(E)-alpha-bisabolene d'essai", inchi_key: "BISAN3E-UHFFFAOYSA-N" });
@@ -229,6 +247,60 @@ beforeAll(async () => {
     await inserer(conn, "bibliography_entity_links", { bibliography_id: ARTICLE, entity_type: "molecule", entity_id: CADE, link_type: "chemical" });
     await inserer(conn, "raw_material_molecules", { raw_material_id: AUTRE_MAT, molecule_id: CADE, percentage: 1 });
     await inserer(conn, "plant_molecules", { plant_id: GENEVRIER, molecule_id: CADE, source: "essai cade" });
+
+    // LOTUS. Le Xylopia a été lu sous le QID du poivre noir (trois énoncés) ; la matière, lue sous
+    // celui de son espèce (« même QID que la fiche E155 », aucun énoncé) ; E155 a les siens.
+    await inserer(conn, "litterature_lots", { id: LOT_ANCIEN, nature: "lotus-lecture", methode: "A", etat: "fini" });
+    await inserer(conn, "litterature_lots", { id: LOT_N2, nature: "lotus-lecture", methode: "A", etat: "fini" });
+    const lecture = (lot: number, plante: number, qid: string, enonces: number) =>
+      inserer(conn, "litterature_lotus_lectures", { lot_id: lot, plant_id: plante, plante_qid: qid, etat: "lu", enonces });
+    const enonce = (lot: number, plante: number, molecule: number, compose: string, inchikey: string | null = null) =>
+      inserer(conn, "litterature_lotus_enonces", { lot_id: lot, plant_id: plante, compose_qid: compose, inchikey, molecule_id: molecule, rapproche_par: inchikey ? "inchikey" : "qid" });
+    await lecture(LOT_ANCIEN, XYLO, QID_POIVRE, 3);
+    for (const [i, m] of [M[1], M[3], M[5]].entries()) await enonce(LOT_ANCIEN, XYLO, m, `Q96009${i}0`);
+    await lecture(LOT_N2, FRUIT, "Q9600032", 0);
+    await lecture(LOT_N2, E155, "Q9600032", 1);
+    await enonce(LOT_N2, E155, M[4], "Q9600940");
+    // Le bigaradier, lu sous le QID de son espèce E08 : sa lecture suivra la fusion.
+    await lecture(LOT_ANCIEN, BIGA, "Q9600020", 1);
+    await enonce(LOT_ANCIEN, BIGA, M[2], "Q9600920");
+    await lecture(LOT_N2, E08, "Q9600020", 1);
+    await enonce(LOT_N2, E08, M[1], "Q9600910");
+    // La cassie : E151 lue sous une cible fausse, aucun énoncé ; E20 sous son QID.
+    await lecture(LOT_ANCIEN, E151, QID_ASTEROIDE, 0);
+    await lecture(LOT_N2, E20, "Q9600011", 0);
+    // Molécules : un énoncé rapproché de l'humulone par l'InChIKey d'une autre molécule (sa
+    // structure fausse d'avant le lot N3b), un du bisabolène par l'InChIKey que la gardée porte.
+    await enonce(LOT_N2, E155, HUMU, "Q9600950", "PULEGONEN3E-MRVPVSSYSA-N");
+    await enonce(LOT_N2, E155, BISA, "Q9600952", "BISAN3E-UHFFFAOYSA-N");
+
+    // Le moteur seul.
+    await cloner(conn, "plants", { id: MAT_SEULE, name: "Matière seule d'essai", latin_name: null, wikidata_qid: null, notes: null, gbif_id: null }, ID);
+    await cloner(conn, "plants", { id: ABS_SEULE, name: "Fiche absorbée seule d'essai", latin_name: "Probata sola", wikidata_qid: "Q9600101", notes: null, gbif_id: null }, ID);
+    await cloner(conn, "plants", { id: ESP_SEULE, name: "Probata sola", latin_name: "Probata sola", wikidata_qid: "Q9600102", notes: null, gbif_id: null }, ID);
+    await inserer(conn, "plante_rattachements", { plant_id: MAT_SEULE, espece_id: ESP_SEULE, type: "matiere_de", raison: "essai N3e", origine: "nettoyage-N3" });
+  });
+});
+
+const enoncesDe = async (conn: PoolConnection, plante: number) =>
+  (await lignes(conn, "SELECT lot_id, molecule_id FROM litterature_lotus_enonces WHERE plant_id = ? ORDER BY lot_id, molecule_id", [plante])).map(e => [Number(e.lot_id), Number(e.molecule_id)]);
+const lecturesDe = async (conn: PoolConnection, plante: number) =>
+  (await lignes(conn, "SELECT lot_id, plante_qid FROM litterature_lotus_lectures WHERE plant_id = ? ORDER BY lot_id", [plante])).map(e => [Number(e.lot_id), e.plante_qid]);
+
+describe("lot N3e : la fusion ne pose pas le QID de l'absorbée sur une matière rattachée (moteur)", () => {
+  it("--liste ne le compte pas parmi les champs complétés ; --appliquer laisse la matière sans QID, et la fusion le note", async () => {
+    await withMysqlConnection(async conn => {
+      const args = { table: "plants", garde: MAT_SEULE, absorbe: ABS_SEULE, raison: "essai N3e : matière rattachée", origine: ORIGINE_N3 };
+      const essai = await fusionner(conn, { ...args, appliquer: false });
+      expect(essai.champs).not.toContain("wikidata_qid");
+      expect(essai.champs).toContain("latin_name");
+      expect(essai.qidNonRepris).toBe("Q9600101");
+      expect(decrireOperation(essai).join("\n")).toMatch(/wikidata_qid Q9600101 non repris/);
+      const r = await fusionner(conn, { ...args, appliquer: true });
+      expect(r.etat).toBe("faite");
+      expect(await plante(conn, MAT_SEULE)).toMatchObject({ wikidata_qid: null, latin_name: "Probata sola" });
+      expect((await lignes(conn, "SELECT raison FROM fusions WHERE absorbe_id = ?", [ABS_SEULE]))[0].raison).toMatch(/wikidata_qid Q9600101 non repris/);
+    });
   });
 });
 
@@ -284,6 +356,11 @@ describe("lot N3e : n3-restes-n3b", () => {
       expect(etat("3", "déplacer les couples", BIGA)).toMatchObject({ etat: "à écrire" });
       expect(etat("3", "déplacer les couples", BIGA)!.couples).toHaveLength(2);
       expect(etat("4", "retirer les couples", XYLO)!.couples.map((c: Ligne) => c.molecule).sort()).toEqual([M[1], M[2], M[3]]);
+      // La fusion du Xylopia dans la matière : son QID ne passe pas ; ses énoncés LOTUS non plus.
+      const xylo = etat("4", "fusionner", XYLO)!.operation;
+      expect(xylo.champs).not.toContain("wikidata_qid");
+      expect(xylo.lotus).toMatchObject({ qidsDeLaGardee: ["Q9600032"], retires: [{ lot: LOT_ANCIEN, qid: QID_POIVRE, lectures: 1, enonces: 3 }] });
+      expect(n3e.decrire(r)).toMatch(/LOTUS : 1 lecture et 3 énoncés lus sous Q9600030 retirés/);
       expect(etat("5", "poser le QID", CANNA)).toMatchObject({ etat: "à écrire" });
       expect(etat("8", "reporter vers les matières", CADE)).toMatchObject({ etat: "à écrire" });
       expect(etat("8", "reporter vers les matières", CADE)!.plante).toMatchObject({ id: GENEVRIER });
@@ -341,6 +418,29 @@ describe("lot N3e : n3-restes-n3b", () => {
       const s = (await lignes(conn, "SELECT name, cas_number, pubchem_cid, inchi_key, formula, molecularWeight FROM molecules WHERE id = ?", [SANTA]))[0];
       expect(s).toMatchObject({ name: "Épi-β-santalène d'essai", cas_number: null, inchi_key: "SANTALENEN3E-QLFBSQMISA-N", formula: "C15H24", molecularWeight: 204 });
       expect(Number(s.pubchem_cid)).toBe(9600054);
+    });
+  });
+
+  it("LOTUS : aucun énoncé ne change de fiche quand la fiche gardée a été lue sous un autre QID", async () => {
+    await withMysqlConnection(async conn => {
+      // Xylopia : ni la matière ni personne ne reçoit les énoncés du poivre noir ; archivés, avec la lecture.
+      expect(await enoncesDe(conn, FRUIT)).toEqual([]);
+      expect(await enoncesDe(conn, XYLO)).toEqual([]);
+      expect(await lecturesDe(conn, FRUIT)).toEqual([[LOT_N2, "Q9600032"]]);
+      expect(await enoncesDe(conn, E155)).toEqual([[LOT_N2, BISA_G], [LOT_N2, M[4]]]);
+      const arch = async (table: string, motif: string) =>
+        Number((await lignes(conn, "SELECT COUNT(*) AS n FROM archive_valeurs WHERE origine = ? AND table_nom = ? AND raison LIKE ?", [ORIGINE_N3, table, `%${motif}%`]))[0].n);
+      expect(await arch("litterature_lotus_enonces", QID_POIVRE)).toBe(3);
+      expect(await arch("litterature_lotus_lectures", QID_POIVRE)).toBe(1);
+      // Le bigaradier, lu sous le QID de E08 : sa lecture et son énoncé suivent la fusion.
+      expect(await lecturesDe(conn, E08)).toEqual([[LOT_ANCIEN, "Q9600020"], [LOT_N2, "Q9600020"]]);
+      expect(await enoncesDe(conn, E08)).toEqual([[LOT_ANCIEN, M[2]], [LOT_N2, M[1]]]);
+      // La cassie : la lecture de E151 sous une cible fausse ne passe pas à E20.
+      expect(await lecturesDe(conn, E20)).toEqual([[LOT_N2, "Q9600011"]]);
+      expect(await arch("litterature_lotus_lectures", QID_ASTEROIDE)).toBe(1);
+      // Molécules : l'énoncé rapproché par une InChIKey que la gardée ne porte pas est retiré ; l'autre suit.
+      expect(await lignes(conn, "SELECT id FROM litterature_lotus_enonces WHERE molecule_id IN (?, ?, ?)", [HUMU, HUMU_G, BISA])).toEqual([]);
+      expect(await arch("litterature_lotus_enonces", "PULEGONEN3E-MRVPVSSYSA-N")).toBe(1);
     });
   });
 
