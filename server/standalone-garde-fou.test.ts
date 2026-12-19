@@ -2250,6 +2250,65 @@ describe("lot N3d, C9 : une valeur vidée s'affiche « non renseigné »", () =>
   }, 90_000);
 });
 
+/**
+ * Lot N3d, C10 : une fiche de plante masquée (plantes_masquees) répond 404 à son adresse, la page
+ * dit « Plante non trouvée », et la liste des plantes ne la montre pas. Une plante d'essai au nom
+ * unique, masquée le temps du test.
+ */
+describe("lot N3d, C10 : une plante masquée répond 404 et n'est pas listée", () => {
+  const JETON_MASQUEE = "n3dgardefou7a1";
+  const PLANTE_MASQUEE = 9_711_001;
+
+  beforeAll(async () => {
+    await withMysqlConnection(async connection => {
+      await connection.query("DELETE FROM plantes_masquees WHERE plant_id = ?", [PLANTE_MASQUEE]);
+      await connection.query("DELETE FROM plants WHERE id = ?", [PLANTE_MASQUEE]);
+      await connection.query("CREATE TEMPORARY TABLE garde_fou_plante AS SELECT * FROM plants ORDER BY id LIMIT 1");
+      await connection.query("UPDATE garde_fou_plante SET id = ?, name = ?, latin_name = ?", [PLANTE_MASQUEE, `AAA ${JETON_MASQUEE}`, `Aaa ${JETON_MASQUEE}`]);
+      await connection.query("INSERT INTO plants SELECT * FROM garde_fou_plante");
+      await connection.query("DROP TEMPORARY TABLE garde_fou_plante");
+      await connection.query("INSERT INTO plantes_masquees (plant_id, raison, origine) VALUES (?, 'C10 : essai du garde-fou', 'essai')", [PLANTE_MASQUEE]);
+    });
+  });
+
+  afterAll(async () => {
+    await withMysqlConnection(async connection => {
+      await connection.query("DELETE FROM plantes_masquees WHERE plant_id = ?", [PLANTE_MASQUEE]);
+      await connection.query("DELETE FROM plants WHERE id = ?", [PLANTE_MASQUEE]);
+    });
+  });
+
+  it("/plantes/:id d'une plante masquée : 404, « Plante non trouvée »", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      const response = await page.goto(`${baseUrl}/plantes/${PLANTE_MASQUEE}`, { waitUntil: "domcontentloaded" });
+      expect(response?.status()).toBe(404);
+      await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
+      await expect.poll(async () => page.getByText("Plante non trouvée").count(), { timeout: 15_000 }).toBeGreaterThan(0);
+      expect(await page.content()).not.toContain(JETON_MASQUEE);
+      // Le document de la page est le seul 404 attendu.
+      expect(errors.filter(e => !/status of 404/.test(e))).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("/plantes ne la montre pas, même cherchée par son nom", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/plantes?q=${JETON_MASQUEE}`);
+      expect(await page.content()).not.toContain(JETON_MASQUEE);
+      await openAndSettle(page, "/plantes");
+      expect(await page.content()).not.toContain(JETON_MASQUEE);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+});
+
 describe("bilan des requêtes sortantes", () => {
   it("aucune vers un domaine contenant manus, forge ou butterfly-effect", () => {
     const all = [...serverOutbound(), ...browserOutbound];
