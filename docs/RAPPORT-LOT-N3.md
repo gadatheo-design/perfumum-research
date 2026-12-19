@@ -760,7 +760,7 @@ Un script rend le code 3 s'il a signalé ou refusé quelque chose : ce n'est pas
 
 # Section N3c, N3d et N3e — le lot d'articles du 4 mars, les catégories, les valeurs par défaut, les fiches sans contenu, les restes du lot N3b (19.12)
 
-Branche `claude/confident-planck-q8l9k9`, repartie de `main` (`91d1df2` : lots N3a, N3b et L4 fusionnés et appliqués, sauvegarde du 19.12 faite) le 19.12.2026. Pull request en brouillon « Lot N3c, N3d et N3e — articles du 4 mars, catégories, valeurs par défaut, fiches masquées ». Non fusionnée. Les décisions sont celles de Ted (17.12, « je suis tes recommandations » ; 19.12 pour N3e), rangées dans les annexes de `deploy/nettoyage/n3/`.
+Branche `claude/confident-planck-q8l9k9`, repartie de `main` (`91d1df2` : lots N3a, N3b et L4 fusionnés et appliqués, sauvegarde du 19.12 faite) le 19.12.2026. Pull request en brouillon « Lot N3c, N3d et N3e — articles du 4 mars, catégories, valeurs par défaut, fiches masquées » (#31). Non fusionnée. Les décisions sont celles de Ted (17.12, « je suis tes recommandations » ; 19.12 pour N3e), rangées dans les annexes de `deploy/nettoyage/n3/`.
 
 **Une migration, à jouer sur TiDB avant le déploiement** : `deploy/schema/migrations/2026-12-19-lot-n3d-categories.sql`, retour `…-retour.sql`. Elle crée `plantes_masquees` et ajoute une valeur à deux énumérations (« fumée » au rôle d'un couple, « raw_material » au type d'un lien d'article). Aucune donnée écrite. Détail et contrôles plus bas (« La migration »).
 
