@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * Lot N3d, C10 : masquer les fiches de taxon sans contenu (table plantes_masquees).
  *
