@@ -7,6 +7,9 @@ import { SQL } from "drizzle-orm";
 import { CACHE_KEYS, CACHE_TTL, withCache } from "../cache";
 import { QUICK_SEARCH_LIMIT, QUICK_SEARCH_QUERY_MAX, quickSearch } from "../db/recherche-rapide";
 
+/** Le plus grand nombre de résultats que `search.global` rend, toutes catégories ensemble. */
+export const GLOBAL_SEARCH_LIMIT_MAX = 200;
+
 export const searchRouter = router({
   // Recherche de l'en-tête (lot P) : faite par la base, dans les noms, les
   // synonymes et le numéro CAS. Vingt résultats par type au plus, et le total.
@@ -24,7 +27,9 @@ export const searchRouter = router({
       );
     }),
   global: publicProcedure
-    .input(z.object({ query: z.string(), limit: z.number().optional() }))
+    // Une limite a un plafond (lot P) : les pages demandent 10, 30, 50 ou 100. Sans lui, la clé du
+    // cache, qui porte la limite depuis le lot N3d, laissait passer 3,8 Mo pour limit=100000.
+    .input(z.object({ query: z.string(), limit: z.number().int().min(1).max(GLOBAL_SEARCH_LIMIT_MAX).optional() }))
     .query(async ({ ctx, input }) => {
       // Cache les résultats de recherche pendant 1 minute
       return await withCache(
