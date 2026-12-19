@@ -1,6 +1,6 @@
 # Rapport du lot N3 — section N3a : les espèces des matières premières, leurs QID, la seconde application LOTUS
 
-> La section N3b (identifiants et corrections de fiches, 18.12) est à la fin de ce rapport, avec sa propre marche à suivre.
+> La section N3b (identifiants et corrections de fiches, 18.12), puis la section N3c, N3d et N3e (liens du 4 mars, catégories, valeurs par défaut, fiches masquées, restes du lot N3b, 19.12) suivent celle-ci, chacune avec sa marche à suivre.
 
 Branche `claude/confident-planck-q8l9k9`, partie de `main` (`dfa2d14`, lot N2 et ses compléments fusionnés) le 17.12.2026. Pull request en brouillon « Lot N3a — espèces des matières premières, QID vérifiés, cibles LOTUS ». Non fusionnée. Le complément du 17.12 (des QID qui ne sont pas la plante) est sur la même branche : sa section suit « En bref ».
 
@@ -756,3 +756,329 @@ Après la marche à suivre du lot N3a. Chaque script est en `--liste` par défau
 6. **Plus tard, la lecture de E02 seule** (D2), puis l'application suivante de LOTUS : l'aperçu comptera 19 QID sautés.
 
 Un script rend le code 3 s'il a signalé ou refusé quelque chose : ce n'est pas une panne, la sortie dit quoi.
+
+
+# Section N3c, N3d et N3e — le lot d'articles du 4 mars, les catégories, les valeurs par défaut, les fiches sans contenu, les restes du lot N3b (19.12)
+
+Branche `claude/confident-planck-q8l9k9`, repartie de `main` (`91d1df2` : lots N3a, N3b et L4 fusionnés et appliqués, sauvegarde du 19.12 faite) le 19.12.2026. Pull request en brouillon « Lot N3c, N3d et N3e — articles du 4 mars, catégories, valeurs par défaut, fiches masquées » (#31). Non fusionnée. Les décisions sont celles de Ted (17.12, « je suis tes recommandations » ; 19.12 pour N3e), rangées dans les annexes de `deploy/nettoyage/n3/`.
+
+**Une migration, à jouer sur TiDB avant le déploiement** : `deploy/schema/migrations/2026-12-19-lot-n3d-categories.sql`, retour `…-retour.sql`. Elle crée `plantes_masquees` et ajoute une valeur à deux énumérations (« fumée » au rôle d'un couple, « raw_material » au type d'un lien d'article). Aucune donnée écrite. Détail et contrôles plus bas (« La migration »).
+
+**Rien n'a été lancé sur la vraie base.** Les scripts ont tourné sur la base de test, avec des fiches synthétiques. Les lectures du réseau (Wikidata par son service SPARQL, PubChem par PUG REST) ont été faites dans la session, en lecture seule, par `n3b-verifier.mjs` ; leur résultat est versionné en TSV et les scripts n'écrivent que ce que ces fichiers disent.
+
+## En bref (N3c, N3d, N3e)
+
+- **N3c, les liens du 04.03.** `n3-liens-0403.mjs` retire, avec archive, les liens « plante » des 208 articles « retirer » (9 925 liens sur la copie du 14.12), s'ils datent du 04.03 entre 17 h 10 et 17 h 20 (temps universel ; `--fenetre` la déplace). Une ligne d'une autre date est signalée et laissée. Les 80 articles « garder » (188 liens), les liens vers une molécule et les articles ne bougent pas. **`linked_plant_ids` n'est pas touché** : la colonne de texte JSON des articles répète les mêmes liens, c'est le lot N4 (conversion du texte en liens) qui la traitera.
+- **N3d, C1, matières animales (5).** Une fiche de `raw_materials`, catégorie « matiere_animale », reprend nom, nom latin, signature, notes, composition (`plant_molecules` → `raw_material_molecules`) et liens d'articles (type « raw_material », d'où la migration) ; la fiche de plante est ensuite retirée comme une suppression du moteur, archive partout. **Le moteur sait maintenant reporter d'une table vers l'autre** (`reporterVersMatiere`, `fusionner.mjs`) : une seule implémentation, qui sert aussi au cade et aux deux extraits (N3e).
+- **C2, rangs de classification (58)** : masqués par `n3-masquer` (C10), rien n'est supprimé.
+- **C4, nom latin en français (25)** : Wikidata, par le nom français (libellé, alias ou P1843) puis P225, donne une seule réponse de rang espèce pour **20** ; leur binôme est écrit. Les 5 autres sont signalées : quatre « profils » du cannabis (10 à 13) et « Vétiver de Haïti » (750014), qui ne sont pas des taxons.
+- **C5, règne (19)** : `kingdom = 'Plantae'`, si la fiche porte encore la valeur relevée.
+- **C6, nommée par un QID (2)** : ni libellé français ni anglais sur Wikidata pour Q93205201 et Q138685888 : les deux fiches sont **masquées** (raison « C6 »), comme le brief le prévoit.
+- **C8, pyrolyse (476 couples attendus)** : rôle « fumée », notes complétées de « dans sa fumée, selon la source ». La source est reconnue par « pyroly » ; `--liste` compte par source. **Les pages qui affichent une composition** (fiches plante, molécule, variété, tabac, carte des terroirs) montrent ces couples à part, sous « Dans sa fumée, selon la source », après les autres.
+- **C9, valeurs par défaut, décision (a) : vider avec archive.** `n3-defauts.mjs` en `--liste` **est la mesure** que Ted lit avant d'écrire : distribution exacte des points d'ébullition et classe de chaque valeur, radar, statuts, triplets de durées, statuts IUCN. Un point d'ébullition n'est vidé que s'il est celui que le bouton « Enrichir » a calculé (le calcul est recopié et vérifié contre l'original) ; une valeur isolée reste. Les pages disent « non renseigné » (molécule, recette, plante : « Non évalué »).
+- **C10, fiches sans contenu : masquées.** Table `plantes_masquees`, module `server/db/plantesMasquees.ts` : un visiteur ne voit plus une plante masquée dans aucune lecture publique (listes, catalogues, recherches rapide, globale et croisée, cartes, réseaux, plantes d'une molécule ou d'un terroir, comptes) ; son adresse `/plantes/:id` répond 404 ; un administrateur la voit partout, avec la mention « Fiche masquée du site public » et la raison. `n3-masquer.mjs` calcule la règle, sait démasquer ; attendu : environ 3 000 fiches masquées.
+- **N3e, les restes du lot N3b** (`n3-restes-n3b.mjs`, décisions de Ted du 19.12 dans `n3e-decisions.tsv`) : les genres E42, E61, E124 ; la cassie (E151 dans E20, renommée « Vachellia farnesiana ») ; le bigaradier (couples vers le néroli, puis fusion dans E08) ; le Xylopia (59 couples douteux retirés, fusion dans 210018, renommages) ; Q26726 sur le cannabis ; la clé GBIF du pois d'Angole ; deux fusions de molécules et la structure de l'épi-β-santalène ; le cade et les deux extraits vers les matières.
+
+**Ce que le brief ne prévoyait pas, ou que le lot fait autrement :**
+- **Q932729 n'a pas le P225 « Vachellia farnesiana »** mais « Acacia farnesiana » (verdict « écart »). Ted a décidé de garder ce QID sur E20 : le script l'écrit tel quel et la ligne des cibles LOTUS le dit. Wikidata a un élément Q23055981 dont le P225 est « Vachellia farnesiana » (lu au lot N3b) ; rien ne l'écrit.
+- **`plants` n'a ni champ de description ni de nom commun.** Les noms vernaculaires du Xylopia vont dans les notes ; « Bigaradier » n'est écrit nulle part sur E08 (le brief le prévoyait « si la table a un champ de nom commun »).
+- **Le contrôle P225 ignore l'auteur du nom latin** (« Cannabis sativa L. » = « Cannabis sativa ») : `nomSansAuteur` et `memeTaxon`, dans `n3b-commun.mjs`. Il ignorait déjà le « × » et la casse.
+- **Le Xylopia ne porte pas de QID de taxon sur la matière** : avant de fondre 690128 dans 210018, son QID (celui du taxon, porté par E155) est vidé, archivé, pour que la fusion ne le pose pas sur une matière rattachée (règle du lot N3a).
+- **Le masquage regarde plus de contenus que le brief** : aussi la signature olfactive, les liens de la littérature non retirés, les matières premières tirées de la plante, les recettes par une matière, et les terroirs. Ces critères ne font que garder publiques des fiches qui ont quelque chose à montrer ; le compte masqué sera un peu plus bas que si l'on suivait le brief à la lettre.
+- **Les cinq cultivars de `n2-a-examiner`** (2010800 à 2010802, 2100364, 2100365) sont écrits dans le script : ce fichier n'est pas dans le dépôt.
+- **Un administrateur voit les fiches masquées partout**, pages publiques comprises (`masquerPour(ctx.user)`) : c'est ce qui permet d'ouvrir une fiche masquée depuis l'administration, qui appelle souvent des procédures publiques.
+
+## Commit par commit (N3c, N3d, N3e)
+
+| Commit | Ce qui est fait | Vérification |
+|---|---|---|
+| `d9b0872` | Les annexes : `n3-lot-0403-articles.tsv` (288 articles : 208 « retirer », 80 « garder ») et `C-categories.tsv`, recopiées du brief sans changement ; `n3e-decisions.tsv` range les décisions du 19.12, une ligne par action. | Relues contre le brief ; 208 articles et 9 925 liens « retirer », 80 et 188 « garder ». |
+| `d94e414` | Test rouge de la migration (`server/nettoyage-n3d-migration.test.ts`) : la table, les deux valeurs, aucune valeur perdue, le retour ne retire que la table ; schéma Drizzle et carte des références. | Échoue : rien n'existe. |
+| `c5e1d40` | La migration et son retour ; `plantesMasquees` dans `drizzle/schema-modules/nettoyage.ts` ; la carte range `plantes_masquees` parmi les tables de travail et sait qu'un lien d'article peut viser une matière. | Test vert ; `pnpm carte-des-references --verifier`, `pnpm tables-lues` ; migration jouée par `pnpm test:db:load`. |
+| `72b948f` | `n3b-verifier.mjs`, parties « n3e » (`n3e-verifies.tsv` : les QID jugés par P225 et P105, la structure du CID 11106484) et « categories » (`n3d-categories-verifiees.tsv` : C4, C6). Réponses enregistrées dans `server/test-support/n3b/`, tests qui les rejouent. | Verts. **Règle 9** : comme au lot N3b, ces tests sont dans le commit de la lecture, leurs fichiers de réponses n'existent qu'après elle. |
+| `599536a` | Tests rouges de N3e (`server/nettoyage-n3e.test.ts`) : genre renommé avec son QID, cassie, bigaradier (déplacement puis fusion), Xylopia, nom avec auteur, clé GBIF, deux fusions de molécules, une structure, report molécule → matière avec une recette. | Échoue : script absent. |
+| `dad508a` | `nomSansAuteur`, `memeTaxon` (`n3b-commun.mjs`) : l'auteur du nom, le « × » et les marques de rang ne comptent pas. | Test vert. |
+| `f7177b5` | Moteur : `fusionner` et `supprimer` prennent l'origine de l'archive ; `reporterVersMatiere` (fiche → matière : recettes, liens d'articles, plantes, composition reportés, le reste archivé puis retiré, puis la fiche) ; `retirerLignes` (des couples choisis, avec leurs sources et leurs liens). Le masque d'une fiche absorbée est retiré, pas redirigé. | Tests du moteur verts. |
+| `1f81476` | Cibles LOTUS : Q2367288 → E42, Q134428 → E61, Q2261600 → E124 ; la ligne Q932729 → E20 dit la fusion et le QID gardé. | Tests des cibles verts. |
+| `616dcbb` | `n3-restes-n3b.mjs`. Une étape dont une ligne est signalée n'est pas appliquée. | Les tests de `599536a` passent. |
+| `65d4801` | Test rouge du retrait des liens du 04.03 (`server/nettoyage-n3c.test.ts`). | Échoue : script absent. |
+| `9987c66` | `n3-liens-0403.mjs`. | Vert. |
+| `7dad3c2` | Tests rouges de `n3-categories` (`server/nettoyage-n3d.test.ts`) : C1 avec sa composition et son article, C4 d'après la réponse rejouée, C5, C6 nommée ou masquée, C8. | Échoue : script absent. |
+| `6dca95b` | `n3-categories.mjs` ; `masques.mjs` (masquer, démasquer avec archive), partagé avec `n3-masquer`. | Vert. |
+| `a8fbe4f` | Tests rouges du rôle « fumée » dans les pages (`shared/roleDuCouple.ts`, composant, ordre des couples). | Échouent. |
+| `a50a6a1` | `shared/roleDuCouple.ts`, `client/src/components/RoleDuCouple.tsx` ; fiches plante, molécule, variété, tabac, carte des terroirs ; `couplesParPages` et la liste de repli des tabacs rangent ces couples en dernier. | Verts. |
+| `d77ec4a` | Tests rouges de C9 (`server/nettoyage-n3-defauts.test.ts`, `shared/valeursRenseignees`, garde-fou « lot N3d, C9 »). | Échouent. |
+| `c46e206` | `n3-defauts.mjs` ; `estimatePropertiesFromProfile` exportée pour vérifier que le script la recopie exactement. | Verts. |
+| `fa77d8d` | Pages : le point d'ébullition garde sa case, « non renseigné » ; la recette ne remet plus 15 / 45 / 120 à la place d'une durée absente, la courbe ne se dessine qu'avec les trois ; la plante sans statut IUCN dit « Non évalué ». | Unitaire et Chromium verts. |
+| `5c3b760` | Tests rouges de C10 : `server/plantes-masquees.test.ts` (une plante d'essai vue par 51 procédures publiques ; masquée, par aucune, et les comptes baissent d'une fiche), `server/plantes-masquees-adresse.test.ts` (404 / 200), `server/nettoyage-n3-masquer.test.ts`, garde-fou « lot N3d, C10 ». | Échouent. |
+| `09d85b3` | Le test lisait le jeton dans la saisie que `search.rapide` et `search.global` répètent : il lit leur partie « plantes ». | — |
+| `3d502a5` | `server/db/plantesMasquees.ts` et les filtres de toutes les lectures publiques (liste dans le commit). La condition de la recherche globale, suite de OR, est mise entre parenthèses (sinon NOT EXISTS ne portait que sur le dernier terme). | `plantes-masquees.test.ts` 5/5. |
+| `84e9298` | 404 pour `/plantes/:id` d'une fiche masquée (`server/_core/plantesMasqueesAdresse.ts`, repli de `static.ts` et `vite.ts` qui garde le statut posé) ; mention dans `/admin/plantes` (badge « Masquée », filtre « Masquées du site public ») et sur la fiche. | `plantes-masquees-adresse.test.ts` 10/10. |
+| `08e7822` | `n3-masquer.mjs`. | `nettoyage-n3-masquer.test.ts` 4/4. |
+| `6bc6665` | Garde-fou : le 404 et la liste se vérifient avec un visiteur sans cookie (le contexte principal est administrateur) ; un cas de plus, l'administrateur voit la fiche et la mention ; le texte affiché est lu, pas le code de la page. | 5/5 dans Chromium. |
+| `558debf` | `tables-lues-par-main.tsv` refait. | `pnpm tables-lues --verifier`. |
+| `771a3ad` | `n3-qid-natures.tsv` refait sur Wikidata : les trois genres ajoutés aux cibles en `1f81476` y manquaient (test unitaire en échec). Les 219 autres lignes sont identiques. | `nettoyage-n3-qid-natures.test.ts` 7/7. |
+| `9cf1e81` | `n3-masquer.mjs` : ligne `#!/usr/bin/env node`. | — |
+| `5d1f19b` | Le test des cibles LOTUS du lot N3a (« aucune fiche E ne reçoit un taxon dont le P225 n'est pas son binôme ») voyait les trois genres comme des écarts dès que `n3-qid-natures.tsv` les a connus : « Bursera » n'est pas « Bursera spp ». Il les admet seulement si `n3e-decisions.tsv` nomme ce QID pour cette fiche, si `n3e-verifies.tsv` l'a vérifié au rang genre et si le nom de la fiche est « <genre> sp(p) », et vérifie que ce sont exactement ces trois. | `nettoyage-n3-lotus-cibles.test.ts` 12/12. |
+| `6390520` | Garde-fou C9 : une molécule et une recette copiées sous un identifiant neuf, vidées, retirées après ; `molecules.getById` et `recettes.getById` gardent leur réponse cinq minutes, et d'autres cas ouvrent la molécule 1 et la recette 1 avant celui-ci. | `pnpm test:standalone` 163/163. |
+| `63a90f3` | Test rouge : `search.global` refuse une limite au-delà de 200 (`server/reponses-bornees.test.ts`). Le workflow « Poids des réponses » échouait sur la pull request : 3,77 Mo pour `limit=100000` sur la base à l'échelle. La limite n'avait pas de plafond ; la clé du cache l'ignorait, et cette demande recevait la réponse d'une limite de 50. Depuis que la clé porte la limite (`3d502a5`), le défaut se voit. | Échoue : la procédure accepte toute limite. |
+| `17e1d77` | `search.global` : limite entière de 1 à 200 (`GLOBAL_SEARCH_LIMIT_MAX`) ; les pages demandent 10, 30, 50 ou 100. | `reponses-bornees.test.ts` vert ; `pnpm test:poids` sur la base à l'échelle, puis avec `TEST_DB_COUPLES_FACTEUR=5`. |
+| (ce commit) | Ce rapport, CLAUDE.md. | — |
+
+## Vérifications (N3c, N3d, N3e)
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` | 2 391 réussis, 1 ignoré (190 fichiers) |
+| `pnpm test:nettoyage` (base de test rechargée) | 86 sur 86 (13 fichiers) |
+| `pnpm test:litterature` (base de test rechargée) | 57 sur 57 |
+| `pnpm test:smoke` (base de test rechargée) | 151 sur 151 (16 fichiers, dont `plantes-masquees.test.ts` et `fiches-masquees.test.ts`) |
+| `pnpm test:standalone` (garde-fou dans Chromium, puis garde de l'administration) | 163 sur 163 (garde-fou 154 dont les cinq cas « lot N3d », garde de l'administration 9) |
+| `pnpm test:poids` (base à l'échelle, `POIDS_EXIGER_ECHELLE=1`, puis `TEST_DB_COUPLES_FACTEUR=5`), après `17e1d77` | 66 réussis et 1 ignoré, puis 67 sur 67 ; avant, le workflow échouait sur `search.global` (3,77 Mo) |
+| `pnpm check` | sans erreur |
+| `pnpm build:standalone` | réussie |
+| `pnpm carte-des-references --verifier`, `pnpm tables-lues --verifier` | à jour (`tables-lues-par-main.tsv` refait au commit `558debf`) |
+| `n3-qid-natures.mjs` sans `--ecrire` (Wikidata, 19.12) | identique au fichier versionné, sauf les trois genres qui y manquaient (ajoutés, `771a3ad`) |
+| Les cinq scripts en `--liste` sur la base de test, avec les vrais fichiers | tournent sans erreur ; les fiches réelles sont absentes de la base de test, donc signalées (`n3-restes-n3b` 20, `n3-liens-0403` 288 articles, `n3-categories` 51, `n3-masquer` 63) ; `n3-defauts` ne trouve rien à vider |
+
+Deux tests du lot N3a ont échoué en cours de route et sont corrigés : `n3-qid-natures.tsv` n'avait pas les trois genres ajoutés aux cibles (`771a3ad`), puis la règle « P225 = binôme » les voyait comme des écarts (`5d1f19b`). Dans le garde-fou, deux cas ont d'abord échoué pour des raisons de test, pas de page : C10 ouvrait la fiche masquée avec le contexte administrateur (`6bc6665`), et C9 lisait une réponse gardée cinq minutes en cache par `molecules.getById` et `recettes.getById`, d'autres cas ayant ouvert la molécule 1 et la recette 1 avant lui (`6390520` : une molécule et une recette à lui).
+
+## La migration (TiDB, avant le déploiement)
+
+Le code se passe de la table tant qu'elle n'existe pas : aucune plante n'est alors masquée. Mais `n3-categories` (C6, C8) et `n3-masquer` en ont besoin, et `--appliquer` de C1 et du cade a besoin de « raw_material ». **Avant de la jouer**, vérifier que les deux colonnes ne portent aucune valeur hors de la liste que la migration réécrit (`MODIFY … enum(…)` échouerait, ou viderait la valeur) :
+
+```sql
+SELECT role, COUNT(*) FROM plant_molecules GROUP BY role;
+-- attendu : majeur, secondaire, trace, variable, NULL — rien d'autre
+SELECT entity_type, COUNT(*) FROM bibliography_entity_links GROUP BY entity_type;
+-- attendu : molecule, plant, variety, terroir, recette, region, accord, civilization — rien d'autre
+SHOW CREATE TABLE plant_molecules;
+SHOW CREATE TABLE bibliography_entity_links;
+```
+
+Puis le fichier entier (il se rejoue sans effet), et après :
+
+```sql
+SHOW CREATE TABLE plantes_masquees;      -- plant_id, raison, origine, masquee_le
+SELECT COUNT(*) FROM plantes_masquees;   -- 0
+SHOW COLUMNS FROM plant_molecules LIKE 'role';                  -- …,'fumée'
+SHOW COLUMNS FROM bibliography_entity_links LIKE 'entity_type'; -- …,'raw_material'
+```
+
+Le retour supprime `plantes_masquees` et son contenu (toutes les plantes redeviennent visibles) ; les deux valeurs ajoutées restent, TiDB ne retire pas une valeur d'énumération.
+
+## N3c : ce que dira `n3-liens-0403` en `--liste`
+
+Une ligne par article de l'annexe : décision, liens « plante » trouvés, dans la fenêtre, hors fenêtre, liens d'un autre type (gardés), état. Puis la première et la dernière date vues pour les articles « retirer » : **elles doivent tomber le 04.03 entre 17 h 14 et 17 h 16 (UTC)**. Si elles sont décalées d'une ou deux heures (la copie du 14.12 a pu être lue dans un autre fuseau), relancer avec `--fenetre=2026-03-04T15:10,2026-03-04T15:20` (par exemple) : rien n'est retiré hors de la fenêtre. Attendu : un peu moins de 9 925 liens dans la fenêtre (les fusions et suppressions du lot N2 en ont retiré), aucun hors fenêtre, 200 liens « molécule » gardés.
+
+## N3d : `n3-categories`
+
+`n3d-categories-verifiees.tsv` en entier (lecture de Wikidata du 19.12) :
+
+| Cat. | Fiche | Nom | Valeur actuelle | Retenue | Verdict | Preuve |
+|---|---|---|---|---|---|---|
+| C4 | 10 | Profil VENT / clair | Cannabis sativa (profil terpénique) |  | signaler | aucun taxon de Wikidata ne porte le nom français « Profil VENT / clair » |
+| C4 | 11 | Profil BOIS / structure | Cannabis sativa (profil terpénique) |  | signaler | aucun taxon de Wikidata ne porte le nom français « Profil BOIS / structure » |
+| C4 | 12 | Profil FEUILLE / vert | Cannabis sativa (profil terpénique) |  | signaler | aucun taxon de Wikidata ne porte le nom français « Profil FEUILLE / vert » |
+| C4 | 13 | Profil DISPARITION / trace | Cannabis sativa (profil terpénique) |  | signaler | aucun taxon de Wikidata ne porte le nom français « Profil DISPARITION / trace » |
+| C4 | 750014 | Vétiver de Haïti | Chrysopogon zizanioides (écotype Haïti) |  | signaler | aucun taxon de Wikidata ne porte le nom français « Vétiver de Haïti » |
+| C4 | 2010029 | Rosier de Boursault | Rosier de Boursault | Rosa ×lheritieranea | écrire | « Rosier de Boursault » (fr) : Q3442654 « Rosier de Boursault », P225 « Rosa ×lheritieranea », rang nothoespèce, taxon, règne Plantae |
+| C4 | 2070209 | Cyprès de Chine | Cyprès de Chine | Cupressus funebris | écrire | « Cyprès de Chine » (fr) : Q149709 « Cyprès de Chine », P225 « Cupressus funebris », rang espèce, taxon, règne Plantae |
+| C4 | 2070210 | Cyprès de Gowen | Cyprès de Gowen | Cupressus goveniana | écrire | « Cyprès de Gowen » (fr) : Q287544 « Cyprès de Gowen », P225 « Cupressus goveniana », rang espèce, taxon, règne Plantae |
+| C4 | 2070212 | Cyprès de Baker | Cyprès de Baker | Cupressus bakeri | écrire | « Cyprès de Baker » (fr) : Q458366 « Cyprès de Baker », P225 « Cupressus bakeri », rang espèce, taxon, règne Plantae |
+| C4 | 2070215 | Cyprès du Bhoutan | Cyprès du Bhoutan | Cupressus cashmeriana | écrire | « Cyprès du Bhoutan » (fr) : Q917216 « Cyprès du Bhoutan », P225 « Cupressus cashmeriana », rang espèce, taxon, règne Plantae |
+| C4 | 2070216 | Cyprès de Lambert | Cyprès de Lambert | Cupressus macrocarpa | écrire | « Cyprès de Lambert » (fr) : Q1137183 « Cyprès de Lambert », P225 « Cupressus macrocarpa », rang espèce, taxon, règne Plantae |
+| C4 | 2070218 | Cyprès de Leyland | Cyprès de Leyland | Cupressus ×leylandii | écrire | « Cyprès de Leyland » (fr) : Q1290970 « Cyprès de Leyland », P225 « Cupressus ×leylandii », rang espèce, taxon, règne Plantae |
+| C4 | 2070219 | Cyprès du Portugal | Cyprès du Portugal | Cupressus lusitanica | écrire | « Cyprès du Portugal » (fr) : Q1308561 « Cyprès du Portugal », P225 « Cupressus lusitanica », rang espèce, taxon, règne Plantae |
+| C4 | 2070221 | Cyprès de l'Himalaya | Cyprès de l'Himalaya | Cupressus torulosa | écrire | « Cyprès de l'Himalaya » (fr) : Q1619002 « Cyprès de l'Himalaya », P225 « Cupressus torulosa », rang espèce, taxon, règne Plantae |
+| C4 | 2070223 | Cyprès du Tassili | Cyprès du Tassili | Cupressus dupreziana | écrire | « Cyprès du Tassili » (fr) : Q1887955 « Cyprès du Tassili », P225 « Cupressus dupreziana », rang espèce, taxon, règne Plantae |
+| C4 | 2100239 | Épicéa bleu | Épicéa bleu | Picea pungens | écrire | « Épicéa bleu » (fr) : Q146025 « Épicéa bleu », P225 « Picea pungens », rang espèce, taxon, règne Plantae |
+| C4 | 2100249 | Épicéa de Sibérie | Épicéa de Sibérie | Picea obovata | écrire | « Épicéa de Sibérie » (fr) : Q1137607 « Épicéa de Sibérie », P225 « Picea obovata », rang espèce, taxon, règne Plantae |
+| C4 | 2100250 | Épicéa d'Orient | Épicéa d'Orient | Picea orientalis | écrire | « Épicéa d'Orient » (fr) : Q1145286 « Épicéa d'Orient », P225 « Picea orientalis », rang espèce, taxon, règne Plantae |
+| C4 | 2100256 | Épicéa de Schrenk | Épicéa de Schrenk | Picea schrenkiana | écrire | « Épicéa de Schrenk » (fr) : Q2093561 « Épicéa de Schrenk », P225 « Picea schrenkiana », rang espèce, taxon, règne Plantae |
+| C4 | 2100285 | Pistachier térébinthe | Pistachier térébinthe | Pistacia terebinthus | écrire | « Pistachier térébinthe » (fr) : Q63045 « Pistachier térébinthe », P225 « Pistacia terebinthus », rang espèce, taxon, règne Plantae |
+| C4 | 2130263 | Thuya de Corée | Thuya de Corée | Thuja koraiensis | écrire | « Thuya de Corée » (fr) : Q1196569 « Thuya de Corée », P225 « Thuja koraiensis », rang espèce, taxon, règne Plantae |
+| C4 | 2130264 | Thuya du Japon | Thuya du Japon | Thuja standishii | écrire | « Thuya du Japon » (fr) : Q1683350 « Thuya du Japon », P225 « Thuja standishii », rang espèce, taxon, règne Plantae |
+| C4 | 2130265 | Thuya du Sichuan | Thuya du Sichuan | Thuja sutchuenensis | écrire | « Thuya du Sichuan » (fr) : Q1969504 « Thuya du Sichuan », P225 « Thuja sutchuenensis », rang espèce, taxon, règne Plantae |
+| C4 | 2160003 | Ginseng américain | Ginseng américain | Panax quinquefolius | écrire | « Ginseng américain » (fr) : Q2737217 « Ginseng américain », P225 « Panax quinquefolius », rang espèce, taxon, règne Plantae |
+| C4 | 2160079 | Vacoa des Hauts | Vacoa des Hauts | Pandanus purpurascens | écrire | « Vacoa des Hauts » (fr) : Q3553141 « Vacoa des Hauts », P225 « Pandanus purpurascens », rang espèce, taxon, règne Plantae |
+| C6 | 2040069 | Q93205201 | Q93205201 |  | masquer | Q93205201, P225 « Pinus × transamericana », rang espèce, taxon, règne Plantae ; ni libellé français ni anglais |
+| C6 | 2070206 | Q138685888 | Q138685888 |  | masquer | Q138685888, P225 « Cupressus majestica », rang espèce, taxon, règne Plantae ; ni libellé français ni anglais |
+
+En `--liste` : une section par catégorie. C1 : les cinq fiches, chacune avec ce qui sera reporté vers la matière (couples, liens d'articles) et ce qui sera retiré. C4 : 20 « à écrire », 5 « signalée » ; pour chaque binôme écrit, une autre fiche qui porte déjà ce nom latin est dite (« doublon possible, Ted tranche ») — plusieurs cyprès et épicéas peuvent exister déjà sous leur binôme. C5 : 19. C6 : 2 masquées. C8 : le compte par source (476 attendus : 456 de l'article de 2022 sur la pyrolyse du tabac, 18 « pyrolyse », 1 « Pyrolyse tabac caporal », 1 « Pyrolyse lignine bois fumage »). Une fiche qui ne porte plus la valeur relevée est signalée, pas écrite.
+
+## C9 : la mesure des valeurs par défaut (ce que Ted lit avant d'écrire)
+
+`node deploy/nettoyage/n3-defauts.mjs` (sans option) n'écrit rien et affiche :
+- **Points d'ébullition** : le nombre renseigné, combien entre 180 et 219 °C, les 15 valeurs les plus fréquentes, puis chaque valeur classée :
+  - « générée » : la valeur que rend le calcul du bouton « Enrichir » (`estimatePropertiesFromProfile`, `server/db/scientific-data.ts`) pour le nom et le profil d'aujourd'hui, ou pour un profil sans mot-clé (base 200 °C plus un écart de −20 à +19 tiré du nom) → **vidée** ;
+  - « générée (dictionnaire) » : la valeur du petit dictionnaire de ce calcul, trouvée par une partie du nom (« pyrazine » pour toute pyrazine) → **vidée** ;
+  - « dictionnaire, nom exact » : la molécule porte le nom de l'entrée → gardée ;
+  - « à examiner » : la valeur d'une autre base de profil (le profil a pu changer depuis) → gardée, dix exemples ;
+  - « gardée » : rien de tout cela ; une valeur isolée entre 180 et 219 peut être vraie.
+- **Radar** : les molécules à 50 sur les six axes (→ les six vidés) ; celles qui ont un axe à 50 parmi d'autres valeurs restent.
+- **Statuts** : `molecules.status` et `molecules.validation_status`, `plants.validation_status` et `plants.status`, chacun par valeur, et combien de « validé » sans `validated_by` (→ « draft » ou « brouillon »). Le brief nommait `molecules.status` et `plants.validation_status` ; ce sont les deux autres colonnes que les pages lisent, et elles portent le même défaut : les quatre sont traitées.
+- **Recettes** : les triplets de durées (tête / cœur / fond) les plus fréquents, et combien portent exactement 15 / 45 / 120 (→ vidées ; un autre triplet reste).
+- **Plantes** : le statut IUCN par valeur (NE → vidé).
+
+Attendu d'après la copie du 14.12 : 7 115 points d'ébullition sur 7 472 entre 180 et 219 °C ; 7 245 radars à 50 × 6 ; 7 201 molécules « validated » sans valideur ; 460 recettes sur 492 à 15 / 45 / 120 ; 3 517 plantes « NE » ; 475 plantes « valide » sans valideur. **Si la classe « générée » ne couvre pas l'essentiel des 7 115, ne pas appliquer** : coller la sortie à Cowork, c'est que le calcul a changé depuis leur génération.
+
+`--appliquer` : une fiche à la fois, dans une transaction, la ligne entière copiée dans `archive_valeurs` (une ligne par fiche), puis un `UPDATE` conditionné aux valeurs lues. **Ne pas relancer « Enrichir » (`/admin`) ensuite** : il regénère un point d'ébullition pour toute molécule qui n'en a pas.
+
+## C10 : `n3-masquer`
+
+En `--liste` : plantes dans la base, déjà masquées (toutes raisons, dont les deux C6), candidates (importées de Wikidata, rangs C2, cultivars), à masquer par raison, à démasquer, **plantes publiques après**, dix exemples, et les fiches signalées (un rang C2 ou un cultivar qui a un contenu n'est pas masqué ; Ted tranche). Attendu : environ 3 000 à masquer, environ 750 plantes publiques après. Le compte dépend de l'ordre : `n3-liens-0403` retire des liens d'articles, ce qui laisse plus de fiches sans contenu ; c'est pourquoi `n3-masquer` passe en dernier.
+
+Relancé, le script recalcule : une fiche qu'il avait masquée et qui a reçu un contenu est démasquée, sa ligne archivée d'abord. `--demasquer` retire toutes ses lignes (raisons C10 et C2), archivées, et laisse celles de C6.
+
+Ce qu'un visiteur ne voit plus d'une plante masquée : listes et catalogues (`/plantes`, conservation, familles, facettes), recherches rapide, globale, croisée et suggestions, cartes, réseaux et graphes, plantes d'une molécule, d'un terroir ou d'un parcours, comptes (familles, tableau de bord, parcours, certification, menu), détail (`plantStatistics.getPlantWithDetails` rend `null`), et l'adresse `/plantes/:id` (404, « Plante non trouvée »). **Plan du site et exports** : l'application ne sert pas de plan du site, et les exports de plantes (`importExport.exportPlantesCSV`…) sont réservés à l'administration ; il n'y avait rien à filtrer. Le vérificateur (`verifier-tidb`) garde ses comptes : la condition de `verifiableQueries` ne vient qu'à la demande.
+
+## N3e : `n3-restes-n3b`
+
+`n3e-decisions.tsv` (une ligne par action, dans l'ordre où elles se font) :
+
+| Étape | Action | Fiche | Vers | Champ | Valeur | QID | Raison |
+|---|---|---|---|---|---|---|---|
+| 1 | renommer genre | plants 3030025 |  | name | Bursera (genre) | Q2367288 | E42 : fiche du genre Bursera (décision de Ted, 19.12) |
+| 1 | renommer genre | plants 3030044 |  | name | Copaifera (genre) | Q134428 | E61 : fiche du genre Copaifera (décision de Ted, 19.12) |
+| 1 | renommer genre | plants 3030107 |  | name | Protium (genre) | Q2261600 | E124 : fiche du genre Protium (décision de Ted, 19.12) |
+| 2 | fusionner | plants 3030134 | 3030003 |  |  |  | cassie : E151 (Vachellia farnesiana) est la même espèce que E20 (décision de Ted, 19.12) |
+| 2 | renommer espèce | plants 3030003 |  | name, latin_name | Vachellia farnesiana | Q932729 | E20 : le nom accepté ; QID gardé (décision de Ted, 19.12) |
+| 3 | déplacer les couples | plants 420001 | 690175 | plant_molecules |  |  | bigaradier : ses couples sont ceux du néroli (690175) (décision de Ted, 19.12) |
+| 3 | fusionner | plants 420001 | 3000009 |  |  |  | bigaradier : la plante Citrus × aurantium, doublon de E08 (décision de Ted, 19.12) |
+| 4 | retirer les couples | plants 690128 |  | plant_molecules | KNApSAcK ; sans source ; enrichment |  | Xylopia : 59 couples douteux, venus du nom latin faux « Piper nigrum » (décision de Ted, 19.12) |
+| 4 | fusionner | plants 690128 | 210018 |  |  |  | Xylopia : 690128 et 210018 sont le fruit de Xylopia aethiopica (décision de Ted, 19.12) |
+| 4 | renommer matière | plants 210018 |  | name | Xylopia aethiopica (fruit) |  | Xylopia : le nom botanique d'abord (décision de Ted, 19.12) |
+| 4 | noms vernaculaires | plants 210018 |  | notes | Noms vernaculaires : poivre de Selim, poivre de Guinée, kani. |  | Xylopia : les noms vernaculaires dans la description (décision de Ted, 19.12) |
+| 4 | renommer matière | plants 480018 |  | name | Aframomum melegueta (graines, maniguette) |  | « poivre de Guinée » désigne aussi la maniguette (décision de Ted, 19.12) |
+| 5 | poser le QID | plants 330001 |  | wikidata_qid | Q26726 | Q26726 | cannabis : P225 « Cannabis sativa », sans l'auteur du nom latin (décision de Ted, 19.12) |
+| 6 | corriger | plants 2100136 |  | gbif_id | 7587087 |  | pois d'Angole : 2960386 → 7587087, Cajanus cajan ACCEPTED (décision de Ted, 19.12) |
+| 7 | fusionner | molecules 1993320 | 2054822 |  |  |  | Humulone dans (+)-humulone (décision de Ted, 19.12) |
+| 7 | fusionner | molecules 2054098 | 2054156 |  |  |  | (E)-α-bisabolène dans (E)-alpha-bisabolene (décision de Ted, 19.12) |
+| 7 | structure PubChem | molecules 1050026 |  | structure | CID 11106484 |  | Épi-β-santalène : nom gardé, structure du CID 11106484, CAS vidé (décision de Ted, 19.12) |
+| 8 | reporter vers les matières | molecules 570071 | Juniperus oxycedrus | huile_essentielle | Huile de cade |  | le cade est une huile, pas une molécule ; plante : Juniperus oxycedrus si la fiche existe (décision de Ted, 19.12) |
+| 8 | reporter vers les matières | molecules 2293426 |  | autre | Gynostemma Extract |  | un extrait rangé parmi les molécules (décision de Ted, 19.12) |
+| 8 | reporter vers les matières | molecules 2353321 |  | autre | Flaxseeds extract |  | graines de lin : un extrait rangé parmi les molécules (décision de Ted, 19.12) |
+
+`n3e-verifies.tsv` (Wikidata et PubChem, 19.12) :
+
+| Étape | Fiche | QID ou CID | Champ | Valeur | Verdict | Preuve |
+|---|---|---|---|---|---|---|
+| 1 | 3030025 | Q2367288 | wikidata_qid | Q2367288 | ok | Q2367288 « Bursera », P225 « Bursera », rang genre, taxon, règne Plantae : juste pour « Bursera » |
+| 1 | 3030044 | Q134428 | wikidata_qid | Q134428 | ok | Q134428 « Copaifera », P225 « Copaifera », rang genre, taxon, règne Plantae : juste pour « Copaifera » |
+| 1 | 3030107 | Q2261600 | wikidata_qid | Q2261600 | ok | Q2261600 « Protium », P225 « Protium », rang genre, taxon, règne Plantae : juste pour « Protium » |
+| 2 | 3030003 | Q932729 | wikidata_qid | Q932729 | écart | Q932729 « Acacia farnesiana », P225 « Acacia farnesiana », rang espèce, taxon, règne Plantae : P225 ≠ « Vachellia farnesiana » |
+| 5 | 330001 | Q26726 | wikidata_qid | Q26726 | ok | Q26726 « chanvre cultivé », P225 « Cannabis sativa », rang espèce, taxon, règne Plantae : juste pour « Cannabis sativa » |
+| 7 | 1050026 | CID 11106484 | pubchem_cid | 11106484 | écrire | PubChem CID 11106484 « (-)-epi-beta-Santalene » |
+| 7 | 1050026 | CID 11106484 | inchi_key | PGBNIHXXFQBCPU-QLFBSQMISA-N | écrire | PubChem CID 11106484 « (-)-epi-beta-Santalene » |
+| 7 | 1050026 | CID 11106484 | inchi | InChI=1S/C15H24/c1-11(2)6-5-9-15(4)12(3)13-7-8-14(15)10-13/h6,13-14H,3,5,7-10H2,1-2,4H3/t13-,14+,15-/m1/s1 | écrire | PubChem CID 11106484 « (-)-epi-beta-Santalene » |
+| 7 | 1050026 | CID 11106484 | smiles | CC(=CCC[C@]1([C@H]2CC[C@H](C2)C1=C)C)C | écrire | PubChem CID 11106484 « (-)-epi-beta-Santalene » |
+| 7 | 1050026 | CID 11106484 | formula | C15H24 | écrire | PubChem CID 11106484 « (-)-epi-beta-Santalene » |
+| 7 | 1050026 | CID 11106484 | chemicalFormula | C15H24 | écrire | PubChem CID 11106484 « (-)-epi-beta-Santalene » |
+| 7 | 1050026 | CID 11106484 | molecularWeight | 204 | écrire | PubChem CID 11106484 « (-)-epi-beta-Santalene » |
+| 7 | 1050026 | CID 11106484 | exact_mass | 204.187801 | écrire | PubChem CID 11106484 « (-)-epi-beta-Santalene » |
+| 7 | 1050026 | CID 11106484 | iupac_name | (1S,2S,4R)-2-methyl-3-methylidene-2-(4-methylpent-3-enyl)bicyclo[2.2.1]heptane | écrire | PubChem CID 11106484 « (-)-epi-beta-Santalene » |
+| 7 | 1050026 | CID 11106484 | cas_number |  | vider | décision de Ted (19.12) : le CAS de la fiche n'est pas celui de cette structure |
+
+En `--liste` : une section par étape, chaque ligne « à écrire », « déjà » ou « signalée », avec le détail de l'opération : pour une fusion, les lignes reportées table par table ; pour le déplacement du bigaradier, le nombre de couples, dont ceux déjà sur 690175 (gardés, complétés), et le compte par source ; pour le retrait du Xylopia, les couples par source (59 attendus : KNApSAcK, sans source, « enrichment ») ; pour un report vers les matières, la plante trouvée (pour le cade, *Juniperus oxycedrus* s'il y a une seule fiche de ce nom latin ; sinon, sans plante, et la ligne le dit), ce qui est reporté et ce qui est retiré. **Une étape dont une ligne est signalée n'est pas appliquée**, ses autres lignes non plus (un déplacement manqué changerait ce que la fusion emporte). Pour Q26726, les autres fiches qui le portent doivent être celles que sa ligne de cibles lit (variétés, profils), sinon la ligne est signalée.
+
+## Requêtes à rejouer sur une copie de la vraie base (N3c, N3d, N3e)
+
+```sql
+-- 1. N3c : la fenêtre du 04.03 (UTC) et les liens des articles « retirer »
+SELECT MIN(created_at), MAX(created_at), COUNT(*) FROM bibliography_entity_links
+ WHERE entity_type = 'plant' AND created_at >= '2026-03-04 00:00:00' AND created_at < '2026-03-05 00:00:00';
+SELECT DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') AS minute, COUNT(*) FROM bibliography_entity_links
+ WHERE entity_type = 'plant' AND created_at >= '2026-03-04 00:00:00' AND created_at < '2026-03-05 00:00:00'
+ GROUP BY minute ORDER BY COUNT(*) DESC LIMIT 10;
+
+-- 2. C1, C5, C6 : les fiches telles qu'elles sont
+SELECT id, name, latin_name, kingdom FROM plants
+ WHERE id IN (480025, 480026, 480027, 510006, 510007, 2040069, 2070206);
+
+-- 3. C8 : les couples d'une source sur la pyrolyse
+SELECT source, COUNT(*) FROM plant_molecules WHERE LOWER(source) LIKE '%pyroly%' GROUP BY source ORDER BY COUNT(*) DESC;
+
+-- 4. C9 : la mesure (n3-defauts en --liste la donne entière)
+SELECT boilingPoint, COUNT(*) FROM molecules WHERE boilingPoint IS NOT NULL GROUP BY boilingPoint ORDER BY COUNT(*) DESC LIMIT 20;
+SELECT COUNT(*) FROM molecules WHERE radar_intensity = 50 AND radar_freshness = 50 AND radar_warmth = 50
+ AND radar_sweetness = 50 AND radar_spiciness = 50 AND radar_earthiness = 50;
+SELECT status, validation_status, validated_by IS NULL AS sans_valideur, COUNT(*) FROM molecules GROUP BY 1, 2, 3;
+SELECT duree_tete_min, duree_coeur_min, duree_fond_min, COUNT(*) FROM recettes GROUP BY 1, 2, 3 ORDER BY COUNT(*) DESC LIMIT 10;
+SELECT conservation_status, COUNT(*) FROM plants GROUP BY conservation_status;
+SELECT validation_status, status, validated_by IS NULL AS sans_valideur, COUNT(*) FROM plants GROUP BY 1, 2, 3;
+
+-- 5. C10 : les candidates et ce qui les garderait publiques
+SELECT COUNT(*) FROM plants WHERE notes LIKE '%Importé depuis Wikidata%';
+SELECT COUNT(*) FROM plants p WHERE p.notes LIKE '%Importé depuis Wikidata%'
+ AND NOT EXISTS (SELECT 1 FROM plant_molecules pm WHERE pm.plant_id = p.id)
+ AND NOT EXISTS (SELECT 1 FROM bibliography_entity_links b WHERE b.entity_type = 'plant' AND b.entity_id = p.id);
+-- (n3-masquer --liste donne le compte exact, tous critères)
+
+-- 6. N3e : les fiches des décisions
+SELECT id, name, latin_name, wikidata_qid, gbif_id FROM plants
+ WHERE id IN (3030025, 3030044, 3030107, 3030134, 3030003, 420001, 690175, 3000009, 690128, 210018, 480018, 330001, 2100136);
+SELECT id, name, cas_number, pubchem_cid, inchi_key FROM molecules WHERE id IN (1993320, 2054822, 2054098, 2054156, 1050026, 570071, 2293426, 2353321);
+SELECT source, COUNT(*) FROM plant_molecules WHERE plant_id = 690128 GROUP BY source ORDER BY COUNT(*) DESC;
+SELECT id, name, latin_name FROM plants WHERE latin_name LIKE 'Juniperus oxycedrus%';
+
+-- 7. Après tout : l'archive du lot
+SELECT table_nom, COUNT(*) FROM archive_valeurs WHERE origine = 'nettoyage-N3' AND archive_le >= '2026-12-19' GROUP BY table_nom;
+SELECT LEFT(raison, 3) AS raison, COUNT(*) FROM plantes_masquees GROUP BY LEFT(raison, 3);
+```
+
+## Ce qui n'a pas pu être vérifié (N3c, N3d, N3e)
+
+- Aucun script n'a tourné sur la vraie base ni sur une copie : les comptes attendus viennent du brief (copie du 14.12) et des annexes. La mesure C9, le compte C10, les doublons possibles de C4 et le détail des couples du bigaradier et du Xylopia ne seront connus qu'en `--liste`.
+- Le fuseau de `created_at` sur TiDB : la fenêtre est en temps universel ; `--liste` montre les dates vues, `--fenetre` corrige.
+- Les lectures du réseau sont celles du 19.12 ; `node deploy/nettoyage/n3b-verifier.mjs --partie=n3e` et `--partie=categories` (sans `--ecrire`) disent si elles ont changé.
+
+## Ce qui reste ouvert, relevé hors périmètre (N3c, N3d, N3e, non corrigé)
+
+- **Les défauts reviennent par le schéma.** Les colonnes gardent leur valeur par défaut (radar 50, durées 15 / 45 / 120, statut « validated » ou « valide », IUCN « NE ») : une fiche créée demain la reprendra. Une migration qui retire ces défauts est à décider.
+- **« Enrichir » regénère** un point d'ébullition pour toute molécule vidée (`admin.enrichMoleculeData`).
+- **Après C9, des milliers de fiches afficheront « Brouillon »** là où elles disaient « Validé » : c'est l'effet voulu, mais visible.
+- **Les filtres du radar** lisent une valeur vide comme 0.
+- **`linked_plant_ids`** répète les liens retirés par N3c : lot N4.
+- **C3, 202 « matières transformées rangées parmi les plantes »** : dans l'annexe, hors du brief.
+- **Deux fiches d'ambre gris** (480025, 510007) deviennent deux matières « Ambergris » : un doublon dans `raw_materials`, à fusionner plus tard.
+- **Les deux fiches C6 sont masquées, pas nommées** : leur nom et leur nom latin restent le QID ; Wikidata donne pourtant leur P225 (« Pinus × transamericana », « Cupressus majestica »).
+- **Les trois genres** gardent leur nom latin « Bursera spp », « Copaifera sp », « Protium sp » : la décision ne nomme que `name`.
+- **E20 porte Q932729**, dont le P225 est « Acacia farnesiana » ; Q23055981 est « Vachellia farnesiana ».
+- **La recherche globale** : ses conditions des autres sections (molécules, recettes) sont aussi des suites de OR sans parenthèses ; seule celle des plantes, touchée par le masquage, a été corrigée.
+
+## Marche à suivre de Ted (N3c, N3d, N3e)
+
+Après les marches à suivre des lots N3a et N3b. Chaque script est en `--liste` par défaut ; coller chaque sortie à Cowork avant le `--appliquer`. **Faire un export de la base avant le premier `--appliquer`.** Un script rend le code 3 s'il a signalé ou refusé quelque chose : ce n'est pas une panne, la sortie dit quoi.
+
+1. **La migration, sur TiDB, avant le déploiement** : les contrôles d'avant (section « La migration »), puis `deploy/schema/migrations/2026-12-19-lot-n3d-categories.sql`, puis les contrôles d'après.
+2. **Déployer** le code de la branche fusionnée.
+3. **Les restes du lot N3b (N3e)** :
+   ```bash
+   node deploy/nettoyage/n3-restes-n3b.mjs
+   ```
+   Vérifier le détail des couples du bigaradier et du Xylopia, et la plante trouvée pour le cade. Puis `--appliquer`.
+4. **Les liens du 04.03 (N3c)** :
+   ```bash
+   node deploy/nettoyage/n3-liens-0403.mjs
+   ```
+   Vérifier que les dates vues tombent dans la fenêtre (sinon `--fenetre=…`). Puis `--appliquer`.
+5. **Les catégories (C1, C4, C5, C6, C8)** :
+   ```bash
+   node deploy/nettoyage/n3-categories.mjs
+   ```
+   Puis `--appliquer`.
+6. **Les valeurs par défaut (C9)** :
+   ```bash
+   node deploy/nettoyage/n3-defauts.mjs
+   ```
+   **S'arrêter et coller la sortie** : c'est la mesure que Ted confirme avant d'écrire. Puis, avec son accord, `--appliquer`.
+7. **Les fiches sans contenu (C10)**, en dernier :
+   ```bash
+   node deploy/nettoyage/n3-masquer.mjs
+   ```
+   Vérifier « Plantes publiques après » (environ 750) et les fiches signalées. Puis `--appliquer`.
+8. **Contrôle d'intégrité** :
+   ```bash
+   node deploy/nettoyage/controle-integrite.mjs
+   ```

@@ -1,4 +1,6 @@
 import React from 'react';
+import { IntertitreFumee, RoleDuCouple } from "@/components/RoleDuCouple";
+import { premierDansLaFumee } from "@shared/roleDuCouple";
 import { Link, useParams } from "wouter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ReferencesList } from "@/components/ReferencesList";
@@ -571,6 +573,7 @@ function PlantSourcesSection({ moleculeId }: { moleculeId: number }) {
     { getNextPageParam: pageSuivante }
   );
   const plantSources = plantesQuery.data?.pages.flatMap((page) => page.items);
+  const premierFumee = premierDansLaFumee(plantSources);
   const totalPlantes = plantesQuery.data?.pages[0]?.total ?? 0;
   const { isLoading, refetch } = plantesQuery;
   const { toast } = useToast();
@@ -612,8 +615,10 @@ function PlantSourcesSection({ moleculeId }: { moleculeId: number }) {
         
         {plantSources && plantSources?.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {plantSources?.map((source) => (
-              <div key={source.plant.id} className="relative group">
+            {plantSources?.map((source, i) => (
+              <React.Fragment key={source.plant.id}>
+              {i === premierFumee && <IntertitreFumee />}
+              <div className="relative group">
                 <Link href={`/plantes/${source.plant.id}`}>
                   <div className="p-4 bg-muted/50 rounded-lg border hover:border-primary/50 transition-colors cursor-pointer">
                     <div className="flex items-start justify-between">
@@ -645,11 +650,7 @@ function PlantSourcesSection({ moleculeId }: { moleculeId: number }) {
                       {source.role && (
                         <div>
                           <p className="text-xs text-muted-foreground">Rôle</p>
-                          <Badge variant="outline" className="text-xs">
-                            {source.role === 'majeur' ? 'Majeur' :
-                             source.role === 'secondaire' ? 'Secondaire' :
-                             source.role === 'trace' ? 'Trace' : source.role}
-                          </Badge>
+                          <RoleDuCouple role={source.role} />
                         </div>
                       )}
                     </div>
@@ -676,6 +677,7 @@ function PlantSourcesSection({ moleculeId }: { moleculeId: number }) {
                   <Trash2 className="h-3 w-3" />
                 </button>
               </div>
+              </React.Fragment>
             ))}
           </div>
         ) : null}

@@ -1,4 +1,6 @@
-import { useState, useCallback, useMemo, useRef, useEffect } from "react";
+import { Fragment, useState, useCallback, useMemo, useRef, useEffect } from "react";
+import { IntertitreFumee, RoleDuCouple } from "@/components/RoleDuCouple";
+import { premierDansLaFumee } from "@shared/roleDuCouple";
 import { trpc } from "@/lib/trpc";
 import { useAllPlants } from "@/hooks/useAllPages";
 import { Header } from "@/components/layout/Header";
@@ -148,6 +150,7 @@ export default function CarteTerroirsRecherche() {
     { enabled: !!selectedPlant, getNextPageParam: pageSuivante }
   );
   const plantMolecules = moleculesQuery.data?.pages.flatMap((page) => page.items);
+  const premierFumee = premierDansLaFumee(plantMolecules);
   const totalMolecules = moleculesQuery.data?.pages[0]?.total ?? 0;
 
   // Callback quand la carte est prête
@@ -600,9 +603,10 @@ export default function CarteTerroirsRecherche() {
                         </p>
                       ) : (
                         <div className="space-y-3">
-                          {plantMolecules?.map((pm: any) => (
+                          {plantMolecules?.map((pm: any, i: number) => (
+                            <Fragment key={pm.molecule.id}>
+                            {i === premierFumee && <IntertitreFumee />}
                             <div 
-                              key={pm.molecule.id}
                               className="flex items-center justify-between p-3 bg-muted/50 rounded-lg"
                             >
                               <div className="flex items-center gap-3">
@@ -628,13 +632,10 @@ export default function CarteTerroirsRecherche() {
                                     "—"
                                   )}
                                 </div>
-                                {pm.role && (
-                                  <Badge variant="outline" className="text-xs">
-                                    {pm.role}
-                                  </Badge>
-                                )}
+                                <RoleDuCouple role={pm.role} />
                               </div>
                             </div>
+                            </Fragment>
                           ))}
                           <SuiteDeLaListe
                             affiches={plantMolecules?.length ?? 0}

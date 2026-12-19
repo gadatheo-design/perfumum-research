@@ -8,7 +8,8 @@
  * sa preuve, écrit par n3b-verifier.mjs --partie=restes d'après Wikidata). Une ligne par action :
  * - « vider » : le QID de la fiche est vidé s'il est encore la valeur relevée ;
  * - « poser après P225 » : le QID retenu est posé sur la fiche si elle porte encore la valeur
- *   relevée (ou rien), si son nom latin est le P225 de ce QID, et si elle n'est pas une matière
+ *   relevée (ou rien), si son nom latin est le P225 de ce QID (sans l'auteur du nom, depuis le lot
+ *   N3e : « Cannabis sativa L. » = « Cannabis sativa », memeTaxon), et si elle n'est pas une matière
  *   rattachée (plante_rattachements, matiere_de : règle du lot N3a) ; une clé E entre parenthèses
  *   doit désigner la fiche (nettoyage_cles) ;
  * - « vider la cible » : la cible de ce QID doit être vide dans n2-lotus-cibles.tsv (le fichier
@@ -25,8 +26,7 @@
 import { lancer, ouvrir } from "./commun.mjs";
 import { STATUTS_RETIRES } from "./n2-lotus-retrait.mjs";
 import { CLE_E, ficheDeCle, lireOptionsN2, lireTsv } from "./n2-commun.mjs";
-import { normaliser } from "./n3-qid-verifier.mjs";
-import { ORIGINE_N3, compter, ecrireChamps, egales, especeDeMatiere, lireFichierN3, lireFiche, lirePlante, vide } from "./n3b-commun.mjs";
+import { compter, ecrireChamps, egales, especeDeMatiere, lireFiche, lireFichierN3, lirePlante, memeTaxon, ORIGINE_N3, vide } from "./n3b-commun.mjs";
 
 export const FICHIER = "n3-restes-verifies.tsv";
 const SOURCE_LOTUS = "LOTUS (Wikidata)";
@@ -143,7 +143,7 @@ export async function executer(conn, { appliquer = false, decisions = null, cibl
       }
       const nom = p225DeLaPreuve(l.preuve, l.retenue);
       const sien = p.latin_name || p.name;
-      if (!nom || normaliser(nom) !== normaliser(sien)) {
+      if (!nom || !memeTaxon(nom, sien)) {
         signaler(`le P225 de ${l.retenue} (${nom ? `« ${nom} »` : "absent de la preuve"}) n'est pas le nom latin de la fiche (« ${sien} »)${/^[A-Z][a-z]+$/.test(String(sien).trim()) ? " : la fiche est celle du genre" : ""}`);
         continue;
       }

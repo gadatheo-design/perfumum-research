@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { masquerPour } from "../db/plantesMasquees";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -42,8 +43,8 @@ export const plantVarietiesRouter = router({
     .input(z.object({
       statuses: z.array(z.string()).default(['EX', 'EW', 'CR', 'EN']),
     }))
-    .query(async ({ input }) => {
-      return db.getExclusiveMolecules(input.statuses);
+    .query(async ({ ctx, input }) => {
+      return db.getExclusiveMolecules(input.statuses, masquerPour(ctx.user));
     }),
   // Les molécules de la plante parente, par pages (lot L3, 14.12) : `molecules` est une page.
   getWithMolecules: publicProcedure
@@ -188,7 +189,7 @@ export const plantVarietiesRouter = router({
       return deletePlantVariety(input.id);
     }),
   // Récupérer toutes les plantes pour le sélecteur
-  getPlants: publicProcedure.query(async () => {
-    return db.getAllPlantsForSelect();
+  getPlants: publicProcedure.query(async ({ ctx }) => {
+    return db.getAllPlantsForSelect(masquerPour(ctx.user));
   }),
 });

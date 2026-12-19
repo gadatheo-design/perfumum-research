@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { masquerPour } from "../db/plantesMasquees";
 import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -35,8 +36,8 @@ export const ghostVarietyExtendedRouter = router({
       query: z.string(),
       limit: z.number().optional(),
     }))
-    .query(async ({ input }) => {
-      return db.searchPlantsForGhostVariety(input.query, input.limit);
+    .query(async ({ ctx, input }) => {
+      return db.searchPlantsForGhostVariety(input.query, input.limit, masquerPour(ctx.user));
     }),
 })
 

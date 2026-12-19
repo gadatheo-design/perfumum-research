@@ -14,6 +14,7 @@ import { and, asc, count, eq, getTableColumns, isNotNull, like, or, sql, type SQ
 import { plants, type Plant } from "../../drizzle/schema";
 import { getDb } from "./core";
 import { motifContient, ordreNaturel } from "./ordreNaturel";
+import { horsPlantesMasquees } from "./plantesMasquees";
 
 export const PLANT_PAGE_LIMIT_DEFAULT = 100;
 export const PLANT_PAGE_LIMIT_MAX = 500;
@@ -37,6 +38,8 @@ export interface PlantsPageOptions {
   withImage?: boolean;
   /** Texte cherché tel quel dans `dominantMolecules` (colonne de texte libre). */
   dominantMolecule?: string;
+  /** Sans les plantes masquées (lot N3d, C10) : une lecture publique. */
+  masquer?: boolean;
 }
 
 export async function getPlantsPage(
@@ -62,6 +65,8 @@ export async function getPlantsPage(
   if (options.withGps) conditions.push(and(isNotNull(plants.latitude), isNotNull(plants.longitude))!);
   if (options.withImage) conditions.push(sql`${plants.imageUrl} IS NOT NULL AND ${plants.imageUrl} != ''`);
   if (options.dominantMolecule) conditions.push(like(plants.dominantMolecules, `%${options.dominantMolecule}%`));
+  const horsMasquees = options.masquer ? await horsPlantesMasquees(plants.id) : undefined;
+  if (horsMasquees) conditions.push(horsMasquees);
   const where = conditions.length ? and(...conditions) : undefined;
 
   const wanted = new Set<PlantField>(options.fields?.length ? options.fields : PLANT_FIELDS);

@@ -14,6 +14,7 @@
  * alphabétique naturel. Aucune colonne lourde n'est renvoyée.
  */
 import type { RowDataPacket } from "mysql2/promise";
+import { etHorsPlantesMasqueesTexte } from "./plantesMasquees";
 import { withMysqlConnection } from "./mysqlPool";
 import { cleNaturelleSql, COLLATION_NATURELLE, motifCommencePar, motifContient } from "./ordreNaturel";
 import { sqlInt } from "./sqlInt";
@@ -64,9 +65,9 @@ const SOURCES = {
   },
 } as const satisfies Record<string, Source>;
 
-async function searchIn<T>(source: Source, query: string, limit: number): Promise<QuickSearchGroup<T>> {
+async function searchIn<T>(source: Source, query: string, limit: number, filtre = ""): Promise<QuickSearchGroup<T>> {
   const contains = motifContient(query);
-  const where = source.searched.map(expression => `${expression} COLLATE ${COLLATION_NATURELLE} LIKE ?`).join(" OR ");
+  const where = `(${source.searched.map(expression => `${expression} COLLATE ${COLLATION_NATURELLE} LIKE ?`).join(" OR ")})${filtre}`;
   const params = source.searched.map(() => contains);
   return withMysqlConnection(async connection => {
     const [items] = await connection.query<RowDataPacket[]>(
@@ -81,13 +82,15 @@ async function searchIn<T>(source: Source, query: string, limit: number): Promis
   });
 }
 
-export async function quickSearch(rawQuery: string, limit: number = QUICK_SEARCH_LIMIT): Promise<QuickSearchResult> {
+/** `masquer` : sans les plantes masquées (lot N3d, C10), ni dans la liste ni dans le total. */
+export async function quickSearch(rawQuery: string, limit: number = QUICK_SEARCH_LIMIT, masquer = false): Promise<QuickSearchResult> {
   const query = rawQuery.trim();
   const empty = { items: [], total: 0 };
   if (!query) return { query, molecules: empty, plants: empty, recettes: empty, total: 0 };
+  const horsMasquees = masquer ? await etHorsPlantesMasqueesTexte("plants.id") : "";
   const [molecules, plants, recettes] = await Promise.all([
     searchIn<QuickSearchResult["molecules"]["items"][number]>(SOURCES.molecules, query, limit),
-    searchIn<QuickSearchResult["plants"]["items"][number]>(SOURCES.plants, query, limit),
+    searchIn<QuickSearchResult["plants"]["items"][number]>(SOURCES.plants, query, limit, horsMasquees),
     searchIn<QuickSearchResult["recettes"]["items"][number]>(SOURCES.recettes, query, limit),
   ]);
   return { query, molecules, plants, recettes, total: molecules.total + plants.total + recettes.total };

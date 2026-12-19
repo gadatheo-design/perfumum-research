@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { masquerPour, plantesMasqueesPour, sansPlantesMasquees } from "../db/plantesMasquees";
 import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -7,9 +8,9 @@ import { plants, terroirs } from "../../drizzle/schema";
 
 export const plantTerroirsRouter = router({
   // Récupérer toutes les relations plantes-terroirs
-  getAll: publicProcedure.query(async () => {
-    // Récupérer toutes les plantes et leurs terroirs
-    const plants = await db.getAllPlants();
+  getAll: publicProcedure.query(async ({ ctx }) => {
+    // Récupérer toutes les plantes et leurs terroirs (sans les plantes masquées : lot N3d, C10)
+    const plants = await db.getAllPlants(masquerPour(ctx.user));
     const allRelations: Array<{
       plantId: number;
       plantName: string;
@@ -42,8 +43,8 @@ export const plantTerroirsRouter = router({
   // Récupérer les plantes d'un terroir
   getByTerroir: publicProcedure
     .input(z.number())
-    .query(async ({ input }) => {
-      return db.getTerroirPlants(input);
+    .query(async ({ ctx, input }) => {
+      return sansPlantesMasquees(await db.getTerroirPlants(input), await plantesMasqueesPour(ctx.user), l => l.plantId);
     }),
   
   // Ajouter une relation plante-terroir

@@ -1,0 +1,1552 @@
+{
+ "enregistre_le": "2026-12-19",
+ "wikidata": [
+  {
+   "requete": "SELECT ?nom ?item ?p225 WHERE {\n  VALUES ?nom { \"Cyprès de Baker\"@fr \"Cyprès de Chine\"@fr \"Cyprès de Gowen\"@fr \"Cyprès de Lambert\"@fr \"Cyprès de Leyland\"@fr \"Cyprès de l'Himalaya\"@fr \"Cyprès du Bhoutan\"@fr \"Cyprès du Portugal\"@fr \"Cyprès du Tassili\"@fr \"Ginseng américain\"@fr \"Pistachier térébinthe\"@fr \"Profil BOIS / structure\"@fr \"Profil DISPARITION / trace\"@fr \"Profil FEUILLE / vert\"@fr \"Profil VENT / clair\"@fr \"Rosier de Boursault\"@fr \"Thuya de Corée\"@fr \"Thuya du Japon\"@fr \"Thuya du Sichuan\"@fr \"Vacoa des Hauts\"@fr \"Vétiver de Haïti\"@fr \"cyprès de Baker\"@fr \"cyprès de Chine\"@fr \"cyprès de Gowen\"@fr \"cyprès de Lambert\"@fr \"cyprès de Leyland\"@fr \"cyprès de l'Himalaya\"@fr \"cyprès du Bhoutan\"@fr \"cyprès du Portugal\"@fr \"cyprès du Tassili\"@fr \"ginseng américain\"@fr \"pistachier térébinthe\"@fr \"profil BOIS / structure\"@fr \"profil DISPARITION / trace\"@fr \"profil FEUILLE / vert\"@fr \"profil VENT / clair\"@fr \"rosier de Boursault\"@fr \"thuya de Corée\"@fr \"thuya du Japon\"@fr \"thuya du Sichuan\"@fr \"vacoa des Hauts\"@fr \"vétiver de Haïti\"@fr \"Épicéa bleu\"@fr \"Épicéa d'Orient\"@fr \"Épicéa de Schrenk\"@fr \"Épicéa de Sibérie\"@fr \"épicéa bleu\"@fr \"épicéa d'Orient\"@fr \"épicéa de Schrenk\"@fr \"épicéa de Sibérie\"@fr }\n  { ?item rdfs:label ?nom } UNION { ?item skos:altLabel ?nom } UNION { ?item wdt:P1843 ?nom }\n  ?item wdt:P225 ?p225 .\n}\nORDER BY ?nom ?item",
+   "reponse": [
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès de Baker"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q458366"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Cupressus bakeri"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès de Chine"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q149709"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Cupressus funebris"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès de Gowen"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q287544"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Cupressus goveniana"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès de Lambert"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1137183"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Cupressus macrocarpa"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès de Leyland"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1290970"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Cupressus ×leylandii"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès de l'Himalaya"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1619002"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Cupressus torulosa"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès du Bhoutan"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q917216"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Cupressus cashmeriana"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès du Portugal"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1308561"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Cupressus lusitanica"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès du Tassili"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1887955"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Cupressus dupreziana"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Ginseng américain"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2737217"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Panax quinquefolius"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Pistachier térébinthe"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q63045"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Pistacia terebinthus"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Rosier de Boursault"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3442654"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Rosa ×lheritieranea"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Thuya de Corée"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1196569"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Thuja koraiensis"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Thuya de Corée"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1196569"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Thuja koraiensis"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Thuya du Japon"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1683350"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Thuja standishii"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Thuya du Sichuan"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1969504"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Thuja sutchuenensis"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Vacoa des Hauts"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3553141"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Pandanus purpurascens"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Épicéa bleu"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q146025"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Picea pungens"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Épicéa bleu"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q146025"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Picea pungens"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Épicéa d'Orient"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1145286"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Picea orientalis"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Épicéa de Schrenk"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2093561"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Picea schrenkiana"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Épicéa de Sibérie"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1137607"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Picea obovata"
+     }
+    },
+    {
+     "nom": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Épicéa de Sibérie"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1137607"
+     },
+     "p225": {
+      "type": "literal",
+      "value": "Picea obovata"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item\n  (GROUP_CONCAT(DISTINCT ?nom; separator=\"|\") AS ?noms)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?rang), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?rangs)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?nature), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?natures)\n  (SAMPLE(STRAFTER(STR(?cible), \"http://www.wikidata.org/entity/\")) AS ?redirige)\n  (SAMPLE(?version) AS ?existe)\nWHERE {\n  VALUES ?item { wd:Q63045 wd:Q146025 wd:Q149709 wd:Q287544 wd:Q458366 wd:Q917216 wd:Q1137183 wd:Q1137607 wd:Q1145286 wd:Q1196569 wd:Q1290970 wd:Q1308561 wd:Q1619002 wd:Q1683350 wd:Q1887955 wd:Q1969504 wd:Q2093561 wd:Q2737217 wd:Q3442654 wd:Q3553141 }\n  OPTIONAL { ?item wdt:P225 ?nom }\n  OPTIONAL { ?item wdt:P105 ?rang }\n  OPTIONAL { ?item wdt:P31 ?nature }\n  OPTIONAL { ?item owl:sameAs ?cible }\n  OPTIONAL { ?item schema:version ?version }\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1137183"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cupressus macrocarpa"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583235332"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1137607"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Picea obovata"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2564950433"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1145286"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Picea orientalis"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583235039"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1196569"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Thuja koraiensis"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583235405"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1290970"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cupressus ×leylandii"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2580377030"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1308561"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cupressus lusitanica"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2566704506"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q146025"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Picea pungens"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583235005"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q149709"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cupressus funebris"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2566741631"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1619002"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cupressus torulosa"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2567748519"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1683350"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Thuja standishii"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2534640861"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1887955"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cupressus dupreziana"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2567791529"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1969504"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Thuja sutchuenensis"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2567801678"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2093561"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Picea schrenkiana"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583676568"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2737217"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Panax quinquefolius"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2567796839"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q287544"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cupressus goveniana"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2569033717"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3442654"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Rosa ×lheritieranea"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q1306176"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2538137947"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3553141"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Pandanus purpurascens"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2567863520"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q458366"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cupressus bakeri"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2569116607"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q917216"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cupressus cashmeriana"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2568014201"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q63045"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Pistacia terebinthus"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2577169463"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q7432 wd:Q16521 wd:Q1306176 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1306176"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "nothospecies"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "nothoespèce"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q16521"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "taxon"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "taxon"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q7432"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "species"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "espèce"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q63045 wd:Q146025 wd:Q149709 wd:Q287544 wd:Q458366 wd:Q917216 wd:Q1137183 wd:Q1137607 wd:Q1145286 wd:Q1196569 wd:Q1290970 wd:Q1308561 wd:Q1619002 wd:Q1683350 wd:Q1887955 wd:Q1969504 wd:Q2093561 wd:Q2737217 wd:Q3442654 wd:Q3553141 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1137183"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cupressus macrocarpa"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès de Lambert"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1137607"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Picea obovata"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Épicéa de Sibérie"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1145286"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Picea orientalis"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Épicéa d'Orient"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1196569"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Thuja koraiensis"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Thuya de Corée"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1290970"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cupressus × leylandii"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès de Leyland"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1308561"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cupressus lusitanica"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès du Portugal"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q146025"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Picea pungens"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Épicéa bleu"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q149709"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cupressus funebris"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès de Chine"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1619002"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cupressus torulosa"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès de l'Himalaya"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1683350"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Thuja standishii"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Thuya du Japon"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1887955"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cupressus dupreziana"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès du Tassili"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1969504"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Thuja sutchuenensis"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Thuya du Sichuan"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2093561"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Picea schrenkiana"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Épicéa de Schrenk"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2737217"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "American ginseng"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Ginseng américain"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q287544"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cupressus goveniana"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès de Gowen"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3442654"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Rosa ×lheritieranea"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Rosier de Boursault"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3553141"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Pandanus purpurascens"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Vacoa des Hauts"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q458366"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cupressus bakeri"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès de Baker"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q917216"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cupressus cashmeriana"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cyprès du Bhoutan"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q63045"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Pistacia terebinthus"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Pistachier térébinthe"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item (GROUP_CONCAT(DISTINCT STRAFTER(STR(?regne), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?regnes)\nWHERE {\n  VALUES ?item { wd:Q63045 wd:Q146025 wd:Q149709 wd:Q287544 wd:Q458366 wd:Q917216 wd:Q1137183 wd:Q1137607 wd:Q1145286 wd:Q1196569 wd:Q1290970 wd:Q1308561 wd:Q1619002 wd:Q1683350 wd:Q1887955 wd:Q1969504 wd:Q2093561 wd:Q2737217 wd:Q3442654 wd:Q3553141 }\n  VALUES ?regne { wd:Q756 wd:Q879246 wd:Q729 wd:Q764 wd:Q10876 wd:Q10872 }\n  ?item wdt:P171* ?regne .\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1137183"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1137607"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1145286"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1196569"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1290970"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1308561"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q146025"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q149709"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1619002"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1683350"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1887955"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1969504"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2093561"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2737217"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q287544"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3442654"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3553141"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q458366"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q917216"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q63045"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q879246|Q756"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item ?fr ?en WHERE {\n  VALUES ?item { wd:Q93205201 wd:Q138685888 }\n  OPTIONAL { ?item rdfs:label ?fr . FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?item rdfs:label ?en . FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q138685888"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q93205201"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item\n  (GROUP_CONCAT(DISTINCT ?nom; separator=\"|\") AS ?noms)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?rang), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?rangs)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?nature), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?natures)\n  (SAMPLE(STRAFTER(STR(?cible), \"http://www.wikidata.org/entity/\")) AS ?redirige)\n  (SAMPLE(?version) AS ?existe)\nWHERE {\n  VALUES ?item { wd:Q93205201 wd:Q138685888 }\n  OPTIONAL { ?item wdt:P225 ?nom }\n  OPTIONAL { ?item wdt:P105 ?rang }\n  OPTIONAL { ?item wdt:P31 ?nature }\n  OPTIONAL { ?item owl:sameAs ?cible }\n  OPTIONAL { ?item schema:version ?version }\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q138685888"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cupressus majestica"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2534641261"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q93205201"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Pinus × transamericana"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2534646711"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q7432 wd:Q16521 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q16521"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "taxon"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "taxon"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q7432"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "species"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "espèce"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q93205201 wd:Q138685888 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q138685888"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q93205201"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item (GROUP_CONCAT(DISTINCT STRAFTER(STR(?regne), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?regnes)\nWHERE {\n  VALUES ?item { wd:Q93205201 wd:Q138685888 }\n  VALUES ?regne { wd:Q756 wd:Q879246 wd:Q729 wd:Q764 wd:Q10876 wd:Q10872 }\n  ?item wdt:P171* ?regne .\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q138685888"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q93205201"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q879246|Q756"
+     }
+    }
+   ]
+  }
+ ],
+ "gbif": [],
+ "pubchem": []
+}

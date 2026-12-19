@@ -344,7 +344,8 @@ export async function searchPlantsByTerroir(terroirId: number) {
   return db.select().from(plants).where(inArray(plants.id, plantIds));
 }
 
-export async function getFullTerroirProfile(terroirId: number) {
+/** `masquees` : plantes à retirer de la liste du terroir (lot N3d, C10). */
+export async function getFullTerroirProfile(terroirId: number, masquees: Set<number> = new Set()) {
   const db = await getDb();
   if (!db) return null;
   
@@ -353,11 +354,11 @@ export async function getFullTerroirProfile(terroirId: number) {
   
   const specialties = await getTerroirSpecialties(terroirId);
   const rawMaterials = await getRawMaterialsByTerroir(terroirId);
-  const plants = await getTerroirPlants(terroirId);
+  const plants = (await getTerroirPlants(terroirId)).filter(p => !masquees.has(p.plantId));
   
   return {
     terroir,
-    specialties,
+    specialties: specialties.filter(s => s.plant == null || !masquees.has(s.plant.id)),
     rawMaterials,
     plants,
   };
@@ -371,7 +372,8 @@ export async function getFullTerroirProfile(terroirId: number) {
 // GRAPHE RÉSEAU MOLÉCULE-PLANTE-TERROIR
 // ============================================================================
 
-export async function getMoleculePlantTerroirNetwork() {
+/** `masquees` : plantes à retirer du réseau (lot N3d, C10), avec leurs relations. */
+export async function getMoleculePlantTerroirNetwork(masquees: Set<number> = new Set()) {
   const db = await getDb();
   if (!db) return { entities: { plants: [], molecules: [], terroirs: [], rawMaterials: [] }, relationships: { plantMolecules: [], terroirPlants: [] } };
   
@@ -425,16 +427,17 @@ export async function getMoleculePlantTerroirNetwork() {
     .from(terroirSpecialties)
     .where(sql`${terroirSpecialties.plantId} IS NOT NULL`);
   
+  const visible = (id: number | null) => id === null || !masquees.has(Number(id));
   return {
     entities: {
-      plants: allPlants,
+      plants: allPlants.filter(p => visible(p.id)),
       molecules: allMolecules,
       terroirs: allTerroirs,
       rawMaterials: [],
     },
     relationships: {
-      plantMolecules: plantMoleculeRelations,
-      terroirPlants: terroirPlantRelations,
+      plantMolecules: plantMoleculeRelations.filter(r => visible(r.plantId)),
+      terroirPlants: terroirPlantRelations.filter(r => visible(r.plantId)),
     },
   };
 }

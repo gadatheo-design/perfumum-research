@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { estPlanteMasquee, masquerPour, plantesMasqueesPour, sansPlantesMasquees } from "../db/plantesMasquees";
 import { moleculePageInput, pageInput, toPage, sliceToPage } from "../_core/pagination";
 import { getMoleculesPage } from "../db/molecules";
 import { getPlantMoleculeLinksPage } from "../db/molecules-plant-sources";
@@ -36,9 +37,9 @@ export const parcoursOlfactifRouter = router({
       country: z.string().max(100).optional(),
       ...parcoursPaging,
     }).default({ limit: PARCOURS_LIMIT_DEFAULT, offset: 0 }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
       const { limit, offset, cursor, ...filters } = input;
-      return getParcoursTerroirsPage({ filters, limit, offset: cursor ?? offset });
+      return getParcoursTerroirsPage({ filters, limit, offset: cursor ?? offset, masquer: masquerPour(ctx.user) });
     }),
 
   plantesDuTerroir: publicProcedure
@@ -49,9 +50,9 @@ export const parcoursOlfactifRouter = router({
       search: z.string().max(200).optional(),
       ...parcoursPaging,
     }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
       const { terroirId, limit, offset, cursor, ...filters } = input;
-      return getParcoursPlantsPage({ terroirId, filters, limit, offset: cursor ?? offset });
+      return getParcoursPlantsPage({ terroirId, filters, limit, offset: cursor ?? offset, masquer: masquerPour(ctx.user) });
     }),
 
   moleculesDeLaPlante: publicProcedure
@@ -69,7 +70,7 @@ export const parcoursOlfactifRouter = router({
 
   // Terroirs, plantes, molécules, liaisons : les nombres que la page comptait
   // après avoir tout téléchargé.
-  totaux: publicProcedure.query(async () => getParcoursTotals()),
+  totaux: publicProcedure.query(async ({ ctx }) => getParcoursTotals(masquerPour(ctx.user))),
 
   // Récupérer les terroirs avec filtres
   getTerroirsWithFilters: publicProcedure
@@ -111,8 +112,8 @@ export const parcoursOlfactifRouter = router({
       limit: z.number().int().min(1).max(PLANT_PAGE_LIMIT_MAX).default(PLANT_PAGE_LIMIT_DEFAULT),
       offset: z.number().int().min(0).default(0),
     }))
-    .query(async ({ input }) => {
-      const { items, total } = await getPlantsPage(input);
+    .query(async ({ ctx, input }) => {
+      const { items, total } = await getPlantsPage({ ...input, masquer: masquerPour(ctx.user) });
       return toPage(items, total, input.limit, input.offset);
     }),
 
@@ -148,24 +149,28 @@ export const parcoursOlfactifRouter = router({
       plantId: z.number().optional(),
       moleculeId: z.number().optional(),
     }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
+      const masquer = masquerPour(ctx.user);
       if (input.plantId) {
-        return sliceToPage(await db.getPlantMoleculesWithPercentages(input.plantId), input.limit, input.offset);
+        // Une plante masquée n'a pas de couples publics (lot N3d, C10).
+        const masquee = masquer && (await estPlanteMasquee(input.plantId));
+        return sliceToPage(masquee ? [] : await db.getPlantMoleculesWithPercentages(input.plantId), input.limit, input.offset);
       }
       if (input.moleculeId) {
-        return sliceToPage(await db.getMoleculePlantsWithPercentages(input.moleculeId), input.limit, input.offset);
+        return sliceToPage(await db.getMoleculePlantsWithPercentages(input.moleculeId, masquer), input.limit, input.offset);
       }
-      const { items, total } = await getPlantMoleculeLinksPage(input);
+      const { items, total } = await getPlantMoleculeLinksPage({ ...input, masquer });
       return toPage(items, total, input.limit, input.offset);
     }),
 
   // Statistiques du parcours
-  getStats: publicProcedure.query(async () => {
+  getStats: publicProcedure.query(async ({ ctx }) => {
+    const masquees = await plantesMasqueesPour(ctx.user);
     const terroirs = await db.getAllTerroirs();
-    const plants = await db.getAllPlants();
+    const plants = sansPlantesMasquees(await db.getAllPlants(), masquees);
     const molecules = await db.getAllMolecules();
-    const plantMoleculeLinks = await db.getAllPlantMoleculeLinks();
-    const plantTerroirLinks = await db.getAllPlantTerroirRelationsWithNames();
+    const plantMoleculeLinks = sansPlantesMasquees(await db.getAllPlantMoleculeLinks(), masquees, l => l.plantId);
+    const plantTerroirLinks = sansPlantesMasquees(await db.getAllPlantTerroirRelationsWithNames(), masquees, l => l.plantId);
 
     return {
       terroirCount: terroirs.length,

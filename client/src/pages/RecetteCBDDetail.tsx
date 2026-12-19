@@ -9,6 +9,7 @@ import { DynamicBreadcrumb } from "@/components/DynamicBreadcrumb";
 import { ArrowLeft, Beaker, Droplets, Flame, Clock, DollarSign, Activity } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { TimelineAromatic } from "@/components/TimelineAromatic";
+import { dureesDesNotes, plagesDesNotes } from "@shared/valeursRenseignees";
 import { RecipeOlfactiveProfile } from "@/components/RecipeRadarChart";
 import { NotesEditor } from "@/components/NotesEditor";
 import { Pie } from "react-chartjs-2";
@@ -207,8 +208,12 @@ export default function RecetteCBDDetail() {
             )}
 
             {/* Timeline Aromatique */}
-            {(recette.notesTete || recette.notesCoeur || recette.notesFond) && (
-              <div className="pt-6 border-t">
+            {(recette.notesTete || recette.notesCoeur || recette.notesFond) && (() => {
+              // Lot N3d, C9 : une durée vidée se dit « non renseignée » ; jamais 15 / 45 / 120 à sa place.
+              const durees = dureesDesNotes(recette);
+              const plages = plagesDesNotes(durees);
+              return (
+              <div className="pt-6 border-t" data-valeur="durees-notes">
                 <h3 className="font-semibold mb-4 flex items-center gap-2">
                   <Activity className="h-5 w-5" />
                   Évolution Aromatique
@@ -218,9 +223,9 @@ export default function RecetteCBDDetail() {
                     notesTete: recette.notesTete || undefined,
                     notesCoeur: recette.notesCoeur || undefined,
                     notesFond: recette.notesFond || undefined,
-                    dureeTeteMin: recette.dureeTeteMin || undefined,
-                    dureeCoeurMin: recette.dureeCoeurMin || undefined,
-                    dureeFondMin: recette.dureeFondMin || undefined,
+                    dureeTeteMin: durees?.tete ?? undefined,
+                    dureeCoeurMin: durees?.coeur ?? undefined,
+                    dureeFondMin: durees?.fond ?? undefined,
                   }}
                   height={350}
                 />
@@ -231,7 +236,7 @@ export default function RecetteCBDDetail() {
                         <div className="w-3 h-3 rounded-full bg-blue-500"></div>
                         <span className="font-semibold text-sm">Notes de tête</span>
                         <span className="text-xs text-muted-foreground ml-auto">
-                          0-{recette.dureeTeteMin || 15}min
+                          {plages.tete}
                         </span>
                       </div>
                       <p className="text-sm text-muted-foreground">{recette.notesTete}</p>
@@ -243,7 +248,7 @@ export default function RecetteCBDDetail() {
                         <div className="w-3 h-3 rounded-full bg-violet-500"></div>
                         <span className="font-semibold text-sm">Notes de cœur</span>
                         <span className="text-xs text-muted-foreground ml-auto">
-                          {recette.dureeTeteMin || 15}-{(recette.dureeTeteMin || 15) + (recette.dureeCoeurMin || 45)}min
+                          {plages.coeur}
                         </span>
                       </div>
                       <p className="text-sm text-muted-foreground">{recette.notesCoeur}</p>
@@ -255,7 +260,7 @@ export default function RecetteCBDDetail() {
                         <div className="w-3 h-3 rounded-full bg-orange-500"></div>
                         <span className="font-semibold text-sm">Notes de fond</span>
                         <span className="text-xs text-muted-foreground ml-auto">
-                          {(recette.dureeTeteMin || 15) + (recette.dureeCoeurMin || 45)}min+
+                          {plages.fond}
                         </span>
                       </div>
                       <p className="text-sm text-muted-foreground">{recette.notesFond}</p>
@@ -263,7 +268,8 @@ export default function RecetteCBDDetail() {
                   )}
                 </div>
               </div>
-            )}
+              );
+            })()}
 
             {/* Status */}
             {recette.status && (

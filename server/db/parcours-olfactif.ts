@@ -13,7 +13,8 @@
  * affichées, applique les conditions que la page appliquait, range par ordre
  * alphabétique naturel (shared/ordreNaturel.ts) et rend une page.
  */
-import { count, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, count, eq, inArray, isNotNull } from "drizzle-orm";
+import { horsPlantesMasquees } from "./plantesMasquees";
 import { molecules, plantMolecules, plants, plantTerroirs, terroirs } from "../../drizzle/schema";
 import { comparerNaturel } from "../../shared/ordreNaturel";
 import { getDb } from "../db";
@@ -60,7 +61,7 @@ export interface TerroirFilters {
   country?: string;
 }
 
-export async function getParcoursTerroirsPage(options: { filters: TerroirFilters; limit: number; offset: number }) {
+export async function getParcoursTerroirsPage(options: { filters: TerroirFilters; limit: number; offset: number; masquer?: boolean }) {
   const { filters, limit, offset } = options;
   const db = await getDb();
   if (!db) return emptyPage<never>(limit, offset);
@@ -93,7 +94,7 @@ export async function getParcoursTerroirsPage(options: { filters: TerroirFilters
         .select({ terroirId: plantTerroirs.terroirId, total: count() })
         .from(plantTerroirs)
         .innerJoin(plants, eq(plantTerroirs.plantId, plants.id))
-        .where(inArray(plantTerroirs.terroirId, ids))
+        .where(and(inArray(plantTerroirs.terroirId, ids), options.masquer ? await horsPlantesMasquees(plants.id) : undefined))
         .groupBy(plantTerroirs.terroirId)
     : [];
   const countOf = new Map(counts.map(row => [row.terroirId, Number(row.total)]));
@@ -112,6 +113,8 @@ export async function getParcoursPlantsPage(options: {
   filters: TerroirPlantFilters;
   limit: number;
   offset: number;
+  /** Sans les plantes masquées (lot N3d, C10). */
+  masquer?: boolean;
 }) {
   const { terroirId, filters, limit, offset } = options;
   const db = await getDb();
@@ -128,9 +131,12 @@ export async function getParcoursPlantsPage(options: {
     })
     .from(plants)
     .where(
-      inArray(
-        plants.id,
-        db.select({ id: plantTerroirs.plantId }).from(plantTerroirs).where(eq(plantTerroirs.terroirId, terroirId))
+      and(
+        inArray(
+          plants.id,
+          db.select({ id: plantTerroirs.plantId }).from(plantTerroirs).where(eq(plantTerroirs.terroirId, terroirId))
+        ),
+        options.masquer ? await horsPlantesMasquees(plants.id) : undefined
       )
     );
 
@@ -206,19 +212,22 @@ export async function getParcoursMoleculesPage(options: {
 }
 
 /** Les quatre nombres de la page, comptés par la base. */
-export async function getParcoursTotals() {
+export async function getParcoursTotals(masquer = false) {
   const db = await getDb();
   if (!db) return { terroirs: 0, plants: 0, molecules: 0, links: 0 };
+  // Lot N3d, C10 : une lecture publique ne compte pas les plantes masquées.
+  const hors = masquer ? await horsPlantesMasquees(plants.id) : undefined;
   const [terroirTotal, plantTotal, moleculeTotal, plantTerroirTotal, plantMoleculeTotal] = await Promise.all([
     db.select({ total: count() }).from(terroirs),
-    db.select({ total: count() }).from(plants),
+    db.select({ total: count() }).from(plants).where(hors),
     db.select({ total: count() }).from(molecules),
-    db.select({ total: count() }).from(plantTerroirs).innerJoin(plants, eq(plantTerroirs.plantId, plants.id)),
+    db.select({ total: count() }).from(plantTerroirs).innerJoin(plants, eq(plantTerroirs.plantId, plants.id)).where(hors),
     db
       .select({ total: count() })
       .from(plantMolecules)
       .innerJoin(plants, eq(plantMolecules.plantId, plants.id))
-      .innerJoin(molecules, eq(plantMolecules.moleculeId, molecules.id)),
+      .innerJoin(molecules, eq(plantMolecules.moleculeId, molecules.id))
+      .where(hors),
   ]);
   const n = (rows: { total: number }[]) => Number(rows[0]?.total ?? 0);
   return {

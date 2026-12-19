@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { masqueDeLaPlante, masquerPour, plantesMasqueesPour, sansPlantesMasquees } from "../db/plantesMasquees";
 import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -17,9 +18,14 @@ export const plantStatisticsRouter = router({
   getPlantWithDetails: publicProcedure
     .input(z.object({ plantId: z.number() }))
     .query(async ({ input, ctx }) => {
+      // Lot N3d, C10 : une fiche masquée n'existe pas pour un visiteur (la page répond « Plante
+      // non trouvée », l'adresse 404) ; l'administrateur la reçoit, avec la mention `masquee`.
+      const masquee = await masqueDeLaPlante(input.plantId);
+      if (masquee && masquerPour(ctx.user)) return null;
+      const details = await getPlantWithFullDetails(input.plantId);
       // Même règle que plantSamples.getByPlant : les échantillons de la fiche
       // perdent leurs champs de stock hors administration.
-      return publicView(ctx.user, await getPlantWithFullDetails(input.plantId), PLANT_SAMPLE_STOCK_FIELDS);
+      return publicView(ctx.user, details && { ...details, masquee }, PLANT_SAMPLE_STOCK_FIELDS);
     }),
   // Lot P : une page (100 plantes par défaut, 500 au plus) et le total ; la
   // procédure, sans appelant, rendait toutes les plantes d'un nom vide.
@@ -29,18 +35,19 @@ export const plantStatisticsRouter = router({
       limit: z.number().int().min(1).max(PLANT_PAGE_LIMIT_MAX).default(PLANT_PAGE_LIMIT_DEFAULT),
       offset: z.number().int().min(0).default(0),
     }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
       const { items, total } = await getPlantsPage({
         limit: input.limit,
         offset: input.offset,
         dominantMolecule: input.moleculeName || undefined,
+        masquer: masquerPour(ctx.user),
       });
       return toPage(items, total, input.limit, input.offset);
     }),
   searchByTerroir: publicProcedure
     .input(z.object({ terroirId: z.number() }))
-    .query(async ({ input }) => {
-      return searchPlantsByTerroir(input.terroirId);
+    .query(async ({ ctx, input }) => {
+      return sansPlantesMasquees(await searchPlantsByTerroir(input.terroirId), await plantesMasqueesPour(ctx.user));
     }),
   search: adminProcedure
     .input(z.object({ query: z.string().min(1) }))

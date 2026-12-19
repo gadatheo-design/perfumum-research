@@ -2184,6 +2184,170 @@ describe("lot L : le pilote de la littérature reliée", () => {
   }, 120_000);
 });
 
+/**
+ * Lot N3d, C9 : les valeurs par défaut vidées par n3-defauts.mjs s'affichent « non renseigné » :
+ * une molécule sans point d'ébullition ni radar, une recette sans durées des notes. Écrites dans
+ * la base de test le temps du test (première molécule, première recette), puis remises.
+ */
+describe("lot N3d, C9 : une valeur vidée s'affiche « non renseigné »", () => {
+  // Une molécule et une recette à elles, copiées de la première : molecules.getById et
+  // recettes.getById gardent leur réponse cinq minutes en mémoire, et d'autres cas du garde-fou
+  // ouvrent la molécule 1 et la recette 1 avant celui-ci.
+  const moleculeId = 9_712_001;
+  const recetteId = 9_712_002;
+  const RADAR = ["radar_intensity", "radar_freshness", "radar_warmth", "radar_sweetness", "radar_spiciness", "radar_earthiness"];
+  const DUREES = ["duree_tete_min", "duree_coeur_min", "duree_fond_min"];
+
+  async function retirer() {
+    await withMysqlConnection(async connection => {
+      await connection.query("DELETE FROM molecules WHERE id = ?", [moleculeId]);
+      await connection.query("DELETE FROM recettes WHERE id = ?", [recetteId]);
+    });
+  }
+
+  beforeAll(async () => {
+    await retirer();
+    await withMysqlConnection(async connection => {
+      await connection.query("CREATE TEMPORARY TABLE garde_fou_molecule AS SELECT * FROM molecules ORDER BY id LIMIT 1");
+      await connection.query(
+        `UPDATE garde_fou_molecule SET id = ?, name = 'AAA molécule garde-fou C9', boilingPoint = NULL, ${RADAR.map(c => `\`${c}\` = NULL`).join(", ")}`,
+        [moleculeId]
+      );
+      await connection.query("INSERT INTO molecules SELECT * FROM garde_fou_molecule");
+      await connection.query("DROP TEMPORARY TABLE garde_fou_molecule");
+
+      await connection.query("CREATE TEMPORARY TABLE garde_fou_recette AS SELECT * FROM recettes ORDER BY id LIMIT 1");
+      await connection.query(
+        `UPDATE garde_fou_recette SET id = ?, notes_tete = COALESCE(notes_tete, 'bergamote'), ${DUREES.map(c => `\`${c}\` = NULL`).join(", ")}`,
+        [recetteId]
+      );
+      await connection.query("INSERT INTO recettes SELECT * FROM garde_fou_recette");
+      await connection.query("DROP TEMPORARY TABLE garde_fou_recette");
+    });
+  });
+
+  afterAll(retirer);
+
+  it("/molecules/:id, onglet « Données scientifiques » : le point d'ébullition est « non renseigné »", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/molecules/${moleculeId}?tab=scientific`);
+      const cellule = page.locator('[data-valeur="point-ebullition"]');
+      await cellule.waitFor({ timeout: 15_000 });
+      expect(await cellule.innerText()).toMatch(/Non renseigné/);
+      // Le réseau du serveur est coupé : l'onglet dit que PubChem est injoignable (attendu, voir EXPECTED_ERRORS).
+      expect(errors.filter(e => !/PubChem est injoignable/.test(e))).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("/programmes-recherche/resines-cbd/:id : les durées des notes sont « non renseignées »", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/programmes-recherche/resines-cbd/${recetteId}`);
+      const bloc = page.locator('[data-valeur="durees-notes"]');
+      await bloc.waitFor({ timeout: 15_000 });
+      const texte = await bloc.innerText();
+      expect(texte).toMatch(/non renseignée/);
+      expect(texte).not.toMatch(/0-15min|15-60min|60min\+/);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+});
+
+/**
+ * Lot N3d, C10 : une fiche de plante masquée (plantes_masquees) répond 404 à son adresse, la page
+ * dit « Plante non trouvée », et la liste des plantes ne la montre pas. Une plante d'essai au nom
+ * unique, masquée le temps du test.
+ */
+describe("lot N3d, C10 : une plante masquée répond 404 et n'est pas listée", () => {
+  const JETON_MASQUEE = "n3dgardefou7a1";
+  const PLANTE_MASQUEE = 9_711_001;
+  // Le contexte principal est celui d'un administrateur, qui voit les fiches
+  // masquées : un visiteur, sans cookie, a le sien.
+  let visiteur: BrowserContext | undefined;
+
+  beforeAll(async () => {
+    await withMysqlConnection(async connection => {
+      await connection.query("DELETE FROM plantes_masquees WHERE plant_id = ?", [PLANTE_MASQUEE]);
+      await connection.query("DELETE FROM plants WHERE id = ?", [PLANTE_MASQUEE]);
+      await connection.query("CREATE TEMPORARY TABLE garde_fou_plante AS SELECT * FROM plants ORDER BY id LIMIT 1");
+      await connection.query("UPDATE garde_fou_plante SET id = ?, name = ?, latin_name = ?", [PLANTE_MASQUEE, `AAA ${JETON_MASQUEE}`, `Aaa ${JETON_MASQUEE}`]);
+      await connection.query("INSERT INTO plants SELECT * FROM garde_fou_plante");
+      await connection.query("DROP TEMPORARY TABLE garde_fou_plante");
+      await connection.query("INSERT INTO plantes_masquees (plant_id, raison, origine) VALUES (?, 'C10 : essai du garde-fou', 'essai')", [PLANTE_MASQUEE]);
+    });
+    visiteur = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
+    await visiteur.route("**/*", async route => {
+      const url = new URL(route.request().url());
+      if (url.origin === baseUrl || url.protocol === "data:" || url.protocol === "blob:") return route.continue();
+      browserOutbound.push({ via: "navigateur", host: url.hostname, url: `${url.origin}${url.pathname}` });
+      return route.abort("blockedbyclient");
+    });
+  });
+
+  afterAll(async () => {
+    await visiteur?.close();
+    await withMysqlConnection(async connection => {
+      await connection.query("DELETE FROM plantes_masquees WHERE plant_id = ?", [PLANTE_MASQUEE]);
+      await connection.query("DELETE FROM plants WHERE id = ?", [PLANTE_MASQUEE]);
+    });
+  });
+
+  it("/plantes/:id d'une plante masquée, pour un visiteur : 404, « Plante non trouvée »", async () => {
+    const page = await visiteur!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      const response = await page.goto(`${baseUrl}/plantes/${PLANTE_MASQUEE}`, { waitUntil: "domcontentloaded" });
+      expect(response?.status()).toBe(404);
+      await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
+      await expect.poll(async () => page.getByText("Plante non trouvée").count(), { timeout: 15_000 }).toBeGreaterThan(0);
+      expect(await page.locator("body").innerText()).not.toContain(JETON_MASQUEE);
+      // Le document de la page est le seul 404 attendu.
+      expect(errors.filter(e => !/status of 404/.test(e))).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("/plantes ne la montre pas à un visiteur, même cherchée par son nom", async () => {
+    const page = await visiteur!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      // Le texte affiché, pas le code de la page : le champ de recherche
+      // reprend la requête de l'adresse.
+      await openAndSettle(page, `/plantes?q=${JETON_MASQUEE}`);
+      expect(await page.locator("body").innerText()).not.toContain(JETON_MASQUEE);
+      await openAndSettle(page, "/plantes");
+      expect(await page.locator("body").innerText()).not.toContain(JETON_MASQUEE);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("un administrateur l'ouvre, avec la mention « Fiche masquée du site public »", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      const response = await page.goto(`${baseUrl}/plantes/${PLANTE_MASQUEE}`, { waitUntil: "domcontentloaded" });
+      expect(response?.status()).toBe(200);
+      await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
+      await expect.poll(async () => page.locator('[data-mention="masquee"]').count(), { timeout: 15_000 }).toBeGreaterThan(0);
+      expect(await page.locator('[data-mention="masquee"]').first().innerText()).toContain("Fiche masquée du site public");
+      expect(await page.locator("body").innerText()).toContain(JETON_MASQUEE);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+});
+
 describe("bilan des requêtes sortantes", () => {
   it("aucune vers un domaine contenant manus, forge ou butterfly-effect", () => {
     const all = [...serverOutbound(), ...browserOutbound];

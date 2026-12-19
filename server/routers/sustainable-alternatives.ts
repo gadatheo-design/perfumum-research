@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { plantesMasqueesPour, sansPlantesMasquees } from "../db/plantesMasquees";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -49,8 +50,8 @@ export const sustainableAlternativesRouter = router({
   
   // Liste les espèces menacées avec leurs alternatives
   listThreatenedWithAlternatives: publicProcedure
-    .query(async () => {
-      return await db.getThreatenedPlantsWithAlternatives();
+    .query(async ({ ctx }) => {
+      return sansPlantesMasquees(await db.getThreatenedPlantsWithAlternatives(), await plantesMasqueesPour(ctx.user));
     }),
   
   // Liste les alternatives groupées par espèce

@@ -1,7 +1,7 @@
 /**
  * Enregistre les réponses réelles du réseau pour les tests du lot N3b :
  *
- *   NODE_USE_ENV_PROXY=1 pnpm exec tsx tools/enregistrer-reponses-n3b.ts [identifiants corrections restes molecules]
+ *   NODE_USE_ENV_PROXY=1 pnpm exec tsx tools/enregistrer-reponses-n3b.ts [identifiants corrections restes molecules n3e categories]
  *
  * Appelle le réseau (query.wikidata.org, api.gbif.org, pubchem.ncbi.nlm.nih.gov) : ne jamais le
  * lancer dans un test. Pour chaque partie, rejoue deploy/nettoyage/n3b-verifier.mjs sur les
@@ -16,7 +16,7 @@ import { echangesVides, fichierReponses } from "../server/test-support/n3b/resea
 // @ts-expect-error — module .mjs sans déclarations de types
 import { enTsv, reseauReel, verifier } from "../deploy/nettoyage/n3b-verifier.mjs";
 
-const PARTIES = ["identifiants", "corrections", "restes", "molecules"];
+const PARTIES = ["identifiants", "corrections", "restes", "molecules", "n3e", "categories"];
 const demandees = process.argv.slice(2);
 const inconnues = demandees.filter(p => !PARTIES.includes(p));
 if (inconnues.length) {

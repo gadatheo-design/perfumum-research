@@ -66,7 +66,9 @@ describe("migration du lot N2 : identités", () => {
   it("le schéma Drizzle suit le SQL, colonne par colonne", () => {
     const drizzle = Object.values(nettoyage)
       .filter((v): v is MySqlTable => typeof v === "object" && v !== null && Symbol.for("drizzle:Name") in v)
-      .map(t => getTableConfig(t));
+      .map(t => getTableConfig(t))
+      // Le module décrit aussi plantes_masquees, née de la migration du lot N3d (son propre test).
+      .filter(t => t.name !== "plantes_masquees");
     expect(drizzle.map(t => t.name).sort()).toEqual([...TABLES].sort());
     for (const t of creees) {
       expect(drizzle.find(d => d.name === t.nom)!.columns.map(c => c.name), t.nom).toEqual(t.colonnes);

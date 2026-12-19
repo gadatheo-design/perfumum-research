@@ -57,7 +57,8 @@
       "termes",
       "lieux_periodes",
       "theme_axe",
-      "rapprochements_proposes"
+      "rapprochements_proposes",
+      "plantes_masquees"
     ]
   },
   "codesInternes": [
@@ -1403,6 +1404,19 @@
     },
     {
       "genre": "cle",
+      "table": "plantes_masquees",
+      "colonne": "plant_id",
+      "cible": "plants",
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": [
+        "plant_id"
+      ],
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
       "table": "prototype_molecules",
       "colonne": "moleculeId",
       "cible": "molecules",
@@ -2161,7 +2175,8 @@
         "molecule": "molecules",
         "plant": "plants",
         "terroir": "terroirs",
-        "recette": "recettes"
+        "recette": "recettes",
+        "raw_material": "raw_materials"
       },
       "typesHorsCarte": [
         "variety",
@@ -2173,7 +2188,7 @@
       "categorie": "liaison",
       "action": "retirer",
       "ligne": "id",
-      "origine": "enum du schéma ; server/routers/bibliography.ts. « civilization » est lu avec un identifiant de plante (server/routers/bibliography-sources.ts) : à trancher, hors carte"
+      "origine": "enum du schéma ; server/routers/bibliography.ts. « civilization » est lu avec un identifiant de plante (server/routers/bibliography-sources.ts) : à trancher, hors carte. « raw_material » : lot N3d, une fiche reportée vers les matières garde ses liens d'articles"
     },
     {
       "genre": "type",

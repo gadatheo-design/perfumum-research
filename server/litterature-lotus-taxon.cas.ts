@@ -152,8 +152,9 @@ export function casLotusParTaxon(): void {
 
     it("quatrième complément et lot N3a : avec les lignes de l'annexe, une matière sans fiche d'espèce est sautée avec sa règle ; une cible numérique ou une clé E reçoit la composition", async () => {
       // Le fichier du lot N2 avait 78 lignes ; le quatrième complément en ajoute 140 ; le lot N3a
-      // n'en ajoute aucune (137 cibles posées) ; le lot N3b ajoute Q578904 (Rosa × damascena) vers E02.
-      expect(annexe.size).toBe(78 + 140 + 1);
+      // n'en ajoute aucune (137 cibles posées) ; le lot N3b ajoute Q578904 (Rosa × damascena) vers E02 ;
+      // le lot N3e, les QID des trois genres (E42, E61, E124).
+      expect(annexe.size).toBe(78 + 140 + 1 + 3);
       const regle = "matière 540022 (Liquidambar styraciflua) sans fiche d'espèce : sautée jusqu'à la création de l'espèce au lot N3";
       expect(annexe.get(QID_MATIERE_SANS_ESPECE)).toEqual({ cible: "", regle });
       expect(annexe.get(QID_CITRON)).toEqual({ cible: CLE_CITRON, regle: expect.stringContaining("Citrus limon") });

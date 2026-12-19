@@ -184,7 +184,7 @@ Q92908068		540022	matière 540022 (Liquidambar styraciflua) sans fiche d'espèce
 Q90461627		540033	matière 540033 (Piper auritum) sans fiche d'espèce : sautée jusqu'à la création de l'espèce au lot N3	0
 Q257106	E78	570001	fiche d'espèce E78 (Glycyrrhiza glabra) créée au lot N3 ; la matière 570001 garde sa composition	27
 Q910358	E142	570002	fiche d'espèce E142 (Spartium junceum) créée au lot N3 ; la matière 570002 garde sa composition	0
-Q932729	E20	570003	fiche d'espèce E20 (Acacia farnesiana) créée au lot N3 ; la matière 570003 garde sa composition	0
+Q932729	E20	570003	fiche d'espèce E20 (Acacia farnesiana) créée au lot N3, renommée Vachellia farnesiana au lot N3e, E151 absorbée ; QID gardé par Ted (son P225 est « Acacia farnesiana » ; Q23055981 porte « Vachellia farnesiana ») ; les matières 570003 et 690080 gardent leur composition	0
 Q1813408	E101	570004	fiche d'espèce E101 (Melaleuca quinquenervia) créée au lot N3 ; la matière 570004 garde sa composition	8
 Q6122027	E105	570005	fiche d'espèce E105 (Myrtus communis) créée au lot N3 ; la matière 570005 garde sa composition	14
 Q42562	E65	570006	fiche d'espèce E65 (Curcuma longa) créée au lot N3 ; la matière 570006 garde sa composition	5
@@ -218,3 +218,6 @@ Q904074	E73	1050001	fiche d'espèce E73 (Evernia prunastri) créée au lot N3 ; 
 Q6304900	E88	1890006	fiche d'espèce E88 (Juglans neotropica) créée au lot N3 ; la matière 1890006 garde sa composition	0
 Q17581744	E27	1950002	fiche d'espèce E27 (Aquilaria filaria) créée au lot N3 ; la matière 1950002 garde sa composition	0
 Q578904	E02	3000003	espèce E02 ; les deux matières de la rose ne portent plus de QID	non lu
+Q2367288	E42	3030025	fiche de genre E42 (Bursera) depuis le lot N3e ; la matière 150009 (copal) reste rattachée	non lu
+Q134428	E61	3030044	fiche de genre E61 (Copaifera) depuis le lot N3e ; la matière 480016 (copaiba) reste rattachée	non lu
+Q2261600	E124	3030107	fiche de genre E124 (Protium) depuis le lot N3e ; la matière 480017 (copal) reste rattachée	non lu

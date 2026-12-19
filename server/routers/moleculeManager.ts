@@ -1,4 +1,5 @@
 import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
+import { etHorsPlantesMasqueesPour } from "../db/plantesMasquees";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import { getDb } from "../db";
@@ -210,14 +211,16 @@ export const moleculeManagerRouter = router({
   }),
 
   // Get all plants with their molecule links
-  getPlants: publicProcedure.query(async () => {
+  getPlants: publicProcedure.query(async ({ ctx }) => {
     const db = await getDb();
     if (!db) throw new Error("Database not available");
+    const horsMasquees = await etHorsPlantesMasqueesPour(ctx.user, "p.id");
     
     const [rows] = await db.execute(sql`
       SELECT p.id, p.name, p.category, COUNT(pm.molecule_id) as molecule_links
       FROM plants p
       LEFT JOIN plant_molecules pm ON p.id = pm.plant_id
+      WHERE 1 = 1${horsMasquees}
       GROUP BY p.id, p.name, p.category
       ORDER BY p.name
     `) as unknown as [SqlRow[]];

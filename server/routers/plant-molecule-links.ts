@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { masquerPour } from "../db/plantesMasquees";
 import { pageInput, toPage, sliceToPage } from "../_core/pagination";
 import { getPlantMoleculeLinksPage, PLANT_MOLECULE_LINK_FIELDS } from "../db/molecules-plant-sources";
 import { couplesPageInput, moleculesDeLaPlante, plantesDeLaMolecule } from "../db/couplesParPages";
@@ -17,8 +18,8 @@ export const plantMoleculeLinksRouter = router({
       moleculeId: z.number().int().optional(),
       fields: z.array(z.enum(PLANT_MOLECULE_LINK_FIELDS)).max(PLANT_MOLECULE_LINK_FIELDS.length).optional(),
     }).default({ limit: 100, offset: 0 }))
-    .query(async ({ input }) => {
-      const { items, total } = await getPlantMoleculeLinksPage(input);
+    .query(async ({ ctx, input }) => {
+      const { items, total } = await getPlantMoleculeLinksPage({ ...input, masquer: masquerPour(ctx.user) });
       return toPage(items, total, input.limit, input.offset);
     }),
   // Les deux grands réseaux plantes–molécules : une vue bornée, les plantes les plus reliées
@@ -29,7 +30,7 @@ export const plantMoleculeLinksRouter = router({
       familleBotanique: z.string().max(100).nullish(),
       familleMoleculaire: z.string().max(100).nullish(),
     }).default({ limit: RESEAU_PLANTES_DEFAUT }))
-    .query(async ({ input }) => reseauPlantesMolecules(input)),
+    .query(async ({ ctx, input }) => reseauPlantesMolecules({ ...input, masquer: masquerPour(ctx.user) })),
   // Par pages, avec le total (lot L3, 14.12).
   getByPlant: publicProcedure
     .input(z.object({ plantId: z.number(), ...couplesPageInput }))
@@ -38,8 +39,8 @@ export const plantMoleculeLinksRouter = router({
     }),
   getByMolecule: publicProcedure
     .input(z.object({ moleculeId: z.number(), ...couplesPageInput }))
-    .query(async ({ input }) => {
-      return plantesDeLaMolecule(input.moleculeId, input);
+    .query(async ({ ctx, input }) => {
+      return plantesDeLaMolecule(input.moleculeId, input, { masquer: masquerPour(ctx.user) });
     }),
   getSignatureMolecules: publicProcedure
     .input(z.object({ plantId: z.number() }))

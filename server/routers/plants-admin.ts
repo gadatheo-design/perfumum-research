@@ -10,6 +10,7 @@
  */
 
 import { z } from "zod";
+import { masquesDesPlantes, plantesMasqueesPresentes } from "../db/plantesMasquees";
 import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { TRPCError } from "@trpc/server";
 import mysql from "mysql2/promise";
@@ -368,8 +369,11 @@ export const plantsAdminRouter = router({
       filterMissingGbif: z.boolean().optional(),
       filterMissingWikidata: z.boolean().optional(),
       category: z.string().optional(),
+      /** Lot N3d, C10 : seulement les fiches masquées, ou seulement les visibles. */
+      masquees: z.enum(["masquees", "visibles"]).optional(),
     }))
     .query(async ({ input }) => {
+      const tableDesMasques = input.masquees ? await plantesMasqueesPresentes() : false;
       const conn = await getConn();
       try {
         const conditions: string[] = [];
@@ -385,6 +389,11 @@ export const plantsAdminRouter = router({
         if (input.filterMissingGbif) conditions.push("gbif_id IS NULL");
         if (input.filterMissingWikidata) conditions.push("wikidata_qid IS NULL");
         if (input.category) { conditions.push("category = ?"); params.push(input.category); }
+        if (input.masquees === "masquees") {
+          conditions.push(tableDesMasques ? "EXISTS (SELECT 1 FROM plantes_masquees pm WHERE pm.plant_id = plants.id)" : "FALSE");
+        } else if (input.masquees === "visibles" && tableDesMasques) {
+          conditions.push("NOT EXISTS (SELECT 1 FROM plantes_masquees pm WHERE pm.plant_id = plants.id)");
+        }
 
         const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
 
@@ -400,7 +409,10 @@ export const plantsAdminRouter = router({
           params
         );
 
-        return { plants: rows, total, page: input.page, pageSize: input.pageSize, totalPages: Math.ceil(total / input.pageSize) };
+        // La mention « masquée » (lot N3d, C10) : la raison, l'origine et la date, ou null.
+        const masques = await masquesDesPlantes(rows.map(r => Number(r.id)));
+        const lignes = rows.map(r => ({ ...r, masquee: masques.get(Number(r.id)) ?? null }));
+        return { plants: lignes, total, page: input.page, pageSize: input.pageSize, totalPages: Math.ceil(total / input.pageSize) };
       } finally {
         await conn.end();
       }

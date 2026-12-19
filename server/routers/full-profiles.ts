@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { plantesMasqueesPour } from "../db/plantesMasquees";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -17,8 +18,8 @@ export const fullProfilesRouter = router({
     }),
   getTerroir: publicProcedure
     .input(z.number())
-    .query(async ({ input }) => {
-      return db.getFullTerroirProfile(input);
+    .query(async ({ ctx, input }) => {
+      return db.getFullTerroirProfile(input, await plantesMasqueesPour(ctx.user));
     }),
 })
 

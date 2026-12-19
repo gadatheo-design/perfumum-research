@@ -2,7 +2,9 @@
 import { useParams, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useBreadcrumbSegments } from "@/contexts/BreadcrumbContext";
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
+import { IntertitreFumee, RoleDuCouple } from "@/components/RoleDuCouple";
+import { premierDansLaFumee } from "@shared/roleDuCouple";
 import { ArrowLeft, Loader2, FlaskConical, MapPin, Thermometer, Leaf, Atom, ExternalLink, Flame } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -174,8 +176,10 @@ export default function TabacDetail() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">
-                    {tabacWithMolecules?.molecules.map((mol: any) => (
-                      <Link key={mol.id} href={`/molecules/${mol.id}`}>
+                    {tabacWithMolecules?.molecules.map((mol: any, i: number) => (
+                      <Fragment key={mol.id}>
+                      {i === premierDansLaFumee(tabacWithMolecules?.molecules) && <IntertitreFumee />}
+                      <Link href={`/molecules/${mol.id}`}>
                         <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors cursor-pointer">
                           <div>
                             <span className="font-medium text-primary">{mol.name}</span>
@@ -187,15 +191,12 @@ export default function TabacDetail() {
                             {mol.percentage_typical && (
                               <span className="font-mono">{mol.percentage_typical}%</span>
                             )}
-                            {mol.role && (
-                              <Badge variant="outline" className="text-xs">
-                                {mol.role === 'majeur' ? 'Majeur' : mol.role === 'secondaire' ? 'Secondaire' : mol.role}
-                              </Badge>
-                            )}
+                            <RoleDuCouple role={mol.role} />
                             <ExternalLink className="h-3 w-3 opacity-50" />
                           </div>
                         </div>
                       </Link>
+                      </Fragment>
                     ))}
                   </div>
                 </CardContent>
