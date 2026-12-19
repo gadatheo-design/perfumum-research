@@ -61,10 +61,10 @@ const VIDEES_N3B: Record<string, RegExp> = {
 };
 
 describe("lot N3a : n2-lotus-cibles.tsv suit n3-lotus-cibles-maj.tsv", () => {
-  it("219 lignes (218, et Q578904 du lot N3b), mêmes colonnes, un QID par ligne", () => {
+  it("222 lignes (218, Q578904 du lot N3b, les trois genres du lot N3e), mêmes colonnes, un QID par ligne", () => {
     expect(CIBLES.entetes).toEqual(["QID", "fiche cible", "fiches lues", "règle", "couples nouveaux attendus"]);
-    expect(CIBLES.lignes).toHaveLength(219);
-    expect(parQid.size).toBe(219);
+    expect(CIBLES.lignes).toHaveLength(222);
+    expect(parQid.size).toBe(222);
     expect(MAJ).toHaveLength(140);
   });
 
@@ -79,6 +79,8 @@ describe("lot N3a : n2-lotus-cibles.tsv suit n3-lotus-cibles-maj.tsv", () => {
       // Complément du 17.12 : Q311117 (Senna) n'est pas le copal ; sa cible est vidée (cas suivants).
       // Lot N3b : Q1115847, Q1370297 et Q158014 ne sont pas des plantes ; leur cible est vidée.
       if (m.QID in VIDEES_COMPLEMENT || m.QID in VIDEES_N3B) continue;
+      // Lot N3e : la règle de Q932729 dit la fusion de E151 dans E20 et le nom accepté (cas suivant).
+      if (m.QID === "Q932729") continue;
       expect({ qid: m.QID, cible: l!["fiche cible"], regle: l!["règle"], lues: l!["fiches lues"], couples: l!["couples nouveaux attendus"] }).toEqual({
         qid: m.QID,
         cible: m["nouvelle cible"],
@@ -89,6 +91,21 @@ describe("lot N3a : n2-lotus-cibles.tsv suit n3-lotus-cibles-maj.tsv", () => {
     }
     // 573 couples attendus sur les lignes de la mise à jour : 541 vers les espèces du lot N3, 32 pour le labdanum.
     expect(posees.reduce((s, m) => s + Number(m["couples nouveaux attendus (copie du 14.12)"]), 0)).toBe(541);
+  });
+
+  it("lot N3e : Q932729 va toujours à E20, renommée Vachellia farnesiana, E151 absorbée ; les trois genres ont leur QID", () => {
+    expect(parQid.get("Q932729")).toMatchObject({ "fiche cible": "E20", "fiches lues": "570003", "couples nouveaux attendus": "0" });
+    expect(parQid.get("Q932729")!["règle"]).toMatch(/renommée Vachellia farnesiana au lot N3e, E151 absorbée ; QID gardé par Ted .*Q23055981/);
+    expect(["Q2367288", "Q134428", "Q2261600"].map(q => [q, parQid.get(q)?.["fiche cible"], parQid.get(q)?.["fiches lues"]])).toEqual([
+      ["Q2367288", "E42", "3030025"],
+      ["Q134428", "E61", "3030044"],
+      ["Q2261600", "E124", "3030107"],
+    ]);
+    // Le QID de chaque genre est « ok » dans n3e-verifies.tsv, rang genre.
+    const verifies = lire("deploy/nettoyage/n3/n3e-verifies.tsv").lignes;
+    for (const q of ["Q2367288", "Q134428", "Q2261600"]) {
+      expect(verifies.find(v => v["QID ou CID"] === q), q).toMatchObject({ verdict: "ok", preuve: expect.stringContaining("rang genre") });
+    }
   });
 
   it("les 3 lignes « inchangée » restent telles quelles", () => {
@@ -120,7 +137,7 @@ describe("lot N3a : n2-lotus-cibles.tsv suit n3-lotus-cibles-maj.tsv", () => {
 
   it("lu par le module LOTUS : Q500 va à E55, Q102165594 à E102 (trois chiffres), Q26811 à E44, Q789800 reste 690088", () => {
     const cibles = lireCiblesLotus();
-    expect(cibles.size).toBe(219);
+    expect(cibles.size).toBe(222);
     expect(cibles.get("Q500")).toEqual({ cible: "E55", regle: "fiche d'espèce E55 (Citrus limon) créée au lot N3 ; la matière 30002 garde sa composition" });
     expect(cibles.get("Q102165594")?.cible).toBe("E102");
     expect(cibles.get("Q26811")).toEqual({ cible: "E44", regle: expect.stringContaining("Carum carvi") });

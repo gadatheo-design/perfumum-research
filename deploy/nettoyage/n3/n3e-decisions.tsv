@@ -16,6 +16,6 @@ etape	action	table	fiche	vers	champ	valeur	QID	nom attendu	raison
 7	fusionner	molecules	1993320	2054822					Humulone dans (+)-humulone (décision de Ted, 19.12)
 7	fusionner	molecules	2054098	2054156					(E)-α-bisabolène dans (E)-alpha-bisabolene (décision de Ted, 19.12)
 7	structure PubChem	molecules	1050026		structure	CID 11106484			Épi-β-santalène : nom gardé, structure du CID 11106484, CAS vidé (décision de Ted, 19.12)
-8	reporter vers les matières	molecules	570071		huile_essentielle	Huile de cade			le cade est une huile, pas une molécule ; plante : Juniperus oxycedrus si la fiche existe (décision de Ted, 19.12)
+8	reporter vers les matières	molecules	570071	Juniperus oxycedrus	huile_essentielle	Huile de cade			le cade est une huile, pas une molécule ; plante : Juniperus oxycedrus si la fiche existe (décision de Ted, 19.12)
 8	reporter vers les matières	molecules	2293426		autre	Gynostemma Extract			un extrait rangé parmi les molécules (décision de Ted, 19.12)
 8	reporter vers les matières	molecules	2353321		autre	Flaxseeds extract			graines de lin : un extrait rangé parmi les molécules (décision de Ted, 19.12)
