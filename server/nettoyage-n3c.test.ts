@@ -121,8 +121,9 @@ describe("lot N3c : n3-liens-0403", () => {
       const a = await archives(conn);
       expect(a).toHaveLength(5);
       for (const x of a) expect(x.raison).toMatch(/^N3c : lien article–plante du lot du 04\.03 retiré/);
-      const grand = a.find(x => x.ligne_id === null);
-      expect(grand?.ligne_cle).toEqual({ id: GRAND });
+      // ligne_cle est du texte (varchar) : l'identifiant au-delà d'un int y est, ligne_id est vide.
+      const grand = a.find(x => x.ligne_cle !== null && JSON.parse(String(x.ligne_cle)).id === GRAND);
+      expect(grand?.ligne_id).toBeNull();
       expect(grand?.valeurs).toMatchObject({ bibliography_id: R2, entity_type: "plant", entity_id: P[1], link_type: "primary_source" });
     });
   });
