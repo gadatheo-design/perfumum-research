@@ -64,8 +64,9 @@ async function quiLaMontre(): Promise<string[]> {
   const directs: Array<[string, () => Promise<unknown>]> = [
     ["plantStatistics.getPlantWithDetails(plante)", () => p.plantStatistics.getPlantWithDetails({ plantId: PLANTE })],
     ["plants.catalogue(search)", () => p.plants.catalogue({ search: JETON })],
-    ["search.rapide(jeton)", () => p.search.rapide({ query: JETON })],
-    ["search.global(jeton)", () => p.search.global({ query: JETON })],
+    // La réponse d'une recherche répète la saisie (le jeton) : seule la partie « plantes » compte.
+    ["search.rapide(jeton)", async () => (await p.search.rapide({ query: JETON })).plants],
+    ["search.global(jeton)", async () => (await p.search.global({ query: JETON })).plants],
     ["advancedSearch.crossSearch(jeton)", () => p.advancedSearch.crossSearch({ searchQuery: JETON })],
     ["advancedSearch.crossSearch(molécule 1)", () => p.advancedSearch.crossSearch({ moleculeIds: [1] })],
     ["molecules.getPlantsByMolecule(1)", () => p.molecules.getPlantsByMolecule({ moleculeId: 1, limit: 200 })],
