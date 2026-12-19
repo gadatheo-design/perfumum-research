@@ -2190,33 +2190,43 @@ describe("lot L : le pilote de la littérature reliée", () => {
  * la base de test le temps du test (première molécule, première recette), puis remises.
  */
 describe("lot N3d, C9 : une valeur vidée s'affiche « non renseigné »", () => {
-  const remettre: Array<{ sql: string; params: unknown[] }> = [];
-  let moleculeId = 0;
-  let recetteId = 0;
+  // Une molécule et une recette à elles, copiées de la première : molecules.getById et
+  // recettes.getById gardent leur réponse cinq minutes en mémoire, et d'autres cas du garde-fou
+  // ouvrent la molécule 1 et la recette 1 avant celui-ci.
+  const moleculeId = 9_712_001;
+  const recetteId = 9_712_002;
   const RADAR = ["radar_intensity", "radar_freshness", "radar_warmth", "radar_sweetness", "radar_spiciness", "radar_earthiness"];
   const DUREES = ["duree_tete_min", "duree_coeur_min", "duree_fond_min"];
 
+  async function retirer() {
+    await withMysqlConnection(async connection => {
+      await connection.query("DELETE FROM molecules WHERE id = ?", [moleculeId]);
+      await connection.query("DELETE FROM recettes WHERE id = ?", [recetteId]);
+    });
+  }
+
   beforeAll(async () => {
+    await retirer();
     await withMysqlConnection(async connection => {
-      const [[m]] = (await connection.query(`SELECT id, boilingPoint, ${RADAR.join(", ")} FROM molecules ORDER BY id LIMIT 1`)) as unknown as [[Record<string, unknown>]];
-      moleculeId = Number(m.id);
-      const colsM = ["boilingPoint", ...RADAR];
-      remettre.push({ sql: `UPDATE molecules SET ${colsM.map(c => `\`${c}\` = ?`).join(", ")} WHERE id = ?`, params: [...colsM.map(c => m[c]), moleculeId] });
-      await connection.query(`UPDATE molecules SET ${colsM.map(c => `\`${c}\` = NULL`).join(", ")} WHERE id = ?`, [moleculeId]);
+      await connection.query("CREATE TEMPORARY TABLE garde_fou_molecule AS SELECT * FROM molecules ORDER BY id LIMIT 1");
+      await connection.query(
+        `UPDATE garde_fou_molecule SET id = ?, name = 'AAA molécule garde-fou C9', boilingPoint = NULL, ${RADAR.map(c => `\`${c}\` = NULL`).join(", ")}`,
+        [moleculeId]
+      );
+      await connection.query("INSERT INTO molecules SELECT * FROM garde_fou_molecule");
+      await connection.query("DROP TEMPORARY TABLE garde_fou_molecule");
 
-      const [[r]] = (await connection.query(`SELECT id, notes_tete, ${DUREES.join(", ")} FROM recettes ORDER BY id LIMIT 1`)) as unknown as [[Record<string, unknown>]];
-      recetteId = Number(r.id);
-      const colsR = ["notes_tete", ...DUREES];
-      remettre.push({ sql: `UPDATE recettes SET ${colsR.map(c => `\`${c}\` = ?`).join(", ")} WHERE id = ?`, params: [...colsR.map(c => r[c]), recetteId] });
-      await connection.query(`UPDATE recettes SET notes_tete = COALESCE(notes_tete, 'bergamote'), ${DUREES.map(c => `\`${c}\` = NULL`).join(", ")} WHERE id = ?`, [recetteId]);
+      await connection.query("CREATE TEMPORARY TABLE garde_fou_recette AS SELECT * FROM recettes ORDER BY id LIMIT 1");
+      await connection.query(
+        `UPDATE garde_fou_recette SET id = ?, notes_tete = COALESCE(notes_tete, 'bergamote'), ${DUREES.map(c => `\`${c}\` = NULL`).join(", ")}`,
+        [recetteId]
+      );
+      await connection.query("INSERT INTO recettes SELECT * FROM garde_fou_recette");
+      await connection.query("DROP TEMPORARY TABLE garde_fou_recette");
     });
   });
 
-  afterAll(async () => {
-    await withMysqlConnection(async connection => {
-      for (const { sql, params } of remettre.splice(0)) await connection.query(sql, params);
-    });
-  });
+  afterAll(retirer);
 
   it("/molecules/:id, onglet « Données scientifiques » : le point d'ébullition est « non renseigné »", async () => {
     const page = await context!.newPage();
