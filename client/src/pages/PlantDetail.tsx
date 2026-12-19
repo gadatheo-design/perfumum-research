@@ -311,6 +311,15 @@ export default function PlantDetail() {
               )}
             </div>
             <h1 className="text-3xl font-bold mb-1">{plant.name}</h1>
+            {/* Lot N3d, C10 : seul un administrateur reçoit une fiche masquée ; il le lit ici. */}
+            {plant.masquee ? (
+              <p
+                className="mb-2 inline-block rounded border border-amber-300 bg-amber-50 px-2 py-1 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+                data-mention="masquee"
+              >
+                Fiche masquée du site public{plant.masquee.raison ? ` : ${plant.masquee.raison}` : ""}
+              </p>
+            ) : null}
             {plant.latinName && (
               <p className="text-lg text-muted-foreground italic">{plant.latinName}</p>
             )}

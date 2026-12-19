@@ -61,6 +61,8 @@ export default function AdminPlantsIndex() {
   const [filterMissingGenus, setFilterMissingGenus] = useState(false);
   const [filterMissingGbif, setFilterMissingGbif] = useState(false);
   const [filterMissingWikidata, setFilterMissingWikidata] = useState(false);
+  // Lot N3d, C10 : les fiches masquées du site public (table plantes_masquees).
+  const [seulementMasquees, setSeulementMasquees] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<string>("");
 
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -79,6 +81,7 @@ export default function AdminPlantsIndex() {
     filterMissingGbif: filterMissingGbif || undefined,
     filterMissingWikidata: filterMissingWikidata || undefined,
     category: categoryFilter || undefined,
+    masquees: seulementMasquees ? "masquees" : undefined,
   });
 
   // Stats de couverture
@@ -274,6 +277,10 @@ export default function AdminPlantsIndex() {
                   <span>Sans Wikidata QID</span>
                   {stats && <Badge variant="secondary">{stats.total - stats.withWikidata}</Badge>}
                 </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <Checkbox checked={seulementMasquees} onCheckedChange={handleFilterChange(setSeulementMasquees)} />
+                  <span>Masquées du site public</span>
+                </label>
               </div>
             </CardContent>
           </Card>
@@ -318,6 +325,16 @@ export default function AdminPlantsIndex() {
                               <div className="flex items-center gap-2">
                                 <Leaf className="h-4 w-4 text-green-600 dark:text-green-400 shrink-0" />
                                 <span className="font-medium">{plant.name as string}</span>
+                                {plant.masquee ? (
+                                  <Badge
+                                    variant="secondary"
+                                    className="text-xs"
+                                    data-mention="masquee"
+                                    title={(plant.masquee as { raison?: string | null }).raison ?? undefined}
+                                  >
+                                    Masquée
+                                  </Badge>
+                                ) : null}
                               </div>
                             </TableCell>
                             <TableCell className="italic text-sm text-muted-foreground">
