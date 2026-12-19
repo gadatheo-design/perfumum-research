@@ -1,0 +1,590 @@
+{
+ "enregistre_le": "2026-12-18",
+ "wikidata": [],
+ "gbif": [],
+ "pubchem": [
+  {
+   "chemin": "compound/inchikey/LHGVFZTZFXWLCP-UHFFFAOYSA-N/cids/JSON",
+   "reponse": {
+    "IdentifierList": {
+     "CID": [
+      460
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/cid/460/property/Title,MolecularFormula,MolecularWeight,ExactMass,InChI,InChIKey,SMILES,IUPACName/JSON",
+   "reponse": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 460,
+       "MolecularFormula": "C7H8O2",
+       "MolecularWeight": "124.14",
+       "SMILES": "COC1=CC=CC=C1O",
+       "InChI": "InChI=1S/C7H8O2/c1-9-7-5-3-2-4-6(7)8/h2-5,8H,1H3",
+       "InChIKey": "LHGVFZTZFXWLCP-UHFFFAOYSA-N",
+       "IUPACName": "2-methoxyphenol",
+       "ExactMass": "124.052429494",
+       "Title": "Guaiacol"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/cid/442495/property/Title,MolecularFormula,MolecularWeight,ExactMass,InChI,InChIKey,SMILES,IUPACName/JSON",
+   "reponse": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 442495,
+       "MolecularFormula": "C10H16O",
+       "MolecularWeight": "152.23",
+       "SMILES": "C[C@@H]1CCC(=C(C)C)C(=O)C1",
+       "InChI": "InChI=1S/C10H16O/c1-7(2)9-5-4-8(3)6-10(9)11/h8H,4-6H2,1-3H3/t8-/m1/s1",
+       "InChIKey": "NZGWDASTMWDZIW-MRVPVSSYSA-N",
+       "IUPACName": "(5R)-5-methyl-2-propan-2-ylidenecyclohexan-1-one",
+       "ExactMass": "152.120115130",
+       "Title": "(+)-Pulegone"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/name/26472-41-3/cids/JSON",
+   "reponse": {
+    "IdentifierList": {
+     "CID": [
+      442911
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/cid/442911/synonyms/JSON",
+   "reponse": {
+    "InformationList": {
+     "Information": [
+      {
+       "CID": 442911,
+       "Synonym": [
+        "Humulone",
+        "26472-41-3",
+        "alpha-Humulon",
+        "(6R)-3,5,6-trihydroxy-2-(3-methylbutanoyl)-4,6-bis(3-methylbut-2-enyl)cyclohexa-2,4-dien-1-one",
+        "(6R)-3,5,6-Trihydroxy-2-isovaleryl-4,6-bis(3-methylbut-2-enyl)cyclohexa-2,4-dienone",
+        "CHEBI:5769",
+        "(6R)-3,5,6-trihydroxy-2-(3-methylbutanoyl)-4,6-bis(3-methylbut-2-en-1-yl)cyclohexa-2,4-dien-1-one",
+        "2,4-Cyclohexadien-1-one, 3,5,6-trihydroxy-2-isovaleryl-4,6-bis(3-methyl-2-butenyl)-, (R)-(-)-",
+        "2,4-Cyclohexadien-1-one, 3,5,6-trihydroxy-4,6-bis(3-methyl-2-butenyl)-2-(3-methyl-1-oxobutyl)-, (R)-",
+        "a-Humulon",
+        "alpha Bitter acid",
+        "(6S)-3,5,6-trihydroxy-2-(3-methylbutanoyl)-4,6-bis(3-methylbut-2-enyl)cyclohexa-2,4-dien-1-one",
+        "(6R)-3,5,6-trihydroxy-2-(3-methylbutanoyl)-4,6-bis(3-methylbut-2-enyl)cyclo",
+        "RefChem:146908",
+        "3,5,6-trihydroxy-4,6-bis(3-methylbut-2-en-1-yl)-2-(3-methylbutanoyl)cyclohexa-2,4-dien-1-one",
+        "23510-81-8",
+        "4-Cyclohexene-1,3-dione, 5,6-dihydroxy-2,6-bis(3-methyl-2-butenyl)-4-(3-methyl-1-oxobutyl)-",
+        "4-Cyclohexene-1,3-dione, 5,6-dihydroxy-4-isovaleryl-2,6-bis(3-methyl-2-butenyl)-",
+        "VMSLCPKYRPDHLN-OAQYLSRUSA-N",
+        "Humulon",
+        "Phloroglucinol Impurity T",
+        "alpha-Lupulic acid",
+        "CHEMBL3814665",
+        "2,4-Cyclohexadien-1-one, 3,5,6-trihydroxy-4,6-bis(3-methyl-2-buten-1-yl)-2-(3-methyl-1-oxobutyl)-, (6R)-",
+        "alpha-Bitter acid",
+        "(+)-humulone",
+        "(R)-3,5,6-Trihydroxy-4,6-bis(3-methylbut-2-en-1-yl)-2-(3-methylbutanoyl)cyclohexa-2,4-dienone",
+        "Humulone (R-Humulone)",
+        "(-)-(R)-Humulone",
+        "1,4,6-Trihydroxy-1,3-bis(2-isopentenyl)-5-isovaleryl-3,5-cyclohexadien-2-on",
+        "SCHEMBL144835",
+        "orb2279161",
+        "SCHEMBL13629033",
+        "SCHEMBL17584889",
+        "DTXSID501019081",
+        "HY-N6084",
+        "BDBM50177000",
+        "FH65574",
+        "NCGC00160174-01!HUMULONE",
+        "NCGC00160174-01",
+        "DA-69206",
+        "MS-25761",
+        "TSP-42478394",
+        "CS-0032512",
+        "NS00051310",
+        "A30390",
+        "G12204",
+        "AB-342/42478394",
+        "Q419456",
+        "((r)-3,5,6-trihydroxy-4,6-bis(3-methyl-2-butenyl)-2-(3-methyl-1oxobutyl)-2,4-cyclohexadien-1-one)",
+        "(R)-3,5,6-trihydroxy-4,6-bis(3-methylbut-2-en-1-yl)-2-(3-methylbutanoyl)cyclohexa-2,4-dien-1-one",
+        "3,5,6-Trihydroxy-2-(3-methylbutanoyl)-4,6-bis(3-methyl-2-butenyl)-2,4-cyclohexadien-1-one #"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/cid/442911/property/Title,MolecularFormula,MolecularWeight,ExactMass,InChI,InChIKey,SMILES,IUPACName/JSON",
+   "reponse": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 442911,
+       "MolecularFormula": "C21H30O5",
+       "MolecularWeight": "362.5",
+       "SMILES": "CC(C)CC(=O)C1=C(C(=C([C@@](C1=O)(CC=C(C)C)O)O)CC=C(C)C)O",
+       "InChI": "InChI=1S/C21H30O5/c1-12(2)7-8-15-18(23)17(16(22)11-14(5)6)20(25)21(26,19(15)24)10-9-13(3)4/h7,9,14,23-24,26H,8,10-11H2,1-6H3/t21-/m1/s1",
+       "InChIKey": "VMSLCPKYRPDHLN-OAQYLSRUSA-N",
+       "IUPACName": "(6R)-3,5,6-trihydroxy-2-(3-methylbutanoyl)-4,6-bis(3-methylbut-2-enyl)cyclohexa-2,4-dien-1-one",
+       "ExactMass": "362.20932405",
+       "Title": "Humulone"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/cid/61031/property/Title,MolecularFormula,MolecularWeight,ExactMass,InChI,InChIKey,SMILES,IUPACName/JSON",
+   "reponse": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 61031,
+       "MolecularFormula": "C12H24O",
+       "MolecularWeight": "184.32",
+       "SMILES": "CCCCCCCCCC(C)C=O",
+       "InChI": "InChI=1S/C12H24O/c1-3-4-5-6-7-8-9-10-12(2)11-13/h11-12H,3-10H2,1-2H3",
+       "InChIKey": "NFAVNWJJYQAGNB-UHFFFAOYSA-N",
+       "IUPACName": "2-methylundecanal",
+       "ExactMass": "184.182715385",
+       "Title": "2-Methylundecanal"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/name/112-54-9/cids/JSON",
+   "reponse": {
+    "IdentifierList": {
+     "CID": [
+      8194
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/cid/8194/synonyms/JSON",
+   "reponse": {
+    "InformationList": {
+     "Information": [
+      {
+       "CID": 8194,
+       "Synonym": [
+        "DODECANAL",
+        "Dodecyl aldehyde",
+        "112-54-9",
+        "Lauraldehyde",
+        "Lauric aldehyde",
+        "Lauryl aldehyde",
+        "n-Dodecanal",
+        "Dodecanaldehyde",
+        "n-Lauraldehyde",
+        "n-Dodecyl aldehyde",
+        "Duodecylic aldehyde",
+        "n-Dodecylic aldehyde",
+        "C12 aldehyde",
+        "Laurylaldehyde",
+        "FEMA No. 2615",
+        "C42O120SEF",
+        "NSC-46128",
+        "CHEMBL2228373",
+        "DTXSID6021589",
+        "CHEBI:27836",
+        "NSC-52196",
+        "RefChem:1113275",
+        "203-983-6",
+        "1-Dodecanal",
+        "Laurinaldehyde",
+        "1-Dodecyl aldehyde",
+        "Dodecylaldehyde",
+        "C-12 aldehyde, lauric",
+        "Aldehyde C-12, lauric",
+        "NSC 46128",
+        "C-12 lauric aldehyde",
+        "MFCD00007017",
+        "NSC46128",
+        "NSC52196",
+        "WLN: VH11",
+        "Lauric aldehyde (natural)",
+        "EINECS 203-983-6",
+        "BRN 1703917",
+        "UNII-C42O120SEF",
+        "AI3-02459",
+        "Dodecanal, stabilized",
+        "Lauraldehyde (8CI)",
+        "Dodecyl aldehyde, 92%",
+        "EC 203-983-6",
+        "SCHEMBL15416",
+        "SCHEMBL75196",
+        "4-01-00-03380 (Beilstein Handbook Reference)",
+        "LAURYL ALDEHYDE [FCC]",
+        "SCHEMBL350393",
+        "LAURYL ALDEHYDE [FHFI]",
+        "orb2567416",
+        "orb2900701",
+        "SCHEMBL3870874",
+        "SCHEMBL4419802",
+        "SCHEMBL6150768",
+        "SCHEMBL9797186",
+        "SCHEMBL28772239",
+        "FEMA 2615",
+        "AAA11254",
+        "NSC55212",
+        "Lauric aldehyde, analytical standard",
+        "LMFA06000071",
+        "MSK014354",
+        "NSC-55212",
+        "SBB059874",
+        "CS-W004301",
+        "DODECANAL (STABILIZED WITH BHT)",
+        "EBC-627186",
+        "HY-W004301",
+        "Lauric aldehyde, natural, >=95%, FG",
+        "AS-17277",
+        "BP-31126",
+        "DB-041098",
+        "D0979",
+        "NS00005247",
+        "ST51046139",
+        "EN300-72275",
+        "A72547",
+        "C02278",
+        "D77654",
+        "T65142",
+        "Lauric aldehyde, >=95%, stabilized, FCC, FG",
+        "F546463",
+        "Q5287808",
+        "InChI=1/C12H24O/c1-2-3-4-5-6-7-8-9-10-11-12-13/h12H,2-11H2,1H"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/cid/8194/property/Title,MolecularFormula,MolecularWeight,ExactMass,InChI,InChIKey,SMILES,IUPACName/JSON",
+   "reponse": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 8194,
+       "MolecularFormula": "C12H24O",
+       "MolecularWeight": "184.32",
+       "SMILES": "CCCCCCCCCCCC=O",
+       "InChI": "InChI=1S/C12H24O/c1-2-3-4-5-6-7-8-9-10-11-12-13/h12H,2-11H2,1H3",
+       "InChIKey": "HFJRKMMYBMWEAD-UHFFFAOYSA-N",
+       "IUPACName": "dodecanal",
+       "ExactMass": "184.182715385",
+       "Title": "Dodecanal"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/name/110-41-8/cids/JSON",
+   "reponse": {
+    "IdentifierList": {
+     "CID": [
+      61031
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/cid/61031/synonyms/JSON",
+   "reponse": {
+    "InformationList": {
+     "Information": [
+      {
+       "CID": 61031,
+       "Synonym": [
+        "2-Methylundecanal",
+        "110-41-8",
+        "UNDECANAL, 2-METHYL-",
+        "Aldehyde M.N.A.",
+        "Methylnonylacetaldehyde",
+        "2-Methylhendecanal",
+        "Aldehyde C-12",
+        "Methyl-n-nonylacetaldehyde",
+        "Methylnonylacetic aldehyde",
+        "Aldehyde C-12 mna",
+        "2-Methyl-1-undecanal",
+        "Methyl nonyl acetaldehyde",
+        "2-methyl Undecanal",
+        "Methyl n-nonyl acetaldehyde",
+        "Methyl nonyl acetic aldehyde",
+        "FEMA No. 2749",
+        "Methyl n-nonyl acetic aldehyde",
+        "DTXSID9047629",
+        "UNII-S94QNS2VY5",
+        "EINECS 203-765-0",
+        "S94QNS2VY5",
+        "NSC 46127",
+        "Aldehyde C-12, M.N.A.",
+        "BRN 1758291",
+        "AI3-03960",
+        "NSC-46127",
+        "2-METHYLUNDECANAL [FCC]",
+        "DTXCID7027629",
+        "2-METHYLUNDECANAL [FHFI]",
+        "EC 203-765-0",
+        "4-01-00-03383 (Beilstein Handbook Reference)",
+        "2-METHYL UNDECANAL (ALDEHYDE C-12 MNA)",
+        "2Methylhendecanal",
+        "Undecanal, 2methyl",
+        "Methylnnonylacetaldehyde",
+        "RefChem:88414",
+        "Methyl nnonyl acetaldehyde",
+        "Aldehyde C12, M.N.A.",
+        "Methyl nnonyl acetic aldehyde",
+        "203-765-0",
+        "Aldehyde C12",
+        "NFAVNWJJYQAGNB-UHFFFAOYSA-N",
+        "2-METHYL-UNDECANAL",
+        "MFCD00006990",
+        "2-Methylnonylacetaldehyde",
+        "Aldehyde MNA",
+        "methylnonylacetaldehyd",
+        "(+/-)-2-Methylundecanal",
+        "SCHEMBL22700",
+        "orb3029128",
+        "SCHEMBL5157554",
+        "2-METHYLUNDECYL ALDEHYDE",
+        "CHEMBL3182849",
+        "FEMA 2749",
+        "CHEBI:229419",
+        "2-Methylundecanal, >=94%, FCC",
+        "NSC46127",
+        "Tox21_302620",
+        "SBB060149",
+        "AKOS009159277",
+        "NCGC00256900-01",
+        "CAS-110-41-8",
+        "VS-08572",
+        "DB-040918",
+        "M4053",
+        "NS00006638",
+        "ST51046385",
+        "E77645",
+        "F849289",
+        "Q209447",
+        "T203985"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/name/Aldehyde%20C-12%20MNA/cids/JSON",
+   "reponse": {
+    "IdentifierList": {
+     "CID": [
+      61031
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/cid/24798703/property/Title,MolecularFormula,MolecularWeight,ExactMass,InChI,InChIKey,SMILES,IUPACName/JSON",
+   "reponse": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 24798703,
+       "MolecularFormula": "C15H24",
+       "MolecularWeight": "204.35",
+       "SMILES": "CC1=CC[C@H](CC1)/C(=C/CC=C(C)C)/C",
+       "InChI": "InChI=1S/C15H24/c1-12(2)6-5-7-14(4)15-10-8-13(3)9-11-15/h6-8,15H,5,9-11H2,1-4H3/b14-7+/t15-/m1/s1",
+       "InChIKey": "YHBUQBJHSRGZNF-KEQVLUGWSA-N",
+       "IUPACName": "(4S)-1-methyl-4-[(2E)-6-methylhepta-2,5-dien-2-yl]cyclohexene",
+       "ExactMass": "204.187800766",
+       "Title": "trans-alpha-Bisabolene"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/name/25532-79-0/cids/JSON",
+   "reponse": {
+    "IdentifierList": {
+     "CID": [
+      24798703
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/cid/24798703/synonyms/JSON",
+   "reponse": {
+    "InformationList": {
+     "Information": [
+      {
+       "CID": 24798703,
+       "Synonym": [
+        "trans-alpha-bisabolene",
+        "(4S)-1-methyl-4-[(2E)-6-methylhepta-2,5-dien-2-yl]cyclohexene",
+        "(4S)-1-methyl-4-((2E)-6-methylhepta-2,5-dien-2-yl)cyclohexene",
+        "RefChem:1100253",
+        "25532-79-0",
+        "(E,S)-alpha-bisabolene",
+        "(1S,9E)-bisabola-4,7(11),9-triene (4S)-4-[(1E)-1,5-dimethylhexa-1,4-dien-1-yl]-1-methylcyclohexene",
+        "trans-.alpha.-Bisabolene",
+        "2,5-Heptadiene, 2-methyl-6-(4-methyl-3-cyclohexen-1-yl)-, (E)-",
+        "UNII-2I1R0087H8",
+        ".ALPHA.-(E)-BISABOLENE",
+        "CHEBI:49244",
+        "YHBUQBJHSRGZNF-KEQVLUGWSA-N",
+        "DTXSID701366973",
+        ".ALPHA.-BISABOLENE, (E)-",
+        "LMPR0103060009",
+        "(1S,9E)-bisabola-4,7(11),9-triene",
+        "Q27121558",
+        "(4S)-4-[(1E)-1,5-Dimethyl-1,4-hexadien-1-yl]-1-methylcyclohexene",
+        "(4S)-4-[(1E)-1,5-dimethylhexa-1,4-dien-1-yl]-1-methylcyclohexene"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/name/Epi-beta-santalene/cids/JSON",
+   "reponse": {
+    "IdentifierList": {
+     "CID": [
+      11106484
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/cid/11106484/property/Title,MolecularFormula,MolecularWeight,ExactMass,InChI,InChIKey,SMILES,IUPACName/JSON",
+   "reponse": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 11106484,
+       "MolecularFormula": "C15H24",
+       "MolecularWeight": "204.35",
+       "SMILES": "CC(=CCC[C@]1([C@H]2CC[C@H](C2)C1=C)C)C",
+       "InChI": "InChI=1S/C15H24/c1-11(2)6-5-9-15(4)12(3)13-7-8-14(15)10-13/h6,13-14H,3,5,7-10H2,1-2,4H3/t13-,14+,15-/m1/s1",
+       "InChIKey": "PGBNIHXXFQBCPU-QLFBSQMISA-N",
+       "IUPACName": "(1S,2S,4R)-2-methyl-3-methylidene-2-(4-methylpent-3-enyl)bicyclo[2.2.1]heptane",
+       "ExactMass": "204.187800766",
+       "Title": "(-)-epi-beta-Santalene"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/name/70286-32-7/cids/JSON",
+   "reponse": {
+    "IdentifierList": {
+     "CID": [
+      5315468
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/cid/5315468/synonyms/JSON",
+   "reponse": {
+    "InformationList": {
+     "Information": [
+      {
+       "CID": 5315468,
+       "Synonym": [
+        "(E)-alpha-bisabolene",
+        "1-methyl-4-[(2E)-6-methylhepta-2,5-dien-2-yl]cyclohexene",
+        "CHEBI:49242",
+        "alpha-(E)-Bisabolene",
+        "alpha-Bisabolene, (E)-",
+        "(9E)-bisabola-4,7(11),9-triene 4-[(1E)-1,5-dimethylhexa-1,4-dien-1-yl]-1-methylcyclohexene",
+        "1-methyl-4-((2E)-6-methylhepta-2,5-dien-2-yl)cyclohexene",
+        "Cyclohexene, 4-(1,5-dimethyl-1,4-hexadienyl)-1-methyl-, (E)-",
+        "Cyclohexene, 4-((1E)-1,5-dimethyl-1,4-hexadien-1-yl)-1-methyl-",
+        "(9E)-bisabola-4,7(11),9-triene 4-((1E)-1,5-dimethylhexa-1,4-dien-1-yl)-1-methylcyclohexene",
+        "RefChem:1076449",
+        "Cyclohexene, 4-[(1E)-1,5-dimethyl-1,4-hexadien-1-yl]-1-methyl-",
+        "2I1R0087H8",
+        "70286-32-7",
+        "Cyclohexene, 4-((1E)-1,5-dimethyl-1,4-hexadien-1-yl)-1-methyl-, (4S)-",
+        "Cyclohexene, 4-((1E)-1,5-dimethyl-1,4-hexadienyl)-1-methyl-, (4S)-",
+        "Cyclohexene, 4-(1,5-dimethyl-1,4-hexadienyl)-1-methyl-, (S-(E))-",
+        "1-Methyl-4-[(2E)-6-methyl-2,5-heptadien-2-yl]cyclohexene",
+        "trans-.alpha.-Bisabolene",
+        "2,5-Heptadiene, 2-methyl-6-(4-methyl-3-cyclohexen-1-yl)-, (E)-",
+        "E-|A-Bisabolene",
+        "E-alpha-Bisabolene",
+        "bisabolene trans alpha",
+        "SCHEMBL108707",
+        "DTXSID101037209",
+        "(9E)-bisabola-4,7(11),9-triene",
+        "HY-W746764",
+        "LMPR0103060007",
+        "NS00012919",
+        "A27648",
+        "C19749",
+        "Q4032852",
+        "Q27121556",
+        "4-[(1E)-1,5-Dimethyl-1,4-hexadienyl]-1-methyl-1-cyclohexene #",
+        "4-[(1E)-1,5-dimethylhexa-1,4-dien-1-yl]-1-methylcyclohexene"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/cid/5315468/property/Title,MolecularFormula,MolecularWeight,ExactMass,InChI,InChIKey,SMILES,IUPACName/JSON",
+   "reponse": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 5315468,
+       "MolecularFormula": "C15H24",
+       "MolecularWeight": "204.35",
+       "SMILES": "CC1=CCC(CC1)/C(=C/CC=C(C)C)/C",
+       "InChI": "InChI=1S/C15H24/c1-12(2)6-5-7-14(4)15-10-8-13(3)9-11-15/h6-8,15H,5,9-11H2,1-4H3/b14-7+",
+       "InChIKey": "YHBUQBJHSRGZNF-VGOFMYFVSA-N",
+       "IUPACName": "1-methyl-4-[(2E)-6-methylhepta-2,5-dien-2-yl]cyclohexene",
+       "ExactMass": "204.187800766",
+       "Title": "alpha-Bisabolene, (E)-"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "chemin": "compound/name/(E)-alpha-bisabolene/cids/JSON",
+   "reponse": {
+    "IdentifierList": {
+     "CID": [
+      5315468
+     ]
+    }
+   }
+  }
+ ]
+}

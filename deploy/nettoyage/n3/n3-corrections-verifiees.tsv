@@ -1,0 +1,13 @@
+fiche	champ	valeur actuelle	valeur retenue	action	preuve
+690128	latin_name	Piper nigrum	Xylopia aethiopica	écrire	décision de Ted ; Q2717116 « Xylopia aethiopica », P225 « Xylopia aethiopica », rang espèce, taxon, règne Plantae
+690128	wikidata_qid	Q43084	Q2717116	écrire	actuel : Q43084 « poivre », P225 « Piper nigrum », rang espèce, taxon, règne Plantae ; P225 « Xylopia aethiopica » : Q2717116 « Xylopia aethiopica », P225 « Xylopia aethiopica », rang espèce, taxon, règne Plantae : juste
+690128	plant_molecules	360 couples (copie du 14.12)	E15	déplacer	Q43084 « poivre », P225 « Piper nigrum », rang espèce, taxon, règne Plantae : la composition de Piper nigrum, espèce E15 ; couples dont la source ou les notes disent « Piper nigrum », « Q43084 » ou « LOTUS », vers E15
+660880	wikidata_qid	Q156537	Q158009	écrire	Q156537 « violence domestique », aucun P225, pas un taxon (cause de décès (Q1931388), sujet (Q26256810), type de violence (Q137774087)) : ni Dracaena ni Gossypium, retiré ; genre « Dracaena » : Q158009 « Dracaena », P225 « Dracaena », rang genre, taxon, règne Plantae ; écarté : Q655798 « Dracaena », P225 « Dracaena », rang genre, taxon, règne Animalia (taxon du règne Animalia, pas une plante)
+1800014	wikidata_qid	Q156537	Q719312	écrire	Q156537 « violence domestique », aucun P225, pas un taxon (cause de décès (Q1931388), sujet (Q26256810), type de violence (Q137774087)) : ni Dracaena ni Gossypium, retiré ; genre « Gossypium » : Q719312 « Gossypium », P225 « Gossypium », rang genre, taxon, règne Plantae
+660091	name	Silphion (Silphium sp.)	Silphium perfoliatum (cup plant)	écrire	décision de Ted (17.12)
+660091	latin_name	(non relevée)	Silphium perfoliatum	écrire	Q1267255 « Silphium perfoliatum », P225 « Silphium perfoliatum », rang espèce, taxon, règne Plantae
+660091	wikidata_qid	Q1267255	Q1267255	garder	Q1267255 « Silphium perfoliatum », P225 « Silphium perfoliatum », rang espèce, taxon, règne Plantae
+660091	notes	(non relevée)		retirer les mentions	décision de Ted : retirer toute mention du silphion antique (la fiche du silphion antique reste 480023) ; les phrases visées sont listées par n3-corrections --liste
+660091	plante_rattachements	(non relevée)		aucun rattachement	décision de Ted : la fiche n'est rattachée à rien ; un rattachement existant est signalé
+420001	name	Bigaradier		proposer	décision de Ted : proposer un nom de matière d'après la composition (n3-corrections --liste) ; aucune écriture
+2100136	latin_name	Cajanus indicus	Cajanus cajan	voir n3-identifiants	correction écrite par n3-identifiants (paire 2100136 / 2100178)

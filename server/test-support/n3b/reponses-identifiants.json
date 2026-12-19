@@ -1,0 +1,968 @@
+{
+ "enregistre_le": "2026-12-18",
+ "wikidata": [
+  {
+   "requete": "SELECT ?item\n  (GROUP_CONCAT(DISTINCT ?nom; separator=\"|\") AS ?noms)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?rang), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?rangs)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?nature), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?natures)\n  (SAMPLE(STRAFTER(STR(?cible), \"http://www.wikidata.org/entity/\")) AS ?redirige)\n  (SAMPLE(?version) AS ?existe)\nWHERE {\n  VALUES ?item { wd:Q30959 wd:Q165137 wd:Q193178 wd:Q239507 wd:Q632559 wd:Q683404 wd:Q1379627 wd:Q2714702 wd:Q2719018 wd:Q2732635 wd:Q3335679 wd:Q15238952 wd:Q35084285 wd:Q38848577 wd:Q39999838 wd:Q50920499 wd:Q65932111 wd:Q87065787 wd:Q128607860 }\n  OPTIONAL { ?item wdt:P225 ?nom }\n  OPTIONAL { ?item wdt:P105 ?rang }\n  OPTIONAL { ?item wdt:P31 ?nature }\n  OPTIONAL { ?item owl:sameAs ?cible }\n  OPTIONAL { ?item schema:version ?version }\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q128607860"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1379627"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Aquilaria crassna"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2566715836"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15238952"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cymbopogon caesius"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2566758511"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165137"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Prunus avium"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583239653"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q193178"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q7278"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2357698014"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q239507"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Attalea speciosa"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2577176970"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2714702"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Tagetes lucida"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2578544710"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2719018"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Anadenanthera colubrina"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2535304826"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2732635"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Styrax benzoin"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2567796799"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3335679"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Styrax tonkinensis"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2567851775"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q35084285"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q38848577"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q39999838"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q50920499"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cymbopogon caesius subsp. giganteus"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q68947"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2413852592"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q632559"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cajanus cajan"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2561080114"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q65932111"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cajanus indicus"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2535418812"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q683404"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Argemone mexicana"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583244908"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q87065787"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q30959"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Datura stramonium"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2584357681"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q7278 wd:Q7432 wd:Q16521 wd:Q68947 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q68947"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "subspecies"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "sous-espèce"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q16521"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "taxon"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "taxon"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q7278"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "political party"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "parti politique"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q7432"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "species"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "espèce"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q30959 wd:Q165137 wd:Q193178 wd:Q239507 wd:Q632559 wd:Q683404 wd:Q1379627 wd:Q2714702 wd:Q2719018 wd:Q2732635 wd:Q3335679 wd:Q15238952 wd:Q50920499 wd:Q65932111 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1379627"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Aquilaria crassna"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Aquilaria crassna"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15238952"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cymbopogon caesius"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cymbopogon caesius"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165137"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Prunus avium"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "merisier"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q193178"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "The Greens – The Green Alternative"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Les Verts - L'Alternative verte"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q239507"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Attalea speciosa"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Attalea speciosa"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2714702"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Tagetes lucida"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Tagetes lucida"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2719018"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Anadenanthera colubrina"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Anadenanthera colubrina"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2732635"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Styrax benzoin"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Styrax benzoin"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3335679"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Styrax tonkinensis"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Styrax tonkinensis"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q50920499"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cymbopogon caesius subsp. giganteus"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cymbopogon caesius subsp. giganteus"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q632559"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cajanus cajan"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "pois d'Angole ( Cajanus cajan)"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q65932111"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cajanus indicus"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Cajanus indicus"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q683404"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Argemone mexicana"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Argémone mexicaine"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q30959"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Datura stramonium"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Datura stramonium"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item (GROUP_CONCAT(DISTINCT STRAFTER(STR(?regne), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?regnes)\nWHERE {\n  VALUES ?item { wd:Q30959 wd:Q165137 wd:Q239507 wd:Q632559 wd:Q683404 wd:Q1379627 wd:Q2714702 wd:Q2719018 wd:Q2732635 wd:Q3335679 wd:Q15238952 wd:Q50920499 wd:Q65932111 }\n  VALUES ?regne { wd:Q756 wd:Q879246 wd:Q729 wd:Q764 wd:Q10876 wd:Q10872 }\n  ?item wdt:P171* ?regne .\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1379627"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q15238952"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q165137"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q239507"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2714702"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2719018"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2732635"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q3335679"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q50920499"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q632559"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q65932111"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q683404"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q30959"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q879246|Q756"
+     }
+    }
+   ]
+  }
+ ],
+ "gbif": [
+  {
+   "cle": "2952823",
+   "reponse": {
+    "key": 2952823,
+    "canonicalName": "Anadenanthera colubrina",
+    "scientificName": "Anadenanthera colubrina (Vell.) Brenan",
+    "rank": "SPECIES",
+    "taxonomicStatus": "ACCEPTED"
+   }
+  },
+  {
+   "cle": "8162077",
+   "reponse": {
+    "key": 8162077,
+    "canonicalName": "Aquilaria crassna",
+    "scientificName": "Aquilaria crassna Pierre",
+    "rank": "SPECIES",
+    "taxonomicStatus": "ACCEPTED"
+   }
+  },
+  {
+   "cle": "2888485",
+   "reponse": {
+    "key": 2888485,
+    "canonicalName": "Argemone mexicana",
+    "scientificName": "Argemone mexicana L.",
+    "rank": "SPECIES",
+    "taxonomicStatus": "ACCEPTED"
+   }
+  },
+  {
+   "cle": "2732877",
+   "reponse": {
+    "key": 2732877,
+    "canonicalName": "Attalea speciosa",
+    "scientificName": "Attalea speciosa Mart.",
+    "rank": "SPECIES",
+    "taxonomicStatus": "ACCEPTED"
+   }
+  },
+  {
+   "cle": "8174773",
+   "reponse": {
+    "key": 8174773,
+    "canonicalName": "Attalea speciosa",
+    "scientificName": "Attalea speciosa Mart. ex Spreng.",
+    "rank": "SPECIES",
+    "taxonomicStatus": "DOUBTFUL"
+   }
+  },
+  {
+   "cle": "2960386",
+   "reponse": {
+    "key": 2960386,
+    "canonicalName": "Cajanus indicus",
+    "scientificName": "Cajanus indicus Spreng.",
+    "rank": "SPECIES",
+    "taxonomicStatus": "SYNONYM",
+    "acceptedKey": 7587087,
+    "accepted": "Cajanus cajan (L.) Huth"
+   }
+  },
+  {
+   "cle": "7587087",
+   "reponse": {
+    "key": 7587087,
+    "canonicalName": "Cajanus cajan",
+    "scientificName": "Cajanus cajan (L.) Huth",
+    "rank": "SPECIES",
+    "taxonomicStatus": "ACCEPTED"
+   }
+  },
+  {
+   "cle": "4151098",
+   "reponse": {
+    "key": 4151098,
+    "canonicalName": "Cymbopogon caesius giganteus",
+    "scientificName": "Cymbopogon caesius subsp. giganteus (Chiov.) Sales",
+    "rank": "SUBSPECIES",
+    "taxonomicStatus": "SYNONYM",
+    "acceptedKey": 4139089,
+    "accepted": "Cymbopogon giganteus Chiov."
+   }
+  },
+  {
+   "cle": "4139089",
+   "reponse": {
+    "key": 4139089,
+    "canonicalName": "Cymbopogon giganteus",
+    "scientificName": "Cymbopogon giganteus Chiov.",
+    "rank": "SPECIES",
+    "taxonomicStatus": "ACCEPTED"
+   }
+  },
+  {
+   "cle": "4151099",
+   "reponse": {
+    "key": 4151099,
+    "canonicalName": "Cymbopogon caesius",
+    "scientificName": "Cymbopogon caesius (Hook. & Arn.) Stapf",
+    "rank": "SPECIES",
+    "taxonomicStatus": "ACCEPTED"
+   }
+  },
+  {
+   "cle": "2928751",
+   "reponse": {
+    "key": 2928751,
+    "canonicalName": "Datura stramonium",
+    "scientificName": "Datura stramonium L.",
+    "rank": "SPECIES",
+    "taxonomicStatus": "ACCEPTED"
+   }
+  },
+  {
+   "cle": "3088537",
+   "reponse": {
+    "key": 3088537,
+    "canonicalName": "Tagetes lucida",
+    "scientificName": "Tagetes lucida Cav.",
+    "rank": "SPECIES",
+    "taxonomicStatus": "ACCEPTED"
+   }
+  },
+  {
+   "cle": "7390572",
+   "reponse": {
+    "key": 7390572,
+    "canonicalName": "Rosa damascena",
+    "scientificName": "Rosa ×damascena Mill.",
+    "rank": "SPECIES",
+    "taxonomicStatus": "ACCEPTED"
+   }
+  },
+  {
+   "cle": "5371679",
+   "reponse": {
+    "key": 5371679,
+    "canonicalName": "Styrax benzoin",
+    "scientificName": "Styrax benzoin Dryand.",
+    "rank": "SPECIES",
+    "taxonomicStatus": "ACCEPTED"
+   }
+  },
+  {
+   "cle": "5371676",
+   "reponse": {
+    "key": 5371676,
+    "canonicalName": "Styrax tonkinensis",
+    "scientificName": "Styrax tonkinensis (Pierre) Craib ex Hartwich",
+    "rank": "SPECIES",
+    "taxonomicStatus": "ACCEPTED"
+   }
+  }
+ ],
+ "pubchem": []
+}
