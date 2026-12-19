@@ -1,6 +1,6 @@
 # Rapport du lot L4 — relecture ciblée de LOTUS, et reprise de la #20
 
-Branche `claude/lot-l4-relecture-lotus`, partie de `main` (`adb1007`, lot N3a fusionné) le 18.12.2026. Pull request en brouillon « Lot L4 — relecture LOTUS » (#29). La pull request du lot N3b (#28) n'était pas fusionnée à la fin du lot : la branche n'a pas eu à être remise sur `main`.
+Branche `claude/lot-l4-relecture-lotus`, partie de `main` (`adb1007`, lot N3a fusionné) le 18.12.2026. Pull request en brouillon « Lot L4 — relecture LOTUS » (#29). La pull request du lot N3b (#28) a été fusionnée le 19.12 : `main` a été fusionnée dans la branche (`f633cb4`). Deux conflits : la ligne N3b et la ligne L4 du tableau des lots de `CLAUDE.md`, gardées toutes deux ; `docs/donnees/tables-lues-par-main.tsv`, refait par `pnpm tables-lues`. N3b ne touche aucun fichier du lot L4. Après la fusion : `pnpm check` 0, `pnpm test` 2 354 réussis, 1 ignoré (sans base : Docker n'était plus disponible dans le conteneur) ; les suites avec base tournent dans la CI.
 
 **Aucune migration.** Le lot n'ajoute aucune colonne : la note « même QID que la fiche N » est écrite dans `litterature_lotus_lectures.erreur` (voir le point 2).
 
