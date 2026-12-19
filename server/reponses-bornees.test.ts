@@ -36,6 +36,16 @@ describe("limites plafonnées", () => {
     await expect(call(50)).resolves.toBeDefined();
   });
 
+  // Lot N3d : la clé du cache de search.global ignorait la limite, et une limite de 100 000
+  // recevait la réponse d'une limite de 50 ; avec la limite dans la clé, elle rendait 3,8 Mo
+  // sur la base à l'échelle. Les pages demandent 10, 30, 50 ou 100.
+  it("search.global refuse plus de 200 résultats", async () => {
+    await expect(caller.search.global({ query: "a", limit: 201 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller.search.global({ query: "a", limit: 0 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller.search.global({ query: "a", limit: 200 })).resolves.toBeDefined();
+    await expect(caller.search.global({ query: "a" })).resolves.toBeDefined();
+  });
+
   it("molecules.search cherche dans le nom et la formule, sans casse, et garde sa forme", async () => {
     const all = (await caller.molecules.listPage({ limit: 5, fields: ["id", "name", "chemicalFormula"] })).items as Record<string, any>[];
     const sample = all[0];
