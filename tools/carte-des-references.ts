@@ -57,6 +57,7 @@ const TRAVAIL_TABLES = [
   "lieux_periodes",
   "theme_axe",
   "rapprochements_proposes",
+  "plantes_masquees",
 ];
 
 /** Colonnes qui portent un code interne, pas un identifiant du site (brief). */
@@ -103,9 +104,9 @@ const LIENS_A_TYPE: Array<{
 }> = [
   {
     table: "bibliography_entity_links", colonneType: "entity_type", colonneId: "entity_id",
-    types: { molecule: "molecules", plant: "plants", terroir: "terroirs", recette: "recettes" },
+    types: { molecule: "molecules", plant: "plants", terroir: "terroirs", recette: "recettes", raw_material: "raw_materials" },
     typesHorsCarte: ["variety", "region", "accord", "civilization"],
-    raison: "enum du schéma ; server/routers/bibliography.ts. « civilization » est lu avec un identifiant de plante (server/routers/bibliography-sources.ts) : à trancher, hors carte",
+    raison: "enum du schéma ; server/routers/bibliography.ts. « civilization » est lu avec un identifiant de plante (server/routers/bibliography-sources.ts) : à trancher, hors carte. « raw_material » : lot N3d, une fiche reportée vers les matières garde ses liens d'articles",
   },
   {
     table: "citations", colonneType: "entity_type", colonneId: "entity_id",
