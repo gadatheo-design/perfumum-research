@@ -1,0 +1,341 @@
+{
+ "enregistre_le": "2026-12-19",
+ "wikidata": [
+  {
+   "requete": "SELECT ?item\n  (GROUP_CONCAT(DISTINCT ?nom; separator=\"|\") AS ?noms)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?rang), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?rangs)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?nature), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?natures)\n  (SAMPLE(STRAFTER(STR(?cible), \"http://www.wikidata.org/entity/\")) AS ?redirige)\n  (SAMPLE(?version) AS ?existe)\nWHERE {\n  VALUES ?item { wd:Q26726 wd:Q134428 wd:Q932729 wd:Q2261600 wd:Q2367288 }\n  OPTIONAL { ?item wdt:P225 ?nom }\n  OPTIONAL { ?item wdt:P105 ?rang }\n  OPTIONAL { ?item wdt:P31 ?nature }\n  OPTIONAL { ?item owl:sameAs ?cible }\n  OPTIONAL { ?item schema:version ?version }\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q134428"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Copaifera"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q34740"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2578481460"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2261600"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Protium"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q34740"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2579009127"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2367288"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Bursera"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q34740"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2581572460"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q932729"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Acacia farnesiana"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2535263457"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q26726"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Cannabis sativa"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2584458351"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q7432 wd:Q16521 wd:Q34740 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q16521"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "taxon"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "taxon"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q34740"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "genus"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "genre"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q7432"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "species"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "espèce"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q26726 wd:Q134428 wd:Q932729 wd:Q2261600 wd:Q2367288 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q134428"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Copaifera"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Copaifera"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2261600"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Protium"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Protium"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2367288"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Bursera"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Bursera"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q932729"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Acacia farnesiana"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Acacia farnesiana"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q26726"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Cannabis sativa"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "chanvre cultivé"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item (GROUP_CONCAT(DISTINCT STRAFTER(STR(?regne), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?regnes)\nWHERE {\n  VALUES ?item { wd:Q26726 wd:Q134428 wd:Q932729 wd:Q2261600 wd:Q2367288 }\n  VALUES ?regne { wd:Q756 wd:Q879246 wd:Q729 wd:Q764 wd:Q10876 wd:Q10872 }\n  ?item wdt:P171* ?regne .\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q134428"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2261600"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2367288"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q932729"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q26726"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q879246|Q756"
+     }
+    }
+   ]
+  }
+ ],
+ "gbif": [],
+ "pubchem": [
+  {
+   "chemin": "compound/cid/11106484/property/Title,MolecularFormula,MolecularWeight,ExactMass,InChI,InChIKey,SMILES,IUPACName/JSON",
+   "reponse": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 11106484,
+       "MolecularFormula": "C15H24",
+       "MolecularWeight": "204.35",
+       "SMILES": "CC(=CCC[C@]1([C@H]2CC[C@H](C2)C1=C)C)C",
+       "InChI": "InChI=1S/C15H24/c1-11(2)6-5-9-15(4)12(3)13-7-8-14(15)10-13/h6,13-14H,3,5,7-10H2,1-2,4H3/t13-,14+,15-/m1/s1",
+       "InChIKey": "PGBNIHXXFQBCPU-QLFBSQMISA-N",
+       "IUPACName": "(1S,2S,4R)-2-methyl-3-methylidene-2-(4-methylpent-3-enyl)bicyclo[2.2.1]heptane",
+       "ExactMass": "204.187800766",
+       "Title": "(-)-epi-beta-Santalene"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
