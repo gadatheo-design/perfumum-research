@@ -1079,8 +1079,15 @@ export default function PlantDetail() {
             <CardContent className="space-y-6">
               {/* Statuts */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Lot N3d, C9 : « NE » vidé ; sans statut, la case dit « Non évalué ». */}
+                {!plant.conservationStatus && (
+                  <div className="p-4 border rounded-lg" data-valeur="statut-iucn">
+                    <h4 className="text-sm font-medium text-muted-foreground mb-2">Statut IUCN</h4>
+                    <p className="text-sm text-muted-foreground">Non évalué</p>
+                  </div>
+                )}
                 {plant.conservationStatus && (
-                  <div className="p-4 border rounded-lg">
+                  <div className="p-4 border rounded-lg" data-valeur="statut-iucn">
                     <h4 className="text-sm font-medium text-muted-foreground mb-2">Statut IUCN</h4>
                     <Badge className={`text-lg ${
                       plant.conservationStatus === 'EX' || plant.conservationStatus === 'EW' ? 'bg-black text-white' :

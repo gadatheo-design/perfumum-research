@@ -2204,11 +2204,11 @@ describe("lot N3d, C9 : une valeur vidée s'affiche « non renseigné »", () =>
       remettre.push({ sql: `UPDATE molecules SET ${colsM.map(c => `\`${c}\` = ?`).join(", ")} WHERE id = ?`, params: [...colsM.map(c => m[c]), moleculeId] });
       await connection.query(`UPDATE molecules SET ${colsM.map(c => `\`${c}\` = NULL`).join(", ")} WHERE id = ?`, [moleculeId]);
 
-      const [[r]] = (await connection.query(`SELECT id, notesTete, ${DUREES.join(", ")} FROM recettes ORDER BY id LIMIT 1`)) as unknown as [[Record<string, unknown>]];
+      const [[r]] = (await connection.query(`SELECT id, notes_tete, ${DUREES.join(", ")} FROM recettes ORDER BY id LIMIT 1`)) as unknown as [[Record<string, unknown>]];
       recetteId = Number(r.id);
-      const colsR = ["notesTete", ...DUREES];
+      const colsR = ["notes_tete", ...DUREES];
       remettre.push({ sql: `UPDATE recettes SET ${colsR.map(c => `\`${c}\` = ?`).join(", ")} WHERE id = ?`, params: [...colsR.map(c => r[c]), recetteId] });
-      await connection.query(`UPDATE recettes SET notesTete = COALESCE(notesTete, 'bergamote'), ${DUREES.map(c => `\`${c}\` = NULL`).join(", ")} WHERE id = ?`, [recetteId]);
+      await connection.query(`UPDATE recettes SET notes_tete = COALESCE(notes_tete, 'bergamote'), ${DUREES.map(c => `\`${c}\` = NULL`).join(", ")} WHERE id = ?`, [recetteId]);
     });
   });
 
@@ -2226,7 +2226,8 @@ describe("lot N3d, C9 : une valeur vidée s'affiche « non renseigné »", () =>
       const cellule = page.locator('[data-valeur="point-ebullition"]');
       await cellule.waitFor({ timeout: 15_000 });
       expect(await cellule.innerText()).toMatch(/Non renseigné/);
-      expect(errors).toEqual([]);
+      // Le réseau du serveur est coupé : l'onglet dit que PubChem est injoignable (attendu, voir EXPECTED_ERRORS).
+      expect(errors.filter(e => !/PubChem est injoignable/.test(e))).toEqual([]);
     } finally {
       await page.close();
     }

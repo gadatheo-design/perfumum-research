@@ -37,10 +37,14 @@ interface TimelineAromaticProps {
 }
 
 export function TimelineAromatic({ data, height = 300 }: TimelineAromaticProps) {
-  // Durées par défaut si non spécifiées
-  const dureeTete = data.dureeTeteMin || 15;
-  const dureeCoeur = data.dureeCoeurMin || 45;
-  const dureeFond = data.dureeFondMin || 120;
+  // Lot N3d, C9 : sans les trois durées, pas de courbe (les anciennes valeurs par défaut,
+  // 15 / 45 / 120 min, étaient dessinées comme des mesures).
+  if (!data.dureeTeteMin || !data.dureeCoeurMin || !data.dureeFondMin) {
+    return <p className="text-sm text-muted-foreground">Durées des notes non renseignées : pas de courbe d'évolution.</p>;
+  }
+  const dureeTete = data.dureeTeteMin;
+  const dureeCoeur = data.dureeCoeurMin;
+  const dureeFond = data.dureeFondMin;
   
   // Créer timeline 0-180 minutes (3h)
   const maxTime = Math.max(dureeTete + dureeCoeur + dureeFond, 180);
