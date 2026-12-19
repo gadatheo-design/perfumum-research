@@ -1,0 +1,7 @@
+fiche	nom	problème	correction décidée (17.12)
+690128	Xylopia (Poivre de Selim)	nom latin et QID du poivre noir (Piper nigrum, Q43084) ; 360 couples dont une partie est du poivre noir	nom latin Xylopia aethiopica, QID par P225 ; couples de poivre noir vers E15 (3000016) après lecture des sources
+660880	Dragon’s Blood (Dracaena spp.)	Q156537 partagé avec 1800014	P225 tranche ; l’autre fiche perd ce QID et en reçoit un juste
+1800014	Gossypium spp.	Q156537 partagé avec 660880	idem
+660091	Silphion (Silphium sp.)	données de Silphium perfoliatum (Q1267255, 19 molécules), homonyme moderne	renommer « Silphium perfoliatum (cup plant) », garder les données
+420001	Bigaradier	huile nommée comme l’arbre, rattachée à E08	proposer un nom de matière d’après la composition ; pas d’écriture sans accord
+2100136	pois d’Angole ( Cajanus cajan)	nom latin « Cajanus indicus », synonyme	latin_name = Cajanus cajan

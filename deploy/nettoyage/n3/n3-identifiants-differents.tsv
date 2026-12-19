@@ -1,0 +1,11 @@
+fiche gardée	nom gardé	nom latin gardé	QID gardé	GBIF gardé	fiche absorbée	nom absorbé	QID absorbé	GBIF absorbé	ce qui diffère	à vérifier sur Wikidata / GBIF	décision de Ted
+660856	Cebil (Vilca)	Anadenanthera colubrina	Q2719018	2952823	540004	Anadenanthera colubrina	Q87065787	2952823	QID	lequel des deux QID porte le nom de taxon (P225) du binôme	
+240002	Bois d'agar	Aquilaria crassna	Q1379627	8162077	660742	Oud (Agarwood)	Q38848577	8162077	QID	lequel des deux QID porte le nom de taxon (P225) du binôme	
+660847	Chicalote	Argemone mexicana	Q683404	2888485	540029	Argemone mexicana	Q128607860	2888485	QID	lequel des deux QID porte le nom de taxon (P225) du binôme	
+660853	Babassu	Attalea speciosa	Q239507	2732877	540025	Attalea speciosa	Q239507	8174773	GBIF	laquelle des deux clés GBIF est l'espèce acceptée (l'autre est sans doute un synonyme)	
+2100136	pois d'Angole ( Cajanus cajan)	Cajanus indicus	Q632559	2960386	2100178	Cajanus indicus	Q65932111	2960386	QID	lequel des deux QID porte le nom de taxon (P225) du binôme	
+660765	Cymbopogon caesius subsp. giganteus	Cymbopogon caesius subsp. giganteus	Q50920499	4151098	960010	Cymbopogon caesius subsp. Giganteus	Q15238952	4151099	QID et GBIF	lequel des deux QID porte le nom de taxon (P225) du binôme ; laquelle des deux clés GBIF est l'espèce acceptée (l'autre est sans doute un synonyme)	
+660094	Datura stramonium (Toloache)	Datura stramonium	Q30959	2928751	540012	Datura stramonium	Q35084285	2928751	QID	lequel des deux QID porte le nom de taxon (P225) du binôme	
+630012	Pericón (Tagetes lucida)	Tagetes lucida	Q2714702	3088537	540019	Tagetes lucida	Q39999838	3088537	QID	lequel des deux QID porte le nom de taxon (P225) du binôme	
+480024	Rosa × damascena (rose de Damas)	Rosa × damascena	Q165137	7390572	30010	Rose de Damas	Q193178	7390572	QID	lequel des deux QID porte le nom de taxon (P225) du binôme	
+660194	Benjoin (Styrax benzoin)	Styrax benzoin	Q2732635	5371679	480022	Styrax benzoin (benjoin)	Q3335679	5371676	QID et GBIF	aucune : la fiche gardée a le bon QID (Styrax benzoin) ; l'absorbée portait celui du benjoin du Siam par erreur	

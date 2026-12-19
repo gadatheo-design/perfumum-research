@@ -1,0 +1,533 @@
+{
+ "enregistre_le": "2026-12-18",
+ "wikidata": [
+  {
+   "requete": "SELECT ?nom ?item WHERE {\n  VALUES ?nom { \"Dracaena\" \"Gossypium\" \"Piper nigrum\" \"Silphium perfoliatum\" \"Xylopia aethiopica\" }\n  ?item wdt:P225 ?nom .\n}\nORDER BY ?nom ?item",
+   "reponse": [
+    {
+     "nom": {
+      "type": "literal",
+      "value": "Dracaena"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q158009"
+     }
+    },
+    {
+     "nom": {
+      "type": "literal",
+      "value": "Dracaena"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q655798"
+     }
+    },
+    {
+     "nom": {
+      "type": "literal",
+      "value": "Gossypium"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q719312"
+     }
+    },
+    {
+     "nom": {
+      "type": "literal",
+      "value": "Piper nigrum"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q43084"
+     }
+    },
+    {
+     "nom": {
+      "type": "literal",
+      "value": "Silphium perfoliatum"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1267255"
+     }
+    },
+    {
+     "nom": {
+      "type": "literal",
+      "value": "Xylopia aethiopica"
+     },
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2717116"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item\n  (GROUP_CONCAT(DISTINCT ?nom; separator=\"|\") AS ?noms)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?rang), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?rangs)\n  (GROUP_CONCAT(DISTINCT STRAFTER(STR(?nature), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?natures)\n  (SAMPLE(STRAFTER(STR(?cible), \"http://www.wikidata.org/entity/\")) AS ?redirige)\n  (SAMPLE(?version) AS ?existe)\nWHERE {\n  VALUES ?item { wd:Q43084 wd:Q156537 wd:Q158009 wd:Q655798 wd:Q719312 wd:Q1267255 wd:Q2717116 }\n  OPTIONAL { ?item wdt:P225 ?nom }\n  OPTIONAL { ?item wdt:P105 ?rang }\n  OPTIONAL { ?item wdt:P31 ?nature }\n  OPTIONAL { ?item owl:sameAs ?cible }\n  OPTIONAL { ?item schema:version ?version }\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1267255"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Silphium perfoliatum"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2583270818"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q156537"
+     },
+     "noms": {
+      "type": "literal",
+      "value": ""
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q1931388|Q26256810|Q137774087"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2575891391"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q158009"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Dracaena"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q34740"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2581556596"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2717116"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Xylopia aethiopica"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2567793616"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q655798"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Dracaena"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q34740"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2456892412"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q719312"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Gossypium"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q34740"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2582730005"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q43084"
+     },
+     "noms": {
+      "type": "literal",
+      "value": "Piper nigrum"
+     },
+     "rangs": {
+      "type": "literal",
+      "value": "Q7432"
+     },
+     "natures": {
+      "type": "literal",
+      "value": "Q16521|Q235352"
+     },
+     "existe": {
+      "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+      "type": "literal",
+      "value": "2584031467"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q7432 wd:Q16521 wd:Q34740 wd:Q235352 wd:Q1931388 wd:Q26256810 wd:Q137774087 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q137774087"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "type of violence"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "type de violence"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1931388"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "cause of death"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "cause de décès"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q235352"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "crop"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "culture"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q26256810"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "topic"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "sujet"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q16521"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "taxon"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "taxon"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q34740"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "genus"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "genre"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q7432"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "species"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "espèce"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?c ?fr ?en WHERE {\n  VALUES ?c { wd:Q43084 wd:Q156537 wd:Q158009 wd:Q655798 wd:Q719312 wd:Q1267255 wd:Q2717116 }\n  OPTIONAL { ?c rdfs:label ?fr FILTER(LANG(?fr) = \"fr\") }\n  OPTIONAL { ?c rdfs:label ?en FILTER(LANG(?en) = \"en\") }\n}\nORDER BY ?c",
+   "reponse": [
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1267255"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Silphium perfoliatum"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Silphium perfoliatum"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q156537"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "domestic violence"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "violence domestique"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q158009"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Dracaena"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Dracaena"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2717116"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Xylopia aethiopica"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Xylopia aethiopica"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q655798"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Dracaena"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Dracaena"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q719312"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "Gossypium"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "Gossypium"
+     }
+    },
+    {
+     "c": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q43084"
+     },
+     "en": {
+      "xml:lang": "en",
+      "type": "literal",
+      "value": "black pepper"
+     },
+     "fr": {
+      "xml:lang": "fr",
+      "type": "literal",
+      "value": "poivre"
+     }
+    }
+   ]
+  },
+  {
+   "requete": "SELECT ?item (GROUP_CONCAT(DISTINCT STRAFTER(STR(?regne), \"http://www.wikidata.org/entity/\"); separator=\"|\") AS ?regnes)\nWHERE {\n  VALUES ?item { wd:Q43084 wd:Q158009 wd:Q655798 wd:Q719312 wd:Q1267255 wd:Q2717116 }\n  VALUES ?regne { wd:Q756 wd:Q879246 wd:Q729 wd:Q764 wd:Q10876 wd:Q10872 }\n  ?item wdt:P171* ?regne .\n}\nGROUP BY ?item\nORDER BY ?item",
+   "reponse": [
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q1267255"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q158009"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q2717116"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q655798"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q729"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q719312"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q756|Q879246"
+     }
+    },
+    {
+     "item": {
+      "type": "uri",
+      "value": "http://www.wikidata.org/entity/Q43084"
+     },
+     "regnes": {
+      "type": "literal",
+      "value": "Q879246|Q756"
+     }
+    }
+   ]
+  }
+ ],
+ "gbif": [],
+ "pubchem": []
+}

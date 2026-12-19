@@ -1,10 +1,10 @@
 QID	fiche cible	fiches lues	règle	couples nouveaux attendus
 Q104212	1830002	1830002, 1830003, 1830004, 1830005, 1830006, 1830007, 1830008, 1830009	fiche d'espèce ou fiche gardée du groupe	97
 Q1064573		480023, 540023	aucune : homonymie : genre moderne Silphium, pas le silphion antique	0
-Q1077358	660766	690077	seule fiche du taxon	0
+Q1077358		690077	Q1077358 n'existe pas sur Wikidata : pas une plante ; QID vidé des fiches au lot N3a, cible vidée au lot N3b ; aucune cible	0
 Q1123391	660849	540031, 660849	fiche d'espèce ou fiche gardée du groupe	0
 Q1134036	540013	210004, 540013	fiche d'espèce ou fiche gardée du groupe	20
-Q1177598	E13	1890009	seule fiche du taxon	0
+Q1177598		1890009	Q1177598 est le produit « myrrh oil » (substance chimique), pas Commiphora myrrha ; QID vidé des fiches au lot N3a, cible vidée au lot N3b ; aucune cible	0
 Q119999086	E06	780001	seule fiche du taxon	0
 Q1267255		660091	aucune : homonymie : données de Silphium perfoliatum sous le nom du silphion antique	0
 Q128607860	660847	540029	seule fiche du taxon	0
@@ -13,7 +13,7 @@ Q133545	660870	540010, 660870	fiche d'espèce ou fiche gardée du groupe	0
 Q133573	540007	540007, 660865	fiche d'espèce ou fiche gardée du groupe	21
 Q1356614	660883	660883, 750011	fiche d'espèce ou fiche gardée du groupe	0
 Q1379627	E10	240002	seule fiche du taxon	0
-Q1394547	660907	750007	seule fiche du taxon	0
+Q1394547		750007	Q1394547 est le muscle lombrical, pas une plante ; QID vidé des fiches au lot N3a, cible vidée au lot N3b ; aucune cible	0
 Q147096	E08	420001	seule fiche du taxon	0
 Q148430	E11	270012	seule fiche du taxon	31
 Q150584	660855	540003, 660855	fiche d'espèce ou fiche gardée du groupe	0
@@ -49,8 +49,8 @@ Q2713938	660848	540030, 660848	fiche d'espèce ou fiche gardée du groupe	1
 Q271937	660869	540008, 660869	fiche d'espèce ou fiche gardée du groupe	0
 Q2724976	E14	420008, 690213	fiche d'espèce ou fiche gardée du groupe	136
 Q2732635	E18	660194	seule fiche du taxon	8
-Q27547	E08	420002, 690175, 690237	fiche d'espèce ou fiche gardée du groupe	0
-Q2943256	E11	690109	seule fiche du taxon	0
+Q27547		420002, 690175, 690237	Q27547 est la sterne caugek (Thalasseus sandvicensis), pas une plante ; QID vidé des fiches au lot N3a, cible vidée au lot N3b ; aucune cible	0
+Q2943256		690109	Q2943256 est « Cave 3rd Generation » (article de Wikimédia), pas une plante ; QID vidé des fiches au lot N3a, cible vidée au lot N3b ; aucune cible	0
 Q320584	480012	480012, 540009	fiche d'espèce ou fiche gardée du groupe	1
 Q3335679	E17	480022, 600016	fiche d'espèce ou fiche gardée du groupe ; exclue : porte à tort le QID du benjoin du Siam ; fusionnée dans le benjoin de Sumatra	19
 Q3346672	660850	540024, 660850	fiche d'espèce ou fiche gardée du groupe	1
@@ -170,8 +170,8 @@ Q5000598	E40	480007	fiche d'espèce E40 (Bursera glabrifolia) créée au lot N3 
 Q1640268	E118	480008	fiche d'espèce E118 (Pinus montezumae) créée au lot N3 ; la matière 480008 garde sa composition	1
 Q138333	E51	480010	fiche d'espèce E51 (Chiranthodendron pentadactylon) créée au lot N3 ; la matière 480010 garde sa composition	0
 Q50871344	E145	480014	fiche d'espèce E145 (Talauma mexicana) créée au lot N3 ; la matière 480014 garde sa composition	0
-Q1115847	E61	480016	fiche d'espèce E61 (Copaifera sp) créée au lot N3 ; la matière 480016 garde sa composition	0
-Q1370297	E124	480017	fiche d'espèce E124 (Protium sp) créée au lot N3 ; la matière 480017 garde sa composition	0
+Q1115847		480016	Q1115847 est une galaxie, pas une plante ; QID vidé des fiches au lot N3a, cible vidée au lot N3b ; aucune cible	0
+Q1370297		480017	Q1370297 est Screen Gems (société de production), pas une plante ; QID vidé des fiches au lot N3a, cible vidée au lot N3b ; aucune cible	0
 Q1503476	E21	480018	fiche d'espèce E21 (Aframomum melegueta) créée au lot N3 ; la matière 480018 garde sa composition	2
 Q17139625	E74	480029	fiche d'espèce E74 (Ferula galbaniflua) créée au lot N3 ; la matière 480029 garde sa composition	0
 Q1766790	E39	510001	fiche d'espèce E39 (Bulnesia sarmientoi) créée au lot N3 ; la matière 510001 garde sa composition	0
@@ -203,7 +203,7 @@ Q12156690	E58	660743	fiche d'espèce E58 (Commiphora erythraea) créée au lot N
 Q146684	E77	660889	fiche d'espèce E77 (Fragaria vesca) créée au lot N3 ; la matière 660889 garde sa composition	0
 Q3643970	E153	660896	fiche d'espèce E153 (Vepris lanceolata) créée au lot N3 ; la matière 660896 garde sa composition	0
 Q15546961	E123	690043	fiche d'espèce E123 (Protium copal) créée au lot N3 ; la matière 690043 garde sa composition	0
-Q158014	E151	690080	fiche d'espèce E151 (Vachellia farnesiana) créée au lot N3 ; la matière 690080 garde sa composition	0
+Q158014		690080	Q158014 est l'astéroïde (921) Jovita, pas une plante ; QID vidé des fiches au lot N3a, cible vidée au lot N3b ; aucune cible	0
 Q2367334	E38	690259	fiche d'espèce E38 (Boswellia serrata) créée au lot N3 ; la matière 690259 garde sa composition	0
 Q640505	E131	720006	fiche d'espèce E131 (Rosa × centifolia) créée au lot N3 ; la matière 720006 garde sa composition	1
 Q157668	E128	750001	fiche d'espèce E128 (Rosa gallica) créée au lot N3 ; la matière 750001 garde sa composition	4
@@ -217,3 +217,4 @@ Q324714	E47	780002	fiche d'espèce E47 (Centella asiatica) créée au lot N3 ; l
 Q904074	E73	1050001	fiche d'espèce E73 (Evernia prunastri) créée au lot N3 ; la matière 1050001 garde sa composition	1
 Q6304900	E88	1890006	fiche d'espèce E88 (Juglans neotropica) créée au lot N3 ; la matière 1890006 garde sa composition	0
 Q17581744	E27	1950002	fiche d'espèce E27 (Aquilaria filaria) créée au lot N3 ; la matière 1950002 garde sa composition	0
+Q578904	E02	3000003	espèce E02 ; les deux matières de la rose ne portent plus de QID	non lu

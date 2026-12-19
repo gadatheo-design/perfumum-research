@@ -1,0 +1,9 @@
+molécule	nom	CAS	CID actuel	InChIKey actuel	problème	décision
+570071	Cade			LHGVFZTZFXWLCP-UHFFFAOYSA-N	structure du gaïacol ; le cade est une huile	vers les matières (huile de cade)
+1993320	Humulone	26472-41-3	442495	NZGWDASTMWDZIW-MRVPVSSYSA-N	structure de la pulégone	corriger par PubChem (CAS 26472-41-3)
+120010	Aldéhyde C-12	112-54-9	61031	NFAVNWJJYQAGNB-UHFFFAOYSA-N	données du MNA (2-méthylundécanal)	corriger par PubChem (CAS 112-54-9, dodécanal)
+570024	Aldéhyde C-12 MNA	110-41-8	61031	NFAVNWJJYQAGNB-UHFFFAOYSA-N	à confirmer	vérifier par PubChem (CAS 110-41-8)
+1050026	Epi-β-santalène	25532-79-0	24798703	YHBUQBJHSRGZNF-KEQVLUGWSA-N	InChIKey partagée avec 2054098	vérifier par PubChem ; corriger la fausse
+2054098	(E)-α-bisabolene	70286-32-7	24798703	YHBUQBJHSRGZNF-KEQVLUGWSA-N	InChIKey partagée avec 1050026	idem
+2293426	Gynostemma Extract				extrait rangé parmi les molécules (C7)	vers les matières (extrait)
+2353321	Flaxseeds extract				extrait rangé parmi les molécules (C7)	vers les matières (extrait)

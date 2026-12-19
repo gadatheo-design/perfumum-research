@@ -1,0 +1,91 @@
+/**
+ * Lot N3b : ce que partagent n3-identifiants, n3-corrections, n3-molecules et n3-restes.
+ *
+ * Chaque écriture d'une fiche passe par `ecrireChamps` : la ligne entière est archivée
+ * (archive_valeurs, origine « nettoyage-N3 »), puis les champs sont écrits si leur valeur n'a pas
+ * changé depuis la lecture ; sinon rien n'est écrit pour cette fiche et le script s'arrête.
+ */
+import { enTransaction, lireStructure, q } from "./commun.mjs";
+import { ORIGINE_N3, annexe, lireTsv } from "./n2-commun.mjs";
+
+export { ORIGINE_N3 };
+
+/** Une valeur absente : NULL, chaîne vide, ou les marques « (vide) » des annexes. */
+export const vide = v => v === null || v === undefined || String(v).trim() === "" || String(v).trim() === "(vide)";
+
+/** Deux valeurs égales telles que la base et les fichiers les écrivent (vide = vide). */
+export const egales = (a, b) => (vide(a) && vide(b)) || (!vide(a) && !vide(b) && String(a).trim() === String(b).trim());
+
+/** Une valeur relevée par l'annexe (« (non relevée) » : rien de relevé, tout convient). */
+export const relevee = v => !/^\(non relevée\)$/.test(String(v ?? "").trim());
+
+/** Lit un fichier versionné de deploy/nettoyage/n3/ ; un fichier absent est une erreur qui dit quoi lancer. */
+export function lireFichierN3(nom, partie) {
+  try {
+    return lireTsv(nom, annexe("n3").dossier);
+  } catch (e) {
+    throw new Error(`${nom} illisible (${e.message}) : lancer d'abord node deploy/nettoyage/n3b-verifier.mjs --partie=${partie} --ecrire`);
+  }
+}
+
+let structure = null;
+/** Les colonnes d'une table (lues une fois par connexion de script). */
+export async function colonnesDe(conn, table) {
+  if (!structure || structure.conn !== conn) structure = { conn, s: await lireStructure(conn) };
+  const c = structure.s.get(table);
+  if (!c) throw new Error(`table ${table} absente de la base`);
+  return c;
+}
+
+/** Archive la ligne `id` de `table` (toutes ses colonnes) ; une ligne et une seule, sinon arrêt. */
+export async function archiverLigne(conn, table, id, raison) {
+  const colonnes = await colonnesDe(conn, table);
+  const valeurs = `JSON_OBJECT(${colonnes.map(c => `'${c.replace(/'/g, "''")}', ${q(c)}`).join(", ")})`;
+  const [r] = await conn.query(
+    `INSERT INTO archive_valeurs (table_nom, ligne_id, ligne_cle, valeurs, raison, origine) SELECT ?, id, NULL, ${valeurs}, ?, ? FROM ${q(table)} WHERE id = ?`,
+    [table, String(raison).slice(0, 255), ORIGINE_N3, id]
+  );
+  if (r.affectedRows !== 1) throw new Error(`${table} ${id} : ${r.affectedRows} lignes archivées pour une ; arrêt.`);
+}
+
+/**
+ * Écrit des champs d'une ligne, dans une transaction : archive, puis UPDATE conditionné aux
+ * valeurs lues (`avant`). `apres` : { colonne: valeur } (null pour vider).
+ */
+export async function ecrireChamps(conn, table, id, avant, apres, raison) {
+  const cols = Object.keys(apres);
+  if (!cols.length) return;
+  await enTransaction(conn, async c => {
+    await archiverLigne(c, table, id, raison);
+    const [r] = await c.query(
+      `UPDATE ${q(table)} SET ${cols.map(x => `${q(x)} = ?`).join(", ")} WHERE id = ? AND ${cols.map(x => `${q(x)} <=> ?`).join(" AND ")}`,
+      [...cols.map(x => apres[x]), id, ...cols.map(x => avant[x] ?? null)]
+    );
+    if (r.affectedRows !== 1) throw new Error(`${table} ${id} : ${cols.join(", ")} a changé pendant le script ; arrêt (rien d'écrit pour cette ligne).`);
+  });
+}
+
+/** Une fiche de plants (les champs que le lot lit), ou null. */
+export async function lirePlante(conn, id) {
+  const [[p]] = await conn.query("SELECT id, name, latin_name, wikidata_qid, gbif_id, notes FROM plants WHERE id = ?", [id]);
+  return p ?? null;
+}
+
+/** L'espèce dont la fiche est une matière (plante_rattachements, type matiere_de), ou null. */
+export async function especeDeMatiere(conn, id) {
+  const [[r]] = await conn.query("SELECT espece_id FROM plante_rattachements WHERE plant_id = ? AND type = 'matiere_de'", [id]);
+  return r ? Number(r.espece_id) : null;
+}
+
+/** Un identifiant de fiche lu dans un fichier (« 690128 », « plants 690128 (E15) ») : { id, cle }. */
+export function lireFiche(texte) {
+  const m = /^(?:plants\s+)?(\d+)(?:\s*\(([^)]*)\))?\s*$/.exec(String(texte ?? "").trim());
+  return m ? { id: Number(m[1]), cle: m[2]?.trim() ?? null } : { id: null, cle: null };
+}
+
+/** Le compte des états d'une liste de lignes. */
+export function compter(lignes, etats) {
+  const c = Object.fromEntries(etats.map(e => [e, 0]));
+  for (const l of lignes) c[l.etat] = (c[l.etat] ?? 0) + 1;
+  return c;
+}

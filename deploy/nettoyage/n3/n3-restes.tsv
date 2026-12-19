@@ -1,0 +1,16 @@
+fiche ou ligne	champ	valeur actuelle	action	raison
+plants 1860004	wikidata_qid	Q165145	vider	Q165145 est Quercus robur ; la feuille d'oranger est une matière rattachée à E08, sans QID
+plants 480024	wikidata_qid	Q165137	vider	Q165137 est Prunus avium ; matière rattachée à E02, sans QID
+plants 750005	wikidata_qid	Q165137	vider	idem
+plants 3000003 (E02)	wikidata_qid	(vide)	poser après P225	élément Wikidata dont P225 = Rosa × damascena ; puis ligne QID → E02 dans n2-lotus-cibles.tsv
+cibles Q27547	fiche cible	E08	vider la cible	Q27547 est une sterne (QID vidé des fiches au lot N3a) ; vérifier d'abord que sa lecture n'a aucun énoncé
+cibles Q2943256	fiche cible	E11	vider la cible	Q2943256 est Screen Gems ; idem
+cibles Q1077358	fiche cible	660766	vider la cible	Q1077358 est Cave 3rd Generation ; idem
+cibles Q1394547	fiche cible	660907	vider la cible	Q1394547 est un muscle ; idem
+cibles Q1115847	fiche cible	E61	vider la cible	Q1115847 est une galaxie ; idem
+cibles Q1370297	fiche cible	E124	vider la cible	Q1370297 n'est pas une plante ; idem
+cibles Q158014	fiche cible	E151	vider la cible	Q158014 est l'astéroïde (921) Jovita ; idem
+cibles Q1177598	fiche cible	E13	vider la cible	Q1177598 est le produit « myrrh oil », pas Commiphora myrrha ; idem
+plants E42, E61, E124	nom, wikidata_qid	(vide)	proposer, sans écrire	genres (Bursera, Copaifera, Protium) : fiche de genre avec le QID du genre, ou matière rattachée à une espèce précise ; Ted tranche
+plants E151	(fiche)	sans QID	proposer, sans écrire	même espèce que E20 (Acacia farnesiana = Vachellia farnesiana) : fusion proposée
+plants 330001 (Cannabis)	wikidata_qid	Q41572249	poser après P225	lu sans aucun énoncé ; ses variétés portent Q26726 : garder celui dont P225 = Cannabis sativa
