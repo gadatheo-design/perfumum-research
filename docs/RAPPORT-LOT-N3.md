@@ -821,6 +821,8 @@ Branche `claude/confident-planck-q8l9k9`, repartie de `main` (`91d1df2` : lots N
 | `9cf1e81` | `n3-masquer.mjs` : ligne `#!/usr/bin/env node`. | — |
 | `5d1f19b` | Le test des cibles LOTUS du lot N3a (« aucune fiche E ne reçoit un taxon dont le P225 n'est pas son binôme ») voyait les trois genres comme des écarts dès que `n3-qid-natures.tsv` les a connus : « Bursera » n'est pas « Bursera spp ». Il les admet seulement si `n3e-decisions.tsv` nomme ce QID pour cette fiche, si `n3e-verifies.tsv` l'a vérifié au rang genre et si le nom de la fiche est « <genre> sp(p) », et vérifie que ce sont exactement ces trois. | `nettoyage-n3-lotus-cibles.test.ts` 12/12. |
 | `6390520` | Garde-fou C9 : une molécule et une recette copiées sous un identifiant neuf, vidées, retirées après ; `molecules.getById` et `recettes.getById` gardent leur réponse cinq minutes, et d'autres cas ouvrent la molécule 1 et la recette 1 avant celui-ci. | `pnpm test:standalone` 163/163. |
+| `63a90f3` | Test rouge : `search.global` refuse une limite au-delà de 200 (`server/reponses-bornees.test.ts`). Le workflow « Poids des réponses » échouait sur la pull request : 3,77 Mo pour `limit=100000` sur la base à l'échelle. La limite n'avait pas de plafond ; la clé du cache l'ignorait, et cette demande recevait la réponse d'une limite de 50. Depuis que la clé porte la limite (`3d502a5`), le défaut se voit. | Échoue : la procédure accepte toute limite. |
+| `17e1d77` | `search.global` : limite entière de 1 à 200 (`GLOBAL_SEARCH_LIMIT_MAX`) ; les pages demandent 10, 30, 50 ou 100. | `reponses-bornees.test.ts` vert ; `pnpm test:poids` sur la base à l'échelle, puis avec `TEST_DB_COUPLES_FACTEUR=5`. |
 | (ce commit) | Ce rapport, CLAUDE.md. | — |
 
 ## Vérifications (N3c, N3d, N3e)
@@ -832,6 +834,7 @@ Branche `claude/confident-planck-q8l9k9`, repartie de `main` (`91d1df2` : lots N
 | `pnpm test:litterature` (base de test rechargée) | 57 sur 57 |
 | `pnpm test:smoke` (base de test rechargée) | 151 sur 151 (16 fichiers, dont `plantes-masquees.test.ts` et `fiches-masquees.test.ts`) |
 | `pnpm test:standalone` (garde-fou dans Chromium, puis garde de l'administration) | 163 sur 163 (garde-fou 154 dont les cinq cas « lot N3d », garde de l'administration 9) |
+| `pnpm test:poids` (base à l'échelle, `POIDS_EXIGER_ECHELLE=1`, puis `TEST_DB_COUPLES_FACTEUR=5`), après `17e1d77` | 66 réussis et 1 ignoré, puis 67 sur 67 ; avant, le workflow échouait sur `search.global` (3,77 Mo) |
 | `pnpm check` | sans erreur |
 | `pnpm build:standalone` | réussie |
 | `pnpm carte-des-references --verifier`, `pnpm tables-lues --verifier` | à jour (`tables-lues-par-main.tsv` refait au commit `558debf`) |
@@ -1029,7 +1032,6 @@ SELECT LEFT(raison, 3) AS raison, COUNT(*) FROM plantes_masquees GROUP BY LEFT(r
 - Aucun script n'a tourné sur la vraie base ni sur une copie : les comptes attendus viennent du brief (copie du 14.12) et des annexes. La mesure C9, le compte C10, les doublons possibles de C4 et le détail des couples du bigaradier et du Xylopia ne seront connus qu'en `--liste`.
 - Le fuseau de `created_at` sur TiDB : la fenêtre est en temps universel ; `--liste` montre les dates vues, `--fenetre` corrige.
 - Les lectures du réseau sont celles du 19.12 ; `node deploy/nettoyage/n3b-verifier.mjs --partie=n3e` et `--partie=categories` (sans `--ecrire`) disent si elles ont changé.
-- `pnpm test:poids` n'a pas été lancé : les filtres ajoutent une condition, ils ne grossissent aucune réponse. Son workflow tourne sur la pull request.
 
 ## Ce qui reste ouvert, relevé hors périmètre (N3c, N3d, N3e, non corrigé)
 
