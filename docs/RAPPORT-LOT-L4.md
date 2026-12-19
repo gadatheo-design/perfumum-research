@@ -118,7 +118,7 @@ Pendant le test du poids, le proxy du conteneur a refusé 20 connexions vers `ex
 
 ## Ce qui reste ouvert, relevé hors périmètre
 
-- Les requêtes du pilote (`lotusQueryForTaxon`, `lotusQueryForCompound`, `server/bibliographie/lotus.ts`) laissent `?ref` libre de la même façon. Non modifiées : les réponses enregistrées du pilote en dépendent. À reprendre sur brief.
+- Les requêtes du pilote (`lotusQueryForTaxon`, `lotusQueryForCompound`, `server/bibliographie/lotus.ts`) laissent `?ref` libre de la même façon. Non modifiées : les réponses enregistrées du pilote en dépendent. À reprendre sur brief. **Repris le 19.12** (petit lot « Pilote LOTUS : référence libre », rapport dans la description de sa pull request).
 - Le relevé du 18.12 ne donne pas la taille moyenne d'une ligne de `plant_molecules` et `bibliography_entries` ; celle du 12.12 est gardée.
 
 ## Marche à suivre de Ted

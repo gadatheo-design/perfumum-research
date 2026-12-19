@@ -9,10 +9,22 @@
  * principal : le DOI (P356), le titre (P1476) et la date (P577) de la référence se lisent par
  * fédération, dans le graphe des articles (query-scholarly.wikidata.org). La sous-requête lit
  * d'abord les énoncés, pour que le service reçoive des références déjà liées — écrite autrement,
- * la requête dépasse le délai de Wikidata (vérifié le 11.12.2026).
+ * la requête dépasse le délai de Wikidata (vérifié le 11.12.2026). Un énoncé sans référence en
+ * reçoit une fictive (SANS_REFERENCE, referenceLue) : les trois requêtes ci-dessous ne passent
+ * jamais une référence libre au service (lot L4 pour la lecture par pages, 19.12 pour le pilote).
  */
 
 export const WIKIDATA_SCHOLARLY_ENDPOINT = "https://query-scholarly.wikidata.org/sparql";
+
+/**
+ * Lot L4 : la référence d'un énoncé qui n'en a pas. Sans elle, ?ref arrive non lié au service des
+ * articles, qui lit alors tous les articles qui ont un DOI et dépasse son délai : c'est ce qui
+ * faisait échouer les gros taxons (vérifié le 18.12.2026 sur Juniperus communis, Q26325 : la page
+ * qui contient un énoncé sans référence répond HTTP 500 après 60 s, les autres en moins de 3 s).
+ * Une adresse qui n'est pas une entité de Wikidata : enoncesLotus n'y lit aucun QID, et le service
+ * des articles n'y trouve aucun DOI. La seule de ce genre dans le code : ne pas en écrire une seconde.
+ */
+export const SANS_REFERENCE = "urn:perfumum:sans-reference";
 
 const QID = /^Q[1-9]\d*$/;
 
@@ -21,6 +33,16 @@ function checked(qid: string): string {
   return qid;
 }
 
+/**
+ * Dans la sous-requête : la référence de l'énoncé (pr:P248), ou SANS_REFERENCE. ?ref n'est lié que
+ * par ce BIND, jamais par un OPTIONAL qui peut rester vide.
+ */
+function referenceLue(): string {
+  return `      OPTIONAL { ?st prov:wasDerivedFrom ?refnode . ?refnode pr:P248 ?refLue }
+      BIND(COALESCE(?refLue, <${SANS_REFERENCE}>) AS ?ref)`;
+}
+
+/** Hors de la sous-requête : le DOI, le titre et la date de la référence, dans le graphe des articles. */
 function referenceBlock(): string {
   return `  OPTIONAL {
     SERVICE <${WIKIDATA_SCHOLARLY_ENDPOINT}> {
@@ -40,22 +62,13 @@ export function lotusQueryForTaxon(taxonQid: string, limit = 3000): string {
       ?st ps:P703 wd:${checked(taxonQid)} .
       OPTIONAL { ?compound wdt:P235 ?inchikey }
       OPTIONAL { ?compound rdfs:label ?compoundLabel FILTER(LANG(?compoundLabel) = "en") }
-      OPTIONAL { ?st prov:wasDerivedFrom ?refnode . ?refnode pr:P248 ?ref }
+${referenceLue()}
     }
     LIMIT ${Math.trunc(limit)}
   }
 ${referenceBlock()}
 }`;
 }
-
-/**
- * Lot L4 : la référence d'un énoncé qui n'en a pas. Sans elle, ?ref arrive non lié au service des
- * articles, qui lit alors tous les articles qui ont un DOI et dépasse son délai : c'est ce qui
- * faisait échouer les gros taxons (vérifié le 18.12.2026 sur Juniperus communis, Q26325 : la page
- * qui contient un énoncé sans référence répond HTTP 500 après 60 s, les autres en moins de 3 s).
- * Une adresse qui n'est pas une entité de Wikidata : enoncesLotus n'y lit aucun QID.
- */
-export const SANS_REFERENCE = "urn:perfumum:sans-reference";
 
 /**
  * Lot L4 : une page des composés d'un taxon. Même requête que lotusQueryForTaxon, rangée (composé,
@@ -74,8 +87,7 @@ export function lotusQueryForTaxonPage(taxonQid: string, page: { offset: number;
       ?st ps:P703 wd:${checked(taxonQid)} .
       OPTIONAL { ?compound wdt:P235 ?inchikey }
       OPTIONAL { ?compound rdfs:label ?compoundLabel FILTER(LANG(?compoundLabel) = "en") }
-      OPTIONAL { ?st prov:wasDerivedFrom ?refnode . ?refnode pr:P248 ?refLue }
-      BIND(COALESCE(?refLue, <${SANS_REFERENCE}>) AS ?ref)
+${referenceLue()}
     }
     ORDER BY ?compound ?ref ?inchikey ?compoundLabel
     LIMIT ${limit}
@@ -93,7 +105,7 @@ export function lotusQueryForCompound(compoundQid: string, limit = 3000): string
       wd:${checked(compoundQid)} p:P703 ?st .
       ?st ps:P703 ?taxon .
       OPTIONAL { ?taxon wdt:P225 ?taxonName }
-      OPTIONAL { ?st prov:wasDerivedFrom ?refnode . ?refnode pr:P248 ?ref }
+${referenceLue()}
     }
     LIMIT ${Math.trunc(limit)}
   }

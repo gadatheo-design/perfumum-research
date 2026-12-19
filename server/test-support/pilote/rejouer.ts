@@ -3,8 +3,13 @@
  *
  * Les fichiers de server/test-support/pilote/reponses/ sont des réponses réelles de Wikidata,
  * d'OpenAlex et d'Europe PMC, enregistrées le 11.12.2026 en faisant tourner le pilote sur la base
- * synthétique. Chacun porte la demande exacte qui l'a produit : un test qui demande autre chose
- * échoue, il ne touche pas le réseau.
+ * synthétique. Les deux réponses de Wikidata ont été réenregistrées le 19.12.2026, quand les requêtes
+ * LOTUS ont reçu la référence fictive (SANS_REFERENCE) : mêmes lignes qu'au 11.12. Chacun porte la
+ * demande exacte qui l'a produit : un test qui demande autre chose échoue, il ne touche pas le réseau.
+ *
+ * LIMIT 150 sans ORDER BY : pour le linalol (966 énoncés), les 150 lignes rendues dépendent du
+ * serveur de Wikidata qui répond (vérifié le 19.12 : Boswellia sacra y est sur certains, pas sur
+ * d'autres). Un réenregistrement peut donc changer ce que voit le test de la molécule.
  */
 import fs from "node:fs";
 import path from "node:path";
