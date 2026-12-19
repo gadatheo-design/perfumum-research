@@ -1085,7 +1085,7 @@ Après les marches à suivre des lots N3a et N3b. Chaque script est en `--liste`
 
 # Correctif avant `n3-restes-n3b` : LOTUS et QID à la fusion (19.12)
 
-Demande de Ted, avant l'application de `n3-restes-n3b`, étape 4 (Xylopia 690128 → 210018) : les énoncés LOTUS de 690128, lus sous Q43084 (le poivre noir), ne doivent pas passer à 210018, lue sous Q2717116 ; l'aperçu de LOTUS les attribuerait à *Xylopia aethiopica* (E155). Petite pull request, sur la branche repartie de `main` après la fusion de la #31. Rien n'a été lancé sur la vraie base.
+Demande de Ted, avant l'application de `n3-restes-n3b`, étape 4 (Xylopia 690128 → 210018) : les énoncés LOTUS de 690128, lus sous Q43084 (le poivre noir), ne doivent pas passer à 210018, lue sous Q2717116 ; l'aperçu de LOTUS les attribuerait à *Xylopia aethiopica* (E155). Petite pull request (#32), sur la branche repartie de `main` après la fusion de la #31. Rien n'a été lancé sur la vraie base.
 
 ## En bref (correctif)
 
