@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cleDesMasquesPour, masquerPour } from "../db/plantesMasquees";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -14,20 +15,21 @@ export const searchRouter = router({
       query: z.string().trim().min(1).max(QUICK_SEARCH_QUERY_MAX),
       limit: z.number().int().min(1).max(QUICK_SEARCH_LIMIT).default(QUICK_SEARCH_LIMIT),
     }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
+      // Lot N3d, C10 : la clé porte l'état des plantes masquées (un administrateur les voit).
       return await withCache(
-        `search:rapide:${input.limit}:${input.query.toLowerCase()}`,
-        () => quickSearch(input.query, input.limit),
+        `search:rapide:${input.limit}:${input.query.toLowerCase()}:${await cleDesMasquesPour(ctx.user)}`,
+        () => quickSearch(input.query, input.limit, masquerPour(ctx.user)),
         CACHE_TTL.SHORT
       );
     }),
   global: publicProcedure
     .input(z.object({ query: z.string(), limit: z.number().optional() }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
       // Cache les résultats de recherche pendant 1 minute
       return await withCache(
-        CACHE_KEYS.SEARCH_GLOBAL(input.query),
-        () => db.globalSearch(input.query, input.limit),
+        `${CACHE_KEYS.SEARCH_GLOBAL(input.query)}:${input.limit ?? ""}:${await cleDesMasquesPour(ctx.user)}`,
+        () => db.globalSearch(input.query, input.limit, masquerPour(ctx.user)),
         CACHE_TTL.SHORT
       );
     }),

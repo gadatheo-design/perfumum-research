@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { plantesMasqueesPour } from "../db/plantesMasquees";
 import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -48,8 +49,8 @@ export const linkingCoverageRouter = router({
     }),
 
   // Get plant-molecule audit stats
-  getPlantMoleculeAuditStats: publicProcedure.query(async () => {
-    return db.getPlantMoleculeAuditStats();
+  getPlantMoleculeAuditStats: publicProcedure.query(async ({ ctx }) => {
+    return db.getPlantMoleculeAuditStats(await plantesMasqueesPour(ctx.user));
   }),
 })
 

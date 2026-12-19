@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { horsPlantesMasqueesPour } from "../db/plantesMasquees";
 import { adminProcedure, publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as dbHelpers from "../db";
@@ -178,16 +179,17 @@ export const laboratoireRouter = router({
 
   getRelatedPlant: publicProcedure
     .input(z.object({ botanicalName: z.string() }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) return null;
+      const horsMasquees = await horsPlantesMasqueesPour(ctx.user, plants.id);
       const [plant] = await db.select({
         id: plants.id,
         name: plants.name,
         latinName: sql<string>`COALESCE(${plants.latinName}, '')`,
         category: plants.category,
       }).from(plants)
-        .where(like(plants.latinName, `%${input.botanicalName.split(' ').slice(0, 2).join(' ')}%`))
+        .where(and(like(plants.latinName, `%${input.botanicalName.split(' ').slice(0, 2).join(' ')}%`), horsMasquees))
         .limit(1);
       return plant || null;
     }),

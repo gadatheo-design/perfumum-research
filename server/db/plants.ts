@@ -7,6 +7,7 @@
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { ordreNaturel } from "./ordreNaturel";
+import { horsPlantesMasquees, plantesMasqueesPresentes } from "./plantesMasquees";
 import { 
   InsertUser, 
   users, 
@@ -304,11 +305,13 @@ export { crossSearch, getCrossSearchFilterOptions } from './plants-cross-search'
 export { getAllGenomicPlantLinks, getGenomicLinksForPlant, getGenomicPlantLinksByAxis, getGenomicPlantLinksForReference, createGenomicPlantLink, deleteGenomicPlantLink, getGenomicLinksStats, bulkCreateGenomicMoleculeLinks, bulkCreateGenomicPlantLinks } from './plants-genomics';
 export { getPlantContributions, getAllPendingContributionsForAdmin, getAllContributionsForAdmin, submitPlantContribution, reviewPlantContribution, getContributionStats } from './plants-contributions';
 
-export async function getAllPlants() {
+/** `masquer` : sans les plantes masquées (lot N3d, C10), pour une lecture publique. */
+export async function getAllPlants(masquer = false) {
   const db = await getDb();
   if (!db) return [];
   // Lot P : ordre alphabétique naturel (collation demandée dans la requête).
-  return await db.select().from(plants).orderBy(ordreNaturel(plants.name), plants.id);
+  const hors = masquer ? await horsPlantesMasquees(plants.id) : undefined;
+  return await db.select().from(plants).where(hors).orderBy(ordreNaturel(plants.name), plants.id);
 }
 
 export async function getPlantById(id: number) {
@@ -318,13 +321,14 @@ export async function getPlantById(id: number) {
   return result[0] || null;
 }
 
-export async function getPlantsByCategory(category: string) {
+export async function getPlantsByCategory(category: string, masquer = false) {
   const db = await getDb();
   if (!db) return [];
-  return await db.select().from(plants).where(eq(plants.category, category as Plant['category'])).orderBy(plants.name);
+  const hors = masquer ? await horsPlantesMasquees(plants.id) : undefined;
+  return await db.select().from(plants).where(and(eq(plants.category, category as Plant['category']), hors)).orderBy(plants.name);
 }
 
-export async function getPlantsWithGPS() {
+export async function getPlantsWithGPS(masquer = false) {
   const db = await getDb();
   if (!db) return [];
   // Lot P : les colonnes que la carte lit (marqueur, fenêtre, filtres), et
@@ -346,19 +350,21 @@ export async function getPlantsWithGPS() {
     .from(plants)
     .where(and(
       isNotNull(plants.latitude),
-      isNotNull(plants.longitude)
+      isNotNull(plants.longitude),
+      masquer ? await horsPlantesMasquees(plants.id) : undefined
     ))
     .orderBy(plants.name);
 }
 
-export async function getPlantsWithGPSByCategory(category: string) {
+export async function getPlantsWithGPSByCategory(category: string, masquer = false) {
   const db = await getDb();
   if (!db) return [];
   return await db.select().from(plants)
     .where(and(
       eq(plants.category, category as Plant['category']),
       isNotNull(plants.latitude),
-      isNotNull(plants.longitude)
+      isNotNull(plants.longitude),
+      masquer ? await horsPlantesMasquees(plants.id) : undefined
     ))
     .orderBy(plants.name);
 }
@@ -399,15 +405,16 @@ export async function deletePlant(id: number) {
 // RELATIONS: TerpProfiles <-> Plants
 // ============================================================================
 
-export async function getAllPlantsForSelect() {
+export async function getAllPlantsForSelect(masquer = false) {
   const db = await getDb();
   if (!db) return [];
+  const hors = masquer ? await horsPlantesMasquees(plants.id) : undefined;
   return db.select({
     id: plants.id,
     name: plants.name,
     latinName: sql<string>`COALESCE(${plants.latinName}, '')`,
     category: plants.category,
-  }).from(plants).orderBy(plants.name);
+  }).from(plants).where(hors).orderBy(plants.name);
 }
 
 // Terroirs helpers
@@ -612,13 +619,13 @@ export async function getPlantsWithImages() {
  * Récupère les plantes sans images (pour suggérer l'ajout)
  */
 
-export async function getPlantsWithoutImages() {
+export async function getPlantsWithoutImages(masquer = false) {
   const db = await getDb();
   if (!db) return [];
-  
+  const hors = masquer ? await horsPlantesMasquees(plants.id) : undefined;
   return db.select()
     .from(plants)
-    .where(sql`${plants.imageUrl} IS NULL OR ${plants.imageUrl} = ''`)
+    .where(and(sql`(${plants.imageUrl} IS NULL OR ${plants.imageUrl} = '')`, hors))
     .orderBy(plants.name);
 }
 
@@ -635,7 +642,7 @@ export async function getPlantsWithoutImages() {
  * Récupère toutes les variétés avec filtres avancés
  */
 
-export async function getExclusiveMolecules(statuses: string[] = ['EX', 'EW', 'CR', 'EN']) {
+export async function getExclusiveMolecules(statuses: string[] = ['EX', 'EW', 'CR', 'EN'], masquer = false) {
   const db = await getDb();
   if (!db) return [];
 
@@ -648,7 +655,8 @@ export async function getExclusiveMolecules(statuses: string[] = ['EX', 'EW', 'C
   // Cette exclusivité décrit l'état de la base, pas la nature : la plupart
   // de ces molécules n'y sont reliées qu'à une seule plante. D'où le nombre
   // de plantes reliées et la source des liens, renvoyés pour être affichés.
-  const rows = await queryRows(db, exclusiveMoleculesSql(statuses.length), statuses);
+  const horsPlantesMasquees = masquer && (await plantesMasqueesPresentes());
+  const rows = await queryRows(db, exclusiveMoleculesSql(statuses.length, { horsPlantesMasquees }), statuses);
   return (rows as Record<string,unknown>[]).map((r: Record<string,unknown>) => ({
     id: Number(r.id),
     name: r.name as string,

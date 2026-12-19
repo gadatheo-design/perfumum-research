@@ -14,6 +14,7 @@ import { z } from "zod";
 import { and, asc, count, desc, eq, exists, inArray, sql } from "drizzle-orm";
 import { ifraRestrictions, molecules, plantMolecules, plants, plantVarieties } from "../../drizzle/schema";
 import { getDb } from "./core";
+import { horsPlantesMasquees } from "./plantesMasquees";
 import { toPage, type Page } from "../_core/pagination";
 
 export const COUPLES_PAGE_DEFAUT = 48;
@@ -74,15 +75,22 @@ export async function moleculesDeLaPlante(plantId: number, page: PageDeCouples) 
   return toPage(items, Number(n), page.limit, offset);
 }
 
-/** Les plantes d'une molécule, une page. */
-export async function plantesDeLaMolecule(moleculeId: number, page: PageDeCouples) {
+/**
+ * Les plantes d'une molécule, une page. `masquer` : sans les plantes masquées (lot N3d, C10),
+ * pour une lecture publique ; le total ne les compte pas non plus.
+ */
+export async function plantesDeLaMolecule(moleculeId: number, page: PageDeCouples, options: { masquer?: boolean } = {}) {
   const db = await base();
   const offset = decalage(page);
+  const condition = and(
+    eq(plantMolecules.moleculeId, moleculeId),
+    options.masquer ? await horsPlantesMasquees(plantMolecules.plantId) : undefined
+  );
   const items = await db
     .select({ plant: plants, ...colonnesDuCouple })
     .from(plantMolecules)
     .innerJoin(plants, eq(plantMolecules.plantId, plants.id))
-    .where(eq(plantMolecules.moleculeId, moleculeId))
+    .where(condition)
     .orderBy(...ordreDesCouples, asc(plantMolecules.plantId))
     .limit(page.limit)
     .offset(offset);
@@ -90,7 +98,7 @@ export async function plantesDeLaMolecule(moleculeId: number, page: PageDeCouple
     .select({ n: count() })
     .from(plantMolecules)
     .innerJoin(plants, eq(plantMolecules.plantId, plants.id))
-    .where(eq(plantMolecules.moleculeId, moleculeId));
+    .where(condition);
   return toPage(items, Number(n), page.limit, offset);
 }
 
@@ -171,22 +179,29 @@ export async function liensPlanteMolecule(
   moleculeIds: number[],
   plafond: number = LIENS_DU_GRAPHE_MAX,
   /** Seulement les plantes de cette catégorie (filtre du graphe). */
-  categorie?: string
+  categorie?: string,
+  /** Sans les plantes masquées (lot N3d, C10). */
+  masquer = false
 ): Promise<{ liens: Array<{ plantId: number; moleculeId: number; percentageTypical: string | null }>; total: number; tronques: boolean }> {
   if (moleculeIds.length === 0) return { liens: [], total: 0, tronques: false };
   const db = await base();
+  const condition = and(
+    inArray(plantMolecules.moleculeId, moleculeIds),
+    categorie ? sql`${plants.category} = ${categorie}` : undefined,
+    masquer ? await horsPlantesMasquees(plantMolecules.plantId) : undefined
+  );
   const liens = await db
     .select({ plantId: plantMolecules.plantId, moleculeId: plantMolecules.moleculeId, percentageTypical: plantMolecules.percentageTypical })
     .from(plantMolecules)
     .innerJoin(plants, eq(plantMolecules.plantId, plants.id))
-    .where(and(inArray(plantMolecules.moleculeId, moleculeIds), categorie ? sql`${plants.category} = ${categorie}` : undefined))
+    .where(condition)
     .orderBy(...ordreDesCouples, asc(plantMolecules.moleculeId), asc(plantMolecules.plantId))
     .limit(plafond);
   const [{ n }] = await db
     .select({ n: count() })
     .from(plantMolecules)
     .innerJoin(plants, eq(plantMolecules.plantId, plants.id))
-    .where(and(inArray(plantMolecules.moleculeId, moleculeIds), categorie ? sql`${plants.category} = ${categorie}` : undefined));
+    .where(condition);
   const total = Number(n);
   return { liens: liens.map(l => ({ ...l, percentageTypical: l.percentageTypical === null ? null : String(l.percentageTypical) })), total, tronques: liens.length < total };
 }

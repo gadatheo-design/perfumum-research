@@ -258,6 +258,7 @@ import {
   InsertGhostVariety,
 } from "../../drizzle/schema";
 import { getDb } from './core';
+import { horsPlantesMasquees } from './plantesMasquees';
 import { getRawMaterialsByPlant, getRawMaterialsByTerroir } from './materials';
 import { getTerroirSpecialties, getPlantTerroirSpecialties } from './terroirs';
 import { getMoleculeById, getMoleculeRawMaterials, getMoleculeOrigins, getMoleculePlantSources, getPlantMoleculeSources } from './molecules';
@@ -690,7 +691,7 @@ export async function searchMoleculesForGhostVariety(query: string, limit: numbe
  * Search plants by name for autocomplete in ghost variety form
  */
 
-export async function searchPlantsForGhostVariety(query: string, limit: number = 20): Promise<{
+export async function searchPlantsForGhostVariety(query: string, limit: number = 20, masquer = false): Promise<{
   id: number;
   name: string;
   latinName: string | null;
@@ -706,9 +707,12 @@ export async function searchPlantsForGhostVariety(query: string, limit: number =
     latinName: sql<string>`COALESCE(${plants.latinName}, '')`,
     category: plants.category,
   }).from(plants)
-    .where(or(
-      like(plants.name, searchTerm),
-      like(plants.latinName, searchTerm)
+    .where(and(
+      or(
+        like(plants.name, searchTerm),
+        like(plants.latinName, searchTerm)
+      ),
+      masquer ? await horsPlantesMasquees(plants.id) : undefined
     ))
     .orderBy(plants.name)
     .limit(limit);

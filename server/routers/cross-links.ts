@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { plantesMasqueesPour, sansPlantesMasquees } from "../db/plantesMasquees";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -39,8 +40,12 @@ export const crossLinksRouter = router({
       plantId: z.number(),
       limit: z.number().optional().default(5),
     }))
-    .query(async ({ input }) => {
-      return db.getSimilarPlantsByProfile(input.plantId, input.limit);
+    .query(async ({ ctx, input }) => {
+      // Lot N3d, C10 : sans les plantes masquées. Une fiche masquée n'a ni famille commune utile
+      // ni contenu ; on en demande quelques-unes de plus pour garder le nombre demandé.
+      const masquees = await plantesMasqueesPour(ctx.user);
+      const lignes = await db.getSimilarPlantsByProfile(input.plantId, input.limit + Math.min(masquees.size, 50));
+      return sansPlantesMasquees(lignes, masquees).slice(0, input.limit);
     }),
   
   // Récupérer les terroirs similaires
@@ -70,8 +75,8 @@ export const crossLinksRouter = router({
   // Récupérer les plantes liées à un terroir
   getPlantsByTerroir: publicProcedure
     .input(z.number())
-    .query(async ({ input }) => {
-      return db.getPlantsByTerroir(input);
+    .query(async ({ ctx, input }) => {
+      return sansPlantesMasquees(await db.getPlantsByTerroir(input), await plantesMasqueesPour(ctx.user));
     }),
   
   // Récupérer les matières premières similaires

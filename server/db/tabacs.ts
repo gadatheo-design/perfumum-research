@@ -259,6 +259,7 @@ import {
 } from "../../drizzle/schema";
 import { getDb } from './core';
 import { queryRows } from './rawQuery';
+import { etHorsPlantesMasquees } from './plantesMasquees';
 import { sqlInt, SQL_LIMIT_MAX, SQL_OFFSET_MAX } from './sqlInt';
 import { getMoleculeById } from './molecules';
 import { enrichMoleculeWithTranslation } from '../pubchem';
@@ -1210,15 +1211,17 @@ export async function getLandracePyrolysisProfile(landraceName: string) {
 }
 
 
-export async function getPlantFamiliesWithCategories(): Promise<{family: string; count: number; categories: { category: string; count: number }[]}[]> {
+export async function getPlantFamiliesWithCategories(masquer = false): Promise<{family: string; count: number; categories: { category: string; count: number }[]}[]> {
   const db = await getDb();
   if (!db) return [];
-  const [familyRows] = await db.execute(sql`SELECT family, COUNT(*) as count FROM plants WHERE family IS NOT NULL AND family != '' GROUP BY family ORDER BY count DESC`) as unknown as [Record<string,unknown>[]];
+  // Lot N3d, C10 : une lecture publique ne compte pas les plantes masquées.
+  const hors = masquer ? await etHorsPlantesMasquees("plants.id") : sql``;
+  const [familyRows] = await db.execute(sql`SELECT family, COUNT(*) as count FROM plants WHERE family IS NOT NULL AND family != ''${hors} GROUP BY family ORDER BY count DESC`) as unknown as [Record<string,unknown>[]];
   const families = familyRows.map((r) => ({family: r.family as string, count: Number(r.count)}));
   const results: {family: string; count: number; categories: { category: string; count: number }[]}[] = [];
   for (const { family, count } of families) {
     const familyVal = family;
-    const [catRows] = await db.execute(sql`SELECT category, COUNT(*) as count FROM plants WHERE family = ${familyVal} GROUP BY category ORDER BY count DESC`) as unknown as [Record<string,unknown>[]];
+    const [catRows] = await db.execute(sql`SELECT category, COUNT(*) as count FROM plants WHERE family = ${familyVal}${hors} GROUP BY category ORDER BY count DESC`) as unknown as [Record<string,unknown>[]];
     const categories = catRows.map((r) => ({category: r.category as string, count: Number(r.count)}));
     results.push({ family, count, categories });
   }

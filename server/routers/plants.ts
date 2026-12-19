@@ -20,6 +20,12 @@ import {
 } from "../db/catalogue-plantes";
 import { getPlantsPage, PLANT_FIELDS, PLANT_PAGE_LIMIT_DEFAULT, PLANT_PAGE_LIMIT_MAX } from "../db/plants-page";
 import { toPage } from "../_core/pagination";
+import {
+  etHorsPlantesMasqueesTextePour,
+  masquerPour,
+  plantesMasqueesPour,
+  plantesMasqueesPresentes,
+} from "../db/plantesMasquees";
 
 /** Découpage commun des catalogues de plantes (lot P). `cursor` vaut `offset` (useInfiniteQuery). */
 const cataloguePaging = {
@@ -65,8 +71,8 @@ export const plantsRouter = router({
         withGps: z.boolean().optional(),
         fields: z.array(z.enum(PLANT_FIELDS)).max(PLANT_FIELDS.length).optional(),
       }).default(PLANT_PAGE_DEFAULT))
-      .query(async ({ input }) => {
-        const { items, total } = await getPlantsPage(input);
+      .query(async ({ ctx, input }) => {
+        const { items, total } = await getPlantsPage({ ...input, masquer: masquerPour(ctx.user) });
         return toPage(items, total, input.limit, input.offset);
       }),
 
@@ -79,9 +85,9 @@ export const plantsRouter = router({
         climaticAxis: z.string().max(50).optional(),
         ...cataloguePaging,
       }).default(CATALOGUE_DEFAULT))
-      .query(async ({ input }) => {
+      .query(async ({ ctx, input }) => {
         const { limit, offset, cursor, ...filters } = input;
-        return getPlantCataloguePage({ filters, limit, offset: cursor ?? offset });
+        return getPlantCataloguePage({ filters, limit, offset: cursor ?? offset, masquees: await plantesMasqueesPour(ctx.user) });
       }),
 
     // Page Conservation (lot P) : espèces menacées, de la plus menacée à la
@@ -93,14 +99,14 @@ export const plantsRouter = router({
         cites: z.enum(["yes", "no"]).optional(),
         ...cataloguePaging,
       }).default(CATALOGUE_DEFAULT))
-      .query(async ({ input }) => {
+      .query(async ({ ctx, input }) => {
         const { limit, offset, cursor, ...filters } = input;
-        return getThreatenedPlantsPage({ filters, limit, offset: cursor ?? offset });
+        return getThreatenedPlantsPage({ filters, limit, offset: cursor ?? offset, masquees: await plantesMasqueesPour(ctx.user) });
       }),
 
     // Décomptes des deux pages : plantes par catégorie, espèces menacées par statut.
-    catalogueFacets: publicProcedure.query(async () => {
-      return await getPlantCatalogueFacets();
+    catalogueFacets: publicProcedure.query(async ({ ctx }) => {
+      return await getPlantCatalogueFacets(await plantesMasqueesPour(ctx.user));
     }),
     getById: adminProcedure
       .input(z.number())
@@ -113,8 +119,8 @@ export const plantsRouter = router({
       }),
     getByCategory: publicProcedure
       .input(z.string())
-      .query(async ({ input }) => {
-        return await db.getPlantsByCategory(input);
+      .query(async ({ ctx, input }) => {
+        return await db.getPlantsByCategory(input, masquerPour(ctx.user));
       }),
 
     // Plantes menacées (CR, EN, VU, NT, EX) pour la page Patrimoine Menacé
@@ -126,39 +132,42 @@ export const plantsRouter = router({
         offset: z.number().int().min(0).default(0),
         cursor: z.number().int().min(0).nullish(),
       }).optional())
-      .query(async ({ input }) => {
+      .query(async ({ ctx, input }) => {
         const limit = input?.limit ?? 48;
         const offset = input?.cursor ?? input?.offset ?? 0;
         const dbConn = await db.getDb();
         if (!dbConn) return toPage([], 0, limit, offset);
         const statuses = input?.status || ['EX', 'CR', 'EN', 'VU', 'NT'];
         if (statuses.length === 0) return toPage([], 0, limit, offset);
-        // Texte partagé avec deploy/verifier-tidb.mjs (voir verifiableQueries.ts).
+        // Texte partagé avec deploy/verifier-tidb.mjs (voir verifiableQueries.ts) ; le vérificateur
+        // compte toute la base, la page publique ne montre pas les plantes masquées (lot N3d, C10).
+        const opts = { horsPlantesMasquees: masquerPour(ctx.user) && (await plantesMasqueesPresentes()) };
         const [items, [{ n }]] = await Promise.all([
-          queryRows(dbConn, endangeredPlantsPageSql(statuses.length, limit, offset), [...statuses]),
-          queryRows<{ n: number }>(dbConn, endangeredPlantsCountSql(statuses.length), [...statuses]),
+          queryRows(dbConn, endangeredPlantsPageSql(statuses.length, limit, offset, opts), [...statuses]),
+          queryRows<{ n: number }>(dbConn, endangeredPlantsCountSql(statuses.length, opts), [...statuses]),
         ]);
         return toPage(items, Number(n), limit, offset);
       }),
 
-    getCertificationStats: publicProcedure.query(async () => {
+    getCertificationStats: publicProcedure.query(async ({ ctx }) => {
       const dbConn = await db.getDb();
       if (!dbConn) return { totalPlants: 0, totalCertified: 0, totalCertifications: 0, byType: {}, byIucn: {} };
       const { sql } = await import('drizzle-orm');
+      const horsMasquees = await etHorsPlantesMasqueesTextePour(ctx.user, "plants.id");
 
       // Statistiques globales
       const [globalStats] = await (dbConn as unknown as { execute: (q: unknown) => Promise<[Record<string, unknown>[], unknown]> }).execute(sql.raw(
         `SELECT
            COUNT(*) as total_plants,
            SUM(CASE WHEN certifications IS NOT NULL AND JSON_LENGTH(certifications) > 0 THEN 1 ELSE 0 END) as total_certified
-         FROM plants`
+         FROM plants WHERE 1 = 1${horsMasquees}`
       ));
       const global = (globalStats as Record<string, unknown>[])[0];
 
       // Plantes certifiées avec leurs certifications
       const [certRows] = await (dbConn as unknown as { execute: (q: unknown) => Promise<[Record<string, unknown>[], unknown]> }).execute(sql.raw(
         `SELECT certifications, conservation_status FROM plants
-         WHERE certifications IS NOT NULL AND JSON_LENGTH(certifications) > 0`
+         WHERE certifications IS NOT NULL AND JSON_LENGTH(certifications) > 0${horsMasquees}`
       ));
 
       // Agréger par type et par statut IUCN
@@ -323,44 +332,44 @@ export const plantsRouter = router({
     // la procédure, sans appelant, rendait toutes les plantes qui ont une image.
     getWithImages: publicProcedure
       .input(z.object(plantPaging).default(PLANT_PAGE_DEFAULT))
-      .query(async ({ input }) => {
-        const { items, total } = await getPlantsPage({ ...input, withImage: true });
+      .query(async ({ ctx, input }) => {
+        const { items, total } = await getPlantsPage({ ...input, withImage: true, masquer: masquerPour(ctx.user) });
         return toPage(items, total, input.limit, input.offset);
       }),
-    getWithoutImages: publicProcedure.query(async () => {
-      return await db.getPlantsWithoutImages();
+    getWithoutImages: publicProcedure.query(async ({ ctx }) => {
+      return await db.getPlantsWithoutImages(masquerPour(ctx.user));
     }),
     // Plantes avec coordonnées GPS pour la carte
-    getWithGPS: publicProcedure.query(async () => {
-      return await db.getPlantsWithGPS();
+    getWithGPS: publicProcedure.query(async ({ ctx }) => {
+      return await db.getPlantsWithGPS(masquerPour(ctx.user));
     }),
     getWithGPSByCategory: publicProcedure
       .input(z.string())
-      .query(async ({ input }) => {
-        return await db.getPlantsWithGPSByCategory(input);
+      .query(async ({ ctx, input }) => {
+        return await db.getPlantsWithGPSByCategory(input, masquerPour(ctx.user));
       }),
-    listFamilies: publicProcedure.query(async () => {
-      const fwc = await db.getPlantFamiliesWithCategories();
+    listFamilies: publicProcedure.query(async ({ ctx }) => {
+      const fwc = await db.getPlantFamiliesWithCategories(masquerPour(ctx.user));
       return fwc.map(f => ({ name: f.family, count: f.count }));
     }),
-    getByFamily: publicProcedure.input(z.string()).query(async ({ input }) => {
-      const allPlants = await db.getAllPlants(); return allPlants.filter((p) => p.family === input);
+    getByFamily: publicProcedure.input(z.string()).query(async ({ ctx, input }) => {
+      const allPlants = await db.getAllPlants(masquerPour(ctx.user)); return allPlants.filter((p) => p.family === input);
     }),
     getByOrigin: publicProcedure
       .input(z.object({ origin: z.string() }))
-      .query(async ({ input }) => {
-        const allPlants = await db.getAllPlants();
+      .query(async ({ ctx, input }) => {
+        const allPlants = await db.getAllPlants(masquerPour(ctx.user));
         const originLower = input.origin.toLowerCase();
         return allPlants.filter((p) =>
           (p.origin && p.origin.toLowerCase().includes(originLower)) ||
           (p.notes && p.notes.toLowerCase().includes(originLower))
         );
       }),
-    getFamilyStats: publicProcedure.query(async () => {
-      const fwc = await db.getPlantFamiliesWithCategories();
+    getFamilyStats: publicProcedure.query(async ({ ctx }) => {
+      const fwc = await db.getPlantFamiliesWithCategories(masquerPour(ctx.user));
       return fwc.map(f => ({ family: f.family, count: f.count }));
     }),
-    getFamiliesWithCategories: publicProcedure.query(async () => await db.getPlantFamiliesWithCategories()),
+    getFamiliesWithCategories: publicProcedure.query(async ({ ctx }) => await db.getPlantFamiliesWithCategories(masquerPour(ctx.user))),
     getSeasonalVariations: publicProcedure
       .input(z.number())
       .query(async ({ input: plantId }) => {
@@ -406,16 +415,17 @@ export const plantsRouter = router({
         excludePlantId: z.number().optional(),
         limit: z.number().min(1).max(100).default(50),
       }))
-      .query(async ({ input }) => {
+      .query(async ({ ctx, input }) => {
         const { getDb } = await import('../db');
         const { sql } = await import('drizzle-orm');
         const dbConn = await getDb();
         if (!dbConn) return [];
         const searchTerm = `%${input.moleculeName}%`;
+        const horsMasquees = sql.raw(await etHorsPlantesMasqueesTextePour(ctx.user, "plants.id"));
         const result = await dbConn.execute(
           input.excludePlantId
-            ? sql`SELECT id, name, latin_name, category, image_url FROM plants WHERE dominant_molecules LIKE ${searchTerm} AND id != ${input.excludePlantId} ORDER BY name LIMIT ${input.limit}`
-            : sql`SELECT id, name, latin_name, category, image_url FROM plants WHERE dominant_molecules LIKE ${searchTerm} ORDER BY name LIMIT ${input.limit}`
+            ? sql`SELECT id, name, latin_name, category, image_url FROM plants WHERE dominant_molecules LIKE ${searchTerm} AND id != ${input.excludePlantId}${horsMasquees} ORDER BY name LIMIT ${input.limit}`
+            : sql`SELECT id, name, latin_name, category, image_url FROM plants WHERE dominant_molecules LIKE ${searchTerm}${horsMasquees} ORDER BY name LIMIT ${input.limit}`
         );
         const rawResult = result as unknown as Record<string, unknown>[] | { rows: Record<string, unknown>[] };
         const rows = (Array.isArray(rawResult) ? rawResult[0] : (rawResult as { rows: Record<string, unknown>[] }).rows ?? rawResult) as Record<string, unknown>[];

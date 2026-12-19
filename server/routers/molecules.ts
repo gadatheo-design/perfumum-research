@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { masquerPour } from "../db/plantesMasquees";
 import { moleculePageInput, toPage, sliceToPage } from "../_core/pagination";
 import { getMoleculesPage, MOLECULE_FIELDS, searchMoleculesByNameOrFormula } from "../db/molecules";
 import { couplesPageInput, plantesDeLaMolecule } from "../db/couplesParPages";
@@ -345,8 +346,8 @@ export const moleculesRouter = router({
     // rapportée dans des milliers de plantes).
     getPlantsByMolecule: publicProcedure
       .input(z.object({ moleculeId: z.number(), ...couplesPageInput }))
-      .query(async ({ input }) => {
-        return plantesDeLaMolecule(input.moleculeId, input);
+      .query(async ({ ctx, input }) => {
+        return plantesDeLaMolecule(input.moleculeId, input, { masquer: masquerPour(ctx.user) });
       }),
     
     // Audit des liaisons molécule-recette

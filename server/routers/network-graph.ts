@@ -4,10 +4,11 @@ import { getDb } from "../db";
 import * as db from "../db";
 import { LIENS_DU_GRAPHE_MAX, liensPlanteMolecule } from "../db/couplesParPages";
 import { SQL } from "drizzle-orm";
+import { masquerPour } from "../db/plantesMasquees";
 
 export const networkGraphRouter = router({
   // Données complètes pour le graphe de réseau
-  getFullNetworkData: publicProcedure.query(async () => {
+  getFullNetworkData: publicProcedure.query(async ({ ctx }) => {
     const dbInstance = await db.getDb();
     if (!dbInstance) return { nodes: [], links: [] };
     
@@ -26,7 +27,7 @@ export const networkGraphRouter = router({
     }> = [];
     
     // Récupérer les plantes
-    const plants = await db.getAllPlants();
+    const plants = await db.getAllPlants(masquerPour(ctx.user));
     plants.forEach((plant) => {
       nodes.push({
         id: `plant-${plant.id}`,
@@ -48,7 +49,7 @@ export const networkGraphRouter = router({
     });
     
     // Récupérer les relations plantes-terroirs
-    const allPlants = await db.getAllPlants();
+    const allPlants = await db.getAllPlants(masquerPour(ctx.user));
     const plantTerroirLinks: Array<{ plantId: number; terroirId: number }> = [];
     
     // Récupérer les terroirs de chaque plante
@@ -146,7 +147,7 @@ export const networkGraphRouter = router({
       countryFilter: z.string().optional(),
       categoryFilter: z.string().optional(),
     }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
       const dbInstance = await db.getDb();
       if (!dbInstance) return { nodes: [], links: [], liensPlanteMolecule: { total: 0, rendus: 0, tronques: false } };
       
@@ -166,7 +167,7 @@ export const networkGraphRouter = router({
       
       // Récupérer les plantes si demandé
       if (input.showPlants) {
-        const plants = await db.getAllPlants();
+        const plants = await db.getAllPlants(masquerPour(ctx.user));
         const filteredPlants = input.categoryFilter 
           ? plants.filter((p) => p.category === input.categoryFilter)
           : plants;
@@ -239,7 +240,7 @@ export const networkGraphRouter = router({
         const plantIds = new Set(nodes.filter(n => n.type === 'plant').map(n => parseInt(n.id.split('-')[1])));
         const moleculeIds = nodes.filter(n => n.type === 'molecule').map(n => parseInt(n.id.split('-')[1]));
         // Le filtre de catégorie retire des plantes : leurs liens aussi, avant le plafond.
-        const lus = await liensPlanteMolecule(moleculeIds, LIENS_DU_GRAPHE_MAX, input.categoryFilter);
+        const lus = await liensPlanteMolecule(moleculeIds, LIENS_DU_GRAPHE_MAX, input.categoryFilter, masquerPour(ctx.user));
         const rendus = lus.liens.filter(l => plantIds.has(l.plantId));
         for (const l of rendus) {
           links.push({
