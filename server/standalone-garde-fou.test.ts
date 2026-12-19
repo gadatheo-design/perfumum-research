@@ -2184,6 +2184,71 @@ describe("lot L : le pilote de la littérature reliée", () => {
   }, 120_000);
 });
 
+/**
+ * Lot N3d, C9 : les valeurs par défaut vidées par n3-defauts.mjs s'affichent « non renseigné » :
+ * une molécule sans point d'ébullition ni radar, une recette sans durées des notes. Écrites dans
+ * la base de test le temps du test (première molécule, première recette), puis remises.
+ */
+describe("lot N3d, C9 : une valeur vidée s'affiche « non renseigné »", () => {
+  const remettre: Array<{ sql: string; params: unknown[] }> = [];
+  let moleculeId = 0;
+  let recetteId = 0;
+  const RADAR = ["radar_intensity", "radar_freshness", "radar_warmth", "radar_sweetness", "radar_spiciness", "radar_earthiness"];
+  const DUREES = ["duree_tete_min", "duree_coeur_min", "duree_fond_min"];
+
+  beforeAll(async () => {
+    await withMysqlConnection(async connection => {
+      const [[m]] = (await connection.query(`SELECT id, boilingPoint, ${RADAR.join(", ")} FROM molecules ORDER BY id LIMIT 1`)) as unknown as [[Record<string, unknown>]];
+      moleculeId = Number(m.id);
+      const colsM = ["boilingPoint", ...RADAR];
+      remettre.push({ sql: `UPDATE molecules SET ${colsM.map(c => `\`${c}\` = ?`).join(", ")} WHERE id = ?`, params: [...colsM.map(c => m[c]), moleculeId] });
+      await connection.query(`UPDATE molecules SET ${colsM.map(c => `\`${c}\` = NULL`).join(", ")} WHERE id = ?`, [moleculeId]);
+
+      const [[r]] = (await connection.query(`SELECT id, notesTete, ${DUREES.join(", ")} FROM recettes ORDER BY id LIMIT 1`)) as unknown as [[Record<string, unknown>]];
+      recetteId = Number(r.id);
+      const colsR = ["notesTete", ...DUREES];
+      remettre.push({ sql: `UPDATE recettes SET ${colsR.map(c => `\`${c}\` = ?`).join(", ")} WHERE id = ?`, params: [...colsR.map(c => r[c]), recetteId] });
+      await connection.query(`UPDATE recettes SET notesTete = COALESCE(notesTete, 'bergamote'), ${DUREES.map(c => `\`${c}\` = NULL`).join(", ")} WHERE id = ?`, [recetteId]);
+    });
+  });
+
+  afterAll(async () => {
+    await withMysqlConnection(async connection => {
+      for (const { sql, params } of remettre.splice(0)) await connection.query(sql, params);
+    });
+  });
+
+  it("/molecules/:id, onglet « Données scientifiques » : le point d'ébullition est « non renseigné »", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/molecules/${moleculeId}?tab=scientific`);
+      const cellule = page.locator('[data-valeur="point-ebullition"]');
+      await cellule.waitFor({ timeout: 15_000 });
+      expect(await cellule.innerText()).toMatch(/Non renseigné/);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("/programmes-recherche/resines-cbd/:id : les durées des notes sont « non renseignées »", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/programmes-recherche/resines-cbd/${recetteId}`);
+      const bloc = page.locator('[data-valeur="durees-notes"]');
+      await bloc.waitFor({ timeout: 15_000 });
+      const texte = await bloc.innerText();
+      expect(texte).toMatch(/non renseignée/);
+      expect(texte).not.toMatch(/0-15min|15-60min|60min\+/);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+});
+
 describe("bilan des requêtes sortantes", () => {
   it("aucune vers un domaine contenant manus, forge ou butterfly-effect", () => {
     const all = [...serverOutbound(), ...browserOutbound];
