@@ -43,7 +43,10 @@ const colonnesDuCouple = {
   notes: plantMolecules.notes,
 };
 
-const ordreDesCouples = [desc(plantMolecules.isSignature), sql`${plantMolecules.percentageTypical} IS NULL`, desc(plantMolecules.percentageTypical)];
+// Lot N3d, C8 : un couple « fumée » (ce qu'une source a trouvé dans la fumée de la plante) vient
+// après les autres, même signature : les pages l'affichent à part, sous un intertitre.
+const ordreFumee = sql`COALESCE(${plantMolecules.role} = 'fumée', 0)`;
+const ordreDesCouples = [ordreFumee, desc(plantMolecules.isSignature), sql`${plantMolecules.percentageTypical} IS NULL`, desc(plantMolecules.percentageTypical)];
 
 async function base() {
   const db = await getDb();

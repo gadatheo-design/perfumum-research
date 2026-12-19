@@ -371,7 +371,7 @@ export async function getTabacWithMolecules(tabacId: number): Promise<any> {
       JOIN plants p ON p.id = pm.plant_id
       JOIN molecules m ON m.id = pm.molecule_id
       WHERE p.name LIKE ${tabac.name + '%'} AND p.category = 'tabac'
-      ORDER BY pm.percentage_typical DESC
+      ORDER BY COALESCE(pm.role = 'fumée', 0), pm.percentage_typical DESC
       LIMIT 20
     `) as unknown as [any[]];
     molecules = (Array.isArray(plantMolResult) ? plantMolResult : []) as unknown[];

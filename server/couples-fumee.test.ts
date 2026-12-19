@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { LIBELLE_FUMEE, ROLE_FUMEE, estDansLaFumee, libelleDuRole, premierDansLaFumee } from "../shared/roleDuCouple";
 
 /** Les pages qui affichent les couples d'une plante ou d'une molécule, avec leur rôle. */
-const PAGES = ["PlantDetail.tsx", "MoleculeDetail.tsx", "CarteTerroirsRecherche.tsx", "VarietyDetail.tsx"];
+const PAGES = ["PlantDetail.tsx", "MoleculeDetail.tsx", "CarteTerroirsRecherche.tsx", "VarietyDetail.tsx", "TabacDetail.tsx"];
 const lire = (f: string) => fs.readFileSync(path.resolve(process.cwd(), "client/src/pages", f), "utf8");
 
 describe("lot N3d, C8 : le rôle « fumée »", () => {
@@ -40,8 +40,9 @@ describe("lot N3d, C8 : le rôle « fumée »", () => {
       const s = lire(page);
       expect(s).toMatch(/<RoleDuCouple\b/);
       expect(s).toMatch(/<IntertitreFumee\b/);
-      // Plus aucun rôle affiché brut dans un badge.
-      expect(s).not.toMatch(/\{(pm|mol|source)\.role\}/);
+      // Plus aucun rôle de couple affiché brut dans un badge, ni traduit à la main.
+      expect(s).not.toMatch(/<Badge[^>]*>\s*\{(pm|mol|source)\.role\}/);
+      expect(s).not.toMatch(/\.role === ['"]majeur['"] \?/);
     });
   }
 

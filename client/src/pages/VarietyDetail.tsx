@@ -1,5 +1,7 @@
 // @ts-nocheck
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
+import { IntertitreFumee, RoleDuCouple } from "@/components/RoleDuCouple";
+import { premierDansLaFumee } from "@shared/roleDuCouple";
 import { Link, useParams } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
@@ -523,6 +525,9 @@ export default function VarietyDetail() {
                 {molecules && molecules.length > 0 && (() => {
                   const lotusMols = molecules.filter((m: any) => m.source && (m.source.toLowerCase().includes('lotus') || m.source.toLowerCase().includes('wikidata')));
                   const gcmsMols = molecules.filter((m: any) => !m.source || (!m.source.toLowerCase().includes('lotus') && !m.source.toLowerCase().includes('wikidata')));
+                  // Lot N3d, C8 : les couples « fumée » viennent en dernier ; l'intertitre se place avant le premier.
+                  const premierFumeeGcms = premierDansLaFumee(gcmsMols);
+                  const premierFumeeLotus = premierDansLaFumee(lotusMols);
                   return (
                     <>
                       {gcmsMols.length > 0 && (
@@ -539,7 +544,9 @@ export default function VarietyDetail() {
                           <CardContent>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                               {gcmsMols.map((mol: any, idx: number) => (
-                                <Link key={idx} href={`/molecules/${mol.molecule.id}`}>
+                                <Fragment key={idx}>
+                                {idx === premierFumeeGcms && <IntertitreFumee />}
+                                <Link href={`/molecules/${mol.molecule.id}`}>
                                   <div className="flex items-center justify-between p-3 rounded-lg border hover:bg-muted/50 cursor-pointer transition-colors">
                                     <div>
                                       <div className="font-medium">{mol.molecule.name}</div>
@@ -558,10 +565,12 @@ export default function VarietyDetail() {
                                           {mol.percentageTypical}%
                                         </Badge>
                                       )}
+                                      <RoleDuCouple role={mol.role} />
                                       <ExternalLink className="w-3 h-3 text-muted-foreground" />
                                     </div>
                                   </div>
                                 </Link>
+                                </Fragment>
                               ))}
                             </div>
                           </CardContent>
@@ -584,7 +593,9 @@ export default function VarietyDetail() {
                           <CardContent>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                               {lotusMols.map((mol: any, idx: number) => (
-                                <Link key={idx} href={`/molecules/${mol.molecule.id}`}>
+                                <Fragment key={idx}>
+                                {idx === premierFumeeLotus && <IntertitreFumee />}
+                                <Link href={`/molecules/${mol.molecule.id}`}>
                                   <div className="flex items-center justify-between p-3 rounded-lg border border-emerald-500/20 hover:bg-emerald-500/5 cursor-pointer transition-colors">
                                     <div>
                                       <div className="font-medium">{mol.molecule.name}</div>
@@ -596,13 +607,12 @@ export default function VarietyDetail() {
                                       )}
                                     </div>
                                     <div className="flex items-center gap-2">
-                                      {mol.role && (
-                                        <Badge variant="outline" className="text-xs">{mol.role}</Badge>
-                                      )}
+                                      <RoleDuCouple role={mol.role} />
                                       <ExternalLink className="w-3 h-3 text-muted-foreground" />
                                     </div>
                                   </div>
                                 </Link>
+                                </Fragment>
                               ))}
                             </div>
                           </CardContent>

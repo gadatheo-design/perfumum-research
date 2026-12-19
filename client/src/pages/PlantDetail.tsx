@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { IntertitreFumee, RoleDuCouple } from "@/components/RoleDuCouple";
+import { premierDansLaFumee } from "@shared/roleDuCouple";
 import { safeJsonParse } from "@/lib/utils";
 import { useParams, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -123,6 +125,8 @@ export default function PlantDetail() {
     { enabled: plantId > 0, getNextPageParam: pageSuivante }
   );
   const plantMolecules = moleculesQuery.data?.pages.flatMap((page) => page.items);
+  // Lot N3d, C8 : les couples « fumée » viennent en dernier (couplesParPages) ; l'intertitre se place avant le premier.
+  const premierFumee = premierDansLaFumee(plantMolecules);
   const resumeIfra = moleculesQuery.data?.pages[0]?.resume;
   const isLoadingMolecules = moleculesQuery.isLoading;
   
@@ -1289,8 +1293,10 @@ export default function PlantDetail() {
                   {/* Liste des molécules avec leurs restrictions */}
                   <div className="space-y-3">
                     <h4 className="font-medium">Détail par molécule</h4>
-                    {plantMolecules?.map((pm) => (
-                      <div key={pm.moleculeId} className="p-4 border rounded-lg">
+                    {plantMolecules?.map((pm, i) => (
+                      <React.Fragment key={pm.moleculeId}>
+                      {i === premierFumee && <IntertitreFumee />}
+                      <div className="p-4 border rounded-lg">
                         <div className="flex items-start justify-between mb-2">
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
@@ -1311,11 +1317,7 @@ export default function PlantDetail() {
                                 ({pm.percentageTypical}%)
                               </span>
                             )}
-                            {pm.role && (
-                              <Badge variant="outline" className="ml-2 text-xs capitalize">
-                                {pm.role}
-                              </Badge>
-                            )}
+                            <RoleDuCouple role={pm.role} className="ml-2" />
                             {pm.isSignature === 1 && (
                               <Badge className="ml-2 bg-amber-500/10 text-amber-600 border-amber-500/30">
                                 Signature
@@ -1341,6 +1343,7 @@ export default function PlantDetail() {
                           </p>
                         )}
                       </div>
+                      </React.Fragment>
                     ))}
                     <SuiteDeLaListe
                       affiches={plantMolecules?.length ?? 0}
