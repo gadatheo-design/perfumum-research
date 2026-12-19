@@ -1,6 +1,6 @@
 {
- "demande": "https://query.wikidata.org/sparql?query=SELECT+%3Ftaxon+%3FtaxonName+%3Fref+%3Fdoi+%3Ftitle+%3Fdate+WHERE+%7B%0A++%7B%0A++++SELECT+%3Ftaxon+%3FtaxonName+%3Fref+WHERE+%7B%0A++++++wd%3AQ410932+p%3AP703+%3Fst+.%0A++++++%3Fst+ps%3AP703+%3Ftaxon+.%0A++++++OPTIONAL+%7B+%3Ftaxon+wdt%3AP225+%3FtaxonName+%7D%0A++++++OPTIONAL+%7B+%3Fst+prov%3AwasDerivedFrom+%3Frefnode+.+%3Frefnode+pr%3AP248+%3Fref+%7D%0A++++%7D%0A++++LIMIT+150%0A++%7D%0A++OPTIONAL+%7B%0A++++SERVICE+%3Chttps%3A%2F%2Fquery-scholarly.wikidata.org%2Fsparql%3E+%7B%0A++++++%3Fref+wdt%3AP356+%3Fdoi+.%0A++++++OPTIONAL+%7B+%3Fref+wdt%3AP1476+%3Ftitle+%7D%0A++++++OPTIONAL+%7B+%3Fref+wdt%3AP577+%3Fdate+%7D%0A++++%7D%0A++%7D%0A%7D&format=json",
- "enregistre_le": "2026-12-11",
+ "demande": "https://query.wikidata.org/sparql?query=SELECT+%3Ftaxon+%3FtaxonName+%3Fref+%3Fdoi+%3Ftitle+%3Fdate+WHERE+%7B%0A++%7B%0A++++SELECT+%3Ftaxon+%3FtaxonName+%3Fref+WHERE+%7B%0A++++++wd%3AQ410932+p%3AP703+%3Fst+.%0A++++++%3Fst+ps%3AP703+%3Ftaxon+.%0A++++++OPTIONAL+%7B+%3Ftaxon+wdt%3AP225+%3FtaxonName+%7D%0A++++++OPTIONAL+%7B+%3Fst+prov%3AwasDerivedFrom+%3Frefnode+.+%3Frefnode+pr%3AP248+%3FrefLue+%7D%0A++++++BIND%28COALESCE%28%3FrefLue%2C+%3Curn%3Aperfumum%3Asans-reference%3E%29+AS+%3Fref%29%0A++++%7D%0A++++LIMIT+150%0A++%7D%0A++OPTIONAL+%7B%0A++++SERVICE+%3Chttps%3A%2F%2Fquery-scholarly.wikidata.org%2Fsparql%3E+%7B%0A++++++%3Fref+wdt%3AP356+%3Fdoi+.%0A++++++OPTIONAL+%7B+%3Fref+wdt%3AP1476+%3Ftitle+%7D%0A++++++OPTIONAL+%7B+%3Fref+wdt%3AP577+%3Fdate+%7D%0A++++%7D%0A++%7D%0A%7D&format=json",
+ "enregistre_le": "2026-12-19",
  "statut": 200,
  "entetes": {
   "content-type": "application/sparql-results+json;charset=utf-8"

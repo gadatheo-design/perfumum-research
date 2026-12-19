@@ -3,7 +3,8 @@
  *
  * Aucune demande ne part sur le réseau : `rejouer()` répond par les fichiers de
  * server/test-support/pilote/reponses/ (réponses réelles de Wikidata, d'OpenAlex et d'Europe PMC,
- * enregistrées le 11.12.2026 par tools/enregistrer-reponses-pilote.ts) et lève une erreur pour
+ * enregistrées le 11.12.2026 par tools/enregistrer-reponses-pilote.ts, Wikidata de nouveau le
+ * 19.12.2026 avec --seulement-wikidata) et lève une erreur pour
  * toute autre demande. La base est synthétique (server/test-support/pilote/base-synthetique.ts) :
  * elle garde chaque instruction reçue, ce qui permet de vérifier qu'un passage ne fait que lire.
  */
