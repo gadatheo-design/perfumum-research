@@ -1,0 +1,28 @@
+catégorie	fiche	nom	champ	valeur actuelle	valeur retenue	verdict	preuve
+C4	10	Profil VENT / clair	latin_name	Cannabis sativa (profil terpénique)		signaler	aucun taxon de Wikidata ne porte le nom français « Profil VENT / clair »
+C4	11	Profil BOIS / structure	latin_name	Cannabis sativa (profil terpénique)		signaler	aucun taxon de Wikidata ne porte le nom français « Profil BOIS / structure »
+C4	12	Profil FEUILLE / vert	latin_name	Cannabis sativa (profil terpénique)		signaler	aucun taxon de Wikidata ne porte le nom français « Profil FEUILLE / vert »
+C4	13	Profil DISPARITION / trace	latin_name	Cannabis sativa (profil terpénique)		signaler	aucun taxon de Wikidata ne porte le nom français « Profil DISPARITION / trace »
+C4	750014	Vétiver de Haïti	latin_name	Chrysopogon zizanioides (écotype Haïti)		signaler	aucun taxon de Wikidata ne porte le nom français « Vétiver de Haïti »
+C4	2010029	Rosier de Boursault	latin_name	Rosier de Boursault	Rosa ×lheritieranea	écrire	« Rosier de Boursault » (fr) : Q3442654 « Rosier de Boursault », P225 « Rosa ×lheritieranea », rang nothoespèce, taxon, règne Plantae
+C4	2070209	Cyprès de Chine	latin_name	Cyprès de Chine	Cupressus funebris	écrire	« Cyprès de Chine » (fr) : Q149709 « Cyprès de Chine », P225 « Cupressus funebris », rang espèce, taxon, règne Plantae
+C4	2070210	Cyprès de Gowen	latin_name	Cyprès de Gowen	Cupressus goveniana	écrire	« Cyprès de Gowen » (fr) : Q287544 « Cyprès de Gowen », P225 « Cupressus goveniana », rang espèce, taxon, règne Plantae
+C4	2070212	Cyprès de Baker	latin_name	Cyprès de Baker	Cupressus bakeri	écrire	« Cyprès de Baker » (fr) : Q458366 « Cyprès de Baker », P225 « Cupressus bakeri », rang espèce, taxon, règne Plantae
+C4	2070215	Cyprès du Bhoutan	latin_name	Cyprès du Bhoutan	Cupressus cashmeriana	écrire	« Cyprès du Bhoutan » (fr) : Q917216 « Cyprès du Bhoutan », P225 « Cupressus cashmeriana », rang espèce, taxon, règne Plantae
+C4	2070216	Cyprès de Lambert	latin_name	Cyprès de Lambert	Cupressus macrocarpa	écrire	« Cyprès de Lambert » (fr) : Q1137183 « Cyprès de Lambert », P225 « Cupressus macrocarpa », rang espèce, taxon, règne Plantae
+C4	2070218	Cyprès de Leyland	latin_name	Cyprès de Leyland	Cupressus ×leylandii	écrire	« Cyprès de Leyland » (fr) : Q1290970 « Cyprès de Leyland », P225 « Cupressus ×leylandii », rang espèce, taxon, règne Plantae
+C4	2070219	Cyprès du Portugal	latin_name	Cyprès du Portugal	Cupressus lusitanica	écrire	« Cyprès du Portugal » (fr) : Q1308561 « Cyprès du Portugal », P225 « Cupressus lusitanica », rang espèce, taxon, règne Plantae
+C4	2070221	Cyprès de l'Himalaya	latin_name	Cyprès de l'Himalaya	Cupressus torulosa	écrire	« Cyprès de l'Himalaya » (fr) : Q1619002 « Cyprès de l'Himalaya », P225 « Cupressus torulosa », rang espèce, taxon, règne Plantae
+C4	2070223	Cyprès du Tassili	latin_name	Cyprès du Tassili	Cupressus dupreziana	écrire	« Cyprès du Tassili » (fr) : Q1887955 « Cyprès du Tassili », P225 « Cupressus dupreziana », rang espèce, taxon, règne Plantae
+C4	2100239	Épicéa bleu	latin_name	Épicéa bleu	Picea pungens	écrire	« Épicéa bleu » (fr) : Q146025 « Épicéa bleu », P225 « Picea pungens », rang espèce, taxon, règne Plantae
+C4	2100249	Épicéa de Sibérie	latin_name	Épicéa de Sibérie	Picea obovata	écrire	« Épicéa de Sibérie » (fr) : Q1137607 « Épicéa de Sibérie », P225 « Picea obovata », rang espèce, taxon, règne Plantae
+C4	2100250	Épicéa d'Orient	latin_name	Épicéa d'Orient	Picea orientalis	écrire	« Épicéa d'Orient » (fr) : Q1145286 « Épicéa d'Orient », P225 « Picea orientalis », rang espèce, taxon, règne Plantae
+C4	2100256	Épicéa de Schrenk	latin_name	Épicéa de Schrenk	Picea schrenkiana	écrire	« Épicéa de Schrenk » (fr) : Q2093561 « Épicéa de Schrenk », P225 « Picea schrenkiana », rang espèce, taxon, règne Plantae
+C4	2100285	Pistachier térébinthe	latin_name	Pistachier térébinthe	Pistacia terebinthus	écrire	« Pistachier térébinthe » (fr) : Q63045 « Pistachier térébinthe », P225 « Pistacia terebinthus », rang espèce, taxon, règne Plantae
+C4	2130263	Thuya de Corée	latin_name	Thuya de Corée	Thuja koraiensis	écrire	« Thuya de Corée » (fr) : Q1196569 « Thuya de Corée », P225 « Thuja koraiensis », rang espèce, taxon, règne Plantae
+C4	2130264	Thuya du Japon	latin_name	Thuya du Japon	Thuja standishii	écrire	« Thuya du Japon » (fr) : Q1683350 « Thuya du Japon », P225 « Thuja standishii », rang espèce, taxon, règne Plantae
+C4	2130265	Thuya du Sichuan	latin_name	Thuya du Sichuan	Thuja sutchuenensis	écrire	« Thuya du Sichuan » (fr) : Q1969504 « Thuya du Sichuan », P225 « Thuja sutchuenensis », rang espèce, taxon, règne Plantae
+C4	2160003	Ginseng américain	latin_name	Ginseng américain	Panax quinquefolius	écrire	« Ginseng américain » (fr) : Q2737217 « Ginseng américain », P225 « Panax quinquefolius », rang espèce, taxon, règne Plantae
+C4	2160079	Vacoa des Hauts	latin_name	Vacoa des Hauts	Pandanus purpurascens	écrire	« Vacoa des Hauts » (fr) : Q3553141 « Vacoa des Hauts », P225 « Pandanus purpurascens », rang espèce, taxon, règne Plantae
+C6	2040069	Q93205201	name	Q93205201		masquer	Q93205201, P225 « Pinus × transamericana », rang espèce, taxon, règne Plantae ; ni libellé français ni anglais
+C6	2070206	Q138685888	name	Q138685888		masquer	Q138685888, P225 « Cupressus majestica », rang espèce, taxon, règne Plantae ; ni libellé français ni anglais

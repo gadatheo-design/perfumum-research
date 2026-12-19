@@ -107,7 +107,7 @@ async function lireDeplacement(conn, de, vers) {
 }
 
 /** Les références que le déplacement suit, restreintes aux molécules déplacées. */
-const referencesDuDeplacement = ids => {
+export const referencesDuDeplacement = ids => {
   const dans = { sql: `molecule_id IN (${enListe(ids.length)})`, params: ids };
   return [
     { table: "plant_molecules", colonne: "plant_id", filtre: dans },

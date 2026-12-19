@@ -9,6 +9,7 @@
  */
 
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
+import { horsPlantesMasquees } from "./plantesMasquees";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, 
@@ -449,11 +450,15 @@ export async function getPlantMoleculeLinksPage(options: {
   plantId?: number;
   moleculeId?: number;
   fields?: PlantMoleculeLinkField[];
+  /** Sans les couples des plantes masquées (lot N3d, C10) : une lecture publique. */
+  masquer?: boolean;
 }): Promise<{ items: Partial<PlantMoleculeLinkRow>[]; total: number }> {
   const db = await getDb();
   if (!db) return { items: [], total: 0 };
 
   const conditions: SQL[] = [];
+  const horsMasquees = options.masquer ? await horsPlantesMasquees(plantMolecules.plantId) : undefined;
+  if (horsMasquees) conditions.push(horsMasquees);
   if (options.plantId !== undefined) conditions.push(eq(plantMolecules.plantId, options.plantId));
   if (options.moleculeId !== undefined) conditions.push(eq(plantMolecules.moleculeId, options.moleculeId));
   const where = conditions.length ? and(...conditions) : undefined;

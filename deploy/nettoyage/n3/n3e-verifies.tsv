@@ -1,0 +1,16 @@
+etape	fiche	QID ou CID	champ	valeur	verdict	preuve
+1	3030025	Q2367288	wikidata_qid	Q2367288	ok	Q2367288 « Bursera », P225 « Bursera », rang genre, taxon, règne Plantae : juste pour « Bursera »
+1	3030044	Q134428	wikidata_qid	Q134428	ok	Q134428 « Copaifera », P225 « Copaifera », rang genre, taxon, règne Plantae : juste pour « Copaifera »
+1	3030107	Q2261600	wikidata_qid	Q2261600	ok	Q2261600 « Protium », P225 « Protium », rang genre, taxon, règne Plantae : juste pour « Protium »
+2	3030003	Q932729	wikidata_qid	Q932729	écart	Q932729 « Acacia farnesiana », P225 « Acacia farnesiana », rang espèce, taxon, règne Plantae : P225 ≠ « Vachellia farnesiana »
+5	330001	Q26726	wikidata_qid	Q26726	ok	Q26726 « chanvre cultivé », P225 « Cannabis sativa », rang espèce, taxon, règne Plantae : juste pour « Cannabis sativa »
+7	1050026	CID 11106484	pubchem_cid	11106484	écrire	PubChem CID 11106484 « (-)-epi-beta-Santalene »
+7	1050026	CID 11106484	inchi_key	PGBNIHXXFQBCPU-QLFBSQMISA-N	écrire	PubChem CID 11106484 « (-)-epi-beta-Santalene »
+7	1050026	CID 11106484	inchi	InChI=1S/C15H24/c1-11(2)6-5-9-15(4)12(3)13-7-8-14(15)10-13/h6,13-14H,3,5,7-10H2,1-2,4H3/t13-,14+,15-/m1/s1	écrire	PubChem CID 11106484 « (-)-epi-beta-Santalene »
+7	1050026	CID 11106484	smiles	CC(=CCC[C@]1([C@H]2CC[C@H](C2)C1=C)C)C	écrire	PubChem CID 11106484 « (-)-epi-beta-Santalene »
+7	1050026	CID 11106484	formula	C15H24	écrire	PubChem CID 11106484 « (-)-epi-beta-Santalene »
+7	1050026	CID 11106484	chemicalFormula	C15H24	écrire	PubChem CID 11106484 « (-)-epi-beta-Santalene »
+7	1050026	CID 11106484	molecularWeight	204	écrire	PubChem CID 11106484 « (-)-epi-beta-Santalene »
+7	1050026	CID 11106484	exact_mass	204.187801	écrire	PubChem CID 11106484 « (-)-epi-beta-Santalene »
+7	1050026	CID 11106484	iupac_name	(1S,2S,4R)-2-methyl-3-methylidene-2-(4-methylpent-3-enyl)bicyclo[2.2.1]heptane	écrire	PubChem CID 11106484 « (-)-epi-beta-Santalene »
+7	1050026	CID 11106484	cas_number		vider	décision de Ted (19.12) : le CAS de la fiche n'est pas celui de cette structure

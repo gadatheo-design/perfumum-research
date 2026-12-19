@@ -18,6 +18,7 @@
  * molécules.
  */
 import { withMysqlConnection } from "./mysqlPool";
+import { etHorsPlantesMasqueesTexte } from "./plantesMasquees";
 import { sqlInt } from "./sqlInt";
 import { cleNaturelleSql } from "./ordreNaturel";
 
@@ -72,8 +73,8 @@ type Ligne = Record<string, unknown>;
 const n = (v: unknown) => Number(v ?? 0);
 const t = (v: unknown) => (v === null || v === undefined ? null : String(v));
 
-function clauses(f: FiltresReseau): { where: string; params: string[] } {
-  const parts: string[] = [];
+function clauses(f: FiltresReseau, horsMasquees = ""): { where: string; params: string[] } {
+  const parts: string[] = horsMasquees ? [horsMasquees] : [];
   const params: string[] = [];
   if (f.familleBotanique) {
     parts.push("p.family = ?");
@@ -90,10 +91,12 @@ const JOINTURES = "FROM plant_molecules pm JOIN plants p ON p.id = pm.plant_id J
 const ORDRE_DES_COUPLES =
   "pm.is_signature DESC, FIELD(pm.role, 'majeur', 'secondaire', 'variable', 'trace') = 0, FIELD(pm.role, 'majeur', 'secondaire', 'variable', 'trace'), pm.percentage_typical IS NULL, pm.percentage_typical DESC, pm.molecule_id";
 
-export async function reseauPlantesMolecules(options: FiltresReseau & { limit?: number }): Promise<ReseauPlantesMolecules> {
+/** `masquer` : sans les couples des plantes masquées (lot N3d, C10), ni dans la vue ni dans le résumé. */
+export async function reseauPlantesMolecules(options: FiltresReseau & { limit?: number; masquer?: boolean }): Promise<ReseauPlantesMolecules> {
   const limit = sqlInt(options.limit ?? RESEAU_PLANTES_DEFAUT, { min: 1, max: RESEAU_PLANTES_MAX });
   const parPlante = sqlInt(COUPLES_PAR_PLANTE, { min: 1, max: COUPLES_PAR_PLANTE });
-  const { where, params } = clauses(options);
+  const horsMasquees = options.masquer ? (await etHorsPlantesMasqueesTexte("pm.plant_id")).replace(/^ AND /, "") : "";
+  const { where, params } = clauses(options, horsMasquees);
   return withMysqlConnection(async conn => {
     const lire = async (requete: string, p: unknown[] = params) => {
       const [rows] = await conn.query(requete, p);

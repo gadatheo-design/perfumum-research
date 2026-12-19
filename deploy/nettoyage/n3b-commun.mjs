@@ -89,3 +89,53 @@ export function compter(lignes, etats) {
   for (const l of lignes) c[l.etat] = (c[l.etat] ?? 0) + 1;
   return c;
 }
+
+/**
+ * Lot N3e : un nom scientifique sans l'auteur du nom. « Cannabis sativa L. » → « Cannabis sativa » ;
+ * « Vachellia farnesiana (L.) Wight & Arn. » → « Vachellia farnesiana » ; « Cymbopogon caesius
+ * subsp. giganteus (Hochst. ex A.Rich.) Sood » → « Cymbopogon caesius subsp. giganteus » ;
+ * « Bursera Jacq. ex L. » → « Bursera ». Le genre, puis les épithètes (en minuscules, un « × »
+ * compris) et les marques de rang ; l'auteur commence au premier mot qui n'en est pas un. Un texte
+ * qui ne commence pas par un genre, ou dont la suite n'est pas un auteur, est rendu tel quel.
+ */
+const GENRE = /^×?[A-Z][a-zà-ÿë-]+$/;
+const EPITHETE = /^×?[a-zà-ÿë][a-zà-ÿë-]*$/;
+const RANG = /^(subsp|ssp|var|subvar|f|forma|nothosubsp|nothovar)\.$/;
+const FRANCAIS = new Set(["de", "du", "des", "la", "le", "les", "à", "au", "aux"]);
+const AUTEUR = /^([(A-ZÀ-Þ&]|ex$|et$|in$)/;
+export function nomSansAuteur(nom) {
+  const mots = String(nom ?? "").trim().split(/\s+/).filter(Boolean);
+  if (!mots.length || !GENRE.test(mots[0])) return mots.join(" ");
+  const garde = [mots[0]];
+  for (let i = 1; i < mots.length; i++) {
+    const m = mots[i];
+    if (FRANCAIS.has(m)) return mots.join(" ");
+    if (m === "×" || EPITHETE.test(m)) garde.push(m);
+    else if (RANG.test(m) && EPITHETE.test(mots[i + 1] ?? "")) garde.push(m);
+    // Un auteur commence par une majuscule, une parenthèse, « & », « ex » ou « et » ; un autre mot
+    // (« Pois d’Angole ») : ce n'est pas un nom scientifique, rendu tel quel.
+    else if (AUTEUR.test(m)) break;
+    else return mots.join(" ");
+  }
+  return garde.join(" ");
+}
+
+/** Le nom comparable : sans auteur, sans marque de rang ni d'hybride (« × », « x »), en minuscules. */
+const comparable = nom =>
+  nomSansAuteur(nom)
+    .replace(/×/g, " ")
+    .replace(/(^|\s)x(?=\s)/gi, " ")
+    .replace(/(^|\s)(subsp|ssp|var|subvar|f|forma|nothosubsp|nothovar)\.(?=\s)/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+
+/**
+ * Deux noms désignent le même taxon (le nom latin d'une fiche et le P225 d'un élément Wikidata) :
+ * même nom sans l'auteur, sans tenir compte du « × », de la casse ni des marques de rang.
+ * « Cannabis sativa L. » = « Cannabis sativa » ; « Cannabis indica Lam. » ≠ « Cannabis sativa ».
+ */
+export function memeTaxon(a, b) {
+  const x = comparable(a);
+  return x !== "" && x === comparable(b);
+}

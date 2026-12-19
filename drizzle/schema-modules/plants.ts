@@ -205,7 +205,8 @@ export const plantMolecules = mysqlTable("plant_molecules", {
     "majeur",      // Composant principal (>10%)
     "secondaire",  // Composant secondaire (1-10%)
     "trace",       // Trace (<1%)
-    "variable"     // Variable selon chémotype/conditions
+    "variable",    // Variable selon chémotype/conditions
+    "fumée"        // Dans sa fumée, selon une source sur la pyrolyse (lot N3d, C8)
   ]),
   // Variabilité
   variabilityFactor: mysqlEnum("variability_factor", [

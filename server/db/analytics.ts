@@ -5,6 +5,7 @@
  */
 
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL, type AnyColumn } from "drizzle-orm";
+import { horsPlantesMasquees } from "./plantesMasquees";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, 
@@ -324,7 +325,7 @@ export interface GlobalSearchResult {
   matchedTerm?: string;
 }
 
-export async function globalSearch(query: string, limit: number = 50): Promise<{
+export async function globalSearch(query: string, limit: number = 50, masquer = false): Promise<{
   molecules: GlobalSearchResult[];
   recettes: GlobalSearchResult[];
   plants: GlobalSearchResult[];
@@ -434,7 +435,12 @@ export async function globalSearch(query: string, limit: number = 50): Promise<{
   const plantResults = await db
     .select()
     .from(plants)
-    .where(buildEnrichedSearchCondition([plants.name, plants.latinName, plants.family]))
+    .where(and(
+      // Entre parenthèses : la condition est une suite de OR.
+      sql`(${buildEnrichedSearchCondition([plants.name, plants.latinName, plants.family])})`,
+      // Lot N3d, C10 : sans les plantes masquées.
+      masquer ? await horsPlantesMasquees(plants.id) : undefined
+    ))
     .limit(perCategoryLimit);
 
   // Search in accords (enrichi avec profil olfactif et notes)
@@ -735,7 +741,8 @@ export async function globalSearch(query: string, limit: number = 50): Promise<{
 // DASHBOARD STATISTICS
 // ============================================
 
-export async function getDashboardStats() {
+/** `masquer` : le nombre de plantes ne compte pas les plantes masquées (lot N3d, C10). */
+export async function getDashboardStats(masquer = false) {
   const db = await getDb();
   if (!db) return { molecules: 0, recettes: 0, accords: 0, prototypes: 0, civilisations: 0, plants: 0, terroirs: 0, rawMaterials: 0 };
   
@@ -744,7 +751,7 @@ export async function getDashboardStats() {
   const [accordsCount] = await db.select({ count: sql<number>`count(*)` }).from(accords);
   const [prototypesCount] = await db.select({ count: sql<number>`count(*)` }).from(prototypes);
   const [civilisationsCount] = await db.select({ count: sql<number>`count(*)` }).from(civilisations);
-  const [plantsCount] = await db.select({ count: sql<number>`count(*)` }).from(plants);
+  const [plantsCount] = await db.select({ count: sql<number>`count(*)` }).from(plants).where(masquer ? await horsPlantesMasquees(plants.id) : undefined);
   const [terroirsCount] = await db.select({ count: sql<number>`count(*)` }).from(terroirs);
   const [rawMaterialsCount] = await db.select({ count: sql<number>`count(*)` }).from(rawMaterials);
   
@@ -1291,7 +1298,8 @@ export async function getAnalyticsDashboardStats(days: number = 30) {
  * - Terroir le plus récent (section Données)
  * - Statistiques globales (pour les compteurs)
  */
-export async function getMegaMenuFeaturedItems() {
+/** `masquer` : ni la dernière plante ni le compte ne prennent une plante masquée (lot N3d, C10). */
+export async function getMegaMenuFeaturedItems(masquer = false) {
   const db = await getDb();
   if (!db) {
     return {
@@ -1341,10 +1349,12 @@ export async function getMegaMenuFeaturedItems() {
     .orderBy(desc(rawMaterials.updatedAt))
     .limit(1);
 
-  // Dernière plante ajoutée
+  // Dernière plante ajoutée (hors plantes masquées pour une lecture publique : lot N3d, C10)
+  const horsMasquees = masquer ? await horsPlantesMasquees(plants.id) : undefined;
   const [latestPlant] = await db
     .select({ id: plants.id, name: plants.name, latinName: sql<string>`COALESCE(${plants.latinName}, '')`, createdAt: plants.createdAt })
     .from(plants)
+    .where(horsMasquees)
     .orderBy(desc(plants.createdAt))
     .limit(1);
 
@@ -1358,7 +1368,7 @@ export async function getMegaMenuFeaturedItems() {
   // Statistiques globales (compteurs)
   const [molCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(molecules);
   const [recCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(recettes);
-  const [plantCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(plants);
+  const [plantCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(plants).where(horsMasquees);
   const [rmCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(rawMaterials);
   const [terCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(terroirs);
 

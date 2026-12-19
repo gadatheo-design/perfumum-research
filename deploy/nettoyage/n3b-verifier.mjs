@@ -11,6 +11,8 @@
  *   restes        n3-restes-verifies.tsv         Wikidata         (n3-restes.tsv)
  *   produits      n3-produits-proposes.tsv       Wikidata         (matières rattachées des annexes)
  *   molecules     n3-molecules-verifiees.tsv     PubChem          (n3-molecules.tsv)
+ *   n3e           n3e-verifies.tsv               Wikidata, PubChem (n3e-decisions.tsv, lot N3e)
+ *   categories    n3d-categories-verifiees.tsv   Wikidata         (C-categories.tsv : C4, C6 ; lot N3d)
  * Sans --ecrire, le script relit le réseau et dit si le résultat est encore celui du fichier
  * versionné (code 0) ou non (code 3). Avec --ecrire, il réécrit les fichiers.
  *
@@ -51,6 +53,8 @@ export const PARTIES = {
   restes: { fichier: "n3-restes-verifies.tsv", colonnes: ["fiche ou ligne", "champ", "valeur actuelle", "valeur retenue", "action", "preuve"] },
   produits: { fichier: "n3-produits-proposes.tsv", colonnes: ["matière", "nom", "espèce", "QID de l'espèce", "produit", "libellé", "nature du produit", "relation"] },
   molecules: { fichier: "n3-molecules-verifiees.tsv", colonnes: ["molécule", "nom", "CAS", "champ", "valeur actuelle", "valeur PubChem", "verdict", "preuve"] },
+  n3e: { fichier: "n3e-verifies.tsv", colonnes: ["etape", "fiche", "QID ou CID", "champ", "valeur", "verdict", "preuve"] },
+  categories: { fichier: "n3d-categories-verifiees.tsv", colonnes: ["catégorie", "fiche", "nom", "champ", "valeur actuelle", "valeur retenue", "verdict", "preuve"] },
 };
 
 // ─── Réseau ─────────────────────────────────────────────────────────────────
@@ -597,7 +601,128 @@ export async function verifierMolecules({ molecules }, reseau) {
 
 // ─── Annexes, fichiers versionnés ───────────────────────────────────────────
 
+// ─── Partie « n3e » (lot N3e : les restes du lot N3b) ───────────────────────
+
+/**
+ * Chaque QID que n3e-decisions.tsv fait écrire ou garder : juste s'il est un taxon de plante dont
+ * le P225 est le nom attendu, au rang attendu (genre pour un nom d'un mot, sinon espèce) ; et la
+ * structure du CID que Ted a choisi pour l'épi-β-santalène (le CAS de la fiche est vidé).
+ */
+export async function verifierN3e({ n3e }, reseau) {
+  const lignes = [];
+  const avecQid = n3e.filter(d => QID.test(d.QID ?? ""));
+  const descriptions = await decrireQids(avecQid.map(d => d.QID), reseau.wikidata);
+  for (const d of avecQid) {
+    const nom = d["nom attendu"];
+    const description = descriptions.get(d.QID);
+    const j = nom ? jugerQid(description, nom, rangsAttendus(nom)) : { ok: false, pourquoi: "aucun nom attendu dans n3e-decisions.tsv" };
+    lignes.push([d.etape, d.fiche, d.QID, "wikidata_qid", d.QID, j.ok ? "ok" : "écart", `${portrait(d.QID, description)}${j.ok ? ` : juste pour « ${nom} »` : ` : ${j.pourquoi}`}`]);
+  }
+  for (const d of n3e.filter(x => /^CID \d+$/.test(x.valeur ?? ""))) {
+    const cid = d.valeur.slice(4);
+    const p = await proprietes(cid, reseau.pubchem);
+    for (const [champ] of CHAMPS_STRUCTURE) {
+      lignes.push([d.etape, d.fiche, `CID ${cid}`, champ, p ? valeurPubchem(champ, { CID: Number(cid), ...p }) : "", p ? "écrire" : "introuvable", p ? `PubChem CID ${cid} « ${p.Title ?? "?"} »` : `CID ${cid} absent de PubChem`]);
+    }
+    lignes.push([d.etape, d.fiche, `CID ${cid}`, "cas_number", "", "vider", "décision de Ted (19.12) : le CAS de la fiche n'est pas celui de cette structure"]);
+  }
+  return lignes;
+}
+
+// ─── Partie « categories » (lot N3d : C4 et C6) ─────────────────────────────
+
+export const C4 = "nom latin rempli avec un nom français";
+export const C6 = "fiche nommée par un identifiant Wikidata";
+const minusculeInitiale = s => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** Les éléments dont un libellé, un alias ou un nom vernaculaire (P1843) français est l'un de ces noms. */
+export function requeteNomsFrancais(noms) {
+  const variantes = [...new Set(noms.flatMap(n => [n, minusculeInitiale(n)]))].sort();
+  return `SELECT ?nom ?item ?p225 WHERE {
+  VALUES ?nom { ${variantes.map(n => `${JSON.stringify(n)}@fr`).join(" ")} }
+  { ?item rdfs:label ?nom } UNION { ?item skos:altLabel ?nom } UNION { ?item wdt:P1843 ?nom }
+  ?item wdt:P225 ?p225 .
+}
+ORDER BY ?nom ?item`;
+}
+
+/** Les libellés français et anglais de quelques éléments. */
+export function requeteLibelles(qids) {
+  return `SELECT ?item ?fr ?en WHERE {
+  VALUES ?item { ${parNumero(qids).map(q => `wd:${q}`).join(" ")} }
+  OPTIONAL { ?item rdfs:label ?fr . FILTER(LANG(?fr) = "fr") }
+  OPTIONAL { ?item rdfs:label ?en . FILTER(LANG(?en) = "en") }
+}
+ORDER BY ?item`;
+}
+
+/**
+ * C4 : pour chaque fiche dont le nom latin est un nom français, les taxons de Wikidata qui portent
+ * ce nom (libellé, alias ou P1843, en français ; l'initiale en minuscule essayée aussi). Le binôme
+ * est retenu si un seul taxon de plante, de rang espèce (ou nothoespèce), répond ; sinon la fiche
+ * est signalée, avec les réponses. C6 : le libellé français, ou à défaut anglais, de l'élément
+ * dont le QID nomme la fiche ; sans libellé, la fiche est à masquer.
+ */
+export async function verifierCategories({ categories }, reseau) {
+  const lignes = [];
+  const c4 = categories.filter(c => c["problème"] === C4);
+  const noms = [...new Set(c4.map(c => propre(c.nom)).filter(Boolean))];
+  const parNom = new Map(noms.map(n => [n, new Set()]));
+  if (noms.length) {
+    for (const b of await reseau.wikidata(requeteNomsFrancais(noms))) {
+      const q = valeur(b, "item").replace(ENTITE, "");
+      const lu = valeur(b, "nom");
+      for (const n of noms) if (n === lu || minusculeInitiale(n) === lu) parNom.get(n).add(q);
+    }
+  }
+  const tous = [...new Set([...parNom.values()].flatMap(s => [...s]))];
+  const descriptions = await decrireQids(tous, reseau.wikidata);
+  for (const c of c4) {
+    const nom = propre(c.nom);
+    const qids = parNumero([...(parNom.get(nom) ?? [])]);
+    const especes = qids.filter(q => {
+      const d = descriptions.get(q);
+      return d?.existe === "oui" && d.taxon && d.plante && d.rangs.some(r => RANGS_ESPECE.includes(r));
+    });
+    const dits = qids.map(q => portrait(q, descriptions.get(q))).join(" ; ");
+    const binomes = [...new Set(especes.map(q => descriptions.get(q).noms[0]))];
+    if (especes.length === 1 && binomes.length === 1) {
+      lignes.push(["C4", c.id, nom, "latin_name", c["nom latin"], binomes[0], "écrire", `« ${nom} » (fr) : ${dits}`]);
+    } else {
+      const pourquoi = !qids.length ? `aucun taxon de Wikidata ne porte le nom français « ${nom} »` : especes.length ? `${especes.length} taxons de rang espèce : ${dits}` : `aucune réponse de rang espèce : ${dits}`;
+      lignes.push(["C4", c.id, nom, "latin_name", c["nom latin"], "", "signaler", pourquoi]);
+    }
+  }
+  const c6 = categories.filter(c => c["problème"] === C6);
+  const qids6 = c6.map(c => propre(c.nom)).filter(q => QID.test(q));
+  const libelles = new Map();
+  if (qids6.length) {
+    for (const b of await reseau.wikidata(requeteLibelles(qids6))) {
+      const q = valeur(b, "item").replace(ENTITE, "");
+      if (!libelles.has(q)) libelles.set(q, { fr: valeur(b, "fr"), en: valeur(b, "en") });
+    }
+  }
+  const descriptions6 = await decrireQids(qids6, reseau.wikidata);
+  for (const c of c6) {
+    const q = propre(c.nom);
+    const l = libelles.get(q) ?? { fr: "", en: "" };
+    const libelle = propre(l.fr || l.en);
+    const preuve = `${portrait(q, descriptions6.get(q))}${l.fr ? " ; libellé français" : l.en ? " ; pas de libellé français, libellé anglais" : " ; ni libellé français ni anglais"}`;
+    lignes.push(["C6", c.id, q, "name", q, libelle, libelle ? "écrire" : "masquer", preuve]);
+  }
+  return lignes;
+}
+
 const DOSSIER_N2 = new URL("./n2/", import.meta.url);
+
+/** Un fichier des lots N3c à N3e (absent : aucune ligne, pour que les parties du lot N3b se vérifient seules). */
+function lireSiPresent(nom, dossier) {
+  try {
+    return lireTsvN3(nom, dossier);
+  } catch {
+    return [];
+  }
+}
 
 export function lireAnnexes(dossier = DOSSIER_N3) {
   const lireN2 = f => lireTsvN3(f, DOSSIER_N2);
@@ -618,6 +743,8 @@ export function lireAnnexes(dossier = DOSSIER_N3) {
     cibles: lireN2("n2-lotus-cibles.tsv"),
     verifies,
     restesVerifies: restes,
+    n3e: lireSiPresent("n3e-decisions.tsv", dossier),
+    categories: lireSiPresent("C-categories.tsv", dossier),
   };
 }
 
@@ -627,6 +754,8 @@ const VERIFIER = {
   restes: verifierRestes,
   produits: (a, r) => verifierProduits({ ...a, restes: a.restesVerifies }, r),
   molecules: verifierMolecules,
+  n3e: verifierN3e,
+  categories: verifierCategories,
 };
 
 export function enTsv(partie, lignes) {

@@ -4,6 +4,7 @@
  * Format retourné: C_ID | CAS | Nom | Formule | Masse | Espèce
  */
 import { z } from "zod";
+import { horsPlantesMasqueesPour } from "../db/plantesMasquees";
 import { publicProcedure, protectedProcedure, router, adminProcedure } from "../_core/trpc";
 import { getDb } from "../db";
 import { plants, molecules, plantMolecules } from "../../drizzle/schema";
@@ -432,7 +433,7 @@ export const knapsackRouter = router({
       offset: z.number().default(0),
       filter: z.enum(["all", "with_knapsack", "without_knapsack"]).default("all"),
     }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
       const db = await getDb();
       
       if (!db) throw new Error("Base de données indisponible");
@@ -440,6 +441,7 @@ export const knapsackRouter = router({
       const allPlants = await db
         .select({ id: plants.id, name: plants.name, latinName: sql<string>`COALESCE(${plants.latinName}, '')` })
         .from(plants)
+        .where(await horsPlantesMasqueesPour(ctx.user, plants.id))
         .limit(input.limit)
         .offset(input.offset);
       

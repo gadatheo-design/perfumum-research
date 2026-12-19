@@ -13,6 +13,7 @@ import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Responsi
 import { TabsContent } from "@/components/ui/tabs";
 import { useState } from "react";
 import type { MoleculeTabProps } from './molecule-tab-types';
+import { NON_RENSEIGNE } from "@shared/valeursRenseignees";
 import { Molecule3DViewer } from "@/components/Molecule3DViewer";
 import { AIClassificationSuggestion } from "@/components/AIClassificationSuggestion";
 
@@ -64,12 +65,15 @@ export function MoleculeScientificTab({
                         <p className="text-2xl font-bold">{molecule?.molecularWeight} <span className="text-sm font-normal">g/mol</span></p>
                       </div>
                     )}
-                    {molecule?.boilingPoint && (
-                      <div className="bg-muted/50 p-4 rounded-lg">
-                        <p className="text-sm text-muted-foreground mb-1">Point d'Ébullition</p>
-                        <p className="text-2xl font-bold">{molecule?.boilingPoint} <span className="text-sm font-normal">°C</span></p>
-                      </div>
-                    )}
+                    {/* Lot N3d, C9 : la case reste, « non renseigné » quand la valeur générée a été vidée. */}
+                    <div className="bg-muted/50 p-4 rounded-lg" data-valeur="point-ebullition">
+                      <p className="text-sm text-muted-foreground mb-1">Point d'Ébullition</p>
+                      {molecule?.boilingPoint !== null && molecule?.boilingPoint !== undefined ? (
+                        <p className="text-2xl font-bold">{molecule.boilingPoint} <span className="text-sm font-normal">°C</span></p>
+                      ) : (
+                        <p className="text-base text-muted-foreground">{NON_RENSEIGNE}</p>
+                      )}
+                    </div>
                     {molecule?.logP && (
                       <div className="bg-muted/50 p-4 rounded-lg">
                         <p className="text-sm text-muted-foreground mb-1">LogP (lipophilie)</p>

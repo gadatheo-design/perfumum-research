@@ -117,6 +117,19 @@ afterAll(async () => {
 });
 
 describe("couples plante–molécule par pages", () => {
+  it("lot N3d, C8 : un couple « fumée » vient après les autres, même signature", async () => {
+    const [c] = await sql("SELECT molecule_id FROM plant_molecules WHERE plant_id = ? AND source = ? ORDER BY molecule_id LIMIT 1", [plante, SOURCE_ESSAI]);
+    await sql("UPDATE plant_molecules SET role = 'fumée', is_signature = 1 WHERE plant_id = ? AND molecule_id = ?", [plante, c.molecule_id]);
+    try {
+      const r = (await appelant().plants.getMolecules({ plantId: plante, limit: 200 })) as Page;
+      const items = r.items as Array<{ role: string | null; molecule: { id: number } }>;
+      expect(items[items.length - 1]).toMatchObject({ role: "fumée", molecule: { id: Number(c.molecule_id) } });
+      expect(items.slice(0, -1).every(i => i.role !== "fumée")).toBe(true);
+    } finally {
+      await sql("UPDATE plant_molecules SET role = NULL, is_signature = 0 WHERE plant_id = ? AND molecule_id = ?", [plante, c.molecule_id]);
+    }
+  });
+
   it("la base d'essai a au moins trois couples pour la plante et pour la molécule", async () => {
     expect((await attendus("plante")).length).toBeGreaterThanOrEqual(3);
     expect((await attendus("molécule")).length).toBeGreaterThanOrEqual(3);

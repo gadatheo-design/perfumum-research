@@ -122,7 +122,7 @@ molécule ; elles seront redirigées au lot N2).
 
 Les colonnes sont écrites `table.colonne`.
 
-### Clés simples (170)
+### Clés simples (171)
 
 | Colonne | Fiche visée | NULL permis | Catégorie | N1 fait | Origine |
 |---|---|---|---|---|---|
@@ -231,6 +231,7 @@ Les colonnes sont écrites `table.colonne`.
 | `plant_varieties.plant_id` | plants | non | liaison | retirer | nom de la colonne |
 | `plante_rattachements.espece_id` | plants | non | liaison | retirer | lot N2 : la fiche d'espèce d'une variété ou d'une matière |
 | `plante_rattachements.plant_id` | plants | non | liaison | retirer | nom de la colonne |
+| `plantes_masquees.plant_id` | plants | non | travail | compter | nom de la colonne |
 | `prototype_molecules.moleculeId` | molecules | non | liaison | retirer | clé étrangère du schéma |
 | `publication_molecule_links.molecule_id` | molecules | non | liaison | retirer | nom de la colonne |
 | `publication_molecules.molecule_id` | molecules | non | liaison | retirer | clé étrangère du schéma |
@@ -301,7 +302,7 @@ Les colonnes sont écrites `table.colonne`.
 
 | Colonnes (type → identifiant) | Valeurs de type lues | Valeurs hors carte | Catégorie | N1 fait | Source |
 |---|---|---|---|---|---|
-| `bibliography_entity_links.entity_type` → `bibliography_entity_links.entity_id` | molecule → molecules, plant → plants, terroir → terroirs, recette → recettes | variety, region, accord, civilization | liaison | retirer | enum du schéma ; server/routers/bibliography.ts. « civilization » est lu avec un identifiant de plante (server/routers/bibliography-sources.ts) : à trancher, hors carte |
+| `bibliography_entity_links.entity_type` → `bibliography_entity_links.entity_id` | molecule → molecules, plant → plants, terroir → terroirs, recette → recettes, raw_material → raw_materials | variety, region, accord, civilization | liaison | retirer | enum du schéma ; server/routers/bibliography.ts. « civilization » est lu avec un identifiant de plante (server/routers/bibliography-sources.ts) : à trancher, hors carte. « raw_material » : lot N3d, une fiche reportée vers les matières garde ses liens d'articles |
 | `citations.entity_type` → `citations.entity_id` | molecule → molecules, recipe → recettes | prototype, accord | liaison | retirer | server/routers/citations.ts |
 | `story_elements.entity_type` → `story_elements.entity_id` | plant → plants, molecule → molecules, recipe → recettes, raw_material → raw_materials, terroir → terroirs, reference → bibliography_entries | experience | liaison | retirer | server/routers/storylines.ts (CASE se.entity_type … et z.enum à l'écriture) |
 | `reference_entity_links.entity_type` → `reference_entity_links.entity_id` | molecule → molecules, recette → recettes, plant → plants, tradition → traditions_olfactives, terroir → terroirs | leaf_economy, prototype, supplier | liaison | retirer | server/routers/reference-entity-links.ts |

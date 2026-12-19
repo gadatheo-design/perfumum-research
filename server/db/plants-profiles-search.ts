@@ -4,6 +4,7 @@
  */
 
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
+import { horsPlantesMasquees } from "./plantesMasquees";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, 
@@ -351,9 +352,10 @@ export async function getFullPlantProfile(plantId: number) {
   };
 }
 
-export async function getMoleculePlantsWithPercentages(moleculeId: number) {
+export async function getMoleculePlantsWithPercentages(moleculeId: number, masquer = false) {
   const db = await getDb();
   if (!db) return [];
+  const horsMasquees = masquer ? await horsPlantesMasquees(plantMolecules.plantId) : undefined;
   
   return db
     .select({
@@ -368,7 +370,7 @@ export async function getMoleculePlantsWithPercentages(moleculeId: number) {
     })
     .from(plantMolecules)
     .innerJoin(plants, eq(plantMolecules.plantId, plants.id))
-    .where(eq(plantMolecules.moleculeId, moleculeId))
+    .where(and(eq(plantMolecules.moleculeId, moleculeId), horsMasquees))
     .orderBy(desc(plantMolecules.percentageTypical));
 }
 

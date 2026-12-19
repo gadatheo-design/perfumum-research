@@ -1702,13 +1702,14 @@ export async function getLinkingCoverageStats() {
 /**
  * Récupérer les statistiques d'audit des liaisons plante-molécule
  */
-export async function getPlantMoleculeAuditStats() {
+/** `masquees` : plantes hors du compte et des listes (lot N3d, C10), pour une lecture publique. */
+export async function getPlantMoleculeAuditStats(masquees: Set<number> = new Set()) {
   const db = await getDb();
   if (!db) return null;
 
-  const allPlants = await db.select().from(plants);
+  const allPlants = (await db.select().from(plants)).filter(p => !masquees.has(p.id));
   const allMolecules = await db.select().from(molecules);
-  const allRelations = await db.select().from(plantMolecules);
+  const allRelations = (await db.select().from(plantMolecules)).filter(r => !masquees.has(r.plantId));
 
   // Identifier les plantes sans molécule
   const plantIdsWithMolecule = new Set(allRelations.map(r => r.plantId));

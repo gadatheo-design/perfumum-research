@@ -9,6 +9,7 @@
  *   - getSearchSuggestions : suggestions de recherche en temps réel (actif)
  */
 import { z } from "zod";
+import { etHorsPlantesMasqueesTextePour, plantesMasqueesPour } from "../db/plantesMasquees";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { OPENALEX_BASE_URL } from "../_core/openalex";
 import * as db from "../db";
@@ -54,8 +55,8 @@ export const advancedSearchRouter = router({
         molecules: z.number().int().min(0).max(1_000_000).optional(),
       }).optional(),
     }).optional())
-    .query(async ({ input }) => {
-      return db.crossSearch(input || {});
+    .query(async ({ ctx, input }) => {
+      return db.crossSearch(input || {}, await plantesMasqueesPour(ctx.user));
     }),
 
   // ── Options de filtres dynamiques ────────────────────────────────────────
@@ -70,7 +71,8 @@ export const advancedSearchRouter = router({
       query: z.string().min(2).max(100),
       limit: z.number().min(1).max(20).default(8),
     }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
+      const horsMasquees = await etHorsPlantesMasqueesTextePour(ctx.user, "plants.id");
       const conn = await getMysqlConnection();
       try {
         const term = `%${input.query}%`;
@@ -84,7 +86,7 @@ export const advancedSearchRouter = router({
             [term]
           ),
           conn.execute<mysql.RowDataPacket[]>(
-            `SELECT id, name, latin_name as latinName, category FROM plants WHERE name LIKE ? OR latin_name LIKE ? ORDER BY name LIMIT ${lim}`,
+            `SELECT id, name, latin_name as latinName, category FROM plants WHERE (name LIKE ? OR latin_name LIKE ?)${horsMasquees} ORDER BY name LIMIT ${lim}`,
             [term, term]
           ),
           conn.execute<mysql.RowDataPacket[]>(

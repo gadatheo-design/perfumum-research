@@ -58,7 +58,7 @@ const knownMoleculeData: Record<string, { molecularWeight?: number; boilingPoint
   'furfural': { molecularWeight: 96, boilingPoint: 162, family: 'Furane' },
 };
 
-function estimatePropertiesFromProfile(name: string, profile: string | null): { molecularWeight: number; boilingPoint: number; family: string } {
+export function estimatePropertiesFromProfile(name: string, profile: string | null): { molecularWeight: number; boilingPoint: number; family: string } {
   const nameLower = name.toLowerCase();
   const profileLower = (profile || '').toLowerCase();
   

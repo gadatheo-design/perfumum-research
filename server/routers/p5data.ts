@@ -13,6 +13,7 @@
  */
 
 import { z } from "zod";
+import { horsPlantesMasqueesPour } from "../db/plantesMasquees";
 import { publicProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import { molecules, plants, plantMolecules } from "../../drizzle/schema";
@@ -135,17 +136,19 @@ export const p5dataRouter = router({
     }).refine(data => data.plantId || data.plantName, {
       message: "plantId ou plantName requis"
     }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) return { sample: "Base de données non disponible", method: "N/A", source: "PERFUMUM", peaks: [] };
+      // Lot N3d, C10 : une plante masquée n'est pas trouvée pour un visiteur.
+      const horsMasquees = await horsPlantesMasqueesPour(ctx.user, plants.id);
       
       // Trouver la plante
       let plant;
       if (input.plantId) {
-        const results = await db.select().from(plants).where(eq(plants.id, input.plantId)).limit(1);
+        const results = await db.select().from(plants).where(and(eq(plants.id, input.plantId), horsMasquees)).limit(1);
         plant = results[0];
       } else if (input.plantName) {
-        const results = await db.select().from(plants).where(like(plants.name, `%${input.plantName}%`)).limit(1);
+        const results = await db.select().from(plants).where(and(like(plants.name, `%${input.plantName}%`), horsMasquees)).limit(1);
         plant = results[0];
       }
       
@@ -308,7 +311,7 @@ export const p5dataRouter = router({
       query: z.string().min(1).max(100),
       limit: z.number().min(1).max(50).default(10),
     }))
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
       const db = await getDb();
       if (!db) return [];
       const results = await db
@@ -320,7 +323,10 @@ export const p5dataRouter = router({
           family: plants.family,
         })
         .from(plants)
-        .where(sql`${plants.name} LIKE ${'%' + input.query + '%'} OR ${plants.latinName} LIKE ${'%' + input.query + '%'}`)
+        .where(and(
+          sql`(${plants.name} LIKE ${'%' + input.query + '%'} OR ${plants.latinName} LIKE ${'%' + input.query + '%'})`,
+          await horsPlantesMasqueesPour(ctx.user, plants.id)
+        ))
         .limit(input.limit);
       
       return results;
@@ -353,11 +359,11 @@ export const p5dataRouter = router({
   /**
    * stats — Statistiques globales de la base (pour affichage dans le sketch)
    */
-  stats: publicProcedure.query(async () => {
+  stats: publicProcedure.query(async ({ ctx }) => {
     const db = await getDb();
     if (!db) return { molecules: 0, plants: 0, links: 0, lastUpdated: '' };
     const [molCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(molecules);
-    const [plantCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(plants);
+    const [plantCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(plants).where(await horsPlantesMasqueesPour(ctx.user, plants.id));
     const [linkCount] = await db.select({ count: sql<number>`COUNT(*)` }).from(plantMolecules);
     
     return {

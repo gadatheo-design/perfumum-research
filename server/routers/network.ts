@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { masquerPour, plantesMasqueesPour } from "../db/plantesMasquees";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -12,23 +13,23 @@ export const networkRouter = router({
   }),
   
   // Nouveau: Réseau molécule-plante-terroir (procédure complète - peut être volumineuse)
-  getMoleculePlantTerroirNetwork: publicProcedure.query(async () => {
-    return await db.getMoleculePlantTerroirNetwork();
+  getMoleculePlantTerroirNetwork: publicProcedure.query(async ({ ctx }) => {
+    return await db.getMoleculePlantTerroirNetwork(await plantesMasqueesPour(ctx.user));
   }),
   
   // Procédures séparées pour réduire la taille des payloads
-  getNetworkEntities: publicProcedure.query(async () => {
-    const data = await db.getMoleculePlantTerroirNetwork();
+  getNetworkEntities: publicProcedure.query(async ({ ctx }) => {
+    const data = await db.getMoleculePlantTerroirNetwork(await plantesMasqueesPour(ctx.user));
     return data.entities;
   }),
   
-  getNetworkPlantMoleculeRelations: publicProcedure.query(async () => {
-    const data = await db.getMoleculePlantTerroirNetwork();
+  getNetworkPlantMoleculeRelations: publicProcedure.query(async ({ ctx }) => {
+    const data = await db.getMoleculePlantTerroirNetwork(await plantesMasqueesPour(ctx.user));
     return data.relationships.plantMolecules;
   }),
   
-  getNetworkTerroirPlantRelations: publicProcedure.query(async () => {
-    const data = await db.getMoleculePlantTerroirNetwork();
+  getNetworkTerroirPlantRelations: publicProcedure.query(async ({ ctx }) => {
+    const data = await db.getMoleculePlantTerroirNetwork(await plantesMasqueesPour(ctx.user));
     return data.relationships.terroirPlants;
   }),
   
@@ -43,8 +44,8 @@ export const networkRouter = router({
   // Plantes contenant une molécule avec pourcentages, par pages (lot L3, 14.12).
   getMoleculePlantsWithPercentages: publicProcedure
     .input(z.object({ moleculeId: z.number(), ...couplesPageInput }))
-    .query(async ({ input }) => {
-      return plantesDeLaMolecule(input.moleculeId, input);
+    .query(async ({ ctx, input }) => {
+      return plantesDeLaMolecule(input.moleculeId, input, { masquer: masquerPour(ctx.user) });
     }),
 })
 

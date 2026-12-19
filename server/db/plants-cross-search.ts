@@ -281,7 +281,8 @@ import { getMoleculeIfraRestrictions } from './ifra';
 import { ENV } from '../_core/env';
 import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiveTerm, getDictionaryStats } from '../../shared/olfactiveSynonyms';
 
-export async function crossSearch(filters: CrossSearchFilters): Promise<CrossSearchResult> {
+/** `masquees` : plantes à retirer, avec leurs relations (lot N3d, C10), pour une lecture publique. */
+export async function crossSearch(filters: CrossSearchFilters, masquees: Set<number> = new Set()): Promise<CrossSearchResult> {
   const db = await getDb();
   if (!db) {
     return {
@@ -299,18 +300,19 @@ export async function crossSearch(filters: CrossSearchFilters): Promise<CrossSea
     id: terroirs.id, name: terroirs.name, country: terroirs.country, region: terroirs.region,
     subRegion: terroirs.subRegion, climateType: terroirs.climateType,
   }).from(terroirs);
-  const allPlants = await db.select({
+  const allPlants = (await db.select({
     id: plants.id, name: plants.name, latinName: plants.latinName, category: plants.category,
     family: plants.family, olfactiveSignature: plants.olfactiveSignature,
-  }).from(plants);
+  }).from(plants)).filter(p => !masquees.has(p.id));
   const allMolecules = await db.select({
     id: molecules.id, name: molecules.name, family: molecules.family, chemicalClass: molecules.chemicalClass,
     olfactiveProfile: molecules.olfactiveProfile, casNumber: molecules.casNumber,
   }).from(molecules);
-  const allPlantTerroirs = await db.select({ plantId: plantTerroirs.plantId, terroirId: plantTerroirs.terroirId }).from(plantTerroirs);
-  const allPlantMolecules = await db.select({
+  const allPlantTerroirs = (await db.select({ plantId: plantTerroirs.plantId, terroirId: plantTerroirs.terroirId }).from(plantTerroirs))
+    .filter(r => !masquees.has(r.plantId));
+  const allPlantMolecules = (await db.select({
     plantId: plantMolecules.plantId, moleculeId: plantMolecules.moleculeId, percentage: plantMolecules.percentage,
-  }).from(plantMolecules);
+  }).from(plantMolecules)).filter(r => !masquees.has(r.plantId));
 
   // Créer des maps pour les lookups rapides
   const terroirMap = new Map(allTerroirs.map(t => [t.id, t]));

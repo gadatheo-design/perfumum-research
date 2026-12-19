@@ -15,6 +15,7 @@ import { bridgeConsoleToLogger, logger, shouldBridgeConsole } from "./logger";
 import { registerHealthRoute } from "./health";
 import { registerAccessGate } from "./accessGate";
 import { registerFichesAbsorbees } from "./fichesAbsorbees";
+import { registerPlantesMasquees } from "./plantesMasqueesAdresse";
 import { interrompreLotsEnCours } from "../litterature/lotusEnMasse";
 import { registerCompression } from "./compression";
 import { closeAllPools } from "../db/mysqlPool";
@@ -145,6 +146,8 @@ async function startServer() {
   // Lot N2 : l'adresse d'une fiche absorbée par une fusion renvoie (301) vers
   // la fiche gardée. Avant le repli de l'application, après l'API.
   registerFichesAbsorbees(app);
+  // Lot N3d, C10 : /plantes/:id d'une fiche masquée répond 404 à un visiteur.
+  registerPlantesMasquees(app);
 
   // development mode uses Vite, production mode uses static files.
   // L'import de ./vite est DYNAMIQUE et volontairement placé ici : ce module

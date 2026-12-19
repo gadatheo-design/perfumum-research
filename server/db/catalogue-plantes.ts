@@ -64,6 +64,14 @@ async function filterRows(): Promise<PlantCatalogueRow[]> {
   );
 }
 
+/**
+ * Le relevé sans les plantes masquées (lot N3d, C10). Le filtre vient après le relevé gardé en
+ * mémoire : une fiche masquée ou démasquée l'est à l'appel suivant, sans attendre une minute.
+ */
+function sansMasquees(rows: PlantCatalogueRow[], masquees?: Set<number>): PlantCatalogueRow[] {
+  return masquees?.size ? rows.filter(row => !masquees.has(row.id)) : rows;
+}
+
 export interface CataloguePage<T> {
   items: T[];
   /** Lignes qui passent les filtres, toutes pages confondues. */
@@ -89,9 +97,15 @@ async function inOrder<T extends { id: number }>(ids: number[], load: (ids: numb
 }
 
 /** Page Plantes : cartes de la grille et de la liste. */
-export async function getPlantCataloguePage(options: { filters: PlantCatalogueFilters; limit: number; offset: number }) {
+export async function getPlantCataloguePage(options: {
+  filters: PlantCatalogueFilters;
+  limit: number;
+  offset: number;
+  /** Plantes masquées à retirer (lot N3d, C10), après le relevé en mémoire. */
+  masquees?: Set<number>;
+}) {
   const { filters, limit, offset } = options;
-  const all = await filterRows();
+  const all = sansMasquees(await filterRows(), options.masquees);
   const kept = all.filter(row => matchesPlant(row, filters));
   const slice = kept.slice(offset, offset + limit);
   const db = await getDb();
@@ -125,9 +139,14 @@ export async function getPlantCataloguePage(options: { filters: PlantCatalogueFi
  * grave. Les clés sont celles que lit la carte de la page
  * (`conservation_status`, `latin_name`, `molecule_count`…).
  */
-export async function getThreatenedPlantsPage(options: { filters: ThreatenedPlantFilters; limit: number; offset: number }) {
+export async function getThreatenedPlantsPage(options: {
+  filters: ThreatenedPlantFilters;
+  limit: number;
+  offset: number;
+  masquees?: Set<number>;
+}) {
   const { filters, limit, offset } = options;
-  const threatened = (await filterRows()).filter(isThreatened);
+  const threatened = sansMasquees(await filterRows(), options.masquees).filter(isThreatened);
   const kept = threatened.filter(row => matchesThreatenedPlant(row, filters)).sort(compareThreatened);
   const slice = kept.slice(offset, offset + limit);
   const ids = slice.map(row => row.id);
@@ -183,8 +202,8 @@ export interface PlantCatalogueFacets {
 }
 
 /** Les décomptes que les deux pages tiraient de la table entière. */
-export async function getPlantCatalogueFacets(): Promise<PlantCatalogueFacets> {
-  const all = await filterRows();
+export async function getPlantCatalogueFacets(masquees?: Set<number>): Promise<PlantCatalogueFacets> {
+  const all = sansMasquees(await filterRows(), masquees);
   const categories = new Map<string, number>();
   const conservation: Record<string, number> = {};
   let threatened = 0;

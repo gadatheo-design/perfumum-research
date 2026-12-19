@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { plantesMasqueesPour, sansPlantesMasquees } from "../db/plantesMasquees";
 import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
@@ -11,8 +12,8 @@ export const plantsConservationRouter = router({
       cites: z.enum(["I","II","III","NONE","UNKNOWN"]).optional(),
       region: z.string().optional(),
     }).optional())
-    .query(async ({ input }) => {
-      return await db.listThreatenedPlants(input ?? {});
+    .query(async ({ ctx, input }) => {
+      return sansPlantesMasquees(await db.listThreatenedPlants(input ?? {}), await plantesMasqueesPour(ctx.user));
     }),
   
   getConservationStatus: publicProcedure

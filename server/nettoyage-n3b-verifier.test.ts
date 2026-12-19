@@ -164,3 +164,54 @@ describe("lot N3b : la partie « molecules » (C), réponses de PubChem rejouée
     expect(l.find(x => x["molécule"] === "1050026")!.preuve).toMatch(/trans-alpha-Bisabolene.*epi-beta-Santalene/);
   });
 });
+
+describe("lot N3e : la partie « n3e », réponses de Wikidata et de PubChem rejouées", () => {
+  it("rejouée, elle est le fichier versionné n3e-verifies.tsv", async () => {
+    const { lignes } = await rejouer("n3e");
+    expect(v.comparer("n3e", lignes, v.lireVersionne("n3e"))).toEqual([]);
+  });
+
+  it("les trois genres et le cannabis sont justes ; Q932729 porte le P225 « Acacia farnesiana » ; le CID 11106484 est l'épi-β-santalène", () => {
+    const l = versionne("n3e");
+    const qid = (q: string) => l.find(x => x["QID ou CID"] === q && x.champ === "wikidata_qid")!;
+    for (const q of ["Q2367288", "Q134428", "Q2261600"]) expect(qid(q).preuve, q).toMatch(/rang genre, taxon, règne Plantae : juste/);
+    expect(qid("Q26726").verdict).toBe("ok");
+    expect(qid("Q932729")).toMatchObject({ verdict: "écart" });
+    expect(qid("Q932729").preuve).toMatch(/P225 « Acacia farnesiana »/);
+    const champ = (c: string) => l.find(x => x["QID ou CID"] === "CID 11106484" && x.champ === c)!;
+    expect(champ("pubchem_cid").valeur).toBe("11106484");
+    expect(champ("formula").valeur).toBe("C15H24");
+    expect(champ("inchi_key").preuve).toMatch(/epi-beta-Santalene/);
+    expect(champ("cas_number")).toMatchObject({ valeur: "", verdict: "vider" });
+  });
+});
+
+describe("lot N3d : la partie « categories » (C4, C6), réponses de Wikidata rejouées", () => {
+  it("rejouée, elle est le fichier versionné n3d-categories-verifiees.tsv", async () => {
+    const { lignes } = await rejouer("categories");
+    expect(v.comparer("categories", lignes, v.lireVersionne("categories"))).toEqual([]);
+  });
+
+  it("chaque fiche C4 et C6 de l'annexe a sa ligne ; un binôme n'est retenu que s'il répond seul, au rang espèce", () => {
+    const annexe = v.lireAnnexes().categories as Record<string, string>[];
+    const l = versionne("categories");
+    const attendues = annexe.filter(c => c["problème"] === v.C4 || c["problème"] === v.C6).map(c => c.id);
+    expect(l.map(x => x.fiche).sort()).toEqual([...attendues].sort());
+    expect(attendues).toHaveLength(27);
+    const de = (f: string) => l.find(x => x.fiche === f)!;
+    expect(de("2070209")).toMatchObject({ "valeur retenue": "Cupressus funebris", verdict: "écrire" });
+    expect(de("2160003")).toMatchObject({ "valeur retenue": "Panax quinquefolius", verdict: "écrire" });
+    for (const f of ["10", "11", "12", "13", "750014"]) expect(de(f), f).toMatchObject({ "valeur retenue": "", verdict: "signaler" });
+    for (const x of l.filter(y => y.verdict === "écrire" && y["catégorie"] === "C4")) expect(x.preuve, x.fiche).toMatch(/rang (espèce|nothoespèce), taxon, règne Plantae/);
+    // C6 : ni libellé français ni anglais : à masquer.
+    expect(de("2040069")).toMatchObject({ "catégorie": "C6", verdict: "masquer", "valeur retenue": "" });
+    expect(de("2070206")).toMatchObject({ "catégorie": "C6", verdict: "masquer" });
+  });
+
+  it("la requête par nom français essaie aussi l'initiale en minuscule", () => {
+    const r = v.requeteNomsFrancais(["Cyprès de Chine"]);
+    expect(r).toContain('"Cyprès de Chine"@fr');
+    expect(r).toContain('"cyprès de Chine"@fr');
+    expect(r).toMatch(/wdt:P1843/);
+  });
+});
