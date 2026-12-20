@@ -11,7 +11,7 @@ import {
   molecules, plants,
   terpProfilePlants, plantMolecules, plantVarieties, plantAnalyses,
   plantSamples, plantTerroirs, plantExtractions, botanicalStates,
-  rawMaterials, moleculePlantSources, terroirSpecialties, chemotypes,
+  rawMaterials, terroirSpecialties, chemotypes,
   userFavorites, recetteMolecules, prototypeMolecules, tabacMolecules,
   moleculeAccords, moleculeFamilies, petrichorMolecules, volcaniqueMolecules,
   laboratoireMolecules, moleculeChemicalFamilies, moleculeNotes,
@@ -246,15 +246,12 @@ async function mergeMolecules(keepId: number, mergeId: number) {
       await db.execute(sql`DELETE FROM plant_molecules WHERE molecule_id = ${mergeId} AND plant_id IN (SELECT plant_id FROM (SELECT plant_id FROM plant_molecules WHERE molecule_id = ${keepId}) AS tmp)`);
       await db.execute(sql`UPDATE plant_molecules SET molecule_id = ${keepId} WHERE molecule_id = ${mergeId}`);
     } catch (e) { console.warn('mergeMolecules plant_molecules:', e); }
-    try {
-      await db.execute(sql`DELETE FROM molecule_plant_sources WHERE molecule_id = ${mergeId} AND plant_id IN (SELECT plant_id FROM (SELECT plant_id FROM molecule_plant_sources WHERE molecule_id = ${keepId}) AS tmp)`);
-      await db.execute(sql`UPDATE molecule_plant_sources SET molecule_id = ${keepId} WHERE molecule_id = ${mergeId}`);
-    } catch (e) { console.warn('mergeMolecules molecule_plant_sources:', e); }
+    // Lot N4a : molecule_plant_sources, recette_molecules, molecule_recettes et terpene_synergies
+    // sont vidées (une relation, une table) ; plus rien ne les écrit.
 
     // Tables simples - réassigner directement
     const simpleSqls = [
       sql`UPDATE user_favorites SET molecule_id = ${keepId} WHERE molecule_id = ${mergeId}`,
-      sql`UPDATE recette_molecules SET molecule_id = ${keepId} WHERE molecule_id = ${mergeId}`,
       sql`UPDATE prototype_molecules SET moleculeId = ${keepId} WHERE moleculeId = ${mergeId}`,
       sql`UPDATE tabac_molecules SET moleculeId = ${keepId} WHERE moleculeId = ${mergeId}`,
       sql`UPDATE molecule_accords SET moleculeId = ${keepId} WHERE moleculeId = ${mergeId}`,
@@ -270,15 +267,12 @@ async function mergeMolecules(keepId: number, mergeId: number) {
       sql`UPDATE terp_profile_molecules SET molecule_id = ${keepId} WHERE molecule_id = ${mergeId}`,
       sql`UPDATE raw_material_molecules SET molecule_id = ${keepId} WHERE molecule_id = ${mergeId}`,
       sql`UPDATE tps_gene_molecules SET molecule_id = ${keepId} WHERE molecule_id = ${mergeId}`,
-      sql`UPDATE molecule_recettes SET moleculeId = ${keepId} WHERE moleculeId = ${mergeId}`,
       sql`UPDATE publication_molecules SET molecule_id = ${keepId} WHERE molecule_id = ${mergeId}`,
       sql`UPDATE molecule_perfumes SET molecule_id = ${keepId} WHERE molecule_id = ${mergeId}`,
       sql`UPDATE synergies SET molecule_id = ${keepId} WHERE molecule_id = ${mergeId}`,
       // Tables avec deux colonnes FK
       sql`UPDATE molecule_synergies SET molecule1_id = ${keepId} WHERE molecule1_id = ${mergeId}`,
       sql`UPDATE molecule_synergies SET molecule2_id = ${keepId} WHERE molecule2_id = ${mergeId}`,
-      sql`UPDATE terpene_synergies SET terpene1_id = ${keepId} WHERE terpene1_id = ${mergeId}`,
-      sql`UPDATE terpene_synergies SET terpene2_id = ${keepId} WHERE terpene2_id = ${mergeId}`,
       sql`UPDATE molecular_transformations SET source_molecule_id = ${keepId} WHERE source_molecule_id = ${mergeId}`,
       sql`UPDATE molecular_transformations SET product_molecule_id = ${keepId} WHERE product_molecule_id = ${mergeId}`,
     ];
@@ -348,7 +342,7 @@ async function mergePlants(keepId: number, mergeId: number) {
       { table: plantExtractions, col: plantExtractions.plantId },
       { table: botanicalStates, col: botanicalStates.plantId },
       { table: rawMaterials, col: rawMaterials.plantId },
-      { table: moleculePlantSources, col: moleculePlantSources.plantId },
+      // Lot N4a : molecule_plant_sources est absorbée par plant_molecules (vidée) : plus écrite.
       { table: terroirSpecialties, col: terroirSpecialties.plantId },
       { table: chemotypes, col: chemotypes.plantId },
     ];

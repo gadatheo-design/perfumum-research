@@ -60,21 +60,17 @@ export const synergiesRouter = router({
     }))
     .query(async ({ input }) => {
       const allSynergies = await db.getMolecularSynergiesForGenerator();
-      
-      const terpeneSyn = allSynergies.terpeneSynergies?.find(
-        (s: Record<string, unknown>) => (s.terpene1Id === input.molecule1Id && s.terpene2Id === input.molecule2Id) ||
-             (s.terpene2Id === input.molecule1Id && s.terpene1Id === input.molecule2Id)
-      );
-      
-      const molSyn = allSynergies.moleculeSynergies?.find(
-        (s: Record<string, unknown>) => (s.molecule1Id === input.molecule1Id && s.molecule2Id === input.molecule2Id) ||
+
+      // Lot N4 : terpene_synergies est reportée dans molecule_synergies ; la réponse n'a plus
+      // de clé `terpeneSynergy`.
+      const molSyn = allSynergies.moleculeSynergies.find(
+        (s) => (s.molecule1Id === input.molecule1Id && s.molecule2Id === input.molecule2Id) ||
              (s.molecule2Id === input.molecule1Id && s.molecule1Id === input.molecule2Id)
       );
-      
+
       return {
-        terpeneSynergy: terpeneSyn || null,
         moleculeSynergy: molSyn || null,
-        hasDocumentedSynergy: !!(terpeneSyn || molSyn),
+        hasDocumentedSynergy: !!molSyn,
       };
     }),
   

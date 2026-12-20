@@ -32,6 +32,10 @@
     "traditions_olfactives": {
       "cle": "id",
       "nom": "name"
+    },
+    "lieux_periodes": {
+      "cle": "id",
+      "nom": "nom"
     }
   },
   "journaux": {
@@ -711,6 +715,17 @@
         "notes"
       ],
       "origine": "clé étrangère du schéma"
+    },
+    {
+      "genre": "cle",
+      "table": "lieux_periodes",
+      "colonne": "parent_id",
+      "cible": "lieux_periodes",
+      "nulle": true,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "lot N4 (décision 6) : le lieu-période qui contient celui-ci (Vuelta Abajo dans Cuba)"
     },
     {
       "genre": "cle",
@@ -1492,6 +1507,28 @@
       "nulle": false,
       "categorie": "liaison",
       "action": "retirer",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "pyrolysis_transformations",
+      "colonne": "product_molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "pyrolysis_transformations",
+      "colonne": "source_molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "reference-facultative",
+      "action": "signaler",
       "ligne": "id",
       "origine": "nom de la colonne"
     },

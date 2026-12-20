@@ -15,7 +15,10 @@
  *     lots L2 et L3, qui ne sont jamais modifiés ;
  *   - les identifiants rangés en texte (lot N4) ;
  *   - les doublons exacts des tables de liens ;
- *   - les fiches dont le nom est un nom de test, et ce qui les désigne.
+ *   - les fiches dont le nom est un nom de test, et ce qui les désigne ;
+ *   - les clés de nettoyage_cles dont la fiche n'existe plus (lot N4) ;
+ *   - les plantes dont la nature (plants.nature) n'est pas celle que donnent
+ *     les rattachements et les clés E (lot N4b ; n4-provenance.mjs l'écrit).
  *
  * --json : la même chose, lisible par machine, sur la sortie standard.
  * Code de sortie : 0 ; 2 si la base est injoignable ou l'option inconnue.
@@ -38,6 +41,7 @@ import {
   sqlGarder,
   trouverDoublons,
 } from "./commun.mjs";
+import { ecartsDeNature } from "./nature-des-plantes.mjs";
 
 /** Mesure une référence : un résultat par morceau (par valeur de type). */
 async function mesurerReference(conn, ref, carte, structure) {
@@ -115,6 +119,60 @@ async function mesurerTexte(conn, ref, structure, carte, existants) {
   };
 }
 
+/**
+ * Lot N4 (1.2 f) : les clés de nettoyage_cles (E01 à E155) dont la fiche n'existe plus.
+ *
+ * nettoyage_cles est rangée parmi les journaux de la carte (catégorie « journal », action
+ * « compter ») : une fusion ne réécrit jamais un journal (fusionner.mjs, morceauxVers), et la
+ * section 2 compte ses orphelines à part, hors des totaux. La clé E151 est ainsi restée sur la
+ * fiche 3030134 après son absorption dans 3030003 (E20), le 20.12, sans qu'aucun total ne bouge.
+ * Elle reste un journal (n2-references-orphelines ne doit pas la vider : ligne_id est obligatoire),
+ * mais une clé sans fiche est maintenant comptée ici, dans les totaux, avec la fiche qui l'a
+ * absorbée ; n4-doublons.mjs (partie f) la retire.
+ */
+export async function clesSansFiche(conn, structure) {
+  if (!structure.has("nettoyage_cles")) return [];
+  const fusions = structure.has("fusions");
+  const [tables] = await conn.query("SELECT DISTINCT table_nom FROM nettoyage_cles ORDER BY table_nom");
+  const sortie = [];
+  for (const { table_nom: table } of tables) {
+    if (!structure.get(table)?.includes("id")) {
+      const [l] = await conn.query("SELECT cle, ligne_id FROM nettoyage_cles WHERE table_nom = ? ORDER BY cle", [table]);
+      sortie.push(...l.map(x => ({ cle: x.cle, table, ligneId: Number(x.ligne_id), absorbeeDans: null, motif: "table absente" })));
+      continue;
+    }
+    const [l] = await conn.query(
+      `SELECT k.cle, k.ligne_id, ${fusions ? "f.garde_id" : "NULL AS garde_id"}
+         FROM nettoyage_cles k
+         LEFT JOIN ${q(table)} x ON x.id = k.ligne_id
+         ${fusions ? "LEFT JOIN fusions f ON f.table_nom = k.table_nom AND f.absorbe_id = k.ligne_id" : ""}
+        WHERE k.table_nom = ? AND x.id IS NULL
+        ORDER BY k.cle`,
+      [table]
+    );
+    sortie.push(
+      ...l.map(x => ({ cle: x.cle, table, ligneId: Number(x.ligne_id), absorbeeDans: x.garde_id === null ? null : Number(x.garde_id), motif: x.garde_id === null ? "fiche absente" : "fiche absorbée" }))
+    );
+  }
+  return sortie;
+}
+
+/**
+ * Lot N4b (2.2) : les plantes dont la nature n'est pas celle que donnent les rattachements et les
+ * clés E (la règle de nature-des-plantes.mjs, la même que n4-provenance.mjs et le moteur). Sans la
+ * colonne (migration du lot N4 pas jouée) : { colonne: false }.
+ */
+export async function naturesEnDesaccord(conn) {
+  const ecarts = await ecartsDeNature(conn);
+  if (ecarts === null) return { colonne: false, ecarts: [], parPassage: {} };
+  const parPassage = {};
+  for (const e of ecarts) {
+    const k = `${e.nature ?? "non précisée"} → ${e.attendue ?? "non précisée"}`;
+    parPassage[k] = (parPassage[k] ?? 0) + 1;
+  }
+  return { colonne: true, ecarts, parPassage };
+}
+
 /** Tables dont un nom ne dit pas une fiche de test (un titre scientifique peut contenir « test »). */
 export const SANS_NOM_DE_TEST = new Set(["bibliography_entries"]);
 
@@ -156,6 +214,8 @@ export async function executer(conn) {
       resultat.fichesDeTest.push({ ...f, designeePar: refs.filter(r => r.id === f.id).map(({ id, ...r }) => r) });
     }
   }
+  resultat.clesSansFiche = await clesSansFiche(conn, structure);
+  resultat.natures = await naturesEnDesaccord(conn);
   resultat.totaux = {
     lignesOrphelines: resultat.references.reduce((s, r) => s + r.orphelines, 0),
     lignesOrphelinesARetirer: resultat.references.filter(r => r.action === "retirer").reduce((s, r) => s + r.orphelines - r.gardees, 0),
@@ -163,6 +223,8 @@ export async function executer(conn) {
     tablesAvecOrphelins: new Set(resultat.references.filter(r => r.orphelines).map(r => r.table)).size,
     doublonsEnTrop: resultat.doublons.reduce((s, d) => s + d.enTrop, 0),
     fichesDeTest: resultat.fichesDeTest.length,
+    clesSansFiche: resultat.clesSansFiche.length,
+    naturesEnDesaccord: resultat.natures.ecarts.length,
   };
   return resultat;
 }
@@ -196,13 +258,24 @@ export function decrire(r) {
     const par = f.designeePar.length ? f.designeePar.map(x => `${x.reference} (${x.lignes}${x.categorie === "journal" ? ", journal" : ""})`).join(" ; ") : "aucune ligne ne la désigne";
     L.push(`  ${f.table} ${f.id} « ${f.nom} » : ${par}`);
   }
-  if (r.absentes.length) L.push("", `6. Dans la carte, absentes de cette base : ${r.absentes.join(", ")}`);
+  L.push("", "6. Clés de nettoyage_cles dont la fiche n'existe plus (lot N4 ; n4-doublons.mjs les retire)");
+  if (!r.clesSansFiche?.length) L.push("  aucune");
+  for (const k of r.clesSansFiche ?? []) L.push(`  ${k.cle} → ${k.table} ${k.ligneId} : ${k.motif}${k.absorbeeDans ? ` dans ${k.absorbeeDans}` : ""}`);
+  L.push("", "7. Nature des plantes en désaccord avec les rattachements et les clés E (lot N4b ; n4-provenance.mjs l'écrit)");
+  if (!r.natures?.colonne) L.push("  colonne plants.nature absente : migration du lot N4 pas jouée");
+  else if (!r.natures.ecarts.length) L.push("  aucune");
+  else {
+    for (const [k, n] of Object.entries(r.natures.parPassage)) L.push(`  ${k} : ${nb(n)}`);
+    L.push(`  ex. ${r.natures.ecarts.slice(0, 5).map(e => `${e.id} « ${e.name} »`).join(", ")}`);
+  }
+  if (r.absentes.length) L.push("", `8. Dans la carte, absentes de cette base : ${r.absentes.join(", ")}`);
   const t = r.totaux;
   L.push(
     "",
     `TOTAUX : ${nb(t.lignesOrphelines)} lignes orphelines dans ${nb(t.tablesAvecOrphelins)} tables ` +
       `(${nb(t.lignesOrphelinesARetirer)} à retirer, ${nb(t.lignesOrphelinesASignaler)} à signaler) ; ` +
-      `${nb(t.doublonsEnTrop)} doublons en trop ; ${nb(t.fichesDeTest)} fiches de test.`,
+      `${nb(t.doublonsEnTrop)} doublons en trop ; ${nb(t.fichesDeTest)} fiches de test ; ${nb(t.clesSansFiche ?? 0)} clés sans fiche ; ` +
+      `${nb(t.naturesEnDesaccord ?? 0)} plantes dont la nature est en désaccord.`,
     "Rien n'a été écrit."
   );
   return L.join("\n");

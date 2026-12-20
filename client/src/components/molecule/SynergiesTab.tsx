@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Atom, Droplet, Thermometer, Zap, Sparkles, Leaf, Globe, AlertTriangle, Beaker, MapPin, Shield, ExternalLink, Box, Flame, ArrowRight, GitBranch, Dna, Download, RefreshCw, Star, Wine, Plus, Trash2, Search, BookOpen, Copy, Check, FlaskConical } from "lucide-react";
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from "recharts";
 import { SYNERGY_TYPE_CONFIG } from './molecule-constants';
+import { CLE_TYPE_NON_PRECISE, TYPE_NON_PRECISE, cleTypeSynergie } from "@shared/typeSynergie";
 import { RecetteSynergiesSection } from './RecetteSynergiesSection';
 
 
@@ -57,6 +58,26 @@ interface DbSynergyRaw {
   optimalRatio?: string | null;
 }
 
+type ConfigDuType = { label: string; color: string; bg: string; icon: string; description: string };
+
+/**
+ * Lot N4 : une synergie reprise de terpene_synergies n'a pas de type. Elle n'est plus montrée comme
+ * une « potentialisation » : elle porte « type non précisé », dans un style neutre. Un type que la
+ * page ne connaît pas garde son nom, dans le même style.
+ */
+const CONFIG_NON_PRECISE: ConfigDuType = {
+  label: TYPE_NON_PRECISE.charAt(0).toUpperCase() + TYPE_NON_PRECISE.slice(1),
+  color: "text-muted-foreground",
+  bg: "bg-muted/30 border-border",
+  icon: "·",
+  description: "Synergie présente dans la base, sans type",
+};
+
+function configDuType(type: string): ConfigDuType {
+  if (type === CLE_TYPE_NON_PRECISE) return CONFIG_NON_PRECISE;
+  return (SYNERGY_TYPE_CONFIG as Record<string, ConfigDuType>)[type] ?? { ...CONFIG_NON_PRECISE, label: type };
+}
+
 interface SynergiesTabProps {
   moleculeName: string;
   moleculeId: number;
@@ -85,7 +106,7 @@ export function SynergiesTab({ moleculeName, moleculeId }: { moleculeName: strin
   const allSynergies = [
     ...(namedSynergies as unknown as NamedSynergyRaw[] || []).map((s: NamedSynergyRaw) => ({
       id: `named-${s.id}`,
-      type: s.synergyType || s.type || "potentialisation",
+      type: cleTypeSynergie(s.synergyType || s.type),
       molecule1: s.molecule1 || moleculeName,
       molecule2: s.molecule2 || s.partnerMolecule,
       description: s.description || s.effect,
@@ -97,7 +118,7 @@ export function SynergiesTab({ moleculeName, moleculeId }: { moleculeName: strin
     } as SynergyEntry)),
     ...filteredDbSynergies.map((s: DbSynergyRaw) => ({
       id: `db-${s.id}`,
-      type: s.type || s.synergyType || "potentialisation",
+      type: cleTypeSynergie(s.type || s.synergyType),
       molecule1: s.molecule1Name || `Molécule #${s.molecule1Id}`,
       molecule2: s.molecule2Name || `Molécule #${s.molecule2Id}`,
       description: s.description,
@@ -150,7 +171,10 @@ export function SynergiesTab({ moleculeName, moleculeId }: { moleculeName: strin
 
         {/* Stats rapides */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mt-4">
-          {(Object.entries(SYNERGY_TYPE_CONFIG) as [string, { label: string; color: string; bg: string; icon: string; description: string }][]).map(([type, config]) => (
+          {([
+            ...(Object.entries(SYNERGY_TYPE_CONFIG) as [string, ConfigDuType][]),
+            ...(typeCount[CLE_TYPE_NON_PRECISE] ? ([[CLE_TYPE_NON_PRECISE, CONFIG_NON_PRECISE]] as [string, ConfigDuType][]) : []),
+          ]).map(([type, config]) => (
             <div
               key={type}
               className={`rounded-lg border p-3 text-center cursor-pointer transition-all ${
@@ -255,7 +279,7 @@ export function SynergiesTab({ moleculeName, moleculeId }: { moleculeName: strin
       ) : (
         <div className="grid gap-4">
           {filtered.map((synergie) => {
-            const config = SYNERGY_TYPE_CONFIG[synergie.type] ?? SYNERGY_TYPE_CONFIG['potentialisation'];
+            const config = configDuType(synergie.type);
             const partnerMolecule = synergie.molecule1 === moleculeName ? synergie.molecule2 : synergie.molecule1;
 
             return (

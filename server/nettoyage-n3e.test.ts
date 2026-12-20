@@ -460,8 +460,11 @@ describe("lot N3e : n3-restes-n3b", () => {
       // L'article vise la matière.
       const liens = await lignes(conn, "SELECT entity_type, entity_id, link_type FROM bibliography_entity_links WHERE bibliography_id = ?", [ARTICLE]);
       expect(liens).toEqual([{ entity_type: "raw_material", entity_id: rmId, link_type: "chemical" }]);
-      // La plante qui « contenait » le cade : une ligne matière–plante.
-      expect((await lignes(conn, "SELECT plant_id FROM raw_material_plants WHERE raw_material_id = ?", [rmId])).map(l => Number(l.plant_id))).toEqual([GENEVRIER]);
+      // La plante qui « contenait » le cade : lot N4 (1.2 c), ce couple dit ce que contient une
+      // plante, pas l'origine de la matière (raw_materials.plant_id la dit) : archivé puis retiré,
+      // jamais converti en ligne matière–plante.
+      expect(await lignes(conn, "SELECT plant_id FROM raw_material_plants WHERE raw_material_id = ?", [rmId])).toEqual([]);
+      expect(await lignes(conn, "SELECT * FROM plant_molecules WHERE molecule_id = ?", [CADE])).toEqual([]);
       // Sans équivalent : la matière qui « contenait » le cade perd la ligne, archivée.
       expect(await lignes(conn, "SELECT * FROM raw_material_molecules WHERE molecule_id = ?", [CADE])).toEqual([]);
       const arch = await lignes(conn, "SELECT table_nom FROM archive_valeurs WHERE origine = ? AND raison LIKE ?", [ORIGINE_N3, `%molecules ${CADE}%`]);

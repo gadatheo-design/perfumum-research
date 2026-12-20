@@ -7,6 +7,7 @@ import { publicProcedure, router } from "./_core/trpc";
 import { getDb } from "./db";
 import { molecules, recettes, moleculesRecettes } from "../drizzle/schema";
 import { eq, isNull, sql } from "drizzle-orm";
+import { PROVENANCE_DE_L_ECRITURE } from "../shared/provenance";
 
 // Mapping des gammes vers des mots-clés olfactifs
 const gammeKeywords: Record<string, string[]> = {
@@ -132,47 +133,15 @@ export const enrichOrphanRecipes = publicProcedure
       const numMolecules = 6 + Math.floor(Math.random() * 3); // 6-8 molécules
       const topMolecules = scoredMolecules.slice(0, numMolecules);
       
-      // Répartir les proportions de façon réaliste
-      const roles = topMolecules.map((tm: any) => determineRole(tm.molecule));
-      const teteCount = roles.filter((r: string) => r === 'tête').length || 1;
-      const coeurCount = roles.filter((r: string) => r === 'cœur').length || 1;
-      const fondCount = roles.filter((r: string) => r === 'fond').length || 1;
-      
-      const teteTotal = 20 + Math.floor(Math.random() * 15); // 20-35%
-      const coeurTotal = 35 + Math.floor(Math.random() * 15); // 35-50%
-      const fondTotal = 100 - teteTotal - coeurTotal; // Reste
-      
-      const selectedMolecules = topMolecules.map((tm: any, i: number): { molecule: any; proportion: number; role: 'tête' | 'cœur' | 'fond' } => {
-        const role = roles[i];
-        let proportion;
-        
-        if (role === 'tête') {
-          proportion = Math.round(teteTotal / teteCount);
-        } else if (role === 'cœur') {
-          proportion = Math.round(coeurTotal / coeurCount);
-        } else {
-          proportion = Math.round(fondTotal / fondCount);
-        }
-        
-        return {
-          molecule: tm.molecule,
-          proportion: Math.max(5, Math.min(40, proportion)), // Entre 5% et 40%
-          role
-        };
-      });
-      
-      // Normaliser pour que la somme = 100%
-      const totalProp = selectedMolecules.reduce((sum: number, sm: any) => sum + sm.proportion, 0);
-      if (totalProp !== 100) {
-        const factor = 100 / totalProp;
-        selectedMolecules.forEach((sm: any) => {
-          sm.proportion = Math.round(sm.proportion * factor);
-        });
-        
-        // Ajuster le dernier pour atteindre exactement 100%
-        const newTotal = selectedMolecules.reduce((sum: number, sm: any) => sum + sm.proportion, 0);
-        selectedMolecules[selectedMolecules.length - 1].proportion += (100 - newTotal);
-      }
+      // Lot N4 (20.12) : plus de proportions inventées (20-35 % de tête,
+      // 35-50 % de cœur, le reste au fond, normalisé à 100 %). Une molécule
+      // ajoutée sans dose a une proportion vide : « dose non documentée ».
+      // Fichier relevé au lot N4 : il n'est monté par aucun routeur.
+      const selectedMolecules = topMolecules.map((tm: any): { molecule: any; proportion: null; role: 'tête' | 'cœur' | 'fond' } => ({
+        molecule: tm.molecule,
+        proportion: null,
+        role: determineRole(tm.molecule),
+      }));
       
       // Insérer les liaisons dans la base de données (si pas en dry run)
       if (!dryRun) {
@@ -181,9 +150,11 @@ export const enrichOrphanRecipes = publicProcedure
             await db.insert(moleculesRecettes).values({
               moleculeId: sm.molecule.id,
               recetteId: recipe.id,
-              proportion: sm.proportion.toString(),
+              proportion: null,
               role: sm.role,
-              notes: 'Auto-généré par enrichissement automatique'
+              notes: 'Auto-généré par enrichissement automatique',
+              // Lot N4b : des molécules tirées de la gamme, une proposition.
+              provenance: PROVENANCE_DE_L_ECRITURE.proposition,
             });
           } catch (err) {
             // Ignorer les doublons

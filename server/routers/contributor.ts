@@ -5,6 +5,7 @@ import { publicProcedure, protectedProcedure, router, adminProcedure } from "../
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL, exists } from "drizzle-orm";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 export const contributorRouter = router({
   findMoleculeDuplicates: adminProcedure
@@ -80,7 +81,8 @@ export const contributorRouter = router({
       if (exists) {
         throw new Error('Cette liaison existe déjà');
       }
-      return db.createPlantMoleculeLink(input);
+      // Lot N4b : un formulaire de l'administration.
+      return db.createPlantMoleculeLink({ ...input, provenance: PROVENANCE_DE_L_ECRITURE.formulaireAdministration });
     }),
   
   // Supprimer une liaison plante-molécule

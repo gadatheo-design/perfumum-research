@@ -98,8 +98,16 @@ describe("migration du lot L2 : sources de Ted", () => {
   });
 
   it("le schéma Drizzle décrit les mêmes tables, avec les mêmes colonnes", () => {
+    // Une migration plus récente peut ajouter une colonne à une de ces tables (lot N4 :
+    // lieux_periodes.parent_id) : le schéma Drizzle la décrit aussi.
+    const ajoutees = new Map<string, string[]>();
+    for (const f of fs.readdirSync(DOSSIER).filter(f => f.endsWith(".sql") && !f.endsWith("-retour.sql") && f > path.basename(MIGRATION))) {
+      for (const m of fs.readFileSync(path.join(DOSSIER, f), "utf8").matchAll(/ALTER TABLE `([a-z_]+)` ADD COLUMN IF NOT EXISTS `([a-z_]+)`/g)) {
+        ajoutees.set(m[1], [...(ajoutees.get(m[1]) ?? []), m[2]]);
+      }
+    }
     const drizzle = Object.fromEntries(tablesDrizzle.map(t => [t.name, t.columns.map(c => c.name).sort()]));
-    const sql = Object.fromEntries(creees.map(t => [t.nom, [...t.colonnes].sort()]));
+    const sql = Object.fromEntries(creees.map(t => [t.nom, [...t.colonnes, ...(ajoutees.get(t.nom) ?? [])].sort()]));
     expect(drizzle).toEqual(sql);
   });
 

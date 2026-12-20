@@ -9,6 +9,8 @@ import { router, publicProcedure, protectedProcedure, adminProcedure } from "../
 import { TRPCError } from "@trpc/server";
 import mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
+import { sqlInt } from "../db/sqlInt";
+import { estPlanteMasquee, etHorsPlantesMasqueesTextePour, masquerPour } from "../db/plantesMasquees";
 
 async function getDb() {
   return getMysqlConnection();
@@ -56,10 +58,40 @@ export interface OlfactiveEmissionByMoleculeRow extends OlfactiveEmissionRow {
   tabac_name: string | null;
 }
 
+/**
+ * Lot N4a (décision 1 de Ted, 20.12) : olfactive_emissions était une copie, faite le 18.03, de
+ * plant_molecules (1 461 lignes), tabac_molecule_links (174), gcms_peaks (65) et
+ * landrace_terpene_profiles (45). Elle est archivée puis vidée (n4-doublons.mjs, partie a) ; les
+ * onglets « GC-MS » des fiches plante et molécule lisent les tables gardées qui portent les
+ * identifiants : plant_molecules et tabac_molecule_links. Les pics de gcms_peaks et les profils
+ * des landraces n'y portent qu'un nom de composé : ils restent sur leurs pages, ils ne sont plus
+ * recopiés ici. Les champs que ces tables ne portent pas (partie, méthode d'extraction et
+ * d'analyse, origine, concentration) sont vides : aucun n'est déduit. Un filtre par méthode
+ * d'analyse ne trouve donc rien. Les écritures (create, delete, importFromCsv) refusent.
+ */
+export const EMISSIONS_TABLE_VIDEE =
+  "olfactive_emissions est vidée (lot N4a) : un couple plante–molécule s'écrit dans plant_molecules, un lien tabac–molécule dans tabac_molecule_links";
+
+const refuserEcriture = (): never => {
+  throw new TRPCError({ code: "PRECONDITION_FAILED", message: EMISSIONS_TABLE_VIDEE });
+};
+
+/** Le pourcentage d'un couple : le typique, sinon la valeur historique (deux colonnes de la base). */
+const POURCENTAGE_DU_COUPLE = "COALESCE(pm.percentage_typical, pm.percentage)";
+
+/** Colonnes d'une émission lue dans plant_molecules (alias pm), dans l'ordre de OlfactiveEmissionRow. */
+const COLONNES_DU_COUPLE = `
+  pm.plant_id, pm.molecule_id,
+  NULL AS plant_part, NULL AS extraction_method,
+  ${POURCENTAGE_DU_COUPLE} AS percentage, pm.percentage_min, pm.percentage_max,
+  NULL AS concentration_ppm, NULL AS concentration_unit,
+  NULL AS analysis_method, pm.source AS analysis_source, NULL AS geographic_origin,
+  CAST(pm.role AS CHAR) AS role, pm.is_signature, pm.notes, 'plant_molecules' AS source_table`;
+
 export const olfactiveEmissionsRouter = router({
 
   /**
-   * Récupérer les émissions d'une plante (onglet GC-MS dans la fiche plante)
+   * Les molécules d'une plante (onglet GC-MS de la fiche plante) : plant_molecules, par pages.
    */
   getByPlant: publicProcedure
     .input(z.object({
@@ -69,68 +101,50 @@ export const olfactiveEmissionsRouter = router({
       role: z.enum(["majeur", "secondaire", "trace", "variable", "signature"]).optional(),
       analysisMethod: z.enum(["gc_ms", "gc_fid", "hplc", "rnm", "headspace_gcms", "spme_gcms", "autre"]).optional(),
     }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      const vide = { emissions: [] as OlfactiveEmissionByPlantRow[], total: 0 };
+      // Aucune méthode d'analyse n'est enregistrée dans plant_molecules.
+      if (input.analysisMethod) return vide;
+      if (masquerPour(ctx.user) && (await estPlanteMasquee(input.plantId))) return vide;
+      const limit = sqlInt(input.limit, { min: 1, max: 200 });
+      const offset = sqlInt(input.offset, { min: 0, max: 1_000_000 });
       const conn = await getDb();
       try {
-        let where = "oe.plant_id = ?";
+        let where = "pm.plant_id = ?";
         const params: unknown[] = [input.plantId];
-
-        if (input.role) {
-          where += " AND oe.role = ?";
+        if (input.role === "signature") where += " AND pm.is_signature = 1";
+        else if (input.role) {
+          where += " AND pm.role = ?";
           params.push(input.role);
-        }
-        if (input.analysisMethod) {
-          where += " AND oe.analysis_method = ?";
-          params.push(input.analysisMethod);
         }
 
         const [rows] = await conn.execute<mysql.RowDataPacket[]>(`
-          SELECT 
-            oe.id,
-            oe.plant_id,
-            oe.molecule_id,
-            oe.plant_part,
-            oe.extraction_method,
-            oe.percentage,
-            oe.percentage_min,
-            oe.percentage_max,
-            oe.concentration_ppm,
-            oe.concentration_unit,
-            oe.analysis_method,
-            oe.analysis_source,
-            oe.geographic_origin,
-            oe.role,
-            oe.is_signature,
-            oe.notes,
-            oe.source_table,
-            m.name as molecule_name,
+          SELECT
+            pm.molecule_id AS id, ${COLONNES_DU_COUPLE},
+            m.name AS molecule_name,
             m.cas_number,
             m.formula,
-            m.chemicalFamily as chemical_family
-          FROM olfactive_emissions oe
-          LEFT JOIN molecules m ON oe.molecule_id = m.id
+            m.chemicalFamily AS chemical_family
+          FROM plant_molecules pm
+          JOIN molecules m ON m.id = pm.molecule_id
           WHERE ${where}
-          ORDER BY 
-            CASE oe.role 
-              WHEN 'signature' THEN 1 
-              WHEN 'majeur' THEN 2 
-              WHEN 'secondaire' THEN 3 
-              WHEN 'variable' THEN 4 
-              WHEN 'trace' THEN 5 
-              ELSE 6 
-            END,
-            oe.percentage DESC
-          LIMIT ${Number(input.limit)} OFFSET ${Number(input.offset)}
+          ORDER BY
+            COALESCE(pm.role = 'fumée', 0),
+            pm.is_signature DESC,
+            ${POURCENTAGE_DU_COUPLE} IS NULL,
+            ${POURCENTAGE_DU_COUPLE} DESC,
+            pm.molecule_id
+          LIMIT ${limit} OFFSET ${offset}
         `, params);
 
         const [countRow] = await conn.execute<mysql.RowDataPacket[]>(
-          `SELECT COUNT(*) as total FROM olfactive_emissions oe WHERE ${where}`,
+          `SELECT COUNT(*) AS total FROM plant_molecules pm JOIN molecules m ON m.id = pm.molecule_id WHERE ${where}`,
           params
         );
 
         return {
           emissions: rows as unknown as OlfactiveEmissionByPlantRow[],
-          total: (countRow[0] as { total: number }).total,
+          total: Number((countRow[0] as { total: number }).total),
         };
       } finally {
         await conn.end();
@@ -138,7 +152,9 @@ export const olfactiveEmissionsRouter = router({
     }),
 
   /**
-   * Récupérer les émissions d'une molécule (onglet GC-MS dans la fiche molécule)
+   * Les plantes et les tabacs d'une molécule (onglet GC-MS de la fiche molécule) :
+   * plant_molecules (sans les plantes masquées pour un visiteur) et tabac_molecule_links. Une
+   * ligne de tabac a pour identifiant l'opposé de celui du tabac (clé d'affichage unique).
    */
   getByMolecule: publicProcedure
     .input(z.object({
@@ -146,49 +162,49 @@ export const olfactiveEmissionsRouter = router({
       limit: z.number().min(1).max(200).default(50),
       offset: z.number().min(0).default(0),
     }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      const limit = sqlInt(input.limit, { min: 1, max: 200 });
+      const offset = sqlInt(input.offset, { min: 0, max: 1_000_000 });
+      const horsMasquees = await etHorsPlantesMasqueesTextePour(ctx.user, "pm.plant_id");
       const conn = await getDb();
       try {
         const [rows] = await conn.execute<mysql.RowDataPacket[]>(`
-          SELECT 
-            oe.id,
-            oe.plant_id,
-            oe.molecule_id,
-            oe.tabac_id,
-            oe.plant_part,
-            oe.extraction_method,
-            oe.percentage,
-            oe.percentage_min,
-            oe.percentage_max,
-            oe.concentration_ppm,
-            oe.concentration_unit,
-            oe.analysis_method,
-            oe.analysis_source,
-            oe.geographic_origin,
-            oe.role,
-            oe.is_signature,
-            oe.notes,
-            oe.source_table,
-            p.name as plant_name,
-            p.latin_name,
-            p.family as plant_family,
-            t.name as tabac_name
-          FROM olfactive_emissions oe
-          LEFT JOIN plants p ON oe.plant_id = p.id
-          LEFT JOIN tabacs t ON oe.tabac_id = t.id
-          WHERE oe.molecule_id = ?
-          ORDER BY oe.percentage DESC, oe.is_signature DESC
-          LIMIT ${Number(input.limit)} OFFSET ${Number(input.offset)}
-        `, [input.moleculeId]);
+          SELECT * FROM (
+            SELECT
+              pm.plant_id AS id, ${COLONNES_DU_COUPLE},
+              NULL AS tabac_id,
+              p.name AS plant_name, p.latin_name, p.family AS plant_family, NULL AS tabac_name
+            FROM plant_molecules pm
+            JOIN plants p ON p.id = pm.plant_id
+            WHERE pm.molecule_id = ?${horsMasquees}
+            UNION ALL
+            SELECT
+              -tml.tabac_id AS id, NULL AS plant_id, tml.molecule_id,
+              NULL AS plant_part, NULL AS extraction_method,
+              NULL AS percentage, NULL AS percentage_min, NULL AS percentage_max,
+              NULL AS concentration_ppm, NULL AS concentration_unit,
+              NULL AS analysis_method, NULL AS analysis_source, NULL AS geographic_origin,
+              NULL AS role, 0 AS is_signature, tml.notes, 'tabac_molecule_links' AS source_table,
+              tml.tabac_id,
+              NULL AS plant_name, NULL AS latin_name, NULL AS plant_family, t.name AS tabac_name
+            FROM tabac_molecule_links tml
+            JOIN tabacs t ON t.id = tml.tabac_id
+            WHERE tml.molecule_id = ?
+          ) e
+          ORDER BY e.is_signature DESC, e.percentage IS NULL, e.percentage DESC, e.source_table, e.id
+          LIMIT ${limit} OFFSET ${offset}
+        `, [input.moleculeId, input.moleculeId]);
 
         const [countRow] = await conn.execute<mysql.RowDataPacket[]>(
-          `SELECT COUNT(*) as total FROM olfactive_emissions WHERE molecule_id = ?`,
-          [input.moleculeId]
+          `SELECT
+             (SELECT COUNT(*) FROM plant_molecules pm JOIN plants p ON p.id = pm.plant_id WHERE pm.molecule_id = ?${horsMasquees})
+           + (SELECT COUNT(*) FROM tabac_molecule_links tml JOIN tabacs t ON t.id = tml.tabac_id WHERE tml.molecule_id = ?) AS total`,
+          [input.moleculeId, input.moleculeId]
         );
 
         return {
           emissions: rows as unknown as OlfactiveEmissionByMoleculeRow[],
-          total: (countRow[0] as { total: number }).total,
+          total: Number((countRow[0] as { total: number }).total),
         };
       } finally {
         await conn.end();
@@ -199,51 +215,42 @@ export const olfactiveEmissionsRouter = router({
    * Statistiques globales des émissions (pour la page NOSE/admin)
    */
   getStats: adminProcedure.query(async () => {
+    // Lot N4a : les tables gardées (plant_molecules, tabac_molecule_links), plus la copie vidée.
     const conn = await getDb();
     try {
-      const [total] = await conn.execute<mysql.RowDataPacket[]>(
-        "SELECT COUNT(*) as n FROM olfactive_emissions"
-      );
-      const [withPercentage] = await conn.execute<mysql.RowDataPacket[]>(
-        "SELECT COUNT(*) as n FROM olfactive_emissions WHERE percentage IS NOT NULL"
-      );
-      const [withMolecule] = await conn.execute<mysql.RowDataPacket[]>(
-        "SELECT COUNT(*) as n FROM olfactive_emissions WHERE molecule_id IS NOT NULL"
-      );
-      const [byMethod] = await conn.execute<mysql.RowDataPacket[]>(`
-        SELECT analysis_method, COUNT(*) as n 
-        FROM olfactive_emissions 
-        GROUP BY analysis_method 
-        ORDER BY n DESC
-      `);
+      const nombre = async (requete: string) => {
+        const [r] = await conn.execute<mysql.RowDataPacket[]>(requete);
+        return Number((r[0] as { n: number }).n);
+      };
+      const couples = await nombre("SELECT COUNT(*) AS n FROM plant_molecules");
+      const tabacs = await nombre("SELECT COUNT(*) AS n FROM tabac_molecule_links");
+      const avecPourcentage = await nombre(`SELECT COUNT(*) AS n FROM plant_molecules pm WHERE ${POURCENTAGE_DU_COUPLE} IS NOT NULL`);
       const [byRole] = await conn.execute<mysql.RowDataPacket[]>(`
-        SELECT role, COUNT(*) as n 
-        FROM olfactive_emissions 
-        GROUP BY role 
-        ORDER BY n DESC
-      `);
-      const [bySource] = await conn.execute<mysql.RowDataPacket[]>(`
-        SELECT source_table, COUNT(*) as n 
-        FROM olfactive_emissions 
-        GROUP BY source_table 
+        SELECT CAST(role AS CHAR) AS role, COUNT(*) AS n
+        FROM plant_molecules
+        GROUP BY CAST(role AS CHAR)
         ORDER BY n DESC
       `);
       const [topMolecules] = await conn.execute<mysql.RowDataPacket[]>(`
-        SELECT m.name, m.id, COUNT(oe.id) as occurrences, AVG(oe.percentage) as avg_pct
-        FROM olfactive_emissions oe
-        JOIN molecules m ON oe.molecule_id = m.id
+        SELECT m.name, m.id, COUNT(*) AS occurrences, AVG(${POURCENTAGE_DU_COUPLE}) AS avg_pct
+        FROM plant_molecules pm
+        JOIN molecules m ON pm.molecule_id = m.id
         GROUP BY m.id, m.name
         ORDER BY occurrences DESC
         LIMIT 10
       `);
 
       return {
-        total: (total[0] as { n: number }).n,
-        withPercentage: (withPercentage[0] as { n: number }).n,
-        withMolecule: (withMolecule[0] as { n: number }).n,
-        byMethod,
+        total: couples + tabacs,
+        withPercentage: avecPourcentage,
+        withMolecule: couples + tabacs,
+        // Aucune méthode d'analyse n'est enregistrée dans les tables gardées.
+        byMethod: [] as mysql.RowDataPacket[],
         byRole,
-        bySource,
+        bySource: [
+          { source_table: "plant_molecules", n: couples },
+          { source_table: "tabac_molecule_links", n: tabacs },
+        ],
         topMolecules,
       };
     } finally {
@@ -272,38 +279,9 @@ export const olfactiveEmissionsRouter = router({
       isSignature: z.boolean().default(false),
       notes: z.string().optional(),
     }))
-    .mutation(async ({ input, ctx }) => {
-      if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
-      const conn = await getDb();
-      try {
-        const [result] = await conn.execute<mysql.ResultSetHeader>(`
-          INSERT INTO olfactive_emissions 
-            (plant_id, molecule_id, tabac_id, plant_part, extraction_method,
-             percentage, percentage_min, percentage_max, concentration_ppm,
-             analysis_method, analysis_source, geographic_origin,
-             role, is_signature, notes, source_table)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'manual')
-        `, [
-          input.plantId ?? null,
-          input.moleculeId ?? null,
-          input.tabacId ?? null,
-          input.plantPart ?? null,
-          input.extractionMethod ?? null,
-          input.percentage ?? null,
-          input.percentageMin ?? null,
-          input.percentageMax ?? null,
-          input.concentrationPpm ?? null,
-          input.analysisMethod ?? null,
-          input.analysisSource ?? null,
-          input.geographicOrigin ?? null,
-          input.role ?? null,
-          input.isSignature ? 1 : 0,
-          input.notes ?? null,
-        ]);
-        return { id: result.insertId };
-      } finally {
-        await conn.end();
-      }
+    .mutation(async () => {
+      // Lot N4a : olfactive_emissions est vidée ; plus aucune écriture.
+      return refuserEcriture();
     }),
 
   /**
@@ -311,15 +289,9 @@ export const olfactiveEmissionsRouter = router({
    */
   delete: protectedProcedure
     .input(z.object({ id: z.number() }))
-    .mutation(async ({ input, ctx }) => {
+    .mutation(async ({ ctx }) => {
       if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
-      const conn = await getDb();
-      try {
-        await conn.execute("DELETE FROM olfactive_emissions WHERE id = ?", [input.id]);
-        return { success: true };
-      } finally {
-        await conn.end();
-      }
+      return refuserEcriture();
     }),
 
   importFromCsv: adminProcedure
@@ -339,55 +311,8 @@ export const olfactiveEmissionsRouter = router({
       })),
       overwrite: z.boolean().default(false),
     }))
-    .mutation(async ({ input, ctx }) => {
-      if (ctx.user.role !== "admin") throw new TRPCError({ code: "FORBIDDEN" });
-      const conn = await getDb();
-      let created = 0, skipped = 0, errors = 0;
-      try {
-        for (const row of input.rows) {
-          try {
-            const plantId = row.plant_id ? parseInt(row.plant_id) : null;
-            const moleculeId = row.molecule_id ? parseInt(row.molecule_id) : null;
-            if (!plantId && !moleculeId) { skipped++; continue; }
-
-            // Check doublon
-            const [existing] = await conn.execute(
-              "SELECT id FROM olfactive_emissions WHERE plant_id <=> ? AND molecule_id <=> ? AND extraction_method <=> ? AND plant_part <=> ? LIMIT 1",
-              [plantId, moleculeId, row.extraction_method || null, row.plant_part || null]
-            ) as any[];
-            if (existing.length > 0 && !input.overwrite) { skipped++; continue; }
-            if (existing.length > 0 && input.overwrite) {
-              await conn.execute(
-                `UPDATE olfactive_emissions SET percentage = ?, role = ?, analysis_method = ?, analysis_source = ?, geographic_origin = ?, notes = ?, is_signature = ? WHERE id = ?`,
-                [
-                  row.percentage ? parseFloat(row.percentage) : null,
-                  row.role || null, row.analysis_method || null, row.analysis_source || null,
-                  row.geographic_origin || null, row.notes || null,
-                  row.is_signature === "true" ? 1 : 0,
-                  existing[0].id
-                ]
-              );
-              created++;
-            } else {
-              await conn.execute(
-                `INSERT INTO olfactive_emissions (plant_id, molecule_id, plant_part, extraction_method, percentage, role, analysis_method, analysis_source, geographic_origin, notes, is_signature, source_table) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'csv_import')`,
-                [
-                  plantId, moleculeId, row.plant_part || null, row.extraction_method || null,
-                  row.percentage ? parseFloat(row.percentage) : null,
-                  row.role || null, row.analysis_method || null, row.analysis_source || null,
-                  row.geographic_origin || null, row.notes || null,
-                  row.is_signature === "true" ? 1 : 0
-                ]
-              );
-              created++;
-            }
-          } catch (e) {
-            errors++;
-          }
-        }
-        return { created, skipped, errors };
-      } finally {
-        await conn.end();
-      }
+    .mutation(async (): Promise<{ created: number; skipped: number; errors: number }> => {
+      // Lot N4a : olfactive_emissions est vidée ; plus aucune écriture.
+      return refuserEcriture();
     }),
 });

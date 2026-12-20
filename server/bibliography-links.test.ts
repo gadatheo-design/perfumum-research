@@ -166,7 +166,6 @@ describe("bibliography.linkToAxis", () => {
 describe("referenceCitations", () => {
   let testBibId1: number | null = null;
   let testBibId2: number | null = null;
-  let testCitationId: number | null = null;
 
   beforeAll(async () => {
     const ctx = createAuthContext();
@@ -198,7 +197,12 @@ describe("referenceCitations", () => {
     expect(Array.isArray(result.citations)).toBe(true);
   });
 
-  it("creates a citation between two references", async () => {
+  // Depuis le lot N4a, les citations entre fiches se lisent dans
+  // bibliography_cross_citations (Crossref, OpenAlex) ; reference_citations,
+  // vidée par n4-doublons.mjs, ne reçoit plus rien : créer, vérifier et
+  // supprimer refusent (PRECONDITION_FAILED). Sans base, la procédure ne va pas
+  // jusque-là : le cas n'est joué qu'avec des fiches.
+  it("refuses to create, verify or delete a citation (lot N4a)", async () => {
     if (!testBibId1 || !testBibId2) {
       console.log("Missing test data, skipping test");
       return;
@@ -207,50 +211,17 @@ describe("referenceCitations", () => {
     const ctx = createAuthContext();
     const caller = appRouter.createCaller(ctx);
 
-    const result = await caller.referenceCitations.create({
-      citingId: testBibId1,
-      citedId: testBibId2,
-      citationType: "direct",
-      weight: 1,
-      context: "Test citation context",
-    });
-
-    expect(result).toHaveProperty("id");
-    expect(result.citingId).toBe(testBibId1);
-    expect(result.citedId).toBe(testBibId2);
-    expect(result.citationType).toBe("direct");
-
-    testCitationId = result.id;
-  });
-
-  it("verifies a citation", async () => {
-    if (!testCitationId) {
-      console.log("Missing test citation, skipping test");
-      return;
-    }
-
-    const ctx = createAuthContext();
-    const caller = appRouter.createCaller(ctx);
-
-    const result = await caller.referenceCitations.verify(testCitationId);
-
-    expect(result.verified).toBe(true);
-    expect(result.verifiedAt).toBeTruthy();
-  });
-
-  it("deletes a citation", async () => {
-    if (!testCitationId) {
-      console.log("Missing test citation, skipping test");
-      return;
-    }
-
-    const ctx = createAuthContext();
-    const caller = appRouter.createCaller(ctx);
-
-    const result = await caller.referenceCitations.delete(testCitationId);
-
-    // La suppression retourne true ou un objet avec success
-    expect(result === true || result?.success === true).toBe(true);
+    await expect(
+      caller.referenceCitations.create({
+        citingId: testBibId1,
+        citedId: testBibId2,
+        citationType: "direct",
+        weight: 1,
+        context: "Test citation context",
+      })
+    ).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+    await expect(caller.referenceCitations.verify(1)).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+    await expect(caller.referenceCitations.delete(1)).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
   });
 
   it("requires authentication to create citations", async () => {

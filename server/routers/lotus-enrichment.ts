@@ -24,6 +24,7 @@ import { getDb } from "../db/core";
 import { plants, molecules, plantMolecules } from "../../drizzle/schema";
 import { and, count, eq, inArray, isNull, like, or, sql } from 'drizzle-orm';
 import { sparqlQuery } from "../utils/sparql";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONSTANTS
@@ -362,6 +363,8 @@ export const lotusEnrichmentRouter = router({
         role: input.role,
         source: `LOTUS/Wikidata (${input.wikidataQid})`,
         notes: `Importé depuis LOTUS le ${new Date().toLocaleDateString("fr-FR")}`,
+        // Lot N4b : une application de LOTUS.
+        provenance: PROVENANCE_DE_L_ECRITURE.lotus,
       });
 
       return {
@@ -826,6 +829,7 @@ export const lotusEnrichmentRouter = router({
               role: input.defaultRole,
               source: `LOTUS/Wikidata (${compound.wikidataQid})`,
               notes: `Import batch genre ${genus} — ${new Date().toLocaleDateString("fr-FR")}`,
+              provenance: PROVENANCE_DE_L_ECRITURE.lotus,
             });
             linked++;
             totalLinked++;

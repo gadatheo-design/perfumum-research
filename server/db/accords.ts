@@ -55,9 +55,7 @@ import {
   ExperimentalAccord,
   synergies,
   Synergie,
-  terpeneSynergies,
   userNotes,
-  TerpeneSynergy,
   sharedCollections,
   moleculeNotes,
   citations,
@@ -255,6 +253,8 @@ import { getMatiereById } from './materials';
 import { ENV } from '../_core/env';
 import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiveTerm, getDictionaryStats } from '../../shared/olfactiveSynonyms';
 import { expandWithScientificNames, getScientificDictionaryStats } from '../../shared/botanicalLatinNames';
+import { comparerNaturel } from '../../shared/ordreNaturel';
+import { cleTypeSynergie, type TypeSynergie } from '../../shared/typeSynergie';
 
 
 // ====================================================================
@@ -422,35 +422,63 @@ export async function getSynergiesStats() {
 // TERPENE SYNERGIES
 // ============================================================================
 
-export async function getAllTerpeneSynergies(): Promise<TerpeneSynergy[]> {
+// Lot N4 : terpene_synergies est archivée et vidée ; ses synergies sont dans molecule_synergies
+// (sans type, la description reprenant ses notes). Ces deux lectures gardent leur nom et lisent
+// molecule_synergies seule. La note de compatibilité (0 à 100) n'est plus rendue : une page montre
+// le type de la synergie (ou « type non précisé », shared/typeSynergie.ts) et sa description.
+
+/** Une synergie entre deux molécules, telle que la rendent les lectures (aucune note). */
+export type SynergieEntreMolecules = {
+  id: number;
+  molecule1Id: number;
+  molecule2Id: number;
+  /** `null` : type non précisé (synergie reprise de terpene_synergies). */
+  type: TypeSynergie | null;
+  description: string;
+  chemicalMechanism: string | null;
+  applications: string | null;
+};
+
+const colonnesSynergie = {
+  id: moleculeSynergies.id,
+  molecule1Id: moleculeSynergies.molecule1Id,
+  molecule2Id: moleculeSynergies.molecule2Id,
+  type: moleculeSynergies.type,
+  description: moleculeSynergies.description,
+  chemicalMechanism: moleculeSynergies.chemicalMechanism,
+  applications: moleculeSynergies.applications,
+};
+
+export async function getAllTerpeneSynergies(): Promise<SynergieEntreMolecules[]> {
   const db = await getDb();
   if (!db) return [];
   return await db
-    .select()
-    .from(terpeneSynergies)
-    .orderBy(terpeneSynergies.terpene1Id, terpeneSynergies.terpene2Id);
+    .select(colonnesSynergie)
+    .from(moleculeSynergies)
+    .orderBy(moleculeSynergies.molecule1Id, moleculeSynergies.molecule2Id);
 }
 
-export async function getTerpeneSynergyByPair(terpene1Id: number, terpene2Id: number): Promise<TerpeneSynergy | null> {
+export async function getTerpeneSynergyByPair(terpene1Id: number, terpene2Id: number): Promise<SynergieEntreMolecules | null> {
   const db = await getDb();
   if (!db) return null;
   
   // Essayer dans les deux sens (t1-t2 ou t2-t1)
   const result = await db
-    .select()
-    .from(terpeneSynergies)
+    .select(colonnesSynergie)
+    .from(moleculeSynergies)
     .where(
       or(
         and(
-          eq(terpeneSynergies.terpene1Id, terpene1Id),
-          eq(terpeneSynergies.terpene2Id, terpene2Id)
+          eq(moleculeSynergies.molecule1Id, terpene1Id),
+          eq(moleculeSynergies.molecule2Id, terpene2Id)
         ),
         and(
-          eq(terpeneSynergies.terpene1Id, terpene2Id),
-          eq(terpeneSynergies.terpene2Id, terpene1Id)
+          eq(moleculeSynergies.molecule1Id, terpene2Id),
+          eq(moleculeSynergies.molecule2Id, terpene1Id)
         )
       )
     )
+    .orderBy(moleculeSynergies.id)
     .limit(1);
   
   return result[0] || null;
@@ -816,18 +844,7 @@ export async function getMolecularSynergiesGraphVisualization() {
   const db = await getDb();
   if (!db) return { nodes: [], links: [], stats: { totalNodes: 0, totalLinks: 0, byType: {} } };
   
-  // Get all terpene synergies
-  const terpeneSyns = await db
-    .select({
-      id: terpeneSynergies.id,
-      terpene1Id: terpeneSynergies.terpene1Id,
-      terpene2Id: terpeneSynergies.terpene2Id,
-      compatibilityScore: terpeneSynergies.compatibilityScore,
-      synergyNotes: terpeneSynergies.synergyNotes,
-    })
-    .from(terpeneSynergies);
-  
-  // Get all molecule synergies
+  // Lot N4 : une seule table, molecule_synergies (terpene_synergies y a été reportée).
   const molSyns = await db
     .select({
       id: moleculeSynergies.id,
@@ -842,10 +859,6 @@ export async function getMolecularSynergiesGraphVisualization() {
   
   // Collect all molecule IDs
   const moleculeIds = new Set<number>();
-  terpeneSyns.forEach(s => {
-    moleculeIds.add(s.terpene1Id);
-    moleculeIds.add(s.terpene2Id);
-  });
   molSyns.forEach(s => {
     moleculeIds.add(s.molecule1Id);
     moleculeIds.add(s.molecule2Id);
@@ -895,39 +908,19 @@ export async function getMolecularSynergiesGraphVisualization() {
   // Create node map for quick lookup
   const nodeMap = new Map(nodes.map(n => [n.id, n]));
   
-  // Build links from terpene synergies
+  // Build links from molecule synergies.
+  // Lot N4 : aucune note de compatibilité (ni la note de terpene_synergies, ni un 80 par défaut) ;
+  // le type peut être `null` (type non précisé), jamais déduit d'une note.
   const links: Array<{
     id: string;
     source: number;
     target: number;
-    type: string;
-    compatibilityScore: number;
+    type: TypeSynergie | null;
     description: string | null;
     chemicalMechanism: string | null;
     applications: string | null;
   }> = [];
   
-  terpeneSyns.forEach(s => {
-    const sourceNode = nodeMap.get(s.terpene1Id);
-    const targetNode = nodeMap.get(s.terpene2Id);
-    if (sourceNode && targetNode) {
-      sourceNode.connectionCount++;
-      targetNode.connectionCount++;
-      const synergyType = s.compatibilityScore >= 70 ? 'potentialisation' : s.compatibilityScore >= 40 ? 'stabilisation' : 'masquage';
-      links.push({
-        id: `terpene-${s.id}`,
-        source: s.terpene1Id,
-        target: s.terpene2Id,
-        type: synergyType,
-        compatibilityScore: s.compatibilityScore,
-        description: s.synergyNotes,
-        chemicalMechanism: getDefaultChemicalMechanism(synergyType),
-        applications: null,
-      });
-    }
-  });
-  
-  // Build links from molecule synergies
   molSyns.forEach(s => {
     const sourceNode = nodeMap.get(s.molecule1Id);
     const targetNode = nodeMap.get(s.molecule2Id);
@@ -939,18 +932,18 @@ export async function getMolecularSynergiesGraphVisualization() {
         source: s.molecule1Id,
         target: s.molecule2Id,
         type: s.type,
-        compatibilityScore: 80, // Default for molecule synergies
         description: s.description,
-        chemicalMechanism: s.chemicalMechanism || getDefaultChemicalMechanism(s.type),
+        chemicalMechanism: s.chemicalMechanism || (s.type ? getDefaultChemicalMechanism(s.type) : null),
         applications: s.applications,
       });
     }
   });
   
-  // Calculate stats
+  // Calculate stats (une synergie sans type est comptée sous CLE_TYPE_NON_PRECISE)
   const byType: Record<string, number> = {};
   links.forEach(l => {
-    byType[l.type] = (byType[l.type] || 0) + 1;
+    const cle = cleTypeSynergie(l.type);
+    byType[cle] = (byType[cle] || 0) + 1;
   });
   
   return {
@@ -972,20 +965,10 @@ export async function getSynergySuggestionsForMolecules(moleculeIds: number[]) {
   const db = await getDb();
   if (!db || moleculeIds.length === 0) return { selectedIds: moleculeIds, suggestions: [] };
   
-  // Get terpene synergies involving any of the selected molecules
-  const terpeneSyns = await db
-    .select()
-    .from(terpeneSynergies)
-    .where(
-      or(
-        inArray(terpeneSynergies.terpene1Id, moleculeIds),
-        inArray(terpeneSynergies.terpene2Id, moleculeIds)
-      )
-    );
-  
   // Get molecule synergies involving any of the selected molecules
+  // (lot N4 : molecule_synergies seule, terpene_synergies y a été reportée)
   const molSyns = await db
-    .select()
+    .select(colonnesSynergie)
     .from(moleculeSynergies)
     .where(
       or(
@@ -997,15 +980,6 @@ export async function getSynergySuggestionsForMolecules(moleculeIds: number[]) {
   // Collect partner molecule IDs (not in selected list)
   const selectedSet = new Set(moleculeIds);
   const partnerIds = new Set<number>();
-  
-  terpeneSyns.forEach(s => {
-    if (selectedSet.has(s.terpene1Id) && !selectedSet.has(s.terpene2Id)) {
-      partnerIds.add(s.terpene2Id);
-    }
-    if (selectedSet.has(s.terpene2Id) && !selectedSet.has(s.terpene1Id)) {
-      partnerIds.add(s.terpene1Id);
-    }
-  });
   
   molSyns.forEach(s => {
     if (selectedSet.has(s.molecule1Id) && !selectedSet.has(s.molecule2Id)) {
@@ -1040,29 +1014,15 @@ export async function getSynergySuggestionsForMolecules(moleculeIds: number[]) {
   // Build suggestions with synergy details
   const suggestions = partners.map(partner => {
     // Find all synergies with this partner
-    const relevantTerpeneSyns = terpeneSyns.filter(
-      s => (s.terpene1Id === partner.id || s.terpene2Id === partner.id)
-    );
     const relevantMolSyns = molSyns.filter(
       s => (s.molecule1Id === partner.id || s.molecule2Id === partner.id)
     );
     
-    // Get the best synergy info
-    const bestTerpeneSyn = relevantTerpeneSyns.reduce((best, curr) => 
-      !best || (curr.compatibilityScore > best.compatibilityScore) ? curr : best, 
-      null as typeof relevantTerpeneSyns[0] | null
-    );
+    // La première synergie trouvée (lot N4 : plus de « meilleure » note, aucune note n'est lue)
     const bestMolSyn = relevantMolSyns[0];
     
     // Find which selected molecules this partner synergizes with
     const synergyPartners: string[] = [];
-    relevantTerpeneSyns.forEach(s => {
-      const partnerId = s.terpene1Id === partner.id ? s.terpene2Id : s.terpene1Id;
-      const partnerName = selectedNameMap.get(partnerId);
-      if (partnerName && !synergyPartners.includes(partnerName)) {
-        synergyPartners.push(partnerName);
-      }
-    });
     relevantMolSyns.forEach(s => {
       const partnerId = s.molecule1Id === partner.id ? s.molecule2Id : s.molecule1Id;
       const partnerName = selectedNameMap.get(partnerId);
@@ -1079,19 +1039,19 @@ export async function getSynergySuggestionsForMolecules(moleculeIds: number[]) {
         chemicalClass: partner.chemicalClass,
         olfactiveProfile: partner.olfactiveProfile,
       },
-      synergyType: bestMolSyn?.type || (bestTerpeneSyn?.compatibilityScore && bestTerpeneSyn.compatibilityScore >= 70 ? 'potentialisation' : 'stabilisation'),
-      compatibilityScore: bestTerpeneSyn?.compatibilityScore || 75,
-      description: bestMolSyn?.description || bestTerpeneSyn?.synergyNotes || 'Synergie documentée',
-      applications: bestMolSyn?.applications,
+      // Lot N4 : `null` = type non précisé ; aucune note de compatibilité, aucun type déduit.
+      synergyType: bestMolSyn?.type ?? null,
+      description: bestMolSyn?.description ?? null,
+      applications: bestMolSyn?.applications ?? null,
       synergyPartners,
-      synergyCount: relevantTerpeneSyns.length + relevantMolSyns.length,
+      synergyCount: relevantMolSyns.length,
     };
   });
   
-  // Sort by synergy count and compatibility score
+  // Sort by synergy count, then by name (lot N4 : plus de tri par une note inventée)
   const sortedSuggestions = suggestions.sort((a, b) => {
     if (b.synergyCount !== a.synergyCount) return b.synergyCount - a.synergyCount;
-    return b.compatibilityScore - a.compatibilityScore;
+    return comparerNaturel(a.molecule.name, b.molecule.name);
   });
   
   return { selectedIds: moleculeIds, suggestions: sortedSuggestions };

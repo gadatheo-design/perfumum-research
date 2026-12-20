@@ -1,4 +1,5 @@
 import { decimal, index, int, json, mysqlEnum, mysqlTable, primaryKey, text, timestamp, unique, uniqueIndex, varchar, year } from "drizzle-orm/mysql-core";
+import { PROVENANCES } from "../../shared/provenance";
 import { and} from "drizzle-orm";
 
 import { molecules, synergies } from "./molecules";
@@ -63,6 +64,7 @@ export const molecularInteractions = mysqlTable("molecular_interactions", {
   // Metadata
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  provenance: mysqlEnum("provenance", PROVENANCES).default("B").notNull(), // lot N4b
 }, (table) => ({
   sourceCategoryIdx: index("molecular_interactions_source_idx").on(table.sourceCategory),
   synergyTypeIdx: index("molecular_interactions_synergy_idx").on(table.synergyType),
@@ -410,19 +412,27 @@ export type ResearchSource = typeof researchSources.$inferSelect;
 export type InsertResearchSource = typeof researchSources.$inferInsert;
 
 // 11. PYROLYSIS TRANSFORMATIONS
+/**
+ * Lot N4a : la déclaration suit la table réelle (schéma du 14.11 : molécules nommées,
+ * source_molecule et product_molecule), plus les deux identifiants et la provenance ajoutés par
+ * la migration 2026-12-20-lot-n4-relations.sql. L'ancienne déclaration (original_molecule_id,
+ * temperature, duration…) ne décrivait aucune colonne de la base ; aucun code ne la lisait.
+ */
 export const pyrolysisTransformations = mysqlTable("pyrolysis_transformations", {
   id: int("id").autoincrement().primaryKey(),
-  originalMoleculeId: int("original_molecule_id").notNull(),
-  productMoleculeId: int("product_molecule_id").notNull(),
-  temperature: int("temperature"),
-  duration: int("duration"),
-  oxygen: varchar("oxygen", { length: 50 }),
-  yieldPercentage: decimal("yield_percentage"),
-  conditions: text("conditions"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  sourceMolecule: varchar("source_molecule", { length: 255 }).notNull(),
+  productMolecule: varchar("product_molecule", { length: 255 }).notNull(),
+  temperatureRange: varchar("temperature_range", { length: 50 }),
+  mechanism: varchar("mechanism", { length: 100 }),
+  toxicityLevel: mysqlEnum("toxicity_level", ["low", "moderate", "high", "very_high"]),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  sourceMoleculeId: int("source_molecule_id"),
+  productMoleculeId: int("product_molecule_id"),
+  provenance: mysqlEnum("provenance", PROVENANCES).default("B").notNull(),
 }, (table) => ({
-  moleculeIdx: index("pyrolysis_transformations_molecule_idx").on(table.originalMoleculeId),
+  sourceIdx: index("pyrolysis_transformations_source_idx").on(table.sourceMoleculeId),
+  productIdx: index("pyrolysis_transformations_product_idx").on(table.productMoleculeId),
 }));
 
 export type PyrolysisTransformation = typeof pyrolysisTransformations.$inferSelect;

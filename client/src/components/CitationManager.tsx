@@ -38,9 +38,6 @@ import {
   ArrowRight, 
   Search,
   BookOpen,
-  Trash2,
-  CheckCircle,
-  XCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -95,29 +92,6 @@ export function CitationManager({ bibliographyId, bibliographyTitle, onUpdate }:
       onUpdate?.();
       resetForm();
       setIsAddDialogOpen(false);
-    },
-    onError: (error) => {
-      toast.error(`Erreur: ${error.message}`);
-    },
-  });
-
-  const deleteMutation = trpc.referenceCitations.delete.useMutation({
-    onSuccess: () => {
-      toast.success('Citation supprimée');
-      refetchCiting();
-      refetchCited();
-      onUpdate?.();
-    },
-    onError: (error) => {
-      toast.error(`Erreur: ${error.message}`);
-    },
-  });
-
-  const verifyMutation = trpc.referenceCitations.verify.useMutation({
-    onSuccess: () => {
-      toast.success('Citation vérifiée');
-      refetchCiting();
-      refetchCited();
     },
     onError: (error) => {
       toast.error(`Erreur: ${error.message}`);
@@ -188,15 +162,9 @@ export function CitationManager({ bibliographyId, bibliographyTitle, onUpdate }:
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <Badge className={`${citationTypeLabels[citation.citationType]?.color || 'bg-gray-500'} text-white text-xs`}>
-                        {citationTypeLabels[citation.citationType]?.label || citation.citationType}
+                      <Badge variant="outline" className="text-xs">
+                        {citation.dataSource ? `Source : ${citation.dataSource}` : 'Source non précisée'}
                       </Badge>
-                      {citation.verified ? (
-                        <CheckCircle className="h-3 w-3 text-green-500" />
-                      ) : (
-                        <XCircle className="h-3 w-3 text-muted-foreground" />
-                      )}
-                      <span className="text-xs text-muted-foreground">Poids: {citation.weight}</span>
                     </div>
                     <p className="text-sm font-medium truncate">
                       {citation.cited?.title || 'Titre inconnu'}
@@ -204,30 +172,6 @@ export function CitationManager({ bibliographyId, bibliographyTitle, onUpdate }:
                     <p className="text-xs text-muted-foreground">
                       {citation.cited?.authors?.split(',')[0]} ({citation.cited?.year || '?'})
                     </p>
-                  </div>
-                  <div className="flex gap-1">
-                    {!citation.verified && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={() => verifyMutation.mutate(citation.id)}
-                      >
-                        <CheckCircle className="h-4 w-4 text-green-500" />
-                      </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive"
-                      onClick={() => {
-                        if (confirm('Supprimer cette citation ?')) {
-                          deleteMutation.mutate(citation.id);
-                        }
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
                   </div>
                 </div>
               ))}
@@ -261,14 +205,9 @@ export function CitationManager({ bibliographyId, bibliographyTitle, onUpdate }:
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <Badge className={`${citationTypeLabels[citation.citationType]?.color || 'bg-gray-500'} text-white text-xs`}>
-                        {citationTypeLabels[citation.citationType]?.label || citation.citationType}
+                      <Badge variant="outline" className="text-xs">
+                        {citation.dataSource ? `Source : ${citation.dataSource}` : 'Source non précisée'}
                       </Badge>
-                      {citation.verified ? (
-                        <CheckCircle className="h-3 w-3 text-green-500" />
-                      ) : (
-                        <XCircle className="h-3 w-3 text-muted-foreground" />
-                      )}
                     </div>
                     <p className="text-sm font-medium truncate">
                       {citation.citing?.title || 'Titre inconnu'}
@@ -276,20 +215,6 @@ export function CitationManager({ bibliographyId, bibliographyTitle, onUpdate }:
                     <p className="text-xs text-muted-foreground">
                       {citation.citing?.authors?.split(',')[0]} ({citation.citing?.year || '?'})
                     </p>
-                  </div>
-                  <div className="flex gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive"
-                      onClick={() => {
-                        if (confirm('Supprimer cette citation ?')) {
-                          deleteMutation.mutate(citation.id);
-                        }
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
                   </div>
                 </div>
               ))}
@@ -305,11 +230,15 @@ export function CitationManager({ bibliographyId, bibliographyTitle, onUpdate }:
       {/* Bouton pour ajouter une citation */}
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
         <DialogTrigger asChild>
-          <Button className="w-full gap-2">
+          <Button className="w-full gap-2" disabled>
             <Plus className="h-4 w-4" />
             Ajouter une citation croisée
           </Button>
         </DialogTrigger>
+        <p className="text-xs text-muted-foreground">
+          Lecture seule depuis le lot N4 : les citations entre fiches viennent de Crossref et d'OpenAlex
+          (bibliography_cross_citations). L'ajout à la main attend une décision.
+        </p>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Ajouter une citation croisée</DialogTitle>

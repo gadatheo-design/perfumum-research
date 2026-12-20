@@ -3,12 +3,12 @@
  * enregistre entre elles.
  *
  * Jusqu'au 06.12.2026, les liens étaient tirés au hasard à chaque affichage.
- * Ils viennent maintenant des deux tables de composition, réunies comme le
- * fait la fiche recette (server/db/recettes.ts, getRecetteWithRelations) :
- *
- *   - molecules_recettes (proportion en %, rôle) ;
- *   - recette_molecules (proportion, rôle), pour les couples recette-molécule
- *     que la première ne connaît pas.
+ * Ils viennent maintenant de la table de composition que lit la fiche recette
+ * (server/db/recettes.ts, getRecetteWithRelations) : molecules_recettes
+ * (proportion en %, rôle). Jusqu'au lot N4 (20.12), recette_molecules
+ * complétait les couples que la première ne connaissait pas ; elle y a été
+ * reportée (deploy/nettoyage/n4-recettes.mjs) puis vidée. La fusion de deux
+ * listes reste possible ici (`recetteMolecules`, facultatif), pour les tests.
  *
  * Partagé entre le serveur, qui construit le graphe, et la page, qui
  * l'affiche ; testé sans base par server/recipe-network.test.ts.
@@ -80,7 +80,7 @@ function toNumber(value: string | number | null): number | null {
  */
 export function mergeCompositionLinks(
   moleculesRecettes: ReadonlyArray<CompositionRow>,
-  recetteMolecules: ReadonlyArray<CompositionRow>
+  recetteMolecules: ReadonlyArray<CompositionRow> = []
 ): CompositionLink[] {
   const seen = new Set<string>();
   const merged: CompositionLink[] = [];

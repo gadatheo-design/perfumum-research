@@ -49,9 +49,7 @@ import {
   ExperimentalAccord,
   synergies,
   Synergie,
-  terpeneSynergies,
   userNotes,
-  TerpeneSynergy,
   sharedCollections,
   moleculeNotes,
   citations,
@@ -267,6 +265,9 @@ import { enrichMoleculeWithTranslationChEBI } from '../chebi';
 import { ENV } from '../_core/env';
 import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiveTerm, getDictionaryStats } from '../../shared/olfactiveSynonyms';
 import { expandWithScientificNames, getScientificDictionaryStats } from '../../shared/botanicalLatinNames';
+import { comparerNaturel } from '../../shared/ordreNaturel';
+import type { TypeSynergie } from '../../shared/typeSynergie';
+import type { Provenance } from "../../shared/provenance";
 
 
 // ====================================================================
@@ -432,10 +433,13 @@ export async function getMolecularInteractionsBySynergyType(synergyType: string)
     .orderBy(molecularInteractions.name);
 }
 
-export async function createMolecularInteraction(data: InsertMolecularInteraction): Promise<MolecularInteraction | null> {
+/** Lot N4b : `data.provenance` dit qui écrit (V un administrateur, P un autre compte). */
+export async function createMolecularInteraction(
+  data: InsertMolecularInteraction & { provenance: Provenance }
+): Promise<MolecularInteraction | null> {
   const db = await getDb();
   if (!db) return null;
-  const result = await db.insert(molecularInteractions).values(data);
+  const result = await db.insert(molecularInteractions).values({ ...data, provenance: data.provenance });
   const inserted = await db.select().from(molecularInteractions).where(eq(molecularInteractions.id, Number(result[0].insertId)));
   return inserted[0] || null;
 }
@@ -632,13 +636,15 @@ export async function deleteEntourageRule(id: number): Promise<void> {
   await db.delete(entourageRules).where(eq(entourageRules.id, id));
 }
 
-// Generate formulation suggestions based on synergies
+// Generate formulation suggestions based on synergies.
+// Lot N4 : molecule_synergies seule (terpene_synergies y a été reportée) ; aucune note de
+// compatibilité (ni celle de terpene_synergies, ni un 75 par défaut) ; `synergyType` vaut `null`
+// quand le type n'est pas précisé ; ordre : le nom de la molécule.
 export async function generateFormulationSuggestions(baseMoleculeId: number): Promise<{
   baseMolecule: Molecule | null;
   suggestions: Array<{
     molecule: Molecule;
-    synergyType: string;
-    compatibilityScore: number;
+    synergyType: TypeSynergie | null;
     reason: string;
   }>;
 }> {
@@ -649,12 +655,6 @@ export async function generateFormulationSuggestions(baseMoleculeId: number): Pr
   const baseMolecule = await getMoleculeById(baseMoleculeId);
   if (!baseMolecule) return { baseMolecule: null, suggestions: [] };
   
-  // Get all terpene synergies involving this molecule
-  const synergies1 = await db.select().from(terpeneSynergies)
-    .where(eq(terpeneSynergies.terpene1Id, baseMoleculeId));
-  const synergies2 = await db.select().from(terpeneSynergies)
-    .where(eq(terpeneSynergies.terpene2Id, baseMoleculeId));
-  
   // Get all molecule synergies involving this molecule
   const molSynergies1 = await db.select().from(moleculeSynergies)
     .where(eq(moleculeSynergies.molecule1Id, baseMoleculeId));
@@ -663,34 +663,9 @@ export async function generateFormulationSuggestions(baseMoleculeId: number): Pr
   
   const suggestions: Array<{
     molecule: Molecule;
-    synergyType: string;
-    compatibilityScore: number;
+    synergyType: TypeSynergie | null;
     reason: string;
   }> = [];
-  
-  // Process terpene synergies
-  for (const syn of synergies1) {
-    const mol = await getMoleculeById(syn.terpene2Id);
-    if (mol) {
-      suggestions.push({
-        molecule: mol,
-        synergyType: 'terpene',
-        compatibilityScore: syn.compatibilityScore,
-        reason: syn.synergyNotes || 'Synergie terpénique documentée'
-      });
-    }
-  }
-  for (const syn of synergies2) {
-    const mol = await getMoleculeById(syn.terpene1Id);
-    if (mol) {
-      suggestions.push({
-        molecule: mol,
-        synergyType: 'terpene',
-        compatibilityScore: syn.compatibilityScore,
-        reason: syn.synergyNotes || 'Synergie terpénique documentée'
-      });
-    }
-  }
   
   // Process molecule synergies
   for (const syn of molSynergies1) {
@@ -698,8 +673,7 @@ export async function generateFormulationSuggestions(baseMoleculeId: number): Pr
     if (mol) {
       suggestions.push({
         molecule: mol,
-        synergyType: syn.type,
-        compatibilityScore: 75, // Default score for molecule synergies
+        synergyType: syn.type, // Lot N4 : `null` = type non précisé
         reason: syn.description
       });
     }
@@ -709,15 +683,14 @@ export async function generateFormulationSuggestions(baseMoleculeId: number): Pr
     if (mol) {
       suggestions.push({
         molecule: mol,
-        synergyType: syn.type,
-        compatibilityScore: 75,
+        synergyType: syn.type, // Lot N4 : `null` = type non précisé
         reason: syn.description
       });
     }
   }
   
-  // Sort by compatibility score
-  suggestions.sort((a, b) => b.compatibilityScore - a.compatibilityScore);
+  // Sort by name (lot N4 : plus de tri par une note)
+  suggestions.sort((a, b) => comparerNaturel(a.molecule.name, b.molecule.name));
   
   return { baseMolecule, suggestions };
 }

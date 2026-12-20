@@ -243,6 +243,7 @@ import {
   InsertRecetteRawMaterial,
 } from "../../drizzle/schema";
 import { getDb } from './core';
+import { horsPlantesMasquees } from './plantesMasquees';
 
 import { ENV } from '../_core/env';
 import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiveTerm, getDictionaryStats } from '../../shared/olfactiveSynonyms';
@@ -381,7 +382,7 @@ export async function deleteTerroirSpecialty(id: number) {
 // STATISTIQUES GLOBALES
 // ============================================================================
 
-export async function getContentStatistics() {
+export async function getContentStatistics(masquer = false) {
   const db = await getDb();
   if (!db) return null;
   
@@ -390,7 +391,12 @@ export async function getContentStatistics() {
   const totalRawMaterials = await db.select({ count: count() }).from(rawMaterials);
   const totalTerroirs = await db.select({ count: count() }).from(terroirs);
   const totalRecettes = await db.select({ count: count() }).from(recettes);
-  const totalMoleculePlantLinks = await db.select({ count: count() }).from(moleculePlantSources);
+  // Lot N4a : les couples plante–molécule sont dans plant_molecules (molecule_plant_sources,
+  // absorbée, est vidée) ; ceux d'une plante masquée ne sont pas comptés pour un visiteur.
+  const totalMoleculePlantLinks = await db
+    .select({ count: count() })
+    .from(plantMolecules)
+    .where(masquer ? await horsPlantesMasquees(plantMolecules.plantId) : undefined);
   const totalRawMaterialMoleculeLinks = await db.select({ count: count() }).from(rawMaterialMolecules);
   
   return {

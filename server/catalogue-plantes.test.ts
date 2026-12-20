@@ -20,10 +20,16 @@ type Page = { items: Record<string, any>[]; total: number; totalAll: number; lim
 const plants = (appRouter.createCaller(createPublicContext()) as any).plants as {
   catalogue(input?: Record<string, unknown>): Promise<Page>;
   catalogueConservation(input?: Record<string, unknown>): Promise<Page>;
-  catalogueFacets(): Promise<{ total: number; categories: { category: string; count: number }[]; conservation: Record<string, number>; threatened: number }>;
+  catalogueFacets(): Promise<{
+    total: number;
+    categories: { category: string; count: number }[];
+    conservation: Record<string, number>;
+    threatened: number;
+    natures: Record<string, number>;
+  }>;
 };
 
-const COLUMNS = ["name", "latin_name", "family", "origin", "category", "climatic_axis", "conservation_status", "cites_appendix"];
+const COLUMNS = ["name", "latin_name", "family", "origin", "category", "climatic_axis", "conservation_status", "cites_appendix", "nature"];
 const saved = new Map<number, Record<string, unknown>>();
 let count = 0;
 let threatened = 0;
@@ -37,8 +43,8 @@ beforeAll(async () => {
       saved.set(id, rows[0]);
     }
     const update = `UPDATE plants SET ${COLUMNS.map(column => `${column} = ?`).join(", ")} WHERE id = ?`;
-    await connection.query(update, ["Santal-essai", "Santalum fictum", "Santalaceae-essai", "Mysore-essai", "bois", "bois", "VU", "II", 1]);
-    await connection.query(update, ["Agar-essai", "Aquilaria ficta", "Thymelaeaceae-essai", "Assam-essai", "resine", "disparition", "CR", "NONE", 2]);
+    await connection.query(update, ["Santal-essai", "Santalum fictum", "Santalaceae-essai", "Mysore-essai", "bois", "bois", "VU", "II", "espèce", 1]);
+    await connection.query(update, ["Agar-essai", "Aquilaria ficta", "Thymelaeaceae-essai", "Assam-essai", "resine", "disparition", "CR", "NONE", null, 2]);
     const [totals] = (await connection.query(
       "SELECT COUNT(*) AS n, SUM(conservation_status IS NOT NULL AND conservation_status NOT IN ('NE', 'LC')) AS menacees FROM plants"
     )) as unknown as [{ n: number; menacees: number }[]];
@@ -97,9 +103,18 @@ describe("plants.catalogue", () => {
     expect(page.totalAll).toBe(count);
   });
 
+  it("filtre par nature (lot N4b) ; « non-precisee » retient les plantes sans nature", async () => {
+    expect(ids(await plants.catalogue({ search: "-essai", nature: "espèce" }))).toEqual([1]);
+    expect(ids(await plants.catalogue({ search: "-essai", nature: "non-precisee" }))).toEqual([2]);
+    expect(ids(await plants.catalogue({ search: "-essai", nature: "variété" }))).toEqual([]);
+    await expect(plants.catalogue({ nature: "autre" })).rejects.toThrow();
+    const [santal] = (await plants.catalogue({ search: "santal-essai" })).items;
+    expect(santal.nature).toBe("espèce");
+  });
+
   it("ne renvoie que les colonnes d'une carte, et une page pleine pèse moins de 500 Ko", async () => {
     const page = await plants.catalogue({ limit: 200 });
-    const card = ["id", "name", "latinName", "family", "category", "origin", "olfactiveSignature", "chemotypes", "climaticAxis", "botanicalStates", "imageUrl"];
+    const card = ["id", "name", "latinName", "family", "category", "origin", "olfactiveSignature", "chemotypes", "climaticAxis", "botanicalStates", "imageUrl", "nature"];
     for (const item of page.items) expect(Object.keys(item).sort()).toEqual([...card].sort());
     expect(weightOf(page)).toBeLessThan(500 * 1024);
   });
@@ -159,5 +174,9 @@ describe("plants.catalogueFacets", () => {
     expect(Object.values(facets.conservation).reduce((sum, n) => sum + n, 0)).toBe(threatened);
     expect(facets.conservation.CR).toBeGreaterThanOrEqual(1);
     expect(facets.conservation.VU).toBeGreaterThanOrEqual(1);
+    // Lot N4b : les plantes par nature, « non-precisee » pour une plante sans nature.
+    expect(Object.values(facets.natures).reduce((sum, n) => sum + n, 0)).toBe(count);
+    expect(facets.natures["espèce"]).toBeGreaterThanOrEqual(1);
+    expect(facets.natures["non-precisee"]).toBeGreaterThanOrEqual(1);
   });
 });

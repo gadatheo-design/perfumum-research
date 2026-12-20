@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, ArrowRight, Atom, FlaskConical, Leaf, MapPin, Package, Eye } from "lucide-react";
+import { afficherDose } from "@shared/dosesRecette";
 
 // Types pour les différents éléments liés
 type ItemType = "molecule" | "recette" | "plant" | "terroir" | "rawMaterial";
@@ -155,7 +156,8 @@ export function LinkedRecettes({ recettes, isLoading, title = "Recettes utilisan
     name: r.name,
     type: "recette" as const,
     subtitle: r.category || r.description?.slice(0, 50) || undefined,
-    badge: r.proportion ? `${r.proportion}%` : undefined,
+    // Lot N4 : une dose vide s'écrit « dose non documentée », jamais 0 %.
+    badge: "proportion" in r ? afficherDose(r.proportion) : undefined,
   }));
 
   return (

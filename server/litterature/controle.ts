@@ -18,6 +18,7 @@ import { withMysqlConnection } from "../db/mysqlPool";
 import { sqlInt } from "../db/sqlInt";
 import { creerLot, finirLot, Journal, lireReglages, METHODES_L3, requete, texte, TITRE_METHODE, type MethodeL3, type ModeMethode } from "./commun";
 import { SOURCE_PLANT_MOLECULES } from "./lotusEnMasse";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 export const TAILLE_ECHANTILLON = 20;
 export const SEUIL_JUSTESSE = 0.9;
@@ -239,16 +240,26 @@ export async function deciderLien(d: { lienId: number; statut: "validé" | "reje
       const plantId = Number(lien.plant_id);
       const moleculeId = Number(lien.molecule_id);
       if (d.statut === "validé") {
-        const existe = await requete(conn, "SELECT 1 FROM plant_molecules WHERE plant_id = ? AND molecule_id = ?", [plantId, moleculeId]);
-        if (!existe.length) {
+        const [existant] = await requete(conn, "SELECT * FROM plant_molecules WHERE plant_id = ? AND molecule_id = ? FOR UPDATE", [plantId, moleculeId]);
+        if (!existant) {
           const date = new Date().toISOString().slice(0, 10);
-          await conn.query("INSERT INTO plant_molecules (plant_id, molecule_id, source, notes) VALUES (?, ?, ?, ?)", [
+          // Lot N4b : un couple dont le lien est validé par un administrateur porte V.
+          await conn.query("INSERT INTO plant_molecules (plant_id, molecule_id, source, notes, provenance) VALUES (?, ?, ?, ?, ?)", [
             plantId,
             moleculeId,
             SOURCE_PLANT_MOLECULES,
             `Créé par la validation d'un lien du lot L3 (lien ${lien.id}, ${date}) : LOTUS par Wikidata, référence ${texte(lien.reference_wikidata) || "—"}.`,
+            PROVENANCE_DE_L_ECRITURE.formulaireAdministration,
           ]);
           coupleCree = true;
+        } else if (existant.provenance !== undefined && existant.provenance !== "V") {
+          // Le couple existait : il devient validé (V), comme le dit la règle de n4-provenance.mjs.
+          await archiver(conn, "plant_molecules", null, `${plantId}:${moleculeId}`, existant, `${raison} : couple validé (provenance V)`);
+          await conn.query("UPDATE plant_molecules SET provenance = ? WHERE plant_id = ? AND molecule_id = ?", [
+            PROVENANCE_DE_L_ECRITURE.formulaireAdministration,
+            plantId,
+            moleculeId,
+          ]);
         }
       } else if (Number(lien.couple_cree) === 1) {
         coupleOte = (await oterCoupleSiOrphelin(conn, plantId, moleculeId, [Number(lien.id)], `Lien ${lien.id} rejeté`, true)) === "ôté";

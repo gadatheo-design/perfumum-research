@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { formatDecimal } from "@/lib/decimal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -188,9 +189,9 @@ function SearchResults({ searchTerm }: { searchTerm: string }) {
                       </span>
                     </Link>
                   </div>
-                  {result.percentageInOil && (
+                  {result.percentage !== null && result.percentage !== undefined && (
                     <Badge variant="outline">
-                      {result.percentageInOil}%
+                      {formatDecimal(result.percentage, 1)} %
                     </Badge>
                   )}
                 </div>

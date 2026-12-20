@@ -27,6 +27,7 @@ import {
   ENDANGERED_STATUSES,
   EXCLUSIVE_DEFAULT_STATUSES,
   couplesCreesParL3Sql,
+  CITATIONS_ENTRE_FICHES_SQL,
   exclusiveMoleculesSql,
 } from "./db/verifiableQueries";
 
@@ -98,7 +99,14 @@ export interface Statement {
 /** Genre botanique des requêtes par genre (VERIF_GENRE pour en changer). */
 const genus = () => (process.env.VERIF_GENRE ?? "Lavandula").replace(/[^\p{L} -]/gu, "").slice(0, 60) || "Lavandula";
 
-const CITATIONS_LIST: Statement = { sql: "SELECT * FROM reference_citations ORDER BY created_at DESC LIMIT 100" };
+/**
+ * Lot N4a : reference_citations est vidée (deux citations impossibles) ; referenceCitations lit
+ * les citations entre fiches de bibliography_cross_citations, par la requête même de l'application.
+ */
+const CITATIONS_ENTRE_FICHES = `(${CITATIONS_ENTRE_FICHES_SQL}) cc`;
+const CITATIONS_LIST: Statement = {
+  sql: `SELECT cc.* FROM ${CITATIONS_ENTRE_FICHES} ORDER BY cc.fetched_at DESC, cc.id DESC LIMIT 100`,
+};
 const ENTITY_LINKS_ALL: Statement = {
   sql: `SELECT l.id, l.reference_id, l.entity_type, l.entity_id, l.link_type, l.relevance_score, l.notes,
                r.title, r.authors, r.year
@@ -129,7 +137,12 @@ const UNENRICHED_CHEBI: Statement = {
  */
 export function indexQueries(): { label: string; index: string; statement: Statement }[] {
   return [
-    { label: "referenceCitations.list", index: "reference_citations (created_at)", statement: CITATIONS_LIST },
+    {
+      label: "referenceCitations.list",
+      // L'index proposé au lot B visait reference_citations, vidée au lot N4 : sans objet.
+      index: "reference_citations (created_at), sans objet depuis le lot N4",
+      statement: CITATIONS_LIST,
+    },
     { label: "referenceEntityLinks.getAll", index: "reference_entity_links (relevance_score)", statement: ENTITY_LINKS_ALL },
     { label: "phyloBatch.getCoverageReport", index: "plants (latin_name)", statement: plantsOfGenus() },
     { label: "moleculesQid.batchValidateQids", index: "molecules (cas_number), (wikidata_qid)", statement: QIDS_TO_VALIDATE },
@@ -159,18 +172,16 @@ export function timedQueries(): { procedure: string; statements: Statement[] }[]
     {
       procedure: "referenceCitations.getStats",
       statements: [
-        { sql: "SELECT COUNT(*) AS total FROM reference_citations" },
-        { sql: "SELECT citation_type, COUNT(*) AS total FROM reference_citations GROUP BY citation_type" },
-        { sql: "SELECT COUNT(DISTINCT citing_id) AS citing, COUNT(DISTINCT cited_id) AS cited FROM reference_citations" },
-        { sql: "SELECT cited_id, COUNT(*) AS total FROM reference_citations GROUP BY cited_id ORDER BY total DESC LIMIT 10" },
-        { sql: "SELECT citing_id, COUNT(*) AS total FROM reference_citations GROUP BY citing_id ORDER BY total DESC LIMIT 10" },
-        { sql: "SELECT COUNT(*) AS total FROM reference_citations WHERE verified = 1" },
+        { sql: `SELECT COUNT(*) AS total, COUNT(DISTINCT cc.citing_id) AS citing, COUNT(DISTINCT cc.cited_id) AS cited FROM ${CITATIONS_ENTRE_FICHES}` },
+        { sql: `SELECT cc.data_source AS source, COUNT(*) AS n FROM ${CITATIONS_ENTRE_FICHES} GROUP BY cc.data_source ORDER BY n DESC` },
+        { sql: `SELECT cc.cited_id AS id, COUNT(*) AS n FROM ${CITATIONS_ENTRE_FICHES} GROUP BY cc.cited_id ORDER BY n DESC, cc.cited_id LIMIT 10` },
+        { sql: `SELECT cc.citing_id AS id, COUNT(*) AS n FROM ${CITATIONS_ENTRE_FICHES} GROUP BY cc.citing_id ORDER BY n DESC, cc.citing_id LIMIT 10` },
       ],
     },
-    { procedure: "referenceCitations.getGraph", statements: [{ sql: "SELECT * FROM reference_citations" }] },
+    { procedure: "referenceCitations.getGraph", statements: [{ sql: `SELECT cc.* FROM ${CITATIONS_ENTRE_FICHES}` }] },
     {
       procedure: "referenceCitations.list",
-      statements: [{ sql: "SELECT COUNT(*) AS total FROM reference_citations" }, CITATIONS_LIST],
+      statements: [{ sql: `SELECT COUNT(*) AS total FROM ${CITATIONS_ENTRE_FICHES}` }, CITATIONS_LIST],
     },
     { procedure: "referenceEntityLinks.getAll", statements: [ENTITY_LINKS_ALL] },
     { procedure: "moleculesQid.batchValidateQids", statements: [QIDS_TO_VALIDATE] },

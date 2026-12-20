@@ -12,6 +12,7 @@ import { sqlInt, SQL_OFFSET_MAX } from "../db/sqlInt";
 import { estMasquee, etHorsMasquees, idsDesFichesMasquees } from "../db/fichesMasquees";
 import { BIBLIOGRAPHIE_PAGE_DEFAUT, BIBLIOGRAPHIE_PAGE_MAX, TRIS_BIBLIOGRAPHIE } from "../../shared/catalogueBibliographie";
 import { getOpenAlexClient, rebuildAbstract, type OpenAlexWork } from "../_core/openalex";
+import { PROVENANCE_DE_L_ECRITURE, provenanceDuFormulaire } from "../../shared/provenance";
 
 /** Champs lus par les trois procédures publiques qui interrogent OpenAlex (`is_oa` n'est pas un champ de `select=` : il se lit dans `open_access`). */
 const OPENALEX_WORK_FIELDS = ["id", "doi", "title", "display_name", "authorships", "publication_year", "primary_location", "cited_by_count", "open_access"] as const;
@@ -107,9 +108,8 @@ export const bibliographyRouter = router({
         annotation: z.string().optional(),
         pdfUrl: z.string().optional(),
         readStatus: z.enum(['unread', 'reading', 'read', 'to_review']).optional(),
-        linkedMoleculeIds: z.array(z.number()).optional(),
-        linkedPlantIds: z.array(z.number()).optional(),
-        linkedRecetteIds: z.array(z.number()).optional(),
+        // Lot N4a : plus de liens en texte JSON (linked_*_ids) ; une clé envoyée est ignorée.
+        // Les liens d'une fiche passent par bibliography_entity_links.
       }))
       .mutation(async ({ input, ctx }) => {
         return db.createBibliographyEntry({
@@ -145,9 +145,8 @@ export const bibliographyRouter = router({
         notes: z.string().optional(),
         annotation: z.string().optional(),
         readStatus: z.enum(['unread', 'reading', 'read', 'to_review']).optional(),
-        linkedMoleculeIds: z.array(z.number()).optional(),
-        linkedPlantIds: z.array(z.number()).optional(),
-        linkedRecetteIds: z.array(z.number()).optional(),
+        // Lot N4a : plus de liens en texte JSON (linked_*_ids) ; une clé envoyée est ignorée.
+        // Les liens d'une fiche passent par bibliography_entity_links.
       }))
       .mutation(async ({ input }) => {
         const { id, ...data } = input;
@@ -391,8 +390,8 @@ export const bibliographyRouter = router({
               if (plant) {
                 try {
                   await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(
-                    sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-                     VALUES (${ref.id}, 'plant', ${plant.id}, 'primary_source', 75, 'Lié automatiquement par LLM', NOW())`
+                    sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, provenance, created_at)
+                     VALUES (${ref.id}, 'plant', ${plant.id}, 'primary_source', 75, 'Lié automatiquement par LLM', ${PROVENANCE_DE_L_ECRITURE.proposition}, NOW())`
                   );
                   refLinked++;
                 } catch {}
@@ -407,8 +406,8 @@ export const bibliographyRouter = router({
               if (mol) {
                 try {
                   await (dbConn as unknown as {execute:(q:unknown)=>Promise<[Record<string,unknown>[],unknown]>}).execute(
-                    sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-                     VALUES (${ref.id}, 'molecule', ${mol.id}, 'chemical', 75, 'Lié automatiquement par LLM', NOW())`
+                    sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, provenance, created_at)
+                     VALUES (${ref.id}, 'molecule', ${mol.id}, 'chemical', 75, 'Lié automatiquement par LLM', ${PROVENANCE_DE_L_ECRITURE.proposition}, NOW())`
                   );
                   refLinked++;
                 } catch {}
@@ -594,7 +593,7 @@ export const bibliographyRouter = router({
           const linkRows = Array.isArray(linkExists) ? linkExists[0] as Record<string, unknown>[] : [];
           if (linkRows.length === 0) {
             await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
-              sql`INSERT INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at) VALUES (${entryId}, 'molecule', ${moleculeId}, 'chemical', 70, 'Importé depuis PubMed', NOW())`
+              sql`INSERT INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, provenance, created_at) VALUES (${entryId}, 'molecule', ${moleculeId}, 'chemical', 70, 'Importé depuis PubMed', ${PROVENANCE_DE_L_ECRITURE.proposition}, NOW())`
             );
           }
         }
@@ -669,8 +668,8 @@ export const bibliographyRouter = router({
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
         await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
-          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-           VALUES (${input.bibliographyId}, 'recette', ${input.recetteId}, ${input.linkType || 'formulation'}, ${input.relevanceScore || 70}, ${input.notes || ''}, NOW())`
+          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, provenance, created_at)
+           VALUES (${input.bibliographyId}, 'recette', ${input.recetteId}, ${input.linkType || 'formulation'}, ${input.relevanceScore || 70}, ${input.notes || ''}, ${PROVENANCE_DE_L_ECRITURE.formulaireAdministration}, NOW())`
         );
         return { success: true };
       }),
@@ -689,8 +688,8 @@ export const bibliographyRouter = router({
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
         await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
-          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-           VALUES (${input.bibliographyId}, 'terroir', ${input.terroirId}, ${input.linkType || 'geographic'}, ${input.relevanceScore || 70}, ${input.notes || ''}, NOW())`
+          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, provenance, created_at)
+           VALUES (${input.bibliographyId}, 'terroir', ${input.terroirId}, ${input.linkType || 'geographic'}, ${input.relevanceScore || 70}, ${input.notes || ''}, ${PROVENANCE_DE_L_ECRITURE.formulaireAdministration}, NOW())`
         );
         return { success: true };
       }),
@@ -709,8 +708,8 @@ export const bibliographyRouter = router({
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
         await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
-          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-           VALUES (${input.bibliographyId}, 'plant', ${input.plantId}, ${input.linkType || 'primary_source'}, ${input.relevanceScore || 75}, ${input.notes || ''}, NOW())`
+          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, provenance, created_at)
+           VALUES (${input.bibliographyId}, 'plant', ${input.plantId}, ${input.linkType || 'primary_source'}, ${input.relevanceScore || 75}, ${input.notes || ''}, ${PROVENANCE_DE_L_ECRITURE.formulaireAdministration}, NOW())`
         );
         return { success: true };
       }),
@@ -729,8 +728,8 @@ export const bibliographyRouter = router({
         if (!dbConn) throw new Error('DB non disponible');
         const { sql } = await import('drizzle-orm');
         await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
-          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, created_at)
-           VALUES (${input.bibliographyId}, 'molecule', ${input.moleculeId}, ${input.linkType || 'chemical'}, ${input.relevanceScore || 75}, ${input.notes || ''}, NOW())`
+          sql`INSERT IGNORE INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, link_type, relevance_score, notes, provenance, created_at)
+           VALUES (${input.bibliographyId}, 'molecule', ${input.moleculeId}, ${input.linkType || 'chemical'}, ${input.relevanceScore || 75}, ${input.notes || ''}, ${PROVENANCE_DE_L_ECRITURE.formulaireAdministration}, NOW())`
         );
         return { success: true };
       }),
@@ -861,7 +860,8 @@ export const bibliographyRouter = router({
           entityId: z.number(),
         }).optional(),
       }))
-      .mutation(async ({ input }) => {
+      // Lot N4b : le lien vers la fiche choisie : V pour un administrateur, P (proposé) pour un autre compte.
+      .mutation(async ({ input, ctx }) => {
         const dbConn = await db.getDb();
         if (!dbConn) throw new Error("DB non disponible");
         const { sql } = await import("drizzle-orm");
@@ -906,7 +906,7 @@ export const bibliographyRouter = router({
           const linkRows = Array.isArray(linkCheck) ? linkCheck[0] as Record<string, unknown>[] : [];
           if (linkRows.length === 0) {
             await (dbConn as unknown as { execute: (q: unknown) => Promise<unknown> }).execute(
-              sql`INSERT INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, created_at) VALUES (${entryId}, ${entityType}, ${entityId}, NOW())`
+              sql`INSERT INTO bibliography_entity_links (bibliography_id, entity_type, entity_id, provenance, created_at) VALUES (${entryId}, ${entityType}, ${entityId}, ${provenanceDuFormulaire(ctx.user)}, NOW())`
             );
             linked = true;
           }

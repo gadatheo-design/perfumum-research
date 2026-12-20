@@ -3,7 +3,16 @@
  * applique les conditions des anciennes pages, ligne pour ligne.
  */
 import { describe, expect, it } from "vitest";
-import { compareThreatened, isThreatened, matchesPlant, matchesThreatenedPlant, type PlantCatalogueRow } from "../shared/cataloguePlantes";
+import {
+  FILTRES_DE_NATURE,
+  NATURE_NON_PRECISEE,
+  compareThreatened,
+  isThreatened,
+  libelleDeNature,
+  matchesPlant,
+  matchesThreatenedPlant,
+  type PlantCatalogueRow,
+} from "../shared/cataloguePlantes";
 
 const plant = (over: Partial<PlantCatalogueRow> = {}): PlantCatalogueRow => ({
   id: 1,
@@ -15,6 +24,7 @@ const plant = (over: Partial<PlantCatalogueRow> = {}): PlantCatalogueRow => ({
   climaticAxis: "bois",
   conservationStatus: "VU",
   citesAppendix: "II",
+  nature: null,
   ...over,
 });
 
@@ -30,6 +40,23 @@ describe("matchesPlant (page Plantes)", () => {
     expect(matchesPlant(plant(), { category: "fleur" })).toBe(false);
     expect(matchesPlant(plant(), { climaticAxis: "vent" })).toBe(false);
     expect(matchesPlant(plant(), {})).toBe(true);
+  });
+});
+
+describe("nature de la plante (lot N4b, 2.2)", () => {
+  it("filtre par nature ; « non précisée » retient les plantes sans nature", () => {
+    expect(matchesPlant(plant({ nature: "espèce" }), { nature: "espèce" })).toBe(true);
+    expect(matchesPlant(plant({ nature: "variété" }), { nature: "espèce" })).toBe(false);
+    expect(matchesPlant(plant(), { nature: "espèce" })).toBe(false);
+    expect(matchesPlant(plant(), { nature: NATURE_NON_PRECISEE })).toBe(true);
+    expect(matchesPlant(plant({ nature: "matière" }), { nature: NATURE_NON_PRECISEE })).toBe(false);
+    expect(matchesPlant(plant({ nature: "matière" }), {})).toBe(true);
+  });
+
+  it("quatre filtres, chacun avec son libellé", () => {
+    expect([...FILTRES_DE_NATURE]).toEqual(["espèce", "variété", "matière", NATURE_NON_PRECISEE]);
+    expect(FILTRES_DE_NATURE.map(libelleDeNature)).toEqual(["Espèce", "Variété", "Matière première", "Nature non précisée"]);
+    expect(libelleDeNature(null)).toBe("Nature non précisée");
   });
 });
 

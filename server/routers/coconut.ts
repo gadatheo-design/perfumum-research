@@ -13,6 +13,7 @@ import {
   enrichMoleculeWithTranslationCOCONUT 
 } from "../coconut";
 import * as db from "../db";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 /**
  * Croise les organismes LOTUS d'une molécule avec les plantes en base
@@ -90,6 +91,8 @@ async function crossRefLotusOrganisms(
       await db.createPlantMoleculeLink({
         plantId: matchedPlant.id,
         moleculeId,
+        // Lot N4b : un rapprochement par le nom latin ou le seul genre, une proposition.
+        provenance: PROVENANCE_DE_L_ECRITURE.proposition,
       });
       newLinks++;
     } catch (err: unknown) {

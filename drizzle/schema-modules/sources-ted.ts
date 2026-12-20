@@ -231,8 +231,12 @@ export const lieuxPeriodes = mysqlTable("lieux_periodes", {
   importId: int("import_id"),
   creeLe: timestamp("cree_le").defaultNow().notNull(),
   modifieLe: timestamp("modifie_le").defaultNow().onUpdateNow().notNull(),
+  // Le lieu-période qui contient celui-ci (lot N4a, 1.2 g ; migration 2026-12-20-lot-n4-relations.sql).
+  // L'import des notes de Ted ne l'écrit jamais.
+  parentId: int("parent_id"),
 }, table => ({
   cleUq: uniqueIndex("lieux_periodes_cle_uq").on(table.cle),
+  parentIdx: index("lieux_periodes_parent_idx").on(table.parentId),
 }));
 
 export const themeAxe = mysqlTable("theme_axe", {

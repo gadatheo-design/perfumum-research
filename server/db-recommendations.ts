@@ -1,3 +1,4 @@
+import { MOYENNES_RADAR_SQL, PONDERATION_EGALE_SQL } from './db/radarPondere';
 import { getDb } from './db';
 import type { AppDb } from './db/core';
 import { queryRows } from './db/rawQuery';
@@ -21,6 +22,8 @@ export interface RecetteWithRadar {
   avgSpiciness: number;
   avgEarthiness: number;
   moleculeCount: number;
+  /** Lot N4 : une dose manque, la moyenne pondère également (à dire à l'écran). */
+  ponderationEgale: boolean;
 }
 
 // Interface pour une molécule avec son profil radar
@@ -66,30 +69,8 @@ const ALL_RECETTES_RADAR_SQL = `
     r.name,
     r.category,
     r.description,
-    COALESCE(
-      SUM(m.radar_intensity * COALESCE(mr.proportion, 1)) / NULLIF(SUM(COALESCE(mr.proportion, 1)), 0),
-      50
-    ) AS avgIntensity,
-    COALESCE(
-      SUM(m.radar_freshness * COALESCE(mr.proportion, 1)) / NULLIF(SUM(COALESCE(mr.proportion, 1)), 0),
-      50
-    ) AS avgFreshness,
-    COALESCE(
-      SUM(m.radar_warmth * COALESCE(mr.proportion, 1)) / NULLIF(SUM(COALESCE(mr.proportion, 1)), 0),
-      50
-    ) AS avgWarmth,
-    COALESCE(
-      SUM(m.radar_sweetness * COALESCE(mr.proportion, 1)) / NULLIF(SUM(COALESCE(mr.proportion, 1)), 0),
-      50
-    ) AS avgSweetness,
-    COALESCE(
-      SUM(m.radar_spiciness * COALESCE(mr.proportion, 1)) / NULLIF(SUM(COALESCE(mr.proportion, 1)), 0),
-      50
-    ) AS avgSpiciness,
-    COALESCE(
-      SUM(m.radar_earthiness * COALESCE(mr.proportion, 1)) / NULLIF(SUM(COALESCE(mr.proportion, 1)), 0),
-      50
-    ) AS avgEarthiness,
+    ${MOYENNES_RADAR_SQL},
+    ${PONDERATION_EGALE_SQL},
     COUNT(DISTINCT mr.molecule_id) AS moleculeCount
   FROM recettes r
   LEFT JOIN molecules_recettes mr ON mr.recette_id = r.id
@@ -118,6 +99,7 @@ async function getAllRecettesRadarProfiles(db: DbWithClient): Promise<RecetteWit
         avgSpiciness: Math.round(Number(r.avgSpiciness) || 50),
         avgEarthiness: Math.round(Number(r.avgEarthiness) || 50),
         moleculeCount: Number(r.moleculeCount) || 0,
+        ponderationEgale: Number(r.ponderationEgale) === 1,
       }));
     },
     CACHE_TTL.MEDIUM

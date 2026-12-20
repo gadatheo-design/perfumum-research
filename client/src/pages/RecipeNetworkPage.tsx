@@ -76,10 +76,9 @@ export function RecipeNetworkPage() {
             <div className="space-y-1">
               <p>
                 <strong>Liens importés de la base.</strong> Chaque lien est une ligne de composition d'une recette,
-                lue dans les tables <code>molecules_recettes</code> ({network.bySource.molecules_recettes} liens) et{" "}
-                <code>recette_molecules</code> ({network.bySource.recette_molecules} liens de plus, pour les couples
-                que la première ne connaît pas), réunies comme sur la fiche de la recette. L'épaisseur du trait suit
-                la proportion quand elle est enregistrée.
+                lue dans la table <code>molecules_recettes</code> ({network.bySource.molecules_recettes} liens), comme
+                sur la fiche de la recette. L'épaisseur du trait suit la proportion quand elle est enregistrée ; une
+                dose non documentée donne le trait le plus fin.
               </p>
               <p>
                 {network.withComposition.recettes} recette{network.withComposition.recettes > 1 ? "s" : ""} sur{" "}

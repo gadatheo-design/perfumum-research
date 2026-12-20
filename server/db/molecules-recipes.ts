@@ -260,6 +260,7 @@ import { getPlantVarietyById } from './plants';
 import { ENV } from '../_core/env';
 import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiveTerm, getDictionaryStats } from '../../shared/olfactiveSynonyms';
 import { expandWithScientificNames, getScientificDictionaryStats } from '../../shared/botanicalLatinNames';
+import { PROVENANCE_DE_L_ECRITURE, type Provenance } from "../../shared/provenance";
 
 
 // ====================================================================
@@ -308,7 +309,10 @@ export async function getAllMoleculeRecetteRelationships() {
 export async function insertMoleculeRecetteAssociation(
   recetteId: number,
   moleculeId: number,
-  proportion: number,
+  /** Lot N4 : `null` quand la dose n'est pas documentée (jamais une valeur inventée). */
+  proportion: number | null,
+  /** Lot N4b : qui écrit le lien (formulaire d'administration V, proposition P). */
+  provenance: Provenance,
   notes?: string
 ): Promise<boolean> {
   const db = await getDb();
@@ -318,11 +322,13 @@ export async function insertMoleculeRecetteAssociation(
     await db.insert(moleculesRecettes).values({
       recetteId,
       moleculeId,
-      proportion: proportion.toString(),
+      proportion: proportion === null ? null : proportion.toString(),
       notes: notes || 'Auto-généré',
+      provenance,
+      // Un couple déjà en base garde sa provenance.
     }).onDuplicateKeyUpdate({
       set: {
-        proportion: proportion.toString(),
+        proportion: proportion === null ? null : proportion.toString(),
         notes: notes || 'Auto-généré',
       }
     });
@@ -333,7 +339,7 @@ export async function insertMoleculeRecetteAssociation(
   }
 }
 export async function batchInsertMoleculeRecetteAssociations(
-  associations: Array<{ recetteId: number; moleculeId: number; proportion: number; notes?: string }>
+  associations: Array<{ recetteId: number; moleculeId: number; proportion: number | null; provenance: Provenance; notes?: string }>
 ): Promise<{ success: number; failed: number }> {
   const db = await getDb();
   if (!db) return { success: 0, failed: associations.length };
@@ -346,6 +352,7 @@ export async function batchInsertMoleculeRecetteAssociations(
       assoc.recetteId,
       assoc.moleculeId,
       assoc.proportion,
+      assoc.provenance,
       assoc.notes
     );
     if (result) success++;
@@ -465,12 +472,15 @@ export async function enrichGammeAssociations(gamme: 'volcanique' | 'glaciaire' 
     
     for (let i = 0; i < numMolecules; i++) {
       const mol = shuffled[i];
-      const proportion = 15 + Math.floor(Math.random() * 30); // 15-45%
+      // Lot N4 : plus de proportion tirée au hasard (15-45 %) : la dose reste non documentée.
+      const proportion = null;
       
       const success = await insertMoleculeRecetteAssociation(
         recette.id,
         mol.id,
         proportion,
+        // Lot N4b : des molécules tirées de la gamme, une proposition.
+        PROVENANCE_DE_L_ECRITURE.proposition,
         `Association ${gamme} auto-générée`
       );
       

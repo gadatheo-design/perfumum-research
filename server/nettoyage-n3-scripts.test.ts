@@ -288,7 +288,8 @@ describe("lot N3a : n3-qid — QID des fiches d'espèce du lot N2, QID retiré d
       expect(await qidDe(conn, MAT_N2_DIFF)).toBe("Q990000999");
       expect(await qidDe(conn, VAR_N2)).toBe("Q990000074");
 
-      const archives = await lignes(conn, "SELECT ligne_id, raison, JSON_UNQUOTE(JSON_EXTRACT(valeurs, '$.wikidata_qid')) AS ancien, JSON_EXTRACT(valeurs, '$.name') AS nom FROM archive_valeurs WHERE origine = 'nettoyage-N3' AND table_nom = 'plants' ORDER BY ligne_id");
+      const archives = await lignes(conn, "SELECT ligne_id, raison, JSON_UNQUOTE(JSON_EXTRACT(valeurs, '$.wikidata_qid')) AS ancien, JSON_EXTRACT(valeurs, '$.name') AS nom FROM archive_valeurs WHERE origine = 'nettoyage-N3' AND table_nom = 'plants' AND JSON_CONTAINS_PATH(valeurs, 'one', '$.wikidata_qid') ORDER BY ligne_id");
+      // Lot N4b : les rattachements et les créations archivent aussi la nature des fiches ({ id, nature }) : pas comptée ici.
       const parLigne = Object.fromEntries(archives.map(a => [Number(a.ligne_id), a]));
       expect(Object.keys(parLigne).map(Number).sort()).toEqual([MAT_OK, MAT_CENT, MAT_EXISTANTE, ESPECE_N2, MAT_N2_EGAL].sort());
       expect(parLigne[MAT_N2_EGAL]).toMatchObject({ raison: RAISON_VIDE, ancien: "Q990000074" });

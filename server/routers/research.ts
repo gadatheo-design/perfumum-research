@@ -9,11 +9,21 @@ import { getDb } from "../db";
 import { sqlLike, sqlLiteral } from "../db/sqlEscape";
 import { sql } from "drizzle-orm";
 import { sqlInt } from "../db/sqlInt";
+import {
+  PROVENANCE_CALCULEE,
+  TITRE_CALCULE,
+  couplesCalcules,
+  recettesDeLaTransformation,
+  refuserImpact,
+  statistiquesCalculees,
+  transformationsDeLaRecette,
+} from "../db/transformationsCalculees";
 
 // Import the tables from schema
 import type { InferSelectModel } from "drizzle-orm";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
-/** Liaisons transformation-recette par page, par défaut et au plus (lot P). */
+/** Couples transformation-recette calculés, par page, par défaut et au plus (lot P, puis lot N4). */
 export const TRANSFORMATION_IMPACTS_PAR_PAGE = 50;
 export const TRANSFORMATION_IMPACTS_MAX = 200;
 
@@ -857,7 +867,7 @@ export const researchRouter = router({
           FROM tps_genes tg
           LEFT JOIN tps_gene_molecules tgm ON tg.id = tgm.tps_gene_id
           LEFT JOIN molecules m ON tgm.molecule_id = m.id
-          LEFT JOIN recette_molecules rm ON m.id = rm.molecule_id
+          LEFT JOIN molecules_recettes rm ON m.id = rm.molecule_id
           LEFT JOIN recettes r ON rm.recette_id = r.id
           WHERE 1=1 ${geneFilter}
           ORDER BY tg.name, m.name, r.name
@@ -878,7 +888,7 @@ export const researchRouter = router({
           FROM tps_genes tg
           LEFT JOIN tps_gene_molecules tgm ON tg.id = tgm.tps_gene_id
           LEFT JOIN molecules m ON tgm.molecule_id = m.id
-          LEFT JOIN recette_molecules rm ON m.id = rm.molecule_id
+          LEFT JOIN molecules_recettes rm ON m.id = rm.molecule_id
           LEFT JOIN recettes r ON rm.recette_id = r.id
         `;
         const [statsResult] = await db.execute(sql.raw(statsQuery)) as unknown as [SqlRow[]];
@@ -1090,7 +1100,7 @@ export const researchRouter = router({
             temperature_min, temperature_max, temperature_optimal,
             yield_percent, olfactory_change_description,
             source_olfactory_notes, product_olfactory_notes,
-            relevance_context, source_reference, notes
+            relevance_context, source_reference, notes, provenance
           ) VALUES (
             ${input.sourceMoleculeName},
             ${input.productMoleculeName},
@@ -1106,7 +1116,8 @@ export const researchRouter = router({
             ${input.productOlfactoryNotes ?? null},
             ${input.relevanceContext},
             ${input.sourceReference ?? null},
-            ${input.notes ?? null}
+            ${input.notes ?? null},
+            ${PROVENANCE_DE_L_ECRITURE.formulaireAdministration}
           )
         `) as unknown as [SqlRow[]];
 
@@ -1145,20 +1156,20 @@ export const researchRouter = router({
   }),
 
   // ============================================================================
-  // TRANSFORMATION RECIPE IMPACTS
+  // TRANSFORMATIONS D'UNE RECETTE, CALCULÉES (lot N4a, 1.4 d)
   // ============================================================================
+  // transformation_recipe_impacts (les mêmes transformations données en masse aux recettes, sans
+  // source) est vidée par deploy/nettoyage/n4-transformations.mjs et n'est plus lue. Ces lectures
+  // calculent : les transformations dont la molécule source est une molécule de la recette
+  // (server/db/transformationsCalculees.ts). Lien « déduit » (D), jamais enregistré.
 
-  /**
-   * Get transformation impacts on recipes
-   */
-  // Une page de liaisons et leur total (lot P, suite du 12.12) : la table
-  // compte 7 458 liaisons dans la vraie base, rendues d'un bloc elles pesaient
-  // 4,3 Mo. La page « Transformations moléculaires » les feuillette.
+  // Une page de couples et leur total (lot P, suite du 12.12 : 50 par défaut, 200 au plus).
   getTransformationRecipeImpacts: publicProcedure
     .input(
       z.object({
         transformationId: z.number().int().positive().optional(),
         recetteId: z.number().int().positive().optional(),
+        // Gardé pour les appels d'avant le lot N4 : aucun degré d'impact n'est calculé, ce filtre ne trouve rien.
         impactType: z.enum(['major', 'moderate', 'minor', 'trace']).optional(),
         limit: z.number().int().min(1).max(TRANSFORMATION_IMPACTS_MAX).default(TRANSFORMATION_IMPACTS_PAR_PAGE),
         offset: z.number().int().min(0).max(1_000_000).default(0),
@@ -1168,208 +1179,54 @@ export const researchRouter = router({
       const limit = input?.limit ?? TRANSFORMATION_IMPACTS_PAR_PAGE;
       const offset = input?.offset ?? 0;
       try {
-        const db = await getDb();
-        if (!db) {
-          return { success: false, impacts: [], total: 0, limit, offset, error: "Database connection failed" };
-        }
-
-        const conditions = [];
-        if (input?.transformationId) conditions.push(sql`tri.transformation_id = ${input.transformationId}`);
-        if (input?.recetteId) conditions.push(sql`tri.recette_id = ${input.recetteId}`);
-        if (input?.impactType) conditions.push(sql`tri.impact_type = ${input.impactType}`);
-        const where = conditions.length > 0 ? sql`WHERE ${sql.join(conditions, sql` AND `)}` : sql``;
-        const from = sql`
-          FROM transformation_recipe_impacts tri
-          JOIN molecular_transformations mt ON tri.transformation_id = mt.id
-          JOIN recettes r ON tri.recette_id = r.id
-          ${where}`;
-
-        const [countRows] = (await db.execute(sql`SELECT COUNT(*) AS total ${from}`)) as unknown as [SqlRow[]];
-        const total = Number(countRows?.[0]?.total ?? 0);
-
-        // Entiers validés, écrits dans la requête : MySQL 8 refuse `LIMIT ?` préparé.
-        const [result] = (await db.execute(sql`
-          SELECT 
-            tri.id,
-            tri.transformation_id,
-            tri.recette_id,
-            tri.impact_type,
-            tri.impact_description,
-            tri.olfactory_contribution,
-            tri.percentage_contribution,
-            tri.temperature_range,
-            tri.notes,
-            tri.source_reference,
-            mt.source_molecule_name,
-            mt.product_molecule_name,
-            mt.transformation_type,
-            mt.temperature_optimal,
-            r.name as recette_name,
-            r.category as recette_category
-          ${from}
-          ORDER BY 
-            CASE tri.impact_type 
-              WHEN 'major' THEN 1 
-              WHEN 'moderate' THEN 2 
-              WHEN 'minor' THEN 3 
-              WHEN 'trace' THEN 4 
-            END,
-            mt.source_molecule_name,
-            tri.id
-          LIMIT ${sql.raw(String(sqlInt(limit, { min: 1, max: TRANSFORMATION_IMPACTS_MAX })))}
-          OFFSET ${sql.raw(String(sqlInt(offset, { min: 0, max: 1_000_000 })))}
-        `)) as unknown as [SqlRow[]];
-
-        const impacts = result as SqlRow[];
-        return { success: true, impacts, total, limit, offset };
+        return await couplesCalcules({
+          transformationId: input?.transformationId,
+          recetteId: input?.recetteId,
+          impactType: input?.impactType,
+          limit,
+          offset,
+        });
       } catch (error: unknown) {
-        console.error("Error getting transformation recipe impacts:", error);
-        return { success: false, impacts: [], total: 0, limit, offset, error: (error instanceof Error ? error.message : String(error)) };
+        console.error("Error computing transformation recipe couples:", error);
+        return { success: false, calcule: true, provenance: PROVENANCE_CALCULEE, impacts: [], total: 0, limit, offset, error: (error instanceof Error ? error.message : String(error)) };
       }
     }),
 
-  /**
-   * Get recipes affected by a specific transformation
-   */
+  /** Les recettes dont une molécule est la source de cette transformation (calculé). */
   getRecipesAffectedByTransformation: publicProcedure
     .input(z.number())
     .query(async ({ input: transformationId }) => {
       try {
-        const db = await getDb();
-        if (!db) {
-          return { success: false, recipes: [], error: "Database connection failed" };
-        }
-
-        const [result] = await db.execute(sql.raw(`
-          SELECT 
-            r.id,
-            r.name,
-            r.category,
-            r.description,
-            tri.impact_type,
-            tri.impact_description,
-            tri.olfactory_contribution
-          FROM recettes r
-          JOIN transformation_recipe_impacts tri ON r.id = tri.recette_id
-          WHERE tri.transformation_id = ${transformationId}
-          ORDER BY 
-            CASE tri.impact_type 
-              WHEN 'major' THEN 1 
-              WHEN 'moderate' THEN 2 
-              WHEN 'minor' THEN 3 
-              WHEN 'trace' THEN 4 
-            END
-        `)) as unknown as [SqlRow[]];
-
-        const recipes = result as SqlRow[];
-        return { success: true, recipes };
+        return await recettesDeLaTransformation(transformationId);
       } catch (error: unknown) {
-        console.error("Error getting recipes affected by transformation:", error);
-        return { success: false, recipes: [], error: (error instanceof Error ? error.message : String(error)) };
+        console.error("Error computing recipes affected by transformation:", error);
+        return { success: false, calcule: true, provenance: PROVENANCE_CALCULEE, recipes: [], error: (error instanceof Error ? error.message : String(error)) };
       }
     }),
 
-  /**
-   * Get transformations affecting a specific recipe
-   */
+  /** Les transformations connues des molécules d'une recette (calculé, 200 au plus, avec le total). */
   getTransformationsAffectingRecipe: publicProcedure
     .input(z.number())
     .query(async ({ input: recetteId }) => {
       try {
-        const db = await getDb();
-        if (!db) {
-          return { success: false, transformations: [], error: "Database connection failed" };
-        }
-
-        const [result] = await db.execute(sql.raw(`
-          SELECT 
-            mt.id,
-            mt.source_molecule_name,
-            mt.product_molecule_name,
-            mt.transformation_type,
-            mt.temperature_optimal,
-            mt.olfactory_change_description,
-            tri.impact_type,
-            tri.impact_description,
-            tri.olfactory_contribution
-          FROM molecular_transformations mt
-          JOIN transformation_recipe_impacts tri ON mt.id = tri.transformation_id
-          WHERE tri.recette_id = ${recetteId}
-          ORDER BY 
-            CASE tri.impact_type 
-              WHEN 'major' THEN 1 
-              WHEN 'moderate' THEN 2 
-              WHEN 'minor' THEN 3 
-              WHEN 'trace' THEN 4 
-            END
-        `)) as unknown as [SqlRow[]];
-
-        const transformations = result as SqlRow[];
-        return { success: true, transformations };
+        return await transformationsDeLaRecette(recetteId);
       } catch (error: unknown) {
-        console.error("Error getting transformations affecting recipe:", error);
-        return { success: false, transformations: [], error: (error instanceof Error ? error.message : String(error)) };
+        console.error("Error computing transformations of recipe:", error);
+        return { success: false, calcule: true, provenance: PROVENANCE_CALCULEE, titre: TITRE_CALCULE, total: 0, transformations: [], error: (error instanceof Error ? error.message : String(error)) };
       }
     }),
 
-  /**
-   * Get impact statistics
-   */
+  /** Statistiques des couples calculés (aucun degré d'impact). */
   getTransformationImpactStats: publicProcedure.query(async () => {
     try {
-      const db = await getDb();
-      if (!db) {
-        return { success: false, stats: null, error: "Database connection failed" };
-      }
-
-      const [impactCounts, topTransformations, topRecipes] = await Promise.all([
-        db.execute(sql.raw(`
-          SELECT impact_type, COUNT(*) as count
-          FROM transformation_recipe_impacts
-          GROUP BY impact_type
-          ORDER BY count DESC
-        `)),
-        db.execute(sql.raw(`
-          SELECT 
-            mt.source_molecule_name,
-            mt.product_molecule_name,
-            COUNT(tri.id) as recipe_count
-          FROM molecular_transformations mt
-          JOIN transformation_recipe_impacts tri ON mt.id = tri.transformation_id
-          GROUP BY mt.id, mt.source_molecule_name, mt.product_molecule_name
-          ORDER BY recipe_count DESC
-          LIMIT 10
-        `)),
-        db.execute(sql.raw(`
-          SELECT 
-            r.name,
-            r.category,
-            COUNT(tri.id) as transformation_count
-          FROM recettes r
-          JOIN transformation_recipe_impacts tri ON r.id = tri.recette_id
-          GROUP BY r.id, r.name, r.category
-          ORDER BY transformation_count DESC
-          LIMIT 10
-        `)),
-      ]);
-
-      return {
-        success: true,
-        stats: {
-          impactCounts: (impactCounts[0] as unknown) as SqlRow[],
-          topTransformations: (topTransformations[0] as unknown) as SqlRow[],
-          topRecipes: (topRecipes[0] as unknown) as SqlRow[],
-        },
-      };
+      return await statistiquesCalculees();
     } catch (error: unknown) {
-      console.error("Error getting transformation impact stats:", error);
-      return { success: false, stats: null, error: (error instanceof Error ? error.message : String(error)) };
+      console.error("Error computing transformation impact stats:", error);
+      return { success: false, calcule: true, provenance: PROVENANCE_CALCULEE, stats: null, error: (error instanceof Error ? error.message : String(error)) };
     }
   }),
 
-  /**
-   * Create a transformation-recipe impact link
-   */
+  /** Plus aucun impact ne s'enregistre depuis le lot N4 : les couples sont calculés. */
   createTransformationRecipeImpact: adminProcedure
     .input(
       z.object({
@@ -1384,62 +1241,12 @@ export const researchRouter = router({
         sourceReference: z.string().optional(),
       })
     )
-    .mutation(async ({ input }) => {
-      try {
-        const db = await getDb();
-        if (!db) {
-          return { success: false, error: "Database connection failed" };
-        }
+    .mutation((): never => refuserImpact()),
 
-        // Requête paramétrée (template `sql` = placeholders liés).
-        const [result] = await db.execute(sql`
-          INSERT INTO transformation_recipe_impacts (
-            transformation_id, recette_id, impact_type,
-            impact_description, olfactory_contribution,
-            percentage_contribution, temperature_range,
-            notes, source_reference
-          ) VALUES (
-            ${input.transformationId},
-            ${input.recetteId},
-            ${input.impactType},
-            ${input.impactDescription ?? null},
-            ${input.olfactoryContribution ?? null},
-            ${input.percentageContribution ?? null},
-            ${input.temperatureRange ?? null},
-            ${input.notes ?? null},
-            ${input.sourceReference ?? null}
-          )
-        `) as unknown as [SqlRow[]];
-
-        return { success: true, message: "Impact link created successfully" };
-      } catch (error: unknown) {
-        if ((error instanceof Error ? (error as NodeJS.ErrnoException).code : undefined) === 'ER_DUP_ENTRY') {
-          return { success: false, error: "Cette liaison existe déjà" };
-        }
-        console.error("Error creating transformation recipe impact:", error);
-        return { success: false, error: (error instanceof Error ? error.message : String(error)) };
-      }
-    }),
-
-  /**
-   * Delete a transformation-recipe impact link
-   */
+  /** Plus aucun impact ne se retire : la table est vidée par le script du lot N4, archive d'abord. */
   deleteTransformationRecipeImpact: adminProcedure
     .input(z.object({ id: z.number() }))
-    .mutation(async ({ input }) => {
-      try {
-        const db = await getDb();
-        if (!db) {
-          return { success: false, error: "Database connection failed" };
-        }
-
-        await db.execute(sql.raw(`DELETE FROM transformation_recipe_impacts WHERE id = ${input.id}`));
-        return { success: true };
-      } catch (error: unknown) {
-        console.error("Error deleting transformation recipe impact:", error);
-        return { success: false, error: (error instanceof Error ? error.message : String(error)) };
-      }
-    }),
+    .mutation((): never => refuserImpact()),
 
   /**
    * Get transformation chains for D3.js visualization

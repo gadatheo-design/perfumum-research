@@ -29,16 +29,15 @@ import { fusionDesactivee } from "../_core/fusionsDesactivees";
  */
 const RECLASSEMENTS_DESACTIVES: boolean = true;
 
-// Fonction utilitaire partagée : supprime toutes les FK d'une molécule avant DELETE
+// Fonction utilitaire partagée : supprime toutes les FK d'une molécule avant DELETE.
+// Lot N4a : molecule_plant_sources, terpene_synergies, recette_molecules et molecule_recettes
+// sont vidées (une relation, une table) ; plus rien ne les écrit, elles sont retirées de la liste.
 async function deleteAllMoleculeFKs(db: Awaited<ReturnType<typeof getDb>>, molId: number) {
   const fkDeleteSqls = [
     sql`DELETE FROM plant_molecules WHERE molecule_id = ${molId}`,
-    sql`DELETE FROM molecule_plant_sources WHERE molecule_id = ${molId}`,
     sql`DELETE FROM molecule_synergies WHERE molecule1_id = ${molId} OR molecule2_id = ${molId}`,
-    sql`DELETE FROM terpene_synergies WHERE terpene1_id = ${molId} OR terpene2_id = ${molId}`,
     sql`DELETE FROM molecular_transformations WHERE source_molecule_id = ${molId} OR product_molecule_id = ${molId}`,
     sql`DELETE FROM user_favorites WHERE molecule_id = ${molId}`,
-    sql`DELETE FROM recette_molecules WHERE molecule_id = ${molId}`,
     sql`DELETE FROM prototype_molecules WHERE moleculeId = ${molId}`,
     sql`DELETE FROM tabac_molecules WHERE moleculeId = ${molId}`,
     sql`DELETE FROM molecule_accords WHERE moleculeId = ${molId}`,
@@ -54,7 +53,6 @@ async function deleteAllMoleculeFKs(db: Awaited<ReturnType<typeof getDb>>, molId
     sql`DELETE FROM terp_profile_molecules WHERE molecule_id = ${molId}`,
     sql`DELETE FROM raw_material_molecules WHERE molecule_id = ${molId}`,
     sql`DELETE FROM tps_gene_molecules WHERE molecule_id = ${molId}`,
-    sql`DELETE FROM molecule_recettes WHERE moleculeId = ${molId}`,
     sql`DELETE FROM publication_molecules WHERE molecule_id = ${molId}`,
     sql`DELETE FROM molecule_perfumes WHERE molecule_id = ${molId}`,
     sql`DELETE FROM synergies WHERE molecule_id = ${molId}`,

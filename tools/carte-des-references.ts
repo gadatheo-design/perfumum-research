@@ -32,6 +32,9 @@ export const CIBLES: Record<string, { cle: string; nom: string }> = {
   tabacs: { cle: "id", nom: "name" },
   terroirs: { cle: "id", nom: "name" },
   traditions_olfactives: { cle: "id", nom: "name" },
+  // Lot N4 (décision 6) : un lieu-période peut en contenir un autre (lieux_periodes.parent_id).
+  // La table reste une table de travail du lot L2 : ce qui la désigne est compté, jamais retiré.
+  lieux_periodes: { cle: "id", nom: "nom" },
 };
 
 /** Journaux : comptés à part, jamais modifiés. */
@@ -85,6 +88,7 @@ const CLES_AJOUTEES: Array<{ table: string; colonne: string; cible: string; rais
   { table: "bibliography_cross_citations", colonne: "source_id", cible: "bibliography_entries", raison: "server/routers/crossref.ts : l'article qui cite" },
   { table: "bibliography_cross_citations", colonne: "target_id", cible: "bibliography_entries", raison: "server/routers/crossref.ts : LEFT JOIN bibliography_entries ON id = target_id" },
   { table: "plante_rattachements", colonne: "espece_id", cible: "plants", raison: "lot N2 : la fiche d'espèce d'une variété ou d'une matière" },
+  { table: "lieux_periodes", colonne: "parent_id", cible: "lieux_periodes", raison: "lot N4 (décision 6) : le lieu-période qui contient celui-ci (Vuelta Abajo dans Cuba)" },
 ];
 
 /** Colonnes au nom trompeur, ou qui visent une autre table : hors de la carte. */

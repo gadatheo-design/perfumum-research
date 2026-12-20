@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
+import { MESSAGE_PONDERATION_EGALE, ponderer } from "@shared/dosesRecette";
 import { SVGCompareRadarChart, type CompareRadarProfile } from "@/components/SVGRadarChart";
 import { Activity, X, Search, FlaskConical } from "lucide-react";
 
@@ -66,7 +67,7 @@ export default function CompareRecettes() {
   const clearSelection = () => setSelectedIds([]);
   
   // Calculer les profils radar pour chaque recette sélectionnée
-  const radarProfiles: CompareRadarProfile[] = useMemo(() => {
+  const radarProfiles: Array<CompareRadarProfile & { ponderationEgale: boolean }> = useMemo(() => {
     if (!recettesWithMolecules || !allMolecules || selectedRecettes.length === 0) return [];
     
     return selectedRecettes.map((recette, idx) => {
@@ -74,14 +75,17 @@ export default function CompareRecettes() {
       const recetteWithMolecules = recettesWithMolecules?.find(r => r.recette.id === recette.id);
       const associations = recetteWithMolecules?.molecules || [];
       
-      // Calculer le profil moyen pondéré
+      // Calculer le profil moyen pondéré. Lot N4 : une dose manque → poids égaux
+      // (dit sous le graphique), jamais 1 à côté de doses connues.
       let totalWeight = 0;
       let intensity = 0, freshness = 0, warmth = 0, sweetness = 0, spiciness = 0, earthiness = 0;
+      const avecMolecule = associations.filter(assoc => assoc.molecule);
+      const { poids, egale } = ponderer(avecMolecule.map(assoc => assoc.proportion));
       
-      associations.forEach(assoc => {
+      avecMolecule.forEach((assoc, index) => {
         const molecule = assoc.molecule;
         if (molecule) {
-          const weight = Number(assoc.proportion) || 1;
+          const weight = poids[index] ?? 0;
           totalWeight += weight;
           intensity += (Number(molecule.radarIntensity) || 50) * weight;
           freshness += (Number(molecule.radarFreshness) || 50) * weight;
@@ -108,6 +112,7 @@ export default function CompareRecettes() {
       return {
         name: recette.name,
         color: COLORS[idx % COLORS.length],
+        ponderationEgale: egale,
         data: [
           { label: "Intensité", value: Math.round(intensity) },
           { label: "Fraîcheur", value: Math.round(freshness) },
@@ -262,6 +267,11 @@ export default function CompareRecettes() {
                     showLabels={true}
                     maxValue={100}
                   />
+                  {radarProfiles.some(p => p.ponderationEgale) && (
+                    <p className="mt-2 text-center text-xs text-muted-foreground">
+                      {MESSAGE_PONDERATION_EGALE} ({radarProfiles.filter(p => p.ponderationEgale).map(p => p.name).join(", ")})
+                    </p>
+                  )}
                 </div>
                 
                 {/* Légende */}

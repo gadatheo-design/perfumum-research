@@ -248,6 +248,7 @@ import { getDb } from './core';
 import { ENV } from '../_core/env';
 import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiveTerm, getDictionaryStats } from '../../shared/olfactiveSynonyms';
 import { expandWithScientificNames, getScientificDictionaryStats } from '../../shared/botanicalLatinNames';
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 
 // ====================================================================
@@ -343,7 +344,7 @@ export async function createMolecularTransformation(data: {
         temperature_min, temperature_max, temperature_optimal,
         yield_percent, olfactory_change_description,
         source_olfactory_notes, product_olfactory_notes,
-        relevance_context, source_reference, notes
+        relevance_context, source_reference, notes, provenance
       ) VALUES (
         ${data.sourceMoleculeName}, ${data.productMoleculeName}, ${data.transformationType},
         ${data.sourceMoleculeId ?? null}, ${data.productMoleculeId ?? null},
@@ -353,7 +354,8 @@ export async function createMolecularTransformation(data: {
         ${data.productOlfactoryNotes ?? null},
         ${data.relevanceContext || 'tobacco_combustion'},
         ${data.sourceReference ?? null},
-        ${data.notes ?? null}
+        ${data.notes ?? null},
+        ${PROVENANCE_DE_L_ECRITURE.formulaireAdministration}
       )
     `);
     return result;

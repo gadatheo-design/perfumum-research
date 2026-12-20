@@ -1,0 +1,66 @@
+article	colonne	entity_type	entity_id	nom de la fiche	titre de l'article
+450346	linked_plant_ids	plant	30009	Ylang-Ylang	Bois de Jasmin
+450346	linked_plant_ids	plant	30011	Jasmin grandiflorum	Bois de Jasmin
+450346	linked_plant_ids	plant	90001	Ambrette	Bois de Jasmin
+450346	linked_plant_ids	plant	150013	Lotus Bleu	Bois de Jasmin
+450346	linked_plant_ids	plant	240004	Giroflier	Bois de Jasmin
+450346	linked_plant_ids	plant	420009	Camomille romaine	Bois de Jasmin
+450346	linked_plant_ids	plant	420010	Camomille allemande	Bois de Jasmin
+450346	linked_plant_ids	plant	420011	Immortelle	Bois de Jasmin
+450346	linked_plant_ids	plant	480010	Flor de Manita	Bois de Jasmin
+450346	linked_plant_ids	plant	480014	Yoloxóchitl	Bois de Jasmin
+450346	linked_plant_ids	plant	480024	Rosa × damascena (rose de Damas)	Bois de Jasmin
+450346	linked_plant_ids	plant	510008	Musk mallow (Malva moschata) — note patrimoniale	Bois de Jasmin
+450346	linked_plant_ids	plant	600021	Osmanthus	Bois de Jasmin
+450346	linked_plant_ids	plant	630005	Bissap (Hibiscus)	Bois de Jasmin
+450346	linked_plant_ids	plant	660081	Tubéreuse	Bois de Jasmin
+450346	linked_plant_ids	plant	660850	Nénuphar blanc sacré	Bois de Jasmin
+450402	linked_plant_ids	plant	150011	Myrrhe	Seeing the unseen of the combination of two natural resins, frankincense and myr
+450403	linked_plant_ids	plant	150011	Myrrhe	Insights into frankincense and myrrh research
+450404	linked_plant_ids	plant	150011	Myrrhe	A review of anti-inflammatory terpenoids from frankincense and myrrh
+450405	linked_plant_ids	plant	150011	Myrrhe	Frankincense and Myrrh Explained: Chemistry, Aroma
+450406	linked_plant_ids	plant	150011	Myrrhe	The Chemistry of Gold, Frankincense & Myrrh
+450407	linked_plant_ids	plant	150011	Myrrhe	Frankincense and myrrh: Medicinal resin worth more than gold
+450465	linked_plant_ids	plant	330001	Cannabis	De Materia Medica - Sur le Cannabis (Livre III)
+450466	linked_plant_ids	plant	330001	Cannabis	Histoire Naturelle
+450467	linked_plant_ids	plant	330001	Cannabis	Kitab al-Hawi fi al-tibb (Le Livre Complet de la Médecine)
+450468	linked_plant_ids	plant	330001	Cannabis	Canon de la Médecine (Al-Qanun fi al-Tibb)
+450469	linked_plant_ids	plant	330001	Cannabis	De Historia Stirpium Commentarii Insignes
+450470	linked_plant_ids	plant	330001	Cannabis	Commentarii in Dioscoridis
+450473	linked_plant_ids	plant	330001	Cannabis	Tractatus de Herbis
+450482	linked_plant_ids	plant	330001	Cannabis	Cannabis fumé lors de cérémonies funéraires - Cimetière de Jirzankal
+450483	linked_plant_ids	plant	330001	Cannabis	Histoires - Les Scythes et le cannabis
+450484	linked_plant_ids	plant	330001	Cannabis	A classification of endangered high-THC cannabis domesticates and their wild rel
+450486	linked_plant_ids	plant	330001	Cannabis	Genomic and Chemical Diversity in Cannabis
+450493	linked_plant_ids	plant	330001	Cannabis	Thermal degradation of cannabinoids and cannabis terpenes: a review
+450498	linked_plant_ids	plant	120004	Thai Stick	Endangered Strains - Landrace Cannabis Varieties
+450498	linked_plant_ids	plant	120013	Malawi Gold	Endangered Strains - Landrace Cannabis Varieties
+450498	linked_plant_ids	plant	120018	Panama Red	Endangered Strains - Landrace Cannabis Varieties
+450498	linked_plant_ids	plant	120019	Colombian Gold	Endangered Strains - Landrace Cannabis Varieties
+450498	linked_plant_ids	plant	150006	Hindu Kush	Endangered Strains - Landrace Cannabis Varieties
+450498	linked_plant_ids	plant	330001	Cannabis	Endangered Strains - Landrace Cannabis Varieties
+630001	linked_plant_ids	plant	30014	Encens / Oliban	Incensole acetate, an incense component, elicits psychoactivity by activating TR
+630001	linked_plant_ids	plant	270002	Encens d'Éthiopie	Incensole acetate, an incense component, elicits psychoactivity by activating TR
+630001	linked_recette_ids	recette	900001	INCENSOLE I — Latakia Sacré	Incensole acetate, an incense component, elicits psychoactivity by activating TR
+630002	linked_plant_ids	plant	150002	Latakia	Volatile composition of Latakia tobacco smoke
+630002	linked_recette_ids	recette	900001	INCENSOLE I — Latakia Sacré	Volatile composition of Latakia tobacco smoke
+630003	linked_plant_ids	plant	150001	Perique	Chemical characterization of Perique tobacco fermentation: volatile and non-vola
+630003	linked_recette_ids	recette	900002	BOSWELLIA PERIQUE — Fermentation Sacrée	Chemical characterization of Perique tobacco fermentation: volatile and non-vola
+630004	linked_plant_ids	plant	270002	Encens d'Éthiopie	Boswellic acids and their role in inflammation: a review of the chemistry and ph
+630004	linked_recette_ids	recette	900002	BOSWELLIA PERIQUE — Fermentation Sacrée	Boswellic acids and their role in inflammation: a review of the chemistry and ph
+630005	linked_plant_ids	plant	480029	Ferula galbaniflua (galbanum)	Amorfrutin-type PPAR-γ agonists from alga Laurencia obtusa and the discovery of 
+630005	linked_plant_ids	plant	660194	Benjoin (Styrax benzoin)	Amorfrutin-type PPAR-γ agonists from alga Laurencia obtusa and the discovery of 
+630005	linked_recette_ids	recette	900003	HASHISHÈNE II — Isomérisation Orientale	Amorfrutin-type PPAR-γ agonists from alga Laurencia obtusa and the discovery of 
+630006	linked_plant_ids	plant	480029	Ferula galbaniflua (galbanum)	Cannabis: from cultivar to chemovar II — A metabolomics approach to cannabis cla
+630006	linked_plant_ids	plant	660194	Benjoin (Styrax benzoin)	Cannabis: from cultivar to chemovar II — A metabolomics approach to cannabis cla
+630006	linked_recette_ids	recette	900003	HASHISHÈNE II — Isomérisation Orientale	Cannabis: from cultivar to chemovar II — A metabolomics approach to cannabis cla
+630007	linked_plant_ids	plant	240002	Bois d'agar	Chemical constituents of agarwood originating from the endemic tree Aquilaria si
+630007	linked_recette_ids	recette	900004	KYARA ORIENTAL — Chromone Vieilli	Chemical constituents of agarwood originating from the endemic tree Aquilaria si
+630008	linked_plant_ids	plant	600016	Benjoin du Siam	Chemical composition of Bursera graveolens (Palo Santo) essential oil from Ecuad
+630008	linked_plant_ids	plant	840001	Samsun	Chemical composition of Bursera graveolens (Palo Santo) essential oil from Ecuad
+630008	linked_recette_ids	recette	900005	PALO SANTO MAPACHO — Rituel Amazonien	Chemical composition of Bursera graveolens (Palo Santo) essential oil from Ecuad
+630009	linked_plant_ids	plant	150003	Mapacho	Benzoin resins: chemical composition, aging and olfactory properties
+630009	linked_plant_ids	plant	210004	Palo santo	Benzoin resins: chemical composition, aging and olfactory properties
+630009	linked_recette_ids	recette	900006	BENJOIN SAMSUN — Accord Vanillé Balkanique	Benzoin resins: chemical composition, aging and olfactory properties
+630010	linked_plant_ids	plant	150003	Mapacho	Aromatic compounds in oriental tobacco: Samsun and Basma varieties
+630010	linked_recette_ids	recette	900006	BENJOIN SAMSUN — Accord Vanillé Balkanique	Aromatic compounds in oriental tobacco: Samsun and Basma varieties

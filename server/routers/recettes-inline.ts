@@ -7,6 +7,7 @@ import { filterRecettesByRadar, getAllRecettesWithRadar, invalidateRadarCache, i
 import { CACHE_KEYS, CACHE_TTL, invalidateRecetteCache, withCache } from "../cache";
 import { compareRecettes, matchesRecette, TRIS_RECETTES } from "../../shared/catalogueRecettes";
 import { GAMMES } from "../../shared/gammes";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 /** Bornes du radar d'une recette, communes à `listWithRadar` et à `catalogue`. */
 const radarBounds = {
@@ -190,14 +191,16 @@ export const recettesInlineRouter = router({
     .input(z.object({
       recetteId: z.number(),
       moleculeId: z.number(),
-      proportion: z.number().min(0).max(100),
+      // Lot N4 : une molécule ajoutée sans dose a une proportion vide.
+      proportion: z.number().min(0).max(100).nullable().optional(),
       notes: z.string().optional(),
     }))
     .mutation(async ({ input }) => {
       const result = await db.insertMoleculeRecetteAssociation(
         input.recetteId,
         input.moleculeId,
-        input.proportion,
+        input.proportion ?? null,
+        PROVENANCE_DE_L_ECRITURE.formulaireAdministration,
         input.notes
       );
       // Invalider uniquement le cache radar de cette recette (invalidation sélective)

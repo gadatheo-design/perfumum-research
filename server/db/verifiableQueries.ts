@@ -19,6 +19,20 @@ export function horsPlantesMasqueesSql(colonne: string): string {
   return `NOT EXISTS (SELECT 1 FROM plantes_masquees masque_n3d WHERE masque_n3d.plant_id = ${colonne})`;
 }
 
+/**
+ * Lot N4a : les citations entre deux fiches de la bibliographie, dans le sens « citant → cité »
+ * (bibliography_cross_citations, fiche cible renseignée ; « is_cited_by » se lit dans l'autre
+ * sens ; « co_cited » n'est pas une citation). Lue par server/db/citationsEntreFiches.ts et rejouée
+ * par le vérificateur.
+ */
+export const CITATIONS_ENTRE_FICHES_SQL = `
+  SELECT c.id,
+         IF(c.relation_type = 'is_cited_by', c.target_id, c.source_id) AS citing_id,
+         IF(c.relation_type = 'is_cited_by', c.source_id, c.target_id) AS cited_id,
+         c.data_source, c.fetched_at
+    FROM bibliography_cross_citations c
+   WHERE c.target_id IS NOT NULL AND c.relation_type IN ('cites', 'is_cited_by')`;
+
 /** Statuts UICN retenus par défaut pour les molécules « exclusives ». */
 export const EXCLUSIVE_DEFAULT_STATUSES = ["EX", "EW", "CR", "EN"] as const;
 

@@ -405,7 +405,7 @@ export function CitationNetworkView({ onReferenceClick }: CitationNetworkViewPro
                         <div className="flex flex-col items-center shrink-0">
                           <ArrowRight className="h-4 w-4 text-primary" />
                           <Badge variant="secondary" className="text-xs mt-1">
-                            {link.citationType || "direct"}
+                            {link.citationType || link.dataSource || "type non précisé"}
                           </Badge>
                         </div>
                         
@@ -429,9 +429,11 @@ export function CitationNetworkView({ onReferenceClick }: CitationNetworkViewPro
                               Vérifié
                             </Badge>
                           )}
-                          <Badge variant="outline" className="text-xs">
-                            Poids: {link.weight || 1}
-                          </Badge>
+                          {link.weight != null && (
+                            <Badge variant="outline" className="text-xs">
+                              Poids: {link.weight}
+                            </Badge>
+                          )}
                         </div>
                       </div>
                     );

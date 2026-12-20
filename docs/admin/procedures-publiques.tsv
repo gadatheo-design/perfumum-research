@@ -774,6 +774,7 @@ referenceTags.getByCategory	publique	aucune					réponse lue	publique
 referenceTags.getBySlug	publique	aucune					réponse lue	publique
 referenceTags.getReferences	publique	aucune					réponse lue	publique
 referenceTags.list	publique	aucune					réponse lue	publique
+relations.voisins	publique	publiques	/molecules/:id /plantes/:id /recette/:id				réponse lue	publique
 research.getAnalyticalMethods	publique	publiques	/recherche-scientifique/donnees				réponse lue	publique
 research.getAromaticRarities	publique	publiques	/matieres-premieres-rares				réponse lue	publique
 research.getAromaticRarityById	publique	publiques	/matieres-premieres-rares/:id				réponse lue	publique

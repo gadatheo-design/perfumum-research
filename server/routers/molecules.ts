@@ -311,7 +311,8 @@ export const moleculesRouter = router({
         recetteId: z.number(),
         molecules: z.array(z.object({
           moleculeId: z.number(),
-          proportion: z.number(),
+          // Lot N4 : `null` = dose non documentée (jamais 0 ni une valeur par défaut).
+          proportion: z.number().min(0).max(100).nullable(),
           role: z.enum(["tête", "cœur", "fond"]),
         })),
       }))
@@ -617,8 +618,8 @@ export const moleculesRouter = router({
             m2.cas_number, m2.pubchem_cid,
             COUNT(*) as co_occurrences,
             GROUP_CONCAT(DISTINCT r.name ORDER BY r.name SEPARATOR ', ') as recettes
-          FROM recette_molecules rm1
-          JOIN recette_molecules rm2 ON rm1.recette_id = rm2.recette_id AND rm2.molecule_id != rm1.molecule_id
+          FROM molecules_recettes rm1
+          JOIN molecules_recettes rm2 ON rm1.recette_id = rm2.recette_id AND rm2.molecule_id != rm1.molecule_id
           JOIN molecules m2 ON rm2.molecule_id = m2.id
           JOIN recettes r ON rm1.recette_id = r.id
           WHERE rm1.molecule_id = ?

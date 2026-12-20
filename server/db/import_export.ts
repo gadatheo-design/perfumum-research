@@ -248,6 +248,7 @@ import { getDb } from './core';
 import { ENV } from '../_core/env';
 import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiveTerm, getDictionaryStats } from '../../shared/olfactiveSynonyms';
 import { expandWithScientificNames, getScientificDictionaryStats } from '../../shared/botanicalLatinNames';
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 
 // ====================================================================
@@ -796,13 +797,14 @@ export async function importGcmsBatch(
             await conn.execute(`
             INSERT INTO plant_molecules
               (plant_id, molecule_id, percentage_min, percentage_max, percentage_typical,
-               role, is_signature, source, notes, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+               role, is_signature, source, notes, provenance, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
           `, [
               plantId, moleculeId,
               mol.percentageMin ?? null, mol.percentageMax ?? null, mol.percentageTypical ?? null,
               mol.role || 'secondaire', mol.isSignature ? 1 : 0,
-              mol.source || 'GC-MS', mol.notes || null
+              mol.source || 'GC-MS', mol.notes || null,
+              PROVENANCE_DE_L_ECRITURE.formulaireAdministration
             ]);
             created++;
           }
@@ -906,13 +908,14 @@ export async function importGcmsFromCsv(
             await conn.execute(`
             INSERT INTO plant_molecules
               (plant_id, molecule_id, percentage_min, percentage_max, percentage_typical,
-               role, is_signature, source, notes, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+               role, is_signature, source, notes, provenance, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
           `, [
               plantId, moleculeId,
               row.percentageMin ?? null, row.percentageMax ?? null, row.percentageTypical ?? null,
               row.role || 'secondaire', row.isSignature ? 1 : 0,
-              row.source || 'GC-MS', row.notes || null
+              row.source || 'GC-MS', row.notes || null,
+              PROVENANCE_DE_L_ECRITURE.formulaireAdministration
             ]);
             created++;
           }

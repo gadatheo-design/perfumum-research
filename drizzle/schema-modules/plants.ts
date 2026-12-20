@@ -1,5 +1,6 @@
 import { boolean, decimal, index, int, json, mysqlEnum, mysqlTable, primaryKey, text, timestamp, unique, uniqueIndex, varchar, year } from "drizzle-orm/mysql-core";
 import { and} from "drizzle-orm";
+import { PROVENANCES, NATURES_DE_PLANTE } from "../../shared/provenance";
 
 import { users } from "./core";
 import { leafEconomies } from "./leaf-economies";
@@ -182,6 +183,8 @@ export const plants = mysqlTable("plants", {
   ]),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  // Espèce, variété ou matière ; vide : non précisée (lot N4b, 2.2 ; tenue par server/db/rattachements.ts)
+  nature: mysqlEnum("nature", NATURES_DE_PLANTE),
 });
 
 export type Plant = typeof plants.$inferSelect;
@@ -221,6 +224,8 @@ export const plantMolecules = mysqlTable("plant_molecules", {
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  // D'où vient le couple (lot N4b, migration 2026-12-20-lot-n4-relations.sql ; shared/provenance.ts)
+  provenance: mysqlEnum("provenance", PROVENANCES).default("B").notNull(),
 }, (table) => ({
   pk: uniqueIndex("plant_molecules_pk").on(table.plantId, table.moleculeId),
 }));

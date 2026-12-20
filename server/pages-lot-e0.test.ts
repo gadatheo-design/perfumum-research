@@ -104,10 +104,11 @@ describe("lot E0, suite du 06.12 : procédures des pages réparées", () => {
     const network = await caller.recette.getNetwork();
     expect(network.shown).toEqual({ recettes: 3, molecules: 3, liens: 3 });
     expect(network.totalRecettes).toBe(3);
-    // Dans la base de test, les deux tables portent les mêmes couples :
-    // chacun ne compte qu'une fois, lu dans molecules_recettes.
+    // Une relation, une table (lot N4a) : la composition ne se lit plus que
+    // dans molecules_recettes ; recette_molecules, vidée par n4-recettes.mjs,
+    // n'est plus lue.
     expect(network.bySource).toEqual({ molecules_recettes: 3, recette_molecules: 0 });
-    expect(network.tables).toEqual({ molecules_recettes: 3, recette_molecules: 3 });
+    expect(network.tables).toEqual({ molecules_recettes: 3 });
 
     for (const recetteId of [1, 2, 3]) {
       const fiche = await caller.recette.getById({ id: recetteId });

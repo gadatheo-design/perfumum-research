@@ -93,7 +93,8 @@ describe("Molecular Synergies for AI Generator", () => {
     it("should return synergies data structure", async () => {
       const result = await db.getMolecularSynergiesForGenerator();
       
-      expect(result).toHaveProperty("terpeneSynergies");
+      // Lot N4 : terpene_synergies est reportée dans molecule_synergies, plus de clé terpeneSynergies
+      expect(result).not.toHaveProperty("terpeneSynergies");
       expect(result).toHaveProperty("moleculeSynergies");
       expect(result).toHaveProperty("entourageRules");
       expect(result).toHaveProperty("molecularInteractions");
@@ -102,7 +103,6 @@ describe("Molecular Synergies for AI Generator", () => {
     it("should return arrays for each synergy type", async () => {
       const result = await db.getMolecularSynergiesForGenerator();
       
-      expect(Array.isArray(result.terpeneSynergies)).toBe(true);
       expect(Array.isArray(result.moleculeSynergies)).toBe(true);
       expect(Array.isArray(result.entourageRules)).toBe(true);
       expect(Array.isArray(result.molecularInteractions)).toBe(true);

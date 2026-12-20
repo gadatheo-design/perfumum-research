@@ -1,7 +1,9 @@
 import { Link, useParams } from "wouter";
 import { trpc } from "@/lib/trpc";
 // Suite du 06.12 : les proportions sont des colonnes DECIMAL, reçues en texte.
-import { formatDecimal } from "@/lib/decimal";
+import { afficherDose, lireDose } from "@shared/dosesRecette";
+import { TITRE_TRANSFORMATIONS_CALCULEES } from "@shared/transformationsCalculees";
+import { SigleProvenance } from "@/components/SigleProvenance";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { ArrowLeft, FlaskConical, Beaker, Download, Clock, DollarSign, Flame, Droplets, CheckCircle2, AlertCircle, TestTube, FileText, FileJson, Zap, ArrowRight, Thermometer, Network, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, FlaskConical, Beaker, Download, Clock, DollarSign, Flame, Droplets, CheckCircle2, AlertCircle, TestTube, FileText, FileJson, ArrowRight, Thermometer, Network, Plus, Trash2 } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { exportRecipePDF } from "@/lib/exportPDF";
 import { exportRecetteToMarkdown, exportRecetteToJSON } from "@/lib/recetteExportUtils";
@@ -23,6 +25,7 @@ import { RecommendationsCard } from "@/components/RecommendationsCard";
 import { LinkedMolecules, SimilarContent } from "@/components/SeeAlso";
 import { SeeAlsoSection } from "@/components/SeeAlsoSection";
 import { LinkedReferences } from "@/components/LinkedReferences";
+import { LiensEtProvenance } from "@/components/LiensEtProvenance";
 import "reactflow/dist/style.css";
 import { useMemo, useEffect, useState } from "react";
 import { GitBranch, ArrowUpRight, Leaf, Wind, TreeDeciduous, Sparkles, Package, Link2 } from "lucide-react";
@@ -69,18 +72,23 @@ interface RawMaterialLink {
   terroirId?: number | null;
 }
 
+/** Transformations calculées montrées d'abord ; les autres sur demande. */
+const TRANSFORMATIONS_MONTREES = 10;
+
 interface Transformation {
   id: number;
+  /** molecular_transformations ou pyrolysis_transformations (lot N4a). */
+  table_origine?: string | null;
   molecule_name?: string | null;
-  impact_type?: string | null;
   transformation_type?: string | null;
+  mecanisme?: string | null;
+  temperature_range?: string | null;
   description?: string | null;
   temperature?: number | null;
   source_molecule_name?: string | null;
   product_molecule_name?: string | null;
   temperature_optimal?: number | null;
   olfactory_change_description?: string | null;
-  olfactory_contribution?: string | null;
 }
 
 interface FormuleReference {
@@ -173,9 +181,14 @@ export default function RecetteDetail() {
   const { data: linkedTerpProfiles } = trpc.recettes.getTerpProfiles.useQuery(id, { enabled: !!data });
 
   // Récupérer les transformations moléculaires affectant cette recette
+  // Calculées depuis le lot N4a : les transformations connues des molécules de la recette (D).
   const { data: transformationsData, isLoading: isLoadingTransformations } = trpc.research.getTransformationsAffectingRecipe.useQuery(
     id,
     { enabled: !!data }
+  );
+  const [toutesLesTransformations, setToutesLesTransformations] = useState(false);
+  const transformationsTotal = Number(
+    (transformationsData as { total?: number } | undefined)?.total ?? transformationsData?.transformations?.length ?? 0
   );
 
   // Récupérer les matières premières directement liées à cette recette
@@ -563,7 +576,8 @@ export default function RecetteDetail() {
                         className="text-xs cursor-pointer hover:bg-purple-50 dark:hover:bg-purple-950/30 transition-colors"
                       >
                         {m.name}
-                        {m.proportion ? <span className="ml-1 opacity-60">{Number(m.proportion).toFixed(0)}%</span> : null}
+                        {/* Lot N4 : une dose vide s'affiche « dose non documentée », jamais 0 %. */}
+                        <span className="ml-1 opacity-60">{afficherDose(m.proportion)}</span>
                       </Badge>
                     </Link>
                   ))}
@@ -801,9 +815,7 @@ export default function RecetteDetail() {
                       <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                         <Badge variant="outline" className="cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/50 transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
-                          {molecule.proportion && (
-                            <span className="ml-2 text-xs opacity-70">{formatDecimal(molecule.proportion, 2)}%</span>
-                          )}
+                          <span className="ml-2 text-xs opacity-70">{afficherDose(molecule.proportion)}</span>
                         </Badge>
                       </Link>
                     ))}
@@ -823,9 +835,7 @@ export default function RecetteDetail() {
                       <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                         <Badge variant="outline" className="cursor-pointer hover:bg-pink-100 dark:hover:bg-pink-900/50 transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
-                          {molecule.proportion && (
-                            <span className="ml-2 text-xs opacity-70">{formatDecimal(molecule.proportion, 2)}%</span>
-                          )}
+                          <span className="ml-2 text-xs opacity-70">{afficherDose(molecule.proportion)}</span>
                         </Badge>
                       </Link>
                     ))}
@@ -845,9 +855,7 @@ export default function RecetteDetail() {
                       <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                         <Badge variant="outline" className="cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
-                          {molecule.proportion && (
-                            <span className="ml-2 text-xs opacity-70">{formatDecimal(molecule.proportion, 2)}%</span>
-                          )}
+                          <span className="ml-2 text-xs opacity-70">{afficherDose(molecule.proportion)}</span>
                         </Badge>
                       </Link>
                     ))}
@@ -867,9 +875,7 @@ export default function RecetteDetail() {
                       <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                         <Badge variant="outline" className="cursor-pointer hover:bg-muted transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
-                          {molecule.proportion && (
-                            <span className="ml-2 text-xs opacity-70">{formatDecimal(molecule.proportion, 2)}%</span>
-                          )}
+                          <span className="ml-2 text-xs opacity-70">{afficherDose(molecule.proportion)}</span>
                         </Badge>
                       </Link>
                     ))}
@@ -906,20 +912,21 @@ export default function RecetteDetail() {
                         <p className="text-sm text-muted-foreground font-mono mb-2">
                           {molecule.chemicalFormula}
                         </p>
-                        {molecule.proportion && (
-                          <div className="mb-2">
-                            <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-                              <span>Proportion</span>
-                              <span className="font-semibold">{formatDecimal(molecule.proportion, 2)}%</span>
-                            </div>
+                        {/* Lot N4 : dose vide → « dose non documentée », sans barre (jamais 0 %). */}
+                        <div className="mb-2">
+                          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                            <span>Proportion</span>
+                            <span className="font-semibold">{afficherDose(molecule.proportion)}</span>
+                          </div>
+                          {lireDose(molecule.proportion) !== null && (
                             <div className="w-full bg-muted rounded-full h-1.5">
                               <div 
                                 className="bg-purple-500 h-1.5 rounded-full transition-all" 
-                                style={{ width: `${Math.min(Number(molecule.proportion) * 10, 100)}%` }}
+                                style={{ width: `${Math.min((lireDose(molecule.proportion) ?? 0) * 10, 100)}%` }}
                               />
                             </div>
-                          </div>
-                        )}
+                          )}
+                        </div>
                         {molecule.olfactiveProfile && (
                           <p className="text-xs text-muted-foreground line-clamp-2 mt-2">
                             {molecule.olfactiveProfile}
@@ -1415,20 +1422,23 @@ export default function RecetteDetail() {
         </Card>
       )}
 
-      {/* Transformations Moléculaires */}
-      {transformationsData?.transformations && transformationsData?.transformations.length > 0 && (
-        <Card className="shadow-sm border-orange-200 bg-gradient-to-br from-orange-50/50 to-red-50/50 dark:from-orange-950/20 dark:to-red-950/20">
+      {/* Transformations calculées (lot N4a, 1.4 d) : les transformations connues dont la molécule
+          source est une molécule de la recette. Lien déduit (D), jamais enregistré, ni présenté
+          comme un effet établi sur la recette ; aucun degré d'impact n'est inventé. */}
+      {transformationsData?.transformations && transformationsData.transformations.length > 0 && (
+        <Card className="shadow-sm border-orange-200 bg-gradient-to-br from-orange-50/50 to-red-50/50 dark:from-orange-950/20 dark:to-red-950/20" data-provenance="D">
           <CardHeader className="pb-2 md:pb-4">
-            <CardTitle className="text-lg md:text-xl flex items-center gap-2">
+            <CardTitle className="text-lg md:text-xl flex items-center gap-2 flex-wrap">
               <Flame className="h-4 w-4 md:h-5 md:w-5 text-orange-600" />
-              <span className="truncate">Transformations Moléculaires ({transformationsData?.transformations.length})</span>
+              <span>{TITRE_TRANSFORMATIONS_CALCULEES} ({transformationsTotal})</span>
+              <SigleProvenance provenance="D" avecStatut />
             </CardTitle>
             <p className="text-xs md:text-sm text-muted-foreground">
-              Réactions chimiques (pyrolyse, oxydation...) qui impactent cette recette
+              Liste calculée, non enregistrée : chaque transformation part d'une molécule de cette recette. Elle dit ce que la
+              molécule peut devenir (pyrolyse, oxydation…), pas un effet mesuré sur la recette.
             </p>
           </CardHeader>
           <CardContent className="pt-0">
-            {/* Bouton vers le graphe */}
             <div className="mb-4">
               <Link href="/transformations-moleculaires?mode=cascade">
                 <Button variant="outline" size="sm" className="gap-2">
@@ -1437,76 +1447,23 @@ export default function RecetteDetail() {
                 </Button>
               </Link>
             </div>
-            
-            {/* Liste des transformations par type d'impact */}
-            <div className="space-y-4">
-              {/* Impacts majeurs */}
-              {(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'major').length > 0 && (
-                <div className="bg-red-50 dark:bg-red-950/30 p-4 rounded-lg border border-red-200 dark:border-red-800">
-                  <h4 className="text-sm font-semibold text-red-800 dark:text-red-300 mb-3 flex items-center gap-2">
-                    <Zap className="h-4 w-4" />
-                    Impacts Majeurs ({(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'major').length})
-                  </h4>
-                  <div className="space-y-3">
-                    {(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'major').map((t: Transformation) => (
-                      <TransformationCard key={t.id} transformation={t} />
-                    ))}
-                  </div>
-                </div>
+            <div className="space-y-3">
+              {(transformationsData.transformations as Transformation[])
+                .slice(0, toutesLesTransformations ? undefined : TRANSFORMATIONS_MONTREES)
+                .map((t: Transformation) => (
+                  <TransformationCard key={`${t.table_origine}:${t.id}`} transformation={t} />
+                ))}
+              {transformationsData.transformations.length > TRANSFORMATIONS_MONTREES && (
+                <Button variant="ghost" size="sm" onClick={() => setToutesLesTransformations(v => !v)}>
+                  {toutesLesTransformations
+                    ? "Afficher moins"
+                    : `Afficher les ${transformationsData.transformations.length - TRANSFORMATIONS_MONTREES} autres`}
+                </Button>
               )}
-              
-              {/* Impacts modérés */}
-              {(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'moderate').length > 0 && (
-                <div className="bg-orange-50 dark:bg-orange-950/30 p-4 rounded-lg border border-orange-200 dark:border-orange-800">
-                  <h4 className="text-sm font-semibold text-orange-800 dark:text-orange-300 mb-3 flex items-center gap-2">
-                    <Flame className="h-4 w-4" />
-                    Impacts Modérés ({(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'moderate').length})
-                  </h4>
-                  <div className="space-y-3">
-                    {(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'moderate').slice(0, 5).map((t: Transformation) => (
-                      <TransformationCard key={t.id} transformation={t} />
-                    ))}
-                    {(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'moderate').length > 5 && (
-                      <p className="text-xs text-muted-foreground text-center">
-                        +{(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'moderate').length - 5} autres transformations modérées
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-              
-              {/* Impacts mineurs */}
-              {(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'minor').length > 0 && (
-                <div className="bg-yellow-50 dark:bg-yellow-950/30 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800">
-                  <h4 className="text-sm font-semibold text-yellow-800 dark:text-yellow-300 mb-3 flex items-center gap-2">
-                    <Droplets className="h-4 w-4" />
-                    Impacts Mineurs ({(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'minor').length})
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'minor').slice(0, 10).map((t: Transformation) => (
-                      <Badge key={t.id} variant="outline" className="text-xs">
-                        {t.source_molecule_name} → {t.product_molecule_name}
-                      </Badge>
-                    ))}
-                    {(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'minor').length > 10 && (
-                      <Badge variant="secondary" className="text-xs">
-                        +{(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'minor').length - 10} autres
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              )}
-              
-              {/* Traces */}
-              {(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'trace').length > 0 && (
-                <div className="bg-gray-50 dark:bg-gray-950/30 p-4 rounded-lg border border-gray-200 dark:border-gray-800">
-                  <h4 className="text-sm font-semibold text-gray-600 dark:text-gray-400 mb-2">
-                    Traces ({(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'trace').length})
-                  </h4>
-                  <p className="text-xs text-muted-foreground">
-                    {(transformationsData?.transformations as any[]).filter((t: Transformation) => t.impact_type === 'trace').length} transformations à impact négligeable
-                  </p>
-                </div>
+              {transformationsTotal > transformationsData.transformations.length && (
+                <p className="text-xs text-muted-foreground">
+                  {transformationsData.transformations.length} transformations affichées sur {transformationsTotal}.
+                </p>
               )}
             </div>
           </CardContent>
@@ -1547,6 +1504,9 @@ export default function RecetteDetail() {
         title="Références Bibliographiques Associées"
         maxItems={5}
       />
+
+      {/* Lot N4b : les liens de la fiche (vue relations), chacun avec sa provenance. */}
+      <LiensEtProvenance type="recette" id={id} />
 
       {/* Variations */}
       {variations && variations?.length > 0 && (
@@ -1684,22 +1644,22 @@ function TransformationCard({ transformation }: { transformation: Transformation
         </Badge>
       </div>
       
-      {transformation.temperature_optimal && (
+      {(transformation.temperature_optimal || transformation.temperature_range) && (
         <div className="flex items-center gap-1 text-xs text-muted-foreground mb-2">
           <Thermometer className="h-3 w-3" />
-          <span>{transformation.temperature_optimal}°C</span>
+          <span>
+            {transformation.temperature_optimal ? `${transformation.temperature_optimal}°C` : `${transformation.temperature_range} °C`}
+          </span>
         </div>
       )}
-      
+
+      {transformation.mecanisme && (
+        <p className="text-xs text-muted-foreground mb-1">Mécanisme : {transformation.mecanisme}</p>
+      )}
+
       {transformation.olfactory_change_description && (
         <p className="text-xs text-muted-foreground line-clamp-2">
           {transformation.olfactory_change_description}
-        </p>
-      )}
-      
-      {transformation.olfactory_contribution && (
-        <p className="text-xs text-primary mt-1 italic">
-          Contribution: {transformation.olfactory_contribution}
         </p>
       )}
     </div>

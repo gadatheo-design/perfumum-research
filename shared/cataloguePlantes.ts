@@ -8,6 +8,7 @@
  * où elles tournent a changé.
  */
 import { comparerNaturel } from "./ordreNaturel";
+import { NATURES_DE_PLANTE, type NatureDePlante } from "./provenance";
 
 /** Ce que les filtres lisent d'une plante. */
 export interface PlantCatalogueRow {
@@ -20,6 +21,25 @@ export interface PlantCatalogueRow {
   climaticAxis: string | null;
   conservationStatus: string | null;
   citesAppendix: string | null;
+  /** Lot N4b (2.2) : espèce, variété, matière ; vide si non précisée. */
+  nature: string | null;
+}
+
+/** Lot N4b (2.2) : le filtre des plantes dont la nature n'est pas précisée. */
+export const NATURE_NON_PRECISEE = "non-precisee";
+/** Les filtres de nature de la page Plantes, dans l'ordre de la liste déroulante. */
+export const FILTRES_DE_NATURE = [...NATURES_DE_PLANTE, NATURE_NON_PRECISEE] as const;
+export type FiltreDeNature = (typeof FILTRES_DE_NATURE)[number];
+
+const LIBELLES_DE_NATURE: Record<NatureDePlante, string> = {
+  "espèce": "Espèce",
+  "variété": "Variété",
+  "matière": "Matière première",
+};
+
+/** Le libellé d'une nature (ou d'un filtre) ; vide ou inconnue : « Nature non précisée ». */
+export function libelleDeNature(nature: string | null | undefined): string {
+  return LIBELLES_DE_NATURE[nature as NatureDePlante] ?? "Nature non précisée";
 }
 
 export interface PlantCatalogueFilters {
@@ -27,6 +47,8 @@ export interface PlantCatalogueFilters {
   search?: string;
   category?: string;
   climaticAxis?: string;
+  /** Une nature, ou NATURE_NON_PRECISEE pour les plantes sans nature. */
+  nature?: string;
 }
 
 function contains(text: string | null | undefined, lowered: string): boolean {
@@ -49,6 +71,9 @@ export function matchesPlant(plant: PlantCatalogueRow, filters: PlantCatalogueFi
   }
   if (filters.category && plant.category !== filters.category) return false;
   if (filters.climaticAxis && plant.climaticAxis !== filters.climaticAxis) return false;
+  if (filters.nature) {
+    if (filters.nature === NATURE_NON_PRECISEE ? plant.nature !== null : plant.nature !== filters.nature) return false;
+  }
   return true;
 }
 

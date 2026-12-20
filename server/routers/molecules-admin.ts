@@ -36,9 +36,12 @@ export const moleculesAdminRouter = router({
         // Supprimer les relations associées d'abord (FK)
         // Supprimer les relations dans les tables de liaison
         // (on ignore les erreurs si la table n'a pas de FK sur molecule_id)
-        // molecule_recettes utilise 'moleculeId' (camelCase), plant_molecules utilise 'molecule_id'
-        const relTablesSnake = ["plant_molecules", "molecule_plant_sources"];
-        const relTablesCamel = ["molecule_recettes", "molecules_recettes", "recette_molecules"];
+        // Lot N4a : molecule_recettes, recette_molecules et molecule_plant_sources sont vidées
+        // (une relation, une table) et plus rien ne les écrit. molecules_recettes reste dans la
+        // seconde liste, comme avant : la colonne y est molecule_id, la requête échoue et
+        // l'erreur est ignorée (comportement d'avant le lot, relevé dans docs/RAPPORT-LOT-N4.md).
+        const relTablesSnake = ["plant_molecules"];
+        const relTablesCamel = ["molecules_recettes"];
         for (const tbl of relTablesSnake) {
           try { await conn.query(`DELETE FROM ${tbl} WHERE molecule_id = ?`, [input.id]); } catch { /* ignore */ }
         }
@@ -213,7 +216,7 @@ export const moleculesAdminRouter = router({
       const conn = await getConn();
       try {
         const [[recettes]] = await conn.query<mysql.RowDataPacket[]>(
-          "SELECT COUNT(*) as cnt FROM molecule_recettes WHERE moleculeId = ?",
+          "SELECT COUNT(*) as cnt FROM molecules_recettes WHERE molecule_id = ?",
           [input.id]
         );
         const [[plants]] = await conn.query<mysql.RowDataPacket[]>(

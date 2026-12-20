@@ -16,6 +16,7 @@
  */
 import { enTransaction, lancer, ouvrir } from "./commun.mjs";
 import { absorbeePar, annexe as lireAnnexe, existe, lireOptionsN2, resoudre } from "./n2-commun.mjs";
+import { tenirNatureAJour } from "./nature-des-plantes.mjs";
 
 const TYPES = new Set(["variete_de", "matiere_de"]);
 
@@ -75,15 +76,17 @@ export async function executer(conn, { appliquer = false, decisions = {}, annexe
       sortie.aPoser++;
       continue;
     }
-    await enTransaction(conn, c =>
-      c.query("INSERT INTO plante_rattachements (plant_id, espece_id, type, raison, origine) VALUES (?, ?, ?, ?, ?)", [
+    await enTransaction(conn, async c => {
+      await c.query("INSERT INTO plante_rattachements (plant_id, espece_id, type, raison, origine) VALUES (?, ?, ?, ?, ?)", [
         p.plant_id,
         p.espece_id,
         p.type,
         p.raison,
         a.origine,
-      ])
-    );
+      ]);
+      // Lot N4b : la nature des deux fiches suit le rattachement (sans effet avant la migration).
+      await tenirNatureAJour(c, [p.plant_id, p.espece_id], { raison: `rattachement ${p.type} : ${p.raison}`, origine: a.origine });
+    });
     sortie.poses++;
     sortie.ecrit = true;
   }
