@@ -147,3 +147,6 @@ navigation-audit-report.json
 # Lot L2 : le paquet de Ted (notes personnelles) ne doit jamais être versionné.
 *lot-notion*.json
 paquets-ted/
+# Lot N4d : le paquet des notes restantes (notion/lot-n4d/paquet-n4d-….json, sur le Mac de Ted).
+paquet-n4*.json
+notion/lot-n4*/

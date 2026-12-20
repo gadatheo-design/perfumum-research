@@ -2,9 +2,9 @@
 -- RAR et leurs mentions de molécules.
 --
 -- Deux tables nouvelles et la vue relations recréée avec une branche de plus ;
--- aucune donnée écrite. L'import des sources de Ted (format
--- « perfumum-lot-notion/2 », server/sources/import.ts) les remplit quand Ted
--- applique son paquet.
+-- aucune donnée écrite. L'import des sources de Ted (format 2 du paquet,
+-- server/sources/paquet.ts et import.ts) les remplit quand Ted applique son
+-- paquet.
 --
 -- À jouer sur TiDB AVANT le déploiement du code du lot N4d (docs/RAPPORT-LOT-N4.md,
 -- section N4d). Après la migration du lot N4 (2026-12-20-lot-n4-relations.sql),
