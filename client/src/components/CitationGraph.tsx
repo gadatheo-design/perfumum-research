@@ -34,7 +34,7 @@ interface GraphLink {
   source: number | GraphNode;
   target: number | GraphNode;
   citationType: string | null;
-  weight: number;
+  weight: number | null;
   verified: boolean | null;
 }
 
@@ -247,7 +247,8 @@ export function CitationGraph({
       ctx.moveTo(sourcePos.x, sourcePos.y);
       ctx.lineTo(targetPos.x, targetPos.y);
       
-      const color = CITATION_TYPE_COLORS[link.citationType || 'direct'] || '#6b7280';
+      // Lot N4a : une citation sans type (bibliography_cross_citations) est grise, jamais « directe ».
+      const color = (link.citationType && CITATION_TYPE_COLORS[link.citationType]) || '#6b7280';
       ctx.strokeStyle = link.verified ? color : `${color}66`;
       ctx.lineWidth = Math.max(1, (link.weight || 1) * 0.5);
       ctx.stroke();
