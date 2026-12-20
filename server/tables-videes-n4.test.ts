@@ -18,6 +18,7 @@ const TABLES_VIDEES_N4: Record<string, string> = {
   raw_material_plants: "raw_materials.plant_id",
   reference_citations: "bibliography_cross_citations",
   terpene_synergies: "molecule_synergies",
+  transformation_recipe_impacts: "un calcul : les transformations des molécules de la recette",
 };
 
 function tablesLues(): Map<string, { lisent: string[]; ecrivent: string[] }> {
