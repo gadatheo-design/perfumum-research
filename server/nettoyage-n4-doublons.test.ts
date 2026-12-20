@@ -13,6 +13,7 @@
  * - nettoyage_cles : clé d'une fiche absorbée retirée, clé dont la fiche est encore cible LOTUS
  *   signalée ;
  * - lieux_periodes : parent écrit, déjà rattaché ailleurs, nom changé, boucle ;
+ * - le contrôle d'intégrité compte une clé sans fiche (il ne le faisait pas : E151) ;
  * - relancé : rien à faire.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -23,6 +24,10 @@ import { cloner, lignes } from "./test-support/nettoyageLignes";
 import * as doublons from "../deploy/nettoyage/n4-doublons.mjs";
 // @ts-expect-error — script .mjs sans déclarations de types
 import { ORIGINE_N4 } from "../deploy/nettoyage/n4-commun.mjs";
+// @ts-expect-error — script .mjs sans déclarations de types
+import { clesSansFiche } from "../deploy/nettoyage/controle-integrite.mjs";
+// @ts-expect-error — script .mjs sans déclarations de types
+import { lireStructure } from "../deploy/nettoyage/commun.mjs";
 
 const ID = 9_742_000;
 const ENTRE = [ID, ID + 999];
@@ -177,6 +182,16 @@ describe("lot N4a : n4-doublons.mjs", () => {
     expect(cibles.has("E151")).toBe(false);
     expect(cibles.has("3030134")).toBe(false);
     expect(cibles.has("E20")).toBe(true);
+  });
+
+  it("le contrôle d'intégrité compte les clés sans fiche, dans les totaux", async () => {
+    await withMysqlConnection(async conn => {
+      const k = (await clesSansFiche(conn, await lireStructure(conn))).filter((x: { cle: string }) => x.cle.startsWith("T9742-"));
+      expect(k).toEqual([
+        { cle: "T9742-LOTUS", table: "plants", ligneId: ABSENTE_CIBLE, absorbeeDans: null, motif: "fiche absente" },
+        { cle: "T9742-ORPH", table: "plants", ligneId: ABSENTE, absorbeeDans: P(1), motif: "fiche absorbée" },
+      ]);
+    });
   });
 
   it("--liste classe chaque ligne et n'écrit rien", async () => {
