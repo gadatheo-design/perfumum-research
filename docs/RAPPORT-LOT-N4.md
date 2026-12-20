@@ -66,6 +66,7 @@ Jouée à la main sur MySQL 8.0.46 et sur TiDB v8.5.0 : aller, retour, aller. Le
 | `1d5cb81` → `c09018d` | Test, puis `relations.voisins` et la section « Liens et provenance ». | `relations-voisins` 7/7 (MySQL et TiDB), `relations-presentation` 5/5, `champs-sensibles`, `plantes-masquees`, `fiches-masquees` 16/16, `acces-reserve` 13/13. |
 | `dc6ab40` | La table des écritures ne nomme plus `terpene_synergies` (le garde de `type-synergie` la refusait). | `pnpm test` rouge depuis `5c99f5e` sur ce seul cas, vert après. |
 | `d6ca0bf` | Deux tests de fumée suivent les tables gardées (`pages-lot-e0`, `api-corrections-lot-b`). | `test:smoke` 153/153. |
+| (après `7d8bc52`) | Avec une base, `bibliography-links` attend le refus d'écrire une citation (`create`, `verify`, `delete`). | `bibliography-links` 9/9 avec et sans base ; `pnpm test` sur la base chargée. |
 | (ce commit) | Ce rapport ; CLAUDE.md (tableau des lots, consignes du lot N4). | — |
 
 ## Vérifications de fin
@@ -74,7 +75,7 @@ Sur l'état final de la branche, base de test rechargée (`pnpm test:db:load`) a
 
 | Vérification | Résultat |
 |---|---|
-| `pnpm test` (sans base) | 2 440 réussis, 1 ignoré (197 fichiers). Au premier passage, un échec, `type-synergie` : la table des écritures nommait `terpene_synergies` depuis `5c99f5e`. Corrigé par `dc6ab40`. |
+| `pnpm test` | Sur la base de test chargée, comme le workflow « Tests (pnpm test) » : 2 438 réussis, 1 ignoré (197 fichiers) ; sans base, de même. Deux échecs corrigés en route. `type-synergie` : la table des écritures nommait `terpene_synergies` depuis `5c99f5e`, corrigé par `dc6ab40`. `bibliography-links` : avec une base, il créait encore une citation dans `reference_citations`, que le lot ferme ; vu par la CI de la pull request, corrigé par le commit qui suit `7d8bc52` (le cas attend le refus). |
 | `pnpm check` | sans erreur |
 | Contrôle des types complet (`tsc` sur tout le client depuis `App.tsx`) | les 27 erreurs de `main`, aucune de plus |
 | `pnpm build:standalone` | sans erreur |
