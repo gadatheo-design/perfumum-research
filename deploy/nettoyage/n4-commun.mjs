@@ -94,6 +94,46 @@ export async function retirerLigne(conn, table, id, raison) {
   if (r.affectedRows !== 1) throw new Error(`${table} ${id} : ${r.affectedRows} lignes retirées pour une ; arrêt.`);
 }
 
+/**
+ * Archive la ligne de `table` désignée par une clé composée (`cle` : { colonne: valeur }), pour une
+ * table sans colonne id (plant_molecules). ligne_cle reçoit la clé en JSON. Une ligne et une seule.
+ */
+export async function archiverParCle(conn, table, cle, raison) {
+  const cols = await colonnes(conn, table);
+  const noms = Object.keys(cle);
+  const valeurs = `JSON_OBJECT(${cols.map(c => `'${c.replace(/'/g, "''")}', ${q(c)}`).join(", ")})`;
+  const cleJson = `JSON_OBJECT(${noms.map(c => `'${c.replace(/'/g, "''")}', ${q(c)}`).join(", ")})`;
+  const [r] = await conn.query(
+    `INSERT INTO archive_valeurs (table_nom, ligne_id, ligne_cle, valeurs, raison, origine)
+     SELECT ?, NULL, ${cleJson}, ${valeurs}, ?, ? FROM ${q(table)} WHERE ${noms.map(c => `${q(c)} = ?`).join(" AND ")}`,
+    [table, String(raison).slice(0, 255), ORIGINE_N4, ...noms.map(c => cle[c])]
+  );
+  if (r.affectedRows !== 1) throw new Error(`${table} ${JSON.stringify(cle)} : ${r.affectedRows} lignes archivées pour une ; arrêt.`);
+}
+
+/** Comme ecrireLigne, pour une ligne désignée par une clé composée. */
+export async function ecrireParCle(conn, table, cle, avant, apres, raison) {
+  const cols = Object.keys(apres);
+  if (!cols.length) return;
+  const noms = Object.keys(cle);
+  await archiverParCle(conn, table, cle, raison);
+  const [r] = await conn.query(
+    `UPDATE ${q(table)} SET ${cols.map(x => `${q(x)} = ?`).join(", ")} WHERE ${noms.map(c => `${q(c)} = ?`).join(" AND ")} AND ${cols.map(x => `${q(x)} <=> ?`).join(" AND ")}`,
+    [...cols.map(x => apres[x]), ...noms.map(c => cle[c]), ...cols.map(x => avant[x] ?? null)]
+  );
+  if (r.affectedRows !== 1) throw new Error(`${table} ${JSON.stringify(cle)} : ${cols.join(", ")} a changé pendant le script ; arrêt (rien d'écrit).`);
+}
+
+/** Joint des morceaux de texte non vides, sans doublon, par « ; ». */
+export function joindre(...morceaux) {
+  const vus = [];
+  for (const m of morceaux.flat()) {
+    const t = m === null || m === undefined ? "" : String(m).trim();
+    if (t && !vus.includes(t)) vus.push(t);
+  }
+  return vus.length ? vus.join(" ; ") : null;
+}
+
 /** Un nombre lu dans la base (DECIMAL en texte) ; vide → null. */
 export const nombre = v => (v === null || v === undefined || String(v).trim() === "" ? null : Number(v));
 

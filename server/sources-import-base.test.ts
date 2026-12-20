@@ -8,7 +8,9 @@
  *   existante sans la réécrire, ne touche pas à bibliography_entity_links ;
  * - un document n'est jamais public par défaut ;
  * - réimporter le même paquet ne crée aucun doublon ;
- * - une valeur remplacée par un paquet plus récent est d'abord archivée.
+ * - une valeur remplacée par un paquet plus récent est d'abord archivée ;
+ * - un lieu rattaché à son parent (lot N4, lieux_periodes.parent_id) le reste quand un paquet
+ *   plus récent le réécrit : l'import ne connaît pas cette colonne.
  *
  * Données inventées (préfixes l2test-, corpus-v0.1#T, DOI 10.5555/l2-test.*),
  * retirées avant et après.
@@ -42,7 +44,7 @@ async function nettoyer(conn: PoolConnection) {
   await conn.query("DELETE FROM enonces WHERE cle LIKE 'corpus-v0.1#T%'");
   await conn.query("DELETE FROM documents_travail WHERE notion_id LIKE 'l2test-%'");
   await conn.query("DELETE FROM termes WHERE cle = 'terme fictif'");
-  await conn.query("DELETE FROM lieux_periodes WHERE cle = 'lieu fictif antique'");
+  await conn.query("DELETE FROM lieux_periodes WHERE cle IN ('lieu fictif antique', 'l2test-lieu-parent')");
   await conn.query(
     "DELETE FROM entrees_notion WHERE bibliography_entry_id IN (SELECT id FROM bibliography_entries WHERE doi LIKE '10.5555/l2-test%' OR entry_key = ? OR title LIKE 'Un livre inventé%')",
     [FICHE_EXISTANTE_CLE]
@@ -219,6 +221,27 @@ describe("import des sources de Ted", () => {
       expect(apresDoc).toEqual({ texte_markdown: "# Analyse fictive\n\nTexte révisé.", public: 0 });
       const [[apresEnonce]] = (await conn.query("SELECT assertion, statut FROM enonces WHERE id = ?", [enonce.id])) as any;
       expect(apresEnonce).toEqual({ assertion: "Un énoncé fictif reformulé.", statut: "À vérifier" });
+    });
+  });
+
+  it("un lieu rattaché à son parent le reste quand un paquet plus récent le réécrit (lot N4)", async () => {
+    await withMysqlConnection(async conn => {
+      const [[lieu]] = (await conn.query("SELECT id, parent_id FROM lieux_periodes WHERE cle = 'lieu fictif antique'")) as any;
+      expect(lieu.parent_id).toBeNull();
+      const [r] = (await conn.query("INSERT INTO lieux_periodes (cle, nom) VALUES ('l2test-lieu-parent', 'Lieu parent fictif')")) as any;
+      await conn.query("UPDATE lieux_periodes SET parent_id = ? WHERE id = ?", [r.insertId, lieu.id]);
+
+      const p = paquetSynthetique();
+      p.documents[0].texte_markdown = "# Analyse fictive\n\nTexte révisé.";
+      p.enonces[1].assertion = "Un énoncé fictif reformulé.";
+      p.lieux_periodes[0]["Résumé"] = "Un lieu inventé, situé dans un autre.";
+      const texte3 = texteDuPaquet(p);
+      const apercu = await admin().sourcesTed.apercu({ texte: texte3 });
+      expect(apercu.comptes.lieux).toMatchObject({ remplaces: 1 });
+      await admin().sourcesTed.appliquer({ texte: texte3, empreinte: empreinteDuTexte(texte3) });
+
+      const [[apres]] = (await conn.query("SELECT resume, parent_id FROM lieux_periodes WHERE id = ?", [lieu.id])) as any;
+      expect(apres).toEqual({ resume: "Un lieu inventé, situé dans un autre.", parent_id: r.insertId });
     });
   });
 });
