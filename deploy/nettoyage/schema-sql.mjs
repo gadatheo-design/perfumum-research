@@ -51,11 +51,33 @@ export function lireTables(sql) {
   return tables;
 }
 
+/**
+ * Colonnes ajoutées ou changées par une migration (lot N4 : provenance, plants.nature,
+ * lieux_periodes.parent_id, colonnes d'identifiants de pyrolysis_transformations) :
+ * « ALTER TABLE `t` ADD COLUMN [IF NOT EXISTS] `c` type … ; » et « ALTER TABLE `t` MODIFY `c` type … ; ».
+ * Les tables sont prises dans `tables`, dans l'ordre où la base de test joue les fichiers.
+ */
+export function appliquerModifications(tables, sql) {
+  const re = /ALTER TABLE `([^`]+)` (ADD COLUMN(?: IF NOT EXISTS)?|MODIFY(?: COLUMN)?) `([^`]+)` ([a-z]+(?:\([^)]*\))?(?: unsigned)?)([^;]*);/g;
+  let m;
+  while ((m = re.exec(sql))) {
+    const table = tables.get(m[1]);
+    if (!table) continue;
+    const colonne = { nom: m[3], type: m[4].toLowerCase(), nulle: !/\bNOT NULL\b/.test(m[5]) };
+    const i = table.colonnes.findIndex(c => c.nom === colonne.nom);
+    if (i >= 0) table.colonnes[i] = colonne;
+    else if (m[2].startsWith("ADD")) table.colonnes.push(colonne);
+  }
+  return tables;
+}
+
 /** Toutes les tables du schéma du dépôt (schéma de base, puis migrations). */
 export function tablesDuDepot(racine) {
   const toutes = new Map();
   for (const f of fichiersDeSchema(racine)) {
-    for (const [nom, t] of lireTables(readFileSync(path.join(racine, f), "utf8"))) toutes.set(nom, t);
+    const sql = readFileSync(path.join(racine, f), "utf8");
+    for (const [nom, t] of lireTables(sql)) toutes.set(nom, t);
+    appliquerModifications(toutes, sql);
   }
   return toutes;
 }

@@ -122,7 +122,7 @@ molécule ; elles seront redirigées au lot N2).
 
 Les colonnes sont écrites `table.colonne`.
 
-### Clés simples (171)
+### Clés simples (174)
 
 | Colonne | Fiche visée | NULL permis | Catégorie | N1 fait | Origine |
 |---|---|---|---|---|---|
@@ -171,6 +171,7 @@ Les colonnes sont écrites `table.colonne`.
 | `landrace_terpenes.molecule_id` | molecules | oui | reference-facultative | signaler | nom de la colonne |
 | `landraces.native_terroir` | terroirs | oui | reference-facultative | signaler | nom de la colonne |
 | `leaf_economy_molecules.molecule_id` | molecules | non | liaison | retirer | clé étrangère du schéma |
+| `lieux_periodes.parent_id` | lieux_periodes | oui | travail | compter | lot N4 (décision 6) : le lieu-période qui contient celui-ci (Vuelta Abajo dans Cuba) |
 | `litterature_fiches.bibliography_entry_id` | bibliography_entries | non | travail | compter | nom de la colonne |
 | `litterature_liens.bibliography_entry_id` | bibliography_entries | non | travail | compter | nom de la colonne |
 | `litterature_liens.molecule_id` | molecules | oui | travail | compter | nom de la colonne |
@@ -239,6 +240,8 @@ Les colonnes sont écrites `table.colonne`.
 | `pyrfume_ifra_restrictions.molecule_id` | molecules | non | liaison | retirer | nom de la colonne |
 | `pyrfume_molecule_mapping.molecule_id` | molecules | non | liaison | retirer | nom de la colonne |
 | `pyrfume_olfactory_descriptors.molecule_id` | molecules | non | liaison | retirer | nom de la colonne |
+| `pyrolysis_transformations.product_molecule_id` | molecules | oui | reference-facultative | signaler | nom de la colonne |
+| `pyrolysis_transformations.source_molecule_id` | molecules | oui | reference-facultative | signaler | nom de la colonne |
 | `raw_material_molecules.molecule_id` | molecules | non | liaison | retirer | clé étrangère du schéma |
 | `raw_material_molecules.raw_material_id` | raw_materials | non | liaison | retirer | clé étrangère du schéma |
 | `raw_material_plants.plant_id` | plants | non | liaison | retirer | nom de la colonne |
