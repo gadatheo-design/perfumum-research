@@ -2,12 +2,13 @@
  * Lot N4b, 2.1 : chaque chemin d'écriture d'un lien pose sa provenance.
  *
  * Les neuf tables qui portent la colonne `provenance` (migration 2026-12-20-lot-n4-relations.sql),
- * et, fichier par fichier, ce qui y écrit une ligne et la provenance qu'il pose :
+ * plus rarete_molecules (lot N4d, migration 2026-12-21-lot-n4d-raretes.sql), et, fichier par
+ * fichier, ce qui y écrit une ligne et la provenance qu'il pose :
  * - un formulaire d'administration (Ted) : V ; un formulaire ouvert à tout compte connecté pose V
  *   pour un administrateur, P pour un autre compte (`provenanceDuFormulaire`) ;
  * - l'application de LOTUS : L ;
- * - l'import des notes de Ted : N (il n'écrit dans aucune de ces tables : ses liens sont les
- *   énoncés, que la vue relations marque N) ;
+ * - l'import des notes de Ted : N (ses énoncés, que la vue relations marque N, et, depuis le lot
+ *   N4d, les mentions de molécules des fiches RAR, rarete_molecules) ;
  * - une proposition d'un algorithme (rapprochement automatique, modèle de langage, liste écrite
  *   dans le code rapprochée par le nom) : P ;
  * - l'import d'une base externe qui ne garde pas l'article (KNApSAcK, la liste de synergies du
@@ -32,6 +33,7 @@ export const TABLES_A_PROVENANCE = [
   "molecular_transformations",
   "pyrolysis_transformations",
   "tabac_molecule_links",
+  "rarete_molecules",
 ] as const;
 
 /** Les mêmes tables, sous leur nom Drizzle (bibliography_entity_links n'a pas de déclaration). */
@@ -44,6 +46,7 @@ export const DRIZZLE_A_PROVENANCE = [
   "molecularTransformations",
   "pyrolysisTransformations",
   "tabacMoleculeLinks",
+  "rareteMolecules",
 ] as const;
 
 export type Ecriture = { ecrit: "insert" | "appel"; sigles: Provenance[]; raison: string };
@@ -114,6 +117,8 @@ export const ECRITURES_DE_PROVENANCE: Record<string, Ecriture> = {
   // ─── molecular_transformations ─────────────────────────────────────────────
   "server/routers/research.ts": { ecrit: "insert", sigles: ["V"], raison: "createMolecularTransformation : formulaire d'administration" },
   "server/db/genomics.ts": { ecrit: "insert", sigles: ["V"], raison: "createMolecularTransformation (sans appelant) : administration" },
+  // ─── rarete_molecules (lot N4d) ────────────────────────────────────────────
+  "server/sources/import.ts": { ecrit: "insert", sigles: ["N"], raison: "import des notes de Ted : les mentions de molécules des fiches RAR" },
 };
 
 /** Ce qui, dans un fichier, pose chaque sigle. */
