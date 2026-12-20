@@ -178,6 +178,11 @@ describe("lot N4a : n4-doublons.mjs", () => {
     // Une note vide reste NULL : ni chaîne vide, ni « | » seul.
     for (const vide of [null, "", "   ", " | ", "||"]) expect(doublons.noteUtile(vide)).toBeNull();
     expect(doublons.noteUtile("| Huile des feuilles")).toBe("Huile des feuilles");
+    // La mention avec un autre texte : non reprise (archive seulement), mais comptée par le --liste.
+    expect(doublons.noteUtile("Huile | Enrichissement 2026-01-30")).toBeNull();
+    expect(doublons.enrichissementAvecAutreTexte("Huile | Enrichissement 2026-01-30")).toBe(true);
+    expect(doublons.enrichissementAvecAutreTexte("| Enrichissement 2026-01-30")).toBe(false);
+    expect(doublons.enrichissementAvecAutreTexte("Enrichissement scientifique 2026-01-30")).toBe(false);
     expect(doublons.morceauxDeNotes({ plant_part: "Résine", notes: "breu" })).toEqual(["partie : Résine", "breu"]);
     expect(doublons.classerLienMatiere({ rm_id: 1, rm_plant_id: 2, plant_id: 2 })).toMatch(/^doublon/);
     expect(doublons.classerLienMatiere({ rm_id: 1, rm_plant_id: 2, plant_id: 3 })).toMatch(/^contradiction/);
@@ -213,7 +218,7 @@ describe("lot N4a : n4-doublons.mjs", () => {
       const avant = await couples(conn);
       const r = await doublons.executer({ ...options(false), conn });
       expect(r.a).toMatchObject({ lignes: 2, parSource: { plant_molecules: 1, gcms_peaks: 1 }, retirees: 0 });
-      expect(r.b).toMatchObject({ lignes: 9, couples: 8, enrichissement: 3, dejaDansLesNotes: 1, rienAReprendre: 1 });
+      expect(r.b).toMatchObject({ lignes: 9, couples: 8, enrichissement: 3, enrichissementAvecAutreTexte: [], dejaDansLesNotes: 1, rienAReprendre: 1 });
       expect(r.b.repris.map((x: { plant: number; molecule: number; notes: string | null }) => [x.plant - ID - 10, x.molecule - ID - 20, x.notes])).toEqual([
         [3, 3, null],
         [3, 4, "partie : Feuilles ; Huile des feuilles"],

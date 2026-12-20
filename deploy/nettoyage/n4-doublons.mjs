@@ -11,8 +11,10 @@
  *    - un couple absent de plant_molecules y entre : source « molecule_plant_sources »,
  *      provenance 'B', sans pourcentage (les pourcentages restent dans l'archive), created_at de la
  *      ligne la plus ancienne ; notes : la partie si elle n'est pas « Plante entière » (valeur par
- *      défaut), et la note de la ligne si ce n'est pas la mention « Enrichissement scientifique
- *      2026-01-30 » ; un couple dont la plante ou la molécule n'existe plus n'entre pas (listé) ;
+ *      défaut), et la note de la ligne si ce n'est pas la mention d'enrichissement, sous l'une de
+ *      ses deux formes : « Enrichissement scientifique 2026-01-30 » (lignes du 30.01) ou
+ *      « | Enrichissement 2026-01-30 » (lignes du 09.01, dont Palmarosa – Linalol) ; une note vide
+ *      reste NULL ; un couple dont la plante ou la molécule n'existe plus n'entre pas (listé) ;
  *    - un couple déjà dans plant_molecules : seules les lignes qui ne sont pas de l'enrichissement
  *      et dont la partie n'est pas « Plante entière » (la résine du breu branco, le 20.12) ajoutent
  *      leur partie et leur note aux notes du couple, si elles n'y sont pas déjà (archive avant) ;
@@ -61,7 +63,13 @@ export const PARTIES = ["a", "b", "c", "d", "e", "f", "g"];
 export const ANNEXE_LIEUX = "n4-lieux-parents.tsv";
 export const SOURCE_MPS = "molecule_plant_sources";
 export const PARTIE_PAR_DEFAUT = "plante entière";
-export const MENTION_ENRICHISSEMENT = "enrichissement scientifique 2026-01-30";
+/**
+ * La mention d'enrichissement, sous ses deux formes : « Enrichissement scientifique 2026-01-30 »
+ * (44 lignes du 30.01) et « | Enrichissement 2026-01-30 » (32 lignes du 09.01). Lue sur le texte
+ * mis en minuscules, « | » changés en espaces et espaces réduits : « enrichissement », puis
+ * « scientifique » facultatif, puis 2026-01-30 ; « enrichissement » ne suit pas une lettre.
+ */
+export const MENTION_ENRICHISSEMENT = /(?:^|[^\p{L}])enrichissement (?:scientifique )?2026-01-30/u;
 const RAISON = "N4a doublons";
 
 const texte = v => (v === null || v === undefined ? "" : String(v).trim());
@@ -69,10 +77,16 @@ const norme = v => texte(v).toLowerCase().replace(/\s+/g, " ");
 
 /** La partie d'une ligne de molecule_plant_sources dit-elle quelque chose (pas « Plante entière ») ? */
 export const partieUtile = partie => norme(partie) !== "" && norme(partie) !== PARTIE_PAR_DEFAUT;
-/** Une ligne d'enrichissement du 30.01 (pourcentages sans source) ? */
-export const estEnrichissement = notes => norme(notes).includes(MENTION_ENRICHISSEMENT);
-/** La note d'une ligne, si ce n'est pas la mention d'enrichissement. */
-export const noteUtile = notes => (texte(notes) && !estEnrichissement(notes) ? texte(notes) : null);
+/** La note d'une ligne porte-t-elle la mention d'enrichissement du 30.01 (l'une de ses deux formes) ? */
+export const estEnrichissement = notes => MENTION_ENRICHISSEMENT.test(norme(texte(notes).replace(/\|/g, " ")));
+/** La note d'une ligne, sans les « | » qui la bordent ; NULL si elle est vide ou si c'est la mention d'enrichissement. */
+export const noteUtile = notes => {
+  const t = texte(notes).replace(/^[\s|]+|[\s|]+$/g, "");
+  return t && !estEnrichissement(t) ? t : null;
+};
+/** Une note qui porte la mention et autre chose : elle n'est pas reprise (archive seulement), le --liste la compte. */
+export const enrichissementAvecAutreTexte = notes =>
+  estEnrichissement(notes) && norme(texte(notes).replace(/\|/g, " ")).replace(MENTION_ENRICHISSEMENT, " ").replace(/[\s|]+/g, "") !== "";
 /** Ce qu'une ligne de molecule_plant_sources apporte aux notes d'un couple. */
 export const morceauxDeNotes = r => [partieUtile(r.plant_part) ? `partie : ${texte(r.plant_part)}` : null, noteUtile(r.notes)].filter(Boolean);
 
@@ -115,6 +129,7 @@ async function partieB(c, { appliquer, entre, provenance }) {
     lignes: 0,
     parPartie: {},
     enrichissement: 0,
+    enrichissementAvecAutreTexte: [],
     couples: 0,
     repris: [],
     sansFiche: [],
@@ -133,6 +148,7 @@ async function partieB(c, { appliquer, entre, provenance }) {
   sortie.lignes = lignes.length;
   sortie.parPartie = compterPar(lignes, r => (texte(r.plant_part) || "(vide)"));
   sortie.enrichissement = lignes.filter(r => estEnrichissement(r.notes)).length;
+  sortie.enrichissementAvecAutreTexte = lignes.filter(r => enrichissementAvecAutreTexte(r.notes)).map(r => Number(r.id));
 
   const parCouple = new Map();
   for (const r of lignes) {
@@ -489,10 +505,10 @@ export function decrire(r) {
   }
   if (r.b) {
     const b = r.b;
-    L.push(`b) molecule_plant_sources : ${b.lignes} lignes, ${b.couples} couples ; parties : ${liste(b.parPartie, (k, n) => `« ${k} » ${n}`)} ; lignes d'enrichissement du 30.01 : ${b.enrichissement}.`);
+    L.push(`b) molecule_plant_sources : ${b.lignes} lignes, ${b.couples} couples ; parties : ${liste(b.parPartie, (k, n) => `« ${k} » ${n}`)} ; lignes qui portent la mention d'enrichissement du 30.01 (ses deux formes) : ${b.enrichissement}${b.enrichissementAvecAutreTexte?.length ? `, dont ${b.enrichissementAvecAutreTexte.length} avec un autre texte, non repris, gardé dans l'archive (lignes ${b.enrichissementAvecAutreTexte.join(", ")})` : ""}.`);
     if (absente(b)) L.push(absente(b));
     else {
-      L.push(`  couples absents de plant_molecules, ${fait ? "repris" : "à reprendre"} (source « ${SOURCE_MPS} », provenance B, sans pourcentage) : ${b.repris.length}`);
+      L.push(`  couples absents de plant_molecules, ${fait ? "repris" : "à reprendre"} (source « ${SOURCE_MPS} », provenance B, sans pourcentage) : ${b.repris.length}, dont ${b.repris.filter(x => x.notes !== null).length} avec une note`);
       for (const x of b.repris) L.push(`    ${x.plant} ${x.plante} – ${x.molecule} ${x.nomMolecule}${x.notes ? ` ; notes « ${x.notes} »` : ""}`);
       if (b.sansFiche.length) {
         L.push(`  couples dont une fiche n'existe plus (non repris, dans l'archive) : ${b.sansFiche.length}`);
