@@ -61,6 +61,7 @@ import { EuropeanaWidget } from "@/components/EuropeanaWidget";
 import { PlantEnrichPanel } from "@/components/PlantEnrichPanel";
 import { TaxonomyTree } from "@/components/TaxonomyTree";
 import { LitteratureSection } from "@/components/LitteratureSection";
+import { LiensEtProvenance } from "@/components/LiensEtProvenance";
 import { pageSuivante, SuiteDeLaListe } from "@/components/SuiteDeLaListe";
 
 // Mapping des axes climatiques vers des couleurs
@@ -2000,6 +2001,9 @@ export default function PlantDetail() {
           </TabErrorBoundary>
         </TabsContent>
       </Tabs>
+
+      {/* Lot N4b : les liens de la fiche (vue relations), chacun avec sa provenance. */}
+      <LiensEtProvenance type="plante" id={plantId} />
 
       {/* Références Bibliographiques Liées (V3) */}
       <div className="mt-8">

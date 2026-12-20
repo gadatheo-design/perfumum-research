@@ -25,6 +25,7 @@ import { RecommendationsCard } from "@/components/RecommendationsCard";
 import { LinkedMolecules, SimilarContent } from "@/components/SeeAlso";
 import { SeeAlsoSection } from "@/components/SeeAlsoSection";
 import { LinkedReferences } from "@/components/LinkedReferences";
+import { LiensEtProvenance } from "@/components/LiensEtProvenance";
 import "reactflow/dist/style.css";
 import { useMemo, useEffect, useState } from "react";
 import { GitBranch, ArrowUpRight, Leaf, Wind, TreeDeciduous, Sparkles, Package, Link2 } from "lucide-react";
@@ -1503,6 +1504,9 @@ export default function RecetteDetail() {
         title="Références Bibliographiques Associées"
         maxItems={5}
       />
+
+      {/* Lot N4b : les liens de la fiche (vue relations), chacun avec sa provenance. */}
+      <LiensEtProvenance type="recette" id={id} />
 
       {/* Variations */}
       {variations && variations?.length > 0 && (

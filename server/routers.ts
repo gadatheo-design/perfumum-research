@@ -158,6 +158,7 @@ import { olfactiveArchivesRouter } from "./routers/olfactive-archives";
 import { bibliographySourcesRouter } from "./routers/bibliography-sources";
 import { sourcesTedRouter } from "./routers/sources-ted";
 import { litteratureRouter } from "./routers/litterature";
+import { relationsRouter } from "./routers/relations";
 import { bibliographyPilotRouter } from "./routers/bibliography-pilot";
 import { plantContributionsRouter } from "./routers/plant-contributions";
 import { genomicLinksRouter } from "./routers/genomic-links";
@@ -804,6 +805,8 @@ export const appRouter = router({
   // Lot L2 : les sources de Ted (import, documents, énoncés), administration seulement.
   sourcesTed: sourcesTedRouter,
   litterature: litteratureRouter,
+  // Lot N4b : la vue relations, en lecture (section « Liens et provenance » des fiches).
+  relations: relationsRouter,
   // Lot L : le pilote de la littérature reliée, en lecture seule (administration).
   bibliographyPilot: bibliographyPilotRouter,
 

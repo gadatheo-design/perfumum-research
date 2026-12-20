@@ -42,6 +42,23 @@ export const LEGENDE_DE_PROVENANCE: Record<Provenance, string> = {
 /** Un lien établi : ni proposé (P), ni déduit (D). */
 export const estEtabli = (p: string | null | undefined): boolean => p !== "P" && p !== "D";
 
+/** Ce qu'une page montre d'un sigle : son statut, sa légende, et s'il est établi (jamais pour P ni D). */
+export interface SiglePresente {
+  sigle: Provenance;
+  statut: string;
+  legende: string;
+  etabli: boolean;
+  /** Le texte du survol et de l'aide vocale ; « non établi » pour P et D. */
+  titre: string;
+}
+
+export function presenterSigle(p: unknown): SiglePresente {
+  const sigle = lireProvenance(p);
+  const etabli = estEtabli(sigle);
+  const legende = LEGENDE_DE_PROVENANCE[sigle];
+  return { sigle, statut: STATUT_DE_PROVENANCE[sigle], legende, etabli, titre: `${sigle} : ${legende}${etabli ? "" : " — non établi"}` };
+}
+
 /** Un sigle connu, ou la valeur par défaut. */
 export function lireProvenance(p: unknown): Provenance {
   const s = String(p ?? "").trim().toUpperCase();

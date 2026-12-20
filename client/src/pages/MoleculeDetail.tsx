@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TabErrorBoundary } from "@/components/TabErrorBoundary";
 import { LitteratureSection } from "@/components/LitteratureSection";
+import { LiensEtProvenance } from "@/components/LiensEtProvenance";
 import { EuropeanaWidget } from "@/components/EuropeanaWidget";
 import { useBreadcrumbSegments } from "@/contexts/BreadcrumbContext";
 import type { MoleculeExtended } from "@shared/domain-types";
@@ -2134,6 +2135,9 @@ export default function MoleculeDetail() {
             </TabsContent>
 
           </Tabs>
+
+          {/* Lot N4b : les liens de la fiche (vue relations), chacun avec sa provenance. */}
+          <LiensEtProvenance type="molécule" id={Number(molecule?.id ?? 0)} />
         </div>
 
         {/* Section Voir aussi — Navigation contextuelle inter-entités */}

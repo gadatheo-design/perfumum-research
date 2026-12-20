@@ -1,24 +1,25 @@
 /**
  * Lot N4b : le sigle de provenance d'un lien (V, N, L, B, H, P, D), avec sa légende au survol.
  * Un lien P (proposé) ou D (déduit) se distingue d'un lien établi : bordure en tirets, jamais de
- * couleur pleine (shared/provenance.ts, `estEtabli`).
+ * couleur pleine, « non établi » dans sa légende (shared/provenance.ts, `presenterSigle`).
  */
 import { Badge } from "@/components/ui/badge";
-import { LEGENDE_DE_PROVENANCE, PROVENANCES, STATUT_DE_PROVENANCE, estEtabli, lireProvenance } from "@shared/provenance";
+import { LEGENDE_DE_PROVENANCE, PROVENANCES, presenterSigle } from "@shared/provenance";
 
 export function SigleProvenance({ provenance, avecStatut = false }: { provenance: string | null | undefined; avecStatut?: boolean }) {
-  const p = lireProvenance(provenance);
-  const etabli = estEtabli(p);
+  // Un lien P ou D n'est jamais présenté comme établi : tirets, et « non établi » dans le titre.
+  const s = presenterSigle(provenance);
   return (
     <Badge
       variant="outline"
-      title={`${p} : ${LEGENDE_DE_PROVENANCE[p]}`}
-      aria-label={`Provenance ${p} : ${LEGENDE_DE_PROVENANCE[p]}`}
-      data-provenance={p}
-      className={`text-xs font-mono shrink-0 ${etabli ? "" : "border-dashed text-muted-foreground"}`}
+      title={s.titre}
+      aria-label={`Provenance ${s.titre}`}
+      data-provenance={s.sigle}
+      data-etabli={s.etabli ? "oui" : "non"}
+      className={`text-xs font-mono shrink-0 ${s.etabli ? "" : "border-dashed text-muted-foreground"}`}
     >
-      {p}
-      {avecStatut ? <span className="font-sans ml-1">{STATUT_DE_PROVENANCE[p]}</span> : null}
+      {s.sigle}
+      {avecStatut ? <span className="font-sans ml-1">{s.statut}</span> : null}
     </Badge>
   );
 }
