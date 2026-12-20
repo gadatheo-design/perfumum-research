@@ -15,6 +15,7 @@
 import { asc, count, inArray } from "drizzle-orm";
 import { plantMolecules, plants } from "../../drizzle/schema";
 import {
+  NATURE_NON_PRECISEE,
   compareThreatened,
   isThreatened,
   matchesPlant,
@@ -55,6 +56,7 @@ async function filterRows(): Promise<PlantCatalogueRow[]> {
           climaticAxis: plants.climaticAxis,
           conservationStatus: plants.conservationStatus,
           citesAppendix: plants.citesAppendix,
+          nature: plants.nature,
         })
         .from(plants)
         .orderBy(asc(plants.id));
@@ -126,6 +128,7 @@ export async function getPlantCataloguePage(options: {
               climaticAxis: plants.climaticAxis,
               botanicalStates: plants.botanicalStates,
               imageUrl: plants.imageUrl,
+              nature: plants.nature,
             })
             .from(plants)
             .where(inArray(plants.id, ids))
@@ -199,6 +202,8 @@ export interface PlantCatalogueFacets {
   conservation: Record<string, number>;
   /** Espèces menacées : statut UICN autre que NE et LC. */
   threatened: number;
+  /** Lot N4b (2.2) : plantes par nature, NATURE_NON_PRECISEE pour une plante sans nature. */
+  natures: Record<string, number>;
 }
 
 /** Les décomptes que les deux pages tiraient de la table entière. */
@@ -207,7 +212,10 @@ export async function getPlantCatalogueFacets(masquees?: Set<number>): Promise<P
   const categories = new Map<string, number>();
   const conservation: Record<string, number> = {};
   let threatened = 0;
+  const natures: Record<string, number> = {};
   for (const row of all) {
+    const nature = row.nature ?? NATURE_NON_PRECISEE;
+    natures[nature] = (natures[nature] ?? 0) + 1;
     const category = row.category || "autre";
     categories.set(category, (categories.get(category) ?? 0) + 1);
     if (isThreatened(row)) {
@@ -221,5 +229,6 @@ export async function getPlantCatalogueFacets(masquees?: Set<number>): Promise<P
     categories: [...categories].map(([category, n]) => ({ category, count: n })),
     conservation,
     threatened,
+    natures,
   };
 }

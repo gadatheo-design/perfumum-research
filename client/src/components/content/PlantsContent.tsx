@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { FILTRES_DE_NATURE, NATURE_NON_PRECISEE, libelleDeNature, type FiltreDeNature } from "@shared/cataloguePlantes";
 import { 
   Search, 
   Plus, 
@@ -94,6 +95,18 @@ function ClimaticAxisBadge({ axis }: { axis: string | null }) {
   );
 }
 
+/**
+ * Lot N4b (2.2) : la nature de la plante (espèce, variété, matière première), tirée des
+ * rattachements et des clés d'espèce ; « Nature non précisée » sinon, en pointillés.
+ */
+function NatureBadge({ nature }: { nature: string | null }) {
+  return (
+    <Badge variant="outline" className={nature ? "text-xs" : "text-xs border-dashed text-muted-foreground"} data-nature={nature ?? NATURE_NON_PRECISEE}>
+      {libelleDeNature(nature)}
+    </Badge>
+  );
+}
+
 // Plant Card Component
 function PlantCard({ plant }: { plant: any }) {
   const botanicalStates = plant.botanicalStates ? 
@@ -129,6 +142,7 @@ function PlantCard({ plant }: { plant: any }) {
         <div className="flex flex-wrap gap-2">
           <CategoryBadge category={plant.category} />
           <ClimaticAxisBadge axis={plant.climaticAxis} />
+          <NatureBadge nature={plant.nature ?? null} />
         </div>
 
         {plant.family && (
@@ -219,6 +233,7 @@ export function PlantsContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedAxis, setSelectedAxis] = useState<string>("all");
+  const [selectedNature, setSelectedNature] = useState<FiltreDeNature | "all">("all");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
   // Lot P : la page ne télécharge plus toutes les plantes (80 colonnes
@@ -230,8 +245,9 @@ export function PlantsContent() {
       search: searchQuery || undefined,
       category: selectedCategory !== "all" ? selectedCategory : undefined,
       climaticAxis: selectedAxis !== "all" ? selectedAxis : undefined,
+      nature: selectedNature !== "all" ? selectedNature : undefined,
     }),
-    [searchQuery, selectedCategory, selectedAxis]
+    [searchQuery, selectedCategory, selectedAxis, selectedNature]
   );
   // Une requête par pause dans la saisie.
   const sentFilters = useDebounce(filters, 250);
@@ -261,9 +277,10 @@ export function PlantsContent() {
     setSearchQuery("");
     setSelectedCategory("all");
     setSelectedAxis("all");
+    setSelectedNature("all");
   };
 
-  const hasActiveFilters = searchQuery || selectedCategory !== "all" || selectedAxis !== "all";
+  const hasActiveFilters = searchQuery || selectedCategory !== "all" || selectedAxis !== "all" || selectedNature !== "all";
 
   if (isLoading) {
     return (
@@ -344,6 +361,21 @@ export function PlantsContent() {
                 <SelectItem value="vent_disparition">Vent + Disparition</SelectItem>
               </SelectContent>
             </Select>
+            <Select value={selectedNature} onValueChange={value => setSelectedNature(value as FiltreDeNature | "all")}>
+              <SelectTrigger className="w-full md:w-[200px]" aria-label="Nature de la plante">
+                <Leaf className="w-4 h-4 mr-2" />
+                <SelectValue placeholder="Nature" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toutes natures</SelectItem>
+                {FILTRES_DE_NATURE.map(nature => (
+                  <SelectItem key={nature} value={nature}>
+                    {libelleDeNature(nature)}
+                    {facets?.natures?.[nature] !== undefined ? ` (${facets.natures[nature]})` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <div className="flex gap-2">
               <Button
                 variant={viewMode === "grid" ? "default" : "outline"}
@@ -362,7 +394,7 @@ export function PlantsContent() {
             </div>
           </div>
           {hasActiveFilters && (
-            <div className="flex items-center gap-2 mt-4 pt-4 border-t">
+            <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t">
               <span className="text-sm text-muted-foreground">Filtres actifs:</span>
               {searchQuery && (
                 <Badge variant="secondary" className="gap-1">
@@ -380,6 +412,12 @@ export function PlantsContent() {
                 <Badge variant="secondary" className="gap-1">
                   {selectedAxis}
                   <X className="w-3 h-3 cursor-pointer" onClick={() => setSelectedAxis("all")} />
+                </Badge>
+              )}
+              {selectedNature !== "all" && (
+                <Badge variant="secondary" className="gap-1">
+                  {libelleDeNature(selectedNature)}
+                  <X className="w-3 h-3 cursor-pointer" onClick={() => setSelectedNature("all")} />
                 </Badge>
               )}
               <Button variant="ghost" size="sm" onClick={clearFilters}>
@@ -446,9 +484,10 @@ export function PlantsContent() {
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 mt-1">
+                  <div className="flex flex-wrap items-center gap-2 mt-1">
                     <CategoryBadge category={plant.category} />
                     <ClimaticAxisBadge axis={plant.climaticAxis} />
+                    <NatureBadge nature={plant.nature ?? null} />
                     {plant.origin && (
                       <span className="text-xs text-muted-foreground flex items-center gap-1">
                         <MapPin className="w-3 h-3" />

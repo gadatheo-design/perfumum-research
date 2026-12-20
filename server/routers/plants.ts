@@ -26,6 +26,7 @@ import {
   plantesMasqueesPour,
   plantesMasqueesPresentes,
 } from "../db/plantesMasquees";
+import { FILTRES_DE_NATURE } from "../../shared/cataloguePlantes";
 
 /** Découpage commun des catalogues de plantes (lot P). `cursor` vaut `offset` (useInfiniteQuery). */
 const cataloguePaging = {
@@ -83,6 +84,8 @@ export const plantsRouter = router({
         search: z.string().max(200).optional(),
         category: z.string().max(50).optional(),
         climaticAxis: z.string().max(50).optional(),
+        // Lot N4b (2.2) : espèce, variété, matière, ou « non-precisee ».
+        nature: z.enum(FILTRES_DE_NATURE).optional(),
         ...cataloguePaging,
       }).default(CATALOGUE_DEFAULT))
       .query(async ({ ctx, input }) => {
