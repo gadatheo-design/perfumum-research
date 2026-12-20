@@ -70,6 +70,8 @@ export const TABLES_RESERVEES: Record<string, Domaine> = {
   lieux_periodes: "notes de travail",
   theme_axe: "notes de travail",
   rapprochements_proposes: "notes de travail",
+  // Lot N4d : les mentions de molécules des fiches RAR, tirées des notes de Ted.
+  rarete_molecules: "notes de travail",
   sources_imports: "journaux",
   sources_import_journal: "journaux",
   archive_valeurs: "journaux",
