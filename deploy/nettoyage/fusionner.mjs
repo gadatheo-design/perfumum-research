@@ -67,6 +67,96 @@ const LIENS_DE_TRAVAIL = new Set([
  */
 const RETIREES_A_LA_FUSION = new Set(["plantes_masquees"]);
 
+/**
+ * Correctif du 19.12 (lot N3e, étape 4) : ce que LOTUS a lu ne change pas de fiche quand la fiche
+ * gardée a été lue sous un autre QID. Une lecture vaut pour le QID sous lequel elle a été faite
+ * (litterature_lotus_lectures.plante_qid), et ses énoncés avec elle (même lot, même fiche). À la
+ * fusion de deux plantes, une lecture de l'absorbée et ses énoncés ne suivent que si ce QID est l'un
+ * de ceux sous lesquels la gardée a été lue, ou celui qu'elle portera ; sinon archivés puis retirés
+ * (un énoncé sans lecture de l'absorbée, QID inconnu, aussi). Pour deux molécules, un énoncé ne suit
+ * que si la gardée porte le QID du composé ou son InChIKey.
+ */
+const LOTUS_LECTURES = "litterature_lotus_lectures";
+const LOTUS_ENONCES = "litterature_lotus_enonces";
+const identifiant = v => (vide(v) ? null : String(v).trim().toUpperCase());
+
+/** La plante est une matière rattachée à une espèce (plante_rattachements, type matiere_de). */
+async function estMatiereRattachee(conn, ctx, id) {
+  if (!ctx.structure.has("plante_rattachements")) return false;
+  const [r] = await conn.query("SELECT 1 FROM plante_rattachements WHERE plant_id = ? AND type = 'matiere_de' LIMIT 1", [id]);
+  return r.length > 0;
+}
+
+/** Les lectures LOTUS de l'absorbée, par lot : celles qui suivent la fusion, celles qui sont retirées. */
+async function lotusDesPlantes(conn, ctx, { garde, absorbe, qidApres }) {
+  if (!ctx.structure.has(LOTUS_LECTURES) || !ctx.structure.has(LOTUS_ENONCES)) return null;
+  const [lectG] = await conn.query(`SELECT DISTINCT plante_qid FROM ${q(LOTUS_LECTURES)} WHERE plant_id = ?`, [garde]);
+  const qids = new Set(lectG.map(r => identifiant(r.plante_qid)).filter(Boolean));
+  if (identifiant(qidApres)) qids.add(identifiant(qidApres));
+  const [lectA] = await conn.query(`SELECT lot_id, plante_qid FROM ${q(LOTUS_LECTURES)} WHERE plant_id = ?`, [absorbe]);
+  const [enA] = await conn.query(`SELECT lot_id, COUNT(*) AS n FROM ${q(LOTUS_ENONCES)} WHERE plant_id = ? GROUP BY lot_id`, [absorbe]);
+  const lots = new Map();
+  for (const l of lectA) lots.set(Number(l.lot_id), { lot: Number(l.lot_id), qid: identifiant(l.plante_qid), lectures: 1, enonces: 0 });
+  for (const e of enA) {
+    const x = lots.get(Number(e.lot_id)) ?? { lot: Number(e.lot_id), qid: null, lectures: 0, enonces: 0 };
+    x.enonces = Number(e.n);
+    lots.set(x.lot, x);
+  }
+  const suivent = [];
+  const retires = [];
+  for (const x of [...lots.values()].sort((a, b) => a.lot - b.lot)) (x.qid && qids.has(x.qid) ? suivent : retires).push(x);
+  return { genre: "plantes", qidsDeLaGardee: [...qids].sort(), suivent, retires };
+}
+
+/** Les énoncés LOTUS rapprochés de la molécule absorbée : ceux qui suivent, ceux qui sont retirés, par composé. */
+async function lotusDesMolecules(conn, ctx, { absorbe, qidApres, inchikeyApres }) {
+  if (!ctx.structure.has(LOTUS_ENONCES)) return null;
+  const [en] = await conn.query(`SELECT id, compose_qid, inchikey FROM ${q(LOTUS_ENONCES)} WHERE molecule_id = ? ORDER BY id`, [absorbe]);
+  const qid = identifiant(qidApres);
+  const ik = identifiant(inchikeyApres);
+  const suivent = [];
+  const parCompose = new Map();
+  for (const e of en) {
+    if ((qid && identifiant(e.compose_qid) === qid) || (ik && identifiant(e.inchikey) === ik)) {
+      suivent.push(Number(e.id));
+      continue;
+    }
+    const cle = `${identifiant(e.compose_qid) ?? ""}\u0001${identifiant(e.inchikey) ?? ""}`;
+    const g = parCompose.get(cle) ?? { compose: identifiant(e.compose_qid), inchikey: identifiant(e.inchikey), ids: [] };
+    g.ids.push(Number(e.id));
+    parCompose.set(cle, g);
+  }
+  const retires = [...parCompose.values()].map(g => ({ compose: g.compose, inchikey: g.inchikey, enonces: g.ids.length, ids: g.ids }));
+  return { genre: "molecules", qidDeLaGardee: qid, inchikeyDeLaGardee: ik, suivent, retires };
+}
+
+const dansLaListe = (colonne, ids, dedans = true) => ({ sql: `${colonne} ${dedans ? "" : "NOT "}IN (${ids.map(() => "?").join(", ")})`, params: ids });
+
+/** Une référence LOTUS d'une fusion : retire ce qui ne suit pas (archivé), redirige le reste. */
+async function traiterLotus(conn, ctx, m, lotus, { table, absorbe, garde, appliquer, raisonFusion, origine }) {
+  const bilans = [];
+  const traiter = async (mode, filtre, raison) => {
+    const b = await traiterMorceau(conn, ctx, m, { cible: table, de: absorbe, vers: garde, mode, appliquer, raison, origine, filtre });
+    if (b.lignes) bilans.push(b);
+  };
+  if (lotus.genre === "plantes") {
+    const gardee = lotus.qidsDeLaGardee.length ? `la fiche gardée ${garde} est lue sous ${lotus.qidsDeLaGardee.join(", ")}` : `la fiche gardée ${garde} n'est lue sous aucun QID`;
+    for (const x of lotus.retires) {
+      const lu = x.qid ? `lu sous ${x.qid}` : "sans lecture de la fiche absorbée (QID inconnu)";
+      await traiter("retirer", { sql: "lot_id = ?", params: [x.lot] }, `${raisonFusion} : LOTUS, lot ${x.lot}, ${lu} ; ${gardee}`);
+    }
+    const suivent = lotus.suivent.map(x => x.lot);
+    if (suivent.length) await traiter("rediriger", dansLaListe("lot_id", suivent), raisonFusion);
+    return bilans;
+  }
+  const gardee = `la molécule gardée ${garde} porte ${lotus.qidDeLaGardee ?? "aucun QID"} et ${lotus.inchikeyDeLaGardee ?? "aucune InChIKey"}`;
+  for (const x of lotus.retires) {
+    await traiter("retirer", dansLaListe("id", x.ids), `${raisonFusion} : LOTUS, énoncé rapproché par ${x.compose ?? "?"} / ${x.inchikey ?? "sans InChIKey"} ; ${gardee}`);
+  }
+  if (lotus.suivent.length) await traiter("rediriger", dansLaListe("id", lotus.suivent), raisonFusion);
+  return bilans;
+}
+
 // --------------------------------------------------------------------------
 // Contexte : la carte, la structure de la base, ses clés uniques.
 
@@ -538,6 +628,11 @@ export async function fusionner(conn, { table, garde, absorbe, raison, appliquer
       const parDefaut = f => RADAR.every(c => f[c] === null || Number(f[c]) === 50);
       if (parDefaut(g) && !parDefaut(a)) sortie.champs.push(...RADAR);
     }
+    // Une matière rattachée ne porte pas de QID de taxon (lot N3a) : la fusion ne lui pose pas celui de l'absorbée.
+    if (table === "plants" && sortie.champs.includes("wikidata_qid") && (await estMatiereRattachee(conn, ctx, garde))) {
+      sortie.champs = sortie.champs.filter(c => c !== "wikidata_qid");
+      sortie.qidNonRepris = a.wikidata_qid;
+    }
     for (const c of IDENTIFIANTS_EXTERNES[table] ?? []) {
       if (!colonnes.includes(c) || vide(g[c]) || vide(a[c])) continue;
       if (String(g[c]).trim().toLowerCase() !== String(a[c]).trim().toLowerCase()) {
@@ -545,7 +640,18 @@ export async function fusionner(conn, { table, garde, absorbe, raison, appliquer
       }
     }
     const notes = sortie.identifiantsDifferents.map(d => `${d.colonne} différent : gardé ${d.garde}, absorbé ${d.absorbe}`);
+    if (sortie.qidNonRepris) notes.push(`wikidata_qid ${sortie.qidNonRepris} non repris : la fiche gardée est une matière rattachée`);
     const raisonFusion = `fusion ${table} ${absorbe} → ${garde}`;
+
+    // Ce que LOTUS a lu : ce qui suit la fusion, ce qui est retiré (correctif du 19.12).
+    const apres = c => (sortie.champs.includes(c) ? a[c] : g[c]);
+    const lotus =
+      table === "plants"
+        ? await lotusDesPlantes(conn, ctx, { garde, absorbe, qidApres: apres("wikidata_qid") })
+        : table === "molecules"
+          ? await lotusDesMolecules(conn, ctx, { absorbe, qidApres: apres("wikidata_qid"), inchikeyApres: apres("inchi_key") })
+          : null;
+    if (lotus?.retires.length) sortie.lotus = lotus;
 
     if (appliquer) {
       await archiver(conn, ctx, table, ["id"], g, `${raisonFusion} : fiche gardée, avant la fusion`, origine);
@@ -562,6 +668,11 @@ export async function fusionner(conn, { table, garde, absorbe, raison, appliquer
       if (dansSources && m.table === LIEN_ARTICLE.table && m.colonne === LIEN_ARTICLE.colonne && m.type === undefined) {
         const [[{ n }]] = await conn.query(`SELECT COUNT(*) AS n FROM ${q(m.table)} WHERE ${q(m.colonne)} = ?`, [absorbe]);
         sortie.liensSources = { table: m.table, colonne: m.colonne, lignes: Number(n) };
+        continue;
+      }
+      const colonneLotus = lotus?.genre === "plantes" ? "plant_id" : "molecule_id";
+      if (lotus && !m.texte && m.type === undefined && m.colonne === colonneLotus && (m.table === LOTUS_ENONCES || (lotus.genre === "plantes" && m.table === LOTUS_LECTURES))) {
+        sortie.references.push(...(await traiterLotus(conn, ctx, m, lotus, { table, absorbe, garde, appliquer, raisonFusion, origine })));
         continue;
       }
       const mode = RETIREES_A_LA_FUSION.has(m.table) ? "retirer" : "rediriger";
@@ -873,6 +984,27 @@ export function decrireReport(r) {
 }
 
 /** Le journal d'une fusion ou d'une suppression, en quelques lignes. */
+const nombre = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+
+/** Ce qu'une fusion retire de LOTUS, une ligne par lecture ou par composé. */
+export function decrireLotus(lotus) {
+  if (!lotus?.retires?.length) return [];
+  if (lotus.genre === "plantes") {
+    const gardee = lotus.qidsDeLaGardee.length ? `la fiche gardée est lue sous ${lotus.qidsDeLaGardee.join(", ")}` : "la fiche gardée n'est lue sous aucun QID";
+    return lotus.retires.map(x => {
+      const quoi = [x.lectures ? nombre(x.lectures, "lecture") : null, x.enonces ? nombre(x.enonces, "énoncé") : null].filter(Boolean).join(" et ");
+      const pluriel = x.lectures + x.enonces > 1;
+      const accord = x.enonces ? (pluriel ? ["lus", "retirés"] : ["lu", "retiré"]) : pluriel ? ["lues", "retirées"] : ["lue", "retirée"];
+      const sous = x.qid ? `${accord[0]} sous ${x.qid}` : "sans lecture (QID inconnu)";
+      return `LOTUS : ${quoi} ${sous} ${accord[1]} après archive (lot ${x.lot} ; ${gardee})`;
+    });
+  }
+  return lotus.retires.map(
+    x =>
+      `LOTUS : ${nombre(x.enonces, "énoncé")} rapproché${x.enonces > 1 ? "s" : ""} par ${x.compose ?? "?"} / ${x.inchikey ?? "sans InChIKey"} retiré${x.enonces > 1 ? "s" : ""} après archive (la molécule gardée porte ${lotus.qidDeLaGardee ?? "aucun QID"} et ${lotus.inchikeyDeLaGardee ?? "aucune InChIKey"})`
+  );
+}
+
 export function decrireOperation(r) {
   const tete =
     r.garde !== undefined
@@ -890,6 +1022,8 @@ export function decrireOperation(r) {
     sortie.push(`    ${b.table}.${b.reference} : ${b.lignes} lignes — ${parts.join(", ")}`);
   }
   if (r.champs?.length) sortie.push(`    champs complétés : ${r.champs.join(", ")}`);
+  if (r.qidNonRepris) sortie.push(`    wikidata_qid ${r.qidNonRepris} non repris : la fiche gardée est une matière rattachée`);
+  for (const l of decrireLotus(r.lotus)) sortie.push(`    ${l}`);
   for (const d of r.identifiantsDifferents ?? []) sortie.push(`    ${d.colonne} différent : gardé ${d.garde}, absorbé ${d.absorbe} (noté)`);
   if (r.casFermes) sortie.push(`    cas de qualité fermés : ${r.casFermes}`);
   if (r.liensSources) {
