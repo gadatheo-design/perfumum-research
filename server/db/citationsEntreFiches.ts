@@ -13,6 +13,7 @@
  * Plus aucune écriture : create, update, delete et verify refusent.
  */
 import { TRPCError } from "@trpc/server";
+import { getDb } from "./core";
 import { idsDesFichesMasquees } from "./fichesMasquees";
 import { withMysqlConnection } from "./mysqlPool";
 import { sqlInt } from "./sqlInt";
@@ -51,7 +52,11 @@ export type CitationEntreFiches = {
   verified: false;
 };
 
+/** Sans base configurée, comme avant le lot N4 : rien à lire (listes vides, graphe vide). */
+const sansBase = async () => !(await getDb());
+
 async function lignes(requete: string, params: unknown[] = []): Promise<Ligne[]> {
+  if (await sansBase()) return [];
   return withMysqlConnection(async conn => {
     const [rows] = await conn.query(requete, params);
     return rows as Ligne[];
@@ -123,7 +128,7 @@ export async function getAllReferenceCitations(filters?: {
   const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   const limit = sqlInt(filters?.limit ?? 100, { min: 1, max: 1000 });
   const offset = sqlInt(filters?.offset ?? 0, { min: 0, max: 1_000_000 });
-  const [{ total }] = await lignes(`SELECT COUNT(*) AS total FROM (${CITATIONS_ENTRE_FICHES_SQL}) cc ${where}`, params);
+  const [compte] = await lignes(`SELECT COUNT(*) AS total FROM (${CITATIONS_ENTRE_FICHES_SQL}) cc ${where}`, params);
   const rows = await lignes(
     `SELECT cc.* FROM (${CITATIONS_ENTRE_FICHES_SQL}) cc ${where} ORDER BY cc.fetched_at DESC, cc.id DESC LIMIT ${limit} OFFSET ${offset}`,
     params
@@ -132,7 +137,7 @@ export async function getAllReferenceCitations(filters?: {
   const fiches = await fichesParId(citations.flatMap(c => [c.citingId, c.citedId]));
   return {
     citations: citations.map(c => ({ ...c, citing: fiches.get(c.citingId) ?? null, cited: fiches.get(c.citedId) ?? null })),
-    total: Number(total),
+    total: Number(compte?.total ?? 0),
   };
 }
 
@@ -184,6 +189,7 @@ export async function getCitationGraph(filters?: {
 
 /** Les fiches qui citent une fiche (procédure publique : fiches masquées exclues). */
 export async function getCitationsOf(citedId: number) {
+  if (await sansBase()) return [];
   const masquees = new Set(await idsDesFichesMasquees());
   if (masquees.has(citedId)) return [];
   const citations = (await lignes(`SELECT cc.* FROM (${CITATIONS_ENTRE_FICHES_SQL}) cc WHERE cc.cited_id = ?`, [citedId]))
@@ -198,6 +204,7 @@ export async function getCitationsOf(citedId: number) {
 
 /** Les fiches citées par une fiche (procédure publique : fiches masquées exclues). */
 export async function getCitedBy(citingId: number) {
+  if (await sansBase()) return [];
   const masquees = new Set(await idsDesFichesMasquees());
   if (masquees.has(citingId)) return [];
   const citations = (await lignes(`SELECT cc.* FROM (${CITATIONS_ENTRE_FICHES_SQL}) cc WHERE cc.citing_id = ?`, [citingId]))
@@ -229,6 +236,7 @@ export async function verifyReferenceCitation(_id: number, _userId?: number): Pr
 
 /** Statistiques du graphe (administration). */
 export async function getCitationGraphStats() {
+  if (await sansBase()) return null;
   const [totaux] = await lignes(
     `SELECT COUNT(*) AS total, COUNT(DISTINCT cc.citing_id) AS citing, COUNT(DISTINCT cc.cited_id) AS cited
        FROM (${CITATIONS_ENTRE_FICHES_SQL}) cc`
