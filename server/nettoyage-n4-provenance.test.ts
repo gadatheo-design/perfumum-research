@@ -29,6 +29,8 @@ import * as rattachements from "../deploy/nettoyage/n2-rattachements.mjs";
 import { ORIGINE_N4 } from "../deploy/nettoyage/n4-commun.mjs";
 // @ts-expect-error — script .mjs sans déclarations de types
 import { NOTE_CONVERSION } from "../deploy/nettoyage/n4-articles-json.mjs";
+// @ts-expect-error — script .mjs sans déclarations de types
+import * as controle from "../deploy/nettoyage/controle-integrite.mjs";
 
 const ID = 9_748_000;
 const ENTRE = [ID, ID + 999];
@@ -134,6 +136,24 @@ describe("lot N4b : n4-provenance.mjs et la nature des plantes", () => {
     expect(await provenanceDe(1, 1)).toBe("B");
     expect(await natureDe(12)).toBeNull();
     expect(provenance.decrire(r)).toContain("Rien n'a été écrit");
+  });
+
+  it("le contrôle d'intégrité liste les natures en désaccord avec les rattachements, sans rien écrire", async () => {
+    const r = await withMysqlConnection(conn => controle.executer(conn));
+    expect(r.natures.colonne).toBe(true);
+    const nos = r.natures.ecarts.filter((e: { id: number }) => e.id >= ENTRE[0] && e.id <= ENTRE[1]).map((e: { id: number; nature: string | null; attendue: string | null }) => [e.id - ID, e.nature, e.attendue]);
+    expect(nos).toEqual([
+      [10, null, "espèce"],
+      [11, null, "espèce"],
+      [12, null, "variété"],
+      [13, null, "matière"],
+      [15, "espèce", null],
+    ]);
+    expect(r.totaux.naturesEnDesaccord).toBe(r.natures.ecarts.length);
+    const texte = controle.decrire(r);
+    expect(texte).toContain("Nature des plantes");
+    expect(texte).toMatch(/non précisée → variété/);
+    expect(await natureDe(12)).toBeNull();
   });
 
   it("--appliquer écrit, archive d'abord, et relancé n'a plus rien à faire", async () => {
