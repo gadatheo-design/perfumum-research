@@ -1,6 +1,9 @@
 /**
  * Lot L2 : lecture du paquet « perfumum-lot-notion/1 » préparé par Cowork à
- * partir de l'export Notion de Ted.
+ * partir de l'export Notion de Ted. Lot N4d : le format « perfumum-lot-notion/2 »,
+ * le format 1 plus deux sections facultatives, `raretes` (fiches RAR) et
+ * `mentions_raretes` (leurs mentions de molécules) ; un paquet au format 1 se lit
+ * comme avant, et ces deux clés y restent inconnues (signalées, pas lues).
  *
  * Le paquet est lu avec indulgence : une liste écrite en texte se découpe, un
  * nombre devient du texte, une clé inconnue est ignorée (et signalée). Ce qui
@@ -11,6 +14,11 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 
 export const FORMAT_PAQUET = "perfumum-lot-notion/1";
+/** Lot N4d : le format 1, plus les fiches RAR et leurs mentions de molécules. */
+export const FORMAT_PAQUET_2 = "perfumum-lot-notion/2";
+export const FORMATS_PAQUET = [FORMAT_PAQUET, FORMAT_PAQUET_2] as const;
+/** Les sections que seul le format 2 lit. */
+const SECTIONS_FORMAT_2 = ["raretes", "mentions_raretes"] as const;
 
 export const STATUTS_ENONCE = ["Candidate", "Canonique", "À vérifier", "Rejetée"] as const;
 export const NIVEAUX_PREUVE = ["Primaire", "Secondaire", "Tertiaire"] as const;
@@ -59,6 +67,16 @@ export function lireDate(valeur: unknown): { date: string | null; texte: string 
   }
   return { date: null, texte: texte.slice(0, 100) };
 }
+
+/** Un identifiant de fiche RAR : « RAR-nnn », en majuscules ; null sinon. */
+export function normaliserRarityId(valeur: unknown): string | null {
+  if (valeur == null) return null;
+  const texte = String(valeur).trim().toUpperCase();
+  return /^RAR-\d+$/.test(texte) ? texte : null;
+}
+
+/** Un identifiant de fiche RAR : « RAR-nnn » s'il se lit ainsi, sinon tel que le paquet l'écrit (le plan le signale). */
+export const cleDeRarete = (valeur: string) => normaliserRarityId(valeur) ?? valeur.trim();
 
 /** Une année écrite en chiffres (négative avant notre ère) ; sinon null. */
 export function lireAnnee(valeur: unknown): number | null {
@@ -215,6 +233,26 @@ const lieuSchema = z
     resume: l["Résumé"],
   }));
 
+/** Lot N4d : une fiche RAR ; seuls son identifiant, son nom et ses notes sont connus. */
+const rareteSchema = z.object({
+  rarity_id: z.union([z.string(), z.number()]).transform(v => cleDeRarete(String(v))),
+  nom: texte,
+  notes: texte,
+});
+
+/** Lot N4d : une molécule mentionnée par une fiche RAR, dans les notes de Ted. */
+const mentionRareteSchema = z.object({
+  cle: z.union([z.string(), z.number()]).transform(String),
+  rarity_id: texte,
+  molecule: texte,
+  marqueur_brut: texte,
+  type: texte,
+  commentaire: texte,
+  molecule_sur_le_site: texte,
+  a_regarder: texte,
+  etiquettes: liste,
+});
+
 const paquetSchema = z.object({
   format: z.string(),
   cree_le: texte,
@@ -224,6 +262,8 @@ const paquetSchema = z.object({
   enonces: z.array(enonceSchema).default([]),
   termes: z.array(termeSchema).default([]),
   lieux_periodes: z.array(lieuSchema).default([]),
+  raretes: z.array(rareteSchema).default([]),
+  mentions_raretes: z.array(mentionRareteSchema).default([]),
 });
 
 export type Paquet = z.infer<typeof paquetSchema>;
@@ -232,6 +272,8 @@ export type DocumentPaquet = Paquet["documents"][number];
 export type EnoncePaquet = Paquet["enonces"][number];
 export type TermePaquet = Paquet["termes"][number];
 export type LieuPaquet = Paquet["lieux_periodes"][number];
+export type RaretePaquet = Paquet["raretes"][number];
+export type MentionRaretePaquet = Paquet["mentions_raretes"][number];
 
 const CLES_CONNUES: Record<string, string[]> = {
   racine: ["format", "cree_le", "origine", "entrees", "documents", "enonces", "termes", "lieux_periodes"],
@@ -240,15 +282,18 @@ const CLES_CONNUES: Record<string, string[]> = {
   enonces: Object.keys(enonceSchema.shape),
   termes: ["Titre", "Type", "Statut", "Axes", "Contextes", "Molécules", "Résumé (SEO)"],
   lieux_periodes: ["Nom", "Type", "Coordonnées", "Début", "Fin", "Échelle", "Tags", "Résumé"],
+  raretes: Object.keys(rareteSchema.shape),
+  mentions_raretes: Object.keys(mentionRareteSchema.shape),
 };
 
-function clesInconnues(brut: Record<string, unknown>): string[] {
+function clesInconnues(brut: Record<string, unknown>, format2: boolean): string[] {
   const avertissements: string[] = [];
   const inconnues = (objet: unknown, connues: string[]) =>
     objet && typeof objet === "object" ? Object.keys(objet).filter(k => !connues.includes(k)) : [];
-  const racine = inconnues(brut, CLES_CONNUES.racine);
+  const racine = inconnues(brut, format2 ? [...CLES_CONNUES.racine, ...SECTIONS_FORMAT_2] : CLES_CONNUES.racine);
   if (racine.length) avertissements.push(`clés ignorées à la racine : ${racine.join(", ")}`);
-  for (const liste of ["entrees", "documents", "enonces", "termes", "lieux_periodes"]) {
+  const listes = ["entrees", "documents", "enonces", "termes", "lieux_periodes", ...(format2 ? SECTIONS_FORMAT_2 : [])];
+  for (const liste of listes) {
     const valeurs = Array.isArray(brut[liste]) ? (brut[liste] as unknown[]) : [];
     const ignorees = new Set(valeurs.flatMap(v => inconnues(v, CLES_CONNUES[liste])));
     if (ignorees.size) avertissements.push(`${liste} : clés ignorées : ${[...ignorees].join(", ")}`);
@@ -276,10 +321,19 @@ export function lirePaquet(texteJson: string): LecturePaquet {
     return { paquet: null, erreurs: ["le paquet doit être un objet JSON"], avertissements: [] };
   }
   const format = (brut as Record<string, unknown>).format;
-  if (format !== FORMAT_PAQUET) {
-    return { paquet: null, erreurs: [`format « ${String(format)} » : attendu « ${FORMAT_PAQUET} »`], avertissements: [] };
+  if (!(FORMATS_PAQUET as readonly unknown[]).includes(format)) {
+    return {
+      paquet: null,
+      erreurs: [`format « ${String(format)} » : attendu « ${FORMAT_PAQUET} » ou « ${FORMAT_PAQUET_2} »`],
+      avertissements: [],
+    };
   }
-  const lu = paquetSchema.safeParse(brut);
+  const format2 = format === FORMAT_PAQUET_2;
+  // Au format 1, les sections du format 2 ne sont pas lues : clés inconnues, signalées.
+  const aLire = format2
+    ? brut
+    : Object.fromEntries(Object.entries(brut as Record<string, unknown>).filter(([k]) => !(SECTIONS_FORMAT_2 as readonly string[]).includes(k)));
+  const lu = paquetSchema.safeParse(aLire);
   if (!lu.success) {
     const erreurs = lu.error.issues.slice(0, 20).map(i => `${i.path.join(".")} : ${i.message}`);
     return { paquet: null, erreurs, avertissements: [] };
@@ -295,5 +349,7 @@ export function lirePaquet(texteJson: string): LecturePaquet {
   for (const l of doublons(paquet.lieux_periodes.map(l => normaliserTitre(l.nom)).filter(Boolean))) {
     erreurs.push(`lieux_periodes : le nom « ${l} » est en double`);
   }
-  return { paquet, erreurs, avertissements: clesInconnues(brut as Record<string, unknown>) };
+  for (const r of doublons(paquet.raretes.map(r => r.rarity_id))) erreurs.push(`raretes : le rarity_id « ${r} » est en double`);
+  for (const cle of doublons(paquet.mentions_raretes.map(m => m.cle))) erreurs.push(`mentions_raretes : la clé « ${cle} » est en double`);
+  return { paquet, erreurs, avertissements: clesInconnues(brut as Record<string, unknown>, format2) };
 }

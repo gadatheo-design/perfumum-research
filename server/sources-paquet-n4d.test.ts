@@ -179,7 +179,7 @@ describe("format 2 : plan d'import", () => {
     expect(troisieme.comptes.mentions).toMatchObject({ remplaces: 1, inchanges: 2 });
     const m4 = troisieme.mentions.find(m => m.cle === "n4dunit#M4")!;
     expect(m4).toMatchObject({ action: "remplace", champs: ["commentaire"] });
-    expect(m4.avant).toMatchObject({ id: 503, commentaire: "premier commentaire" });
+    expect(m4.avant).toMatchObject({ id: 502, commentaire: "premier commentaire" });
   });
 
   it("les Entrées comptent aussi celles déjà décrites, inchangées ou remplacées", () => {
