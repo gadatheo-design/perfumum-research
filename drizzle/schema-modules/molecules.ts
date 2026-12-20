@@ -1,4 +1,5 @@
 import { boolean, decimal, index, int, json, mysqlEnum, mysqlTable, primaryKey, text, timestamp, unique, uniqueIndex, varchar, year } from "drizzle-orm/mysql-core";
+import { PROVENANCES } from "../../shared/provenance";
 import { and} from "drizzle-orm";
 
 import { families } from "./families";
@@ -158,6 +159,7 @@ export const moleculesRecettes = mysqlTable("molecules_recettes", {
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow(),
+  provenance: mysqlEnum("provenance", PROVENANCES).default("B").notNull(), // lot N4b
 }, (table) => ({
   uniqueMoleculeRecette: unique("unique_molecule_recette").on(table.moleculeId, table.recetteId),
   moleculeIdx: index("idx_molecule").on(table.moleculeId),
@@ -211,11 +213,13 @@ export const moleculeSynergies = mysqlTable("molecule_synergies", {
   id: int("id").autoincrement().primaryKey(),
   molecule1Id: int("molecule1_id").notNull().references(() => molecules.id),
   molecule2Id: int("molecule2_id").notNull().references(() => molecules.id),
-  type: mysqlEnum("type", ["potentialisation", "stabilisation", "transformation", "masquage", "neutralisation"]).notNull(),
+  // Facultatif depuis le lot N4a : une synergie reprise de terpene_synergies n'a pas de type.
+  type: mysqlEnum("type", ["potentialisation", "stabilisation", "transformation", "masquage", "neutralisation"]),
   description: text("description").notNull(), // Description détaillée de la synergie
   chemicalMechanism: text("chemical_mechanism"), // Explication du mécanisme chimique (liaisons, interactions, etc.)
   applications: text("applications"), // Applications pratiques
   createdAt: timestamp("createdAt").defaultNow().notNull(),
+  provenance: mysqlEnum("provenance", PROVENANCES).default("B").notNull(), // lot N4b
 }, (table) => ({
   // Unique constraint: one synergy per molecule pair (bidirectional)
   uniqueMoleculePair: uniqueIndex("unique_molecule_pair").on(table.molecule1Id, table.molecule2Id),

@@ -43,6 +43,7 @@ import mysql from "mysql2/promise";
 import { allongerLigne } from "./taille-des-lignes.mjs";
 import { semerLitterature } from "./projection-litterature.mjs";
 import { facteurDesCouples, semerCouples } from "./projection-couples.mjs";
+import { migrationPourLeServeur } from "./adapter-migration.mjs";
 
 const root = path.resolve(import.meta.dirname, "..", "..");
 const url = process.env.DATABASE_URL;
@@ -322,8 +323,11 @@ const migrationsDir = path.resolve(root, "deploy/schema/migrations");
 const migrations = existsSync(migrationsDir)
   ? readdirSync(migrationsDir).filter(f => f.endsWith(".sql") && !f.endsWith("-retour.sql")).sort()
   : [];
+// Une migration écrite pour TiDB (« ADD COLUMN IF NOT EXISTS ») se joue sur MySQL sans ces
+// « IF NOT EXISTS », qu'il ne connaît pas (deploy/test-db/adapter-migration.mjs).
+const [[{ version: versionServeur }]] = await conn.query("SELECT VERSION() AS version");
 for (const file of migrations) {
-  await conn.query(readFileSync(path.join(migrationsDir, file), "utf8"));
+  await conn.query(migrationPourLeServeur(readFileSync(path.join(migrationsDir, file), "utf8"), versionServeur));
 }
 
 // ── 5. Base à l'échelle : tables nées d'une migration, volume projeté ───────

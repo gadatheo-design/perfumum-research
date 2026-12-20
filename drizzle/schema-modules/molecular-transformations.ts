@@ -1,4 +1,5 @@
 import { decimal, int, mysqlEnum, mysqlTable, primaryKey, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { PROVENANCES } from "../../shared/provenance";
 import { and, or} from "drizzle-orm";
 
 import { molecules } from "./molecules";
@@ -76,6 +77,7 @@ export const molecularTransformations = mysqlTable("molecular_transformations", 
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+  provenance: mysqlEnum("provenance", PROVENANCES).default("B").notNull(), // lot N4b
 });
 
 export type MolecularTransformation = typeof molecularTransformations.$inferSelect;

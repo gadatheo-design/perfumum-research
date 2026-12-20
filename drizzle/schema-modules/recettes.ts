@@ -1,4 +1,5 @@
 import { date, decimal, index, int, json, mysqlEnum, mysqlTable, primaryKey, text, time, timestamp, unique, uniqueIndex, varchar, year } from "drizzle-orm/mysql-core";
+import { PROVENANCES } from "../../shared/provenance";
 import { and, or} from "drizzle-orm";
 
 import { accords } from "./accords";
@@ -429,6 +430,7 @@ export const recetteRawMaterials = mysqlTable("recette_raw_materials", {
   sortOrder: int("sort_order").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow().onUpdateNow(),
+  provenance: mysqlEnum("provenance", PROVENANCES).default("B").notNull(), // lot N4b
 }, (table) => ({
   recetteIdx: index("rrm_recette_idx").on(table.recetteId),
   rawMaterialIdx: index("rrm_raw_material_idx").on(table.rawMaterialId),

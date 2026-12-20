@@ -11,6 +11,7 @@ import {
   index,
   uniqueIndex,
 } from "drizzle-orm/mysql-core";
+import { PROVENANCES } from "../../shared/provenance";
 import { molecules } from "./molecules";
 import { plants, terroirs } from "./plants";
 import { tabacs } from "./tabacs";
@@ -101,6 +102,7 @@ export const tabacMoleculeLinks = mysqlTable("tabac_molecule_links", {
   concentration: decimal("concentration", { precision: 10, scale: 4 }),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
+  provenance: mysqlEnum("provenance", PROVENANCES).default("B").notNull(), // lot N4b
 }, (table) => ({
   uniqueTabacMolecule: uniqueIndex("tabac_molecule_links_unique").on(table.tabacId, table.moleculeId),
 }));
