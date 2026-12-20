@@ -857,7 +857,7 @@ export const researchRouter = router({
           FROM tps_genes tg
           LEFT JOIN tps_gene_molecules tgm ON tg.id = tgm.tps_gene_id
           LEFT JOIN molecules m ON tgm.molecule_id = m.id
-          LEFT JOIN recette_molecules rm ON m.id = rm.molecule_id
+          LEFT JOIN molecules_recettes rm ON m.id = rm.molecule_id
           LEFT JOIN recettes r ON rm.recette_id = r.id
           WHERE 1=1 ${geneFilter}
           ORDER BY tg.name, m.name, r.name
@@ -878,7 +878,7 @@ export const researchRouter = router({
           FROM tps_genes tg
           LEFT JOIN tps_gene_molecules tgm ON tg.id = tgm.tps_gene_id
           LEFT JOIN molecules m ON tgm.molecule_id = m.id
-          LEFT JOIN recette_molecules rm ON m.id = rm.molecule_id
+          LEFT JOIN molecules_recettes rm ON m.id = rm.molecule_id
           LEFT JOIN recettes r ON rm.recette_id = r.id
         `;
         const [statsResult] = await db.execute(sql.raw(statsQuery)) as unknown as [SqlRow[]];

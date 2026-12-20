@@ -938,10 +938,11 @@ export async function getMolecularSynergiesGraphVisualization() {
         id: `molecule-${s.id}`,
         source: s.molecule1Id,
         target: s.molecule2Id,
-        type: s.type,
+        // Lot N4 : le type d'une synergie peut être vide (synergies reprises sans type).
+        type: s.type ?? "non précisé",
         compatibilityScore: 80, // Default for molecule synergies
         description: s.description,
-        chemicalMechanism: s.chemicalMechanism || getDefaultChemicalMechanism(s.type),
+        chemicalMechanism: s.chemicalMechanism || (s.type ? getDefaultChemicalMechanism(s.type) : null),
         applications: s.applications,
       });
     }

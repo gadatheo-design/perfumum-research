@@ -31,7 +31,8 @@ interface PendingLink {
   moleculeName: string;
   recetteId: number;
   recetteName: string;
-  proportion: number;
+  /** Lot N4 : `null` = dose non documentée (aucune valeur par défaut). */
+  proportion: number | null;
   role: string;
 }
 
@@ -41,7 +42,8 @@ export default function MoleculeRecetteDragDrop() {
   const [selectedMolecules, setSelectedMolecules] = useState<Set<number>>(new Set());
   const [selectedRecettes, setSelectedRecettes] = useState<Set<number>>(new Set());
   const [pendingLinks, setPendingLinks] = useState<PendingLink[]>([]);
-  const [defaultProportion, setDefaultProportion] = useState(10);
+  // Lot N4 : le champ part vide ; une molécule ajoutée sans dose a une proportion vide.
+  const [defaultProportion, setDefaultProportion] = useState("");
   const [defaultRole, setDefaultRole] = useState("cœur");
 
   const utils = trpc.useUtils();
@@ -140,7 +142,7 @@ export default function MoleculeRecetteDragDrop() {
             moleculeName: moleculeMap.get(moleculeId) || `Molécule #${moleculeId}`,
             recetteId,
             recetteName: recetteMap.get(recetteId) || `Recette #${recetteId}`,
-            proportion: defaultProportion,
+            proportion: defaultProportion.trim() === "" || !Number.isFinite(Number(defaultProportion)) ? null : Number(defaultProportion),
             role: defaultRole,
           });
         }
@@ -171,7 +173,7 @@ export default function MoleculeRecetteDragDrop() {
     createLinks.mutate(pendingLinks.map(l => ({
       moleculeId: l.moleculeId,
       recetteId: l.recetteId,
-      proportion: l.proportion,
+      proportion: l.proportion ?? undefined,
       role: l.role,
     })));
   }, [pendingLinks, createLinks]);
@@ -344,7 +346,8 @@ export default function MoleculeRecetteDragDrop() {
                           <Input
                             type="number"
                             value={defaultProportion}
-                            onChange={(e) => setDefaultProportion(Number(e.target.value))}
+                            placeholder="non documentée"
+                            onChange={(e) => setDefaultProportion(e.target.value)}
                             min={1}
                             max={100}
                             className="h-8"

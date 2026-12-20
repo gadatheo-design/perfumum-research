@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { trpc } from "@/lib/trpc";
+import { lireDose, MESSAGE_PONDERATION_EGALE, ponderer, verifierFormule } from "@shared/dosesRecette";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -56,7 +57,8 @@ import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Responsi
 interface MoleculeFormule {
   moleculeId: number;
   moleculeNom: string;
-  proportion: number;
+  /** Lot N4 : `null` = dose non documentée. */
+  proportion: number | null;
   role: "tête" | "cœur" | "fond";
 }
 
@@ -69,7 +71,7 @@ export default function MoleculeRecetteLinking() {
   const [quickLinkDialogOpen, setQuickLinkDialogOpen] = useState(false);
   const [selectedMoleculeForQuickLink, setSelectedMoleculeForQuickLink] = useState<any>(null);
   const [quickLinkRecetteId, setQuickLinkRecetteId] = useState<string>("");
-  const [quickLinkProportion, setQuickLinkProportion] = useState("10");
+  const [quickLinkProportion, setQuickLinkProportion] = useState(""); // Lot N4 : vide = dose non documentée
   const [quickLinkRole, setQuickLinkRole] = useState<"tête" | "cœur" | "fond">("cœur");
 
   const utils = trpc.useUtils();
@@ -153,11 +155,14 @@ export default function MoleculeRecetteLinking() {
   }, [recettesWithMolecules, molecules]);
 
   // Calculs
+  // Lot N4 : une dose vide n'est pas 0 ; seules les doses renseignées comptent.
   const totalProportions = useMemo(() => {
-    return formule.reduce((sum, m) => sum + m.proportion, 0);
+    return formule.reduce((sum, m) => sum + (m.proportion ?? 0), 0);
   }, [formule]);
 
-  const isValid = totalProportions === 100;
+  const erreurFormule = useMemo(() => verifierFormule(formule.map((m) => m.proportion)), [formule]);
+  const isValid = formule.length > 0 && erreurFormule === null;
+  const ponderation = useMemo(() => ponderer(formule.map((m) => m.proportion)), [formule]);
 
   // Profil radar calculé
   const profilRadar = useMemo(() => {
@@ -165,7 +170,7 @@ export default function MoleculeRecetteLinking() {
 
     const axes = ["Frais", "Floral", "Fruité", "Épicé", "Boisé", "Terreux"];
     const profil = axes.map((axe) => {
-      const valeur = formule.reduce((sum, mf) => {
+      const valeur = formule.reduce((sum, mf, index) => {
         const molecule = molecules?.find((m: any) => m.id === mf.moleculeId);
         if (!molecule) return sum;
         
@@ -177,14 +182,15 @@ export default function MoleculeRecetteLinking() {
         else if (axe === "Boisé") axeValue = molecule.radarWarmth || 50;
         else if (axe === "Terreux") axeValue = molecule.radarEarthiness || 50;
         
-        return sum + (axeValue * mf.proportion / 100);
+        // Lot N4 : poids par dose, ou poids égaux si une dose manque (dit sous le radar).
+        return sum + axeValue * (ponderation.poids[index] ?? 0);
       }, 0);
 
       return { axis: axe, value: Math.round(valeur * 10) / 10 };
     });
 
     return profil;
-  }, [formule, molecules]);
+  }, [formule, molecules, ponderation]);
 
   // Filtrer molécules
   const moleculesFiltrees = useMemo(() => {
@@ -218,7 +224,7 @@ export default function MoleculeRecetteLinking() {
       {
         moleculeId: molecule.id,
         moleculeNom: molecule.name,
-        proportion: 0,
+        proportion: null,
         role: "cœur",
       },
     ]);
@@ -229,10 +235,12 @@ export default function MoleculeRecetteLinking() {
     setFormule(formule.filter((m) => m.moleculeId !== moleculeId));
   };
 
-  const modifierProportion = (moleculeId: number, proportion: number) => {
+  const modifierProportion = (moleculeId: number, proportion: number | null) => {
     setFormule(
       formule.map((m) =>
-        m.moleculeId === moleculeId ? { ...m, proportion: Math.max(0, Math.min(100, proportion)) } : m
+        m.moleculeId === moleculeId
+          ? { ...m, proportion: proportion === null ? null : Math.max(0, Math.min(100, proportion)) }
+          : m
       )
     );
   };
@@ -248,7 +256,7 @@ export default function MoleculeRecetteLinking() {
     }
 
     if (!isValid) {
-      toast.error("Le total des proportions doit être exactement 100%");
+      toast.error(erreurFormule ?? "La formule est vide");
       return;
     }
 
@@ -272,7 +280,7 @@ export default function MoleculeRecetteLinking() {
       liaisonsExistantes?.map((l: any) => ({
         moleculeId: l.id,
         moleculeNom: l.name,
-        proportion: parseFloat(l.proportion || "0"),
+        proportion: lireDose(l.proportion),
         role: (l.role as "tête" | "cœur" | "fond") || "cœur",
       }))
     );
@@ -281,7 +289,7 @@ export default function MoleculeRecetteLinking() {
   const openQuickLinkDialog = (molecule: any) => {
     setSelectedMoleculeForQuickLink(molecule);
     setQuickLinkRecetteId("");
-    setQuickLinkProportion("10");
+    setQuickLinkProportion("");
     setQuickLinkRole("cœur");
     setQuickLinkDialogOpen(true);
   };
@@ -296,7 +304,7 @@ export default function MoleculeRecetteLinking() {
       recetteId: parseInt(quickLinkRecetteId),
       molecules: [{
         moleculeId: selectedMoleculeForQuickLink.id,
-        proportion: parseFloat(quickLinkProportion) || 10,
+        proportion: lireDose(quickLinkProportion),
         role: quickLinkRole,
       }],
     }, {
@@ -662,7 +670,7 @@ export default function MoleculeRecetteLinking() {
                         <CardHeader>
                           <CardTitle>3. Composer la formule</CardTitle>
                           <CardDescription>
-                            Ajustez les proportions et rôles olfactifs (total doit être 100%)
+                            Ajustez les proportions et rôles olfactifs (toutes renseignées : 100 % ; vides : dose non documentée)
                           </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
@@ -694,10 +702,9 @@ export default function MoleculeRecetteLinking() {
                                           min="0"
                                           max="100"
                                           step="0.1"
-                                          value={m.proportion}
-                                          onChange={(e) =>
-                                            modifierProportion(m.moleculeId, parseFloat(e.target.value) || 0)
-                                          }
+                                          value={m.proportion ?? ""}
+                                          placeholder="non documentée"
+                                          onChange={(e) => modifierProportion(m.moleculeId, lireDose(e.target.value))}
                                         />
                                       </div>
 
@@ -733,7 +740,7 @@ export default function MoleculeRecetteLinking() {
                                 )}
                                 <AlertDescription>
                                   Total des proportions : <strong>{(totalProportions).toFixed(1)}%</strong>
-                                  {isValid ? " ✓ Formule valide" : " ✗ Doit être exactement 100%"}
+                                  {isValid ? " ✓ Formule valide" : ` ✗ ${erreurFormule ?? "Formule vide"}`}
                                 </AlertDescription>
                               </Alert>
 
@@ -756,7 +763,7 @@ export default function MoleculeRecetteLinking() {
                         <Card>
                           <CardHeader>
                             <CardTitle>4. Profil radar calculé</CardTitle>
-                            <CardDescription>Visualisation du profil olfactif résultant</CardDescription>
+                            <CardDescription>Visualisation du profil olfactif résultant{ponderation.egale ? ` — ${MESSAGE_PONDERATION_EGALE}` : ""}</CardDescription>
                           </CardHeader>
                           <CardContent>
                             <ResponsiveContainer width="100%" height={400}>
@@ -940,6 +947,7 @@ export default function MoleculeRecetteLinking() {
                   max="100"
                   step="0.1"
                   value={quickLinkProportion}
+                  placeholder="non documentée"
                   onChange={(e) => setQuickLinkProportion(e.target.value)}
                 />
               </div>

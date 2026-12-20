@@ -308,7 +308,8 @@ export async function getAllMoleculeRecetteRelationships() {
 export async function insertMoleculeRecetteAssociation(
   recetteId: number,
   moleculeId: number,
-  proportion: number,
+  /** Lot N4 : `null` quand la dose n'est pas documentée (jamais une valeur inventée). */
+  proportion: number | null,
   notes?: string
 ): Promise<boolean> {
   const db = await getDb();
@@ -318,11 +319,11 @@ export async function insertMoleculeRecetteAssociation(
     await db.insert(moleculesRecettes).values({
       recetteId,
       moleculeId,
-      proportion: proportion.toString(),
+      proportion: proportion === null ? null : proportion.toString(),
       notes: notes || 'Auto-généré',
     }).onDuplicateKeyUpdate({
       set: {
-        proportion: proportion.toString(),
+        proportion: proportion === null ? null : proportion.toString(),
         notes: notes || 'Auto-généré',
       }
     });
@@ -333,7 +334,7 @@ export async function insertMoleculeRecetteAssociation(
   }
 }
 export async function batchInsertMoleculeRecetteAssociations(
-  associations: Array<{ recetteId: number; moleculeId: number; proportion: number; notes?: string }>
+  associations: Array<{ recetteId: number; moleculeId: number; proportion: number | null; notes?: string }>
 ): Promise<{ success: number; failed: number }> {
   const db = await getDb();
   if (!db) return { success: 0, failed: associations.length };
@@ -465,7 +466,8 @@ export async function enrichGammeAssociations(gamme: 'volcanique' | 'glaciaire' 
     
     for (let i = 0; i < numMolecules; i++) {
       const mol = shuffled[i];
-      const proportion = 15 + Math.floor(Math.random() * 30); // 15-45%
+      // Lot N4 : plus de proportion tirée au hasard (15-45 %) : la dose reste non documentée.
+      const proportion = null;
       
       const success = await insertMoleculeRecetteAssociation(
         recette.id,

@@ -1,7 +1,7 @@
 import { Link, useParams } from "wouter";
 import { trpc } from "@/lib/trpc";
 // Suite du 06.12 : les proportions sont des colonnes DECIMAL, reçues en texte.
-import { formatDecimal } from "@/lib/decimal";
+import { afficherDose, lireDose } from "@shared/dosesRecette";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -563,7 +563,8 @@ export default function RecetteDetail() {
                         className="text-xs cursor-pointer hover:bg-purple-50 dark:hover:bg-purple-950/30 transition-colors"
                       >
                         {m.name}
-                        {m.proportion ? <span className="ml-1 opacity-60">{Number(m.proportion).toFixed(0)}%</span> : null}
+                        {/* Lot N4 : une dose vide s'affiche « dose non documentée », jamais 0 %. */}
+                        <span className="ml-1 opacity-60">{afficherDose(m.proportion)}</span>
                       </Badge>
                     </Link>
                   ))}
@@ -801,9 +802,7 @@ export default function RecetteDetail() {
                       <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                         <Badge variant="outline" className="cursor-pointer hover:bg-yellow-100 dark:hover:bg-yellow-900/50 transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
-                          {molecule.proportion && (
-                            <span className="ml-2 text-xs opacity-70">{formatDecimal(molecule.proportion, 2)}%</span>
-                          )}
+                          <span className="ml-2 text-xs opacity-70">{afficherDose(molecule.proportion)}</span>
                         </Badge>
                       </Link>
                     ))}
@@ -823,9 +822,7 @@ export default function RecetteDetail() {
                       <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                         <Badge variant="outline" className="cursor-pointer hover:bg-pink-100 dark:hover:bg-pink-900/50 transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
-                          {molecule.proportion && (
-                            <span className="ml-2 text-xs opacity-70">{formatDecimal(molecule.proportion, 2)}%</span>
-                          )}
+                          <span className="ml-2 text-xs opacity-70">{afficherDose(molecule.proportion)}</span>
                         </Badge>
                       </Link>
                     ))}
@@ -845,9 +842,7 @@ export default function RecetteDetail() {
                       <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                         <Badge variant="outline" className="cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
-                          {molecule.proportion && (
-                            <span className="ml-2 text-xs opacity-70">{formatDecimal(molecule.proportion, 2)}%</span>
-                          )}
+                          <span className="ml-2 text-xs opacity-70">{afficherDose(molecule.proportion)}</span>
                         </Badge>
                       </Link>
                     ))}
@@ -867,9 +862,7 @@ export default function RecetteDetail() {
                       <Link key={molecule.id} href={`/molecules/${molecule.id}`}>
                         <Badge variant="outline" className="cursor-pointer hover:bg-muted transition-colors py-1.5 px-3">
                           <span className="font-medium">{molecule.name}</span>
-                          {molecule.proportion && (
-                            <span className="ml-2 text-xs opacity-70">{formatDecimal(molecule.proportion, 2)}%</span>
-                          )}
+                          <span className="ml-2 text-xs opacity-70">{afficherDose(molecule.proportion)}</span>
                         </Badge>
                       </Link>
                     ))}
@@ -906,20 +899,21 @@ export default function RecetteDetail() {
                         <p className="text-sm text-muted-foreground font-mono mb-2">
                           {molecule.chemicalFormula}
                         </p>
-                        {molecule.proportion && (
-                          <div className="mb-2">
-                            <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-                              <span>Proportion</span>
-                              <span className="font-semibold">{formatDecimal(molecule.proportion, 2)}%</span>
-                            </div>
+                        {/* Lot N4 : dose vide → « dose non documentée », sans barre (jamais 0 %). */}
+                        <div className="mb-2">
+                          <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                            <span>Proportion</span>
+                            <span className="font-semibold">{afficherDose(molecule.proportion)}</span>
+                          </div>
+                          {lireDose(molecule.proportion) !== null && (
                             <div className="w-full bg-muted rounded-full h-1.5">
                               <div 
                                 className="bg-purple-500 h-1.5 rounded-full transition-all" 
-                                style={{ width: `${Math.min(Number(molecule.proportion) * 10, 100)}%` }}
+                                style={{ width: `${Math.min((lireDose(molecule.proportion) ?? 0) * 10, 100)}%` }}
                               />
                             </div>
-                          </div>
-                        )}
+                          )}
+                        </div>
                         {molecule.olfactiveProfile && (
                           <p className="text-xs text-muted-foreground line-clamp-2 mt-2">
                             {molecule.olfactiveProfile}

@@ -12,6 +12,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Activity, Droplets, Flame, Snowflake, Candy, Leaf } from "lucide-react";
+import { MESSAGE_PONDERATION_EGALE, ponderer } from "@shared/dosesRecette";
 
 export interface MoleculeRadarData {
   id: number;
@@ -23,7 +24,36 @@ export interface MoleculeRadarData {
   radarSweetness?: number | null;
   radarSpiciness?: number | null;
   radarEarthiness?: number | null;
-  proportion?: number;
+  /** Lot N4 : DECIMAL en texte, ou vide (dose non documentée). */
+  proportion?: number | string | null;
+}
+
+/**
+ * Moyenne des six axes, pondérée par les doses (lot N4) : dès qu'une dose
+ * manque, poids égaux, et `egale` le dit à l'écran. Une dose vide n'est
+ * jamais comptée 0 ni 1 à côté des autres.
+ */
+export function moyenneRadarPonderee(moleculesWithRadar: MoleculeRadarData[]) {
+  const { poids, egale } = ponderer(moleculesWithRadar.map(m => m.proportion));
+  const sum = { intensity: 0, freshness: 0, warmth: 0, sweetness: 0, spiciness: 0, earthiness: 0 };
+  moleculesWithRadar.forEach((m, i) => {
+    const weight = poids[i] ?? 0;
+    sum.intensity += (m.radarIntensity || 50) * weight;
+    sum.freshness += (m.radarFreshness || 50) * weight;
+    sum.warmth += (m.radarWarmth || 50) * weight;
+    sum.sweetness += (m.radarSweetness || 50) * weight;
+    sum.spiciness += (m.radarSpiciness || 50) * weight;
+    sum.earthiness += (m.radarEarthiness || 50) * weight;
+  });
+  return {
+    intensity: Math.round(sum.intensity),
+    freshness: Math.round(sum.freshness),
+    warmth: Math.round(sum.warmth),
+    sweetness: Math.round(sum.sweetness),
+    spiciness: Math.round(sum.spiciness),
+    earthiness: Math.round(sum.earthiness),
+    egale,
+  };
 }
 
 interface RecipeRadarChartProps {
@@ -64,39 +94,23 @@ export function RecipeRadarChart({
       ];
     }
 
-    // Calcul pondéré par proportion si disponible
-    let totalWeight = 0;
-    const sum = {
-      intensity: 0,
-      freshness: 0,
-      warmth: 0,
-      sweetness: 0,
-      spiciness: 0,
-      earthiness: 0,
-    };
-
-    moleculesWithRadar.forEach(m => {
-      const weight = m.proportion || 1;
-      totalWeight += weight;
-      sum.intensity += (m.radarIntensity || 50) * weight;
-      sum.freshness += (m.radarFreshness || 50) * weight;
-      sum.warmth += (m.radarWarmth || 50) * weight;
-      sum.sweetness += (m.radarSweetness || 50) * weight;
-      sum.spiciness += (m.radarSpiciness || 50) * weight;
-      sum.earthiness += (m.radarEarthiness || 50) * weight;
-    });
-
-    const divisor = totalWeight || 1;
+    const m = moyenneRadarPonderee(moleculesWithRadar);
 
     return [
-      { subject: "Intensité", value: Math.round(sum.intensity / divisor), fullMark: 100 },
-      { subject: "Fraîcheur", value: Math.round(sum.freshness / divisor), fullMark: 100 },
-      { subject: "Chaleur", value: Math.round(sum.warmth / divisor), fullMark: 100 },
-      { subject: "Douceur", value: Math.round(sum.sweetness / divisor), fullMark: 100 },
-      { subject: "Épicé", value: Math.round(sum.spiciness / divisor), fullMark: 100 },
-      { subject: "Terreux", value: Math.round(sum.earthiness / divisor), fullMark: 100 },
+      { subject: "Intensité", value: m.intensity, fullMark: 100 },
+      { subject: "Fraîcheur", value: m.freshness, fullMark: 100 },
+      { subject: "Chaleur", value: m.warmth, fullMark: 100 },
+      { subject: "Douceur", value: m.sweetness, fullMark: 100 },
+      { subject: "Épicé", value: m.spiciness, fullMark: 100 },
+      { subject: "Terreux", value: m.earthiness, fullMark: 100 },
     ];
   }, [molecules]);
+
+  // Lot N4 : une dose manque → pondération égale, dite sous le graphique.
+  const ponderationEgale = useMemo(
+    () => ponderer(molecules.filter(m => m.radarIntensity !== undefined && m.radarIntensity !== null).map(m => m.proportion)).egale,
+    [molecules]
+  );
 
   return (
     <div className="w-full" style={{ height }}>
@@ -131,6 +145,9 @@ export function RecipeRadarChart({
           />
         </RadarChart>
       </ResponsiveContainer>
+      {ponderationEgale && (
+        <p className="mt-1 text-center text-xs text-muted-foreground">{MESSAGE_PONDERATION_EGALE}</p>
+      )}
     </div>
   );
 }
@@ -167,37 +184,7 @@ export function RecipeOlfactiveProfile({
       };
     }
 
-    let totalWeight = 0;
-    const sum = {
-      intensity: 0,
-      freshness: 0,
-      warmth: 0,
-      sweetness: 0,
-      spiciness: 0,
-      earthiness: 0,
-    };
-
-    moleculesWithRadar.forEach(m => {
-      const weight = m.proportion || 1;
-      totalWeight += weight;
-      sum.intensity += (m.radarIntensity || 50) * weight;
-      sum.freshness += (m.radarFreshness || 50) * weight;
-      sum.warmth += (m.radarWarmth || 50) * weight;
-      sum.sweetness += (m.radarSweetness || 50) * weight;
-      sum.spiciness += (m.radarSpiciness || 50) * weight;
-      sum.earthiness += (m.radarEarthiness || 50) * weight;
-    });
-
-    const divisor = totalWeight || 1;
-
-    return {
-      intensity: Math.round(sum.intensity / divisor),
-      freshness: Math.round(sum.freshness / divisor),
-      warmth: Math.round(sum.warmth / divisor),
-      sweetness: Math.round(sum.sweetness / divisor),
-      spiciness: Math.round(sum.spiciness / divisor),
-      earthiness: Math.round(sum.earthiness / divisor),
-    };
+    return moyenneRadarPonderee(moleculesWithRadar);
   }, [molecules]);
 
   const radarAxes = [

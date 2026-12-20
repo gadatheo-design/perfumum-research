@@ -190,14 +190,15 @@ export const recettesInlineRouter = router({
     .input(z.object({
       recetteId: z.number(),
       moleculeId: z.number(),
-      proportion: z.number().min(0).max(100),
+      // Lot N4 : une molécule ajoutée sans dose a une proportion vide.
+      proportion: z.number().min(0).max(100).nullable().optional(),
       notes: z.string().optional(),
     }))
     .mutation(async ({ input }) => {
       const result = await db.insertMoleculeRecetteAssociation(
         input.recetteId,
         input.moleculeId,
-        input.proportion,
+        input.proportion ?? null,
         input.notes
       );
       // Invalider uniquement le cache radar de cette recette (invalidation sélective)

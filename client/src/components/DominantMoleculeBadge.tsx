@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { afficherDose } from "@shared/dosesRecette";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -309,9 +310,9 @@ export function DominantMoleculeBadge({
                                 {CATEGORY_LABELS[recette.category] ?? recette.category}
                               </span>
                             )}
-                            {recette.proportion != null && (
+                            {recette.proportion !== undefined && (
                               <span className="text-[10px] text-muted-foreground/70">
-                                · {recette.proportion}%
+                                · {afficherDose(recette.proportion)}
                               </span>
                             )}
                             {recette.status && (

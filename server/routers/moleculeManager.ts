@@ -324,7 +324,8 @@ export const moleculeManagerRouter = router({
     // Étape 2 : pour chaque groupe, récupérer les détails complets de chaque molécule.
     // Schéma réel : la formule est dans chemicalFormula (à défaut formula) ; il
     // n'existe ni table recipe_molecules ni colonne chemical_formula. Les
-    // recettes d'une molécule sont dans molecules_recettes et recette_molecules.
+    // recettes d'une molécule sont dans molecules_recettes (lot N4a : une
+    // relation, une table ; recette_molecules est vidée par n4-recettes.mjs).
     const result = [];
     for (const r of rows) {
       const ids = String(r.ids).split(',').map(Number);
@@ -336,11 +337,8 @@ export const moleculeManagerRouter = router({
           m.chemical_class,
           COALESCE(NULLIF(m.chemicalFormula, ''), m.formula) as chemical_formula,
           (SELECT COUNT(DISTINCT pm.plant_id) FROM plant_molecules pm WHERE pm.molecule_id = m.id) as plant_links,
-          (SELECT COUNT(DISTINCT r.recette_id) FROM (
-             SELECT molecule_id, recette_id FROM molecules_recettes
-             UNION
-             SELECT molecule_id, recette_id FROM recette_molecules
-           ) r WHERE r.molecule_id = m.id) as recipe_links
+          (SELECT COUNT(DISTINCT mr.recette_id) FROM molecules_recettes mr
+            WHERE mr.molecule_id = m.id) as recipe_links
         FROM molecules m
         WHERE m.id IN (${sql.raw(ids.join(','))})
         ORDER BY m.id ASC

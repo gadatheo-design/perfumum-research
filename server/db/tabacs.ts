@@ -698,7 +698,7 @@ export async function generateFormulationSuggestions(baseMoleculeId: number): Pr
     if (mol) {
       suggestions.push({
         molecule: mol,
-        synergyType: syn.type,
+        synergyType: syn.type ?? "non précisé", // Lot N4 : type facultatif
         compatibilityScore: 75, // Default score for molecule synergies
         reason: syn.description
       });
@@ -709,7 +709,7 @@ export async function generateFormulationSuggestions(baseMoleculeId: number): Pr
     if (mol) {
       suggestions.push({
         molecule: mol,
-        synergyType: syn.type,
+        synergyType: syn.type ?? "non précisé", // Lot N4 : type facultatif
         compatibilityScore: 75,
         reason: syn.description
       });

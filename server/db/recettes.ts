@@ -342,38 +342,18 @@ export async function getRecetteWithRelations(id: number) {
     .where(eq(moleculesRecettes.recetteId, id))
     .orderBy(desc(moleculesRecettes.proportion));
 
-  // Get ALSO molecules linked via recette_molecules (from parsing)
-  const linkedMolecules = await db
-    .select({
-      id: molecules.id,
-      name: molecules.name,
-      chemicalFormula: molecules.chemicalFormula,
-      family: molecules.family,
-      olfactiveProfile: molecules.olfactiveProfile,
-      chemicalClass: molecules.chemicalClass,
-      casNumber: molecules.casNumber,
-      radarIntensity: molecules.radarIntensity,
-      radarFreshness: molecules.radarFreshness,
-      radarWarmth: molecules.radarWarmth,
-      radarSweetness: molecules.radarSweetness,
-      radarSpiciness: molecules.radarSpiciness,
-      radarEarthiness: molecules.radarEarthiness,
-      proportion: recetteMolecules.proportion,
-      role: recetteMolecules.role,
-      linkNotes: sql<string>`NULL`,
-      linkSource: sql<string>`'recette_molecules'`,
-    })
-    .from(recetteMolecules)
-    .innerJoin(molecules, eq(recetteMolecules.moleculeId, molecules.id))
-    .where(eq(recetteMolecules.recetteId, id))
-    .orderBy(desc(recetteMolecules.proportion));
-
-  // Merge: avoid duplicates (prefer moleculesRecettes if same molecule appears in both)
-  const existingIds = new Set(relatedMolecules.map(m => m.id));
-  const mergedMolecules = [
-    ...relatedMolecules,
-    ...linkedMolecules.filter(m => !existingIds.has(m.id)),
-  ].sort((a, b) => (Number(b.proportion) || 0) - (Number(a.proportion) || 0));
+  // Lot N4 (20.12) : une relation, une table. recette_molecules a été reportée
+  // dans molecules_recettes (deploy/nettoyage/n4-recettes.mjs) puis vidée :
+  // la fiche ne lit plus que molecules_recettes. Une dose non documentée
+  // (proportion vide) vient après les doses connues, jamais comptée 0.
+  const mergedMolecules = [...relatedMolecules].sort((a, b) => {
+    const pa = a.proportion === null || a.proportion === undefined || String(a.proportion) === '' ? null : Number(a.proportion);
+    const pb = b.proportion === null || b.proportion === undefined || String(b.proportion) === '' ? null : Number(b.proportion);
+    if (pa === null && pb === null) return 0;
+    if (pa === null) return 1;
+    if (pb === null) return -1;
+    return pb - pa;
+  });
   
   // Get family if familyId exists
   let family = null;
@@ -408,10 +388,9 @@ export async function getRecetteWithRelations(id: number) {
 /**
  * Graphe recettes ↔ molécules, construit sur la composition enregistrée.
  *
- * Mêmes tables et même règle que la fiche recette ci-dessus
- * (getRecetteWithRelations) : molecules_recettes, puis les couples que seule
- * recette_molecules connaît. Le graphe et la fiche montrent donc les mêmes
- * liens. Les plafonds (100 nœuds, 200 liens) sont appliqués ici : la page ne
+ * Même table que la fiche recette ci-dessus (getRecetteWithRelations) :
+ * molecules_recettes, seule depuis le lot N4 (recette_molecules y a été
+ * reportée). Le graphe et la fiche montrent donc les mêmes liens. Les plafonds (100 nœuds, 200 liens) sont appliqués ici : la page ne
  * reçoit que l'échantillon, avec les décomptes de ce que la base contient.
  */
 export async function getRecipeCompositionNetwork() {
@@ -432,31 +411,17 @@ export async function getRecipeCompositionNetwork() {
     .innerJoin(molecules, eq(moleculesRecettes.moleculeId, molecules.id))
     .orderBy(asc(recettes.id), desc(moleculesRecettes.proportion), asc(molecules.id));
 
-  const fromRecetteMolecules = await db
-    .select({
-      recetteId: recettes.id,
-      recetteName: recettes.name,
-      moleculeId: molecules.id,
-      moleculeName: molecules.name,
-      proportion: recetteMolecules.proportion,
-      role: recetteMolecules.role,
-    })
-    .from(recetteMolecules)
-    .innerJoin(recettes, eq(recetteMolecules.recetteId, recettes.id))
-    .innerJoin(molecules, eq(recetteMolecules.moleculeId, molecules.id))
-    .orderBy(asc(recettes.id), desc(recetteMolecules.proportion), asc(molecules.id));
-
   const [total] = await db.select({ count: count() }).from(recettes);
 
   // Recettes dans l'ordre de leur identifiant, quelle que soit la table.
-  const merged = mergeCompositionLinks(fromMoleculesRecettes, fromRecetteMolecules).sort((a, b) => a.recetteId - b.recetteId);
+  const merged = mergeCompositionLinks(fromMoleculesRecettes).sort((a, b) => a.recetteId - b.recetteId);
 
   return {
     ...buildRecipeNetwork(merged),
     /** Recettes de la base, avec ou sans composition. */
     totalRecettes: Number(total?.count) || 0,
-    /** Lignes lues dans chaque table, avant de les réunir. */
-    tables: { molecules_recettes: fromMoleculesRecettes.length, recette_molecules: fromRecetteMolecules.length },
+    /** Lignes lues dans la table de composition (lot N4 : molecules_recettes seule). */
+    tables: { molecules_recettes: fromMoleculesRecettes.length },
     maxNodes: MAX_NODES,
     maxLinks: MAX_LINKS,
   };
@@ -671,7 +636,7 @@ export async function updateMatiere(id: number, data: Record<string, unknown>) {
  */
 export async function linkMoleculesToRecette(
   recetteId: number,
-  moleculesData: Array<{ moleculeId: number; proportion: number; role: "tête" | "cœur" | "fond" }>
+  moleculesData: Array<{ moleculeId: number; proportion: number | null; role: "tête" | "cœur" | "fond" }>
 ): Promise<{ success: boolean }> {
   const db = await getDb();
   if (!db) throw new Error('Database not available');
@@ -685,7 +650,7 @@ export async function linkMoleculesToRecette(
       moleculesData.map((m) => ({
         recetteId,
         moleculeId: m.moleculeId,
-        proportion: m.proportion.toString(),
+        proportion: m.proportion === null ? null : m.proportion.toString(),
         role: m.role,
       }))
     );
@@ -1109,7 +1074,7 @@ export async function bulkImportMoleculeRecettes(relations: Array<{
   const toInsert: Array<{
     moleculeId: number;
     recetteId: number;
-    proportion: string;
+    proportion: string | null;
     role?: "tête" | "cœur" | "fond" | null;
     notes?: string | null;
   }> = [];
@@ -1150,7 +1115,8 @@ export async function bulkImportMoleculeRecettes(relations: Array<{
     toInsert.push({
       moleculeId,
       recetteId,
-      proportion: (rel.proportion || 10).toString(),
+      // Lot N4 : sans dose donnée, la proportion reste vide (jamais 10 par défaut).
+      proportion: rel.proportion === undefined || rel.proportion === null ? null : rel.proportion.toString(),
       role: (rel.role as "tête" | "cœur" | "fond") || 'cœur',
       notes: rel.notes || undefined,
     });
@@ -1196,7 +1162,7 @@ export async function createMultipleMoleculeRecettes(relations: Array<{
   const toInsert: Array<{
     moleculeId: number;
     recetteId: number;
-    proportion: string;
+    proportion: string | null;
     role?: "tête" | "cœur" | "fond" | null;
     notes?: string | null;
   }> = [];
@@ -1211,7 +1177,8 @@ export async function createMultipleMoleculeRecettes(relations: Array<{
     toInsert.push({
       moleculeId: rel.moleculeId,
       recetteId: rel.recetteId,
-      proportion: (rel.proportion || 10).toString(),
+      // Lot N4 : sans dose donnée, la proportion reste vide (jamais 10 par défaut).
+      proportion: rel.proportion === undefined || rel.proportion === null ? null : rel.proportion.toString(),
       role: (rel.role as "tête" | "cœur" | "fond") || 'cœur',
       notes: rel.notes || undefined,
     });
@@ -1359,7 +1326,8 @@ export async function autoLinkMoleculeRecettes(options: {
     recetteId: number;
     recetteName: string;
     role: "tête" | "cœur" | "fond";
-    proportion: number;
+    /** Lot N4 : une proposition ne porte aucune dose (les 15 / 30 / 20 venaient d'ici). */
+    proportion: null;
     reason: string;
     confidence: number;
   }> = [];
@@ -1432,7 +1400,7 @@ export async function autoLinkMoleculeRecettes(options: {
           recetteId: recette.id,
           recetteName: recette.name,
           role: suggestedRole,
-          proportion: suggestedRole === 'tête' ? 15 : suggestedRole === 'cœur' ? 30 : 20,
+          proportion: null,
           reason: matchReason,
           confidence: Math.min(matchScore, 1),
         });
@@ -1459,7 +1427,7 @@ export async function autoLinkMoleculeRecettes(options: {
   const toInsert = sortedSuggestions.map(s => ({
     moleculeId: s.moleculeId,
     recetteId: s.recetteId,
-    proportion: s.proportion.toString(),
+    proportion: s.proportion,
     role: s.role,
     notes: `Auto-liaison: ${s.reason} (confiance: ${Math.round(s.confidence * 100)}%)`,
   }));
