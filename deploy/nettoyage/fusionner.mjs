@@ -28,6 +28,7 @@
  * Rejouer une fusion faite ne fait rien (« deja-faite »).
  */
 import { chargerCarte, enTransaction, identifiantsDuTexte, lireStructure, morceaux, presente, q } from "./commun.mjs";
+import { plantesVoisines, tenirNatureAJour } from "./nature-des-plantes.mjs";
 
 export const ORIGINE_N2 = "nettoyage-N2";
 export const TABLES_FICHES = ["plants", "molecules", "recettes", "bibliography_entries", "raw_materials"];
@@ -36,6 +37,28 @@ export const TABLES_FICHES = ["plants", "molecules", "recettes", "bibliography_e
 const PROTEGEES = new Set(["id", "name", "title", "created_at", "createdAt", "cree_le", "updated_at", "updatedAt", "modifie_le"]);
 /** Colonnes d'une ligne de lien qu'on ne compare ni ne complète. */
 const HORS_COMPARAISON = new Set(["id", "created_at", "updated_at", "createdAt", "updatedAt", "cree_le", "modifie_le"]);
+
+/**
+ * Lot N4b : deux lignes du même lien réunies (conflit d'une fusion, d'un déplacement ou d'un
+ * report) : la ligne gardée prend la provenance la plus forte des deux, V puis N, L, B, H, P
+ * (shared/provenance.ts, RANG_DE_PROVENANCE ; un test veille à l'accord). Une ligne déplacée garde
+ * la sienne.
+ */
+export const RANG_DE_PROVENANCE = ["V", "N", "L", "B", "H", "P", "D"];
+export function provenancePlusForte(a, b) {
+  const rang = p => {
+    const i = RANG_DE_PROVENANCE.indexOf(String(p ?? "").trim().toUpperCase());
+    return i < 0 ? RANG_DE_PROVENANCE.indexOf("B") : i;
+  };
+  return RANG_DE_PROVENANCE[Math.min(rang(a), rang(b))];
+}
+
+/** Le champ provenance à écrire sur la ligne gardée, s'il change (rien sans la colonne). */
+function provenanceGardee(gardee, autre) {
+  if (gardee?.provenance === undefined || autre?.provenance === undefined) return {};
+  const p = provenancePlusForte(gardee.provenance, autre.provenance);
+  return p === gardee.provenance ? {} : { provenance: p };
+}
 
 /** Identifiants externes : s'ils diffèrent, la gardée garde le sien et l'autre se note. */
 export const IDENTIFIANTS_EXTERNES = {
@@ -439,6 +462,7 @@ async function traiterMorceau(conn, ctx, m, { cible, de, vers, mode, appliquer, 
         if (HORS_COMPARAISON.has(c) || exclues.has(c) || c === m.colonne || autres.includes(c)) continue;
         if (vide(existante[c]) && !vide(r[c])) champs[c] = r[c];
       }
+      Object.assign(champs, provenanceGardee(existante, r));
       if (appliquer) {
         if (Object.keys(champs).length) {
           await archiver_(m.table, m.ligne, existante, `${raison} : ligne complétée par celle de ${libelle} = ${de}`);
@@ -613,6 +637,9 @@ export async function fusionner(conn, { table, garde, absorbe, raison, appliquer
   if (premier.deja) return Object.assign(sortie, { etat: "deja-faite" });
   if (premier.motif) return refus(premier.motif);
 
+  // Lot N4b : les plantes dont la nature peut changer (les deux fiches, leurs espèces, leurs rattachées).
+  const voisines = table === "plants" ? [...(await plantesVoisines(conn, garde)), ...(await plantesVoisines(conn, absorbe))] : [];
+
   const travail = async conn => {
     const v = await verifier(appliquer);
     if (v.deja || v.motif) throw new Error(v.motif ?? "fusion faite entre-temps");
@@ -622,6 +649,8 @@ export async function fusionner(conn, { table, garde, absorbe, raison, appliquer
     const colonnes = ctx.structure.get(table);
     for (const c of colonnes) {
       if (PROTEGEES.has(c) || RADAR.includes(c)) continue;
+      // Lot N4b : la nature d'une plante se tire des rattachements ; elle se recalcule après.
+      if (table === "plants" && c === "nature") continue;
       if (vide(g[c]) && !vide(a[c])) sortie.champs.push(c);
     }
     if (table === "molecules" && RADAR.every(c => colonnes.includes(c))) {
@@ -703,6 +732,7 @@ export async function fusionner(conn, { table, garde, absorbe, raison, appliquer
         [raison, ...notes].filter(Boolean).join(" ; "),
         origine,
       ]);
+      if (voisines.length) await tenirNatureAJour(conn, voisines, { raison: raisonFusion, origine });
     }
   };
 
@@ -770,8 +800,11 @@ export async function supprimer(conn, { table, id, report = null, raison, appliq
   if (report !== null && !(await lire(conn, table, report, false))) return refus(`fiche de report ${report} absente de ${table}`);
 
   const raisonSuppr = `suppression ${table} ${id}${raison ? ` (${raison})` : ""}`;
+  const voisines = table === "plants" ? await plantesVoisines(conn, id) : [];
   const travail = async c => {
     sortie.references = await retirerLaFiche(c, ctx, { table, id, report, raison: raisonSuppr, appliquer, origine });
+    // Lot N4b : l'espèce de la fiche et les fiches qui lui étaient rattachées.
+    if (appliquer && voisines.length) await tenirNatureAJour(c, voisines, { raison: raisonSuppr, origine });
   };
   try {
     if (appliquer) {
@@ -804,7 +837,8 @@ export const EQUIVALENCES = {
   molecules: [
     {
       table: "molecules_recettes", colonne: "molecule_id", vers: "recette_raw_materials", cle: ["recette_id"],
-      ligne: r => ({ recette_id: r.recette_id, percentage: r.proportion, role: ROLE_EN_RECETTE[r.role] ?? "autre", notes: r.notes }),
+      // Lot N4b : la ligne de la matière garde la provenance de la ligne d'origine.
+      ligne: r => ({ recette_id: r.recette_id, percentage: r.proportion, role: ROLE_EN_RECETTE[r.role] ?? "autre", notes: r.notes, provenance: r.provenance }),
     },
     {
       table: "recette_molecules", colonne: "molecule_id", vers: "recette_raw_materials", cle: ["recette_id"],
@@ -867,6 +901,7 @@ export async function reporterVersMatiere(conn, { table, id, matiere, raison, ap
   const valeurs = { material_id: materialId, ...matiere };
   sortie.matiere.valeurs = valeurs;
   const tous = morceauxVers(ctx, table);
+  const voisinesDuReport = table === "plants" ? await plantesVoisines(conn, id) : [];
 
   const travail = async c => {
     let rm = existante ? Number(existante.id) : null;
@@ -900,7 +935,10 @@ export async function reporterVersMatiere(conn, { table, id, matiere, raison, ap
           const cleUnique = (ctx.uniques.get(m.table) ?? []).find(u => u.includes(m.colonne)) ?? [];
           const meme = deja.find(d => cleUnique.filter(col => col !== m.colonne && col !== m.colonneType).every(col => norme(d[col]) === norme(r[col])) && cleUnique.length);
           if (meme) {
-            const champs = Object.fromEntries(autres.filter(col => vide(meme[col]) && !vide(r[col]) && !cleUnique.includes(col)).map(col => [col, r[col]]));
+            const champs = {
+              ...Object.fromEntries(autres.filter(col => vide(meme[col]) && !vide(r[col]) && !cleUnique.includes(col)).map(col => [col, r[col]])),
+              ...provenanceGardee(meme, r),
+            };
             if (appliquer) {
               if (Object.keys(champs).length) {
                 await archiver(c, ctx, m.table, m.ligne, meme, `${avant} : ligne de la matière complétée`, origine);
@@ -927,7 +965,10 @@ export async function reporterVersMatiere(conn, { table, id, matiere, raison, ap
         );
         if (deja.length) {
           const ex = deja[0];
-          const champs = Object.fromEntries(Object.entries(nouvelle).filter(([col, v]) => !e.cle.includes(col) && vide(ex[col]) && !vide(v)));
+          const champs = {
+            ...Object.fromEntries(Object.entries(nouvelle).filter(([col, v]) => !e.cle.includes(col) && vide(ex[col]) && !vide(v))),
+            ...provenanceGardee(ex, nouvelle),
+          };
           if (appliquer && Object.keys(champs).length) {
             await archiver(c, ctx, e.vers, ["id"], ex, `${avant} : ligne de la matière complétée`, origine);
             await modifier(c, ctx, e.vers, ["id"], ex, champs);
@@ -948,6 +989,8 @@ export async function reporterVersMatiere(conn, { table, id, matiere, raison, ap
       }
     }
     sortie.references = await retirerLaFiche(c, ctx, { table, id, report: null, raison: `suppression ${table} ${id} (${raisonReport})`, appliquer, origine, sauf });
+    // Lot N4b : l'espèce de la fiche reportée et les fiches qui lui étaient rattachées.
+    if (appliquer && voisinesDuReport.length) await tenirNatureAJour(c, voisinesDuReport, { raison: raisonReport, origine });
   };
   try {
     if (appliquer) {
@@ -1060,11 +1103,14 @@ export async function deplacerLignes(conn, { cible, de, vers, references, appliq
   const ctx = await contexte(conn);
   const tous = morceauxVers(ctx, cible);
   const bilans = [];
+  const voisines = cible === "plants" ? [...(await plantesVoisines(conn, de)), ...(await plantesVoisines(conn, vers))] : [];
   for (const r of references) {
     const m = tous.find(x => !x.texte && x.table === r.table && x.colonne === r.colonne && (r.type === undefined ? x.type === undefined : x.type === r.type));
     if (!m) throw new Error(`${r.table}.${r.colonne}${r.type !== undefined ? ` (${r.type})` : ""} → ${cible} : référence absente de la carte ou de la base`);
     bilans.push(await traiterMorceau(conn, ctx, m, { cible, de: Number(de), vers: Number(vers), mode: "rediriger", appliquer, raison, origine, filtre: r.filtre ?? null }));
   }
+  // Lot N4b : un rattachement déplacé change la nature des fiches.
+  if (appliquer && voisines.length) await tenirNatureAJour(conn, voisines, { raison, origine });
   return bilans;
 }
 
@@ -1078,10 +1124,12 @@ export async function retirerLignes(conn, { cible, de, references, appliquer = f
   const ctx = await contexte(conn);
   const tous = morceauxVers(ctx, cible);
   const bilans = [];
+  const voisines = cible === "plants" ? await plantesVoisines(conn, de) : [];
   for (const r of references) {
     const m = tous.find(x => !x.texte && x.table === r.table && x.colonne === r.colonne && (r.type === undefined ? x.type === undefined : x.type === r.type));
     if (!m) throw new Error(`${r.table}.${r.colonne}${r.type !== undefined ? ` (${r.type})` : ""} → ${cible} : référence absente de la carte ou de la base`);
     bilans.push(await traiterMorceau(conn, ctx, m, { cible, de: Number(de), vers: null, mode: "retirer", appliquer, raison, origine, filtre: r.filtre ?? null }));
   }
+  if (appliquer && voisines.length) await tenirNatureAJour(conn, voisines, { raison, origine });
   return bilans;
 }

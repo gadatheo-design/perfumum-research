@@ -26,6 +26,7 @@
  */
 import { enTransaction, lancer, ouvrir } from "./commun.mjs";
 import { ANNEXES, annexe as lireAnnexe, ficheDeCle, lireOptionsN2 } from "./n2-commun.mjs";
+import { tenirNatureAJour } from "./nature-des-plantes.mjs";
 
 export const NOTE = ANNEXES.n2.note;
 
@@ -118,6 +119,8 @@ export async function executer(conn, { appliquer = false, decisions = {}, annexe
         [nom, nom, l.famille || null, categorie, fiche.qid ?? null, a.note]
       );
       await c.query("INSERT INTO nettoyage_cles (cle, table_nom, ligne_id) VALUES (?, 'plants', ?)", [cle, ins.insertId]);
+      // Lot N4b : une fiche à clé E est une espèce (sans effet avant la migration).
+      await tenirNatureAJour(c, [ins.insertId], { raison: `création de la fiche d'espèce ${cle}`, origine: a.origine });
       return ins.insertId;
     });
     fiche.etat = "creee";
