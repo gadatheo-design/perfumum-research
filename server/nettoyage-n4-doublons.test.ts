@@ -4,8 +4,9 @@
  *
  * - olfactive_emissions archivée puis vidée ;
  * - molecule_plant_sources absorbée : couple absent repris sans pourcentage (« Plante entière » et
- *   mention d'enrichissement ignorées), notes d'un couple présent complétées (résine), fiche absente
- *   listée ;
+ *   mention d'enrichissement ignorées, sous ses deux formes : « Enrichissement scientifique
+ *   2026-01-30 » du 30.01 et « | Enrichissement 2026-01-30 » du 09.01 ; une note vide reste NULL),
+ *   notes d'un couple présent complétées (résine), fiche absente listée ;
  * - raw_material_plants : doublon, contradiction, lien du report vers les matières ;
  * - reference_citations retirée, non reprise ;
  * - terpene_synergies : paire déjà dans molecule_synergies (dans l'autre sens), paire reprise avec
@@ -80,7 +81,7 @@ beforeAll(async () => {
   await withMysqlConnection(async conn => {
     await nettoyer(conn);
     for (let n = 1; n <= 4; n++) await cloner(conn, "plants", { id: P(n), name: `Essai N4 plante ${n}` });
-    for (let n = 1; n <= 6; n++) await cloner(conn, "molecules", { id: M(n), name: `Essai N4 molécule ${n}` });
+    for (let n = 1; n <= 8; n++) await cloner(conn, "molecules", { id: M(n), name: `Essai N4 molécule ${n}` });
     for (let n = 1; n <= 2; n++) await cloner(conn, "bibliography_entries", { id: B(n), title: `Essai N4 article ${n}`, year: n === 1 ? 1969 : 2006 });
     await cloner(conn, "raw_materials", { id: RM(1), material_id: "T9742-RM1", name: "Essai N4 matière 1", plant_id: P(1) });
     await cloner(conn, "raw_materials", { id: RM(2), material_id: "T9742-RM2", name: "Essai N4 matière 2", plant_id: P(2) });
@@ -103,6 +104,8 @@ beforeAll(async () => {
     await conn.query(mps, [ID + 4, M(4), P(3), "Feuilles", 0.8, "Huile des feuilles", "2026-01-09 11:00:00"]); // repris avec notes
     await conn.query(mps, [ID + 5, M(6), P(4), "Plante entière", 3, "Enrichissement scientifique 2026-01-30", "2026-01-30 10:00:00"]); // rien à reprendre
     await conn.query(mps, [ID + 6, M(2), P(2), "Résine", null, null, "2026-01-08 10:00:00"]); // déjà dans les notes
+    await conn.query(mps, [ID + 8, M(7), P(4), "Plante entière", 1.2, "| Enrichissement 2026-01-30", "2026-01-09 12:00:00"]); // repris, sans notes (forme du 09.01, Palmarosa – Linalol)
+    await conn.query(mps, [ID + 9, M(8), P(4), "Plante entière", null, " | ", "2026-01-09 12:00:00"]); // repris, note vide : NULL
     await conn.query("SET FOREIGN_KEY_CHECKS = 0");
     await conn.query(mps, [ID + 7, M(5), ABSENTE, "Racine", null, null, "2026-01-09 10:00:00"]); // plante absente
     await conn.query("SET FOREIGN_KEY_CHECKS = 1");
@@ -163,7 +166,18 @@ describe("lot N4a : n4-doublons.mjs", () => {
     expect(doublons.partieUtile(" plante  ENTIÈRE ")).toBe(false);
     expect(doublons.partieUtile("Résine")).toBe(true);
     expect(doublons.estEnrichissement("Enrichissement scientifique 2026-01-30")).toBe(true);
+    // La forme du 09.01 (32 lignes, dont Palmarosa – Linalol) : « scientifique » absent, « | » devant.
+    expect(doublons.estEnrichissement("| Enrichissement 2026-01-30")).toBe(true);
+    expect(doublons.estEnrichissement(" |  ENRICHISSEMENT 2026-01-30 ")).toBe(true);
+    expect(doublons.estEnrichissement("Enrichissement|scientifique|2026-01-30")).toBe(true);
+    expect(doublons.estEnrichissement("Enrichissement 2026-01-31")).toBe(false);
+    expect(doublons.estEnrichissement("Réenrichissement 2026-01-30")).toBe(false);
+    expect(doublons.estEnrichissement(null)).toBe(false);
     expect(doublons.morceauxDeNotes({ plant_part: "Plante entière", notes: "Enrichissement scientifique 2026-01-30" })).toEqual([]);
+    expect(doublons.morceauxDeNotes({ plant_part: "Plante entière", notes: "| Enrichissement 2026-01-30" })).toEqual([]);
+    // Une note vide reste NULL : ni chaîne vide, ni « | » seul.
+    for (const vide of [null, "", "   ", " | ", "||"]) expect(doublons.noteUtile(vide)).toBeNull();
+    expect(doublons.noteUtile("| Huile des feuilles")).toBe("Huile des feuilles");
     expect(doublons.morceauxDeNotes({ plant_part: "Résine", notes: "breu" })).toEqual(["partie : Résine", "breu"]);
     expect(doublons.classerLienMatiere({ rm_id: 1, rm_plant_id: 2, plant_id: 2 })).toMatch(/^doublon/);
     expect(doublons.classerLienMatiere({ rm_id: 1, rm_plant_id: 2, plant_id: 3 })).toMatch(/^contradiction/);
@@ -199,10 +213,12 @@ describe("lot N4a : n4-doublons.mjs", () => {
       const avant = await couples(conn);
       const r = await doublons.executer({ ...options(false), conn });
       expect(r.a).toMatchObject({ lignes: 2, parSource: { plant_molecules: 1, gcms_peaks: 1 }, retirees: 0 });
-      expect(r.b).toMatchObject({ lignes: 7, couples: 6, enrichissement: 2, dejaDansLesNotes: 1, rienAReprendre: 1 });
+      expect(r.b).toMatchObject({ lignes: 9, couples: 8, enrichissement: 3, dejaDansLesNotes: 1, rienAReprendre: 1 });
       expect(r.b.repris.map((x: { plant: number; molecule: number; notes: string | null }) => [x.plant - ID - 10, x.molecule - ID - 20, x.notes])).toEqual([
         [3, 3, null],
         [3, 4, "partie : Feuilles ; Huile des feuilles"],
+        [4, 7, null],
+        [4, 8, null],
       ]);
       expect(r.b.sansFiche).toEqual([{ plant: ABSENTE, molecule: M(5), manque: "plante" }]);
       expect(r.b.completes).toEqual([{ plant: P(1), molecule: M(1), avant: "note existante", apres: "note existante ; partie : Résine ; Résine de breu branco" }]);
@@ -227,7 +243,7 @@ describe("lot N4a : n4-doublons.mjs", () => {
         [4, "signalé"],
       ]);
       expect(doublons.decrire(r)).toMatch(/Rien n'a été écrit/);
-      expect(await compter(conn)).toEqual({ olfactive_emissions: 2, molecule_plant_sources: 7, raw_material_plants: 3, reference_citations: 1, terpene_synergies: 2 });
+      expect(await compter(conn)).toEqual({ olfactive_emissions: 2, molecule_plant_sources: 9, raw_material_plants: 3, reference_citations: 1, terpene_synergies: 2 });
       expect(await couples(conn)).toEqual(avant);
     });
   }, 60_000);
@@ -235,7 +251,7 @@ describe("lot N4a : n4-doublons.mjs", () => {
   it("--appliquer archive, reprend ce que disent les règles, vide les tables en double", async () => {
     await withMysqlConnection(async conn => {
       const r = await doublons.executer({ ...options(true), conn });
-      expect([r.a.retirees, r.b.retirees, r.c.retirees, r.d.retirees, r.e.retirees, r.f.retirees, r.g.ecrits]).toEqual([2, 7, 3, 1, 2, 1, 1]);
+      expect([r.a.retirees, r.b.retirees, r.c.retirees, r.d.retirees, r.e.retirees, r.f.retirees, r.g.ecrits]).toEqual([2, 9, 3, 1, 2, 1, 1]);
       expect(await compter(conn)).toEqual({ olfactive_emissions: 0, molecule_plant_sources: 0, raw_material_plants: 0, reference_citations: 0, terpene_synergies: 0 });
 
       const c = await couples(conn);
@@ -244,6 +260,8 @@ describe("lot N4a : n4-doublons.mjs", () => {
       expect(c.filter(x => x.source === "molecule_plant_sources")).toEqual([
         { p: 3, m: 3, source: "molecule_plant_sources", notes: null, pct: null, provenance: "B" },
         { p: 3, m: 4, source: "molecule_plant_sources", notes: "partie : Feuilles ; Huile des feuilles", pct: null, provenance: "B" },
+        { p: 4, m: 7, source: "molecule_plant_sources", notes: null, pct: null, provenance: "B" },
+        { p: 4, m: 8, source: "molecule_plant_sources", notes: null, pct: null, provenance: "B" },
       ]);
 
       const [s] = await lignes(conn, "SELECT type, description, provenance FROM molecule_synergies WHERE molecule1_id = ? AND molecule2_id = ?", [M(3), M(4)]);
@@ -266,7 +284,7 @@ describe("lot N4a : n4-doublons.mjs", () => {
       );
       expect(Object.fromEntries(arch.map(a => [a.table_nom, Number(a.n)]))).toEqual({
         lieux_periodes: 1,
-        molecule_plant_sources: 7,
+        molecule_plant_sources: 9,
         nettoyage_cles: 1,
         olfactive_emissions: 2,
         plant_molecules: 1,
