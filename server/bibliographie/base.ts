@@ -363,9 +363,7 @@ export async function liensPlanteMolecule(lire: LecteurBase, entite: { type: Typ
   for (const row of await lire(`SELECT ${autre} AS autre FROM perfumum_plant_molecules WHERE ${moi} = ?`, [entite.id])) {
     noter(entier(row.autre), "perfumum_plant_molecules");
   }
-  for (const row of await lire(`SELECT ${autre} AS autre FROM molecule_plant_sources WHERE ${moi} = ?`, [entite.id])) {
-    noter(entier(row.autre), "molecule_plant_sources");
-  }
+  // Lot N4a : molecule_plant_sources est absorbée par plant_molecules (vidée) : plus lue.
   return liens;
 }
 

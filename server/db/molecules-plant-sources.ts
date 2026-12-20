@@ -9,7 +9,9 @@
  */
 
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
-import { horsPlantesMasquees } from "./plantesMasquees";
+import { TRPCError } from "@trpc/server";
+import { estPlanteMasquee, horsPlantesMasquees } from "./plantesMasquees";
+import { COUPLES_PAGE_MAX, moleculesDeLaPlante, plantesDeLaMolecule } from "./couplesParPages";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, 
@@ -335,57 +337,41 @@ export async function addMoleculeToPlant(
 // ============================================================================
 // RAW MATERIAL MOLECULES (Liaison matière première <-> molécule)
 // ============================================================================
-export async function getMoleculePlantSources(moleculeId: number) {
-  const db = await getDb();
-  if (!db) return [];
-  return db
-    .select({
-      plant: plants,
-      plantPart: moleculePlantSources.plantPart,
-      percentageInPlant: moleculePlantSources.percentageInPlant,
-      percentageInOil: moleculePlantSources.percentageInOil,
-      variability: moleculePlantSources.variability,
-      isMainSource: moleculePlantSources.isMainSource,
-      isPrimarySource: moleculePlantSources.isPrimarySource,
-      bestExtractionMethod: moleculePlantSources.bestExtractionMethod,
-      extractionYield: moleculePlantSources.extractionYield,
-    })
-    .from(moleculePlantSources)
-    .innerJoin(plants, eq(moleculePlantSources.plantId, plants.id))
-    .where(eq(moleculePlantSources.moleculeId, moleculeId))
-    .orderBy(desc(moleculePlantSources.isMainSource), desc(moleculePlantSources.percentageInOil));
+/**
+ * Lot N4a (décision 3 de Ted, 20.12) : molecule_plant_sources est absorbée par plant_molecules,
+ * archivée puis vidée (deploy/nettoyage/n4-doublons.mjs). Ces deux lectures publiques lisent la
+ * table gardée, par pages (couplesParPages : 200 couples au plus, LOTUS peut porter une molécule
+ * à des milliers de plantes), sans les plantes masquées pour un visiteur. Les champs propres à
+ * l'ancienne table (partie, rendement, méthode, « % dans l'huile ») n'ont pas d'équivalent : ils
+ * ne sont plus rendus, aucun n'est déduit.
+ */
+export const SOURCES_DU_COUPLE_MAX = COUPLES_PAGE_MAX;
+
+export async function getMoleculePlantSources(moleculeId: number, masquer = false) {
+  const page = await plantesDeLaMolecule(moleculeId, { limit: SOURCES_DU_COUPLE_MAX, offset: 0 }, { masquer });
+  return page.items;
 }
-export async function getPlantMoleculeSources(plantId: number) {
-  const db = await getDb();
-  if (!db) return [];
-  return db
-    .select({
-      molecule: molecules,
-      plantPart: moleculePlantSources.plantPart,
-      percentageInPlant: moleculePlantSources.percentageInPlant,
-      percentageInOil: moleculePlantSources.percentageInOil,
-      variability: moleculePlantSources.variability,
-      isMainSource: moleculePlantSources.isMainSource,
-    })
-    .from(moleculePlantSources)
-    .innerJoin(molecules, eq(moleculePlantSources.moleculeId, molecules.id))
-    .where(eq(moleculePlantSources.plantId, plantId))
-    .orderBy(desc(moleculePlantSources.percentageInOil));
+export async function getPlantMoleculeSources(plantId: number, masquer = false) {
+  if (masquer && (await estPlanteMasquee(plantId))) return [];
+  const page = await moleculesDeLaPlante(plantId, { limit: SOURCES_DU_COUPLE_MAX, offset: 0 });
+  return page.items;
 }
-export async function addMoleculePlantSource(data: InsertMoleculePlantSource) {
-  const db = await getDb();
-  if (!db) throw new Error('Database not initialized');
-  return db.insert(moleculePlantSources).values(data);
+/**
+ * Lot N4a : plus aucune écriture dans molecule_plant_sources (vidée, gardée dans le schéma
+ * jusqu'au lot des tables). Un couple plante–molécule s'écrit dans plant_molecules.
+ */
+export const TABLE_ABSORBEE = "molecule_plant_sources est absorbée par plant_molecules (lot N4a) : un couple s'écrit dans plant_molecules";
+const refuser = (): never => {
+  throw new TRPCError({ code: "PRECONDITION_FAILED", message: TABLE_ABSORBEE });
+};
+export async function addMoleculePlantSource(_data: InsertMoleculePlantSource): Promise<never> {
+  return refuser();
 }
-export async function updateMoleculePlantSource(id: number, data: Partial<InsertMoleculePlantSource>) {
-  const db = await getDb();
-  if (!db) throw new Error('Database not initialized');
-  await db.update(moleculePlantSources).set(data).where(eq(moleculePlantSources.id, id));
+export async function updateMoleculePlantSource(_id: number, _data: Partial<InsertMoleculePlantSource>): Promise<never> {
+  return refuser();
 }
-export async function deleteMoleculePlantSource(id: number) {
-  const db = await getDb();
-  if (!db) throw new Error('Database not initialized');
-  await db.delete(moleculePlantSources).where(eq(moleculePlantSources.id, id));
+export async function deleteMoleculePlantSource(_id: number): Promise<never> {
+  return refuser();
 }
 
 

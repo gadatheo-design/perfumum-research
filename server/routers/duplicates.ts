@@ -11,7 +11,7 @@ import {
   molecules, plants,
   terpProfilePlants, plantMolecules, plantVarieties, plantAnalyses,
   plantSamples, plantTerroirs, plantExtractions, botanicalStates,
-  rawMaterials, moleculePlantSources, terroirSpecialties, chemotypes,
+  rawMaterials, terroirSpecialties, chemotypes,
   userFavorites, recetteMolecules, prototypeMolecules, tabacMolecules,
   moleculeAccords, moleculeFamilies, petrichorMolecules, volcaniqueMolecules,
   laboratoireMolecules, moleculeChemicalFamilies, moleculeNotes,
@@ -342,7 +342,7 @@ async function mergePlants(keepId: number, mergeId: number) {
       { table: plantExtractions, col: plantExtractions.plantId },
       { table: botanicalStates, col: botanicalStates.plantId },
       { table: rawMaterials, col: rawMaterials.plantId },
-      { table: moleculePlantSources, col: moleculePlantSources.plantId },
+      // Lot N4a : molecule_plant_sources est absorbée par plant_molecules (vidée) : plus écrite.
       { table: terroirSpecialties, col: terroirSpecialties.plantId },
       { table: chemotypes, col: chemotypes.plantId },
     ];

@@ -560,7 +560,6 @@ export const dataQualityRemediationRouter = router({
          FROM plants p
          WHERE (p.dominant_molecules IS NOT NULL AND TRIM(p.dominant_molecules) <> '')
            AND NOT EXISTS (SELECT 1 FROM plant_molecules pm WHERE pm.plant_id=p.id)
-           AND NOT EXISTS (SELECT 1 FROM molecule_plant_sources mps WHERE mps.plant_id=p.id)
          ORDER BY p.id LIMIT 300`
       );
       for (const row of plantRows as any[]) {

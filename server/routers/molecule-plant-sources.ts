@@ -3,18 +3,21 @@ import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
+import { masquerPour } from "../db/plantesMasquees";
 
 export const moleculePlantSourcesRouter = router({
   getByMolecule: publicProcedure
     .input(z.number())
-    .query(async ({ input }) => {
-      return db.getMoleculePlantSources(input);
+    .query(async ({ input, ctx }) => {
+      // Lot N4a : lit plant_molecules (molecule_plant_sources absorbée), 200 couples au plus.
+      return db.getMoleculePlantSources(input, masquerPour(ctx.user));
     }),
   getByPlant: publicProcedure
     .input(z.number())
-    .query(async ({ input }) => {
-      return db.getPlantMoleculeSources(input);
+    .query(async ({ input, ctx }) => {
+      return db.getPlantMoleculeSources(input, masquerPour(ctx.user));
     }),
+  // Lot N4a : add, update et delete refusent (PRECONDITION_FAILED) : la table est vidée.
   add: protectedProcedure
     .input(z.object({
       moleculeId: z.number(),

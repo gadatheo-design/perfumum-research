@@ -5,6 +5,7 @@
 
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
 import { horsPlantesMasquees } from "./plantesMasquees";
+import { motifContient } from "./ordreNaturel";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, 
@@ -278,20 +279,46 @@ export async function searchPlantsByMolecule(moleculeName: string) {
     .where(like(plants.dominantMolecules, `%${moleculeName}%`));
 }
 
-export async function searchMoleculesByPlantSource(plantName: string) {
+/**
+ * Les molécules des plantes dont le nom contient le texte (page « Relations molécule–plante »).
+ * Lot N4a : lit plant_molecules (molecule_plant_sources, absorbée, est vidée). Une plante peut
+ * porter des milliers de couples (LOTUS) : la réponse est bornée (RECHERCHE_PAR_PLANTE_MAX
+ * couples, colonnes légères), sans les plantes masquées pour un visiteur. Le pourcentage est le
+ * pourcentage typique du couple, vide quand il n'est pas renseigné.
+ */
+export const RECHERCHE_PAR_PLANTE_MAX = 200;
+
+export async function searchMoleculesByPlantSource(plantName: string, masquer = false) {
   const db = await getDb();
   if (!db) return [];
-  return db
+  const lignes = await db
     .select({
-      molecule: molecules,
-      plant: plants,
-      percentageInOil: moleculePlantSources.percentageInOil,
+      plantId: plants.id,
+      plantName: plants.name,
+      latinName: plants.latinName,
+      moleculeId: molecules.id,
+      moleculeName: molecules.name,
+      percentage: plantMolecules.percentageTypical,
+      role: plantMolecules.role,
     })
-    .from(moleculePlantSources)
-    .innerJoin(molecules, eq(moleculePlantSources.moleculeId, molecules.id))
-    .innerJoin(plants, eq(moleculePlantSources.plantId, plants.id))
-    .where(like(plants.name, `%${plantName}%`))
-    .orderBy(desc(moleculePlantSources.percentageInOil));
+    .from(plantMolecules)
+    .innerJoin(molecules, eq(plantMolecules.moleculeId, molecules.id))
+    .innerJoin(plants, eq(plantMolecules.plantId, plants.id))
+    .where(and(like(plants.name, motifContient(plantName)), masquer ? await horsPlantesMasquees(plantMolecules.plantId) : undefined))
+    .orderBy(
+      desc(plantMolecules.isSignature),
+      sql`${plantMolecules.percentageTypical} IS NULL`,
+      desc(plantMolecules.percentageTypical),
+      asc(plantMolecules.plantId),
+      asc(plantMolecules.moleculeId)
+    )
+    .limit(RECHERCHE_PAR_PLANTE_MAX);
+  return lignes.map(l => ({
+    plant: { id: l.plantId, name: l.plantName, latinName: l.latinName },
+    molecule: { id: l.moleculeId, name: l.moleculeName },
+    percentage: l.percentage,
+    role: l.role,
+  }));
 }
 
 export async function searchRawMaterialsByMolecule(moleculeName: string) {
@@ -310,14 +337,16 @@ export async function searchRawMaterialsByMolecule(moleculeName: string) {
     .orderBy(desc(rawMaterialMolecules.percentage));
 }
 
-export async function getFullMoleculeProfile(moleculeId: number) {
+export async function getFullMoleculeProfile(moleculeId: number, masquer = false) {
   const db = await getDb();
   if (!db) return null;
   
   const molecule = await getMoleculeById(moleculeId);
   if (!molecule) return null;
   
-  const plantSources = await getMoleculePlantSources(moleculeId);
+  // Lot N4a : plant_molecules (molecule_plant_sources absorbée), 200 couples au plus, sans les
+  // plantes masquées pour un visiteur.
+  const plantSources = await getMoleculePlantSources(moleculeId, masquer);
   const rawMaterialSources = await getMoleculeRawMaterials(moleculeId);
   const origins = await getMoleculeOrigins(moleculeId);
   const ifraRestrictions = await getMoleculeIfraRestrictions(moleculeId);
@@ -331,14 +360,14 @@ export async function getFullMoleculeProfile(moleculeId: number) {
   };
 }
 
-export async function getFullPlantProfile(plantId: number) {
+export async function getFullPlantProfile(plantId: number, masquer = false) {
   const db = await getDb();
   if (!db) return null;
   
   const plant = await getPlantById(plantId);
   if (!plant) return null;
   
-  const molecules = await getPlantMoleculeSources(plantId);
+  const molecules = await getPlantMoleculeSources(plantId, masquer);
   const rawMaterials = await getRawMaterialsByPlant(plantId);
   const terroirs = await getPlantTerroirSpecialties(plantId);
   const varieties = await getPlantVarietiesByPlant(plantId);

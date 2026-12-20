@@ -18,12 +18,14 @@ import { getMysqlConnection } from "../db/mysqlPool";
 
 import { sqlInt } from "../db/sqlInt";
 import { CROSS_SEARCH_LISTE_MAX } from "../db/plants-cross-search";
+import { masquerPour } from "../db/plantesMasquees";
 export const advancedSearchRouter = router({
   // ── Recherche par plante source ──────────────────────────────────────────
   moleculesByPlant: publicProcedure
     .input(z.string())
-    .query(async ({ input }) => {
-      return db.searchMoleculesByPlantSource(input);
+    .query(async ({ input, ctx }) => {
+      // Lot N4a : plant_molecules, 200 couples au plus, sans les plantes masquées.
+      return db.searchMoleculesByPlantSource(input, masquerPour(ctx.user));
     }),
 
   // ── Recherche par molécule ───────────────────────────────────────────────
