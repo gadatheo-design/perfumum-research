@@ -1,6 +1,6 @@
 # Rapport du lot N4 — N4a et N4b : une relation, une table ; la provenance de chaque lien ; la vue des relations (20.12)
 
-Branche `claude/compassionate-johnson-v2l4ps`, partie de `main` (`3b0ae59`, lots N1 à N3 fusionnés, correctif #32 compris) le 20.12.2026. Pull request en brouillon « Lot N4a et N4b — une relation, une table ; la provenance de chaque lien ; la vue des relations ». Non fusionnée.
+Branche `claude/compassionate-johnson-v2l4ps`, partie de `main` (`3b0ae59`, lots N1 à N3 fusionnés, correctif #32 compris) le 20.12.2026. Pull request en brouillon #33, « Lot N4a et N4b — une relation, une table ; la provenance de chaque lien ; la vue des relations ». Non fusionnée.
 
 **Une migration**, à jouer sur TiDB avant le déploiement : `deploy/schema/migrations/2026-12-20-lot-n4-relations.sql` (retour : `…-retour.sql`).
 
