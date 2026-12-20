@@ -11,7 +11,10 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PoolConnection } from "mysql2/promise";
+import type { TrpcContext } from "./_core/context";
 import { withMysqlConnection } from "./db/mysqlPool";
+import { appRouter } from "./routers";
+import { createPublicContext } from "./test-support/appel-procedures";
 import { lignes } from "./test-support/nettoyageLignes";
 // @ts-expect-error — script .mjs sans déclarations de types
 import * as articles from "../deploy/nettoyage/n4-articles-json.mjs";
@@ -27,7 +30,7 @@ const ABSENTE = ID + 900;
 
 async function nettoyer(conn: PoolConnection) {
   await conn.query("DELETE FROM bibliography_entity_links WHERE bibliography_id BETWEEN ? AND ?", ENTRE);
-  await conn.query("DELETE FROM bibliography_entries WHERE id BETWEEN ? AND ?", ENTRE);
+  await conn.query("DELETE FROM bibliography_entries WHERE id BETWEEN ? AND ? OR entry_key = 'n4json-cree'", ENTRE);
   await conn.query("DELETE FROM plants WHERE id BETWEEN ? AND ?", ENTRE);
   await conn.query("DELETE FROM recettes WHERE id BETWEEN ? AND ?", ENTRE);
   await conn.query("DELETE FROM archive_valeurs WHERE origine = ? AND table_nom = 'bibliography_entries' AND ligne_id BETWEEN ? AND ?", [ORIGINE_N4, ...ENTRE]);
@@ -159,5 +162,28 @@ describe("lot N4a, 1.3 : n4-articles-json.mjs", () => {
     expect(encore.conversion.sautees.filter((s: any) => s.motif.startsWith("lien déjà là"))).toHaveLength(5);
     expect(encore.colonnes.articles).toBe(0);
     expect(encore.colonnes.archivees).toBe(0);
+  });
+
+  it("l'administration n'écrit plus les colonnes JSON : les liens passent par bibliography_entity_links", async () => {
+    const admin = appRouter.createCaller({
+      ...createPublicContext(),
+      user: { id: 1, openId: "n4-json-admin", name: "Admin", role: "admin" } as TrpcContext["user"],
+    }) as any;
+    await admin.bibliography.update({ id: A(3), notes: "relu", linkedPlantIds: [P(1)], linkedMoleculeIds: [1], linkedRecetteIds: [R(1)] });
+    await admin.bibliography.create({ entryKey: "n4json-cree", title: "Créée n4json", entryType: "article", linkedPlantIds: [P(1)] });
+    const rows = await withMysqlConnection(conn =>
+      lignes(
+        conn,
+        "SELECT id, notes, linked_plant_ids, linked_molecule_ids, linked_recette_ids FROM bibliography_entries WHERE id = ? OR entry_key = 'n4json-cree' ORDER BY id",
+        [A(3)]
+      )
+    );
+    expect(rows).toHaveLength(2);
+    expect(rows[0].notes).toBe("relu");
+    for (const r of rows) {
+      expect(r.linked_plant_ids).toBeNull();
+      expect(r.linked_molecule_ids).toBeNull();
+      expect(r.linked_recette_ids).toBeNull();
+    }
   });
 });

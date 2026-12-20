@@ -149,9 +149,12 @@ describe("un passage sur les réponses enregistrées", () => {
     expect(bilan(resultat, "D").note).toBe("6 liens lus en base, 3 DOI contrôlés : 1 concordant, 1 d'un autre article, 1 introuvable.");
   });
 
-  it("D lit aussi les liens rangés dans les colonnes JSON de bibliography_entries", async () => {
+  it("D ne lit plus les colonnes JSON de bibliography_entries (lot N4a : vidées, la table des liens fait foi)", async () => {
     const resultat = await passage("molecule", 30002);
-    expect(de(resultat, "D").some(c => c.lien_en_base.startsWith("oui (bibliography_entries.linked_molecule_ids"))).toBe(true);
+    const d = de(resultat, "D");
+    expect(d.some(c => c.lien_en_base.includes("bibliography_entries.linked_"))).toBe(false);
+    // Le lien de la même fiche dans bibliography_entity_links reste lu.
+    expect(d.some(c => c.lien_en_base.startsWith("oui (bibliography_entity_links, historical"))).toBe(true);
   });
 
   it("E, recherche sémantique pour un axe : des suggestions, et rien pour une plante", async () => {
