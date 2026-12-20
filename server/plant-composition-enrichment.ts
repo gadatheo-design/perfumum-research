@@ -6,6 +6,7 @@
 import { getDb } from "./db";
 import { plantMolecules, molecules, plants } from "../drizzle/schema";
 import { sql, notInArray } from "drizzle-orm";
+import { PROVENANCE_DE_L_ECRITURE } from "../shared/provenance";
 
 // Base de données des compositions chimiques connues par plante
 export const PLANT_COMPOSITIONS: Record<string, Array<{ molecule: string; percentage?: number }>> = {
@@ -1240,6 +1241,8 @@ export async function executeEnrichment(): Promise<{
             plantId: plant.id,
             moleculeId: moleculeId,
             percentage: comp.percentage ?? null,
+            // Lot N4b : une composition écrite dans le code, rapprochée par le nom : une proposition.
+            provenance: PROVENANCE_DE_L_ECRITURE.proposition,
           });
           plantLinksCreated++;
           linksCreated++;

@@ -53,7 +53,10 @@ function ecritures(): Ecriture[] {
     for (const m of texte.matchAll(reSql)) {
       const apres = texte.slice(m.index! + m[0].length);
       const colonnes = /^\s*\(/.test(apres) ? entreParentheses(apres, apres.indexOf("(")) : "(aucune liste de colonnes)";
-      sortie.push({ fichier, ligne: ligneDe(m.index!), table: m[1], texte: colonnes });
+      // Une liste de colonnes construite (`${cols…}`, scripts de nettoyage) : la provenance se lit
+      // dans la construction, juste avant.
+      const contexte = colonnes.includes("${") ? texte.slice(Math.max(0, m.index! - 800), m.index!) : "";
+      sortie.push({ fichier, ligne: ligneDe(m.index!), table: m[1], texte: contexte + colonnes });
     }
     for (const m of texte.matchAll(reDrizzle)) {
       const debut = m.index! + m[0].length - 1;

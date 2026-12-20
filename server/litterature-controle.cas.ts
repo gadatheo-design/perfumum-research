@@ -159,7 +159,10 @@ export function casControle(): void {
       await deciderLien({ lienId: lienA_propose, statut: "validé", raison: "lu dans l'article" }, 7);
       const [l] = await sql("SELECT statut, couple_cree, modifie_par FROM litterature_liens WHERE id = ?", [lienA_propose]);
       expect(l).toEqual({ statut: "validé", couple_cree: 1, modifie_par: 7 });
-      expect(await sql("SELECT source FROM plant_molecules WHERE plant_id = ? AND molecule_id = ?", [PLANTE, MOLECULES[3]])).toHaveLength(1);
+      const couple = await sql("SELECT source, CAST(provenance AS CHAR) AS provenance FROM plant_molecules WHERE plant_id = ? AND molecule_id = ?", [PLANTE, MOLECULES[3]]);
+      expect(couple).toHaveLength(1);
+      // Lot N4b : un couple validé par un administrateur est « V ».
+      expect(couple[0].provenance).toBe("V");
       expect(await sql("SELECT id FROM archive_valeurs WHERE table_nom = 'litterature_liens' AND ligne_id = ?", [lienA_propose])).toHaveLength(1);
     });
 

@@ -263,6 +263,7 @@ import { getPlantVarietyById } from './plants';
 import { ENV } from '../_core/env';
 import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiveTerm, getDictionaryStats } from '../../shared/olfactiveSynonyms';
 import { expandWithScientificNames, getScientificDictionaryStats } from '../../shared/botanicalLatinNames';
+import { PROVENANCE_DE_L_ECRITURE, type Provenance } from "../../shared/provenance";
 
 
 // ====================================================================
@@ -326,6 +327,8 @@ export async function addMoleculeToPlant(
     role: options?.role,
     notes: options?.notes,
     source: options?.source,
+    // Lot N4b : une fonction de l'administration.
+    provenance: PROVENANCE_DE_L_ECRITURE.formulaireAdministration,
   });
 }
 
@@ -487,6 +490,8 @@ export async function createPlantMoleculeLink(data: {
   role?: string;
   /** Référence bibliographique saisie dans l'écran d'administration. */
   source?: string;
+  /** Lot N4b : qui écrit le lien (formulaire d'administration V, proposition P…). */
+  provenance: Provenance;
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -500,6 +505,7 @@ export async function createPlantMoleculeLink(data: {
     isSignature: data.isSignature || 0,
     role: data.role as any,
     source: data.source,
+    provenance: data.provenance,
   });
   
   return { id: Number(result[0].insertId), ...data };

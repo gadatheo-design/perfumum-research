@@ -63,7 +63,8 @@ try {
     existants.add(cle);
     couples.push([p, m]);
   }
-  await parPaquets(conn, "INSERT INTO plant_molecules (plant_id, molecule_id, source, notes)", "(?, ?, ?, 'essai du retrait')", couples.map(([p, m]) => [p, m, SOURCE_LOTUS]));
+  // Des couples LOTUS : provenance L (lot N4b).
+  await parPaquets(conn, "INSERT INTO plant_molecules (plant_id, molecule_id, source, notes, provenance)", "(?, ?, ?, 'essai du retrait', 'L')", couples.map(([p, m]) => [p, m, SOURCE_LOTUS]));
 
   // Liens : un par couple, puis un second (autre fiche) jusqu'au total.
   const liens = [];

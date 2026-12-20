@@ -15,6 +15,7 @@ import {
 import { getDb } from "../db";
 import { moleculeSynergies, molecules } from "../../drizzle/schema";
 import { eq, or, sql, and, inArray } from "drizzle-orm";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 export const molecularSynergiesRouter = router({
   // Obtenir toutes les synergies de la base locale
@@ -203,7 +204,9 @@ export const molecularSynergiesRouter = router({
           type: synergy.type,
           description: synergy.description,
           chemicalMechanism: synergy.chemicalMechanism || null,
-          applications: synergy.applications || null
+          applications: synergy.applications || null,
+          // Lot N4b : la liste écrite dans le code, sans source : présente dans la base.
+          provenance: PROVENANCE_DE_L_ECRITURE.importSansPreuve,
         });
         
         imported++;

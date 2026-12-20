@@ -267,6 +267,7 @@ import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiv
 import { expandWithScientificNames, getScientificDictionaryStats } from '../../shared/botanicalLatinNames';
 import { comparerNaturel } from '../../shared/ordreNaturel';
 import type { TypeSynergie } from '../../shared/typeSynergie';
+import type { Provenance } from "../../shared/provenance";
 
 
 // ====================================================================
@@ -432,10 +433,13 @@ export async function getMolecularInteractionsBySynergyType(synergyType: string)
     .orderBy(molecularInteractions.name);
 }
 
-export async function createMolecularInteraction(data: InsertMolecularInteraction): Promise<MolecularInteraction | null> {
+/** Lot N4b : `data.provenance` dit qui écrit (V un administrateur, P un autre compte). */
+export async function createMolecularInteraction(
+  data: InsertMolecularInteraction & { provenance: Provenance }
+): Promise<MolecularInteraction | null> {
   const db = await getDb();
   if (!db) return null;
-  const result = await db.insert(molecularInteractions).values(data);
+  const result = await db.insert(molecularInteractions).values({ ...data, provenance: data.provenance });
   const inserted = await db.select().from(molecularInteractions).where(eq(molecularInteractions.id, Number(result[0].insertId)));
   return inserted[0] || null;
 }

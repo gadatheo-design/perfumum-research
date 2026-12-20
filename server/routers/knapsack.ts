@@ -9,6 +9,7 @@ import { publicProcedure, protectedProcedure, router, adminProcedure } from "../
 import { getDb } from "../db";
 import { plants, molecules, plantMolecules } from "../../drizzle/schema";
 import { eq, and, isNull, or, sql } from "drizzle-orm";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 // ─── Scraper KNApSAcK ─────────────────────────────────────────────────────────
 
@@ -284,6 +285,8 @@ export const knapsackRouter = router({
               moleculeId: match.id,
               source: "KNApSAcK",
               notes: `KNApSAcK ID: ${km.knapsackId}${km.cas ? ` | CAS: ${km.cas}` : ""}`,
+              // Lot N4b : KNApSAcK, sans l'article : présent dans la base.
+              provenance: PROVENANCE_DE_L_ECRITURE.importSansPreuve,
               createdAt: new Date(),
               updatedAt: new Date(),
             });
@@ -376,6 +379,7 @@ export const knapsackRouter = router({
                   moleculeId: match.id,
                   source: "KNApSAcK",
                   notes: `KNApSAcK ID: ${km.knapsackId}${km.cas ? ` | CAS: ${km.cas}` : ""}`,
+                  provenance: PROVENANCE_DE_L_ECRITURE.importSansPreuve,
                   createdAt: new Date(),
                   updatedAt: new Date(),
                 });

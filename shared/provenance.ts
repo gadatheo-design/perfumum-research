@@ -50,16 +50,45 @@ export function lireProvenance(p: unknown): Provenance {
 
 /**
  * Qui écrit un lien, et la provenance qu'il pose (lot N4b, 2.1) : un formulaire d'administration
- * (Ted) 'V' ; l'application de LOTUS 'L' ; l'import des notes de Ted 'N' ; une proposition 'P' ;
- * un script de nettoyage garde la provenance de la ligne d'origine.
+ * (Ted) 'V' ; l'application de LOTUS 'L' ; l'import des notes de Ted 'N' ; une proposition d'un
+ * algorithme 'P' ; l'import d'une base externe qui ne garde pas l'article 'B' (la règle de
+ * n4-provenance.mjs pour les lignes déjà en base). Un script de nettoyage garde la provenance de la
+ * ligne d'origine. L'inventaire, fichier par fichier : server/test-support/provenance-ecritures.ts.
  */
 export const PROVENANCE_DE_L_ECRITURE = {
   formulaireAdministration: "V",
   lotus: "L",
   notesDeTed: "N",
   proposition: "P",
+  importSansPreuve: "B",
 } as const satisfies Record<string, Provenance>;
+
+/**
+ * Un formulaire ouvert à tout compte connecté : V quand un administrateur l'envoie (Ted), P pour un
+ * autre compte (une proposition, en attente).
+ */
+export function provenanceDuFormulaire(user: { role?: string | null } | null | undefined): Provenance {
+  return user?.role === "admin" ? "V" : "P";
+}
+
+/**
+ * Deux lignes du même lien réunies (une fusion, un report) : la ligne gardée prend la provenance la
+ * plus forte des deux. V, puis N, L, B, H, P ; D n'est jamais enregistré.
+ */
+export const RANG_DE_PROVENANCE: readonly Provenance[] = ["V", "N", "L", "B", "H", "P", "D"];
+export function provenancePlusForte(a: unknown, b: unknown): Provenance {
+  const pa = lireProvenance(a);
+  const pb = lireProvenance(b);
+  return RANG_DE_PROVENANCE.indexOf(pa) <= RANG_DE_PROVENANCE.indexOf(pb) ? pa : pb;
+}
 
 /** La nature d'une plante (plants.nature) ; vide : non précisée. */
 export const NATURES_DE_PLANTE = ["espèce", "variété", "matière"] as const;
 export type NatureDePlante = (typeof NATURES_DE_PLANTE)[number];
+
+/** Des lignes à écrire, avec leur provenance (une ligne ou une liste). */
+export function avecProvenance<T extends object>(lignes: T[], provenance: Provenance): Array<T & { provenance: Provenance }>;
+export function avecProvenance<T extends object>(ligne: T, provenance: Provenance): T & { provenance: Provenance };
+export function avecProvenance<T extends object>(lignes: T | T[], provenance: Provenance) {
+  return Array.isArray(lignes) ? lignes.map(l => ({ ...l, provenance })) : { ...lignes, provenance };
+}

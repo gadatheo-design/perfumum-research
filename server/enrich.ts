@@ -7,6 +7,7 @@ import { publicProcedure, router } from "./_core/trpc";
 import { getDb } from "./db";
 import { molecules, recettes, moleculesRecettes } from "../drizzle/schema";
 import { eq, isNull, sql } from "drizzle-orm";
+import { PROVENANCE_DE_L_ECRITURE } from "../shared/provenance";
 
 // Mapping des gammes vers des mots-clés olfactifs
 const gammeKeywords: Record<string, string[]> = {
@@ -151,7 +152,9 @@ export const enrichOrphanRecipes = publicProcedure
               recetteId: recipe.id,
               proportion: null,
               role: sm.role,
-              notes: 'Auto-généré par enrichissement automatique'
+              notes: 'Auto-généré par enrichissement automatique',
+              // Lot N4b : des molécules tirées de la gamme, une proposition.
+              provenance: PROVENANCE_DE_L_ECRITURE.proposition,
             });
           } catch (err) {
             // Ignorer les doublons

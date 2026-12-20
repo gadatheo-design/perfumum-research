@@ -266,6 +266,7 @@ import { getMoleculeIfraRestrictions } from './ifra';
 import { ENV } from '../_core/env';
 import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiveTerm, getDictionaryStats } from '../../shared/olfactiveSynonyms';
 import { getMysqlConnection } from "./mysqlPool";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 export async function getPlantContributions(plantId: number, status?: string) {
   try {
@@ -494,12 +495,14 @@ export async function reviewPlantContribution(
             if ((existing as unknown as Record<string,unknown>[]).length === 0) {
               await conn.execute(`
               INSERT INTO plant_molecules
-                (plant_id, molecule_id, source, notes, role, created_at, updated_at)
-              VALUES (?, ?, 'contribution_utilisateur', ?, 'secondaire', NOW(), NOW())
+                (plant_id, molecule_id, source, notes, role, provenance, created_at, updated_at)
+              VALUES (?, ?, 'contribution_utilisateur', ?, 'secondaire', ?, NOW(), NOW())
             `, [
                 contribution.plant_id,
                 contribution.molecule_id,
-                [contribution.molecule_source, contribution.description].filter(Boolean).join(' — ') || null
+                [contribution.molecule_source, contribution.description].filter(Boolean).join(' — ') || null,
+                // Lot N4b : une contribution approuvée par un administrateur.
+                PROVENANCE_DE_L_ECRITURE.formulaireAdministration,
               ]);
               integrationResults.push(`Lien plant_molecules créé : plante #${contribution.plant_id} ↔ molécule #${contribution.molecule_id}`);
             } else {
@@ -520,12 +523,13 @@ export async function reviewPlantContribution(
               if ((existing as unknown as Record<string,unknown>[]).length === 0) {
                 await conn.execute(`
                 INSERT INTO plant_molecules
-                  (plant_id, molecule_id, source, notes, role, created_at, updated_at)
-                VALUES (?, ?, 'contribution_utilisateur', ?, 'secondaire', NOW(), NOW())
+                  (plant_id, molecule_id, source, notes, role, provenance, created_at, updated_at)
+                VALUES (?, ?, 'contribution_utilisateur', ?, 'secondaire', ?, NOW(), NOW())
               `, [
                   contribution.plant_id,
                   mol.id,
-                  [contribution.molecule_source, contribution.description].filter(Boolean).join(' — ') || null
+                  [contribution.molecule_source, contribution.description].filter(Boolean).join(' — ') || null,
+                  PROVENANCE_DE_L_ECRITURE.formulaireAdministration,
                 ]);
                 integrationResults.push(`Lien plant_molecules créé via nom : plante #${contribution.plant_id} ↔ molécule #${mol.id} (${contribution.molecule_name})`);
               }

@@ -8,6 +8,7 @@ import { adminProcedure, publicProcedure, protectedProcedure, router } from "../
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 export const plantMoleculeLinksRouter = router({
   // Remplace `getAll`, qui renvoyait toutes les liaisons (16,6 Mo au 24.11).
@@ -62,7 +63,8 @@ export const plantMoleculeLinksRouter = router({
       source: z.string().optional(),
     }))
     .mutation(async ({ input }) => {
-      return db.createPlantMoleculeLink(input);
+      // Lot N4b : un formulaire de l'administration.
+      return db.createPlantMoleculeLink({ ...input, provenance: PROVENANCE_DE_L_ECRITURE.formulaireAdministration });
     }),
   delete: adminProcedure
     .input(z.object({

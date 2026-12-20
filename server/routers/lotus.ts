@@ -15,6 +15,7 @@ import { getDb } from "../db";
 import { plants, molecules, plantMolecules } from "../../drizzle/schema";
 import { and, count, eq, like, or, sql } from "drizzle-orm";
 import { sparqlQuery } from "../utils/sparql";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 const DELAY_MS = 1200; // Délai entre les requêtes batch
 
@@ -233,6 +234,8 @@ export const lotusRouter = router({
             isSignature: 0,
             source: "LOTUS",
             notes: `Liaison automatique via LOTUS/Wikidata (${new Date().toISOString().split('T')[0]})`,
+            // Lot N4b : une application de LOTUS.
+            provenance: PROVENANCE_DE_L_ECRITURE.lotus,
           }).onDuplicateKeyUpdate({ set: { role: "variable" } });
         }
 
@@ -311,6 +314,7 @@ export const lotusRouter = router({
                 isSignature: 0,
                 source: "LOTUS",
                 notes: `Liaison automatique via LOTUS/Wikidata (${new Date().toISOString().split('T')[0]})`,
+                provenance: PROVENANCE_DE_L_ECRITURE.lotus,
               }).onDuplicateKeyUpdate({ set: { role: "variable" } });
               created++;
             }

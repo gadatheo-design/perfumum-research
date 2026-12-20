@@ -39,6 +39,7 @@ import { ficheDepuisOpenAlex, indexDesFiches } from "./fiches";
 import { lancerEnFond, liberer, noterAvancement, reserver } from "./travaux";
 import { sorteDErreurLotus, type SorteDErreurLotus } from "../../shared/lectureLotus";
 import { ciblerParTaxon, groupesDeLecture, nomsDesPlantes, type QidSaute } from "./lotusParTaxon";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 export { remplacerCiblesLotus } from "./lotusParTaxon";
 
@@ -853,11 +854,13 @@ export async function poserLiensA(
     ctx.liensExistants.add(cle);
     let coupleCree = 0;
     if (statut === "automatique" && !couples.has(couple)) {
-      await conn.query("INSERT INTO plant_molecules (plant_id, molecule_id, source, notes) VALUES (?, ?, ?, ?)", [
+      // Lot N4b : une application de LOTUS (L).
+      await conn.query("INSERT INTO plant_molecules (plant_id, molecule_id, source, notes, provenance) VALUES (?, ?, ?, ?, ?)", [
         r.plantId,
         r.moleculeId,
         SOURCE_PLANT_MOLECULES,
         `Créé automatiquement par le lot L3 (lot ${lotId}, ${date}) : LOTUS par Wikidata, ${r.composeQid} trouvé dans ${r.planteQid}, référence ${r.referenceQid || r.doi}.`,
+        PROVENANCE_DE_L_ECRITURE.lotus,
       ]);
       couples.add(couple);
       coupleCree = 1;

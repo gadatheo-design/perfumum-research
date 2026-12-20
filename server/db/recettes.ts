@@ -248,6 +248,7 @@ import { ENV } from '../_core/env';
 import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiveTerm, getDictionaryStats } from '../../shared/olfactiveSynonyms';
 import { expandWithScientificNames, getScientificDictionaryStats } from '../../shared/botanicalLatinNames';
 import { buildRecipeNetwork, mergeCompositionLinks, MAX_LINKS, MAX_NODES } from '../../shared/recipeNetwork';
+import { PROVENANCE_DE_L_ECRITURE, avecProvenance } from "../../shared/provenance";
 
 
 // ====================================================================
@@ -652,6 +653,8 @@ export async function linkMoleculesToRecette(
         moleculeId: m.moleculeId,
         proportion: m.proportion === null ? null : m.proportion.toString(),
         role: m.role,
+        // Lot N4b : la composition saisie dans l'administration.
+        provenance: PROVENANCE_DE_L_ECRITURE.formulaireAdministration,
       }))
     );
   }
@@ -1126,7 +1129,8 @@ export async function bulkImportMoleculeRecettes(relations: Array<{
   // Insérer en masse
   if (toInsert.length > 0) {
     try {
-      await db.insert(moleculesRecettes).values(toInsert);
+      // Lot N4b : un import de l'administration.
+      await db.insert(moleculesRecettes).values(avecProvenance(toInsert, PROVENANCE_DE_L_ECRITURE.formulaireAdministration));
       imported = toInsert.length;
     } catch (error: unknown) {
       errors.push(`Erreur d'insertion: ${(error as Error).message}`);
@@ -1187,7 +1191,7 @@ export async function createMultipleMoleculeRecettes(relations: Array<{
 
   if (toInsert.length > 0) {
     try {
-      await db.insert(moleculesRecettes).values(toInsert);
+      await db.insert(moleculesRecettes).values(avecProvenance(toInsert, PROVENANCE_DE_L_ECRITURE.formulaireAdministration));
     } catch (error: unknown) {
       errors.push(`Erreur d'insertion: ${(error as Error).message}`);
       return { success: false, created: 0, errors };
@@ -1434,7 +1438,8 @@ export async function autoLinkMoleculeRecettes(options: {
 
   if (toInsert.length > 0) {
     try {
-      await db.insert(moleculesRecettes).values(toInsert);
+      // Lot N4b : une auto-liaison est une proposition.
+      await db.insert(moleculesRecettes).values(avecProvenance(toInsert, PROVENANCE_DE_L_ECRITURE.proposition));
     } catch (error: unknown) {
       return {
         success: false,
@@ -1587,6 +1592,7 @@ export async function autoLinkPlantMolecules(options: {
         percentageTypical: s.percentageTypical,
         role: s.role,
         notes: `Auto-liaison: ${s.reason} (confiance: ${Math.round(s.confidence * 100)}%)`,
+        provenance: PROVENANCE_DE_L_ECRITURE.proposition,
       });
       created++;
     } catch (error: unknown) {
@@ -1782,7 +1788,8 @@ export async function getRecettesForRawMaterial(rawMaterialId: number) {
 export async function addRecetteRawMaterial(data: InsertRecetteRawMaterial) {
   const db = await getDb();
   if (!db) throw new Error("DB not available");
-  const result = await db.insert(recetteRawMaterials).values(data);
+  // Lot N4b : les deux appelants sont des formulaires de l'administration.
+  const result = await db.insert(recetteRawMaterials).values(avecProvenance(data, PROVENANCE_DE_L_ECRITURE.formulaireAdministration));
   return result;
 }
 

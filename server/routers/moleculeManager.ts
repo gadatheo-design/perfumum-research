@@ -4,6 +4,7 @@ import { z } from "zod";
 import { sql } from "drizzle-orm";
 import { getDb } from "../db";
 import { fusionDesactivee } from "../_core/fusionsDesactivees";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 // ─── Type helpers pour les résultats de requêtes SQL brutes ──────────────────
 /** Ligne générique retournée par db.execute(sql.raw(...)) */
@@ -441,8 +442,8 @@ export const moleculeManagerRouter = router({
       if (!db) throw new Error("Database not available");
 
       await db.execute(sql`
-        INSERT IGNORE INTO plant_molecules (plant_id, molecule_id, percentage, source)
-        VALUES (${input.plantId}, ${input.moleculeId}, ${input.percentage ?? null}, ${input.source ?? null})
+        INSERT IGNORE INTO plant_molecules (plant_id, molecule_id, percentage, source, provenance)
+        VALUES (${input.plantId}, ${input.moleculeId}, ${input.percentage ?? null}, ${input.source ?? null}, ${PROVENANCE_DE_L_ECRITURE.formulaireAdministration})
       `);
 
       return { success: true, message: "Relation ajoutée avec succès" };

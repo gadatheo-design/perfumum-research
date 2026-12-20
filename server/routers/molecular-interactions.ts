@@ -3,6 +3,7 @@ import { publicProcedure, protectedProcedure, router } from "../_core/trpc";
 import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
+import { provenanceDuFormulaire } from "../../shared/provenance";
 
 export const molecularInteractionsRouter = router({
   list: publicProcedure.query(async () => {
@@ -48,8 +49,9 @@ export const molecularInteractionsRouter = router({
       applications: z.string().optional(),
       scientificBasis: z.string().optional(),
     }))
-    .mutation(async ({ input }) => {
-      return await db.createMolecularInteraction(input);
+    .mutation(async ({ input, ctx }) => {
+      // Lot N4b : V pour un administrateur, P (proposé) pour un autre compte.
+      return await db.createMolecularInteraction({ ...input, provenance: provenanceDuFormulaire(ctx.user) });
     }),
   
   update: protectedProcedure

@@ -21,6 +21,7 @@ import {
 
 // Import the tables from schema
 import type { InferSelectModel } from "drizzle-orm";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 
 /** Couples transformation-recette calculés, par page, par défaut et au plus (lot P, puis lot N4). */
 export const TRANSFORMATION_IMPACTS_PAR_PAGE = 50;
@@ -1099,7 +1100,7 @@ export const researchRouter = router({
             temperature_min, temperature_max, temperature_optimal,
             yield_percent, olfactory_change_description,
             source_olfactory_notes, product_olfactory_notes,
-            relevance_context, source_reference, notes
+            relevance_context, source_reference, notes, provenance
           ) VALUES (
             ${input.sourceMoleculeName},
             ${input.productMoleculeName},
@@ -1115,7 +1116,8 @@ export const researchRouter = router({
             ${input.productOlfactoryNotes ?? null},
             ${input.relevanceContext},
             ${input.sourceReference ?? null},
-            ${input.notes ?? null}
+            ${input.notes ?? null},
+            ${PROVENANCE_DE_L_ECRITURE.formulaireAdministration}
           )
         `) as unknown as [SqlRow[]];
 
