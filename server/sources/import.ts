@@ -29,6 +29,7 @@
  */
 import { createHash } from "node:crypto";
 import type { PoolConnection, ResultSetHeader } from "mysql2/promise";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
 import { RAISON_FICHE_A_COMPLETER } from "../db/raretesMasquees";
 import {
   cleDeRarete,
@@ -1085,7 +1086,25 @@ export async function appliquerImport(
       const valeurs = { ...m.valeurs, aromatic_rarity_id: ficheId };
       const molecule = m.moleculeId !== null ? `molécule n° ${m.moleculeId}` : "à relier";
       if (m.action === "cree") {
-        await inserer(conn, "rarete_molecules", { ...valeurs, cle: m.cle, provenance: "N", import_id: importId });
+        // Une mention est une note de Ted : provenance N (lot N4b, server/provenance-ecritures.test.ts).
+        await conn.query(
+          `INSERT INTO rarete_molecules
+             (cle, aromatic_rarity_id, molecule_id, molecule_texte, marqueur_brut, type, commentaire, a_regarder, etiquettes, provenance, import_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            m.cle,
+            valeurs.aromatic_rarity_id,
+            valeurs.molecule_id,
+            valeurs.molecule_texte,
+            valeurs.marqueur_brut,
+            valeurs.type,
+            valeurs.commentaire,
+            valeurs.a_regarder,
+            valeurs.etiquettes,
+            PROVENANCE_DE_L_ECRITURE.notesDeTed,
+            importId,
+          ]
+        );
         noter("cree", "mention", m.cle, `${m.rarityId} : ${molecule}`);
       } else if (m.action === "remplace" && m.avant) {
         const id = Number(m.avant.id);
