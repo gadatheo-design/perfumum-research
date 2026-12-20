@@ -68,6 +68,8 @@ Jouée à la main sur MySQL 8.0.46 et sur TiDB v8.5.0 : aller, retour, aller. Le
 | `d6ca0bf` | Deux tests de fumée suivent les tables gardées (`pages-lot-e0`, `api-corrections-lot-b`). | `test:smoke` 153/153. |
 | (après `7d8bc52`) | Avec une base, `bibliography-links` attend le refus d'écrire une citation (`create`, `verify`, `delete`). | `bibliography-links` 9/9 avec et sans base ; `pnpm test` sur la base chargée. |
 | (ce commit) | Ce rapport ; CLAUDE.md (tableau des lots, consignes du lot N4). | — |
+| `3eabaee` | Correction demandée par Ted avant la fusion, test d'abord : la mention d'enrichissement existe aussi sous la forme « \| Enrichissement 2026-01-30 » (32 lignes du 09.01, dont Palmarosa – Linalol, l'un des 17 couples repris) ; le script la copiait telle quelle dans les notes du couple. | `nettoyage-n4-doublons` : 3 cas sur 7 rouges (notes « \| Enrichissement 2026-01-30 » et « \| »). |
+| (après `3eabaee`) | `estEnrichissement` reconnaît les deux formes (« enrichissement », « scientifique » facultatif, puis 2026-01-30 ; casse et « \| » ignorés) ; une note vide, ou faite de « \| » seuls, reste NULL ; le `--liste` dit combien de couples repris ont une note et nomme une ligne dont la note porte la mention avec un autre texte. | `nettoyage-n4-doublons` 7/7 (MySQL) ; `--liste` sur la base de test. |
 
 ## Vérifications de fin
 
@@ -114,7 +116,7 @@ Chaque script lit par défaut et n'écrit qu'avec `--appliquer`, en une transact
 | Partie | Attendu |
 |---|---|
 | a) `olfactive_emissions` | 1 745 lignes (plant_molecules 1 461, tabac_molecule_links 174, gcms_peaks 65, landrace_terpene_profiles 45, d'après le brief) ; rien n'est repris |
-| b) `molecule_plant_sources` | 183 lignes (135 « Plante entière » du 09.01, 44 d'enrichissement du 30.01, 4 de la résine du 08.01) ; 17 couples absents repris ; 3 couples de la résine dont les notes sont complétées |
+| b) `molecule_plant_sources` | 183 lignes (135 « Plante entière » du 09.01, 44 d'enrichissement du 30.01, 4 de la résine du 08.01). Lignes qui portent la mention d'enrichissement, sous ses deux formes : 76, soit les 44 du 30.01 (« Enrichissement scientifique 2026-01-30 ») et 32 du 09.01 (« \| Enrichissement 2026-01-30 », dont le couple Palmarosa – Linalol). 17 couples absents repris, dont un seul avec une note (la résine du breu branco). 3 couples de la résine dont les notes sont complétées. Une note qui porterait la mention avec un autre texte n'est pas reprise : elle reste dans l'archive, et le `--liste` nomme sa ligne. |
 | c) `raw_material_plants` | 23 lignes : 13 doublons de `raw_materials.plant_id`, 3 contradictions (Néroli, Jasmin sambac, Oliban : le lien vers 150008 « Oliban (Encens) » est signalé à Ted), 7 liens du report du 20.12 (510002 : 5, 510003 : 2) |
 | d) `reference_citations` | 2 lignes, non reprises |
 | e) `terpene_synergies` | 6 lignes ; 3 déjà dans `molecule_synergies` ; 3 reprises (androsténol–androsténone, androstadiénone–androsténone, androstadiénone–androsténol) |
@@ -253,6 +255,14 @@ SELECT 'transformation_recipe_impacts', COUNT(*) FROM transformation_recipe_impa
 -- 1.2 b Couples de molecule_plant_sources absents de plant_molecules (attendu 17 avant, 0 après).
 SELECT COUNT(DISTINCT s.plant_id, s.molecule_id) FROM molecule_plant_sources s
  WHERE NOT EXISTS (SELECT 1 FROM plant_molecules pm WHERE pm.plant_id = s.plant_id AND pm.molecule_id = s.molecule_id);
+
+-- 1.2 b Lignes qui portent la mention d'enrichissement, par forme et par jour (attendu avant :
+-- avec « scientifique » 44 du 30.01, sans 32 du 09.01 ; rien après).
+SELECT IF(LOWER(notes) LIKE '%scientifique%', 'avec « scientifique »', 'sans « scientifique »') AS forme,
+       DATE(created_at) AS jour, COUNT(*) AS n
+  FROM molecule_plant_sources
+ WHERE LOWER(REPLACE(notes, '|', ' ')) REGEXP 'enrichissement[[:space:]]+(scientifique[[:space:]]+)?2026-01-30'
+ GROUP BY forme, jour ORDER BY jour;
 
 -- 1.2 f Clés de nettoyage_cles sans fiche (attendu : E151 → 3030134 avant, rien après).
 SELECT k.cle, k.ligne_id FROM nettoyage_cles k LEFT JOIN plants p ON p.id = k.ligne_id
