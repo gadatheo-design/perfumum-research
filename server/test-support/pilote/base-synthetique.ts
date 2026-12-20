@@ -132,10 +132,6 @@ export function baseSynthetique(): BaseSynthetique {
       });
     }
     if (table === "bibliography_entries") {
-      const colonne = /b\.(linked_\w+_ids) IS NOT NULL/.exec(propre)?.[1];
-      if (colonne) {
-        return FICHES.filter(f => f[colonne] !== null).map(f => ({ fiche_id: f.id, titre: f.title, annee: f.year, doi: f.doi, pmid: f.pmid, revue: f.journal, date_lien: f.created_at, identifiants: f[colonne] }));
-      }
       if (/doi IS NOT NULL/.test(propre)) return FICHES.filter(f => f.doi).map(f => ({ id: f.id, entry_key: f.entry_key, title: f.title, year: f.year, doi: f.doi }));
     }
     // Les autres tables de liens sont vides dans cette base.

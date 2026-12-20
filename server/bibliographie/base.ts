@@ -494,19 +494,8 @@ export async function liensEnBase(lire: LecteurBase, entite: { type: TypeEntite;
     if (!source.pour.includes(entite.type)) continue;
     for (const row of await lire(source.sql, source.params(entite))) liens.push(lienDe(row, source.table, source.tableFiches));
   }
-  // Des liens sont aussi rangés dans la fiche elle-même, en liste d'identifiants.
-  const colonne = entite.type === "plante" ? "linked_plant_ids" : entite.type === "molecule" ? "linked_molecule_ids" : null;
-  if (colonne) {
-    const rows = await lire(
-      `SELECT b.id AS fiche_id, b.title AS titre, b.year AS annee, b.doi AS doi, b.pmid AS pmid, b.journal AS revue,
-              b.created_at AS date_lien, b.${colonne} AS identifiants
-       FROM bibliography_entries b WHERE b.${colonne} IS NOT NULL ORDER BY b.id`
-    );
-    for (const row of rows) {
-      if (!listeDe(row.identifiants).includes(String(entite.id))) continue;
-      liens.push({ ...lienDe(row, `bibliography_entries.${colonne}`, "bibliography_entries"), lienId: null, type: "", note: "" });
-    }
-  }
+  // Lot N4a : les colonnes linked_*_ids de bibliography_entries (texte JSON) sont vidées ; leurs
+  // liens fondés ont été convertis en liens de bibliography_entity_links, lus ci-dessus.
   return liens;
 }
 

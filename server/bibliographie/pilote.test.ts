@@ -146,7 +146,8 @@ describe("un passage sur les réponses enregistrées", () => {
     expect(parFiche(903).detail_source).toMatch(/DOI introuvable dans OpenAlex/);
     // Les comptes vont par DOI, pas par lien.
     expect(bilan(resultat, "D").comptes).toMatchObject({ fiches_avec_doi: 3, doi_concordants: 1, doi_d_un_autre_article: 1, doi_introuvables: 1 });
-    expect(bilan(resultat, "D").note).toBe("6 liens lus en base, 3 DOI contrôlés : 1 concordant, 1 d'un autre article, 1 introuvable.");
+    // Lot N4a : 4 liens (bibliography_entity_links) ; les 2 du texte JSON des fiches 901 et 903 ne sont plus lus.
+    expect(bilan(resultat, "D").note).toBe("4 liens lus en base, 3 DOI contrôlés : 1 concordant, 1 d'un autre article, 1 introuvable.");
   });
 
   it("D ne lit plus les colonnes JSON de bibliography_entries (lot N4a : vidées, la table des liens fait foi)", async () => {
@@ -274,7 +275,7 @@ describe("limites d'un passage", () => {
     expect(rejeu.appels.filter(url => url.includes("api.openalex.org"))).toEqual([]);
     expect(bilan(resultat, "B").etat).toBe("interrompue");
     expect(bilan(resultat, "B").note).toMatch(/limite de 0 appels/);
-    expect(de(resultat, "D")).toHaveLength(6);
+    expect(de(resultat, "D")).toHaveLength(4); // lot N4a : sans les 2 liens du texte JSON
     expect(de(resultat, "D").every(c => /DOI non contrôlé|sans DOI/.test(c.detail_source))).toBe(true);
     // A ne dépend pas d'OpenAlex.
     expect(bilan(resultat, "A").etat).toBe("faite");

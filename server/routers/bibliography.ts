@@ -107,9 +107,8 @@ export const bibliographyRouter = router({
         annotation: z.string().optional(),
         pdfUrl: z.string().optional(),
         readStatus: z.enum(['unread', 'reading', 'read', 'to_review']).optional(),
-        linkedMoleculeIds: z.array(z.number()).optional(),
-        linkedPlantIds: z.array(z.number()).optional(),
-        linkedRecetteIds: z.array(z.number()).optional(),
+        // Lot N4a : plus de liens en texte JSON (linked_*_ids) ; une clé envoyée est ignorée.
+        // Les liens d'une fiche passent par bibliography_entity_links.
       }))
       .mutation(async ({ input, ctx }) => {
         return db.createBibliographyEntry({
@@ -145,9 +144,8 @@ export const bibliographyRouter = router({
         notes: z.string().optional(),
         annotation: z.string().optional(),
         readStatus: z.enum(['unread', 'reading', 'read', 'to_review']).optional(),
-        linkedMoleculeIds: z.array(z.number()).optional(),
-        linkedPlantIds: z.array(z.number()).optional(),
-        linkedRecetteIds: z.array(z.number()).optional(),
+        // Lot N4a : plus de liens en texte JSON (linked_*_ids) ; une clé envoyée est ignorée.
+        // Les liens d'une fiche passent par bibliography_entity_links.
       }))
       .mutation(async ({ input }) => {
         const { id, ...data } = input;
