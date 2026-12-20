@@ -192,7 +192,10 @@ describe("lot B : procédures corrigées", () => {
 
   it("étape 5 : mêmes résultats avec moins de requêtes", async () => {
     const stats = await caller.referenceCitations.getStats();
-    expect(stats).toMatchObject({ totalCitingReferences: 3, totalCitedReferences: 3 });
+    // Depuis le lot N4a, les citations entre fiches se lisent dans
+    // bibliography_cross_citations : « cites » et « is_cited_by » ; la ligne
+    // « co_cited » de la base de test n'est pas une citation.
+    expect(stats).toMatchObject({ totalCitations: 2, totalCitingReferences: 2, totalCitedReferences: 2 });
 
     const genus = await caller.lotusEnrichment.getGenusSpecies({ genus: "Exemplum" });
     expect(genus.speciesCount).toBe(3);
