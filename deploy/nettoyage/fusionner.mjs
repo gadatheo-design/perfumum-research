@@ -811,10 +811,9 @@ export const EQUIVALENCES = {
       ligne: r => ({ recette_id: r.recette_id, percentage: r.proportion, notes: r.role ? `rôle : ${r.role}` : null }),
     },
     { table: "molecule_recettes", colonne: "moleculeId", vers: "recette_raw_materials", cle: ["recette_id"], ligne: r => ({ recette_id: r.recetteId }) },
-    {
-      table: "plant_molecules", colonne: "molecule_id", vers: "raw_material_plants", cle: ["plant_id"],
-      ligne: r => ({ plant_id: r.plant_id, notes: joindre("couple plante–molécule reporté vers la matière", r.source && `source : ${r.source}`, r.notes) }),
-    },
+    // Lot N4 (1.2 c) : plus d'équivalent pour plant_molecules. Un couple plante–molécule dit
+    // ce que contient une plante, pas l'origine de la matière (raw_materials.plant_id la dit) :
+    // il est archivé puis retiré avec les autres liens, jamais converti en raw_material_plants.
     { table: "bibliography_entity_links", colonne: "entity_id", type: "molecule", versType: "raw_material" },
     { table: "story_elements", colonne: "entity_id", type: "molecule", versType: "raw_material" },
   ],
