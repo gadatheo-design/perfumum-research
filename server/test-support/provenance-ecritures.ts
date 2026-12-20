@@ -102,7 +102,7 @@ export const ECRITURES_DE_PROVENANCE: Record<string, Ecriture> = {
   "deploy/nettoyage/n4-doublons.mjs": {
     ecrit: "insert",
     sigles: ["B"],
-    raison: "couples de molecule_plant_sources et synergies de terpene_synergies reportés : présents dans la base",
+    raison: "couples de molecule_plant_sources et synergies de la table des terpènes vidée (1.2 e) reportés : présents dans la base",
   },
   // ─── molecular_interactions ────────────────────────────────────────────────
   "server/db/tabacs.ts": { ecrit: "insert", sigles: [], raison: "createMolecularInteraction reçoit la provenance de son appelant" },
