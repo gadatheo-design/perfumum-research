@@ -241,7 +241,8 @@ describe("lot N4c : propositions « nom contenu »", () => {
       const vue = () =>
         lignes(
           conn,
-          "SELECT b_type, b_id, provenance FROM relations WHERE a_type = 'énoncé' AND a_id = ? AND table_origine = 'rapprochements_proposes' ORDER BY b_id",
+          // La vue garde la collation de la connexion qui l'a créée : les littéraux portent utf8mb4_bin.
+          "SELECT b_type, b_id, provenance FROM relations WHERE a_type = 'énoncé' COLLATE utf8mb4_bin AND a_id = ? AND table_origine = 'rapprochements_proposes' COLLATE utf8mb4_bin ORDER BY b_id",
           [id.e1]
         );
       expect((await vue()).map(v => v.provenance)).toEqual(["P", "P", "P", "P"]);
