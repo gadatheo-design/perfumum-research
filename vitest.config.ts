@@ -78,6 +78,7 @@ export const DB_DEPENDENT_TESTS = [
   "server/nettoyage-n3-masquer.test.ts",
   "server/nettoyage-n4-recettes.test.ts",
   "server/nettoyage-n4-doublons.test.ts",
+  "server/nettoyage-n4-articles-json.test.ts",
   "server/emissions-olfactives.test.ts",
   "server/citations-entre-fiches.test.ts",
   "server/radar-pondere.test.ts",

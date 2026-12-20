@@ -124,6 +124,22 @@ export async function ecrireParCle(conn, table, cle, avant, apres, raison) {
   if (r.affectedRows !== 1) throw new Error(`${table} ${JSON.stringify(cle)} : ${cols.join(", ")} a changé pendant le script ; arrêt (rien d'écrit).`);
 }
 
+/**
+ * Archive une seule colonne d'une ligne (avec son id) : une ligne d'archive par ligne et par
+ * colonne. La valeur archivée est celle de la base au moment de l'archive, dans la transaction de
+ * l'appelant. Rien n'est archivé si la colonne est déjà vide ; rend le nombre de lignes archivées.
+ */
+export async function archiverColonne(conn, table, id, colonne, raison) {
+  const [r] = await conn.query(
+    `INSERT INTO archive_valeurs (table_nom, ligne_id, ligne_cle, valeurs, raison, origine)
+     SELECT ?, id, NULL, JSON_OBJECT('id', id, '${colonne.replace(/'/g, "''")}', ${q(colonne)}), ?, ?
+       FROM ${q(table)} WHERE id = ? AND ${q(colonne)} IS NOT NULL`,
+    [table, String(raison).slice(0, 255), ORIGINE_N4, id]
+  );
+  if (r.affectedRows > 1) throw new Error(`${table} ${id} : ${r.affectedRows} lignes archivées pour une ; arrêt.`);
+  return r.affectedRows;
+}
+
 /** Joint des morceaux de texte non vides, sans doublon, par « ; ». */
 export function joindre(...morceaux) {
   const vus = [];
