@@ -3,6 +3,7 @@
  * Exploite la table molecule_synergies et les données plant_molecules
  */
 import { useState, useMemo, useRef, useEffect } from "react";
+import { TYPE_NON_PRECISE } from "@shared/typeSynergie";
 import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -506,7 +507,7 @@ export default function CorrelationsParfumTabacCannabis() {
                                   <div className="flex items-center justify-between mb-1">
                                     <span className="text-xs font-medium text-white/80">{partner}</span>
                                     <span className={`text-xs px-1.5 py-0.5 rounded border ${SYNERGY_COLORS[s.type ?? ''] || "bg-gray-500/20 text-gray-400 border-gray-500/40"}`}>
-                                      {s.type}
+                                      {s.type ?? TYPE_NON_PRECISE}
                                     </span>
                                   </div>
                                   {s.description && (
@@ -825,9 +826,9 @@ function SynergiesTabacParfumTab() {
                       </span>
                       {/* Type */}
                       <span className={`px-2 py-0.5 rounded-full text-xs border ml-auto flex-shrink-0 ${
-                        SYNERGY_COLORS[s.type] || 'bg-gray-500/20 text-gray-400 border-gray-500/40'
+                        (s.type && SYNERGY_COLORS[s.type]) || 'bg-gray-500/20 text-gray-400 border-gray-500/40'
                       }`}>
-                        {s.type}
+                        {s.type ?? TYPE_NON_PRECISE}
                       </span>
                     </div>
                     <ChevronDown className={`w-4 h-4 text-white/30 ml-2 flex-shrink-0 transition-transform ${

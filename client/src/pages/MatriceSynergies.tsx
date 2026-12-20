@@ -15,17 +15,31 @@ import {
 } from "@/components/ui/dialog";
 import { trpc } from "@/lib/trpc";
 import { Network, Info, Filter } from "lucide-react";
+import { CLE_TYPE_NON_PRECISE, TYPES_SYNERGIE, cleTypeSynergie, libelleTypeSynergie } from "@shared/typeSynergie";
 
-type CompatibilityLevel = "excellent" | "neutral" | "weak" | "none";
+/**
+ * Lot N4 : la matrice lit molecule_synergies (terpene_synergies y a été reportée). Elle ne montre
+ * plus de note de compatibilité (0 à 100, rouge, jaune, vert) : chaque cellule dit le type de la
+ * synergie documentée, ou « type non précisé », et la fenêtre de détail sa description.
+ */
+
+/** Les clés de filtre : chaque type, puis les synergies sans type. */
+const CLES_DE_TYPE = [...TYPES_SYNERGIE, CLE_TYPE_NON_PRECISE];
+
+type SynergieDeLaMatrice = {
+  type: string | null;
+  description: string;
+  chemicalMechanism: string | null;
+  applications: string | null;
+};
 
 export default function MatriceSynergies() {
   const [selectedPair, setSelectedPair] = useState<{
     terpene1: string;
     terpene2: string;
-    score: number;
-    notes: string;
+    synergy: SynergieDeLaMatrice | null;
   } | null>(null);
-  const [filterLevel, setFilterLevel] = useState<CompatibilityLevel | "all">("all");
+  const [filterType, setFilterType] = useState<string>("all");
   
   // Charger tous les terpènes avec profils radar
   const { data: allMolecules } = useAllMolecules({ fields: ["name", "family", "olfactiveProfile", "notes", "radarIntensity", "radarFreshness", "radarWarmth", "radarSweetness", "radarSpiciness", "radarEarthiness", "smiles"] });
@@ -36,63 +50,40 @@ export default function MatriceSynergies() {
     (m.radarIntensity || m.radarFreshness)
   ).slice(0, 7) || [];
   
-  const getCompatibilityLevel = (score: number): CompatibilityLevel => {
-    if (score >= 71) return "excellent";
-    if (score >= 31) return "neutral";
-    if (score > 0) return "weak";
-    return "none";
-  };
+  // Un style fixe : une cellule avec une synergie documentée, une cellule sans (aucune note).
+  const getColorClass = (synergy: SynergieDeLaMatrice | null) =>
+    synergy
+      ? "bg-primary/10 hover:bg-primary/20 border-primary/30"
+      : "bg-muted/50 hover:bg-muted border-border";
   
-  const getColorClass = (level: CompatibilityLevel) => {
-    switch (level) {
-      case "excellent": return "bg-green-500/20 hover:bg-green-500/30 border-green-500/40";
-      case "neutral": return "bg-yellow-500/20 hover:bg-yellow-500/30 border-yellow-500/40";
-      case "weak": return "bg-red-500/20 hover:bg-red-500/30 border-red-500/40";
-      default: return "bg-muted/50 hover:bg-muted border-border";
-    }
-  };
-  
-  const getSynergyScore = (t1Id: number, t2Id: number): number => {
-    if (t1Id === t2Id) return 0;
+  const getSynergy = (t1Id: number, t2Id: number): SynergieDeLaMatrice | null => {
+    if (t1Id === t2Id) return null;
     const synergy = allSynergies?.find(s => 
-      (s.terpene1Id === t1Id && s.terpene2Id === t2Id) ||
-      (s.terpene1Id === t2Id && s.terpene2Id === t1Id)
+      (s.molecule1Id === t1Id && s.molecule2Id === t2Id) ||
+      (s.molecule1Id === t2Id && s.molecule2Id === t1Id)
     );
-    return synergy?.compatibilityScore || 0;
-  };
-  
-  const getSynergyNotes = (t1Id: number, t2Id: number): string => {
-    if (t1Id === t2Id) return "";
-    const synergy = allSynergies?.find(s => 
-      (s.terpene1Id === t1Id && s.terpene2Id === t2Id) ||
-      (s.terpene1Id === t2Id && s.terpene2Id === t1Id)
-    );
-    return synergy?.synergyNotes || "Aucune note disponible";
+    return synergy ?? null;
   };
   
   const handleCellClick = (t1: typeof terpenes[0], t2: typeof terpenes[0]) => {
     if (t1.id === t2.id) return;
-    const score = getSynergyScore(t1.id, t2.id);
-    const notes = getSynergyNotes(t1.id, t2.id);
     setSelectedPair({
       terpene1: t1.name,
       terpene2: t2.name,
-      score,
-      notes
+      synergy: getSynergy(t1.id, t2.id),
     });
   };
   
-  const shouldShowCell = (score: number): boolean => {
-    if (filterLevel === "all") return true;
-    const level = getCompatibilityLevel(score);
-    return level === filterLevel;
+  const shouldShowCell = (synergy: SynergieDeLaMatrice | null): boolean => {
+    if (filterType === "all") return true;
+    return !!synergy && cleTypeSynergie(synergy.type) === filterType;
   };
   
-  const stats = {
-    excellent: allSynergies?.filter(s => s.compatibilityScore >= 71).length || 0,
-    neutral: allSynergies?.filter(s => s.compatibilityScore >= 31 && s.compatibilityScore < 71).length || 0,
-    weak: allSynergies?.filter(s => s.compatibilityScore > 0 && s.compatibilityScore < 31).length || 0,
-  };
+  // Nombre de synergies par type (les synergies sans type comptées à part)
+  const stats = CLES_DE_TYPE.map(cle => ({
+    cle,
+    count: allSynergies?.filter(s => cleTypeSynergie(s.type) === cle).length || 0,
+  }));
   
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -103,7 +94,7 @@ export default function MatriceSynergies() {
         <div>
           <h1 className="text-4xl font-bold mb-2">Matrice de Synergies Terpéniques</h1>
           <p className="text-muted-foreground">
-            Tableau interactif des compatibilités entre 7 terpènes principaux
+            Tableau interactif des synergies documentées entre 7 terpènes principaux
           </p>
         </div>
         
@@ -117,27 +108,15 @@ export default function MatriceSynergies() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded bg-green-500"></div>
-                  <span className="text-sm">Excellente synergie (71-100)</span>
+              {stats.map(({ cle, count }) => (
+                <div key={cle} className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 rounded bg-primary/10 border border-primary/30"></div>
+                    <span className="text-sm">{libelleTypeSynergie(cle)}</span>
+                  </div>
+                  <Badge variant="secondary">{count}</Badge>
                 </div>
-                <Badge variant="secondary">{stats.excellent}</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded bg-yellow-500"></div>
-                  <span className="text-sm">Synergie neutre (31-70)</span>
-                </div>
-                <Badge variant="secondary">{stats.neutral}</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded bg-red-500"></div>
-                  <span className="text-sm">Synergie faible (0-30)</span>
-                </div>
-                <Badge variant="secondary">{stats.weak}</Badge>
-              </div>
+              ))}
             </CardContent>
           </Card>
           
@@ -145,39 +124,28 @@ export default function MatriceSynergies() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Filter className="w-5 h-5" />
-                Filtrer par Niveau
+                Filtrer par type
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 gap-2">
                 <Button
-                  variant={filterLevel === "all" ? "default" : "outline"}
-                  onClick={() => setFilterLevel("all")}
+                  variant={filterType === "all" ? "default" : "outline"}
+                  onClick={() => setFilterType("all")}
                   className="w-full"
                 >
                   Toutes
                 </Button>
-                <Button
-                  variant={filterLevel === "excellent" ? "default" : "outline"}
-                  onClick={() => setFilterLevel("excellent")}
-                  className="w-full"
-                >
-                  Excellentes
-                </Button>
-                <Button
-                  variant={filterLevel === "neutral" ? "default" : "outline"}
-                  onClick={() => setFilterLevel("neutral")}
-                  className="w-full"
-                >
-                  Neutres
-                </Button>
-                <Button
-                  variant={filterLevel === "weak" ? "default" : "outline"}
-                  onClick={() => setFilterLevel("weak")}
-                  className="w-full"
-                >
-                  Faibles
-                </Button>
+                {CLES_DE_TYPE.map(cle => (
+                  <Button
+                    key={cle}
+                    variant={filterType === cle ? "default" : "outline"}
+                    onClick={() => setFilterType(cle)}
+                    className="w-full"
+                  >
+                    {libelleTypeSynergie(cle)}
+                  </Button>
+                ))}
               </div>
             </CardContent>
           </Card>
@@ -208,9 +176,8 @@ export default function MatriceSynergies() {
                         {t1.name}
                       </td>
                       {terpenes.map(t2 => {
-                        const score = getSynergyScore(t1.id, t2.id);
-                        const level = getCompatibilityLevel(score);
-                        const isVisible = shouldShowCell(score);
+                        const synergy = getSynergy(t1.id, t2.id);
+                        const isVisible = shouldShowCell(synergy);
                         const isDiagonal = t1.id === t2.id;
                         
                         return (
@@ -220,20 +187,17 @@ export default function MatriceSynergies() {
                               isDiagonal 
                                 ? 'bg-muted/30' 
                                 : isVisible
-                                ? getColorClass(level)
+                                ? getColorClass(synergy)
                                 : 'bg-muted/10 opacity-30'
                             }`}
                             onClick={() => !isDiagonal && handleCellClick(t1, t2)}
                           >
                             {isDiagonal ? (
                               <span className="text-muted-foreground text-xs">—</span>
+                            ) : synergy ? (
+                              <span className="text-xs font-medium">{libelleTypeSynergie(synergy.type)}</span>
                             ) : (
-                              <div className="flex flex-col items-center gap-1">
-                                <span className="font-bold text-sm">{score}</span>
-                                {level === "excellent" && <span className="text-xs text-green-700">🟢</span>}
-                                {level === "neutral" && <span className="text-xs text-yellow-700">🟡</span>}
-                                {level === "weak" && <span className="text-xs text-red-700">🔴</span>}
-                              </div>
+                              <span className="text-muted-foreground text-xs">aucune</span>
                             )}
                           </td>
                         );
@@ -249,9 +213,9 @@ export default function MatriceSynergies() {
                 <Info className="w-5 h-5 text-muted-foreground mt-0.5" />
                 <div className="text-sm text-muted-foreground space-y-1">
                   <p>• <strong>Cliquez sur une cellule</strong> pour voir les détails de la synergie</p>
-                  <p>• Les scores vont de 0 à 100 : plus le score est élevé, meilleure est la synergie</p>
+                  <p>• Chaque cellule donne le type de la synergie documentée, ou « type non précisé » ; « aucune » : pas de synergie documentée</p>
                   <p>• La diagonale (—) représente un terpène avec lui-même (non applicable)</p>
-                  <p>• Utilisez les filtres pour isoler les niveaux de compatibilité</p>
+                  <p>• Utilisez les filtres pour isoler un type de synergie</p>
                 </div>
               </div>
             </div>
@@ -273,61 +237,41 @@ export default function MatriceSynergies() {
             </DialogDescription>
           </DialogHeader>
           
+          {/* Lot N4 : le type et la description de la synergie ; plus de note ni de recommandations
+              tirées d'une note. Mécanisme et applications : seulement s'ils sont dans la base. */}
           {selectedPair && (
-            <div className="space-y-4">
-              <div className="flex items-center gap-4">
-                <div className="text-center">
-                  <div className="text-4xl font-bold text-primary">{selectedPair.score}</div>
-                  <div className="text-xs text-muted-foreground">Score /100</div>
-                </div>
-                <div className="flex-1">
-                  <Badge 
-                    variant="secondary" 
-                    className={`text-base px-4 py-2 ${
-                      selectedPair.score >= 71 
-                        ? 'bg-green-500/20 text-green-700' 
-                        : selectedPair.score >= 31
-                        ? 'bg-yellow-500/20 text-yellow-700'
-                        : 'bg-red-500/20 text-red-700'
-                    }`}
-                  >
-                    {selectedPair.score >= 71 ? '🟢 Excellente synergie' : 
-                     selectedPair.score >= 31 ? '🟡 Synergie neutre' : 
-                     '🔴 Synergie faible'}
+            selectedPair.synergy ? (
+              <div className="space-y-4">
+                <div className="flex items-center gap-4">
+                  <Badge variant="secondary" className="text-base px-4 py-2">
+                    {libelleTypeSynergie(selectedPair.synergy.type)}
                   </Badge>
                 </div>
+                
+                <div className="p-4 bg-muted/50 rounded-lg">
+                  <h4 className="font-semibold mb-2">Description</h4>
+                  <p className="text-sm leading-relaxed">{selectedPair.synergy.description}</p>
+                </div>
+                
+                {selectedPair.synergy.chemicalMechanism && (
+                  <div className="p-4 bg-primary/5 rounded-lg border border-primary/20">
+                    <h4 className="font-semibold mb-2 text-sm">Mécanisme chimique</h4>
+                    <p className="text-sm text-muted-foreground">{selectedPair.synergy.chemicalMechanism}</p>
+                  </div>
+                )}
+                
+                {selectedPair.synergy.applications && (
+                  <div className="p-4 bg-primary/5 rounded-lg border border-primary/20">
+                    <h4 className="font-semibold mb-2 text-sm">Applications</h4>
+                    <p className="text-sm text-muted-foreground">{selectedPair.synergy.applications}</p>
+                  </div>
+                )}
               </div>
-              
+            ) : (
               <div className="p-4 bg-muted/50 rounded-lg">
-                <h4 className="font-semibold mb-2">Notes de recherche</h4>
-                <p className="text-sm leading-relaxed">{selectedPair.notes}</p>
+                <p className="text-sm text-muted-foreground">Aucune synergie documentée entre ces deux molécules.</p>
               </div>
-              
-              <div className="p-4 bg-primary/5 rounded-lg border border-primary/20">
-                <h4 className="font-semibold mb-2 text-sm">Recommandations</h4>
-                <ul className="text-sm space-y-1 text-muted-foreground">
-                  {selectedPair.score >= 71 ? (
-                    <>
-                      <li>✓ Combinaison recommandée pour créer des accords harmonieux</li>
-                      <li>✓ Les profils olfactifs se complètent mutuellement</li>
-                      <li>✓ Idéal pour des formulations équilibrées</li>
-                    </>
-                  ) : selectedPair.score >= 31 ? (
-                    <>
-                      <li>→ Combinaison utilisable avec précaution</li>
-                      <li>→ Peut créer des contrastes intéressants</li>
-                      <li>→ Tester les proportions pour optimiser l'accord</li>
-                    </>
-                  ) : (
-                    <>
-                      <li>⚠ Combinaison déconseillée pour usage principal</li>
-                      <li>⚠ Contraste olfactif trop marqué</li>
-                      <li>⚠ Privilégier d'autres associations</li>
-                    </>
-                  )}
-                </ul>
-              </div>
-            </div>
+            )
           )}
         </DialogContent>
       </Dialog>

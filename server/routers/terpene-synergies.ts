@@ -4,6 +4,10 @@ import { getDb } from "../db";
 import * as db from "../db";
 import { SQL } from "drizzle-orm";
 
+// Lot N4 : terpene_synergies est archivée et vidée, ses synergies reportées dans
+// molecule_synergies. Ces deux procédures gardent leur nom et lisent molecule_synergies
+// (server/db/accords.ts) : type (ou `null`, type non précisé) et description, sans note de
+// compatibilité. Plus aucune écriture dans terpene_synergies.
 export const terpeneSynergiesRouter = router({
   listAll: publicProcedure.query(async () => {
     return await db.getAllTerpeneSynergies();

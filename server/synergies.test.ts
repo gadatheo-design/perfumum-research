@@ -30,15 +30,15 @@ describe('Synergies tRPC Procedures', () => {
       const result = await caller.synergies.getAllForGenerator();
       
       // Verify the structure of the response
+      // (lot N4 : terpene_synergies est reportée dans molecule_synergies, plus de clé terpeneSynergies)
       expect(result).toBeDefined();
-      expect(result).toHaveProperty('terpeneSynergies');
+      expect(result).not.toHaveProperty('terpeneSynergies');
       expect(result).toHaveProperty('moleculeSynergies');
       expect(result).toHaveProperty('entourageRules');
       expect(result).toHaveProperty('molecularInteractions');
       expect(result).toHaveProperty('formulationSuggestions');
       
       // Arrays should be defined (may be empty if no data)
-      expect(Array.isArray(result.terpeneSynergies)).toBe(true);
       expect(Array.isArray(result.moleculeSynergies)).toBe(true);
     });
   });
@@ -98,7 +98,8 @@ describe('Synergies tRPC Procedures', () => {
         expect(link).toHaveProperty('source');
         expect(link).toHaveProperty('target');
         expect(link).toHaveProperty('type');
-        expect(link).toHaveProperty('compatibilityScore');
+        // Lot N4 : plus de note de compatibilité
+        expect(link).not.toHaveProperty('compatibilityScore');
       }
     });
   });
@@ -141,7 +142,8 @@ describe('Synergies tRPC Procedures', () => {
         const suggestion = result.suggestions[0];
         expect(suggestion).toHaveProperty('molecule');
         expect(suggestion).toHaveProperty('synergyType');
-        expect(suggestion).toHaveProperty('compatibilityScore');
+        // Lot N4 : plus de note de compatibilité
+        expect(suggestion).not.toHaveProperty('compatibilityScore');
         expect(suggestion).toHaveProperty('description');
         expect(suggestion).toHaveProperty('synergyPartners');
         expect(suggestion).toHaveProperty('synergyCount');
@@ -179,7 +181,8 @@ describe('Synergies tRPC Procedures', () => {
       });
       
       expect(result).toBeDefined();
-      expect(result).toHaveProperty('terpeneSynergy');
+      // Lot N4 : plus de clé terpeneSynergy (terpene_synergies reportée dans molecule_synergies)
+      expect(result).not.toHaveProperty('terpeneSynergy');
       expect(result).toHaveProperty('moleculeSynergy');
       expect(result).toHaveProperty('hasDocumentedSynergy');
       expect(typeof result.hasDocumentedSynergy).toBe('boolean');

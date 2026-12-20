@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { SynergySuggestions } from "@/components/SynergySuggestions";
+import { libelleTypeSynergie } from "@shared/typeSynergie";
 
 // Types
 type FormulationType = 'parfum' | 'encens' | 'tabac_blend' | 'cannabis_blend' | 'hybrid';
@@ -166,13 +167,6 @@ export default function OutilFormulation() {
       title: "Formule copiée",
       description: "La formule a été copiée dans le presse-papiers."
     });
-  };
-
-  // Get compatibility color
-  const getCompatibilityColor = (score: number) => {
-    if (score >= 70) return "text-green-600 bg-green-50";
-    if (score >= 40) return "text-amber-600 bg-amber-50";
-    return "text-red-600 bg-red-50";
   };
 
   return (
@@ -547,17 +541,15 @@ export default function OutilFormulation() {
                         <div className="grid md:grid-cols-2 gap-4">
                           {suggestions?.suggestions?.map((suggestion, i) => (
                             <Card key={i} className="overflow-hidden">
-                              <div className={`h-1 ${getCompatibilityColor(suggestion.compatibilityScore)}`} />
+                              {/* Lot N4 : plus de note de compatibilité (ni sa couleur) : le type et la description */}
+                              <div className="h-1 bg-primary/20" />
                               <CardContent className="p-4">
                                 <div className="flex items-start justify-between mb-2">
                                   <div>
                                     <div className="font-medium">{suggestion.molecule.name}</div>
                                     <Badge variant="outline" className="text-xs mt-1">
-                                      {suggestion.synergyType}
+                                      {libelleTypeSynergie(suggestion.synergyType)}
                                     </Badge>
-                                  </div>
-                                  <div className={`px-2 py-1 rounded text-sm font-medium ${getCompatibilityColor(suggestion.compatibilityScore)}`}>
-                                    {suggestion.compatibilityScore}%
                                   </div>
                                 </div>
                                 <p className="text-sm text-muted-foreground">

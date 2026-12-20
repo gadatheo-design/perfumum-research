@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import * as d3 from "d3";
+import { CLE_TYPE_NON_PRECISE, TYPES_SYNERGIE, cleTypeSynergie, libelleTypeSynergie } from "@shared/typeSynergie";
 
 // Types for D3 graph
 interface GraphNode {
@@ -66,8 +67,8 @@ interface GraphLink {
   id: string;
   source: number | GraphNode;
   target: number | GraphNode;
-  type: string;
-  compatibilityScore: number;
+  /** Lot N4 : `null` = type non précisé. Plus de note de compatibilité. */
+  type: string | null;
   description: string | null;
   chemicalMechanism: string | null;
   applications: string | null;
@@ -105,6 +106,22 @@ const SYNERGY_TYPE_CONFIG: Record<string, { label: string; color: string; icon: 
   },
 };
 
+/** Lot N4 : couleur neutre d'un type absent de la table ci-dessus (type non précisé, neutralisation). */
+const COULEUR_AUTRE_TYPE = "#94a3b8";
+
+/** Lot N4 : la couleur d'un lien suit son type, jamais une note. */
+function couleurDuType(type: string | null): string {
+  return (type && SYNERGY_TYPE_CONFIG[type]?.color) || COULEUR_AUTRE_TYPE;
+}
+
+/** Le marqueur de flèche d'un lien : son type, ou « autre ». */
+function marqueurDuType(type: string | null): string {
+  return type && SYNERGY_TYPE_CONFIG[type] ? type : "autre";
+}
+
+/** Les clés du filtre par type : chaque type, puis les synergies sans type. */
+const CLES_DE_TYPE = [...TYPES_SYNERGIE, CLE_TYPE_NON_PRECISE];
+
 // Chemical class colors
 const CHEMICAL_CLASS_COLORS: Record<string, string> = {
   terpene: "#22c55e",
@@ -138,7 +155,6 @@ export default function SynergiesGraphVisualization() {
   const [selectedLink, setSelectedLink] = useState<GraphLink | null>(null);
   const [filterType, setFilterType] = useState<string>("all");
   const [filterChemicalClass, setFilterChemicalClass] = useState<string>("all");
-  const [minScore, setMinScore] = useState(0);
   const [showLabels, setShowLabels] = useState(true);
   const [linkStrength, setLinkStrength] = useState(50);
   const [nodeSize, setNodeSize] = useState(50);
@@ -152,10 +168,9 @@ export default function SynergiesGraphVisualization() {
   const filteredData = useMemo(() => {
     if (!graphData) return { nodes: [], links: [] };
     
+    // Lot N4 : plus de filtre par note minimale (aucune note de compatibilité)
     let filteredLinks = graphData?.links.filter((link: GraphLink) => {
-      const matchesType = filterType === "all" || link.type === filterType;
-      const matchesScore = link.compatibilityScore >= minScore;
-      return matchesType && matchesScore;
+      return filterType === "all" || cleTypeSynergie(link.type) === filterType;
     });
     
     // Get node IDs that are connected by filtered links
@@ -185,7 +200,7 @@ export default function SynergiesGraphVisualization() {
     }
     
     return { nodes: filteredNodes, links: filteredLinks };
-  }, [graphData, filterType, filterChemicalClass, minScore, searchQuery]);
+  }, [graphData, filterType, filterChemicalClass, searchQuery]);
   
   // Get unique chemical classes for filter
   const chemicalClasses = useMemo(() => {
@@ -223,7 +238,7 @@ export default function SynergiesGraphVisualization() {
     
     // Create arrow markers for directed edges
     svg.append("defs").selectAll("marker")
-      .data(Object.keys(SYNERGY_TYPE_CONFIG))
+      .data([...Object.keys(SYNERGY_TYPE_CONFIG), "autre"])
       .join("marker")
       .attr("id", d => `arrow-${d}`)
       .attr("viewBox", "0 -5 10 10")
@@ -233,7 +248,7 @@ export default function SynergiesGraphVisualization() {
       .attr("markerHeight", 6)
       .attr("orient", "auto")
       .append("path")
-      .attr("fill", d => SYNERGY_TYPE_CONFIG[d]?.color || "#999")
+      .attr("fill", d => SYNERGY_TYPE_CONFIG[d]?.color || COULEUR_AUTRE_TYPE)
       .attr("d", "M0,-5L10,0L0,5");
     
     // Create simulation
@@ -266,10 +281,11 @@ export default function SynergiesGraphVisualization() {
       .selectAll("line")
       .data(filteredData.links)
       .join("line")
-      .attr("stroke", (d: GraphLink) => SYNERGY_TYPE_CONFIG[d.type]?.color || "#999")
+      // Lot N4 : couleur selon le type, épaisseur fixe (plus de note de compatibilité)
+      .attr("stroke", (d: GraphLink) => couleurDuType(d.type))
       .attr("stroke-opacity", 0.6)
-      .attr("stroke-width", (d: GraphLink) => Math.max(1, d.compatibilityScore / 25))
-      .attr("marker-end", (d: GraphLink) => `url(#arrow-${d.type})`)
+      .attr("stroke-width", 2)
+      .attr("marker-end", (d: GraphLink) => `url(#arrow-${marqueurDuType(d.type)})`)
       .style("cursor", "pointer")
       .on("click", (event, d: GraphLink) => {
         event.stopPropagation();
@@ -277,14 +293,10 @@ export default function SynergiesGraphVisualization() {
         setSelectedNode(null);
       })
       .on("mouseover", function() {
-        d3.select(this).attr("stroke-opacity", 1).attr("stroke-width", function(d: any) {
-          return Math.max(2, d.compatibilityScore / 20);
-        });
+        d3.select(this).attr("stroke-opacity", 1).attr("stroke-width", 3);
       })
       .on("mouseout", function() {
-        d3.select(this).attr("stroke-opacity", 0.6).attr("stroke-width", function(d: any) {
-          return Math.max(1, d.compatibilityScore / 25);
-        });
+        d3.select(this).attr("stroke-opacity", 0.6).attr("stroke-width", 2);
       });
     
     // Create node groups
@@ -548,9 +560,9 @@ export default function SynergiesGraphVisualization() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="all">Tous les types</SelectItem>
-                          {Object.entries(SYNERGY_TYPE_CONFIG).map(([key, config]) => (
-                            <SelectItem key={key} value={key}>
-                              {config.label}
+                          {CLES_DE_TYPE.map(cle => (
+                            <SelectItem key={cle} value={cle}>
+                              {libelleTypeSynergie(cle)}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -572,20 +584,6 @@ export default function SynergiesGraphVisualization() {
                           ))}
                         </SelectContent>
                       </Select>
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <div className="flex justify-between">
-                        <Label>Score minimum</Label>
-                        <span className="text-sm text-muted-foreground">{minScore}%</span>
-                      </div>
-                      <Slider
-                        value={[minScore]}
-                        onValueChange={([v]) => setMinScore(v)}
-                        min={0}
-                        max={100}
-                        step={5}
-                      />
                     </div>
                   </CardContent>
                 </Card>
@@ -648,8 +646,8 @@ export default function SynergiesGraphVisualization() {
                       </div>
                       {Object.entries(graphData?.stats.byType || {}).map(([type, count]) => (
                         <div key={type} className="flex justify-between">
-                          <span className="text-muted-foreground capitalize">{type}</span>
-                          <Badge variant="outline" style={{ borderColor: SYNERGY_TYPE_CONFIG[type]?.color }}>
+                          <span className="text-muted-foreground">{libelleTypeSynergie(type)}</span>
+                          <Badge variant="outline" style={{ borderColor: couleurDuType(type) }}>
                             {count as number}
                           </Badge>
                         </div>
@@ -758,6 +756,10 @@ export default function SynergiesGraphVisualization() {
                               </Tooltip>
                             ))}
                           </TooltipProvider>
+                          <div className="flex items-center gap-2 text-sm p-1.5">
+                            <div className="w-6 h-0.5" style={{ backgroundColor: COULEUR_AUTRE_TYPE }} />
+                            <span>Neutralisation, ou {libelleTypeSynergie(null)}</span>
+                          </div>
                         </div>
                       </div>
                       <div>
@@ -840,10 +842,9 @@ export default function SynergiesGraphVisualization() {
                               </span>
                             </div>
                             <div className="flex gap-2">
-                              <Badge style={{ backgroundColor: SYNERGY_TYPE_CONFIG[selectedLink.type]?.color + "20", color: SYNERGY_TYPE_CONFIG[selectedLink.type]?.color }}>
-                                {SYNERGY_TYPE_CONFIG[selectedLink.type]?.label || selectedLink.type}
+                              <Badge style={{ backgroundColor: couleurDuType(selectedLink.type) + "20", color: couleurDuType(selectedLink.type) }}>
+                                {libelleTypeSynergie(selectedLink.type)}
                               </Badge>
-                              <Badge variant="outline">{selectedLink.compatibilityScore}%</Badge>
                             </div>
                             {selectedLink.description && (
                               <p className="text-sm text-muted-foreground">{selectedLink.description}</p>
@@ -856,7 +857,7 @@ export default function SynergiesGraphVisualization() {
                                 <span className="text-sm font-medium text-foreground">Mécanisme chimique</span>
                               </div>
                               <p className="text-xs text-muted-foreground leading-relaxed">
-                                {selectedLink.chemicalMechanism || SYNERGY_TYPE_CONFIG[selectedLink.type]?.mechanism || "Interaction moléculaire documentée impliquant des forces intermoléculaires."}
+                                {selectedLink.chemicalMechanism || (selectedLink.type ? SYNERGY_TYPE_CONFIG[selectedLink.type]?.mechanism : undefined) || "Interaction moléculaire documentée impliquant des forces intermoléculaires."}
                               </p>
                             </div>
                             
@@ -890,7 +891,7 @@ export default function SynergiesGraphVisualization() {
               <CardContent className="space-y-3 text-sm text-muted-foreground">
                 <p><strong className="text-foreground">Navigation</strong> : Utilisez la molette pour zoomer, cliquez et glissez pour vous déplacer dans le graphe.</p>
                 <p><strong className="text-foreground">Interaction</strong> : Cliquez sur un nœud pour voir les détails d'une molécule, ou sur un lien pour voir les détails d'une synergie.</p>
-                <p><strong className="text-foreground">Filtres</strong> : Utilisez les filtres à gauche pour affiner l'affichage par type de synergie, classe chimique ou score minimum.</p>
+                <p><strong className="text-foreground">Filtres</strong> : Utilisez les filtres à gauche pour affiner l'affichage par type de synergie ou classe chimique.</p>
                 <p><strong className="text-foreground">Réorganisation</strong> : Glissez les nœuds pour réorganiser le graphe selon vos besoins.</p>
                 <p><strong className="text-foreground">Export</strong> : Téléchargez le graphe au format SVG pour l'utiliser dans vos documents.</p>
               </CardContent>

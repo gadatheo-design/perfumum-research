@@ -24,6 +24,8 @@ import {
   ArrowRight
 } from "lucide-react";
 import { Link } from "wouter";
+import { comparerNaturel } from "@shared/ordreNaturel";
+import { libelleTypeSynergie } from "@shared/typeSynergie";
 
 interface RadarProfile {
   intensity?: number;
@@ -72,6 +74,22 @@ const SYNERGY_TYPE_CONFIG: Record<string, { label: string; color: string; icon: 
   },
 };
 
+/**
+ * Lot N4 : un type absent de la table ci-dessus (type non précisé, ou neutralisation) garde un
+ * style neutre et son libellé ; il ne prend plus le style de la potentialisation.
+ */
+function configDuType(type: string | null) {
+  const config = type ? SYNERGY_TYPE_CONFIG[type] : undefined;
+  if (config) return config;
+  return {
+    label: libelleTypeSynergie(type),
+    color: "text-muted-foreground bg-muted/30 border-border",
+    icon: Info,
+    description: type ? "Synergie documentée dans la base" : "Le type de cette synergie n'est pas précisé dans la base",
+    mechanism: null as string | null,
+  };
+}
+
 export function SynergySuggestions({ selectedMoleculeIds, onAddMolecule, className, targetRadarProfile }: SynergySuggestionsProps) {
   const [isExpanded, setIsExpanded] = useState(true);
   const [showAllSuggestions, setShowAllSuggestions] = useState(false);
@@ -87,46 +105,16 @@ export function SynergySuggestions({ selectedMoleculeIds, onAddMolecule, classNa
   const synergySuggestions = (() => {
     if (!allSynergies || selectedMoleculeIds.length === 0) return [];
 
+    // Lot N4 : une seule table, molecule_synergies (terpene_synergies y a été reportée).
+    // Aucune note de compatibilité : le type (ou « type non précisé ») et la description.
     const suggestions: Array<{
       moleculeId: number;
       moleculeName: string;
-      synergyType: string;
-      compatibilityScore: number;
+      synergyType: string | null;
       description: string;
       partnerMoleculeId: number;
       partnerMoleculeName: string;
-      source: 'terpene' | 'molecule';
     }> = [];
-
-    // Parcourir les synergies de terpènes
-    allSynergies.terpeneSynergies?.forEach((syn: any) => {
-      const isPartner1Selected = selectedMoleculeIds.includes(syn.terpene1Id);
-      const isPartner2Selected = selectedMoleculeIds.includes(syn.terpene2Id);
-
-      if (isPartner1Selected && !isPartner2Selected) {
-        suggestions.push({
-          moleculeId: syn.terpene2Id,
-          moleculeName: syn.terpene2Name || `Molécule #${syn.terpene2Id}`,
-          synergyType: syn.synergyType || 'potentialisation',
-          compatibilityScore: syn.compatibilityScore || 70,
-          description: syn.synergyNotes || 'Synergie documentée',
-          partnerMoleculeId: syn.terpene1Id,
-          partnerMoleculeName: syn.terpene1Name || `Molécule #${syn.terpene1Id}`,
-          source: 'terpene',
-        });
-      } else if (isPartner2Selected && !isPartner1Selected) {
-        suggestions.push({
-          moleculeId: syn.terpene1Id,
-          moleculeName: syn.terpene1Name || `Molécule #${syn.terpene1Id}`,
-          synergyType: syn.synergyType || 'potentialisation',
-          compatibilityScore: syn.compatibilityScore || 70,
-          description: syn.synergyNotes || 'Synergie documentée',
-          partnerMoleculeId: syn.terpene2Id,
-          partnerMoleculeName: syn.terpene2Name || `Molécule #${syn.terpene2Id}`,
-          source: 'terpene',
-        });
-      }
-    });
 
     // Parcourir les synergies de molécules
     allSynergies.moleculeSynergies?.forEach((syn: any) => {
@@ -137,37 +125,35 @@ export function SynergySuggestions({ selectedMoleculeIds, onAddMolecule, classNa
         suggestions.push({
           moleculeId: syn.molecule2Id,
           moleculeName: syn.molecule2Name || `Molécule #${syn.molecule2Id}`,
-          synergyType: syn.type || 'potentialisation',
-          compatibilityScore: 80,
+          synergyType: syn.type ?? null,
           description: syn.description || 'Synergie moléculaire documentée',
           partnerMoleculeId: syn.molecule1Id,
           partnerMoleculeName: syn.molecule1Name || `Molécule #${syn.molecule1Id}`,
-          source: 'molecule',
         });
       } else if (isPartner2Selected && !isPartner1Selected) {
         suggestions.push({
           moleculeId: syn.molecule1Id,
           moleculeName: syn.molecule1Name || `Molécule #${syn.molecule1Id}`,
-          synergyType: syn.type || 'potentialisation',
-          compatibilityScore: 80,
+          synergyType: syn.type ?? null,
           description: syn.description || 'Synergie moléculaire documentée',
           partnerMoleculeId: syn.molecule2Id,
           partnerMoleculeName: syn.molecule2Name || `Molécule #${syn.molecule2Id}`,
-          source: 'molecule',
         });
       }
     });
 
-    // Dédupliquer et trier par score de compatibilité
-    const uniqueSuggestions = suggestions.reduce((acc, curr) => {
-      const existing = acc.find(s => s.moleculeId === curr.moleculeId);
-      if (!existing || existing.compatibilityScore < curr.compatibilityScore) {
-        return [...acc.filter(s => s.moleculeId !== curr.moleculeId), curr];
-      }
-      return acc;
-    }, [] as typeof suggestions);
+    // Dédupliquer (la première synergie trouvée pour chaque molécule), puis trier par nombre de
+    // synergies avec les molécules choisies, puis par nom (lot N4 : plus de tri par une note).
+    const nombreDeSynergies = new Map<number, number>();
+    suggestions.forEach(s => nombreDeSynergies.set(s.moleculeId, (nombreDeSynergies.get(s.moleculeId) ?? 0) + 1));
+    const uniqueSuggestions = suggestions.filter(
+      (s, i) => suggestions.findIndex(t => t.moleculeId === s.moleculeId) === i
+    );
 
-    return uniqueSuggestions.sort((a, b) => b.compatibilityScore - a.compatibilityScore);
+    return uniqueSuggestions.sort((a, b) =>
+      (nombreDeSynergies.get(b.moleculeId) ?? 0) - (nombreDeSynergies.get(a.moleculeId) ?? 0) ||
+      comparerNaturel(a.moleculeName, b.moleculeName)
+    );
   })();
 
   // Fonction pour calculer la compatibilité avec le profil radar cible
@@ -285,7 +271,7 @@ export function SynergySuggestions({ selectedMoleculeIds, onAddMolecule, classNa
           ) : (
             <div className="space-y-3">
               {displayedSuggestions.map((suggestion, index) => {
-                const typeConfig = SYNERGY_TYPE_CONFIG[suggestion.synergyType] || SYNERGY_TYPE_CONFIG.potentialisation;
+                const typeConfig = configDuType(suggestion.synergyType);
                 const TypeIcon = typeConfig.icon;
 
                 return (
@@ -312,11 +298,13 @@ export function SynergySuggestions({ selectedMoleculeIds, onAddMolecule, classNa
                               <TooltipContent className="max-w-sm">
                                 <div className="space-y-2">
                                   <p className="text-xs font-medium">{typeConfig.description}</p>
-                                  <div className="pt-1 border-t border-border/50">
-                                    <p className="text-xs text-muted-foreground">
-                                      <strong>Mécanisme chimique :</strong> {typeConfig.mechanism}
-                                    </p>
-                                  </div>
+                                  {typeConfig.mechanism && (
+                                    <div className="pt-1 border-t border-border/50">
+                                      <p className="text-xs text-muted-foreground">
+                                        <strong>Mécanisme chimique :</strong> {typeConfig.mechanism}
+                                      </p>
+                                    </div>
+                                  )}
                                 </div>
                               </TooltipContent>
                             </Tooltip>
@@ -335,10 +323,8 @@ export function SynergySuggestions({ selectedMoleculeIds, onAddMolecule, classNa
                         </div>
                       </div>
                       <div className="flex flex-col items-end gap-2">
+                        {/* Lot N4 : plus de note de compatibilité ; le type et la description sont à gauche. */}
                         <div className="text-right">
-                          <span className="text-lg font-bold text-primary">
-                            {suggestion.compatibilityScore}%
-                          </span>
                           {suggestion.radarCompatibility > 0 && filterByRadar && (
                             <div className="text-xs text-muted-foreground mt-0.5">
                               Radar: {Math.round(suggestion.radarCompatibility)}%

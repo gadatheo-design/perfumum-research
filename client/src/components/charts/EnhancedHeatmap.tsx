@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { cleTypeSynergie } from "@shared/typeSynergie";
 import { Download, ZoomIn, ZoomOut, RotateCcw, Search, Filter, Grid3X3, Maximize2, Layers } from "lucide-react";
 
 interface SynergyData {
@@ -21,7 +22,8 @@ interface SynergyData {
   molecule2Name: string | null;
   molecule1Family?: string | null;
   molecule2Family?: string | null;
-  type: "potentialisation" | "stabilisation" | "transformation" | "masquage" | "neutralisation";
+  /** `null` : type non précisé (lot N4 : synergie reprise de terpene_synergies, sans type). */
+  type: "potentialisation" | "stabilisation" | "transformation" | "masquage" | "neutralisation" | null;
   description: string;
   applications?: string | null;
   intensity?: number;
@@ -56,6 +58,7 @@ const TYPE_COLORS = {
   transformation: { main: "oklch(0.65 0.20 300)", light: "oklch(0.85 0.10 300)" },
   masquage: { main: "oklch(0.65 0.20 30)", light: "oklch(0.85 0.10 30)" },
   neutralisation: { main: "oklch(0.55 0.05 0)", light: "oklch(0.85 0.03 0)" },
+  non_precise: { main: "oklch(0.70 0 0)", light: "oklch(0.92 0 0)" },
 };
 
 const TYPE_LABELS = {
@@ -64,7 +67,12 @@ const TYPE_LABELS = {
   transformation: { short: "T", full: "Transformation" },
   masquage: { short: "M", full: "Masquage" },
   neutralisation: { short: "N", full: "Neutralisation" },
+  non_precise: { short: "?", full: "Type non précisé" },
 };
+
+type CleDuType = keyof typeof TYPE_LABELS;
+/** La clé d'un type pour les couleurs, les libellés et les comptes ; sans type : `non_precise`. */
+const cleDuType = (type: SynergyData["type"]): CleDuType => (cleTypeSynergie(type) as CleDuType);
 
 // Couleurs pour les familles chimiques
 const FAMILY_COLORS: Record<string, string> = {
@@ -121,7 +129,7 @@ export function EnhancedHeatmap({
     let filtered = synergies;
     
     if (filterType !== "all") {
-      filtered = filtered.filter(s => s.type === filterType);
+      filtered = filtered.filter(s => cleDuType(s.type) === filterType);
     }
     
     if (searchQuery) {
@@ -464,7 +472,7 @@ export function EnhancedHeatmap({
       .attr("ry", 2)
       .attr("fill", d => {
         if (!d.synergy) return "oklch(0.95 0 0)";
-        return TYPE_COLORS[d.synergy.type].main;
+        return TYPE_COLORS[cleDuType(d.synergy.type)].main;
       })
       .attr("stroke", d => {
         if (highlightedMolecule && (d.mol1 === highlightedMolecule || d.mol2 === highlightedMolecule)) {
@@ -541,7 +549,7 @@ export function EnhancedHeatmap({
       .attr("font-weight", "600")
       .attr("fill", "white")
       .attr("pointer-events", "none")
-      .text(d => TYPE_LABELS[d.synergy!.type].short);
+      .text(d => TYPE_LABELS[cleDuType(d.synergy!.type)].short);
 
     // Labels des axes (molécules)
     if (showLabels) {
@@ -612,10 +620,11 @@ export function EnhancedHeatmap({
       transformation: 0,
       masquage: 0,
       neutralisation: 0,
+      non_precise: 0,
     };
     
     filteredSynergies.forEach(s => {
-      typeCount[s.type]++;
+      typeCount[cleDuType(s.type)]++;
     });
     
     return {
@@ -664,6 +673,7 @@ export function EnhancedHeatmap({
               <SelectItem value="transformation">Transformation</SelectItem>
               <SelectItem value="masquage">Masquage</SelectItem>
               <SelectItem value="neutralisation">Neutralisation</SelectItem>
+              <SelectItem value="non_precise">Type non précisé</SelectItem>
             </SelectContent>
           </Select>
           {uniqueFamilies.length > 0 && (
@@ -835,11 +845,11 @@ export function EnhancedHeatmap({
                 <div className="flex items-center gap-2">
                   <Badge 
                     style={{ 
-                      backgroundColor: TYPE_COLORS[tooltip.synergy.type].main,
+                      backgroundColor: TYPE_COLORS[cleDuType(tooltip.synergy.type)].main,
                       color: "white"
                     }}
                   >
-                    {TYPE_LABELS[tooltip.synergy.type].full}
+                    {TYPE_LABELS[cleDuType(tooltip.synergy.type)].full}
                   </Badge>
                 </div>
                 <div className="text-sm">
