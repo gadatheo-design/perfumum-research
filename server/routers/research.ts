@@ -22,6 +22,8 @@ import {
 // Import the tables from schema
 import type { InferSelectModel } from "drizzle-orm";
 import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
+import { isAdminAccount } from "../_core/publicView";
+import { etHorsRaretesMasqueesPour, masqueDeLaRarete, masquesDesRaretes } from "../db/raretesMasquees";
 
 /** Couples transformation-recette calculés, par page, par défaut et au plus (lot P, puis lot N4). */
 export const TRANSFORMATION_IMPACTS_PAR_PAGE = 50;
@@ -2021,7 +2023,9 @@ export const researchRouter = router({
     }),
 
   /**
-   * Get all aromatic rarities with optional filtering
+   * Get all aromatic rarities with optional filtering.
+   * Lot N4d : une fiche cachée (raretes_masquees, « fiche à compléter ») n'est ni rendue ni comptée
+   * pour un visiteur ; un administrateur la voit, avec `masquee` (null pour une fiche publique).
    */
   getAromaticRarities: publicProcedure
     .input(
@@ -2033,12 +2037,13 @@ export const researchRouter = router({
         offset: z.number().default(0),
       })
     )
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
       try {
         const db = await getDb();
         if (!db) return { success: false, data: [], count: 0, error: "DB connection failed" };
 
         let whereClause = 'WHERE 1=1';
+        whereClause += await etHorsRaretesMasqueesPour(ctx.user, "aromatic_rarities.id");
         const params: (string | number | boolean)[] = [];
 
         if (input.search) {
@@ -2066,9 +2071,14 @@ export const researchRouter = router({
           params
         );
 
+        let data: SqlRow[] = Array.isArray(rows) ? rows : [];
+        if (isAdminAccount(ctx.user)) {
+          const masques = await masquesDesRaretes(data.map(r => r.id));
+          data = data.map(r => ({ ...r, masquee: masques.get(Number(r.id)) ?? null }));
+        }
         return {
           success: true,
-          data: Array.isArray(rows) ? rows : [],
+          data,
           count: countRows[0]?.total || 0,
         };
       } catch (error: unknown) {
@@ -2078,23 +2088,27 @@ export const researchRouter = router({
     }),
 
   /**
-   * Get a single aromatic rarity by ID
+   * Get a single aromatic rarity by ID.
+   * Lot N4d : une fiche cachée rend `data: null` à un visiteur ; un administrateur la reçoit,
+   * avec `masquee` (la raison, « fiche à compléter »).
    */
   getAromaticRarityById: publicProcedure
     .input(z.object({ rarityId: z.string() }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
       try {
         const db = await getDb();
         if (!db) return { success: false, data: null, error: "DB connection failed" };
 
         const [rows] = await (db as unknown as { $client: { execute: (q: string, p?: unknown[]) => Promise<[SqlRow[], unknown]> } }).$client.execute(
-          `SELECT * FROM aromatic_rarities WHERE rarity_id = ? LIMIT 1`,
+          `SELECT * FROM aromatic_rarities WHERE rarity_id = ?${await etHorsRaretesMasqueesPour(ctx.user, "aromatic_rarities.id")} LIMIT 1`,
           [input.rarityId]
         );
 
+        let data: SqlRow | null = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+        if (data && isAdminAccount(ctx.user)) data = { ...data, masquee: await masqueDeLaRarete(data.id) };
         return {
           success: true,
-          data: Array.isArray(rows) && rows.length > 0 ? rows[0] : null,
+          data,
         };
       } catch (error: unknown) {
         console.error("Error fetching aromatic rarity:", error);
