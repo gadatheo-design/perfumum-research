@@ -49,6 +49,8 @@ async function nettoyer() {
   await sql("DELETE FROM plant_molecules WHERE plant_id = ?", [PLANTE]);
   await sql("DELETE FROM plant_terroirs WHERE plant_id = ?", [PLANTE]);
   await sql("DELETE FROM bibliography_entity_links WHERE entity_type = 'plant' AND entity_id = ?", [PLANTE]);
+  await sql("DELETE FROM litterature_liens WHERE plant_id = ?", [PLANTE]);
+  await sql("DELETE FROM litterature_lots WHERE note = ?", [JETON]);
   await sql("DELETE FROM plants WHERE id = ?", [PLANTE]);
 }
 
@@ -77,6 +79,14 @@ async function quiLaMontre(): Promise<string[]> {
     ["crossLinks.getPlantsByTerroir(1)", () => p.crossLinks.getPlantsByTerroir(1)],
     ["parcoursOlfactif.plantesDuTerroir(1)", () => p.parcoursOlfactif.plantesDuTerroir({ terroirId: 1, limit: 200 })],
     ["bibliography.getById(1)", () => p.bibliography.getById(1)],
+    // Lot R1 : la plante est dans la composition rapportée par la fiche 1, et dans le volet
+    // « pourquoi ce lien ? » de son couple.
+    ["articles.page(1)", () => p.articles.page({ id: 1 })],
+    ["litterature.apports(plante)", () => p.litterature.apports({ type: "plante", id: PLANTE, page: 1 })],
+    ["litterature.apports(molécule 1)", () => p.litterature.apports({ type: "molecule", id: 1, page: 1 })],
+    ["relations.pourquoi(plante, molécule 1)", () => p.relations.pourquoi({ a: { type: "plante", id: PLANTE }, b: { type: "molécule", id: 1 } })],
+    ["relations.pourquoi(article 1, plante)", () => p.relations.pourquoi({ a: { type: "article", id: 1 }, b: { type: "plante", id: PLANTE } })],
+    ["relations.voisins(article 1)", () => p.relations.voisins({ type: "article", id: 1, limit: 100 })],
   ];
   for (const [nom, appel] of directs) {
     try {
@@ -111,6 +121,14 @@ beforeAll(async () => {
     await cloner(conn, "plant_terroirs", { plant_id: PLANTE, terroir_id: 1, local_name: `nom local ${JETON}` });
   });
   await sql("INSERT INTO bibliography_entity_links (bibliography_id, entity_type, entity_id) VALUES (1, 'plant', ?)", [PLANTE]);
+  // Lot R1 : la fiche 1 rapporte le couple plante – molécule 1 (méthode A).
+  await sql("INSERT INTO litterature_lots (nature, etat, note) VALUES ('essai', 'fini', ?)", [JETON]);
+  const lot = Number((await sql("SELECT id FROM litterature_lots WHERE note = ?", [JETON]))[0].id);
+  await sql(
+    `INSERT INTO litterature_liens (entite_type, entite_id, entite_id2, bibliography_entry_id, methode, source, relation, statut, plant_id, molecule_id, lot_id)
+     VALUES ('couple', ?, 1, 1, 'A', 'LOTUS', 'rapporte la présence', 'automatique', ?, 1, ?)`,
+    [PLANTE, PLANTE, lot]
+  );
 }, 60_000);
 
 afterAll(async () => {
@@ -134,6 +152,10 @@ describe("lot N3d, C10 : une plante masquée n'apparaît dans aucune réponse pu
         "search.global(jeton)",
         "molecules.getPlantsByMolecule(1)",
         "plantMoleculeLinks.getByMolecule(1)",
+        "articles.page(1)",
+        "litterature.apports(molécule 1)",
+        "relations.pourquoi(plante, molécule 1)",
+        "relations.voisins(article 1)",
       ])
     );
     expect(comptesAvant.recherche).toBeGreaterThanOrEqual(1);
