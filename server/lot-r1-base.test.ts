@@ -358,3 +358,207 @@ describe("sourcesTed.enonces.carte", () => {
     await expect(carte(true, E(40))).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });
+
+type GroupeDePlante = {
+  plante: { id: number; nom: string; nomLatin: string | null; adresse: string; ancre: string };
+  total: number;
+  molecules: Array<{ id: number; nom: string; adresse: string; sigle: string }>;
+};
+type PageArticle = {
+  fiche: {
+    id: number;
+    type: string | null;
+    titre: string;
+    auteurs: string | null;
+    annee: number | null;
+    revue: string | null;
+    doi: string | null;
+    adresse: string | null;
+    wikidataQid: string | null;
+    resume: string | null;
+    extrait: string | null;
+    licence: string | null;
+    masquee?: boolean;
+    adresseAdmin?: string;
+  };
+  apporte: {
+    couples: number;
+    plantes: number;
+    traite: Array<{ type: string; sigle: string; nombre: number }>;
+    axes: number;
+    citations: { cite: number; citePar: number };
+  };
+  aucunLien: boolean;
+  composition: { total: number; offset: number; nextOffset: number | null; groupes: GroupeDePlante[] };
+  axes: Array<{ id: number; code: string; nom: string; adresse: string }>;
+  autres: { provenance: string; total: number; articles: Array<{ id: number; titre: string; annee: number | null; revue: string | null; adresse: string; communs: number }> };
+};
+
+describe("articles.page", () => {
+  const page = (admin: boolean, id: number, suite: { offset?: number; limit?: number } = {}): Promise<PageArticle> =>
+    appel(admin).articles.page({ id, ...suite });
+
+  it("la fiche : métadonnées, adresse http(s) seulement, résumé et extrait sous licence libre", async () => {
+    const v = await page(false, F(1));
+    expect(v.fiche).toMatchObject({
+      id: F(1),
+      titre: `Article 1 ${J}`,
+      auteurs: "Durand, A. ; Martin, B. ; Petit, C. ; Leroy, D.",
+      annee: 2019,
+      revue: `Revue ${J}`,
+      doi: `10.9999/${J}.1`,
+      adresse: null, // « javascript: » n'est pas une adresse
+      resume: `Résumé 1 ${J}. Deuxième phrase.`,
+      extrait: `Première phrase de l'extrait ${J}.`,
+      licence: "cc-by",
+    });
+    expect(v.fiche).not.toHaveProperty("masquee");
+    expect(v.fiche).not.toHaveProperty("adresseAdmin");
+    // Sans licence libre sur un de ses liens : ni résumé ni extrait.
+    const f2 = await page(false, F(2));
+    expect(f2.fiche).toMatchObject({ adresse: `https://exemple.test/${J}/2`, resume: null, extrait: null, licence: null });
+  });
+
+  it("ce qu'il apporte : couples, plantes, fiches dont il traite par type et par sigle, axes, citations", async () => {
+    const v = await page(false, F(1));
+    // P3 est masquée : son couple n'est ni montré ni compté pour un visiteur.
+    expect(v.apporte).toEqual({
+      couples: 4,
+      plantes: 2,
+      traite: [
+        { type: "plante", sigle: "B", nombre: 1 },
+        { type: "molécule", sigle: "B", nombre: 1 },
+      ],
+      axes: 1,
+      citations: { cite: 1, citePar: 0 },
+    });
+    expect(v.aucunLien).toBe(false);
+    const a = await page(true, F(1));
+    expect(a.apporte).toMatchObject({ couples: 5, plantes: 3 });
+    // F2 : un lien P vers P1, montré à l'administration seulement ; F1 le cite.
+    expect((await page(false, F(2))).apporte).toMatchObject({ traite: [], citations: { cite: 0, citePar: 1 } });
+    expect((await page(true, F(2))).apporte.traite).toEqual([{ type: "plante", sigle: "P", nombre: 1 }]);
+  });
+
+  it("la composition rapportée, groupée par plante : le plus de couples d'abord, V si validé", async () => {
+    const v = await page(false, F(1));
+    expect(v.composition.total).toBe(4);
+    expect(v.composition.nextOffset).toBeNull();
+    expect(v.composition.groupes.map(g => [g.plante.id, g.total, g.molecules.map(m => [m.id, m.sigle])])).toEqual([
+      [P(1), 3, [[M(1), "V"], [M(2), "L"], [M(3), "L"]]],
+      [P(2), 1, [[M(5), "L"]]],
+    ]);
+    expect(v.composition.groupes[0].plante).toEqual({ id: P(1), nom: `Plante 1 ${J}`, nomLatin: `Planta ${J} 1`, adresse: `/plantes/${P(1)}`, ancre: `plante-${P(1)}` });
+    expect(JSON.stringify(v)).not.toContain(`Plante 3 ${J}`);
+    const a = await page(true, F(1));
+    expect(a.composition.groupes.map(g => g.plante.id)).toEqual([P(1), P(2), P(3)]);
+  });
+
+  it("la composition se lit par pages, la suite reprend où elle s'arrête", async () => {
+    const p1 = await page(true, F(1), { limit: 2 });
+    expect(p1.composition).toMatchObject({ total: 5, offset: 0, nextOffset: 2 });
+    expect(p1.composition.groupes.map(g => [g.plante.id, g.molecules.length])).toEqual([[P(1), 2]]);
+    const p2 = await page(true, F(1), { offset: 2, limit: 2 });
+    expect(p2.composition.groupes.map(g => [g.plante.id, g.molecules.map(m => m.id)])).toEqual([
+      [P(1), [M(3)]],
+      [P(2), [M(5)]],
+    ]);
+    expect((await page(true, F(1), { offset: 4, limit: 2 })).composition.nextOffset).toBeNull();
+    await expect(page(false, F(1), { limit: 501 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("ses axes", async () => {
+    expect((await page(false, F(1))).axes).toEqual([{ id: AXE, code: "R1AX", nom: `Axe ${J}`, adresse: "/axes-recherche/R1AX" }]);
+  });
+
+  it("les autres articles qui rapportent les mêmes couples : calculés (D), 10 au plus, fiches masquées écartées", async () => {
+    const f2 = await page(false, F(2));
+    expect(f2.autres.provenance).toBe("D");
+    expect(f2.autres.total).toBe(2);
+    expect(f2.autres.articles.map(x => [x.id, x.communs])).toEqual([
+      [F(1), 2],
+      [F(3), 1],
+    ]);
+    expect(f2.autres.articles[0]).toMatchObject({ titre: `Article 1 ${J}`, annee: 2019, adresse: `/articles/${F(1)}` });
+    // L'administration voit F4 (masquée), plus récente que F3.
+    expect((await page(true, F(2))).autres.articles.map(x => x.id)).toEqual([F(1), F(4), F(3)]);
+    // F1 partage P2–M5 avec 58 fiches inventées (X1 : lien retiré, jamais compté).
+    const f1 = await page(false, F(1));
+    expect(f1.autres.total).toBe(60);
+    expect(f1.autres.articles).toHaveLength(10);
+    expect(f1.autres.articles[0]).toMatchObject({ id: F(2), communs: 2 });
+    expect(f1.autres.articles.map(x => x.id)).not.toContain(X(1));
+    expect((await page(true, F(1))).autres.total).toBe(61);
+  });
+
+  it("une fiche sans aucun lien", async () => {
+    const v = await page(false, X(1));
+    expect(v.aucunLien).toBe(true);
+    expect(v.composition.total).toBe(0);
+    expect(v.fiche.titre).toBe(`Fiche inventée 1 ${J}`);
+  });
+
+  it("une fiche masquée : NOT_FOUND pour un visiteur ; l'administration la voit, marquée, avec le lien de sa fiche", async () => {
+    await expect(page(false, F(4))).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(page(false, ID + 499)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    const a = await page(true, F(4));
+    expect(a.fiche).toMatchObject({ masquee: true, adresseAdmin: `/admin/sources/entrees/${F(4)}` });
+    expect((await page(true, F(1))).fiche).toMatchObject({ masquee: false, adresseAdmin: `/admin/sources/entrees/${F(1)}` });
+  });
+
+  it("« Liens et provenance » d'un article : NOT_FOUND pour une fiche masquée, ses groupes sinon", async () => {
+    await expect(appel(false).relations.voisins({ type: "article", id: F(4) })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    const v = await appel(false).relations.voisins({ type: "article", id: F(1) });
+    expect(v.groupes.map((g: { libelle: string }) => g.libelle)).toEqual(expect.arrayContaining(["Plantes dont il traite", "Molécules dont il traite"]));
+  });
+
+  it("le poids : moins de 2 Mo", async () => {
+    expect(poids(await page(true, F(1)))).toBeLessThan(DEUX_MO);
+  });
+});
+
+type Passage = {
+  documents: Array<{ id: number; titre: string; type: string | null; statut: string; adresse: string }>;
+  enonces: Array<{
+    id: number;
+    cle: string;
+    statut: string;
+    echelle: string | null;
+    affirmation: string;
+    par: Array<{ par: "article" } | { par: "document"; id: number; titre: string }>;
+    ponts: Array<{ sigle: string; champ: string; cibleType: string; cibleId: number | null; cibleLibelle: string | null; adresse: string | null }>;
+  }>;
+  fiches: Array<{ type: string; id: number; libelle: string | null; adresse: string | null; sigle: string }>;
+  resteARelier: number[];
+};
+
+describe("sourcesTed.entrees.passage", () => {
+  const passage = (admin: boolean, id: number): Promise<Passage> => appel(admin).sourcesTed.entrees.passage({ id });
+
+  it("un visiteur n'y a pas accès", async () => {
+    await expect(passage(false, F(1))).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("l'article → ses documents → ses énoncés (directs ou par un document) → les fiches du site", async () => {
+    const p = await passage(true, F(1));
+    expect(p.documents).toEqual([{ id: D1, titre: `Document ${J}`, type: "analyse", statut: "integre", adresse: `/admin/sources/documents?id=${D1}` }]);
+    expect(p.enonces.map(e => [e.cle, e.par])).toEqual([
+      [`${J}-e1`, [{ par: "article" }, { par: "document", id: D1, titre: `Document ${J}` }]],
+      [`${J}-e2`, [{ par: "document", id: D1, titre: `Document ${J}` }]],
+      [`${J}-e3`, [{ par: "article" }]],
+    ]);
+    const e1 = p.enonces[0];
+    expect(e1).toMatchObject({ id: E(1), statut: "Canonique", echelle: "locale", affirmation: `Affirmation 1 ${J}` });
+    expect(e1.ponts).toEqual([{ sigle: "V", champ: "sujet", cibleType: "Taxon", cibleId: P(1), cibleLibelle: `Plante 1 ${J}`, adresse: `/plantes/${P(1)}` }]);
+    expect(p.enonces[1].ponts.map(x => x.sigle)).toEqual(["P"]);
+    // Un pont rejeté n'est pas un pont.
+    expect(p.enonces[2].ponts).toEqual([]);
+    expect(p.fiches).toEqual([{ type: "plante", id: P(1), libelle: `Plante 1 ${J}`, adresse: `/plantes/${P(1)}`, sigle: "V" }]);
+    // Ce qui reste à relier : les énoncés sans aucun pont accepté.
+    expect(p.resteARelier).toEqual([E(2), E(3)]);
+  });
+
+  it("une fiche sans notes de Ted : tout est vide", async () => {
+    expect(await passage(true, F(2))).toEqual({ documents: [], enonces: [], fiches: [], resteARelier: [] });
+  });
+});
