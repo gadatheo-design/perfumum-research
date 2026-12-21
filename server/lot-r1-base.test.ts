@@ -137,9 +137,11 @@ beforeAll(async () => {
       conn.query(
         `INSERT INTO enonces (id, cle, assertion, sujet, predicat, objet, statut, methode, objet_type, objet_ref_id, echelle, justification, import_id)
          VALUES (?, ?, ?, ?, 'contient', ?, ?, 'test', ?, ?, ?, ?, 7)`,
-        [E(n), `${J}-e${n}`, `Affirmation ${n} ${J}`, sujet, `Molécule 1 ${J}`, statut, objetRef ? "molecule" : null, objetRef, echelle, n === 1 ? `Justification ${J}` : null]
+        [E(n), `${J}-e${n}`, `Affirmation ${n} ${J}`, sujet, `Molécule 1 ${J}`, statut, objetRef ? "Molécule" : null, objetRef, echelle, n === 1 ? `Justification ${J}` : null]
       );
     await enonce(1, `Plante 1 ${J}`, M(1), "Canonique", "locale");
+    // Le sujet de E1 est relié à P1 (comme l'écrit l'acceptation d'un rapprochement).
+    await conn.query("UPDATE enonces SET sujet_type = 'Taxon', sujet_ref_id = ?, etiquettes = ? WHERE id = ?", [P(1), JSON.stringify(["essai", J]), E(1)]);
     await enonce(2, `  plante 1   ${J.toUpperCase()} `, null, "Candidate", "régionale");
     await enonce(3, `Autre sujet ${J}`, M(1), "À vérifier", null);
     await conn.query("INSERT INTO document_entree_liens (document_id, bibliography_entry_id) VALUES (?, ?)", [D1, F(1)]);
@@ -284,5 +286,75 @@ describe("relations.pourquoi", () => {
     expect(candidate.lignes.map(l => [l.sigle, l.etabli, l.sens])).toEqual([["P", false, "entrant"]]);
     // Un pont rejeté n'est pas un lien de la vue.
     expect((await pourquoi(true, ["énoncé", E(3)], ["plante", P(1)])).total).toBe(0);
+  });
+});
+
+type Carte = {
+  enonce: Record<string, unknown>;
+  sujetLie: { type: string; id: number; nom: string | null; adresse: string | null } | null;
+  objetLie: { type: string; id: number; nom: string | null; adresse: string | null } | null;
+  articles: Array<{ id: number; titre: string; annee: number | null; adresse: string; masquee: boolean }>;
+  documents: Array<{ id: number; titre: string; type: string | null; statut: string; adresse: string }>;
+  ponts: Array<{ id: number; champ: string; cibleType: string; cibleId: number | null; cibleLibelle: string | null; methode: string; statut: string; sigle: string | null; adresse: string | null }>;
+  voisins: {
+    provenance: string;
+    memeSujet: { total: number; enonces: Array<{ id: number; cle: string; statut: string; echelle: string | null; affirmation: string }> };
+    memeObjet: { total: number; enonces: Array<{ id: number; cle: string; statut: string; echelle: string | null; affirmation: string }> };
+  };
+};
+
+describe("sourcesTed.enonces.carte", () => {
+  const carte = (admin: boolean, id: number): Promise<Carte> => appel(admin).sourcesTed.enonces.carte({ id });
+
+  it("un visiteur n'y a pas accès", async () => {
+    await expect(carte(false, E(1))).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("l'énoncé : toutes ses colonnes sauf import_id", async () => {
+    const c = await carte(true, E(1));
+    const colonnes = await withMysqlConnection(async conn => {
+      const [rows] = await conn.query("SHOW COLUMNS FROM enonces");
+      return (rows as Array<{ Field: string }>).map(r => r.Field);
+    });
+    const attendus = colonnes.filter(x => x !== "import_id").map(x => x.replace(/_([a-z])/g, (_m, l: string) => l.toUpperCase()));
+    expect(Object.keys(c.enonce).sort()).toEqual(attendus.sort());
+    expect(c.enonce).toMatchObject({ id: E(1), cle: `${J}-e1`, assertion: `Affirmation 1 ${J}`, statut: "Canonique", echelle: "locale", justification: `Justification ${J}` });
+    expect(c.enonce.etiquettes).toEqual(["essai", J]);
+    expect(JSON.stringify(c)).not.toContain('"importId"');
+  });
+
+  it("le sujet et l'objet reliés mènent à leur fiche", async () => {
+    const c = await carte(true, E(1));
+    expect(c.sujetLie).toEqual({ type: "plante", id: P(1), nom: `Plante 1 ${J}`, adresse: `/plantes/${P(1)}` });
+    expect(c.objetLie).toEqual({ type: "molécule", id: M(1), nom: `Molécule 1 ${J}`, adresse: `/molecules/${M(1)}` });
+    expect((await carte(true, E(2))).objetLie).toBeNull();
+  });
+
+  it("ses appuis : articles et documents, avec leur adresse", async () => {
+    const c = await carte(true, E(1));
+    expect(c.articles).toEqual([{ id: F(1), titre: `Article 1 ${J}`, annee: 2019, adresse: `/articles/${F(1)}`, masquee: false }]);
+    expect(c.documents).toEqual([{ id: D1, titre: `Document ${J}`, type: "analyse", statut: "integre", adresse: `/admin/sources/documents?id=${D1}` }]);
+  });
+
+  it("ses ponts : V pour « Acceptée », P pour « Candidate », ni sigle ni lien pour « Rejetée »", async () => {
+    expect((await carte(true, E(1))).ponts).toEqual([
+      { id: R(1), champ: "sujet", cibleType: "Taxon", cibleId: P(1), cibleLibelle: `Plante 1 ${J}`, methode: "nom contenu", statut: "Acceptée", sigle: "V", adresse: `/plantes/${P(1)}` },
+    ]);
+    expect((await carte(true, E(2))).ponts.map(p => [p.statut, p.sigle])).toEqual([["Candidate", "P"]]);
+    expect((await carte(true, E(3))).ponts.map(p => [p.statut, p.sigle, p.adresse])).toEqual([["Rejetée", null, null]]);
+  });
+
+  it("ses voisins, calculés (D) : même sujet écrit, même objet relié", async () => {
+    const c = await carte(true, E(1));
+    expect(c.voisins.provenance).toBe("D");
+    expect(c.voisins.memeSujet).toEqual({ total: 1, enonces: [{ id: E(2), cle: `${J}-e2`, statut: "Candidate", echelle: "régionale", affirmation: `Affirmation 2 ${J}` }] });
+    expect(c.voisins.memeObjet.total).toBe(1);
+    expect(c.voisins.memeObjet.enonces.map(e => e.id)).toEqual([E(3)]);
+    // E2 n'a pas d'objet relié : aucun voisin par l'objet.
+    expect((await carte(true, E(2))).voisins.memeObjet).toEqual({ total: 0, enonces: [] });
+  });
+
+  it("un énoncé qui n'existe pas : NOT_FOUND", async () => {
+    await expect(carte(true, E(40))).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });
