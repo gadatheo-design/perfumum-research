@@ -2,7 +2,7 @@
  * Lot L2 : les sources de Ted, dans l'administration. Tout est réservé
  * (adminProcedure) ; rien de ce routeur n'est public.
  *
- * Étape 2 : l'import du paquet « perfumum-lot-notion/1 » en deux temps
+ * Étape 2 : l'import du paquet « perfumum-lot-notion/1 » (ou /2, lot N4d) en deux temps
  * (aperçu, qui n'écrit rien ; application, avec un journal).
  * Étape 3 : relire et valider les documents et les énoncés ; la fiche d'une
  * Entrée. Chaque écriture archive d'abord la ligne. Aucune ne rend un
@@ -13,6 +13,7 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { adminProcedure, router } from "../_core/trpc";
+import { mentionsDeLaRarete } from "../sources/raretes";
 import { withMysqlConnection } from "../db/mysqlPool";
 import { sqlInt } from "../db/sqlInt";
 import { apercuImport, appliquerImport, EmpreinteDifferente, PaquetIllisible } from "../sources/import";
@@ -297,6 +298,14 @@ export const sourcesTedRouter = router({
         throw error;
       }
     }),
+
+  /**
+   * Lot N4d : les mentions de molécules d'une fiche RAR (notes de Ted), pour sa page, en
+   * administration seulement ; la page publique ne l'appelle que pour un administrateur.
+   */
+  mentionsRarete: adminProcedure
+    .input(z.object({ rarityId: z.string().trim().min(1).max(20) }))
+    .query(({ input }) => withMysqlConnection(conn => mentionsDeLaRarete(conn, input.rarityId))),
 
   /** Les derniers imports, du plus récent au plus ancien. */
   imports: adminProcedure

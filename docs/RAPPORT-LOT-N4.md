@@ -507,3 +507,198 @@ Essayée sur MySQL 8 et TiDB 8.5, dans une transaction annulée, avec quatre pro
    Relancé, le script doit répondre « 0 propositions à écrire ».
 4. **Décider** dans `/admin/sources/rapprochements`, avec le filtre « nom contenu ».
 5. **Mesurer la justesse** en relançant le `--liste` (dernière section), ou par la requête ci-dessus.
+
+## Lot N4d — l'import des notes Notion restantes : énoncés, analyses, fiches RAR et leurs mentions de molécules (21.12)
+
+Branche `claude/compassionate-johnson-v2l4ps`, par-dessus le lot N4c. Pull request en brouillon : « Lot N4d — l'import des notes Notion restantes : fiches RAR et mentions de molécules ».
+
+**Rien n'a été lancé sur la vraie base, et le paquet de Ted n'a pas été vu.** Il reste sur son Mac : ni lui, ni un extrait, ni une donnée qu'il porte n'entre dans le dépôt, dans les tests ou dans ce rapport. Les tests utilisent des paquets inventés (`paquetN4d`, `server/test-support/sources/paquet-synthetique.ts`). Le `.gitignore` refuse `paquet-n4*.json` et `notion/lot-n4*/`, et `server/sources-donnees-reelles.test.ts` le vérifie.
+
+**Une migration, à jouer sur TiDB avant le déploiement** : `deploy/schema/migrations/2026-12-21-lot-n4d-raretes.sql`, avec son retour.
+
+### Le format « perfumum-lot-notion/2 »
+
+C'est le format 1, plus deux sections facultatives. Un paquet au format 1 est lu exactement comme avant. S'il porte quand même les deux sections, elles sont signalées comme clés inconnues à la racine et ne sont pas lues. Les règles du format 1 valent pour les deux sections : lecture indulgente, clés inconnues signalées (avertissement), clés en double refusées (erreur).
+
+- **`raretes`** : `[{ rarity_id, nom, notes }]`.
+  - `rarity_id` est lu sans espaces et en majuscules ; il doit avoir la forme « RAR-nnn », sinon la fiche est ignorée et l'aperçu le dit. Deux fiches au même `rarity_id` : erreur, rien n'est importé.
+  - `nom` est obligatoire : une fiche sans nom n'est pas créée.
+  - Une fiche `aromatic_rarities` est créée si aucune ne porte ce `rarity_id`. Seuls `rarity_id`, `name` et `notes` sont écrits ; les autres colonnes restent vides.
+  - Une fiche existante n'est jamais réécrite : l'aperçu la compte « déjà là », le journal aussi.
+- **`mentions_raretes`** : `[{ cle, rarity_id, molecule, marqueur_brut, type, commentaire, molecule_sur_le_site, a_regarder, etiquettes }]`.
+  - `cle` est unique : deux mentions à la même clé, erreur.
+  - `rarity_id` désigne une fiche existante ou créée par le même paquet ; sinon la mention est ignorée et l'aperçu le dit.
+  - `molecule_sur_le_site` vaut « molecules:<id> » ou rien. L'identifiant est vérifié : une molécule absente, ou une valeur illisible, laisse la mention « à relier », et l'aperçu le dit.
+  - `etiquettes` est une liste (ou un texte coupé aux virgules), écrite en JSON. Les étiquettes du paquet marquent les bases tirées de l'archive Notion de Ted : l'import les garde telles quelles.
+  - Un réimport suit la règle des énoncés : une mention aux mêmes valeurs est « inchangée » ; une mention modifiée est « remplacée », après copie de la ligne entière dans `archive_valeurs`. La provenance d'une mention remplacée n'est pas réécrite.
+
+Rien d'autre ne change dans l'import : les entrées, les documents, les énoncés, les termes et les lieux-périodes suivent les règles du lot L2.
+
+### La migration et son retour
+
+`2026-12-21-lot-n4d-raretes.sql` n'écrit aucune donnée. Elle se joue après celle du lot N4 (`2026-12-20-lot-n4-relations.sql`, déjà jouée le 20.12) et se rejoue sans effet.
+
+1. **`rarete_molecules`** : `id`, `cle` (unique), `aromatic_rarity_id`, `molecule_id` (vide : « à relier »), `molecule_texte`, `marqueur_brut`, `type`, `commentaire`, `a_regarder`, `etiquettes` (JSON), `provenance` ENUM('V','N','L','B','H','P','D') NOT NULL DEFAULT 'N', `import_id`, `cree_le`, `modifie_le`. Index sur la fiche et sur la molécule. Pas de clé étrangère, comme au lot L2 : les deux références sont dans `deploy/nettoyage/references.json`.
+2. **`raretes_masquees`**, sur le modèle de `plantes_masquees` : `aromatic_rarity_id` (clé), `raison`, `origine`, `masquee_le`. Le mécanisme existant ne convenait pas : `server/db/fichesMasquees.ts` ne couvre que `bibliography_entries`. La table est vide après la migration. C'est l'import qui y écrit une ligne pour chaque fiche qu'il crée (raison « fiche à compléter »), dans la même transaction.
+3. **La vue `relations`, recréée** : les branches du lot N4, inchangées, plus une à la fin. Elle donne `a_type` « rareté », `a_id` = l'id de la fiche, `relation` « mentionne », `b_type` « molécule », `b_id` = `molecule_id`, la provenance de la colonne (avec la même collation `utf8mb4_bin` que les autres branches), `table_origine` « rarete_molecules ». Seules les mentions reliées à une molécule y entrent.
+
+**Le retour** (`…-retour.sql`) remet la vue du lot N4, puis supprime les deux tables avec leur contenu : il faut exporter d'abord. Les fiches `aromatic_rarities` créées par l'import restent ; sans `raretes_masquees`, elles redeviennent publiques. Le journal de l'import (action « cree », objet « rarete ») les retrouve.
+
+`references.json` : trois références de plus, toutes en catégorie « travail », action « compter » : `rarete_molecules.aromatic_rarity_id` → `aromatic_rarities`, `rarete_molecules.molecule_id` → `molecules`, `raretes_masquees.aromatic_rarity_id` → `aromatic_rarities`. Une fusion de molécules (lot N2) redirige donc aussi les mentions, et le contrôle d'intégrité compte celles qui désignent une fiche absente.
+
+### Qui voit quoi
+
+- **Un visiteur** ne voit ni les six fiches créées, ni aucune mention :
+  - `research.getAromaticRarities` et `research.getAromaticRarityById` excluent dans le SQL les fiches de `raretes_masquees` (`server/db/raretesMasquees.ts`), listes et comptes compris. L'adresse d'une fiche cachée affiche « Matière première non trouvée ». Sans la table, rien n'est caché ;
+  - `relations.voisins` exclut désormais, pour un visiteur, tout lien de provenance N, et plus seulement les liens dont l'autre bout est d'un type réservé (énoncé, document, lieu-période). Les seuls liens N étaient jusqu'ici ceux des énoncés et des documents, déjà exclus : rien d'autre ne disparaît ;
+  - `rarete_molecules` est une table réservée (`server/test-support/champs-sensibles.ts`) : aucune procédure publique ne la lit.
+- **Un administrateur** voit tout :
+  - dans la liste `/matieres-premieres-rares` et sur la fiche, le badge « Fiche à compléter » (le serveur ne rend `masquee` qu'à lui) ;
+  - sur la fiche d'une rareté, la section « Mentions de molécules (notes de Ted) ». Elle montre la molécule reliée (avec un lien vers sa fiche) ou le nom écrit et « à relier », le type, le commentaire, et le sigle N. Elle lit `sourcesTed.mentionsRarete`, une `adminProcedure`, que la page n'appelle que pour un administrateur ;
+  - dans « Liens et provenance » d'une molécule, « Fiches RAR qui la mentionnent (notes de Ted) ».
+- **Il n'y a pas encore de page pour compléter une fiche RAR ou la rendre publique** (voir « Ce qui reste ouvert »).
+
+### L'aperçu de l'import
+
+La page `/admin/sources/import` montre, en plus de ce qu'elle montrait :
+- **Entrées** : « dont décrites, inchangées » et « dont décrites, remplacées (archivées) ». C'est ce que dit le paquet d'une Entrée déjà décrite par un import précédent.
+- **Fiches RAR** : dans le paquet, à créer, déjà là, ignorées ; puis la liste, une ligne par fiche.
+- **Mentions de molécules** : dans le paquet, nouvelles, remplacées, inchangées, ignorées (fiche RAR inconnue) ; reliées à une molécule, à relier (comptées sur les mentions non ignorées). Puis la liste des mentions qui changent.
+- Une note dit que les fiches RAR créées restent cachées du site public.
+
+Si la migration n'a pas été jouée et que le paquet porte des fiches RAR ou des mentions, l'aperçu affiche une erreur (« tables rarete_molecules et raretes_masquees absentes : jouer d'abord la migration… ») et « Appliquer » refuse. Un paquet sans ces sections s'importe comme avant, migration jouée ou non.
+
+L'application écrit les fiches et les mentions après les énoncés, dans la même transaction que le reste, avec une ligne de journal pour chacune : « nouveau », « déjà là », « remplacé », « ignoré ». Les mentions inchangées entrent dans la ligne « inchangé » du journal.
+
+### Après l'import : les deux générateurs, sans code nouveau
+
+Le paquet ne pose aucun lien entre un énoncé et une fiche. Les indices sont dans `sujet_sur_le_site` et `objet_sur_le_site`. Le bouton « Proposer les rapprochements » (lot L2) et `n4c-propositions.mjs` (lot N4c) en tirent des propositions P. Un test le vérifie (`server/sources-n4d-base.test.ts`) : un énoncé importé avec un QID Wikidata dans « sujet sur le site » reçoit, par le générateur du lot L2, la proposition de la plante qui porte ce QID (méthode « identifiant Wikidata », statut « Candidate »).
+
+### Commit par commit
+
+| Commit | Ce qui est fait | Vérification et résultat |
+|---|---|---|
+| `4224210` | **Les tests d'abord.** Paquet inventé `paquetN4d` ; `server/sources-paquet-n4d.test.ts` (13 cas sans base) et `server/sources-n4d-base.test.ts` (10 cas sur base, ajoutée à `DB_DEPENDENT_TESTS` et à `pnpm test:sources`). `rarete_molecules` entre dans les tables réservées et dans le compte de `server/relations-voisins.test.ts`. | Avant le code : 13 sur 13 et 10 sur 10 échouent. |
+| `9cd7eb1` | **Le test de la migration d'abord** (`server/sources-n4d-migration.test.ts`, 7 cas, sans base) : colonnes, index, aucune donnée écrite, la vue du lot N4 plus une branche, le retour, le schéma Drizzle. | Échoue sans les fichiers. |
+| `9cf0a31` | La migration et son retour ; `drizzle/schema-modules/raretes.ts` ; la carte des références (`aromatic_rarities` devient une cible) ; `references.json` (212 références, 3 de plus) et `docs/donnees/carte-des-references.md` refaits. | 7 sur 7 ; les tests des migrations N4 et L2 restent verts (24 sur 24). Jouée deux fois, retour joué deux fois, rejouée, sur MySQL 8 et sur TiDB 8.5 : sans erreur, et la vue a les mêmes lignes sur les deux bases. |
+| `bb24701` | `.gitignore` : `paquet-n4*.json`, `notion/lot-n4*/`, vérifiés par `server/sources-donnees-reelles.test.ts`. Le commentaire de la migration ne cite plus le nom du format, que ce test refuse hors du code de lecture. | `sources-donnees-reelles` vert. |
+| `e21c05b` | Qui voit quoi : `server/db/raretesMasquees.ts`, le filtre des deux lectures publiques, `server/sources/raretes.ts`, `sourcesTed.mentionsRarete`, `relations.voisins` (N exclu pour un visiteur, nom d'une rareté), libellés de `shared/relations.ts`. | Vérifié avec le commit suivant : les cas sur base demandent l'import. |
+| `29447a8` | Le format 2 (`server/sources/paquet.ts`) et l'import des fiches et des mentions (`server/sources/import.ts`). Le test sans base attendait une mauvaise valeur d'identifiant (503 au lieu de 502, la troisième mention créée) : corrigé dans ce commit, et dit dans son message. | Sans base : 28 sur 28 (avec la suite du format 1). Sur base : 10 sur 10 sur MySQL 8, 10 sur 10 sur TiDB 8.5. `relations-voisins`, `sources-import-base`, `sources-rapprochements-base`, `sources-doi-titre-base`, `fiches-masquees` : 48 sur 48. |
+| `7ac3a16` | L'interface : l'aperçu de l'import, le badge « Fiche à compléter », la section des mentions (`client/src/components/MentionsDeRarete.tsx`). | `pnpm check` sans erreur ; vérification complète : 27 erreurs, les mêmes que sur `main` ; tests de garde (accès réservé, champs sensibles, liens internes, administration) : 49 sur 49. |
+| `91da227` | **Test d'abord** : le garde-fou de la provenance (lot N4b) suit aussi `rarete_molecules`. | Échoue : l'import écrivait les mentions par une fonction générique que le garde-fou ne lit pas. |
+| `7bbc501` | L'import écrit les mentions par un `INSERT` qui nomme ses colonnes et pose `PROVENANCE_DE_L_ECRITURE.notesDeTed`. Rien ne change dans ce qui est écrit. | `provenance-ecritures` et la suite sans base : 18 sur 18. Sur base : 10 sur 10 sur MySQL 8 et sur TiDB 8.5. **`pnpm check` n'a pas été relancé après ce commit**, et il échouait : 7 erreurs TS2339 dans `server/sources/import.ts`. Le travail « TypeScript Check » de la pull request l'a relevé ; corrigé plus bas. |
+| `97604d6` | `docs/donnees/tables-lues-par-main.tsv` et `docs/admin/procedures-publiques.tsv` refaits. | `pnpm tables-lues` ; `pnpm inventaire:procedures` sur la base de test (une ligne de plus : `sourcesTed.mentionsRarete`, réservée). |
+| `e644420` | Cette section, `CLAUDE.md`. | — |
+| (ce commit) | **Correctif de types.** Les valeurs d'une mention sont typées `Ligne` : l'étalement d'un objet à clés libres perdait ses champs pour TypeScript. Rien ne change à l'exécution. Ce rapport est corrigé là où il disait `pnpm check` « sans erreur ». | `pnpm check` : 7 erreurs avant, aucune après. Vérification complète : 27 erreurs, celles de `main`. `pnpm test` : 2 472 réussis, 1 ignoré. Suite N4d sur base : 10 sur 10 sur MySQL 8 et sur TiDB 8.5. |
+
+### Vérifications de fin
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` (sans base) | 200 fichiers ; 2 472 tests réussis, 1 ignoré. |
+| `pnpm test:sources` (MySQL 8, base de test de la session) | 9 fichiers, 68 sur 68. |
+| `server/sources-n4d-base.test.ts` sur TiDB 8.5 | 10 sur 10. |
+| `pnpm check` | Sans erreur depuis le correctif de types (dernier commit). Avant lui, 7 erreurs dans `server/sources/import.ts`, venues de `7bbc501`. |
+| Vérification de types complète (client compris) | 27 erreurs, les mêmes que sur `main`, aucune dans les fichiers du lot. |
+| `pnpm build:standalone` | Réussie. |
+| `pnpm test:db:load` sur une base neuve | Les six migrations jouées, celle du lot N4d comprise ; la vue répond ; les deux tables sont vides. |
+| `pnpm carte-des-references --verifier`, `pnpm tables-lues` | À jour. |
+| `pnpm test:standalone` (garde-fou, Chromium, base de test MySQL 8) | 2 fichiers, 163 sur 163 : chaque lecture publique, chaque page gardée (les deux pages des raretés comprises), et la garde des 141 pages `/admin` sans session, avec un compte ordinaire et avec un administrateur. |
+
+### Attendu à l'aperçu, face à la vraie base
+
+Ce rapport ne mesure ni le paquet ni la vraie base : l'aperçu de Ted est cette mesure. Ce que chaque chiffre attendu devient sur la page :
+
+| Attendu (Cowork, sauvegarde du 20.12) | Sur la page d'import |
+|---|---|
+| Entrées : 51, dont 40 inchangées et 11 fiches à créer | « Entrées » : dans le paquet 51 ; déjà sur le site 40 ; dont décrites, inchangées 40 ; dont décrites, remplacées 0 ; nouvelles fiches 11 |
+| Documents : 30, dont 25 inchangés et 5 à créer | « Documents » : 30 ; nouveaux 5 ; remplacés 0 ; inchangés 25 |
+| Énoncés : 104 à créer | « Énoncés » : nouveaux 104 |
+| Liens : au plus 43 document ↔ Entrée, 18 énoncé ↔ document, 35 énoncé ↔ Entrée | « Liens nouveaux » : les trois lignes |
+| Fiches RAR : 6 à créer, 0 déjà là | « Fiches RAR » : dans le paquet 6 ; à créer 6 ; déjà là 0 ; ignorées 0 |
+| Mentions : 132 à créer, dont 100 reliées et 32 à relier | « Mentions de molécules » : nouvelles 132 ; reliées 100 ; à relier 32 ; ignorées 0 |
+| 77 dates de vérification « mois année », gardées en texte | Dans « Conflits et remarques », 77 lignes « énoncé » : « date de vérification « … » illisible : gardée en texte ». Ce ne sont pas des erreurs : la date est gardée dans `date_verification_texte`. |
+
+**Un document ou une Entrée « remplacés » serait un écart** : Ted le montre à Cowork avant d'appliquer, comme le brief le demande. De même pour :
+- une ligne « molecules:N : aucune fiche ; à relier » de plus que prévu ;
+- une fiche RAR « déjà là » ;
+- un avertissement « clés ignorées » : le paquet porterait une clé que le format 2 ne connaît pas.
+
+**Pourquoi la vraie base peut différer :**
+- Une molécule désignée par « molecules:<id> » peut avoir été absorbée depuis la sauvegarde par une fusion des lots N2 à N4. Son identifiant n'existe plus : la mention reste « à relier », l'aperçu le signale, et Ted peut la relier ensuite.
+- Une Entrée décrite par le lot de départ et relue depuis dans `/admin/sources` peut apparaître « remplacée » si la relecture a changé une valeur que le paquet porte aussi.
+
+### Ce qui n'a pas pu être vérifié
+
+- **Les chiffres attendus** : le paquet reste sur le Mac de Ted, et il n'y a pas de vraie donnée ici. Seul son aperçu les mesure.
+- **Le nom exact des clés du paquet réel.** Les tests suivent les noms du brief. Si le paquet en emploie d'autres, l'aperçu le dira (« clés ignorées »), sans rien écrire de faux.
+- **Les pages des raretés avec une fiche cachée, dans Chromium.** Le garde-fou ouvre les deux pages, mais la base de test n'a pas de fiche cachée : le filtre et la mention de l'administration sont vérifiés par les tests sur base (procédures appelées en visiteur et en administrateur), pas à l'écran.
+
+### Ce qui reste ouvert, relevé hors périmètre (non corrigé)
+
+- **Aucune page ne complète ni ne publie une fiche RAR.** La fiche cachée ne sort de `raretes_masquees` que par une écriture hors de l'interface. Le lot qui ouvrira la complétion devra passer par un script (`--liste`, `--appliquer`, archive), comme `n3-masquer.mjs` pour les plantes.
+- **Une fiche RAR sans catégorie ni rareté** affiche, en administration, deux badges vides sur sa page. C'est le cas des six fiches créées. Non corrigé : seul un administrateur les voit, et les compléter les remplit.
+- **`docs/donnees/tables-lues-par-main.tsv` ne voit pas les écritures faites par une fonction générique** (`inserer(conn, "<table>", …)` de l'import) : la création d'une fiche `aromatic_rarities` par l'import n'y figure pas comme écriture. C'était déjà le cas des tables du lot L2.
+- **`aromatic_rarities` est désormais une cible de la carte des références.** Le contrôle d'intégrité y cherche donc aussi les noms de fiches de test. Aucune n'est attendue ; s'il en trouve, il les signale sans rien écrire.
+- **`inventaire:procedures` relève trois appels du client à des procédures qui n'existent pas** (`bibliography.generateBulkCitations`, `importMolecules`, `importPlants`), sans lien avec ce lot.
+
+### Requêtes à rejouer sur une copie de la vraie base
+
+Avant la migration : aucune des six fiches ne doit exister.
+
+```sql
+SELECT id, rarity_id, name FROM aromatic_rarities
+ WHERE rarity_id IN ('RAR-340', 'RAR-341', 'RAR-342', 'RAR-343', 'RAR-344', 'RAR-345');
+-- attendu : aucune ligne (sinon l'aperçu dira « déjà là »)
+```
+
+Après la migration, avant l'import : la vue garde son compte, les tables sont vides.
+
+```sql
+SELECT COUNT(*) FROM relations;               -- le même nombre qu'avant la migration
+SELECT COUNT(*) FROM rarete_molecules;        -- 0
+SELECT COUNT(*) FROM raretes_masquees;        -- 0
+```
+
+Après l'application :
+
+```sql
+SELECT COUNT(*) AS mentions, SUM(molecule_id IS NOT NULL) AS reliees, SUM(molecule_id IS NULL) AS a_relier,
+       SUM(provenance = 'N') AS en_n
+  FROM rarete_molecules;
+-- attendu : 132, 100, 32, 132
+
+SELECT r.rarity_id, m.raison, COUNT(rm.id) AS mentions
+  FROM raretes_masquees m
+  JOIN aromatic_rarities r ON r.id = m.aromatic_rarity_id
+  LEFT JOIN rarete_molecules rm ON rm.aromatic_rarity_id = r.id
+ GROUP BY r.rarity_id, m.raison
+ ORDER BY r.rarity_id;
+-- attendu : RAR-340 à RAR-345, raison « fiche à compléter »
+
+SELECT COUNT(*) FROM relations WHERE table_origine = 'rarete_molecules' COLLATE utf8mb4_bin;
+-- attendu : 100 (les mentions reliées)
+
+SELECT COUNT(*) FROM rarete_molecules rm LEFT JOIN molecules m ON m.id = rm.molecule_id
+ WHERE rm.molecule_id IS NOT NULL AND m.id IS NULL;
+-- attendu : 0 (une mention ne désigne jamais une molécule absente)
+
+SELECT action, objet, COUNT(*) FROM sources_import_journal
+ WHERE import_id = (SELECT MAX(id) FROM sources_imports)
+ GROUP BY action, objet ORDER BY objet, action;
+-- le journal de l'import : « cree rarete » 6, « cree mention » 132, etc.
+```
+
+Sans session, `/matieres-premieres-rares/RAR-340` doit afficher « Matière première non trouvée », et la liste `/matieres-premieres-rares` ne doit montrer aucune des six fiches.
+
+### Marche à suivre de Ted pour N4d
+
+**Ne pas lancer « Enrichir » dans `/admin`.**
+
+1. **La migration**, dans la console TiDB : le contenu de `deploy/schema/migrations/2026-12-21-lot-n4d-raretes.sql` (fichier à coller que Cowork prépare d'après la pull request). Elle se rejoue sans effet ; si elle s'arrête au milieu, la relancer en entier.
+2. **Fusionner la pull request** (après celle du lot N4c), puis attendre le déploiement.
+3. **Sur `/admin/sources/import`** : téléverser `notion/lot-n4d/paquet-n4d-2026-12-21.json` depuis le Mac. Lire l'aperçu, coller ses comptes à Cowork (le tableau « Attendu » ci-dessus), et ne rien appliquer si un document ou une Entrée est « remplacé ». Puis « Appliquer ».
+4. **Les deux générateurs de rapprochements**, l'un après l'autre :
+   - le bouton « Proposer les rapprochements » de `/admin/sources/rapprochements` ;
+   - dans le Shell de Render, `cd /app && node deploy/nettoyage/n4c-propositions.mjs`, lire la liste, puis la même commande avec `--appliquer`.
+5. **Les décisions**, dans `/admin/sources/rapprochements`, une à une.

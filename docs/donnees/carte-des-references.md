@@ -122,7 +122,7 @@ molécule ; elles seront redirigées au lot N2).
 
 Les colonnes sont écrites `table.colonne`.
 
-### Clés simples (174)
+### Clés simples (177)
 
 | Colonne | Fiche visée | NULL permis | Catégorie | N1 fait | Origine |
 |---|---|---|---|---|---|
@@ -242,6 +242,9 @@ Les colonnes sont écrites `table.colonne`.
 | `pyrfume_olfactory_descriptors.molecule_id` | molecules | non | liaison | retirer | nom de la colonne |
 | `pyrolysis_transformations.product_molecule_id` | molecules | oui | reference-facultative | signaler | nom de la colonne |
 | `pyrolysis_transformations.source_molecule_id` | molecules | oui | reference-facultative | signaler | nom de la colonne |
+| `rarete_molecules.aromatic_rarity_id` | aromatic_rarities | non | travail | compter | nom de la colonne |
+| `rarete_molecules.molecule_id` | molecules | oui | travail | compter | nom de la colonne |
+| `raretes_masquees.aromatic_rarity_id` | aromatic_rarities | non | travail | compter | nom de la colonne |
 | `raw_material_molecules.molecule_id` | molecules | non | liaison | retirer | clé étrangère du schéma |
 | `raw_material_molecules.raw_material_id` | raw_materials | non | liaison | retirer | clé étrangère du schéma |
 | `raw_material_plants.plant_id` | plants | non | liaison | retirer | nom de la colonne |

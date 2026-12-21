@@ -36,6 +36,10 @@
     "lieux_periodes": {
       "cle": "id",
       "nom": "nom"
+    },
+    "aromatic_rarities": {
+      "cle": "id",
+      "nom": "name"
     }
   },
   "journaux": {
@@ -62,7 +66,9 @@
       "lieux_periodes",
       "theme_axe",
       "rapprochements_proposes",
-      "plantes_masquees"
+      "plantes_masquees",
+      "rarete_molecules",
+      "raretes_masquees"
     ]
   },
   "codesInternes": [
@@ -1530,6 +1536,41 @@
       "categorie": "reference-facultative",
       "action": "signaler",
       "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "rarete_molecules",
+      "colonne": "aromatic_rarity_id",
+      "cible": "aromatic_rarities",
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "rarete_molecules",
+      "colonne": "molecule_id",
+      "cible": "molecules",
+      "nulle": true,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": "id",
+      "origine": "nom de la colonne"
+    },
+    {
+      "genre": "cle",
+      "table": "raretes_masquees",
+      "colonne": "aromatic_rarity_id",
+      "cible": "aromatic_rarities",
+      "nulle": false,
+      "categorie": "travail",
+      "action": "compter",
+      "ligne": [
+        "aromatic_rarity_id"
+      ],
       "origine": "nom de la colonne"
     },
     {

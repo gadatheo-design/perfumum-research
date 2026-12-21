@@ -119,6 +119,8 @@ describe("la vue relations", () => {
       "SELECT COUNT(*) AS n FROM enonce_entree_liens",
       "SELECT COUNT(*) AS n FROM enonce_document_liens",
       "SELECT COUNT(*) AS n FROM document_entree_liens",
+      // Lot N4d : les mentions de molécules des fiches RAR, reliées à une molécule.
+      "SELECT COUNT(*) AS n FROM rarete_molecules WHERE molecule_id IS NOT NULL",
     ];
     const { vue, somme } = await withMysqlConnection(async conn => {
       let s = 0;

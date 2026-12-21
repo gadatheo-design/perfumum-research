@@ -17,16 +17,29 @@
  *   document ; statut d'un énoncé changé sur le site) n'est pas écrasé ;
  * - un document n'est jamais public par défaut ;
  * - bibliography_entity_links n'est pas touchée.
+ *
+ * Lot N4d (format « perfumum-lot-notion/2 ») :
+ * - une fiche RAR absente d'aromatic_rarities y est créée (rarity_id, name, notes : rien
+ *   d'autre n'est inventé) et cachée du site public (raretes_masquees, « fiche à compléter ») ;
+ *   une fiche existante n'est JAMAIS réécrite (« déjà là ») ;
+ * - une mention de molécule (rarete_molecules, clé `cle`, provenance N) est créée, inchangée,
+ *   ou remplacée après archive, comme un énoncé ; reliée à la molécule que donne
+ *   « molecules:<id> » si elle existe, sinon « à relier » ; ignorée si sa fiche RAR n'existe
+ *   pas et n'est pas créée par le même paquet.
  */
 import { createHash } from "node:crypto";
 import type { PoolConnection, ResultSetHeader } from "mysql2/promise";
+import { PROVENANCE_DE_L_ECRITURE } from "../../shared/provenance";
+import { RAISON_FICHE_A_COMPLETER } from "../db/raretesMasquees";
 import {
+  cleDeRarete,
   empreinteDuTexte,
   lireAnnee,
   lireCoordonnees,
   lireDate,
   lirePaquet,
   normaliserDoi,
+  normaliserRarityId,
   normaliserTitre,
   STATUTS_ENONCE,
   type Paquet,
@@ -51,6 +64,14 @@ export type EtatBase = {
   liensEnonceDocument: Array<[number, number]>;
   /** [enonce_id, bibliography_entry_id] */
   liensEnonceEntree: Array<[number, number]>;
+  /** Lot N4d : les fiches RAR du site (lues quand le paquet porte les sections du format 2). */
+  raretes: Array<{ id: number; rarity_id: string; name: string | null }>;
+  /** Lot N4d : les mentions de molécules déjà importées (rarete_molecules). */
+  mentionsRaretes: Ligne[];
+  /** Lot N4d : parmi les molécules que désignent les mentions (« molecules:<id> »), celles qui existent. */
+  moleculesConnues: number[];
+  /** Lot N4d : faux sans les tables rarete_molecules et raretes_masquees (migration pas jouée). */
+  tablesN4d: boolean;
 };
 
 export const etatVide = (): EtatBase => ({
@@ -63,6 +84,10 @@ export const etatVide = (): EtatBase => ({
   liensDocumentEntree: [],
   liensEnonceDocument: [],
   liensEnonceEntree: [],
+  raretes: [],
+  mentionsRaretes: [],
+  moleculesConnues: [],
+  tablesN4d: true,
 });
 
 export type Conflit = { objet: string; cle: string; message: string };
@@ -97,6 +122,26 @@ export type PlanLigne = {
   valeurs: Ligne;
 };
 
+/** Lot N4d : une fiche RAR du paquet. « deja_la » : la fiche existe, elle n'est jamais réécrite. */
+export type PlanRarete = {
+  rarityId: string;
+  nom: string | null;
+  action: "cree" | "deja_la" | "ignore";
+  /** La fiche existante ; null pour une fiche à créer ou ignorée. */
+  ficheId: number | null;
+  /** Ce qui sera écrit (rarity_id, name, notes) ; null si rien ne l'est. */
+  valeurs: Ligne | null;
+};
+
+/** Lot N4d : une mention de molécule d'une fiche RAR. */
+export type PlanMention = PlanLigne & {
+  rarityId: string | null;
+  /** La fiche RAR existante ; null si elle est créée par ce paquet (ou inconnue). */
+  ficheId: number | null;
+  /** La molécule reliée ; null : « à relier ». */
+  moleculeId: number | null;
+};
+
 export type PlanImport = {
   entrees: PlanEntree[];
   entreesPresentes: PlanEntree[];
@@ -105,17 +150,33 @@ export type PlanImport = {
   enonces: (PlanLigne & { documents: string[]; entrees: string[] })[];
   termes: PlanLigne[];
   lieux: PlanLigne[];
+  raretes: PlanRarete[];
+  mentions: PlanMention[];
   liens: {
     documentEntree: Array<[string, string]>;
     enonceDocument: Array<[string, string]>;
     enonceEntree: Array<[string, string]>;
   };
   comptes: {
-    entrees: { total: number; presentes: number; nouvelles: number; parIdSite: number; parDoi: number; parTitre: number; parReunion: number; ignorees: number };
+    entrees: {
+      total: number;
+      presentes: number;
+      nouvelles: number;
+      parIdSite: number;
+      parDoi: number;
+      parTitre: number;
+      parReunion: number;
+      ignorees: number;
+      /** Ce que dit le paquet d'une Entrée déjà décrite (entrees_notion) : même valeurs, ou remplacé. */
+      inchangees: number;
+      remplacees: number;
+    };
     documents: Comptes;
     enonces: Comptes;
     termes: Comptes;
     lieux: Comptes;
+    raretes: { total: number; nouvelles: number; dejaLa: number; ignorees: number };
+    mentions: Comptes & { reliees: number; aRelier: number };
     liens: { documentEntree: number; enonceDocument: number; enonceEntree: number };
   };
   conflits: Conflit[];
@@ -139,7 +200,7 @@ function jsonCanonique(valeur: unknown): string {
 }
 
 const CHAMPS_JSON = new Set(["indices_origine", "etiquettes", "axes", "contextes", "molecules"]);
-const CHAMPS_NOMBRE = new Set(["latitude", "longitude", "annee", "annee_openalex", "debut_annee", "fin_annee"]);
+const CHAMPS_NOMBRE = new Set(["latitude", "longitude", "annee", "annee_openalex", "debut_annee", "fin_annee", "aromatic_rarity_id", "molecule_id"]);
 
 function memeValeur(champ: string, avant: unknown, apres: unknown): boolean {
   if (CHAMPS_JSON.has(champ)) {
@@ -329,6 +390,87 @@ function planifierEntrees(paquet: Paquet, etat: EtatBase, conflits: Conflit[], u
     });
   }
   return plans;
+}
+
+// ── Fiches RAR et mentions (lot N4d) ─────────────────────────────────────────
+
+/** « molecules:<id> » : l'identifiant ; null si vide ; « illisible » sinon. */
+export function lireMoleculeSurLeSite(valeur: string | null | undefined): number | null | "illisible" {
+  const texte = String(valeur ?? "").trim();
+  if (!texte) return null;
+  const lu = /^molecules\s*:\s*(\d{1,10})$/i.exec(texte);
+  return lu ? Number(lu[1]) : "illisible";
+}
+
+/** Le paquet porte-t-il des fiches RAR ou des mentions ? */
+const porteDesRaretes = (paquet: Paquet) => paquet.raretes.length > 0 || paquet.mentions_raretes.length > 0;
+
+/** Ce qui, dans la base, empêche d'importer ce paquet : les tables du lot N4d absentes. */
+export function erreursDeLaBase(paquet: Paquet, etat: EtatBase): string[] {
+  if (porteDesRaretes(paquet) && !etat.tablesN4d) {
+    return ["tables rarete_molecules et raretes_masquees absentes : jouer d'abord la migration 2026-12-21-lot-n4d-raretes.sql"];
+  }
+  return [];
+}
+
+function planifierRaretes(paquet: Paquet, etat: EtatBase, conflits: Conflit[]) {
+  const existantes = new Map(etat.raretes.map(r => [cleDeRarete(String(r.rarity_id)), r]));
+  const raretes: PlanRarete[] = paquet.raretes.map(r => {
+    const ignoree = (cle: string, message: string): PlanRarete => {
+      conflits.push({ objet: "rarete", cle, message });
+      return { rarityId: cle, nom: r.nom, action: "ignore", ficheId: null, valeurs: null };
+    };
+    const rarityId = normaliserRarityId(r.rarity_id);
+    if (!rarityId || rarityId.length > 20) return ignoree(r.rarity_id, `rarity_id « ${r.rarity_id} » illisible (attendu « RAR-nnn ») : ignorée`);
+    const existante = existantes.get(rarityId);
+    if (existante) return { rarityId, nom: r.nom, action: "deja_la", ficheId: Number(existante.id), valeurs: null };
+    if (!r.nom) return ignoree(rarityId, "fiche RAR sans nom : non créée");
+    return {
+      rarityId,
+      nom: r.nom,
+      action: "cree",
+      ficheId: null,
+      valeurs: { rarity_id: rarityId, name: borne(r.nom, 255, conflits, "rarete", rarityId, "nom"), notes: r.notes },
+    };
+  });
+
+  const creees = new Set(raretes.filter(r => r.action === "cree").map(r => r.rarityId));
+  const mentionsBase = new Map(etat.mentionsRaretes.map(m => [String(m.cle), m]));
+  const molecules = new Set(etat.moleculesConnues.map(Number));
+  const mentions: PlanMention[] = paquet.mentions_raretes.map(m => {
+    const conflit = (message: string) => conflits.push({ objet: "mention", cle: m.cle, message });
+    const rarityId = m.rarity_id ? cleDeRarete(m.rarity_id) : null;
+    const existante = rarityId ? existantes.get(rarityId) : undefined;
+    const ficheId = existante ? Number(existante.id) : null;
+    const libelle = `${rarityId ?? "?"} · ${m.molecule ?? "(sans nom)"}`.slice(0, 200);
+    const avant = mentionsBase.get(m.cle) ?? null;
+    const b = (v: string | null, n: number, champ: string) => borne(v, n, conflits, "mention", m.cle, champ);
+    const valeurs: Ligne = {
+      aromatic_rarity_id: ficheId,
+      molecule_id: null,
+      molecule_texte: b(m.molecule, 500, "molecule"),
+      marqueur_brut: m.marqueur_brut,
+      type: b(m.type, 100, "type"),
+      commentaire: m.commentaire,
+      a_regarder: m.a_regarder,
+      etiquettes: enJson(m.etiquettes),
+    };
+    const ignoree = (message: string): PlanMention => {
+      conflit(message);
+      return { cle: m.cle, libelle, action: "ignore", champs: [], avant, valeurs, rarityId, ficheId: null, moleculeId: null };
+    };
+    if (m.cle.length > 191) return ignoree(`clé de ${m.cle.length} caractères (191 au plus) : mention ignorée`);
+    if (!rarityId) return ignoree("sans rarity_id : mention ignorée");
+    if (!existante && !creees.has(rarityId)) return ignoree(`fiche RAR « ${rarityId} » inconnue : mention ignorée`);
+
+    const lu = lireMoleculeSurLeSite(m.molecule_sur_le_site);
+    if (lu === "illisible") conflit(`molécule sur le site « ${m.molecule_sur_le_site} » illisible (attendu « molecules:<id> ») : à relier`);
+    else if (lu !== null && !molecules.has(lu)) conflit(`molecules:${lu} : aucune fiche ; à relier`);
+    const moleculeId = typeof lu === "number" && molecules.has(lu) ? lu : null;
+    valeurs.molecule_id = moleculeId;
+    return { ...comparer(m.cle, libelle, avant ?? undefined, valeurs), rarityId, ficheId, moleculeId };
+  });
+  return { raretes, mentions };
 }
 
 // ── Plan complet ─────────────────────────────────────────────────────────────
@@ -544,6 +686,10 @@ export function planifierImport(paquet: Paquet, etat: EtatBase, options: Options
     }
   }
 
+  // Fiches RAR et mentions (lot N4d)
+  const { raretes, mentions } = planifierRaretes(paquet, etat, conflits);
+  const mentionsEcrites = mentions.filter(m => m.action !== "ignore");
+
   const presentes = entrees.filter(e => e.ficheId !== null && !e.aliasDe);
   const nouvelles = entrees.filter(e => e.creer);
   return {
@@ -554,6 +700,8 @@ export function planifierImport(paquet: Paquet, etat: EtatBase, options: Options
     enonces,
     termes,
     lieux,
+    raretes,
+    mentions,
     liens,
     comptes: {
       entrees: {
@@ -565,11 +713,24 @@ export function planifierImport(paquet: Paquet, etat: EtatBase, options: Options
         parTitre: presentes.filter(e => e.par === "titre").length,
         parReunion: presentes.filter(e => e.par === "réunion").length,
         ignorees: entrees.filter(e => e.ficheId === null && !e.creer && !e.aliasDe).length,
+        inchangees: entrees.filter(e => e.notionAction === "inchange").length,
+        remplacees: entrees.filter(e => e.notionAction === "remplace").length,
       },
       documents: compter(documents),
       enonces: compter(enonces),
       termes: compter(termes),
       lieux: compter(lieux),
+      raretes: {
+        total: raretes.length,
+        nouvelles: raretes.filter(r => r.action === "cree").length,
+        dejaLa: raretes.filter(r => r.action === "deja_la").length,
+        ignorees: raretes.filter(r => r.action === "ignore").length,
+      },
+      mentions: {
+        ...compter(mentions),
+        reliees: mentionsEcrites.filter(m => m.moleculeId !== null).length,
+        aRelier: mentionsEcrites.filter(m => m.moleculeId === null).length,
+      },
       liens: {
         documentEntree: liens.documentEntree.length,
         enonceDocument: liens.enonceDocument.length,
@@ -589,8 +750,38 @@ async function lignes(conn: PoolConnection, sql: string, params: unknown[] = [])
 
 const paires = (rows: Ligne[], a: string, b: string) => rows.map(r => [Number(r[a]), Number(r[b])] as [number, number]);
 
-export async function lireEtatBase(conn: PoolConnection): Promise<EtatBase> {
+function tableAbsente(error: unknown): boolean {
+  const e = error as { code?: string; errno?: number };
+  return e?.code === "ER_NO_SUCH_TABLE" || e?.errno === 1146;
+}
+
+/** Lot N4d : les fiches RAR, les mentions déjà importées, les molécules que désignent les mentions. */
+async function lireEtatRaretes(conn: PoolConnection, paquet: Paquet): Promise<Pick<EtatBase, "raretes" | "mentionsRaretes" | "moleculesConnues" | "tablesN4d">> {
+  let mentionsRaretes: Ligne[];
+  try {
+    mentionsRaretes = await lignes(conn, "SELECT * FROM rarete_molecules");
+    await conn.query("SELECT 1 FROM raretes_masquees LIMIT 0");
+  } catch (error) {
+    if (tableAbsente(error)) return { raretes: [], mentionsRaretes: [], moleculesConnues: [], tablesN4d: false };
+    throw error;
+  }
+  const raretes = (await lignes(conn, "SELECT id, rarity_id, name FROM aromatic_rarities")).map(r => ({
+    id: Number(r.id),
+    rarity_id: String(r.rarity_id),
+    name: r.name == null ? null : String(r.name),
+  }));
+  const ids = [
+    ...new Set(paquet.mentions_raretes.map(m => lireMoleculeSurLeSite(m.molecule_sur_le_site)).filter((v): v is number => typeof v === "number")),
+  ];
+  const moleculesConnues = ids.length ? (await lignes(conn, "SELECT id FROM molecules WHERE id IN (?)", [ids])).map(r => Number(r.id)) : [];
+  return { raretes, mentionsRaretes, moleculesConnues, tablesN4d: true };
+}
+
+/** L'état de la base que lit le plan ; les tables du lot N4d seulement si le paquet porte ses sections. */
+export async function lireEtatBase(conn: PoolConnection, paquet?: Paquet): Promise<EtatBase> {
+  const raretes = paquet && porteDesRaretes(paquet) ? await lireEtatRaretes(conn, paquet) : { raretes: [], mentionsRaretes: [], moleculesConnues: [], tablesN4d: true };
   return {
+    ...raretes,
     fiches: (await lignes(conn, "SELECT id, doi, title FROM bibliography_entries")) as Fiche[],
     entreesNotion: await lignes(conn, "SELECT * FROM entrees_notion"),
     documents: await lignes(conn, "SELECT * FROM documents_travail"),
@@ -652,6 +843,16 @@ function resumerPlan(plan: PlanImport) {
     })),
     termes: plan.termes.map(t => ({ cle: t.cle, titre: t.libelle, action: t.action, champs: t.champs })),
     lieux: plan.lieux.map(l => ({ cle: l.cle, nom: l.libelle, action: l.action, champs: l.champs })),
+    raretes: plan.raretes.map(r => ({ rarityId: r.rarityId, nom: r.nom, action: r.action, ficheId: r.ficheId })),
+    mentions: plan.mentions.map(m => ({
+      cle: m.cle,
+      rarityId: m.rarityId,
+      molecule: (m.valeurs.molecule_texte as string | null) ?? null,
+      moleculeId: m.moleculeId,
+      type: (m.valeurs.type as string | null) ?? null,
+      action: m.action,
+      champs: m.champs,
+    })),
     conflits: plan.conflits,
   };
 }
@@ -661,13 +862,22 @@ export async function apercuImport(conn: PoolConnection, texte: string, options:
   const { paquet, erreurs, avertissements } = lirePaquet(texte);
   if (!paquet || erreurs.length) {
     const vide = planifierImport(
-      { format: "", cree_le: null, origine: null, entrees: [], documents: [], enonces: [], termes: [], lieux_periodes: [] },
+      { format: "", cree_le: null, origine: null, entrees: [], documents: [], enonces: [], termes: [], lieux_periodes: [], raretes: [], mentions_raretes: [] },
       etatVide()
     );
     return { ...resumerPlan(vide), empreinte, format: paquet?.format ?? null, creeLe: paquet?.cree_le ?? null, origine: paquet?.origine ?? null, erreurs, avertissements };
   }
-  const plan = planifierImport(paquet, await lireEtatBase(conn), options);
-  return { ...resumerPlan(plan), empreinte, format: paquet.format, creeLe: paquet.cree_le, origine: paquet.origine, erreurs, avertissements };
+  const etat = await lireEtatBase(conn, paquet);
+  const plan = planifierImport(paquet, etat, options);
+  return {
+    ...resumerPlan(plan),
+    empreinte,
+    format: paquet.format,
+    creeLe: paquet.cree_le,
+    origine: paquet.origine,
+    erreurs: [...erreurs, ...erreursDeLaBase(paquet, etat)],
+    avertissements,
+  };
 }
 
 // ── Application ──────────────────────────────────────────────────────────────
@@ -742,7 +952,10 @@ export async function appliquerImport(
   const paquetOrigine = paquet.origine?.slice(0, 255) ?? null;
   await conn.beginTransaction();
   try {
-    const plan = planifierImport(paquet, await lireEtatBase(conn), { userId: options.userId });
+    const etat = await lireEtatBase(conn, paquet);
+    const erreursBase = erreursDeLaBase(paquet, etat);
+    if (erreursBase.length) throw new PaquetIllisible(`Paquet refusé : ${erreursBase.join(" ; ")}`);
+    const plan = planifierImport(paquet, etat, { userId: options.userId });
     const importId = await inserer(conn, "sources_imports", {
       empreinte,
       format: paquet.format,
@@ -844,6 +1057,64 @@ export async function appliquerImport(
       }
     }
 
+    // Fiches RAR et mentions de molécules (lot N4d). Une fiche créée est cachée du site public
+    // jusqu'à ce que Ted la complète ; une fiche existante n'est jamais réécrite.
+    const rareteParId = new Map<string, number>();
+    for (const r of plan.raretes) {
+      if (r.action === "cree" && r.valeurs) {
+        const id = await inserer(conn, "aromatic_rarities", r.valeurs);
+        await conn.query("INSERT INTO raretes_masquees (aromatic_rarity_id, raison, origine) VALUES (?, ?, ?)", [
+          id,
+          RAISON_FICHE_A_COMPLETER,
+          origine.slice(0, 100),
+        ]);
+        rareteParId.set(r.rarityId, id);
+        noter("cree", "rarete", r.rarityId, `aromatic_rarities n° ${id} : ${r.nom ?? ""} ; cachée du site public (${RAISON_FICHE_A_COMPLETER})`.slice(0, 1000));
+      } else if (r.action === "deja_la" && r.ficheId !== null) {
+        rareteParId.set(r.rarityId, r.ficheId);
+        noter("deja_la", "rarete", r.rarityId, `aromatic_rarities n° ${r.ficheId} : fiche existante, non réécrite`);
+      } else if (r.action === "ignore") {
+        noter("ignore", "rarete", r.rarityId, "non créée (voir les conflits)");
+      }
+    }
+    for (const m of plan.mentions) {
+      const ficheId = m.ficheId ?? (m.rarityId ? rareteParId.get(m.rarityId) : undefined);
+      if (m.action === "ignore" || ficheId === undefined) {
+        noter("ignore", "mention", m.cle, m.rarityId ? `fiche RAR « ${m.rarityId} » inconnue` : "sans fiche RAR");
+        continue;
+      }
+      const valeurs: Ligne = { ...m.valeurs, aromatic_rarity_id: ficheId };
+      const molecule = m.moleculeId !== null ? `molécule n° ${m.moleculeId}` : "à relier";
+      if (m.action === "cree") {
+        // Une mention est une note de Ted : provenance N (lot N4b, server/provenance-ecritures.test.ts).
+        await conn.query(
+          `INSERT INTO rarete_molecules
+             (cle, aromatic_rarity_id, molecule_id, molecule_texte, marqueur_brut, type, commentaire, a_regarder, etiquettes, provenance, import_id)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            m.cle,
+            valeurs.aromatic_rarity_id,
+            valeurs.molecule_id,
+            valeurs.molecule_texte,
+            valeurs.marqueur_brut,
+            valeurs.type,
+            valeurs.commentaire,
+            valeurs.a_regarder,
+            valeurs.etiquettes,
+            PROVENANCE_DE_L_ECRITURE.notesDeTed,
+            importId,
+          ]
+        );
+        noter("cree", "mention", m.cle, `${m.rarityId} : ${molecule}`);
+      } else if (m.action === "remplace" && m.avant) {
+        const id = Number(m.avant.id);
+        await archiverLigne(conn, "rarete_molecules", id, `import : ${m.champs.join(", ")}`, origine, importId, m.cle);
+        // La provenance n'est pas réécrite : une mise à jour ne la change pas (lot N4b).
+        await mettreAJour(conn, "rarete_molecules", id, { ...valeurs, import_id: importId });
+        noter("remplace", "mention", m.cle, `${m.champs.join(", ")} (${molecule})`);
+      }
+    }
+
     // Liens nouveaux
     const resoudre = <A, B>(liste: Array<[string, string]>, a: (k: string) => A | undefined, b: (k: string) => B | undefined) =>
       liste.flatMap(([x, y]) => {
@@ -867,6 +1138,7 @@ export async function appliquerImport(
       plan.enonces.filter(e => e.action === "inchange").length +
       plan.termes.filter(t => t.action === "inchange").length +
       plan.lieux.filter(l => l.action === "inchange").length +
+      plan.mentions.filter(m => m.action === "inchange").length +
       plan.entrees.filter(e => e.notionAction === "inchange").length;
     if (inchanges) noter("inchange", "tout", null, `${inchanges} ligne(s) déjà à jour, non réécrites`);
 

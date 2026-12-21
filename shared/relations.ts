@@ -98,6 +98,9 @@ const LIBELLES: Record<string, string> = {
   "porte_sur:entrant:énoncé": "Énoncés des notes de Ted",
   "s_appuie_sur:entrant:énoncé": "Énoncés qui s'appuient sur cet article",
   "analyse:entrant:document": "Documents de travail qui l'analysent",
+  // Lot N4d : les mentions de molécules des fiches RAR (notes de Ted, administration seulement).
+  "mentionne:entrant:rareté": "Fiches RAR qui la mentionnent (notes de Ted)",
+  "mentionne:sortant:molécule": "Molécules mentionnées (notes de Ted)",
 };
 
 /** Le libellé d'un groupe ; « relation (type) » pour un groupe sans libellé. */
@@ -120,4 +123,5 @@ export const ORDRE_DES_RELATIONS = [
   "porte_sur",
   "s_appuie_sur",
   "analyse",
+  "mentionne",
 ] as const;

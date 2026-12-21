@@ -50,4 +50,5 @@ export * from "./schema-modules/shadow-tables";
 export * from "./schema-modules/sources-ted";
 export * from "./schema-modules/litterature";
 export * from "./schema-modules/nettoyage";
+export * from "./schema-modules/raretes";
 export * from "./schema-modules/_relations";
