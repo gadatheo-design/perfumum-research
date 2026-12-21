@@ -37,6 +37,8 @@ interface AromaticRarity {
   references: string;
   temporal_behavior: string;
   industrial_products: string;
+  /** Lot N4d : fiche cachée du site public (« fiche à compléter ») ; rendu à un administrateur seulement. */
+  masquee: boolean;
 }
 
 export default function AromaticRarities() {
@@ -61,6 +63,7 @@ export default function AromaticRarities() {
     references: r.references || '',
     temporal_behavior: r.temporal_behavior || '',
     industrial_products: r.industrial_products || '',
+    masquee: Boolean(r.masquee),
   }));
 
   // Extraire les catégories et rareté uniques
@@ -302,6 +305,16 @@ export default function AromaticRarities() {
                     <div className="flex-1">
                       <CardTitle className="text-lg">{material.name}</CardTitle>
                       <p className="text-xs text-muted-foreground mt-1">{material.id}</p>
+                      {material.masquee && (
+                        <Badge
+                          variant="outline"
+                          className="mt-2 border-amber-500 text-amber-800 bg-amber-50"
+                          title="Cachée du site public jusqu'à ce qu'elle soit complétée"
+                          data-fiche-a-completer="oui"
+                        >
+                          Fiche à compléter
+                        </Badge>
+                      )}
                     </div>
                     <div className={`flex items-center gap-1 ${getRarityColor(material.rarity_regime)}`}>
                       {getRarityIcon(material.rarity_regime)}

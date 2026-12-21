@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { trpc } from '@/lib/trpc';
 import { TabErrorBoundary } from "@/components/TabErrorBoundary";
+import { MentionsDeRarete } from "@/components/MentionsDeRarete";
 
 export default function AromaticRarityDetailPage() {
   const [match, params] = useRoute('/matieres-premieres-rares/:id');
@@ -205,6 +206,17 @@ export default function AromaticRarityDetailPage() {
 
           {/* Badges de catégorie et rareté */}
           <div className="flex flex-wrap gap-2 mb-4">
+            {/* Lot N4d : `masquee` n'est rendu qu'à un administrateur (fiche cachée du site public). */}
+            {raw?.masquee ? (
+              <Badge
+                variant="outline"
+                className="border-amber-500 text-amber-800 bg-amber-50"
+                title="Cachée du site public jusqu'à ce qu'elle soit complétée"
+                data-fiche-a-completer="oui"
+              >
+                Fiche à compléter — cachée du site public
+              </Badge>
+            ) : null}
             <Badge variant="outline">{material.category}</Badge>
             <Badge className={`border ${rarityColor[material.rarity] || 'bg-gray-100 text-gray-800'}`}>
               {material.rarity}
@@ -222,6 +234,9 @@ export default function AromaticRarityDetailPage() {
             <p className="text-slate-700 leading-relaxed text-lg">{material.description}</p>
           )}
         </div>
+
+        {/* Lot N4d : les mentions de molécules des notes de Ted, en administration seulement. */}
+        <MentionsDeRarete rarityId={material.id} />
 
         {/* Onglets */}
         <Tabs defaultValue="overview" className="mb-8">

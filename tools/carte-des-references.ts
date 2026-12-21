@@ -35,6 +35,9 @@ export const CIBLES: Record<string, { cle: string; nom: string }> = {
   // Lot N4 (décision 6) : un lieu-période peut en contenir un autre (lieux_periodes.parent_id).
   // La table reste une table de travail du lot L2 : ce qui la désigne est compté, jamais retiré.
   lieux_periodes: { cle: "id", nom: "nom" },
+  // Lot N4d : les fiches RAR, que désignent leurs mentions de molécules (rarete_molecules) et
+  // leurs masques (raretes_masquees), deux tables de travail : ce qui les désigne est compté.
+  aromatic_rarities: { cle: "id", nom: "name" },
 };
 
 /** Journaux : comptés à part, jamais modifiés. */
@@ -61,6 +64,8 @@ const TRAVAIL_TABLES = [
   "theme_axe",
   "rapprochements_proposes",
   "plantes_masquees",
+  "rarete_molecules",
+  "raretes_masquees",
 ];
 
 /** Colonnes qui portent un code interne, pas un identifiant du site (brief). */
@@ -80,6 +85,7 @@ const REGLES: Array<[RegExp, string]> = [
   [/^tabac_id$|^tabacId$/, "tabacs"],
   [/^terroir_id$|^native_terroir$/, "terroirs"],
   [/^civilisationId$/, "traditions_olfactives"],
+  [/^aromatic_rarity_id$/, "aromatic_rarities"],
 ];
 
 /** Clés simples ajoutées à la main (le nom ne suffit pas). */

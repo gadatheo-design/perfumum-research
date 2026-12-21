@@ -11,6 +11,7 @@
  *
  * Pour un visiteur :
  *   - aucun lien P (proposé) ;
+ *   - aucun lien N (écrit par Ted : ses notes ; lot N4d, les mentions de molécules des fiches RAR) ;
  *   - aucun lien des notes de Ted (énoncés, documents, lieux-périodes : tables réservées) — la
  *     condition sur le type écarte leurs branches, qui ne sont pas lues ;
  *   - aucune plante masquée (plantes_masquees), aucune fiche de bibliographie masquée
@@ -51,6 +52,8 @@ const NOMS: Record<string, { table: string; colonne: string; reservee?: true }> 
   "lieu-période": { table: "lieux_periodes", colonne: "nom", reservee: true },
   document: { table: "documents_travail", colonne: "titre", reservee: true },
   "énoncé": { table: "enonces", colonne: "assertion", reservee: true },
+  // Lot N4d : une fiche RAR ; ses liens (mentions, N) ne vont qu'à l'administration.
+  "rareté": { table: "aromatic_rarities", colonne: "name" },
 };
 const NOM_MAX = 300;
 
@@ -80,7 +83,9 @@ const BIN = "COLLATE utf8mb4_bin";
 
 async function lireLignes(conn: PoolConnection, { type, id, admin }: OptionsVoisins): Promise<Ligne[]> {
   const reserves = TYPES_RESERVES.map(t => `${conn.escape(t)} ${BIN}`).join(", ");
-  const filtre = (autre: "a_type" | "b_type") => (admin ? "" : ` AND provenance <> 'P' ${BIN} AND ${autre} NOT IN (${reserves})`);
+  // Un visiteur ne lit ni un lien proposé (P) ni une note de Ted (N).
+  const filtre = (autre: "a_type" | "b_type") =>
+    admin ? "" : ` AND provenance NOT IN ('P' ${BIN}, 'N' ${BIN}) AND ${autre} NOT IN (${reserves})`;
   const [rows] = await conn.query(
     `SELECT 'sortant' AS sens, relation, b_type AS autre_type, b_id AS autre_id, provenance, preuve_type, preuve_id
        FROM relations WHERE a_type = ? ${BIN} AND a_id = ?${filtre("b_type")}

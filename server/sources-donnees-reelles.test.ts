@@ -61,5 +61,8 @@ describe("aucune donnée réelle des sources de Ted dans le dépôt", () => {
     const ignore = fs.readFileSync(path.join(racine, ".gitignore"), "utf8");
     expect(ignore).toMatch(/^\*lot-notion\*\.json$/m);
     expect(ignore).toMatch(/^paquets-ted\/$/m);
+    // Lot N4d : notion/lot-n4d/paquet-n4d-2026-12-21.json, le nom du paquet de Ted.
+    expect(ignore).toMatch(/^paquet-n4\*\.json$/m);
+    expect(ignore).toMatch(/^notion\/lot-n4\*\/$/m);
   });
 });

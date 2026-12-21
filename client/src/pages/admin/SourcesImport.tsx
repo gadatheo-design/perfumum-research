@@ -1,8 +1,9 @@
 /**
  * Administration — Import des sources de Ted (lot L2, étape 2).
  *
- * On téléverse le paquet JSON « perfumum-lot-notion/1 » préparé à partir de
- * l'export Notion de Ted. L'import se fait en deux temps :
+ * On téléverse le paquet JSON « perfumum-lot-notion/1 » (ou /2, lot N4d : fiches
+ * RAR et mentions de molécules en plus) préparé à partir de l'export Notion de
+ * Ted. L'import se fait en deux temps :
  *   1. l'aperçu lit le paquet et la base, et n'écrit rien ;
  *   2. « Appliquer » écrit, puis affiche le journal de l'import.
  * Le paquet ne quitte pas le navigateur avant l'aperçu ; le serveur ne le
@@ -31,6 +32,7 @@ const ACTION_LIBELLE: Record<string, string> = {
   remplace: "remplacé",
   inchange: "inchangé",
   ignore: "ignoré",
+  deja_la: "déjà là",
   relie: "relié",
   conflit: "conflit",
   echec: "échec",
@@ -102,6 +104,7 @@ function Liste<T>({ titre, lignes, colonnes, vide }: {
 function ApercuDuPaquet({ apercu }: { apercu: Apercu }) {
   const c = apercu.comptes;
   const changes = <T extends { action: string }>(lignes: T[]) => lignes.filter(l => l.action !== "inchange");
+  const avecRaretes = c.raretes.total > 0 || c.mentions.total > 0;
   return (
     <div className="space-y-6">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -114,6 +117,8 @@ function ApercuDuPaquet({ apercu }: { apercu: Apercu }) {
             ["dont par titre", c.entrees.parTitre],
             ["dont réunies avec une fiche existante", c.entrees.parReunion ?? 0],
             ["dont par identifiant", c.entrees.parIdSite],
+            ["dont décrites, inchangées", c.entrees.inchangees],
+            ["dont décrites, remplacées (archivées)", c.entrees.remplacees],
             ["nouvelles fiches", c.entrees.nouvelles],
           ]}
         />
@@ -145,6 +150,31 @@ function ApercuDuPaquet({ apercu }: { apercu: Apercu }) {
             ["énoncé ↔ Entrée", c.liens.enonceEntree],
           ]}
         />
+        {avecRaretes && (
+          <>
+            <Compte
+              titre="Fiches RAR"
+              valeurs={[
+                ["dans le paquet", c.raretes.total],
+                ["à créer", c.raretes.nouvelles],
+                ["déjà là (jamais réécrites)", c.raretes.dejaLa],
+                ["ignorées", c.raretes.ignorees],
+              ]}
+            />
+            <Compte
+              titre="Mentions de molécules"
+              valeurs={[
+                ["dans le paquet", c.mentions.total],
+                ["nouvelles", c.mentions.nouveaux],
+                ["remplacées (archivées)", c.mentions.remplaces],
+                ["inchangées", c.mentions.inchanges],
+                ["ignorées (fiche RAR inconnue)", c.mentions.ignores],
+                ["reliées à une molécule", c.mentions.reliees],
+                ["à relier", c.mentions.aRelier],
+              ]}
+            />
+          </>
+        )}
       </div>
 
       {c.entrees.nouvelles > 0 && (
@@ -152,6 +182,14 @@ function ApercuDuPaquet({ apercu }: { apercu: Apercu }) {
           {c.entrees.nouvelles} fiche(s) nouvelle(s) s'ajouteront à la bibliographie du site, avec la méthode « Notion (Ted) » et la
           date de l'import : elles seront visibles sur la page publique de la bibliographie, comme toute fiche. Les documents de
           travail, les énoncés et les notes du paquet restent réservés à l'administration.
+        </p>
+      )}
+
+      {c.raretes.nouvelles > 0 && (
+        <p className="text-sm rounded-md border border-amber-500/30 bg-amber-500/10 p-3">
+          {c.raretes.nouvelles} fiche(s) RAR nouvelle(s) s'ajouteront aux matières premières rares avec leur nom et leurs notes
+          seulement : elles restent cachées du site public (« fiche à compléter ») jusqu'à ce qu'elles soient complétées. Les
+          mentions de molécules sont des notes de Ted : elles ne se montrent qu'en administration.
         </p>
       )}
 
@@ -212,6 +250,39 @@ function ApercuDuPaquet({ apercu }: { apercu: Apercu }) {
           { titre: "Action", rendu: l => <Badge variant="outline">{ACTION_LIBELLE[l.action] ?? l.action}</Badge> },
         ]}
       />
+      {avecRaretes && (
+        <>
+          <Liste
+            titre="Fiches RAR"
+            lignes={apercu.raretes}
+            vide="Aucune."
+            colonnes={[
+              { titre: "Fiche", rendu: l => <code className="text-xs">{l.rarityId}</code> },
+              { titre: "Nom", rendu: l => l.nom ?? "—" },
+              { titre: "Action", rendu: l => <Badge variant="outline">{ACTION_LIBELLE[l.action] ?? l.action}</Badge> },
+              { titre: "Sur le site", rendu: l => (l.ficheId ? `n° ${l.ficheId}` : "—") },
+            ]}
+          />
+          <Liste
+            titre="Mentions nouvelles, remplacées ou ignorées"
+            lignes={changes(apercu.mentions)}
+            vide="Aucune : toutes les mentions du paquet sont déjà à jour."
+            colonnes={[
+              { titre: "Clé", rendu: l => <code className="text-xs">{l.cle}</code> },
+              { titre: "Fiche RAR", rendu: l => <code className="text-xs">{l.rarityId ?? "—"}</code> },
+              { titre: "Molécule écrite", rendu: l => l.molecule ?? "—" },
+              {
+                titre: "Sur le site",
+                rendu: l =>
+                  l.action === "ignore" ? "—" : l.moleculeId ? `molécule n° ${l.moleculeId}` : <Badge variant="secondary">à relier</Badge>,
+              },
+              { titre: "Type", rendu: l => l.type ?? "—" },
+              { titre: "Action", rendu: l => <Badge variant="outline">{ACTION_LIBELLE[l.action] ?? l.action}</Badge> },
+              { titre: "Champs changés", rendu: l => l.champs.join(", ") || "—" },
+            ]}
+          />
+        </>
+      )}
     </div>
   );
 }
@@ -283,8 +354,8 @@ export default function SourcesImport() {
             <h1 className="text-3xl font-bold">Import des sources de Ted</h1>
           </div>
           <p className="text-muted-foreground">
-            Le paquet « perfumum-lot-notion/1 » tiré de l'export Notion de Ted : Entrées, documents de travail, énoncés, termes et
-            lieux-périodes. L'aperçu n'écrit rien. « Appliquer » écrit dans les tables des sources ; une fiche bibliographique déjà
+            Le paquet « perfumum-lot-notion/1 » ou « /2 » tiré de l'export Notion de Ted : Entrées, documents de travail, énoncés,
+            termes et lieux-périodes ; au format 2, fiches RAR et mentions de molécules en plus. L'aperçu n'écrit rien. « Appliquer » écrit dans les tables des sources ; une fiche bibliographique déjà
             présente est reliée, jamais réécrite ; une valeur remplacée est d'abord archivée ; aucun document n'est public. Une fiche
             créée par l'import reste masquée jusqu'à sa publication.
           </p>

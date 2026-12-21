@@ -98,3 +98,43 @@ export function paquetVariante(nom: string): PaquetSynthetique {
   paquet.origine = `paquet synthétique de test (${nom})`;
   return paquet;
 }
+
+/**
+ * Lot N4d : un paquet « perfumum-lot-notion/2 », le paquet variante `nom` plus deux fiches RAR et
+ * quatre mentions de molécules, toutes inventées (rarity_id RAR-99xx, clés `<nom>#M<n>`).
+ *
+ * - RAR-9901 : la fiche « déjà sur le site » (le test la crée) ; le paquet en donne un autre nom,
+ *   qui ne doit jamais l'écraser ;
+ * - rar-9902 (écrit en minuscules) : la fiche à créer, puis à cacher au public ;
+ * - M1 : reliée à `moleculeId` ; M2 : « molecules:<moleculeAbsente> », identifiant absent, à
+ *   relier ; M3 : fiche RAR-9999 inconnue, ignorée ; M4 : sans molécule sur le site, à relier.
+ */
+export function paquetN4d(nom: string, o: { moleculeId: number; moleculeAbsente: number }): PaquetSynthetique {
+  const paquet = paquetVariante(nom);
+  paquet.format = "perfumum-lot-notion/2";
+  paquet.raretes = [
+    { rarity_id: "RAR-9901", nom: `Rareté déjà sur le site, autre nom (${nom})`, notes: "le paquet dit autre chose" },
+    { rarity_id: "rar-9902", nom: `Rareté fictive à compléter (${nom})`, notes: "note inventée" },
+  ];
+  paquet.mentions_raretes = [
+    {
+      cle: `${nom}#M1`, rarity_id: "RAR-9902", molecule: "Molécule fictive", marqueur_brut: "[[molécule fictive]]",
+      type: "marqueur", commentaire: "commentaire inventé", molecule_sur_le_site: `molecules:${o.moleculeId}`,
+      a_regarder: null, etiquettes: ["test", "archive Notion"],
+    },
+    {
+      cle: `${nom}#M2`, rarity_id: "RAR-9902", molecule: "Métal fictif", marqueur_brut: "métal fictif",
+      type: "substance", commentaire: null, molecule_sur_le_site: `molecules:${o.moleculeAbsente}`,
+      a_regarder: "identifiant à vérifier", etiquettes: "test",
+    },
+    {
+      cle: `${nom}#M3`, rarity_id: "RAR-9999", molecule: "Molécule d'une fiche inconnue", marqueur_brut: null,
+      type: "marqueur", commentaire: null, molecule_sur_le_site: "", a_regarder: null, etiquettes: [],
+    },
+    {
+      cle: `${nom}#M4`, rarity_id: "RAR-9901", molecule: "Molécule sans fiche", marqueur_brut: null,
+      type: "marqueur", commentaire: "premier commentaire", molecule_sur_le_site: null, a_regarder: null, etiquettes: null,
+    },
+  ];
+  return paquet;
+}
