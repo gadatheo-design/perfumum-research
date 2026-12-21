@@ -48,10 +48,13 @@ export function ouvrirPourquoi(demande: DemandePourquoi): void {
 
 /**
  * Ouvre la carte d'un énoncé (administration), à la place de ce qui était ouvert. Ouverte depuis le
- * volet, le focus reviendra au bouton qui avait ouvert le volet.
+ * volet ou depuis une carte, le focus reviendra au bouton qui avait ouvert le premier.
  */
 export function ouvrirCarte(demande: DemandeCarte): void {
-  const retour = demande.retour?.isConnected && !demande.retour.closest("[data-volet-des-liens]") ? demande.retour : (etat.pourquoi?.retour ?? demande.retour);
+  // Ouverte depuis le volet ou depuis une autre carte (un voisin) : le focus reviendra au bouton
+  // qui avait ouvert le premier.
+  const dedans = demande.retour?.closest("[data-volet-des-liens]");
+  const retour = demande.retour?.isConnected && !dedans ? demande.retour : (etat.pourquoi?.retour ?? etat.carte?.retour ?? demande.retour);
   changer({ pourquoi: null, carte: { ...demande, retour } });
 }
 

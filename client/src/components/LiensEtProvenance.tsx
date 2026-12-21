@@ -17,6 +17,7 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LegendeProvenance, SigleProvenance } from "@/components/SigleProvenance";
+import { BoutonCarteEnonce } from "@/components/CarteEnonce";
 import { BoutonPourquoi } from "@/components/PourquoiCeLien";
 import type { GroupeDeVoisins, LienVoisin, TypeDObjet } from "@shared/relations";
 
@@ -27,7 +28,10 @@ function LigneDeLien({ fiche, groupe, lien }: { fiche: { type: TypeDObjet; id: n
   return (
     <li className="flex flex-wrap items-center gap-2 text-sm" data-lien={`${lien.type}:${lien.id}`}>
       <SigleProvenance provenance={lien.sigle} avecStatut />
-      {lien.adresse ? (
+      {lien.type === "énoncé" ? (
+        // Lot R1 : un énoncé des notes de Ted (administration seulement) ouvre sa carte.
+        <BoutonCarteEnonce id={lien.id}>{nom}</BoutonCarteEnonce>
+      ) : lien.adresse ? (
         <Link href={lien.adresse} className="text-primary hover:underline">
           {nom}
         </Link>

@@ -14,6 +14,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { adminProcedure, router } from "../_core/trpc";
 import { mentionsDeLaRarete } from "../sources/raretes";
+import { carteEnonce } from "../sources/carteEnonce";
 import { withMysqlConnection } from "../db/mysqlPool";
 import { sqlInt } from "../db/sqlInt";
 import { apercuImport, appliquerImport, EmpreinteDifferente, PaquetIllisible } from "../sources/import";
@@ -102,6 +103,12 @@ const enoncesRouter = router({
     )
     .query(({ input }) => withMysqlConnection(conn => listeEnonces(conn, input))),
   lire: adminProcedure.input(ID).query(({ input }) => withMysqlConnection(conn => lireEnonce(conn, input.id))),
+  /** Lot R1 : la carte d'un énoncé (appuis, ponts, voisins calculés), lecture seule. */
+  carte: adminProcedure.input(ID).query(async ({ input }) => {
+    const carte = await withMysqlConnection(conn => carteEnonce(conn, input.id));
+    if (!carte) throw new TRPCError({ code: "NOT_FOUND", message: "Énoncé introuvable." });
+    return carte;
+  }),
   /** Canonique, À vérifier ou Rejetée, avec une date et une justification. */
   changerStatut: adminProcedure
     .input(

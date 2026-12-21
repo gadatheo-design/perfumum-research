@@ -7,11 +7,12 @@
  */
 import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
+import { CarteEnonce } from "@/components/CarteEnonce";
 import { VoletPourquoi } from "@/components/PourquoiCeLien";
 import { fermerLesVolets, useVoletsDesLiens } from "@/lib/voletsDesLiens";
 
 export function VoletsDesLiens() {
-  const { pourquoi } = useVoletsDesLiens();
+  const { pourquoi, carte } = useVoletsDesLiens();
   const [location] = useLocation();
   const premiere = useRef(true);
   useEffect(() => {
@@ -22,7 +23,12 @@ export function VoletsDesLiens() {
     }
     fermerLesVolets();
   }, [location]);
-  return <VoletPourquoi demande={pourquoi} onFermer={fermerLesVolets} />;
+  return (
+    <>
+      <VoletPourquoi demande={pourquoi} onFermer={fermerLesVolets} />
+      <CarteEnonce demande={carte} onFermer={fermerLesVolets} />
+    </>
+  );
 }
 
 export default VoletsDesLiens;
