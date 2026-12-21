@@ -23,6 +23,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useKeyboardNavigation } from "@/hooks/useKeyboardNavigation";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import { GlobalSearchAdvanced } from "@/components/GlobalSearchAdvanced";
+import { VoletsDesLiens } from "@/components/VoletsDesLiens";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { ScrollToTop } from "./components/ScrollToTop";
 import NotFound from "@/pages/NotFound";
@@ -1183,6 +1184,8 @@ function App() {
             <Toaster />
             <GoogleAnalytics />
             <GlobalSearchAdvanced />
+            {/* Lot R1 : le volet « Pourquoi ce lien ? » et la carte d'un énoncé, un seul à la fois. */}
+            <VoletsDesLiens />
             <GuidedNavigationBar />
             <TourSelector />
             <PageTransition>

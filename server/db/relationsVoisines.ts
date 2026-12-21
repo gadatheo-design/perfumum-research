@@ -79,7 +79,7 @@ const rang = (p: Provenance) => RANG_DE_PROVENANCE.indexOf(p);
  * vue gardent celle de la connexion qui l'a créée (la console TiDB, le chargeur de la base de
  * test), qui n'est pas forcément celle du pool ; sans elle, MySQL refuse le mélange.
  */
-const BIN = "COLLATE utf8mb4_bin";
+export const BIN = "COLLATE utf8mb4_bin";
 
 async function lireLignes(conn: PoolConnection, { type, id, admin }: OptionsVoisins): Promise<Ligne[]> {
   const reserves = TYPES_RESERVES.map(t => `${conn.escape(t)} ${BIN}`).join(", ");
@@ -97,7 +97,7 @@ async function lireLignes(conn: PoolConnection, { type, id, admin }: OptionsVois
   return rows as Ligne[];
 }
 
-async function lireNoms(conn: PoolConnection, admin: boolean, ids: Map<string, Set<number>>): Promise<Map<string, string>> {
+export async function lireNoms(conn: PoolConnection, admin: boolean, ids: Map<string, Set<number>>): Promise<Map<string, string>> {
   const noms = new Map<string, string>();
   for (const [type, ensemble] of ids) {
     const n = NOMS[type];
