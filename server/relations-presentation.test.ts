@@ -61,7 +61,9 @@ describe("groupes et adresses", () => {
       expect(adresse, type).toMatch(/\/12$/);
       expect(app, type).toContain(`path="${adresse!.replace(/12$/, ":id")}"`);
     }
-    expect(adresseDe("article", 1)).toBeNull();
+    // Lot R1 : une fiche de la bibliographie a sa page, /articles/:id.
+    expect(adresseDe("article", 1)).toBe("/articles/1");
+    expect(app).toContain('path="/articles/:id"');
     expect(adresseDe("énoncé", 1)).toBeNull();
   });
 
