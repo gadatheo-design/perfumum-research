@@ -1083,7 +1083,7 @@ export async function appliquerImport(
         noter("ignore", "mention", m.cle, m.rarityId ? `fiche RAR « ${m.rarityId} » inconnue` : "sans fiche RAR");
         continue;
       }
-      const valeurs = { ...m.valeurs, aromatic_rarity_id: ficheId };
+      const valeurs: Ligne = { ...m.valeurs, aromatic_rarity_id: ficheId };
       const molecule = m.moleculeId !== null ? `molécule n° ${m.moleculeId}` : "à relier";
       if (m.action === "cree") {
         // Une mention est une note de Ted : provenance N (lot N4b, server/provenance-ecritures.test.ts).

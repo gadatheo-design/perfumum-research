@@ -586,9 +586,10 @@ Le paquet ne pose aucun lien entre un énoncé et une fiche. Les indices sont da
 | `29447a8` | Le format 2 (`server/sources/paquet.ts`) et l'import des fiches et des mentions (`server/sources/import.ts`). Le test sans base attendait une mauvaise valeur d'identifiant (503 au lieu de 502, la troisième mention créée) : corrigé dans ce commit, et dit dans son message. | Sans base : 28 sur 28 (avec la suite du format 1). Sur base : 10 sur 10 sur MySQL 8, 10 sur 10 sur TiDB 8.5. `relations-voisins`, `sources-import-base`, `sources-rapprochements-base`, `sources-doi-titre-base`, `fiches-masquees` : 48 sur 48. |
 | `7ac3a16` | L'interface : l'aperçu de l'import, le badge « Fiche à compléter », la section des mentions (`client/src/components/MentionsDeRarete.tsx`). | `pnpm check` sans erreur ; vérification complète : 27 erreurs, les mêmes que sur `main` ; tests de garde (accès réservé, champs sensibles, liens internes, administration) : 49 sur 49. |
 | `91da227` | **Test d'abord** : le garde-fou de la provenance (lot N4b) suit aussi `rarete_molecules`. | Échoue : l'import écrivait les mentions par une fonction générique que le garde-fou ne lit pas. |
-| `7bbc501` | L'import écrit les mentions par un `INSERT` qui nomme ses colonnes et pose `PROVENANCE_DE_L_ECRITURE.notesDeTed`. Rien ne change dans ce qui est écrit. | `provenance-ecritures` et la suite sans base : 18 sur 18. Sur base : 10 sur 10 sur MySQL 8 et sur TiDB 8.5. |
+| `7bbc501` | L'import écrit les mentions par un `INSERT` qui nomme ses colonnes et pose `PROVENANCE_DE_L_ECRITURE.notesDeTed`. Rien ne change dans ce qui est écrit. | `provenance-ecritures` et la suite sans base : 18 sur 18. Sur base : 10 sur 10 sur MySQL 8 et sur TiDB 8.5. **`pnpm check` n'a pas été relancé après ce commit**, et il échouait : 7 erreurs TS2339 dans `server/sources/import.ts`. Le travail « TypeScript Check » de la pull request l'a relevé ; corrigé plus bas. |
 | `97604d6` | `docs/donnees/tables-lues-par-main.tsv` et `docs/admin/procedures-publiques.tsv` refaits. | `pnpm tables-lues` ; `pnpm inventaire:procedures` sur la base de test (une ligne de plus : `sourcesTed.mentionsRarete`, réservée). |
-| (ce commit) | Cette section, `CLAUDE.md`. | — |
+| `e644420` | Cette section, `CLAUDE.md`. | — |
+| (ce commit) | **Correctif de types.** Les valeurs d'une mention sont typées `Ligne` : l'étalement d'un objet à clés libres perdait ses champs pour TypeScript. Rien ne change à l'exécution. Ce rapport est corrigé là où il disait `pnpm check` « sans erreur ». | `pnpm check` : 7 erreurs avant, aucune après. Vérification complète : 27 erreurs, celles de `main`. `pnpm test` : 2 472 réussis, 1 ignoré. Suite N4d sur base : 10 sur 10 sur MySQL 8 et sur TiDB 8.5. |
 
 ### Vérifications de fin
 
@@ -597,7 +598,7 @@ Le paquet ne pose aucun lien entre un énoncé et une fiche. Les indices sont da
 | `pnpm test` (sans base) | 200 fichiers ; 2 472 tests réussis, 1 ignoré. |
 | `pnpm test:sources` (MySQL 8, base de test de la session) | 9 fichiers, 68 sur 68. |
 | `server/sources-n4d-base.test.ts` sur TiDB 8.5 | 10 sur 10. |
-| `pnpm check` | Sans erreur. |
+| `pnpm check` | Sans erreur depuis le correctif de types (dernier commit). Avant lui, 7 erreurs dans `server/sources/import.ts`, venues de `7bbc501`. |
 | Vérification de types complète (client compris) | 27 erreurs, les mêmes que sur `main`, aucune dans les fichiers du lot. |
 | `pnpm build:standalone` | Réussie. |
 | `pnpm test:db:load` sur une base neuve | Les six migrations jouées, celle du lot N4d comprise ; la vue répond ; les deux tables sont vides. |
