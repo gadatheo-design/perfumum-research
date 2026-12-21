@@ -2,7 +2,11 @@
 
 Branche `claude/compassionate-johnson-v2l4ps`, partie de `main` (`3b0ae59`, lots N1 à N3 fusionnés, correctif #32 compris) le 20.12.2026. Pull request #33, « Lot N4a et N4b — une relation, une table ; la provenance de chaque lien ; la vue des relations », fusionnée dans `main` le 20.12 (`16f1e00`).
 
-**Lot N4c** (propositions « nom contenu » entre les énoncés de Ted et les fiches du site) : section à la fin de ce rapport, pull request à part, aucune migration.
+**Lot N4c** (propositions « nom contenu » entre les énoncés de Ted et les fiches du site) : section plus bas, aucune migration ; fusionné dans `main` par #34 (`4d48183`).
+
+**Lot N4d** (import des notes Notion restantes : fiches RAR et mentions de molécules) : section plus bas, une migration ; fusionné dans `main` par #36 (`39e6002`), qui remplace #35.
+
+**Lot N4e** (les deux générateurs de rapprochements corrigés) : section à la fin de ce rapport, pull request à part, aucune migration.
 
 **Une migration**, à jouer sur TiDB avant le déploiement : `deploy/schema/migrations/2026-12-20-lot-n4-relations.sql` (retour : `…-retour.sql`).
 
@@ -702,3 +706,291 @@ Sans session, `/matieres-premieres-rares/RAR-340` doit afficher « Matière prem
    - le bouton « Proposer les rapprochements » de `/admin/sources/rapprochements` ;
    - dans le Shell de Render, `cd /app && node deploy/nettoyage/n4c-propositions.mjs`, lire la liste, puis la même commande avec `--appliquer`.
 5. **Les décisions**, dans `/admin/sources/rapprochements`, une à une.
+
+## Lot N4e — corriger les deux générateurs de rapprochements (21.12)
+
+Branche `claude/lot-n4e-rapprochements`, partie de `main` le 21.12 (`39e6002` : lots N4a à N4d fusionnés). Pull request en brouillon : « Lot N4e — corriger les deux générateurs de rapprochements ».
+
+**Aucune migration.** `rapprochements_proposes`, `plants.nature`, `plantes_masquees` et `plante_rattachements` suffisent.
+
+**Rien n'a été lancé sur la vraie base, et aucun texte d'énoncé n'est entré dans le dépôt.** Les tests emploient des noms inventés (« Zorbalyle », « Glorbinol », « Zorbalia fictiva »…). Ce rapport ne cite que des clés d'énoncés et des identifiants de fiches, ceux du brief. Seul le `--liste` des deux scripts, dans le Shell de Ted, montre le texte des champs.
+
+**Rien n'est accepté ni rejeté d'office.** Les deux générateurs n'écrivent que des propositions « Candidate », par `INSERT IGNORE`. Les propositions anciennes que la règle corrigée ne ferait plus restent « Candidate » : le `--liste` les montre, avec leur raison, et Ted décide.
+
+### A. Le générateur du lot L2 : l'espèce d'abord
+
+C'est le générateur du bouton « Proposer les rapprochements » (`server/sources/rapprochements.ts`, `proposerRapprochements`) : identifiants (Wikidata, PubChem) d'abord, puis noms et synonymes, le champ entier ou une parenthèse. Ce qui change :
+
+- **Une clé garde toutes ses fiches.** QID, CID, nom, nom latin, genre et espèce, synonyme : toutes les fiches qui la portent, lues dans l'ordre des identifiants, au lieu de la dernière lue.
+- **Pour une plante, la clé vise :**
+  1. la ou les fiches d'espèce (`nature = 'espèce'`) ;
+  2. sinon, les fiches libres : nature vide et absentes de `plante_rattachements` ;
+  3. sinon, une variété, mais seulement si la clé est son propre nom (`name`).
+- **Jamais une fiche masquée** (`plantes_masquees`), **jamais une matière**, ni par un QID ni par un nom. Une variété n'est jamais visée par un QID, ni par le nom latin, le genre et l'espèce ou un synonyme qu'elle partage avec son espèce.
+- **Une clé qui ne désigne qu'une matière, une variété ou une fiche masquée n'est pas proposée.** Le `--liste` la montre à part, avec la classe de chaque fiche.
+- Le reste ne change pas : identifiants d'abord, puis noms ; 5 propositions au plus par champ ; `INSERT IGNORE`.
+
+La classe d'une plante (`classeDePlante`) : « espèce » si `nature = 'espèce'` ; « matière » ou « variété » par la nature, sinon par le type de son rattachement ; « libre » si la nature est vide et la plante sans rattachement. Sur une base sans les tables ni la colonne des lots N2 à N4, toute plante est libre.
+
+Le bouton appelle la même fonction, qui écrit comme avant (désormais dans une transaction). La page affiche les mêmes trois comptes.
+
+**Le script `deploy/nettoyage/n4e-rapprochements.mjs`** lance cette fonction :
+- `--liste` par défaut, `--appliquer` pour écrire, `--json`, `--entre=<premier>,<dernier>` ;
+- bâti comme `n4c-propositions.mjs` : il charge `dist/n4e-rapprochements.js`, que `pnpm build` et `pnpm build:standalone` produisent (`build:n4e`) ;
+- l'adresse de la base n'est jamais affichée ; codes de sortie 0, 1 (erreur) et 2 (option inconnue, ou pas de `DATABASE_URL`).
+
+Les options et le lancement sont partagés avec `n4c-propositions.mjs` (`server/sources/scriptDesPropositions.ts`).
+
+Son `--liste` montre :
+- une ligne par proposition à écrire : clé de l'énoncé, champ, fiche visée, méthode, indice, texte du champ coupé à 120 caractères ;
+- à part : les paires déjà proposées, comptées par statut ; les clés qui ne désignent qu'une matière, une variété ou une fiche masquée ; les champs plafonnés ;
+- la section « Propositions des méthodes du lot L2 en attente que la règle actuelle ne ferait plus », une ligne par proposition, avec sa raison.
+
+### B. Le générateur du lot N4c : des noms de molécules entiers
+
+Côté Molécule seulement (`chercherMolecules`, `server/sources/nomContenu.ts`). Binômes et lieux-périodes gardent la règle du lot N4c.
+
+1. **Mots chimiques entiers** (`motsChimiques`).
+   - Le texte se coupe aux espaces, aux apostrophes et aux barres obliques.
+   - Un mot perd la ponctuation de liste qui l'entoure (virgule, point-virgule, deux-points, point, points de suspension), les guillemets, et les parenthèses ou crochets qui l'enveloppent tout entier ou qu'il laisse ouverts (« (linalol et », « myrcène) »).
+   - Tirets, parenthèses, crochets et virgules qui restent à l'intérieur d'un mot en font partie.
+   - Un nom ne se trouve que s'il couvre des mots entiers, sans ponctuation de liste entre ses mots.
+   - Accents, casse et écritures d'un même signe (tiret, signe moins, demi-cadratin, prime) sont ignorés.
+2. **Descripteurs en tête**, enlevés avant la comparaison et gardés pour la règle 4.
+   - Stéréo : « (+) », « (−) » ou « (-) », « (±) », « (R) », « (S) », « (E) », « (Z) », avec des locants (« (6E) », « (3Z,6E) »), « D », « L », « cis », « trans ».
+   - Puis une lettre grecque.
+3. **Lettres grecques** : α = alpha, β = beta, γ = gamma, δ = delta, dans le texte comme dans les noms des fiches.
+   - Une fiche « X β » vaut « β-X ». Une lettre isolée dans le texte se joint au mot qui la suit (« β pinène »).
+   - La lettre fait partie du nom : « β-X » ne vise jamais « α-X ». Il vise une fiche « X » sans lettre seulement si aucune fiche « β-X » n'est trouvée à cette place.
+4. **Stéréo.**
+   - Une fiche dont le nom porte un descripteur n'est visée que si le texte porte le même.
+   - Un texte qui porte un descripteur peut viser la fiche sans descripteur.
+   - À une même place, la fiche la plus précise l'emporte : même lettre grecque d'abord, puis le plus de descripteurs en commun.
+5. **Dérivés.** Un nom n'est pas proposé s'il est :
+   - suivi d'un mot de dérivé (acétate, acetate, oxyde, oxide, époxyde, epoxide, ester, glucoside, glycoside, et leurs pluriels) ;
+   - suivi d'une lettre majuscule seule (un isomère nommé A, B…) ;
+   - précédé d'un mot qui finit par « yl », « yle » ou « oyl », sans ponctuation de liste ni conjonction entre les deux (un substituant écrit à part).
+
+   Une ponctuation de liste entre les deux mots annule chacune de ces trois règles.
+6. Le plafond de 5 par champ, l'ordre du texte, le nom le plus long et `INSERT IGNORE` ne changent pas. Deux noms qui se chevauchent : le plus long reste, avant même que les règles 3 à 5 regardent ses fiches.
+
+**Le `--liste` de `n4c-propositions.mjs` gagne deux lignes :**
+- les noms de molécules trouvés mais écartés, comptés par raison (le détail est dans `--json`) ;
+- la section « Propositions « nom contenu » en attente que la règle actuelle ne ferait plus », une ligne par proposition, avec sa raison.
+
+### Les raisons données pour une proposition en attente
+
+**Générateur du lot L2** (`RAISONS_HORS_REGLE_L2`) :
+- matière (jamais proposée) ;
+- variété (seulement par son propre nom) ;
+- fiche masquée ;
+- une fiche d'espèce répond à la même clé ;
+- fiche absente ;
+- sinon : ni identifiant ni nom du champ ne la désignent plus.
+
+**Méthode « nom contenu »** (`RAISONS_HORS_REGLE`) :
+- **mot chimique coupé** : l'ancienne règle, mots normalisés, trouve encore le nom dans le champ, la nouvelle non ;
+- **descripteur stéréo absent du texte** ou **descripteur stéréo différent** ;
+- **lettre grecque différente** ;
+- **une fiche plus précise l'emporte** ;
+- **un nom plus long l'emporte** ;
+- **dérivé**, **isomère nommé par une lettre**, **substituant écrit à part** ;
+- **fiche absente**, ou **fiche masquée** ;
+- sinon, le nom de la fiche ne se trouve plus dans le champ.
+
+Une proposition en attente n'est comparée qu'à ce que le générateur trouve sur le même champ, plafond non compris : une fiche que la règle trouve encore, mais au-delà de la cinquième, n'est pas listée. Un champ relié, ou qui a déjà un rapprochement accepté, n'est pas examiné : ses propositions en attente n'y figurent pas.
+
+### Ce que le brief laissait ouvert, et ce que j'ai choisi
+
+1. **Les identifiants des molécules gardent aussi toutes leurs fiches.** Le brief décrit la correction pour les plantes, mais en attend trois propositions de `molecules:840013` par l'identifiant PubChem. Seule cette correction l'explique dans le code : la table CID → fiche gardait la dernière fiche lue. Deux molécules au même QID ou au même CID sont donc proposées côte à côte, comme deux molécules au même nom au lot N4c. Un test le vérifie.
+2. **Une variété n'est visée que par `name`**, jamais par ses synonymes : le brief dit « son propre nom (`name`) ».
+3. **Une espèce masquée ne « répond » pas.** Si la seule espèce d'une clé est masquée, une fiche libre visible est visée, comme au lot N4c pour les binômes.
+4. **Une plante rattachée sans nature** prend la classe de son rattachement : elle n'est jamais libre.
+5. **Le `--liste` du lot L2 compte les paires déjà proposées par statut, sans les lister.** Il y en a une centaine sur la vraie base ; le détail est dans `--json`.
+6. **Écritures courantes des descripteurs, en plus de la liste du brief** : « d » = « D », « l » = « L », « DL », et R, S, E, Z en majuscule seule (« E-β-ocimène » = « (E)-β-ocimène »). Une minuscule seule (« s-… ») n'en est pas un. Un test le dit. Sans cela, « d-limonène » ou « E-β-ocimène » n'auraient plus trouvé « Limonène » ou « β-Ocimène ».
+7. **Le texte se coupe à toutes les apostrophes**, comme le brief le dit. Un nom qui porte une apostrophe (« 4'-… ») est coupé de la même façon dans le nom de la fiche : les deux se rejoignent.
+8. **Un nom de molécule ne franchit pas une ponctuation de liste.** « acétate, de zorbalyle » ne trouve plus « Acétate de zorbalyle » ; l'ancienne règle, qui effaçait la ponctuation, le trouvait.
+9. **« X β »** n'est remis en « β-X » que dans le nom d'une fiche, pas dans le texte : dans une phrase, la lettre qui suit un nom appartient souvent au mot suivant.
+
+### Commit par commit
+
+| Commit | Ce qui est fait | Vérification et résultat |
+|---|---|---|
+| `7a05d1e` | **Les tests d'abord.** `server/sources-n4e-molecules.test.ts` (sans base : mots chimiques entiers, descripteurs, lettres grecques, stéréo, dérivés, isomères, substituants ; le script et sa construction) et `server/sources-n4e-base.test.ts` (base de test : les deux générateurs, `--liste`, `--appliquer`, relance, propositions en attente ; ajouté à `DB_DEPENDENT_TESTS` et à `pnpm test:sources`). | Avant le code, les deux fichiers échouent (fonctions et script absents). |
+| `604feae` | **A. Le générateur du lot L2** : une clé garde toutes ses fiches ; l'espèce d'abord, sinon une fiche libre, sinon une variété par son nom ; jamais une matière ni une fiche masquée ; clés sans cible listées ; `proposerRapprochements(conn, { appliquer, entre })` et son rapport ; `deploy/nettoyage/n4e-rapprochements.mjs`, `build:n4e` ; options partagées avec `n4c-propositions` (`scriptDesPropositions.ts`). | Partie L2 de `sources-n4e-base` : 3 sur 3. `sources-rapprochements` 4 sur 4 ; `sources-rapprochements-base`, `sources-n4d-base` et `sources-nom-contenu-base` : 21 sur 21 (MySQL 8). |
+| `8943ca6` | **Test d'abord** : les écritures courantes d'un descripteur (d, DL, R, S, E, Z sans parenthèses). | Échoue avant le commit suivant. |
+| `feae219` | **B. La méthode « nom contenu »**, côté Molécule : `motsChimiques`, `IndexDeMolecules`, `chercherMolecules`, les raisons ; le `--liste` montre les noms écartés et les propositions en attente que la règle ne ferait plus. | `sources-n4e-molecules` 15 sur 15, `sources-nom-contenu` 14 sur 14 ; `sources-n4e-base` 5 sur 5 et `sources-nom-contenu-base` 5 sur 5 (MySQL 8). |
+| `2e33817` | `docs/donnees/tables-lues-par-main.tsv` refait : le générateur du lot L2 lit maintenant `plantes_masquees` et `plante_rattachements`. | `server/nettoyage-carte.test.ts` échouait sur ce seul point ; vert ensuite. `pnpm carte-des-references --verifier` : à jour. |
+| (ce commit) | Cette section, `CLAUDE.md`. | — |
+
+
+### Vérifications de fin
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` (sans base) | 201 fichiers ; 2 487 tests réussis, 1 ignoré. |
+| `pnpm test:sources` (MySQL 8, base de test rechargée) | 10 fichiers, 73 sur 73, dont `sources-n4e-base` 5 sur 5. |
+| `sources-n4e-base`, `sources-nom-contenu-base` et `sources-rapprochements-base` sur TiDB 8.5 (base rechargée) | 3 fichiers, 16 sur 16. |
+| `pnpm check` | Sans erreur. |
+| Vérification de types complète (client compris) | 27 erreurs, les mêmes que sur `main`, aucune dans les fichiers du lot. |
+| `pnpm build:standalone` | Réussie. Elle produit `dist/n4c-propositions.js` (52 Ko) et `dist/n4e-rapprochements.js` (39 Ko). |
+| `n4e-rapprochements.mjs`, une fois construit | `--aide` : sortie 0. Sans `DATABASE_URL` : sortie 2. Une option inconnue : sortie 2. `--liste` sur la base de test : sortie 0. |
+| `pnpm tables-lues --verifier`, `pnpm carte-des-references --verifier` | À jour. Aucune table ni colonne nouvelle. |
+| Les quatre requêtes à rejouer (plus bas), sur MySQL 8 et TiDB 8.5 | Mêmes résultats sur les deux bases. L'essai insère des fiches et des propositions inventées dans une transaction, puis l'annule. |
+| `pnpm test:standalone` (garde-fou, base de test rechargée) | Voir la ligne ajoutée à la fin de cette section. |
+
+### Attendu face à la vraie base
+
+Ce rapport ne mesure pas la vraie base : le `--liste` de Ted est cette mesure. L'attendu ci-dessous est celui du brief. Cowork l'a mesuré sur la sauvegarde du 20.12 et le paquet N4d, avec les propositions présentes le 21.12 au soir, en portant les deux générateurs en Python.
+
+**`n4e-rapprochements.mjs`**
+
+| Attendu | Ligne du `--liste` |
+|---|---|
+| 5 propositions à écrire : `molecules:840013` sur l'objet de graphe#18a51e1797db, #54c4e3eb0498 et #cc37864567b3 (identifiant PubChem) ; `plants:660880` sur l'objet de graphe#59471d9a69ba (identifiant Wikidata) ; `termes:6` sur le sujet de graphe#66d0da32b1cc (nom) | « 5 propositions à écrire … par type : … ; par méthode : … », puis une ligne par proposition |
+| 1 en attente que la règle ne ferait plus : la matière `plants:150010` sur l'objet de graphe#59471d9a69ba | « Propositions des méthodes du lot L2 en attente que la règle actuelle ne ferait plus : 1 », raison « matière : jamais proposée, ni par un QID ni par un nom » |
+| Sans la correction : 31 propositions, dont les 27 variétés du constat | Ne se voit plus : c'est ce que la correction retire. Les champs en cause visent maintenant l'espèce. Si elle y est déjà proposée, la paire est comptée dans « Paires déjà proposées » ; si elle y est acceptée, le champ est passé. |
+
+Pourquoi `plants:660880` passe maintenant : l'identifiant Wikidata de l'objet est porté par la fiche 660880 et par la matière 150010. L'ancienne table QID → fiche gardait la dernière lue, la matière. La nouvelle garde les deux et vise la fiche qui n'est pas une matière.
+
+**`n4c-propositions.mjs`**
+
+| Attendu | Ligne du `--liste` |
+|---|---|
+| 6 propositions à écrire, toutes des molécules : AST-69 objet → `molecules:330004` ; AST-79 sujet → `molecules:1320156` ; AST-79 objet → `molecules:90019` ; AST-199 objet → `molecules:30006` ; AST-229 objet → `molecules:1320169` ; AST-264 objet → `molecules:2054235` | « 6 propositions à écrire … par type : Molécule 6 » |
+| 15 en attente que la règle ne ferait plus : mot chimique coupé (AST-106, AST-111, AST-188, AST-205 sujet et objet, AST-231) ; isomère (AST-51) ; descripteur absent du texte (AST-199 → 2054336, AST-264 → 2053318) ; descripteur différent (graphe#0d19c8e4e901, #fb31da6a73da, #c463497bc0ce → 2055196) ; dérivé (graphe#18a51e1797db, #54c4e3eb0498, #cc37864567b3 → 750003) | « Propositions « nom contenu » en attente que la règle actuelle ne ferait plus : 15 », une ligne par proposition avec sa raison |
+
+**Pourquoi la vraie base peut différer :**
+- **Ted a peut-être déjà décidé.** Un champ dont une proposition est acceptée n'est plus examiné : ses autres propositions en attente ne sont plus comparées à la règle, et ne sortent pas dans la section. Une paire rejetée n'est plus « en attente », et la règle ne la repropose pas.
+- **Le portage en Python de Cowork n'est pas ce code.** Les choix décrits plus haut peuvent déplacer une ou deux lignes :
+  - écritures courantes des descripteurs ;
+  - ponctuation de liste à l'intérieur d'un nom ;
+  - lettre isolée jointe au mot suivant ;
+  - repli d'un « β-X » sur « X » seulement quand aucune fiche avec la lettre n'est à cette place.
+
+  Une ligne de plus ou de moins se lit dans le `--liste`, avec le texte du champ : Ted la montre à Cowork avant `--appliquer`.
+- **Une raison peut être nommée autrement.**
+  - Un dérivé dont le nom de la mère n'est pas trouvé du tout par la nouvelle règle sort en « mot chimique coupé », pas en « dérivé ».
+  - Une paire où une fiche plus précise l'emporte sort en « une fiche plus précise l'emporte » plutôt qu'en « descripteur absent du texte ».
+
+  Les 15 lignes doivent être là ; c'est leur nombre qui compte.
+
+### Ce qui n'a pas pu être vérifié
+
+- **Les chiffres attendus.** Il n'y a pas de vraie donnée ici, et le texte des énoncés n'entre pas dans le dépôt. Seul le `--liste` de Ted les mesure.
+- **L'accord avec le portage de Cowork, ligne à ligne.** Les cas du brief sont rejoués sur des noms inventés de même forme, pas sur les noms réels.
+- **Le bouton de la page `/admin/sources/rapprochements` dans un navigateur.** Il appelle la même fonction, avec les mêmes trois comptes. Les tests de la procédure passent, et le garde-fou ouvre la page. Je n'ai pas cliqué le bouton sur des énoncés.
+
+### Ce qui reste ouvert, relevé hors périmètre (non corrigé)
+
+- **Un champ ne relie qu'une fiche** (`deciderRapprochement` refuse un second « Acceptée » sur le même champ). Beaucoup de champs du graphe en citent plusieurs : 22 champs-listes dans le seul second passage de N4c, d'après le brief. Plusieurs fiches par côté demanderaient une table de liens énoncé ↔ fiche : c'est un changement de modèle, à décider par Ted.
+- **Propositions restées en attente sur un champ déjà accepté.** Elles ne sont jamais comparées à la règle, puisque le champ n'est plus examiné, et elles ne peuvent plus être acceptées. Elles restent « Candidate » jusqu'à ce que Ted les rejette dans la file. Le filtre par statut de la page les montre.
+- **Le générateur du lot L2 compare toujours le champ entier ou une parenthèse au nom d'une fiche.** La règle des mots chimiques du lot N4e ne s'applique qu'à « nom contenu ». Un champ qui serait exactement « X acetate » ne trouve pas « X » par le L2 : il faut l'égalité.
+- **Les lettres grecques au-delà de δ** (ε, ζ…) ne sont pas traduites : le brief n'en cite que quatre.
+- **`CLAUDE.md`, tableau des lots** : les lignes N4c et N4d disaient encore « pull request en brouillon ». Elles disent maintenant « fusionné » dans ce commit : N4c par #34 (`4d48183`), N4d par #36 (`39e6002`), qui remplace #35, fusionnée par erreur dans la branche de N4c.
+
+### Requêtes à rejouer sur une copie de la vraie base
+
+Lecture seule. Les mêmes chiffres se lisent dans les deux `--liste` ; ces requêtes servent à les recouper.
+
+**1. Les QID de plante portés par plusieurs fiches**, par classe : c'est la cause du défaut 1. Avant la correction, chaque ligne qui compte une espèce et des variétés pouvait viser une variété.
+
+```sql
+SELECT p.wikidata_qid,
+       COUNT(*) AS fiches,
+       SUM(p.nature = 'espèce') AS especes,
+       SUM(p.nature = 'variété') AS varietes,
+       SUM(p.nature = 'matière') AS matieres,
+       SUM(p.nature IS NULL) AS sans_nature,
+       SUM(m.plant_id IS NOT NULL) AS masquees
+  FROM plants p
+  LEFT JOIN plantes_masquees m ON m.plant_id = p.id
+ WHERE p.wikidata_qid IS NOT NULL AND TRIM(p.wikidata_qid) <> ''
+ GROUP BY p.wikidata_qid
+HAVING COUNT(*) > 1
+ ORDER BY fiches DESC, p.wikidata_qid;
+```
+
+**2. Les propositions en attente des méthodes du lot L2 qui visent une plante**, par classe de la fiche visée. Celles qui visent une matière, une variété, une fiche masquée ou absente sont celles que la section « en attente que la règle ne ferait plus » doit lister (attendu : 1, une matière).
+
+```sql
+SELECT r.methode,
+       CASE
+         WHEN p.id IS NULL THEN 'absente'
+         WHEN m.plant_id IS NOT NULL THEN 'masquée'
+         WHEN p.nature IS NOT NULL THEN CAST(p.nature AS CHAR)
+         WHEN pr.plant_id IS NOT NULL THEN CONCAT('rattachée : ', pr.type)
+         ELSE 'libre'
+       END AS classe,
+       COUNT(*) AS propositions
+  FROM rapprochements_proposes r
+  LEFT JOIN plants p ON p.id = r.cible_id
+  LEFT JOIN plantes_masquees m ON m.plant_id = r.cible_id
+  LEFT JOIN plante_rattachements pr ON pr.plant_id = r.cible_id
+ WHERE r.objet_table = 'enonces'
+   AND r.cible_type = 'Taxon'
+   AND r.statut = 'Candidate'
+   AND r.methode <> 'nom contenu'
+ GROUP BY r.methode, classe
+ ORDER BY r.methode, classe;
+```
+
+**3. Les identifiants de molécule portés par plusieurs fiches.** Chacune de ces fiches est maintenant proposée côte à côte quand un champ donne l'identifiant (choix 1).
+
+```sql
+SELECT 'CID' AS cle, CAST(pubchem_cid AS CHAR) AS valeur, COUNT(*) AS fiches,
+       GROUP_CONCAT(id ORDER BY id) AS molecules
+  FROM molecules
+ WHERE pubchem_cid IS NOT NULL
+ GROUP BY pubchem_cid
+HAVING COUNT(*) > 1
+UNION ALL
+SELECT 'QID', CAST(wikidata_qid AS CHAR), COUNT(*), GROUP_CONCAT(id ORDER BY id)
+  FROM molecules
+ WHERE wikidata_qid IS NOT NULL AND TRIM(wikidata_qid) <> ''
+ GROUP BY wikidata_qid
+HAVING COUNT(*) > 1
+ ORDER BY fiches DESC, cle, valeur;
+```
+
+**4. Après les deux `--appliquer`** : les propositions écrites, par méthode et statut. La date est celle du jour où Ted applique.
+
+```sql
+SELECT methode, statut, COUNT(*) AS propositions
+  FROM rapprochements_proposes
+ WHERE objet_table = 'enonces'
+   AND cree_le >= '2026-12-22'
+ GROUP BY methode, statut
+ ORDER BY methode, statut;
+```
+
+Attendu le jour même : 5 « Candidate » réparties entre « identifiant PubChem » (3), « identifiant Wikidata » (1) et « nom » (1), et 6 « Candidate » pour « nom contenu ».
+
+**La justesse par méthode** se mesure par la requête de la section N4c, « Mesurer la justesse après les décisions de Ted ». Le `--liste` de `n4c-propositions.mjs`, relancé, la donne aussi.
+
+### Marche à suivre de Ted pour N4e (Shell de Render, une commande à la fois)
+
+**Ne pas lancer « Enrichir » dans `/admin`.**
+
+1. **Fusionner la pull request.** Attendre le déploiement, puis rouvrir le Shell.
+2. **Lire la liste du générateur du lot L2**, la coller à Cowork :
+   ```bash
+   cd /app && node deploy/nettoyage/n4e-rapprochements.mjs
+   ```
+3. **L'appliquer :**
+   ```bash
+   cd /app && node deploy/nettoyage/n4e-rapprochements.mjs --appliquer
+   ```
+   Relancé, le script doit répondre « 0 propositions à écrire ».
+4. **Lire la liste de « nom contenu »**, la coller à Cowork :
+   ```bash
+   cd /app && node deploy/nettoyage/n4c-propositions.mjs
+   ```
+5. **L'appliquer :**
+   ```bash
+   cd /app && node deploy/nettoyage/n4c-propositions.mjs --appliquer
+   ```
+   Relancé, le script doit répondre « 0 propositions à écrire ».
+6. **Décider dans `/admin/sources/rapprochements`.** Les deux sections « en attente que la règle actuelle ne ferait plus » disent quoi rejeter, ligne par ligne, avec la raison. Rien n'y est rejeté d'office.
+
+Le bouton « Proposer les rapprochements » de la page fait la même chose que l'étape 3, sans la liste : préférer le script, pour lire avant d'écrire.
