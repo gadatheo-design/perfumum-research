@@ -148,15 +148,22 @@ export async function insererProposition(
   );
   return r.affectedRows > 0;
 }
-type Index = Map<string, Array<Cible & { par: "nom" | "synonyme"; champ: string }>>;
+type Fiche = Cible & { par: "nom" | "synonyme"; champ: string };
+type Index = Map<string, Fiche[]>;
+
+/** Ce qu'est une plante pour le générateur : la classe dit si une clé partagée peut la viser. */
+export type ClasseDePlante = "espèce" | "libre" | "variété" | "matière";
+type PlanteConnue = { classe: ClasseDePlante; masquee: boolean };
 
 type References = {
-  plantesParQid: Map<string, Cible>;
-  moleculesParQid: Map<string, Cible>;
-  moleculesParCid: Map<number, Cible>;
+  plantesParQid: Map<string, Cible[]>;
+  moleculesParQid: Map<string, Cible[]>;
+  moleculesParCid: Map<number, Cible[]>;
   plantes: Index;
   molecules: Index;
   contextes: Index;
+  /** Chaque plante lue : sa classe (nature et rattachements) et si elle est masquée. */
+  plantesConnues: Map<number, PlanteConnue>;
 };
 
 function ajouter(index: Index, nom: unknown, cible: Cible, par: "nom" | "synonyme", champ: string) {
@@ -165,6 +172,13 @@ function ajouter(index: Index, nom: unknown, cible: Cible, par: "nom" | "synonym
   const liste = index.get(cle) ?? [];
   if (!liste.some(c => c.table === cible.table && c.id === cible.id)) liste.push({ ...cible, par, champ });
   index.set(cle, liste);
+}
+
+/** Une clé (QID, CID) qui peut désigner plusieurs fiches : on les garde toutes, dans l'ordre de lecture. */
+function ajouterA<K>(carte: Map<K, Cible[]>, cle: K, cible: Cible) {
+  const liste = carte.get(cle) ?? [];
+  if (!liste.some(c => c.table === cible.table && c.id === cible.id)) liste.push(cible);
+  carte.set(cle, liste);
 }
 
 function listeJson(valeur: unknown): string[] {
@@ -187,6 +201,30 @@ async function lignes(conn: PoolConnection, sql: string, params: unknown[] = [])
   return rows as Ligne[];
 }
 
+async function compte(conn: PoolConnection, sql: string, params: unknown[]): Promise<number> {
+  const [{ n }] = await lignes(conn, sql, params);
+  return Number(n);
+}
+const aLaTable = async (conn: PoolConnection, table: string) =>
+  (await compte(conn, "SELECT COUNT(*) AS n FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?", [table])) > 0;
+const aLaColonne = async (conn: PoolConnection, table: string, colonne: string) =>
+  (await compte(
+    conn,
+    "SELECT COUNT(*) AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?",
+    [table, colonne]
+  )) > 0;
+
+/**
+ * La classe d'une plante (lot N4e) : « espèce » (nature 'espèce'), « matière » ou « variété »
+ * (nature, sinon le type de son rattachement), « libre » (nature vide et sans rattachement).
+ */
+export function classeDePlante(nature: unknown, rattachement: unknown): ClasseDePlante {
+  if (nature === "espèce") return "espèce";
+  if (nature === "matière" || rattachement === "matiere_de") return "matière";
+  if (nature === "variété" || rattachement === "variete_de") return "variété";
+  return rattachement ? "variété" : "libre";
+}
+
 async function lireReferences(conn: PoolConnection): Promise<References> {
   const r: References = {
     plantesParQid: new Map(),
@@ -195,33 +233,65 @@ async function lireReferences(conn: PoolConnection): Promise<References> {
     plantes: new Map(),
     molecules: new Map(),
     contextes: new Map(),
+    plantesConnues: new Map(),
   };
-  for (const p of await lignes(conn, "SELECT id, name, latin_name, genus, species, synonyms, wikidata_qid FROM plants")) {
-    const c: Cible = { type: "Taxon", table: "plants", id: Number(p.id), libelle: libelleDePlante(p) };
-    if (p.wikidata_qid) r.plantesParQid.set(String(p.wikidata_qid).trim(), c);
+  // Sans les tables ni la colonne des lots N2 à N4 (une base plus ancienne), toute plante est libre.
+  const masquees = new Set(
+    (await aLaTable(conn, "plantes_masquees")) ? (await lignes(conn, "SELECT plant_id FROM plantes_masquees")).map(m => Number(m.plant_id)) : []
+  );
+  const rattachements = new Map(
+    (await aLaTable(conn, "plante_rattachements"))
+      ? (await lignes(conn, "SELECT plant_id, type FROM plante_rattachements")).map(x => [Number(x.plant_id), String(x.type)] as const)
+      : []
+  );
+  const nature = (await aLaColonne(conn, "plants", "nature")) ? "CAST(nature AS CHAR) AS nature" : "NULL AS nature";
+  for (const p of await lignes(conn, `SELECT id, name, latin_name, genus, species, synonyms, wikidata_qid, ${nature} FROM plants ORDER BY id`)) {
+    const id = Number(p.id);
+    const c: Cible = { type: "Taxon", table: "plants", id, libelle: libelleDePlante(p) };
+    r.plantesConnues.set(id, { classe: classeDePlante(p.nature, rattachements.get(id)), masquee: masquees.has(id) });
+    if (p.wikidata_qid) ajouterA(r.plantesParQid, String(p.wikidata_qid).trim(), c);
     ajouter(r.plantes, p.name, c, "nom", "nom");
     ajouter(r.plantes, p.latin_name, c, "nom", "nom latin");
     if (p.genus && p.species) ajouter(r.plantes, `${p.genus} ${p.species}`, c, "nom", "genre et espèce");
     for (const s of listeJson(p.synonyms)) ajouter(r.plantes, s, c, "synonyme", "synonyme");
   }
-  for (const m of await lignes(conn, "SELECT id, name, name_en, wikidata_qid, pubchem_cid, pubchem_synonyms FROM molecules")) {
+  for (const m of await lignes(conn, "SELECT id, name, name_en, wikidata_qid, pubchem_cid, pubchem_synonyms FROM molecules ORDER BY id")) {
     const c: Cible = { type: "Molécule", table: "molecules", id: Number(m.id), libelle: m.name };
-    if (m.wikidata_qid) r.moleculesParQid.set(String(m.wikidata_qid).trim(), c);
-    if (m.pubchem_cid != null) r.moleculesParCid.set(Number(m.pubchem_cid), c);
+    if (m.wikidata_qid) ajouterA(r.moleculesParQid, String(m.wikidata_qid).trim(), c);
+    if (m.pubchem_cid != null) ajouterA(r.moleculesParCid, Number(m.pubchem_cid), c);
     ajouter(r.molecules, m.name, c, "nom", "nom");
     ajouter(r.molecules, m.name_en, c, "nom", "nom anglais");
     for (const s of listeJson(m.pubchem_synonyms)) ajouter(r.molecules, s, c, "synonyme", "synonyme PubChem");
   }
-  for (const t of await lignes(conn, "SELECT id, axis_code, name FROM thematic_axes")) {
+  for (const t of await lignes(conn, "SELECT id, axis_code, name FROM thematic_axes ORDER BY id")) {
     ajouter(r.contextes, t.name, { type: "Contexte", table: "thematic_axes", id: Number(t.id), libelle: `${t.axis_code} · ${t.name}` }, "nom", "thème");
   }
-  for (const t of await lignes(conn, "SELECT id, titre FROM termes")) {
+  for (const t of await lignes(conn, "SELECT id, titre FROM termes ORDER BY id")) {
     ajouter(r.contextes, t.titre, { type: "Terme", table: "termes", id: Number(t.id), libelle: t.titre }, "nom", "terme");
   }
-  for (const l of await lignes(conn, "SELECT id, nom FROM lieux_periodes")) {
+  for (const l of await lignes(conn, "SELECT id, nom FROM lieux_periodes ORDER BY id")) {
     ajouter(r.contextes, l.nom, { type: "Lieu-période", table: "lieux_periodes", id: Number(l.id), libelle: l.nom }, "nom", "lieu-période");
   }
   return r;
+}
+
+/**
+ * Les plantes qu'une clé peut viser (lot N4e) : la ou les fiches d'espèce ; sinon les fiches
+ * libres (nature vide, sans rattachement) ; jamais une fiche masquée ni une matière. Une variété
+ * n'est visée que par son propre nom (`name`), quand aucune espèce ni fiche libre ne répond ;
+ * jamais par un QID, ni par le binôme qu'elle partage avec son espèce.
+ */
+export function plantesVisees<T extends Cible & { champ?: string }>(fiches: T[], connues: Map<number, PlanteConnue>, parQid: boolean): T[] {
+  const visibles = fiches.filter(f => {
+    const p = connues.get(f.id);
+    return p && !p.masquee;
+  });
+  const de = (classe: ClasseDePlante) => visibles.filter(f => connues.get(f.id)?.classe === classe);
+  const especes = de("espèce");
+  if (especes.length) return especes;
+  const libres = de("libre");
+  if (libres.length) return libres;
+  return parQid ? [] : de("variété").filter(f => f.champ === "nom");
 }
 
 /** Ce qu'on cherche pour un côté, d'après son type. */
@@ -237,12 +307,25 @@ function recherche(type: TypeObjet | null, libelle: string | undefined) {
   return { plantes: true, molecules: true, contextes: [] as TypeObjet[], ancien: false };
 }
 
-function trouver(refs: References, valeur: string | null, surLeSite: string | null, type: TypeObjet | null, libelleType: string | undefined): Trouvee[] {
+/** Une clé du champ qui ne désigne qu'une matière, une variété ou une fiche masquée. */
+type SansCible = { designation: string; fiches: number[] };
+type Recherche = { trouvees: Trouvee[]; sansCible: SansCible[]; designees: Set<string> };
+
+function trouver(refs: References, valeur: string | null, surLeSite: string | null, type: TypeObjet | null, libelleType: string | undefined): Recherche {
+  const r: Recherche = { trouvees: [], sansCible: [], designees: new Set() };
   const quoi = recherche(type, libelleType);
-  if (!quoi) return [];
-  const trouvees: Trouvee[] = [];
+  if (!quoi) return r;
   const pousser = (c: Cible, methode: string, indice: string) => {
-    if (!trouvees.some(t => t.table === c.table && t.id === c.id)) trouvees.push({ ...c, methode, indice });
+    if (!r.trouvees.some(t => t.table === c.table && t.id === c.id)) r.trouvees.push({ ...c, methode, indice });
+  };
+  /** Les plantes d'une clé : celles que la règle vise, sinon la clé est listée à part. */
+  const plantes = <T extends Cible & { champ?: string }>(designation: string, fiches: T[], parQid: boolean): T[] => {
+    for (const f of fiches) r.designees.add(`${f.table}:${f.id}`);
+    const visees = plantesVisees(fiches, refs.plantesConnues, parQid);
+    if (!visees.length && fiches.length && !r.sansCible.some(s => s.designation === designation)) {
+      r.sansCible.push({ designation, fiches: fiches.map(f => f.id) });
+    }
+    return visees;
   };
 
   // 1. Les identifiants.
@@ -250,19 +333,16 @@ function trouver(refs: References, valeur: string | null, surLeSite: string | nu
     for (const [texte, ou] of [[valeur, "le texte"], [surLeSite, "« sur le site »"]] as const) {
       const ids = identifiantsDuTexte(texte);
       for (const q of ids.wikidata) {
-        const p = quoi.plantes ? refs.plantesParQid.get(q) : undefined;
-        if (p) pousser(p, "identifiant Wikidata", `${q} dans ${ou}`);
-        const m = quoi.molecules ? refs.moleculesParQid.get(q) : undefined;
-        if (m) pousser(m, "identifiant Wikidata", `${q} dans ${ou}`);
+        if (quoi.plantes) for (const p of plantes(q, refs.plantesParQid.get(q) ?? [], true)) pousser(p, "identifiant Wikidata", `${q} dans ${ou}`);
+        if (quoi.molecules) for (const m of refs.moleculesParQid.get(q) ?? []) pousser(m, "identifiant Wikidata", `${q} dans ${ou}`);
       }
       if (quoi.molecules) {
         for (const cid of ids.pubchem) {
-          const m = refs.moleculesParCid.get(cid);
-          if (m) pousser(m, "identifiant PubChem", `CID ${cid} dans ${ou}`);
+          for (const m of refs.moleculesParCid.get(cid) ?? []) pousser(m, "identifiant PubChem", `CID ${cid} dans ${ou}`);
         }
       }
     }
-    if (trouvees.length) return trouvees;
+    if (r.trouvees.length) return r;
   }
 
   // 2. Les noms et les synonymes.
@@ -273,7 +353,9 @@ function trouver(refs: References, valeur: string | null, surLeSite: string | nu
       if (quoi.molecules) index.push(refs.molecules);
       if (quoi.contextes.length) index.push(refs.contextes);
       for (const ix of index) {
-        for (const c of ix.get(forme) ?? []) {
+        const fiches = ix.get(forme) ?? [];
+        const visees = ix === refs.plantes ? plantes(forme, fiches, false) : fiches;
+        for (const c of visees) {
           if (c.type !== "Taxon" && c.type !== "Molécule" && !quoi.contextes.includes(c.type)) continue;
           const methode = quoi.ancien ? "ancien type : nom" : c.par;
           pousser(c, methode, `« ${forme} » = ${c.champ} (${ou})`);
@@ -281,46 +363,232 @@ function trouver(refs: References, valeur: string | null, surLeSite: string | nu
       }
     }
   }
-  return trouvees;
+  return r;
 }
 
 // ── Proposer ─────────────────────────────────────────────────────────────────
 
-export async function proposerRapprochements(conn: PoolConnection) {
+/** Les méthodes de ce générateur (celles d'autres générateurs, « nom contenu », ont leur script). */
+export const METHODES_L2 = ["identifiant Wikidata", "identifiant PubChem", "nom", "synonyme", "ancien type : nom"] as const;
+
+/** Pourquoi une proposition en attente ne serait plus faite par la règle actuelle (lot N4e). */
+export const RAISONS_HORS_REGLE_L2 = {
+  matiere: "matière : jamais proposée, ni par un QID ni par un nom",
+  variete: "variété : visée seulement par son propre nom, quand aucune espèce ni fiche libre ne répond",
+  masquee: "fiche masquée du site public",
+  especeDAbord: "une fiche d'espèce répond à la même clé",
+  absente: "fiche absente",
+  autre: "ni identifiant ni nom du champ ne la désignent plus",
+} as const;
+
+type OuDansLEnonce = { enonceId: number; cle: string; champ: "sujet" | "objet" };
+export type PropositionL2 = OuDansLEnonce & { texte: string; cible: CibleProposee; methode: string; indice: string };
+
+export type RapportRapprochements = {
+  appliquer: boolean;
+  entre: [number, number] | null;
+  enonces: number;
+  champsRelies: number;
+  champsAcceptes: number;
+  champsExamines: number;
+  /** Propositions gardées sous le plafond, nouvelles ou déjà en base. */
+  trouvees: number;
+  /** Propositions écrites par cet appel (0 sans --appliquer). */
+  nouvelles: number;
+  ecrites: number;
+  dejaProposees: number;
+  parMethode: Record<string, number>;
+  propositions: PropositionL2[];
+  deja: Array<OuDansLEnonce & { cible: CibleProposee; statut: string; methode: string }>;
+  clesSansCible: Array<OuDansLEnonce & SansCible & { classes: string[] }>;
+  plafonnes: Array<OuDansLEnonce & { trouvees: number; proposees: number }>;
+  enAttenteHorsRegle: Array<OuDansLEnonce & { cible: CibleProposee; cibleCle: string; methode: string; indice: string | null; raison: string }>;
+  comptes: { propositions: number; parType: Record<string, number>; parMethode: Record<string, number>; dejaProposeesParStatut: Record<string, number> };
+};
+
+const plus = (o: Record<string, number>, k: string, n = 1) => {
+  o[k] = (o[k] ?? 0) + n;
+};
+
+function raisonHorsRegle(refs: References, cible: CibleProposee, designees: Set<string>): string {
+  if (cible.table === "plants") {
+    const p = refs.plantesConnues.get(cible.id);
+    if (!p) return RAISONS_HORS_REGLE_L2.absente;
+    if (p.masquee) return RAISONS_HORS_REGLE_L2.masquee;
+    if (p.classe === "matière") return RAISONS_HORS_REGLE_L2.matiere;
+    if (p.classe === "variété") return RAISONS_HORS_REGLE_L2.variete;
+    if (p.classe === "libre" && designees.has(`plants:${cible.id}`)) return RAISONS_HORS_REGLE_L2.especeDAbord;
+  }
+  return RAISONS_HORS_REGLE_L2.autre;
+}
+
+/**
+ * Propose les fiches du site pour le sujet et l'objet des énoncés. Par défaut (le bouton de
+ * /admin/sources/rapprochements), écrit les propositions ; avec `appliquer: false` (le --liste de
+ * deploy/nettoyage/n4e-rapprochements.mjs), n'écrit rien et dit ce qu'il écrirait. `entre` borne
+ * les identifiants d'énoncé (tests, essais).
+ */
+export async function proposerRapprochements(
+  conn: PoolConnection,
+  o: { appliquer?: boolean; entre?: [number, number] | null } = {}
+): Promise<RapportRapprochements> {
+  const appliquer = o.appliquer !== false;
+  const entre = o.entre ?? null;
   const refs = await lireReferences(conn);
   const enonces = await lignes(
     conn,
-    `SELECT id, sujet, objet, type_relation, sujet_sur_le_site, objet_sur_le_site, sujet_ref_id, objet_ref_id FROM enonces ORDER BY id`
+    `SELECT id, cle, sujet, objet, type_relation, sujet_sur_le_site, objet_sur_le_site, sujet_ref_id, objet_ref_id FROM enonces${
+      entre ? " WHERE id BETWEEN ? AND ?" : ""
+    } ORDER BY id`,
+    entre ?? []
   );
-  const acceptes = new Set(
-    (await lignes(conn, "SELECT objet_id, champ FROM rapprochements_proposes WHERE objet_table = 'enonces' AND statut = 'Acceptée'")).map(
-      r => `${r.objet_id}:${r.champ}`
-    )
-  );
-  let examines = 0;
-  let trouvees = 0;
-  let nouvelles = 0;
-  const parMethode: Record<string, number> = {};
-  for (const e of enonces) {
-    const types = typesDesCotes(e.type_relation);
-    const libelles = cotes(e.type_relation);
-    for (const [i, champ] of (["sujet", "objet"] as const).entries()) {
-      if (e[`${champ}_ref_id`] != null || acceptes.has(`${e.id}:${champ}`)) continue;
-      examines++;
-      const liste = trouver(refs, e[champ], e[`${champ}_sur_le_site`], types[i], libelles[i]);
-      const gardees = liste.slice(0, PROPOSITIONS_PAR_CHAMP);
-      for (const t of gardees) {
-        trouvees++;
-        const indice = avecLeReste(t.indice, liste.length - gardees.length);
-        const cible: Cible = { type: t.type, table: t.table, id: t.id, libelle: t.libelle };
-        if (await insererProposition(conn, { enonceId: Number(e.id), champ, cible, methode: t.methode, indice })) {
-          nouvelles++;
-          parMethode[t.methode] = (parMethode[t.methode] ?? 0) + 1;
+  type Existante = { statut: string; methode: string; cible: CibleProposee; indice: string | null };
+  const existantes = new Map<string, Map<string, Existante>>();
+  const acceptes = new Set<string>();
+  for (const x of await lignes(
+    conn,
+    `SELECT objet_id, champ, cible_type, cible_id, cible_cle, cible_libelle, methode, indice, statut FROM rapprochements_proposes
+      WHERE objet_table = 'enonces'${entre ? " AND objet_id BETWEEN ? AND ?" : ""} ORDER BY id`,
+    entre ?? []
+  )) {
+    const champ = `${x.objet_id}:${x.champ}`;
+    const [table] = String(x.cible_cle).split(":");
+    const cible: CibleProposee = { type: x.cible_type, table, id: Number(x.cible_id), libelle: String(x.cible_libelle ?? "") };
+    const parCible = existantes.get(champ) ?? new Map<string, Existante>();
+    parCible.set(String(x.cible_cle), { statut: String(x.statut), methode: String(x.methode), cible, indice: x.indice ?? null });
+    existantes.set(champ, parCible);
+    if (x.statut === "Acceptée") acceptes.add(champ);
+  }
+
+  const r: RapportRapprochements = {
+    appliquer,
+    entre,
+    enonces: enonces.length,
+    champsRelies: 0,
+    champsAcceptes: 0,
+    champsExamines: 0,
+    trouvees: 0,
+    nouvelles: 0,
+    ecrites: 0,
+    dejaProposees: 0,
+    parMethode: {},
+    propositions: [],
+    deja: [],
+    clesSansCible: [],
+    plafonnes: [],
+    enAttenteHorsRegle: [],
+    comptes: { propositions: 0, parType: {}, parMethode: {}, dejaProposeesParStatut: {} },
+  };
+  const classes = (fiches: number[]) =>
+    fiches.map(id => {
+      const p = refs.plantesConnues.get(id);
+      return p ? (p.masquee ? "masquée" : p.classe) : "absente";
+    });
+
+  if (appliquer) await conn.beginTransaction();
+  try {
+    for (const e of enonces) {
+      const enonceId = Number(e.id);
+      const types = typesDesCotes(e.type_relation);
+      const libelles = cotes(e.type_relation);
+      for (const [i, champ] of (["sujet", "objet"] as const).entries()) {
+        if (e[`${champ}_ref_id`] != null) {
+          r.champsRelies++;
+          continue;
+        }
+        if (acceptes.has(`${enonceId}:${champ}`)) {
+          r.champsAcceptes++;
+          continue;
+        }
+        r.champsExamines++;
+        const ou: OuDansLEnonce = { enonceId, cle: String(e.cle), champ };
+        const { trouvees: liste, sansCible, designees } = trouver(refs, e[champ], e[`${champ}_sur_le_site`], types[i], libelles[i]);
+        const deCeChamp = existantes.get(`${enonceId}:${champ}`);
+        const gardees = liste.slice(0, PROPOSITIONS_PAR_CHAMP);
+        if (liste.length > gardees.length) r.plafonnes.push({ ...ou, trouvees: liste.length, proposees: gardees.length });
+        for (const t of gardees) {
+          r.trouvees++;
+          const cible: CibleProposee = { type: t.type, table: t.table, id: t.id, libelle: t.libelle };
+          const deja = deCeChamp?.get(`${t.table}:${t.id}`);
+          if (deja) {
+            r.deja.push({ ...ou, cible, statut: deja.statut, methode: deja.methode });
+            continue;
+          }
+          const indice = avecLeReste(t.indice, liste.length - gardees.length);
+          r.propositions.push({ ...ou, texte: String(e[champ] ?? ""), cible, methode: t.methode, indice });
+          if (appliquer && (await insererProposition(conn, { enonceId, champ, cible, methode: t.methode, indice }))) {
+            r.ecrites++;
+            plus(r.parMethode, t.methode);
+          }
+        }
+        for (const s of sansCible) r.clesSansCible.push({ ...ou, ...s, classes: classes(s.fiches) });
+        // Les propositions des méthodes de ce générateur, en attente, que la règle ne ferait plus.
+        for (const [cibleCle, x] of deCeChamp ?? []) {
+          if (x.statut !== "Candidate" || !(METHODES_L2 as readonly string[]).includes(x.methode)) continue;
+          if (liste.some(t => `${t.table}:${t.id}` === cibleCle)) continue;
+          r.enAttenteHorsRegle.push({ ...ou, cible: x.cible, cibleCle, methode: x.methode, indice: x.indice, raison: raisonHorsRegle(refs, x.cible, designees) });
         }
       }
     }
+    if (appliquer) await conn.commit();
+  } catch (erreur) {
+    if (appliquer) await conn.rollback();
+    throw erreur;
   }
-  return { enonces: enonces.length, champsExamines: examines, trouvees, nouvelles, dejaProposees: trouvees - nouvelles, parMethode };
+  r.nouvelles = r.ecrites;
+  r.dejaProposees = r.deja.length;
+  if (!appliquer) for (const p of r.propositions) plus(r.parMethode, p.methode);
+  for (const p of r.propositions) plus(r.comptes.parType, p.cible.type);
+  for (const d of r.deja) plus(r.comptes.dejaProposeesParStatut, d.statut);
+  r.comptes.propositions = r.propositions.length;
+  r.comptes.parMethode = { ...r.parMethode };
+  return r;
+}
+
+// ── Le --liste du générateur (deploy/nettoyage/n4e-rapprochements.mjs) ───────
+
+/** Le --liste montre le texte d'un champ coupé à tant de caractères. */
+export const TEXTE_MAX_L2 = 120;
+const couper = (t: unknown, max = TEXTE_MAX_L2) => {
+  const s = String(t ?? "").replace(/\s+/g, " ").trim();
+  return s.length > max ? `${s.slice(0, max)}…` : s;
+};
+const enListe = (o: Record<string, number>) =>
+  Object.entries(o)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "fr"))
+    .map(([k, n]) => `${k} ${n}`)
+    .join(", ") || "aucun";
+const decrireFiche = (c: CibleProposee) => `${c.type} ${c.table}:${c.id} ${c.libelle}`;
+const decrireOu = (x: OuDansLEnonce) => `${x.cle} · ${x.champ}`;
+
+/** Ce que le script affiche : pour Ted seul, dans le Shell (le texte des champs y figure). */
+export function decrireRapprochements(r: RapportRapprochements): string {
+  const L: string[] = [];
+  L.push("=== Rapprochements des énoncés de Ted : identifiants, puis noms (générateur du lot L2, corrigé au lot N4e) ===", "");
+  L.push(`Énoncés lus : ${r.enonces}${r.entre ? ` (identifiants ${r.entre[0]} à ${r.entre[1]})` : ""}.`);
+  L.push(`Champs passés : reliés ${r.champsRelies}, avec un rapprochement accepté ${r.champsAcceptes} ; champs examinés : ${r.champsExamines}.`, "");
+  L.push(
+    `${r.propositions.length} propositions ${r.appliquer ? `nouvelles (écrites : ${r.ecrites})` : "à écrire"}, statut « Candidate » ; par type : ${enListe(r.comptes.parType)} ; par méthode : ${enListe(r.comptes.parMethode)}.`
+  );
+  if (r.propositions.length) {
+    L.push("Une ligne par proposition : énoncé · champ → fiche visée · méthode · indice ; texte du champ :");
+    for (const p of r.propositions) L.push(`  ${decrireOu(p)} → ${decrireFiche(p.cible)} · ${p.methode} · ${p.indice} ; « ${couper(p.texte)} »`);
+  }
+  L.push("");
+  L.push(`Paires déjà proposées, jamais reproposées : ${r.deja.length}${r.deja.length ? ` (${enListe(r.comptes.dejaProposeesParStatut)})` : ""}.`);
+  L.push(`Clés qui ne désignent qu'une matière, une variété ou une fiche masquée, listées et non proposées : ${r.clesSansCible.length}.`);
+  for (const s of r.clesSansCible) {
+    L.push(`  ${decrireOu(s)} · « ${s.designation} » : ${s.fiches.map((f, i) => `plants:${f} (${s.classes[i]})`).join(", ")}`);
+  }
+  L.push(`Champs plafonnés à ${PROPOSITIONS_PAR_CHAMP} propositions : ${r.plafonnes.length}.`);
+  for (const p of r.plafonnes) L.push(`  ${decrireOu(p)} : ${p.trouvees} fiches trouvées, ${p.proposees} proposées`);
+  L.push("");
+  L.push(`Propositions des méthodes du lot L2 en attente que la règle actuelle ne ferait plus : ${r.enAttenteHorsRegle.length}. Rien n'y est rejeté d'office : à décider dans /admin/sources/rapprochements.`);
+  for (const h of r.enAttenteHorsRegle) {
+    L.push(`  ${decrireOu(h)} → ${decrireFiche(h.cible)} (méthode « ${h.methode} »${h.indice ? `, indice « ${h.indice} »` : ""}) : ${h.raison}`);
+  }
+  L.push("", r.appliquer ? `Écrit : ${r.ecrites} propositions « Candidate ». À décider dans /admin/sources/rapprochements.` : "Rien n'a été écrit (--appliquer pour écrire).");
+  return L.join("\n");
 }
 
 // ── Lire ─────────────────────────────────────────────────────────────────────
