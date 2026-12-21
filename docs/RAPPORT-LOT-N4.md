@@ -1,6 +1,8 @@
 # Rapport du lot N4 — N4a et N4b : une relation, une table ; la provenance de chaque lien ; la vue des relations (20.12)
 
-Branche `claude/compassionate-johnson-v2l4ps`, partie de `main` (`3b0ae59`, lots N1 à N3 fusionnés, correctif #32 compris) le 20.12.2026. Pull request en brouillon #33, « Lot N4a et N4b — une relation, une table ; la provenance de chaque lien ; la vue des relations ». Non fusionnée.
+Branche `claude/compassionate-johnson-v2l4ps`, partie de `main` (`3b0ae59`, lots N1 à N3 fusionnés, correctif #32 compris) le 20.12.2026. Pull request #33, « Lot N4a et N4b — une relation, une table ; la provenance de chaque lien ; la vue des relations », fusionnée dans `main` le 20.12 (`16f1e00`).
+
+**Lot N4c** (propositions « nom contenu » entre les énoncés de Ted et les fiches du site) : section à la fin de ce rapport, pull request à part, aucune migration.
 
 **Une migration**, à jouer sur TiDB avant le déploiement : `deploy/schema/migrations/2026-12-20-lot-n4-relations.sql` (retour : `…-retour.sql`).
 
@@ -345,3 +347,163 @@ Chaque script est en `--liste` par défaut. Coller chaque sortie à Cowork avant
    node deploy/nettoyage/controle-integrite.mjs
    ```
    Section 6 : aucune clé sans fiche. Section 7 : aucune nature en désaccord.
+
+## Lot N4c — des propositions entre les énoncés de Ted et les fiches du site (20.12)
+
+Branche `claude/compassionate-johnson-v2l4ps`, repartie de `main` le 20.12 (`16f1e00` : N4a et N4b fusionnés). Pull request en brouillon : « Lot N4c — des propositions entre les énoncés de Ted et les fiches du site ».
+
+**Aucune migration.** `rapprochements_proposes.methode` est un `varchar(40)`. La vue `relations` montre déjà ces propositions : P tant qu'elles attendent (administration seulement), V une fois acceptées.
+
+**Rien n'a été lancé sur la vraie base.** Aucun texte d'énoncé n'entre dans le dépôt, dans les tests ni dans ce rapport : les tests utilisent des énoncés et des fiches inventés. Seul le `--liste`, dans le Shell de Ted, montre le texte des champs.
+
+### La règle
+
+Le module est `server/sources/nomContenu.ts`, à côté du générateur du lot L2 (`proposerRapprochements`). Il en reprend `typesDesCotes`, `normaliserTitre`, le plafond de 5 et l'insertion. Le script `deploy/nettoyage/n4c-propositions.mjs` le lance.
+
+Le script ne lit que deux champs de chaque énoncé, le sujet et l'objet. Pour chacun :
+
+1. **Champ passé** s'il est déjà relié (`sujet_ref_id` ou `objet_ref_id` renseigné) ou s'il a un rapprochement accepté.
+2. **Le type du côté** se lit dans `type_relation` :
+   - Taxon : les binômes des plantes ;
+   - Molécule : les noms de molécules ;
+   - Contexte : les lieux-périodes ;
+   - Entrée, Terme, ou un côté sans type : rien. Le `--liste` les compte « sans recherche ».
+3. **Nom contenu.** Le texte et les noms sont normalisés comme par `normaliserTitre` (accents, casse, ponctuation). Un nom est contenu s'il apparaît en mots entiers : « linalol » ne se trouve pas dans « linalolène ». Quand deux noms trouvés se chevauchent, seul le plus long reste : « acétate de linalyle » plutôt que « linalyle ».
+4. **Les noms cherchés et les fiches visées :**
+   - **Plantes.** Le binôme seul, tiré de `latin_name` ou de `genus` et `species` : deux mots, trois pour un hybride « Genre x espèce ». Ni le genre seul, ni « sp. », ni les noms communs.
+     - Le binôme vise la fiche d'espèce (`nature = 'espèce'`). S'il n'y en a pas de visible, il vise une fiche publique non rattachée (nature vide). Plusieurs fiches de même binôme sont proposées côte à côte.
+     - Jamais une matière ni une variété. Un binôme porté seulement par elles est listé à part, sans proposition.
+     - Jamais une fiche masquée. Un binôme connu seulement par une fiche masquée est listé, sans proposition.
+   - **Molécules.** `name` ou `name_en`, d'au moins 4 lettres. Toutes les fiches qui portent ce nom sont proposées côte à côte : deux stéréo-isomères au même nom donnent deux propositions, et Ted choisit. Les synonymes PubChem ne servent pas.
+   - **Lieux-périodes.** Le nom, et le nom sans sa parenthèse.
+   - **Termes et thèmes :** rien.
+5. **Au plus 5 propositions par champ**, dans l'ordre où les noms apparaissent dans le texte. Au-delà, l'indice ajoute « n autre(s) non proposée(s) », comme au lot L2.
+6. **L'écriture.** `INSERT IGNORE` dans `rapprochements_proposes` :
+   - objet : `objet_table` « enonces », `objet_id`, `champ` ;
+   - cible : `cible_type` (« Taxon », « Molécule » ou « Lieu-période »), `cible_id`, `cible_cle` « table:id », `cible_libelle` ;
+   - `methode` « nom contenu » ;
+   - `indice` : « "<nom>" dans le sujet » (ou « dans l'objet ») ;
+   - `statut` « Candidate ».
+
+   Une paire déjà proposée, quel que soit son statut (rejetée comprise), n'est jamais proposée à nouveau. La clé unique `(objet_table, objet_id, champ, cible_cle)` le garantit, et le `--liste` compte ces paires à part, par statut.
+
+Rien n'est accepté d'office : Ted décide dans `/admin/sources/rapprochements`. Le filtre de méthode de cette page se construit à partir des méthodes présentes en base, donc « nom contenu » y apparaît dès les premières propositions écrites.
+
+### Ce que le brief laissait ouvert, et ce que j'ai choisi
+
+- **Un binôme doit avoir la forme d'un nom latin :** un genre à majuscule, puis une épithète en minuscules d'au moins 3 lettres. L'épithète ne doit pas être un mot de rang ou de liaison : « sp. », « subsp. », « var. », « cf. », « x »… Un nom français écrit dans `latin_name` ne donne donc pas de binôme. L'auteur et ce qui suit l'épithète (« L. », « var. … ») sont coupés.
+- **Un hybride se cherche sous deux écritures**, « Mentha x piperita » et « Mentha piperita ». La raison : `normaliserTitre` efface le signe « × ».
+- **Fiche d'espèce masquée.** Si toutes les fiches d'espèce d'un binôme sont masquées, une fiche publique non rattachée de ce binôme est visée à leur place, s'il y en a une. Une fiche masquée n'est jamais visée.
+- **Le plafond passe avant les paires déjà proposées.** C'est ce qui rend le script rejouable sans rien proposer de nouveau. Dans l'autre ordre, chaque passe proposerait les 5 noms suivants. Conséquence : dans un champ de plus de 5 noms, une paire déjà proposée parmi les 5 premières n'est pas remplacée par la sixième. Le lot L2 fait de même.
+- **Un côté de type « Lieu-période » est traité comme un Contexte.**
+- **La justesse** ne compte que les propositions sur les énoncés (`objet_table = 'enonces'`).
+- **`--entre=a,b`** borne les identifiants d'énoncé lus. Il sert aux essais et aux tests.
+- **Le script a besoin de `plants.nature`** (migration du lot N4). Sans cette colonne, il s'arrête et le dit.
+- **Le script lance un module construit.** L'image de production n'a que `dist/` et `deploy/`, pas les sources TypeScript. `pnpm build` et `pnpm build:standalone` construisent donc aussi `dist/n4c-propositions.js` (`build:n4c`, esbuild), que le script de `deploy/` charge, comme le vérificateur charge `dist/verifier-tidb.js`.
+
+### Commit par commit
+
+| Commit | Ce qui est fait | Vérification et résultat |
+|---|---|---|
+| `8a705a2` | **Les tests d'abord.** `server/sources-nom-contenu.test.ts` (sans base) et `server/sources-nom-contenu-base.test.ts` (base de test, énoncés et fiches inventés). La seconde suite s'ajoute à `DB_DEPENDENT_TESTS` et à `pnpm test:sources`. | Les deux échouent avant le code : module introuvable. |
+| `4307939` | Le générateur du lot L2 partage son insertion (`insererProposition`), le libellé d'une plante (`libelleDePlante`) et l'indice du plafond (`avecLeReste`). Son comportement ne change pas. | `pnpm test:sources` : les tests du lot L2 restent verts. |
+| `f676c19` | La méthode « nom contenu » (`server/sources/nomContenu.ts`), son point d'entrée (`server/sources/n4cPropositions.ts`), le script `deploy/nettoyage/n4c-propositions.mjs` et la construction `build:n4c`. | Suite sans base : 14 sur 14. Suite avec base : 5 sur 5 sur MySQL 8, 5 sur 5 sur TiDB 8.5. |
+| `5422e81` | `docs/donnees/tables-lues-par-main.tsv` refait : le module lit `enonces`, `lieux_periodes`, `molecules`, `plante_rattachements`, `plantes_masquees`, `plants` et `rapprochements_proposes`. | `pnpm tables-lues --verifier` : à jour. |
+| (ce commit) | Cette section, `CLAUDE.md`. | — |
+
+Ce que les tests vérifient, sur des fiches inventées :
+- un nom se trouve en mots entiers, jamais dans un mot plus long ;
+- le plus long de deux noms qui se chevauchent l'emporte ;
+- un binôme vise la fiche d'espèce, pas la matière ni la variété qui portent le même nom latin ;
+- le genre seul ne trouve rien, « Genre sp. » non plus ;
+- un hybride se trouve sous ses deux écritures ;
+- une fiche masquée n'est jamais visée, et son binôme est listé ;
+- deux molécules au même nom donnent deux propositions ;
+- le plafond de 5 et son indice ;
+- un champ relié, ou qui a un rapprochement accepté, est passé ;
+- une paire rejetée n'est jamais proposée à nouveau ;
+- un côté Entrée ne reçoit rien, les termes et les thèmes non plus ;
+- `--appliquer` écrit des « Candidate », puis, relancé, n'a plus rien à faire ;
+- la vue `relations` montre la proposition P, puis V une fois acceptée, et le champ est alors passé ;
+- la justesse par méthode ;
+- les options du script (`--json`, `--entre=a,b`, une option inconnue refusée).
+
+### Vérifications de fin
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` (sans base) | 198 fichiers ; 2 452 tests réussis, 1 ignoré. |
+| `pnpm test:sources` (MySQL 8, base de test rechargée) | 8 fichiers, 58 sur 58. |
+| `server/sources-nom-contenu-base.test.ts` sur TiDB 8.5 | 5 sur 5. |
+| `pnpm check` | Sans erreur. |
+| Vérification de types complète (client compris) | 27 erreurs, les mêmes que sur `main`, aucune dans les fichiers du lot. |
+| `pnpm build:standalone` | Réussie ; produit `dist/n4c-propositions.js` (37,7 Ko). |
+| Le script construit, sur la base de test | `--liste` : sortie 0. Une option inconnue : sortie 2. Une base injoignable : sortie 1, et le message masque l'adresse et l'hôte. |
+| `pnpm tables-lues --verifier`, `pnpm carte-des-references --verifier` | À jour. Aucune table ni colonne nouvelle. |
+| La requête de justesse (plus bas), sur MySQL 8 et TiDB 8.5, dans une transaction annulée | Mêmes résultats sur les deux bases. |
+
+### Attendu face à la vraie base
+
+Ce rapport ne mesure pas la vraie base : le `--liste` de Ted est cette mesure. Sa première ligne de comptes donne chacun des chiffres ci-dessous.
+
+| Attendu (copie du 20.12) | Ligne du `--liste` |
+|---|---|
+| 66 propositions : Molécule 46, Taxon 16, Lieu-période 4 | « N propositions à écrire … par type : … » |
+| sur 53 champs (23 propositions sur un sujet, 43 sur un objet) | « sur N champs (… sur un sujet, … sur un objet) » |
+| de 51 énoncés, dont 41 encore sans aucun lien | « de N énoncés, dont N encore sans aucun lien » |
+| 45 noms distincts | « N noms distincts » |
+| 43 champs à une seule proposition, 9 à deux à cinq, 1 plafonné à 5 (7 fiches trouvées) | « N champs à une seule proposition, N à deux à cinq, N plafonnés à 5 » ; le détail du champ plafonné vient plus bas |
+| 0 fiche masquée visée, 0 terme, 0 thème | « fiches masquées visées : 0 ; termes : 0 ; thèmes : 0 » : ces trois zéros sont garantis par la règle |
+
+**Pourquoi la vraie base peut différer :**
+- **Les 17 statuts changés le 20.12 au soir.** Quand un rapprochement accepté est rejeté, `deciderRapprochement` vide le lien de l'énoncé : le champ redevient éligible et peut recevoir des propositions que la copie ne comptait pas.
+- **Ces mêmes 17 paires sont maintenant rejetées.** Si « nom contenu » les retrouve, elles ne sont pas proposées à nouveau : le `--liste` les compte dans « Paires déjà proposées », par statut. Une paire du lot L2 encore « Candidate » y est aussi.
+- **Les choix ci-dessus** peuvent déplacer quelques unités : un binôme dont l'épithète est un mot de la liste exclue, un hybride, une fiche d'espèce masquée remplacée par une fiche publique non rattachée.
+- **Ce que l'attendu ne compte pas.** Le `--liste` sépare les binômes connus seulement par une fiche masquée et ceux portés seulement par une matière ou une variété. Ni les uns ni les autres ne sont proposés.
+
+Le `--liste` donne, pour chaque proposition, la clé de l'énoncé, le champ, le nom trouvé, la fiche visée (type, identifiant, libellé) et le texte du champ coupé à 120 caractères. À part : les paires déjà proposées par statut, les binômes non proposés (fiche masquée ; seulement une matière ou une variété), puis les champs plafonnés, avec les fiches non proposées.
+
+### Mesurer la justesse après les décisions de Ted
+
+Le `--liste`, relancé, finit par une ligne par méthode : acceptées, rejetées, en attente, et la justesse, soit acceptées / (acceptées + rejetées). La même mesure en SQL, sur la vraie base ou sur une copie :
+
+```sql
+SELECT methode,
+       SUM(statut = 'Acceptée') AS acceptees,
+       SUM(statut = 'Rejetée') AS rejetees,
+       SUM(statut NOT IN ('Acceptée', 'Rejetée')) AS en_attente,
+       ROUND(100 * SUM(statut = 'Acceptée') / NULLIF(SUM(statut IN ('Acceptée', 'Rejetée')), 0), 1) AS justesse_pourcent
+  FROM rapprochements_proposes
+ WHERE objet_table = 'enonces'
+ GROUP BY methode
+ ORDER BY methode;
+```
+
+Essayée sur MySQL 8 et TiDB 8.5, dans une transaction annulée, avec quatre propositions inventées (une acceptée, une rejetée, deux en attente) : 1, 1, 2 et 50,0 sur les deux bases. Une justesse vide veut dire que rien n'est encore décidé.
+
+### Ce qui n'a pas pu être vérifié
+
+- **Les chiffres attendus.** Il n'y a pas de vraie donnée ici, et le texte des énoncés n'entre pas dans le dépôt. Seul le `--liste` de Ted les mesure.
+- **Le bruit réel de la méthode** : un nom de molécule qui est aussi un mot courant, par exemple. Les tests ne le voient pas. Ted le lira dans la liste ; la justesse le mesurera.
+
+### Ce qui reste ouvert, relevé hors périmètre (non corrigé)
+
+- La ligne N4a/N4b du tableau des lots de `CLAUDE.md` disait encore « pull request en brouillon ». Elle est passée à « fusionné » dans ce commit, puisque #33 est fusionnée.
+- Le générateur du lot L2 et « nom contenu » ne lisent que le sujet et l'objet. L'assertion et les autres champs de texte d'un énoncé ne sont pas cherchés.
+
+### Marche à suivre de Ted pour N4c (Shell de Render, une commande à la fois)
+
+**Ne pas lancer « Enrichir » dans `/admin`.**
+
+1. **Fusionner la pull request.** Attendre le déploiement, puis rouvrir le Shell.
+2. **Lire la liste**, en entier, avant d'écrire quoi que ce soit :
+   ```bash
+   cd /app && node deploy/nettoyage/n4c-propositions.mjs
+   ```
+3. **Écrire les propositions :**
+   ```bash
+   cd /app && node deploy/nettoyage/n4c-propositions.mjs --appliquer
+   ```
+   Relancé, le script doit répondre « 0 propositions à écrire ».
+4. **Décider** dans `/admin/sources/rapprochements`, avec le filtre « nom contenu ».
+5. **Mesurer la justesse** en relançant le `--liste` (dernière section), ou par la requête ci-dessus.

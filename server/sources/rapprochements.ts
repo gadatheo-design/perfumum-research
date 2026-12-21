@@ -119,8 +119,35 @@ export function nomsATester(texte: string | null | undefined): string[] {
 
 // ── Les références du site ───────────────────────────────────────────────────
 
-type Cible = { type: TypeObjet; table: string; id: number; libelle: string };
+/** Une fiche du site visée par une proposition. */
+export type CibleProposee = { type: TypeObjet; table: string; id: number; libelle: string };
+type Cible = CibleProposee;
 type Trouvee = Cible & { methode: string; indice: string };
+
+/** Le libellé d'une plante dans une proposition : « nom (nom latin) ». */
+export const libelleDePlante = (p: { name?: unknown; latin_name?: unknown }) =>
+  p.latin_name ? `${p.name} (${p.latin_name})` : String(p.name ?? "");
+
+/** L'indice d'une proposition, quand le champ trouve plus de fiches que le plafond. */
+export const avecLeReste = (indice: string, reste: number) => (reste > 0 ? `${indice} ; ${reste} autre(s) non proposée(s)` : indice);
+
+/**
+ * Une proposition « Candidate » sur un champ d'énoncé, par INSERT IGNORE : une paire déjà
+ * proposée, quel que soit son statut, ne l'est jamais deux fois (clé unique objet_table,
+ * objet_id, champ, cible_cle). Rend vrai si la ligne est nouvelle.
+ */
+export async function insererProposition(
+  conn: PoolConnection,
+  p: { enonceId: number; champ: "sujet" | "objet"; cible: CibleProposee; methode: string; indice: string }
+): Promise<boolean> {
+  const [r] = await conn.query<ResultSetHeader>(
+    `INSERT IGNORE INTO rapprochements_proposes
+       (objet_table, objet_id, champ, cible_type, cible_id, cible_cle, cible_libelle, methode, indice)
+     VALUES ('enonces', ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [p.enonceId, p.champ, p.cible.type, p.cible.id, `${p.cible.table}:${p.cible.id}`, String(p.cible.libelle ?? "").slice(0, 500), p.methode, p.indice]
+  );
+  return r.affectedRows > 0;
+}
 type Index = Map<string, Array<Cible & { par: "nom" | "synonyme"; champ: string }>>;
 
 type References = {
@@ -170,7 +197,7 @@ async function lireReferences(conn: PoolConnection): Promise<References> {
     contextes: new Map(),
   };
   for (const p of await lignes(conn, "SELECT id, name, latin_name, genus, species, synonyms, wikidata_qid FROM plants")) {
-    const c: Cible = { type: "Taxon", table: "plants", id: Number(p.id), libelle: p.latin_name ? `${p.name} (${p.latin_name})` : p.name };
+    const c: Cible = { type: "Taxon", table: "plants", id: Number(p.id), libelle: libelleDePlante(p) };
     if (p.wikidata_qid) r.plantesParQid.set(String(p.wikidata_qid).trim(), c);
     ajouter(r.plantes, p.name, c, "nom", "nom");
     ajouter(r.plantes, p.latin_name, c, "nom", "nom latin");
@@ -284,14 +311,9 @@ export async function proposerRapprochements(conn: PoolConnection) {
       const gardees = liste.slice(0, PROPOSITIONS_PAR_CHAMP);
       for (const t of gardees) {
         trouvees++;
-        const indice = liste.length > gardees.length ? `${t.indice} ; ${liste.length - gardees.length} autre(s) non proposée(s)` : t.indice;
-        const [r] = await conn.query<ResultSetHeader>(
-          `INSERT IGNORE INTO rapprochements_proposes
-             (objet_table, objet_id, champ, cible_type, cible_id, cible_cle, cible_libelle, methode, indice)
-           VALUES ('enonces', ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [e.id, champ, t.type, t.id, `${t.table}:${t.id}`, String(t.libelle ?? "").slice(0, 500), t.methode, indice]
-        );
-        if (r.affectedRows > 0) {
+        const indice = avecLeReste(t.indice, liste.length - gardees.length);
+        const cible: Cible = { type: t.type, table: t.table, id: t.id, libelle: t.libelle };
+        if (await insererProposition(conn, { enonceId: Number(e.id), champ, cible, methode: t.methode, indice })) {
           nouvelles++;
           parMethode[t.methode] = (parMethode[t.methode] ?? 0) + 1;
         }
