@@ -5,10 +5,11 @@
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV=development NODE_OPTIONS=--max-old-space-size=4096 tsx watch server/_core/index.ts",
-    "build": "NODE_OPTIONS=--max-old-space-size=4096 vite build && NODE_OPTIONS=--max-old-space-size=4096 esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist --splitting && pnpm build:verifier && pnpm build:n4c",
-    "build:standalone": "PERFUMUM_PLATFORM=standalone NODE_OPTIONS=--max-old-space-size=4096 vite build && NODE_OPTIONS=--max-old-space-size=4096 esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist --splitting && pnpm build:verifier && pnpm build:n4c",
+    "build": "NODE_OPTIONS=--max-old-space-size=4096 vite build && NODE_OPTIONS=--max-old-space-size=4096 esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist --splitting && pnpm build:verifier && pnpm build:n4c && pnpm build:n4e",
+    "build:standalone": "PERFUMUM_PLATFORM=standalone NODE_OPTIONS=--max-old-space-size=4096 vite build && NODE_OPTIONS=--max-old-space-size=4096 esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist --splitting && pnpm build:verifier && pnpm build:n4c && pnpm build:n4e",
     "build:verifier": "esbuild server/verifier-tidb.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/verifier-tidb.js",
     "build:n4c": "esbuild server/sources/n4cPropositions.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/n4c-propositions.js",
+    "build:n4e": "esbuild server/sources/n4eRapprochements.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/n4e-rapprochements.js",
     "start": "NODE_ENV=production node dist/index.js",
     "check": "NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit --project tsconfig.check.json",
     "check:full": "NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit",
