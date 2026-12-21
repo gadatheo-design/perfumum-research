@@ -123,6 +123,7 @@
     {"adresse":"/archives-terrain","titre":"Archives de terrain","parent":"/rubriques/traditions-et-patrimoine"},
     {"adresse":"/archives-terrain/:id","titre":"Fiche d'archive de terrain","parent":"/rubriques/traditions-et-patrimoine"},
     {"adresse":"/matieres-premieres-rares/:id","titre":"Fiche matière rare","parent":"/rubriques/matieres-et-formules"},
+    {"adresse":"/articles/:id","titre":"Fiche article","parent":"/rubriques/projet-et-sources"},
     {"adresse":"/associations-resines-tabacs","titre":"Associations résines–tabacs","parent":"/rubriques/matieres-et-formules"},
     {"adresse":"/atlas","titre":"Atlas olfactif","parent":"/rubriques/decouvrir"},
     {"adresse":"/axes-recherche","titre":"Axes de recherche","parent":"/rubriques/projet-et-sources"},

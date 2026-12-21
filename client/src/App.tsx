@@ -325,6 +325,8 @@ const OdeurSitueeDetail = React.lazy(() => import('./pages/OdeurSitueeDetail'));
 const Projets = React.lazy(() => import('./pages/Projets'));
 const Terrains = React.lazy(() => import('./pages/Terrains'));
 const BibliographiePage = React.lazy(() => import('./pages/BibliographiePage'));
+// Lot R1 : la page d'un article (fiche de la bibliographie).
+const ArticlePage = lazy(() => import("./pages/ArticlePage"));
 // Lazy-loaded: BibliographieGlobale (1129 lignes)
 const BibliographieGlobale = lazy(() => import("./pages/BibliographieGlobale"));
 const ReferencesV3 = React.lazy(() => import('./pages/ReferencesV3'));
@@ -946,6 +948,14 @@ function Router() {
       <LazyRouteRaw path="/projets" component={Projets} />
       <LazyRouteRaw path="/terrains" component={Terrains} />
       <LazyRouteRaw path="/bibliographie" component={BibliographiePage} />
+      {/* Lot R1 (21.12) : la page d'un article ; en-tête, pied de page et fil d'Ariane du site, une fois (comme /plantes/:id). */}
+      <Route path="/articles/:id">
+        {() => (
+          <Suspense fallback={<PageLoader />}>
+            <WithLayout><ArticlePage /></WithLayout>
+          </Suspense>
+        )}
+      </Route>
       <Route path="/admin/bibliographie">
         {() => (
           <Suspense fallback={<PageLoader />}>
