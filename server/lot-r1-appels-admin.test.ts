@@ -77,3 +77,33 @@ describe("lot R1 : les procédures d'administration appelées par des pages publ
     }
   });
 });
+
+/**
+ * L'hôte des volets (VoletsDesLiens) est monté une fois, dans App.tsx, hors des pages : ce qu'il
+ * rend sans condition (VoletPourquoi, CarteEnonce) ne doit rien demander au serveur tant qu'aucun
+ * volet n'est ouvert. Un useAuth() à ce niveau lisait auth.me dès le démarrage, puis l'en-tête de
+ * chaque page le relisait : une requête de plus par page, que le limiteur de débit compte (le
+ * garde-fou ouvre des centaines de pages depuis la même adresse).
+ */
+describe("lot R1 : fermé, l'hôte des volets ne demande rien au serveur", () => {
+  const COMPOSANTS: Array<[string, string]> = [
+    ["client/src/components/PourquoiCeLien.tsx", "VoletPourquoi"],
+    ["client/src/components/CarteEnonce.tsx", "CarteEnonce"],
+  ];
+
+  it("VoletsDesLiens rend ces deux composants, et App.tsx le monte hors des routes", () => {
+    const hote = fs.readFileSync(path.join(RACINE, "client/src/components/VoletsDesLiens.tsx"), "utf8");
+    for (const [, nom] of COMPOSANTS) expect(hote).toContain(`<${nom} `);
+    expect(fs.readFileSync(path.join(RACINE, "client/src/App.tsx"), "utf8")).toContain("<VoletsDesLiens />");
+  });
+
+  it.each(COMPOSANTS)("%s, %s : ni useAuth(), ni requête sans `enabled` lié à la demande", (fichier, nom) => {
+    const texte = fs.readFileSync(path.join(RACINE, fichier), "utf8");
+    const debut = texte.indexOf(`export function ${nom}(`);
+    expect(debut).toBeGreaterThanOrEqual(0);
+    // Le corps du composant jusqu'à son rendu : les hooks appelés à chaque montage.
+    const corps = texte.slice(debut, texte.indexOf("return (", debut));
+    expect(corps).not.toMatch(/useAuth\(/);
+    for (const appel of corps.match(/\.useQuery\([^;]*\)/g) ?? []) expect(appel).toMatch(/enabled:\s*!!demande\b/);
+  });
+});

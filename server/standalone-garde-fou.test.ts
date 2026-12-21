@@ -2348,6 +2348,184 @@ describe("lot N3d, C10 : une plante masquée répond 404 et n'est pas listée", 
   }, 90_000);
 });
 
+/**
+ * Lot R1 : les pages qui se déplient. Une plante, une molécule, une fiche de la bibliographie qui
+ * rapporte leur couple, deux énoncés de Ted (synthétiques) reliés à la plante : la page de
+ * l'article s'ouvre une fois chaque partie du site ; le volet « Pourquoi ce lien ? » s'ouvre et se
+ * ferme (Échap, focus rendu) ; un administrateur ouvre la carte d'un énoncé, et sa comparaison.
+ * Un visiteur n'appelle jamais une procédure des notes de Ted (sourcesTed.*).
+ */
+describe("lot R1 : page d'un article, volet « pourquoi ? », carte d'un énoncé", () => {
+  const R1 = 9_714_000;
+  const PLANTE = R1 + 1;
+  const MOLECULE = R1 + 2;
+  const FICHE = R1 + 3;
+  const LOT = R1 + 4;
+  const ENONCE = R1 + 5;
+  const VOISIN = R1 + 6;
+  const PONTS = [R1 + 7, R1 + 8];
+  const JETON = "r1gardefou";
+  let visiteur: BrowserContext | undefined;
+  /** Les procédures appelées par le visiteur. */
+  const appelsDuVisiteur: string[] = [];
+
+  async function retirer() {
+    await withMysqlConnection(async connection => {
+      await connection.query("DELETE FROM rapprochements_proposes WHERE id IN (?)", [PONTS]);
+      await connection.query("DELETE FROM enonce_entree_liens WHERE enonce_id IN (?)", [[ENONCE, VOISIN]]);
+      await connection.query("DELETE FROM enonces WHERE id IN (?)", [[ENONCE, VOISIN]]);
+      await connection.query("DELETE FROM litterature_liens WHERE lot_id = ?", [LOT]);
+      await connection.query("DELETE FROM litterature_lots WHERE id = ?", [LOT]);
+      await connection.query("DELETE FROM plant_molecules WHERE plant_id = ?", [PLANTE]);
+      await connection.query("DELETE FROM bibliography_entries WHERE id = ?", [FICHE]);
+      await connection.query("DELETE FROM molecules WHERE id = ?", [MOLECULE]);
+      await connection.query("DELETE FROM plants WHERE id = ?", [PLANTE]);
+    });
+  }
+
+  beforeAll(async () => {
+    await retirer();
+    await withMysqlConnection(async connection => {
+      await connection.query("CREATE TEMPORARY TABLE garde_fou_r1_plante AS SELECT * FROM plants ORDER BY id LIMIT 1");
+      await connection.query("UPDATE garde_fou_r1_plante SET id = ?, name = ?, latin_name = ?", [PLANTE, `AAA plante ${JETON}`, `Aaa ${JETON}`]);
+      await connection.query("INSERT INTO plants SELECT * FROM garde_fou_r1_plante");
+      await connection.query("DROP TEMPORARY TABLE garde_fou_r1_plante");
+      await connection.query("CREATE TEMPORARY TABLE garde_fou_r1_molecule AS SELECT * FROM molecules ORDER BY id LIMIT 1");
+      await connection.query("UPDATE garde_fou_r1_molecule SET id = ?, name = ?", [MOLECULE, `AAA molécule ${JETON}`]);
+      await connection.query("INSERT INTO molecules SELECT * FROM garde_fou_r1_molecule");
+      await connection.query("DROP TEMPORARY TABLE garde_fou_r1_molecule");
+      await connection.query("INSERT INTO bibliography_entries (id, entry_key, title, authors, year, journal) VALUES (?, ?, ?, 'Durand, A.', 2020, 'Revue')", [
+        FICHE,
+        `${JETON}-1`,
+        `Article ${JETON}`,
+      ]);
+      await connection.query("INSERT INTO plant_molecules (plant_id, molecule_id, source, provenance) VALUES (?, ?, 'essai', 'B')", [PLANTE, MOLECULE]);
+      await connection.query("INSERT INTO litterature_lots (id, nature, etat) VALUES (?, 'garde-fou-r1', 'fini')", [LOT]);
+      await connection.query(
+        `INSERT INTO litterature_liens (entite_type, entite_id, entite_id2, bibliography_entry_id, methode, source, relation, statut, plant_id, molecule_id, lot_id)
+         VALUES ('couple', ?, ?, ?, 'A', 'LOTUS', 'rapporte la présence', 'automatique', ?, ?, ?)`,
+        [PLANTE, MOLECULE, FICHE, PLANTE, MOLECULE, LOT]
+      );
+      for (const [id, assertion, statut] of [
+        [ENONCE, `Affirmation ${JETON}`, "Canonique"],
+        [VOISIN, `Autre affirmation ${JETON}`, "Candidate"],
+      ] as const)
+        await connection.query("INSERT INTO enonces (id, cle, assertion, sujet, statut, methode) VALUES (?, ?, ?, ?, ?, 'test')", [id, `${JETON}-${id}`, assertion, `Plante ${JETON}`, statut]);
+      await connection.query("INSERT INTO enonce_entree_liens (enonce_id, bibliography_entry_id) VALUES (?, ?)", [ENONCE, FICHE]);
+      for (const [n, enonce] of [
+        [0, ENONCE],
+        [1, VOISIN],
+      ] as const)
+        await connection.query(
+          `INSERT INTO rapprochements_proposes (id, objet_table, objet_id, champ, cible_type, cible_id, cible_cle, cible_libelle, methode, statut, indice)
+           VALUES (?, 'enonces', ?, 'sujet', 'Taxon', ?, ?, ?, 'nom contenu', 'Acceptée', 'garde-fou')`,
+          [PONTS[n], enonce, PLANTE, `${JETON}-c${n}`, `AAA plante ${JETON}`]
+        );
+    });
+    visiteur = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
+    await visiteur.route("**/*", async route => {
+      const url = new URL(route.request().url());
+      if (url.origin === baseUrl && url.pathname.startsWith("/api/trpc/")) appelsDuVisiteur.push(...url.pathname.slice("/api/trpc/".length).split(","));
+      if (url.origin === baseUrl || url.protocol === "data:" || url.protocol === "blob:") return route.continue();
+      browserOutbound.push({ via: "navigateur", host: url.hostname, url: `${url.origin}${url.pathname}` });
+      return route.abort("blockedbyclient");
+    });
+  });
+
+  afterAll(async () => {
+    await visiteur?.close();
+    await retirer();
+  });
+
+  it("/articles/:id, pour un visiteur : un en-tête, un pied de page, un fil d'Ariane (… › Bibliographie › titre), la composition, aucune erreur", async () => {
+    const page = await visiteur!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/articles/${FICHE}`);
+      await page.locator('[data-page="article"]').waitFor({ timeout: 15_000 });
+      expect(await page.evaluate(compter)).toEqual({ entetes: 1, pieds: 1, filsAriane: 1 });
+      const fil = (await page.locator("[data-fil-ariane-entete]").first().innerText()).replace(/\s+/g, " ");
+      expect(fil).toMatch(/Projet et sources.*Bibliographie.*Article r1gardefou/);
+      expect(await page.locator(`[data-couple="${PLANTE}-${MOLECULE}"]`).count()).toBe(1);
+      // L'atelier est réservé à l'administration.
+      expect(await page.locator('[data-section="atelier"]').count()).toBe(0);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("/plantes/:id, pour un visiteur : le volet « Pourquoi ce lien ? » s'ouvre, Échap le ferme, le focus revient au bouton", async () => {
+    const page = await visiteur!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/plantes/${PLANTE}`);
+      const bouton = page.locator(`[data-section="liens-et-provenance"] [data-bouton-pourquoi="molécule:${MOLECULE}"]`).first();
+      await bouton.waitFor({ timeout: 15_000 });
+      await bouton.scrollIntoViewIfNeeded();
+      expect(await bouton.getAttribute("aria-label")).toBe("Pourquoi ce lien ?");
+      await bouton.click();
+      const volet = page.locator('[data-volet-des-liens="pourquoi"]');
+      await volet.waitFor({ state: "visible", timeout: 15_000 });
+      // Deux lignes : le couple enregistré (B) et l'article qui le rapporte (L).
+      await expect.poll(async () => volet.locator("[data-ligne-pourquoi]").count(), { timeout: 15_000 }).toBe(2);
+      expect(await volet.locator("[data-volet-contexte]").innerText()).toContain(`AAA plante ${JETON}`);
+      await page.keyboard.press("Escape");
+      await expect.poll(async () => page.locator('[data-volet-des-liens="pourquoi"]').count(), { timeout: 10_000 }).toBe(0);
+      expect(await page.evaluate(() => document.activeElement?.getAttribute("data-bouton-pourquoi") ?? null)).toBe(`molécule:${MOLECULE}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("un visiteur n'a appelé aucune procédure des notes de Ted", () => {
+    expect(appelsDuVisiteur.length).toBeGreaterThan(0);
+    expect(appelsDuVisiteur.filter(nom => nom.startsWith("sourcesTed."))).toEqual([]);
+  });
+
+  it("en administrateur : la carte d'un énoncé s'ouvre depuis « Liens et provenance », et compare deux énoncés", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/plantes/${PLANTE}`);
+      const bouton = page.locator(`[data-section="liens-et-provenance"] [data-bouton-carte="${ENONCE}"]`).first();
+      await bouton.waitFor({ timeout: 15_000 });
+      await bouton.scrollIntoViewIfNeeded();
+      await bouton.click();
+      const carte = page.locator('[data-volet-des-liens="carte"]');
+      await carte.locator("[data-affirmation]").waitFor({ timeout: 15_000 });
+      expect(await carte.locator("[data-affirmation]").innerText()).toContain(`Affirmation ${JETON}`);
+      // Le voisin (même sujet écrit) : « comparer » montre deux colonnes, « ≠ » sur ce qui diffère.
+      await carte.locator(`[data-voisin="${VOISIN}"] button`, { hasText: "comparer" }).click();
+      await carte.locator("[data-comparaison] table").waitFor({ timeout: 15_000 });
+      const differe = carte.locator('[data-comparaison] tr[data-differe="oui"]');
+      expect(await differe.count()).toBeGreaterThan(0);
+      expect(await differe.first().innerText()).toContain("≠");
+      await page.keyboard.press("Escape");
+      await expect.poll(async () => page.locator('[data-volet-des-liens="carte"]').count(), { timeout: 10_000 }).toBe(0);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("en administrateur : l'atelier de la page d'un article ouvre la carte d'un énoncé", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/articles/${FICHE}`);
+      const atelier = page.locator('[data-section="atelier"]');
+      await atelier.locator(`[data-enonce="${ENONCE}"]`).waitFor({ timeout: 15_000 });
+      await atelier.locator(`[data-bouton-carte="${ENONCE}"]`).first().click();
+      await page.locator('[data-volet-des-liens="carte"] [data-affirmation]').waitFor({ timeout: 15_000 });
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+});
+
 describe("bilan des requêtes sortantes", () => {
   it("aucune vers un domaine contenant manus, forge ou butterfly-effect", () => {
     const all = [...serverOutbound(), ...browserOutbound];

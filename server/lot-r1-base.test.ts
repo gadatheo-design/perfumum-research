@@ -187,6 +187,21 @@ const pourquoi = (admin: boolean, a: [string, number], b: [string, number], page
   appel(admin).relations.pourquoi({ a: { type: a[0], id: a[1] }, b: { type: b[0], id: b[1] }, ...page });
 
 describe("relations.pourquoi", () => {
+  it("la liste blanche ne nomme que des colonnes du schéma : une colonne absente ferait une erreur 500", async () => {
+    const { DETAILS_PAR_TABLE } = await import("../shared/pourquoi");
+    const manquantes: string[] = [];
+    await withMysqlConnection(async conn => {
+      for (const [table, liste] of Object.entries(DETAILS_PAR_TABLE)) {
+        const [rows] = await conn.query("SELECT COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?", [table]);
+        const colonnes = new Set((rows as Array<{ c: string }>).map(r => r.c));
+        // La vue désigne une ligne par son id, sauf pour un couple plante–molécule.
+        const cles = table === "plant_molecules" ? ["plant_id", "molecule_id"] : ["id"];
+        for (const c of [...cles, ...liste.tous, ...liste.admin]) if (!colonnes.has(c)) manquantes.push(`${table}.${c}`);
+      }
+    });
+    expect(manquantes).toEqual([]);
+  });
+
   it("un couple rapporté : le couple enregistré et chaque article, le plus fort d'abord, puis le plus récent", async () => {
     const v = await pourquoi(false, ["plante", P(1)], ["molécule", M(1)]);
     expect(v.a).toMatchObject({ type: "plante", id: P(1), nom: `Plante 1 ${J}`, adresse: `/plantes/${P(1)}` });
