@@ -271,7 +271,7 @@ Mesuré sur une base de test **à l'échelle**, à part (`perfumum_echelle_test`
 - 113 460 liens de littérature projetés (30 par plante) ;
 - 3 000 énoncés, 6 000 rapprochements, 150 documents et leurs liens, ajoutés pour l'occasion (synthétiques ; les tables des notes de Ted sont vides dans le profil).
 
-Toutes les tables ont été analysées (`ANALYZE TABLE`) d'abord. Le SQL de chaque procédure a été capté pendant un appel réel (`createCaller`), puis rejoué sous `EXPLAIN` (script jetable, hors du dépôt). MySQL 8 seulement : TiDB n'était pas disponible dans le conteneur.
+Toutes les tables ont été analysées (`ANALYZE TABLE`) d'abord. Le SQL de chaque procédure a été capté pendant un appel réel (`createCaller`), puis rejoué sous `EXPLAIN` (script jetable, hors du dépôt). Ces plans sont ceux de MySQL 8. Sur TiDB, seul le plan de `relations.pourquoi` a été lu, sur la petite base de test (section « Ce qui n'a pas pu être vérifié »).
 
 | Procédure | Requête | Index utilisé |
 |---|---|---|
@@ -313,12 +313,17 @@ Temps mesurés sur cette base (une machine de test, à titre indicatif) :
 ## Ce qui n'a pas pu être vérifié
 
 - **La vraie base.** Rien n'y a été lancé (règle 1). Les chiffres attendus du brief ne sont pas recomptés ici. Les requêtes de la fin du rapport le font, sur une copie.
-- **TiDB.** Seul MySQL 8 tournait dans le conteneur. Trois points ne sont donc vérifiés que sur MySQL :
-  - les plans (EXPLAIN), dont la fusion de la vue `relations` dans `relations.pourquoi` ;
-  - la collation des littéraux comparés à la vue (`COLLATE utf8mb4_bin`, comme `relations.voisins`) ;
-  - les requêtes de recomptage.
+- **TiDB, en partie seulement.** Après l'ouverture de la pull request, la base de test a été chargée dans TiDB v8.5.0 (conteneur local, `pnpm test:db:load`). Ce qui y a été vérifié :
+  - `lot-r1-base` 35/35, `relations-voisins` 7/7 et `fiches-masquees` 6/6 passent. Cela couvre les quatre procédures publiques, les trois d'administration et la collation des littéraux comparés à la vue (`COLLATE utf8mb4_bin`).
+  - Les 33 requêtes de recomptage tournent sans erreur et rendent les mêmes résultats que sur MySQL.
+  - Le plan de `relations.pourquoi` : TiDB fond la vue et ne garde que les branches utiles. Sur cette base, ce sont `plant_molecules` (`Point_Get` sur `unique_plant_molecule`) et `litterature_liens` (`IndexRangeScan` sur `litterature_liens_uq`).
 
-  Le workflow « Tests » de la CI joue les suites sans base. Les suites avec base tournent sur MySQL.
+  Ce qui ne l'a pas été :
+  - `champs-sensibles` et `plantes-masquees` ne démarrent pas sur TiDB. Leur outillage de test, d'avant le lot, demande le journal général de MySQL (`log_output`, en lecture seule sur TiDB) et `CREATE TABLE … SELECT` (`server/test-support/nettoyageLignes.ts`). Ils passent sur MySQL.
+  - Les plans des autres requêtes, et tout plan sur une base à l'échelle, ne sont lus que sur MySQL.
+  - Le garde-fou n'a tourné que sur MySQL.
+
+  Dans la CI, le workflow « Tests » joue les suites sans base, et les suites avec base tournent sur MySQL.
 - **L'image Docker** (`docker build`) n'a pas été construite ici. Le workflow « Image Docker » la construit à la poussée.
 - **L'œil de Ted.** Le garde-fou vérifie le DOM dans Chromium (en-tête, fil d'Ariane, volet, Échap, focus, carte, « ≠ »), à 1 280 px. Il ne juge ni la mise en page des quatre colonnes de l'atelier, ni le volet en pleine largeur sur un téléphone : à regarder à l'écran.
 - **Le contenu des notes de Ted.** La carte, l'atelier et « Par les notes de Ted » n'ont vu que des énoncés synthétiques. Un champ très long ou un caractère inattendu dans un vrai énoncé n'a pas été essayé : les textes sont coupés à 300 caractères, sauf l'affirmation de la carte elle-même, montrée entière.
