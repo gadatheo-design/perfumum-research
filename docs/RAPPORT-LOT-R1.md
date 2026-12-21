@@ -1,6 +1,6 @@
 # Rapport du lot R1 — les pages qui se déplient : la page d'un article, « pourquoi ce lien ? », la carte d'un énoncé, ce que les articles apportent (21.12)
 
-Branche `claude/magical-galileo-q4h7yt`, partie de `main` (`1e23ad6`, lots N4a à N4e fusionnés) le 21.12.2026. Pull request en brouillon « Lot R1 — pages qui se déplient ».
+Branche `claude/magical-galileo-q4h7yt`, partie de `main` (`1e23ad6`, lots N4a à N4e fusionnés) le 21.12.2026. Pull request en brouillon #38, « Lot R1 — pages qui se déplient ».
 
 **Aucune migration, aucune écriture dans la base.** Le lot ne fait que lire : les tables existantes et la vue `relations`. Aucun script dans `deploy/`. Ted n'a rien à jouer sur TiDB : relecture, fusion, déploiement, puis les vérifications à l'écran (fin du rapport).
 
