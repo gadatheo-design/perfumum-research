@@ -821,7 +821,8 @@ Une proposition en attente n'est comparée qu'à ce que le générateur trouve s
 | `8943ca6` | **Test d'abord** : les écritures courantes d'un descripteur (d, DL, R, S, E, Z sans parenthèses). | Échoue avant le commit suivant. |
 | `feae219` | **B. La méthode « nom contenu »**, côté Molécule : `motsChimiques`, `IndexDeMolecules`, `chercherMolecules`, les raisons ; le `--liste` montre les noms écartés et les propositions en attente que la règle ne ferait plus. | `sources-n4e-molecules` 15 sur 15, `sources-nom-contenu` 14 sur 14 ; `sources-n4e-base` 5 sur 5 et `sources-nom-contenu-base` 5 sur 5 (MySQL 8). |
 | `2e33817` | `docs/donnees/tables-lues-par-main.tsv` refait : le générateur du lot L2 lit maintenant `plantes_masquees` et `plante_rattachements`. | `server/nettoyage-carte.test.ts` échouait sur ce seul point ; vert ensuite. `pnpm carte-des-references --verifier` : à jour. |
-| (ce commit) | Cette section, `CLAUDE.md`. | — |
+| `6296210` | Cette section du rapport ; `CLAUDE.md` : la consigne du lot N4e, et les lignes N4c, N4d et N4e du tableau des lots. | — |
+| (ce commit) | Le résultat du garde-fou, dans ce rapport. | — |
 
 
 ### Vérifications de fin
@@ -837,7 +838,7 @@ Une proposition en attente n'est comparée qu'à ce que le générateur trouve s
 | `n4e-rapprochements.mjs`, une fois construit | `--aide` : sortie 0. Sans `DATABASE_URL` : sortie 2. Une option inconnue : sortie 2. `--liste` sur la base de test : sortie 0. |
 | `pnpm tables-lues --verifier`, `pnpm carte-des-references --verifier` | À jour. Aucune table ni colonne nouvelle. |
 | Les quatre requêtes à rejouer (plus bas), sur MySQL 8 et TiDB 8.5 | Mêmes résultats sur les deux bases. L'essai insère des fiches et des propositions inventées dans une transaction, puis l'annule. |
-| `pnpm test:standalone` (garde-fou, base de test rechargée) | Voir la ligne ajoutée à la fin de cette section. |
+| `pnpm test:standalone` (garde-fou, Chromium, base de test MySQL 8 rechargée, construction autonome refaite) | 2 fichiers, 163 sur 163 : chaque lecture publique, chaque page gardée, et la garde des pages `/admin` sans session, avec un compte ordinaire et avec un administrateur. |
 
 ### Attendu face à la vraie base
 
