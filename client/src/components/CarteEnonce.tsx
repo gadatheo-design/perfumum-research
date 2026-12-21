@@ -278,8 +278,11 @@ function ContenuDeLaCarte({ id }: { id: number }) {
 
 /** La carte : affichée par l'hôte (VoletsDesLiens) quand une demande est ouverte, pour l'administration. */
 export function CarteEnonce({ demande, onFermer }: { demande: DemandeCarte | null; onFermer: () => HTMLElement | null }) {
-  const { user } = useAuth();
-  const admin = user?.role === "admin";
+  // L'hôte est monté une fois, dans App.tsx, hors des pages : fermée, la carte ne demande rien au
+  // serveur. Le hook useAuth lirait auth.me dès le démarrage, et l'en-tête de chaque page le relirait
+  // (réponse déjà « périmée ») : une requête de plus par page ouverte, que le limiteur de débit compte.
+  const { data: moi } = trpc.auth.me.useQuery(undefined, { enabled: !!demande, staleTime: Infinity, retry: false, refetchOnWindowFocus: false });
+  const admin = moi?.role === "admin";
   const retour = useRef<HTMLElement | null>(null);
   if (demande) retour.current = demande.retour;
   const ouverte = !!demande && admin;
