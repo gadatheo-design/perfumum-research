@@ -6,7 +6,7 @@ Branche `claude/compassionate-johnson-v2l4ps`, partie de `main` (`3b0ae59`, lots
 
 **Lot N4d** (import des notes Notion restantes : fiches RAR et mentions de molécules) : section plus bas, une migration ; fusionné dans `main` par #36 (`39e6002`), qui remplace #35.
 
-**Lot N4e** (les deux générateurs de rapprochements corrigés) : section à la fin de ce rapport, pull request à part, aucune migration.
+**Lot N4e** (les deux générateurs de rapprochements corrigés) : section à la fin de ce rapport, pull request #37, aucune migration.
 
 **Une migration**, à jouer sur TiDB avant le déploiement : `deploy/schema/migrations/2026-12-20-lot-n4-relations.sql` (retour : `…-retour.sql`).
 
@@ -709,7 +709,7 @@ Sans session, `/matieres-premieres-rares/RAR-340` doit afficher « Matière prem
 
 ## Lot N4e — corriger les deux générateurs de rapprochements (21.12)
 
-Branche `claude/lot-n4e-rapprochements`, partie de `main` le 21.12 (`39e6002` : lots N4a à N4d fusionnés). Pull request en brouillon : « Lot N4e — corriger les deux générateurs de rapprochements ».
+Branche `claude/lot-n4e-rapprochements`, partie de `main` le 21.12 (`39e6002` : lots N4a à N4d fusionnés). Pull request en brouillon #37 : « Lot N4e — corriger les deux générateurs de rapprochements ».
 
 **Aucune migration.** `rapprochements_proposes`, `plants.nature`, `plantes_masquees` et `plante_rattachements` suffisent.
 
