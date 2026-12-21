@@ -11,6 +11,7 @@
  */
 import { useState } from "react";
 import { Link } from "wouter";
+import { ApportsDesArticles } from "@/components/ApportsDesArticles";
 import { BookOpen, ExternalLink } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { Badge } from "@/components/ui/badge";
@@ -155,6 +156,8 @@ export function LitteratureSection({ type, id }: { type: TypeEntite; id: number 
       <h2 id="litterature-titre" className="flex items-center gap-2 text-xl font-semibold">
         <BookOpen className="h-5 w-5" /> Littérature
       </h2>
+      {/* Lot R1 : une première partie, « Ce que les articles apportent » ; les parties existantes restent dessous. */}
+      {type !== "axe" && <ApportsDesArticles type={type} id={id} />}
       {sections.map(s => (
         <Partie key={s} type={type} id={id} section={s} />
       ))}

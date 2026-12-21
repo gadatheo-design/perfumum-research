@@ -20,6 +20,9 @@ import { enregistrerCandidats } from "../litterature/candidats";
 import { changerBudget, etatDeLaFile, faireTournerLaFile, remplirParConsultations, remplirParListe } from "../litterature/file";
 import { ecrireReglage, lireReglages, METHODES_L3 } from "../litterature/commun";
 import { litteratureDeLEntite, SECTIONS } from "../litterature/affichage";
+import { apportsDesArticles } from "../litterature/apports";
+import { fichesMasquees } from "../db/fichesMasquees";
+import { masquerPour, plantesMasqueesPour } from "../db/plantesMasquees";
 import { apercuRetrait, deciderLien, justesse, juger, listeDesLiens, retirerLiens, tirerEchantillon } from "../litterature/controle";
 
 async function exigerLesTables(): Promise<void> {
@@ -363,6 +366,25 @@ export const litteratureRouter = router({
       })
     )
     .query(({ input }) => litteratureDeLEntite(input)),
+  /**
+   * Lot R1 : « Ce que les articles apportent » à une fiche plante ou molécule, 20 articles par
+   * page : ceux qui rapportent ses couples, puis ceux qui en traitent, puis les hérités. Lecture
+   * seule ; ni fiche masquée, ni lien P ou N, ni plante masquée pour un visiteur.
+   */
+  apports: publicProcedure
+    .input(
+      z.object({
+        type: z.enum(["plante", "molecule"]),
+        id: z.number().int().positive(),
+        page: z.number().int().min(1).max(500).default(1),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      const admin = !masquerPour(ctx.user);
+      const plantes = await plantesMasqueesPour(ctx.user);
+      if (input.type === "plante" && plantes.has(input.id)) throw new TRPCError({ code: "NOT_FOUND", message: "Fiche introuvable." });
+      return apportsDesArticles({ ...input, admin, plantesMasquees: plantes, fichesMasquees: admin ? new Set() : await fichesMasquees() });
+    }),
   lotus: lotusRouter,
   candidats: candidatsRouter,
   file: fileRouter,

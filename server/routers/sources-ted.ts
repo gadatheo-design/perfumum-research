@@ -16,6 +16,7 @@ import { adminProcedure, router } from "../_core/trpc";
 import { mentionsDeLaRarete } from "../sources/raretes";
 import { carteEnonce } from "../sources/carteEnonce";
 import { passageDeLArticle } from "../sources/passageArticle";
+import { enoncesParFiche } from "../sources/enoncesParFiche";
 import { withMysqlConnection } from "../db/mysqlPool";
 import { sqlInt } from "../db/sqlInt";
 import { apercuImport, appliquerImport, EmpreinteDifferente, PaquetIllisible } from "../sources/import";
@@ -110,6 +111,10 @@ const enoncesRouter = router({
     if (!carte) throw new TRPCError({ code: "NOT_FOUND", message: "Énoncé introuvable." });
     return carte;
   }),
+  /** Lot R1 : les articles atteints par les énoncés qui portent sur une fiche plante ou molécule. */
+  parFiche: adminProcedure
+    .input(z.object({ type: z.enum(["plante", "molecule"]), id: z.number().int().positive() }))
+    .query(({ input }) => withMysqlConnection(conn => enoncesParFiche(conn, input.type, input.id))),
   /** Canonique, À vérifier ou Rejetée, avec une date et une justification. */
   changerStatut: adminProcedure
     .input(
