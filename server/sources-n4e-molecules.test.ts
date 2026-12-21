@@ -150,6 +150,15 @@ describe("lot N4e : descripteurs stéréo et lettres grecques", () => {
     expect(ids("(3Z,6E)-zorbinol", [[1, "Zorbinol"], [2, "(3Z,6E)-Zorbinol"]])).toEqual([2]);
   });
 
+  it("les écritures courantes d'un descripteur : d = D, l = L, DL, et R, S, E, Z sans parenthèses", () => {
+    expect(ids("d-zorbinol", [[1, "Zorbinol"], [2, "D-Zorbinol"]])).toEqual([2]);
+    expect(ids("DL-zorbinol", [[1, "Zorbinol"], [2, "D-Zorbinol"]])).toEqual([1]);
+    expect(ids("R-zorbinol", [[1, "Zorbinol"], [2, "(R)-Zorbinol"], [3, "(S)-Zorbinol"]])).toEqual([2]);
+    expect(ids("E-β-zorbinène", [[1, "(E)-β-Zorbinène"], [2, "β-Zorbinène"]])).toEqual([1]);
+    // Une minuscule seule n'est pas un descripteur : « s-zorbinol » est un autre mot.
+    expect(ids("s-zorbinol", [[1, "Zorbinol"]])).toEqual([]);
+  });
+
   it("dit pourquoi une fiche à descripteur n'est pas visée", () => {
     const ix = index(fictivenes);
     const raisons = (texte: string) =>
