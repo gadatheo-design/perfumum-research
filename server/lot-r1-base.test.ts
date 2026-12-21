@@ -562,3 +562,111 @@ describe("sourcesTed.entrees.passage", () => {
     expect(await passage(true, F(2))).toEqual({ documents: [], enonces: [], fiches: [], resteARelier: [] });
   });
 });
+
+type Apports = {
+  page: number;
+  parPage: number;
+  total: number;
+  comptes: { apporte: number; traite: number; herite: number };
+  articles: Array<{
+    id: number;
+    titre: string;
+    auteurs: string | null;
+    annee: number | null;
+    revue: string | null;
+    adresse: string;
+    bloc: "apporte" | "traite" | "herite";
+    rapporte: { nombre: number; sigle: string; entites: Array<{ id: number; nom: string; adresse: string }>; autres: number; adresseSuite: string } | null;
+    traite: { sigle: string } | null;
+  }>;
+};
+
+describe("litterature.apports", () => {
+  const apports = (admin: boolean, type: "plante" | "molecule", id: number, page = 1): Promise<Apports> => appel(admin).litterature.apports({ type, id, page });
+
+  it("une plante : les articles qui rapportent, puis ceux qui en traitent, puis les hérités ; ni P ni fiche masquée", async () => {
+    const v = await apports(false, "plante", P(1));
+    expect(v.articles.map(x => [x.id, x.bloc, x.rapporte?.nombre ?? null, x.rapporte?.sigle ?? null, x.traite?.sigle ?? null])).toEqual([
+      [F(1), "apporte", 3, "V", "B"],
+      [F(2), "apporte", 2, "L", null], // son lien P n'est montré à personne ici
+      [F(3), "apporte", 1, "L", "H"],
+      [X(2), "herite", null, null, "H"],
+    ]);
+    expect(v).toMatchObject({ page: 1, parPage: 20, total: 4, comptes: { apporte: 3, traite: 0, herite: 1 } });
+    const f1 = v.articles[0];
+    expect(f1).toMatchObject({ titre: `Article 1 ${J}`, auteurs: "Durand, A., Martin, B., Petit, C. et al.", annee: 2019, revue: `Revue ${J}`, adresse: `/articles/${F(1)}` });
+    expect(f1.rapporte).toEqual({
+      nombre: 3,
+      sigle: "V",
+      entites: [1, 2, 3].map(n => ({ id: M(n), nom: `Molécule ${n} ${J}`, adresse: `/molecules/${M(n)}` })),
+      autres: 0,
+      adresseSuite: `/articles/${F(1)}#plante-${P(1)}`,
+    });
+    // L'administration voit F4 (masquée, 2022), avant F3 (2010) à nombre égal.
+    const a = await apports(true, "plante", P(1));
+    expect(a.articles.map(x => x.id)).toEqual([F(1), F(2), F(4), F(3), X(2)]);
+  });
+
+  it("une molécule : à nombre égal, le plus récent d'abord ; une plante masquée n'est ni montrée ni comptée", async () => {
+    const v = await apports(false, "molecule", M(1));
+    expect(v.articles.map(x => [x.id, x.rapporte?.sigle, x.traite?.sigle ?? null])).toEqual([
+      [F(1), "V", "B"],
+      [F(3), "L", null],
+      [F(2), "L", null],
+    ]);
+    expect(v.articles[0].rapporte).toMatchObject({ entites: [{ id: P(1), nom: `Plante 1 ${J}`, adresse: `/plantes/${P(1)}` }], adresseSuite: `/articles/${F(1)}` });
+    expect((await apports(false, "molecule", M(4))).total).toBe(0);
+    expect((await apports(true, "molecule", M(4))).articles.map(x => x.id)).toEqual([F(1)]);
+  });
+
+  it("20 articles par page", async () => {
+    const p1 = await apports(false, "molecule", M(5));
+    expect(p1.total).toBe(59);
+    expect(p1.articles).toHaveLength(20);
+    expect(p1.articles[0].id).toBe(F(1));
+    const p3 = await apports(false, "molecule", M(5), 3);
+    expect(p3.articles).toHaveLength(19);
+    const tous = [...p1.articles, ...(await apports(false, "molecule", M(5), 2)).articles, ...p3.articles].map(x => x.id);
+    expect(new Set(tous).size).toBe(59);
+    expect(tous).not.toContain(X(1));
+  });
+
+  it("une plante masquée : NOT_FOUND pour un visiteur", async () => {
+    await expect(apports(false, "plante", P(3))).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect((await apports(true, "plante", P(3))).articles.map(x => x.id)).toEqual([F(1)]);
+  });
+
+  it("le poids : moins de 2 Mo", async () => {
+    expect(poids(await apports(true, "molecule", M(5)))).toBeLessThan(DEUX_MO);
+  });
+});
+
+type ParFiche = {
+  articles: Array<{
+    id: number;
+    titre: string;
+    annee: number | null;
+    adresse: string;
+    masquee: boolean;
+    enonces: Array<{ id: number; cle: string; statut: string; echelle: string | null; sigle: string; par: Array<{ par: string; id?: number }> }>;
+  }>;
+};
+
+describe("sourcesTed.enonces.parFiche", () => {
+  const parFiche = (admin: boolean, type: "plante" | "molecule", id: number): Promise<ParFiche> => appel(admin).sourcesTed.enonces.parFiche({ type, id });
+
+  it("un visiteur n'y a pas accès", async () => {
+    await expect(parFiche(false, "plante", P(1))).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("les articles atteints par les énoncés de Ted qui portent sur la fiche : V accepté, P candidat, rien pour un rejeté", async () => {
+    const r = await parFiche(true, "plante", P(1));
+    expect(r.articles.map(x => [x.id, x.masquee, x.adresse])).toEqual([[F(1), false, `/articles/${F(1)}`]]);
+    expect(r.articles[0].enonces.map(e => [e.cle, e.sigle, e.statut, e.echelle, e.par.map(p => p.par)])).toEqual([
+      [`${J}-e1`, "V", "Canonique", "locale", ["article", "document"]],
+      [`${J}-e2`, "P", "Candidate", "régionale", ["document"]],
+    ]);
+    // Aucun pont vers une molécule.
+    expect((await parFiche(true, "molecule", M(1))).articles).toEqual([]);
+  });
+});
