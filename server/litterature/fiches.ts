@@ -3,8 +3,8 @@
  *
  * Une fiche de bibliography_entries existante est reliée, jamais réécrite. Un article dont le DOI
  * manque à la base reçoit une fiche nouvelle, faite des métadonnées d'OpenAlex ; sa provenance
- * (méthode, lot, date, identifiant OpenAlex) est écrite dans litterature_fiches. Elle est publique :
- * elle n'entre pas dans entrees_notion, qui ne masque que les fiches de l'import des sources de Ted.
+ * (méthode, lot, date, identifiant OpenAlex) est écrite dans litterature_fiches (méthode « S » :
+ * créée à la demande de l'administration pour un énoncé, lot S1). Elle est publique : elle n'entre pas dans entrees_notion, qui ne masque que les fiches de l'import des sources de Ted.
  */
 import type { PoolConnection } from "mysql2/promise";
 import { normalizeDoi, type OpenAlexWork } from "../_core/openalex";
@@ -41,7 +41,7 @@ const coupe = (valeur: string, longueur: number): string | null => (valeur ? val
 export async function ficheDepuisOpenAlex(
   conn: PoolConnection,
   work: OpenAlexWork,
-  contexte: { methode: MethodeL3; lotId: number; userId: number | null; index: IndexDesFiches; journal: Journal; date: string }
+  contexte: { methode: MethodeL3 | "S"; lotId: number; userId: number | null; index: IndexDesFiches; journal: Journal; date: string }
 ): Promise<{ id: number; creee: boolean } | null> {
   const doi = normalizeDoi(work.doi ?? work.ids?.doi ?? null);
   const openalexId = openalexIdDe(work.id);
@@ -60,8 +60,11 @@ export async function ficheDepuisOpenAlex(
   const annee = typeof work.publication_year === "number" ? work.publication_year : null;
   const revue = texte(work.primary_location?.source?.display_name);
   const note =
-    `Fiche créée automatiquement par le lot L3 (méthode ${contexte.methode}, lot ${contexte.lotId}, ${contexte.date}) ` +
-    `pour un article trouvé dont le DOI manquait à la base. Métadonnées lues dans OpenAlex${openalexId ? ` (${openalexId})` : ""}.`;
+    (contexte.methode === "S"
+      ? `Fiche créée par l'administration (lot S1, lot ${contexte.lotId}, ${contexte.date}) pour appuyer un énoncé du projet. `
+      : `Fiche créée automatiquement par le lot L3 (méthode ${contexte.methode}, lot ${contexte.lotId}, ${contexte.date}) ` +
+        `pour un article trouvé dont le DOI manquait à la base. `) +
+    `Métadonnées lues dans OpenAlex${openalexId ? ` (${openalexId})` : ""}.`;
   const [res] = await conn.query(
     `INSERT INTO bibliography_entries (entry_key, entry_type, title, authors, year, journal, doi, url, notes, added_by)
      VALUES (?, 'article', ?, ?, ?, ?, ?, ?, ?, ?)`,
