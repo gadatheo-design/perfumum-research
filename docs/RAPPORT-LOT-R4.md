@@ -1,6 +1,6 @@
 # Rapport du lot R4 — le portrait aux cinq échelles : la grammaire des figures, la convention relation → échelle, le portrait sur les fiches plante (24.12)
 
-Branche `claude/magical-galileo-q4h7yt`, repartie de `main` le 24.12.2026 après la fusion du lot R1 (pull request #38, commit `d8efc41`). Pull request en brouillon « Lot R4 — portrait aux cinq échelles ».
+Branche `claude/magical-galileo-q4h7yt`, repartie de `main` le 24.12.2026 après la fusion du lot R1 (pull request #38, commit `d8efc41`). Pull request en brouillon #39, « Lot R4 — portrait aux cinq échelles ».
 
 **Aucune migration, aucune écriture dans la base.** Le lot ne fait que lire : les tables existantes et la vue `relations`. Aucun script dans `deploy/`. Ted n'a rien à jouer sur TiDB : relecture, fusion, déploiement, puis les vérifications à l'écran (fin du rapport).
 
