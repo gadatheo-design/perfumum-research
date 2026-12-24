@@ -109,6 +109,8 @@ Les tests ont été poussés d'abord, seuls et en échec, avant la migration et 
 | `pnpm test:integration`, hors garde-fou, garde de l'administration et poids (lancés à part) | 954 réussis, 180 en échec, 14 ignorés. Sur `main` (`d8efc41`), même commande : 929 réussis, 179 en échec, les mêmes cas (des tests qui attendent des données réelles). Le 180e, `champs-sensibles`, vient du garde-fou lancé en même temps sur le même serveur MySQL : ce test lit le journal général, commun à toutes les connexions, et y a vu des lectures de `users`. Relancé seul : 5 sur 5 |
 | `acces-reserve`, plan du site, fil d'Ariane, liens internes, `lot-r1-appels-admin` | verts (dans `pnpm test`) |
 
+**Un échec en intégration continue, après l'ouverture de la pull request.** Le dernier test du garde-fou (filtre des masqués) a échoué dans un lancement sur deux du même commit. Cause : tous les tests qui suivent le balayage des pages partagent l'adresse 127.0.0.1, donc 300 requêtes par quart d'heure ; les tests du lot, en fin de fichier, atteignaient ce plafond (la marge était relevée au rapport R1). Reproduit en épuisant ce compte avant le filtre : même échec ; avec une adresse propre au bloc S1 (`X-Forwarded-For`, comme le balayage), 7 sur 7. Le site n'est pas en cause et le limiteur n'a pas changé.
+
 ## EXPLAIN
 
 Script jetable, hors du dépôt : 432 énoncés synthétiques, un pont et un appui chacun, écrits puis annulés dans une transaction. Le SQL des trois lectures est capté pendant un appel réel (23 requêtes), puis rejoué sous `EXPLAIN` sur MySQL 8 et TiDB v8.5.0.

@@ -2543,6 +2543,9 @@ describe("lot S1 : les énoncés publics, et les relier", () => {
   const THEME = S1 + 7;
   const JETON = "s1gardefou";
   const SECRET = `source-secrete-${JETON}`;
+  // Une adresse à ce bloc, le dernier du fichier : les tests d'avant ont déjà consommé une grande
+  // part des requêtes que le limiteur de débit accorde à celle de la machine (TRUST_PROXY, plus haut).
+  const ADRESSE_DU_BLOC = { "X-Forwarded-For": "10.79.0.1" };
   let visiteur: BrowserContext | undefined;
   const appelsDuVisiteur: string[] = [];
 
@@ -2599,7 +2602,7 @@ describe("lot S1 : les énoncés publics, et les relier", () => {
           [enonce, champ, type, cible, `${JETON}-${enonce}-${type}`, libelle]
         );
     });
-    visiteur = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
+    visiteur = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR", extraHTTPHeaders: ADRESSE_DU_BLOC });
     await visiteur.route("**/*", async route => {
       const url = new URL(route.request().url());
       if (url.origin === baseUrl && url.pathname.startsWith("/api/trpc/")) appelsDuVisiteur.push(...url.pathname.slice("/api/trpc/".length).split(","));
@@ -2704,6 +2707,7 @@ describe("lot S1 : les énoncés publics, et les relier", () => {
 
   it("en administrateur : relier un énoncé à une plante, puis l'en délier", async () => {
     const page = await context!.newPage();
+    await page.setExtraHTTPHeaders(ADRESSE_DU_BLOC);
     const errors = consoleErrorsOf(page);
     try {
       await openAndSettle(page, `/enonces/${E_AXE}`);
@@ -2723,6 +2727,7 @@ describe("lot S1 : les énoncés publics, et les relier", () => {
 
   it("/admin/sources/enonces : le bilan, puis le filtre des masqués", async () => {
     const page = await context!.newPage();
+    await page.setExtraHTTPHeaders(ADRESSE_DU_BLOC);
     const errors = consoleErrorsOf(page);
     try {
       await openAndSettle(page, "/admin/sources/enonces");
