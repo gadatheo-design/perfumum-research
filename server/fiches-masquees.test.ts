@@ -102,6 +102,8 @@ async function quiLaMontre(): Promise<string[]> {
     ["relations.pourquoi(plante 1, molécule 1)", () => p.relations.pourquoi({ a: { type: "plante", id: 1 }, b: { type: "molécule", id: 1 }, limit: 100 })],
     ["relations.pourquoi(fiche, plante 1)", () => p.relations.pourquoi({ a: { type: "article", id: ficheId }, b: { type: "plante", id: 1 } })],
     ["relations.voisins(fiche)", () => p.relations.voisins({ type: "article", id: ficheId })],
+    // Lot R4 : la fiche est un témoin du portrait de la plante 1 (le couple qu'elle rapporte).
+    ["figures.portrait(plante 1)", () => p.figures.portrait({ type: "plante", id: 1 })],
   );
   for (const [nom, appel] of directs) {
     try {
@@ -195,6 +197,7 @@ describe("une fiche créée par l'import reste masquée jusqu'à sa publication"
         "litterature.apports(plante 1)",
         "litterature.apports(molécule 1)",
         "relations.pourquoi(plante 1, molécule 1)",
+        "figures.portrait(plante 1)",
       ])
     );
   }, 30 * 60_000);

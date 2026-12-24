@@ -87,6 +87,10 @@ async function quiLaMontre(): Promise<string[]> {
     ["relations.pourquoi(plante, molécule 1)", () => p.relations.pourquoi({ a: { type: "plante", id: PLANTE }, b: { type: "molécule", id: 1 } })],
     ["relations.pourquoi(article 1, plante)", () => p.relations.pourquoi({ a: { type: "article", id: 1 }, b: { type: "plante", id: PLANTE } })],
     ["relations.voisins(article 1)", () => p.relations.voisins({ type: "article", id: 1, limit: 100 })],
+    // Lot R4 : le portrait de la plante (NOT_FOUND une fois masquée), et celui de la plante 1,
+    // qui partage avec elle le terroir 1 (rien ne doit y mener à la plante masquée).
+    ["figures.portrait(plante)", () => p.figures.portrait({ type: "plante", id: PLANTE })],
+    ["figures.portrait(plante 1)", () => p.figures.portrait({ type: "plante", id: 1 })],
   ];
   for (const [nom, appel] of directs) {
     try {
@@ -156,6 +160,7 @@ describe("lot N3d, C10 : une plante masquée n'apparaît dans aucune réponse pu
         "litterature.apports(molécule 1)",
         "relations.pourquoi(plante, molécule 1)",
         "relations.voisins(article 1)",
+        "figures.portrait(plante)",
       ])
     );
     expect(comptesAvant.recherche).toBeGreaterThanOrEqual(1);
