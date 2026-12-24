@@ -176,6 +176,8 @@
     {"adresse":"/admin/imports/csv-validation","titre":"Import CSV avec validation","parent":"/admin"},
     {"adresse":"/admin/tableau-recherche","titre":"Tableau de bord de recherche","parent":"/admin"},
     {"adresse":"/profils-radar-enrichis","titre":"Profils radar enrichis","parent":"/rubriques/relations"},
+    {"adresse":"/enonces","titre":"Énoncés du projet","parent":"/rubriques/projet-et-sources"},
+    {"adresse":"/enonces/:id","titre":"Fiche d'un énoncé","parent":"/rubriques/projet-et-sources"},
     {"adresse":"/admin/enrichissements","titre":"Enrichissements","parent":"/admin"},
     {"adresse":"/etudes","titre":"Études","parent":"/rubriques/projet-et-sources"},
     {"adresse":"/etudes-climatiques","titre":"Études climatiques","parent":"/rubriques/projet-et-sources"},

@@ -1,5 +1,5 @@
 /**
- * Lot R1, partie 2 : la carte d'un énoncé des notes de Ted (administration seulement).
+ * Lot R1, partie 2 : la carte d'un énoncé des notes de Ted.
  *
  * Elle montre l'affirmation ; le sujet, le prédicat et l'objet, chacun lié à sa fiche s'il est
  * relié ; le statut, le niveau de preuve, la confiance, la date de vérification et les autres
@@ -11,7 +11,11 @@
  *
  * Elle s'ouvre par l'état partagé (client/src/lib/voletsDesLiens.ts) : depuis « Liens et
  * provenance », depuis le volet « Pourquoi ce lien ? », depuis l'atelier de la page d'un article.
- * Elle n'appelle sa procédure (une adminProcedure) que pour une session d'administrateur.
+ *
+ * Lot S1 : elle a deux lectures (useCarteEnonce). Pour un visiteur, enonces.carte : un énoncé
+ * public, ses ponts acceptés, ses notices publiques. Pour une session d'administrateur seulement,
+ * sourcesTed.enonces.carte (une adminProcedure) : tout, et de quoi publier, relier et délier. La
+ * page /enonces/:id montre le même contenu.
  */
 import { useRef, useState } from "react";
 import { Link } from "wouter";
@@ -20,6 +24,7 @@ import { trpc } from "@/lib/trpc";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AdministrerEnonce } from "@/components/AdministrerEnonce";
 import { SigleProvenance } from "@/components/SigleProvenance";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { ouvrirCarte, type DemandeCarte } from "@/lib/voletsDesLiens";
@@ -37,7 +42,18 @@ const CHAMPS_TOUJOURS = new Set(["statut", "niveauPreuve", "confiance", "dateVer
 /** Montrés à part, en tête. */
 const CHAMPS_DE_TETE = new Set(["assertion", "sujet", "predicat", "objet"]);
 
-/** Un bouton qui ouvre la carte d'un énoncé (administration). */
+/** La carte d'un énoncé : complète pour un administrateur, publique pour les autres. Sans identifiant, aucun appel. */
+export function useCarteEnonce(id: number | null): { carte: CarteDEnonce | undefined; isLoading: boolean; admin: boolean } {
+  const { user, loading } = useAuth();
+  const admin = user?.role === "admin";
+  const demandee = id !== null;
+  const complete = trpc.sourcesTed.enonces.carte.useQuery({ id: id ?? 1 }, { enabled: admin && demandee, retry: false, staleTime: 60_000 });
+  const publique = trpc.enonces.carte.useQuery({ id: id ?? 1 }, { enabled: !loading && !admin && demandee, retry: false, staleTime: 60_000 });
+  const lue = admin ? complete : publique;
+  return { carte: lue.data, isLoading: demandee && (loading || lue.isLoading), admin };
+}
+
+/** Un bouton qui ouvre la carte d'un énoncé. */
 export function BoutonCarteEnonce({ id, children, className }: { id: number; children: React.ReactNode; className?: string }) {
   return (
     <button
@@ -121,8 +137,7 @@ function ListeDeVoisins({
 }
 
 function Comparaison({ carte, autreId, onRetour }: { carte: CarteDEnonce; autreId: number; onRetour: () => void }) {
-  const admin = useAuth().user?.role === "admin";
-  const { data: autre, isLoading, error } = trpc.sourcesTed.enonces.carte.useQuery({ id: autreId }, { enabled: admin, retry: false, staleTime: 60_000 });
+  const { carte: autre, isLoading } = useCarteEnonce(autreId);
   return (
     <div className="space-y-3" data-comparaison>
       <Button type="button" variant="outline" size="sm" onClick={onRetour}>
@@ -130,7 +145,7 @@ function Comparaison({ carte, autreId, onRetour }: { carte: CarteDEnonce; autreI
         Revenir à la carte
       </Button>
       {isLoading && <p className="text-sm text-muted-foreground">Chargement…</p>}
-      {error && <p className="text-sm text-muted-foreground">Cet énoncé ne peut pas être lu.</p>}
+      {!isLoading && !autre && <p className="text-sm text-muted-foreground">Cet énoncé ne peut pas être lu.</p>}
       {autre && (
         <div className="overflow-x-auto">
           <table className="w-full text-sm border-collapse">
@@ -146,7 +161,10 @@ function Comparaison({ carte, autreId, onRetour }: { carte: CarteDEnonce; autreI
               </tr>
             </thead>
             <tbody>
-              {comparerCartes(carte.enonce, autre.enonce).map(l => (
+              {comparerCartes(carte.enonce, autre.enonce)
+                // Un champ que la carte publique ne rend pas n'est pas une valeur vide : il n'a pas de ligne.
+                .filter(l => l.champ in carte.enonce || l.champ in autre.enonce)
+                .map(l => (
                 <tr key={l.champ} className={`border-b align-top ${l.differe ? "bg-amber-50 dark:bg-amber-950/30" : ""}`} data-champ={l.champ} data-differe={l.differe ? "oui" : "non"}>
                   <th scope="row" className="py-1 pr-2 text-left font-normal text-muted-foreground">{l.libelle}</th>
                   <td className="py-1 px-1 text-center font-semibold" aria-label={l.differe ? "différent" : "identique"}>
@@ -164,9 +182,9 @@ function Comparaison({ carte, autreId, onRetour }: { carte: CarteDEnonce; autreI
   );
 }
 
-function ContenuDeLaCarte({ id }: { id: number }) {
-  const admin = useAuth().user?.role === "admin";
-  const { data: carte, isLoading, error } = trpc.sourcesTed.enonces.carte.useQuery({ id }, { enabled: admin, retry: false, staleTime: 60_000 });
+/** Le contenu de la carte : dans le volet, et sur la page /enonces/:id. */
+export function ContenuDeLaCarte({ id }: { id: number }) {
+  const { carte, isLoading, admin } = useCarteEnonce(id);
   const [comparerAvec, setComparerAvec] = useState<number | null>(null);
 
   if (isLoading)
@@ -175,12 +193,16 @@ function ContenuDeLaCarte({ id }: { id: number }) {
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Chargement…
       </p>
     );
-  if (error || !carte) return <p className="text-sm text-muted-foreground">Cet énoncé ne peut pas être lu.</p>;
+  if (!carte) return <p className="text-sm text-muted-foreground">Cet énoncé ne peut pas être lu.</p>;
   if (comparerAvec !== null) return <Comparaison carte={carte} autreId={comparerAvec} onRetour={() => setComparerAvec(null)} />;
 
   const autres = CHAMPS_DE_LA_CARTE.filter(c => !CHAMPS_DE_TETE.has(c.champ)).filter(c => CHAMPS_TOUJOURS.has(c.champ) || valeurDuChamp(carte, c.champ) !== null);
+  const rangements = [
+    ...(carte.axes ?? []).map(a => ({ cle: `axe-${a.id}`, nom: `${a.code} · ${a.nom}`, adresse: a.adresse as string | null })),
+    ...(carte.themes ?? []).map(t => ({ cle: `theme-${t.id}`, nom: t.nom, adresse: null })),
+  ];
   return (
-    <div className="space-y-5 text-sm">
+    <div className="space-y-5 text-sm" data-carte={admin ? "administration" : "publique"}>
       <p className="text-base leading-snug" data-affirmation>
         {carte.enonce.assertion}
       </p>
@@ -207,7 +229,9 @@ function ContenuDeLaCarte({ id }: { id: number }) {
 
       <section className="space-y-2">
         <h3 className="font-semibold">Ses appuis</h3>
-        {carte.articles.length === 0 && carte.documents.length === 0 && <p className="text-xs text-muted-foreground">Aucun article, aucun document.</p>}
+        {carte.articles.length === 0 && carte.documents.length === 0 && (
+          <p className="text-xs text-muted-foreground">{admin ? "Aucun article, aucun document." : "Aucune notice publique de la bibliographie."}</p>
+        )}
         {carte.articles.length > 0 && (
           <ul className="space-y-1">
             {carte.articles.map(a => (
@@ -217,6 +241,11 @@ function ContenuDeLaCarte({ id }: { id: number }) {
                   {a.titre || "Sans titre"}
                 </Link>
                 {a.annee && <span className="text-xs text-muted-foreground">{a.annee}</span>}
+                {a.doi && (
+                  <a href={`https://doi.org/${a.doi}`} target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:underline">
+                    DOI {a.doi}
+                  </a>
+                )}
                 {a.masquee && <Badge variant="secondary">masquée</Badge>}
               </li>
             ))}
@@ -239,6 +268,25 @@ function ContenuDeLaCarte({ id }: { id: number }) {
           </ul>
         )}
       </section>
+
+      {rangements.length > 0 && (
+        <section className="space-y-2" data-axes-et-themes>
+          <h3 className="font-semibold">Ses axes et ses thèmes</h3>
+          <ul className="flex flex-wrap gap-2">
+            {rangements.map(r => (
+              <li key={r.cle}>
+                {r.adresse ? (
+                  <Link href={r.adresse} className="text-primary hover:underline">
+                    {r.nom}
+                  </Link>
+                ) : (
+                  r.nom
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="space-y-2">
         <h3 className="font-semibold">Ses ponts vers les fiches du site</h3>
@@ -272,22 +320,41 @@ function ContenuDeLaCarte({ id }: { id: number }) {
         <ListeDeVoisins titre="Même sujet écrit" voisins={carte.voisins.memeSujet} onComparer={setComparerAvec} />
         <ListeDeVoisins titre="Même objet relié" voisins={carte.voisins.memeObjet} onComparer={setComparerAvec} />
       </section>
+
+      {admin && <AdministrerEnonce id={id} />}
     </div>
   );
 }
 
-/** La carte : affichée par l'hôte (VoletsDesLiens) quand une demande est ouverte, pour l'administration. */
+/** Le titre du volet et son contenu ; useAuth n'est appelé qu'une fois la carte ouverte. */
+function CarteOuverte({ id }: { id: number }) {
+  const { user } = useAuth();
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>Carte d'un énoncé</DialogTitle>
+        <DialogDescription>
+          {user?.role === "admin" ? "Notes de Ted : la carte complète, visible de l'administration seulement. " : "Une affirmation de recherche du projet, tirée des notes de Ted. "}
+          <Link href={`/enonces/${id}`} className="text-primary hover:underline">
+            Ouvrir sa page
+          </Link>
+        </DialogDescription>
+      </DialogHeader>
+      <ContenuDeLaCarte id={id} />
+    </>
+  );
+}
+
+/**
+ * La carte : affichée par l'hôte (VoletsDesLiens) quand une demande est ouverte. L'hôte est monté une
+ * fois, dans App.tsx, hors des pages : fermée, la carte ne demande rien au serveur, pas même la
+ * session (une requête de plus par page ouverte, que le limiteur de débit compte).
+ */
 export function CarteEnonce({ demande, onFermer }: { demande: DemandeCarte | null; onFermer: () => HTMLElement | null }) {
-  // L'hôte est monté une fois, dans App.tsx, hors des pages : fermée, la carte ne demande rien au
-  // serveur. Le hook useAuth lirait auth.me dès le démarrage, et l'en-tête de chaque page le relirait
-  // (réponse déjà « périmée ») : une requête de plus par page ouverte, que le limiteur de débit compte.
-  const { data: moi } = trpc.auth.me.useQuery(undefined, { enabled: !!demande, staleTime: Infinity, retry: false, refetchOnWindowFocus: false });
-  const admin = moi?.role === "admin";
   const retour = useRef<HTMLElement | null>(null);
   if (demande) retour.current = demande.retour;
-  const ouverte = !!demande && admin;
   return (
-    <Dialog open={ouverte} onOpenChange={o => (!o ? onFermer() : undefined)}>
+    <Dialog open={!!demande} onOpenChange={o => (!o ? onFermer() : undefined)}>
       <DialogContent
         data-volet-des-liens="carte"
         className="sm:max-w-3xl max-h-[90vh] overflow-y-auto"
@@ -296,11 +363,7 @@ export function CarteEnonce({ demande, onFermer }: { demande: DemandeCarte | nul
           if (retour.current?.isConnected) retour.current.focus();
         }}
       >
-        <DialogHeader>
-          <DialogTitle>Carte d'un énoncé</DialogTitle>
-          <DialogDescription>Notes de Ted : visibles de l'administration seulement.</DialogDescription>
-        </DialogHeader>
-        {ouverte && <ContenuDeLaCarte key={demande.id} id={demande.id} />}
+        {demande && <CarteOuverte key={demande.id} id={demande.id} />}
       </DialogContent>
     </Dialog>
   );

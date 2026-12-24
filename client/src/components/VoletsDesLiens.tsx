@@ -2,7 +2,7 @@
  * Lot R1 : l'hôte des volets qui se déplient, monté une fois dans App.tsx.
  *
  * Il affiche ce que demande l'état partagé (client/src/lib/voletsDesLiens.ts) : le volet
- * « Pourquoi ce lien ? », ou la carte d'un énoncé (administration). Un seul à la fois ; une
+ * « Pourquoi ce lien ? », ou la carte d'un énoncé. Un seul à la fois ; une
  * navigation ferme ce qui est ouvert. Fermé, il ne rend rien et n'appelle aucune procédure.
  */
 import { useEffect, useRef } from "react";

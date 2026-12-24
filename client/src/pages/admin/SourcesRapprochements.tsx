@@ -6,6 +6,10 @@
  * « Candidate », sans confiance. Rien n'est appliqué seul : l'énoncé ne change
  * que si on accepte, et sa valeur d'avant est archivée.
  *
+ * Lot S1 : deux recherches de plus, les articles cités par le texte des sources et les axes de
+ * recherche d'après les étiquettes. Un axe ou un thème se relie au contexte de l'énoncé ; un article
+ * est un appui, et l'accepter crée sa notice si elle manque.
+ *
  * Suite 2 (12.12) : la section « DOI par le titre » (./sources/DoiParTitre.tsx).
  */
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -55,9 +59,13 @@ function Ligne({ p }: { p: Proposition }) {
         <Badge variant="outline" className={STATUT_COULEUR[p.statut] ?? ""}>
           {p.statut}
         </Badge>
-        <Badge variant="secondary" title="Proposé par une méthode automatique">
-          calculé · {p.methode}
-        </Badge>
+        {p.methode === "manuel" ? (
+          <Badge variant="secondary">relié à la main</Badge>
+        ) : (
+          <Badge variant="secondary" title="Proposé par une méthode automatique">
+            calculé · {p.methode}
+          </Badge>
+        )}
         <Link href={`/admin/sources/enonces?id=${p.enonceId}`} className="font-mono text-xs text-primary hover:underline">
           {p.enonceCle}
         </Link>
@@ -65,7 +73,8 @@ function Ligne({ p }: { p: Proposition }) {
       </div>
       <p className="text-muted-foreground">{p.enonceAssertion}</p>
       <p>
-        <span className="text-muted-foreground">{p.champ} :</span> « {p.valeur ?? "—"} » →{" "}
+        <span className="text-muted-foreground">{p.champ}</span>
+        {p.champ === "sujet" || p.champ === "objet" ? ` : « ${p.valeur ?? "—"} »` : ""} →{" "}
         <strong>
           {p.cibleType} · {p.cibleLibelle ?? p.cibleCle}
         </strong>{" "}
@@ -137,9 +146,18 @@ export default function SourcesRapprochements() {
   const proposer = trpc.sourcesTed.rapprochements.proposer.useMutation({
     onSuccess: () => utils.sourcesTed.rapprochements.invalidate(),
   });
+  const proposerArticles = trpc.sourcesTed.rapprochements.proposerArticles.useMutation({
+    onSuccess: () => utils.sourcesTed.rapprochements.invalidate(),
+  });
+  const proposerAxes = trpc.sourcesTed.rapprochements.proposerAxes.useMutation({
+    onSuccess: () => utils.sourcesTed.rapprochements.invalidate(),
+  });
   useEffect(() => setPage(0), [statut, cibleType, methode, q]);
 
   const total = liste.data?.total ?? 0;
+  // Les cibles du lot S1 restent au filtre même sans proposition.
+  const cibles = resume.data?.parCibleType ?? [];
+  const ciblesVides = ["Article", "Axe", "Thème"].filter(c => !cibles.some(x => x.valeur === c)).map(c => ({ valeur: c, n: 0 }));
   const anciens = resume.data?.typesRelation.filter(t => t.ancien) ?? [];
 
   return (
@@ -197,6 +215,34 @@ export default function SourcesRapprochements() {
                 </span>
               )}
               {proposer.error && <span className="text-sm text-destructive">{proposer.error.message}</span>}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="outline" onClick={() => proposerArticles.mutate()} disabled={proposerArticles.isPending}>
+                {proposerArticles.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+                Articles cités par les sources
+              </Button>
+              {proposerArticles.data && (
+                <span className="text-sm">
+                  {proposerArticles.data.enonces} énoncés citent {proposerArticles.data.dois} DOI et {proposerArticles.data.pmids} PMID ;{" "}
+                  {proposerArticles.data.nouvelles} propositions nouvelles, dont {proposerArticles.data.versUneNotice} vers une notice déjà là.
+                  {proposerArticles.data.pmidsInconnus.length > 0 && ` PMID inconnus d'OpenAlex : ${proposerArticles.data.pmidsInconnus.join(", ")}.`}
+                  {proposerArticles.data.pmidsEnAttente > 0 && ` ${proposerArticles.data.pmidsEnAttente} PMID en attente : le budget du jour est atteint.`}
+                </span>
+              )}
+              {proposerArticles.error && <span className="text-sm text-destructive">{proposerArticles.error.message}</span>}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="outline" onClick={() => proposerAxes.mutate()} disabled={proposerAxes.isPending}>
+                {proposerAxes.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+                Axes d'après les étiquettes
+              </Button>
+              {proposerAxes.data && (
+                <span className="text-sm">
+                  {proposerAxes.data.nouvelles} propositions nouvelles, {proposerAxes.data.dejaProposees} déjà là.
+                  {proposerAxes.data.etiquettesSansAxe.length > 0 && ` Étiquettes sans axe : ${proposerAxes.data.etiquettesSansAxe.join(", ")}.`}
+                </span>
+              )}
+              {proposerAxes.error && <span className="text-sm text-destructive">{proposerAxes.error.message}</span>}
             </div>
             {resume.data && (
               <div className="flex flex-wrap gap-2 text-sm">
@@ -264,7 +310,7 @@ export default function SourcesRapprochements() {
           <CardContent className="space-y-3">
             <div className="flex flex-wrap items-end gap-3">
               <Filtre id="f-statut" titre="Statut" valeur={statut} onChange={setStatut} options={resume.data?.parStatut ?? []} />
-              <Filtre id="f-cible" titre="Type de cible" valeur={cibleType} onChange={setCibleType} options={resume.data?.parCibleType ?? []} />
+              <Filtre id="f-cible" titre="Type de cible" valeur={cibleType} onChange={setCibleType} options={[...cibles, ...ciblesVides]} />
               <Filtre id="f-methode" titre="Méthode" valeur={methode} onChange={setMethode} options={resume.data?.parMethode ?? []} tous="Toutes" />
               <div className="min-w-[12rem] flex-1 space-y-1">
                 <Label htmlFor="f-q">Chercher</Label>

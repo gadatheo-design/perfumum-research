@@ -9,6 +9,7 @@
  *     sigle (L lu dans une source, V validé) et son bouton « pourquoi ? » ;
  *   - ses axes ;
  *   - les autres articles qui rapportent les mêmes couples, calculés (D), jamais enregistrés ;
+ *   - lot S1 : les énoncés publics qui s'appuient sur lui (enonces.parObjet) ;
  *   - « Liens et provenance » (relations.voisins, type article).
  * Pour l'administration : le badge « masquée » et l'atelier (sourcesTed.entrees.passage, appelée
  * seulement pour une session d'administrateur) : article → documents → énoncés → fiches du site.
@@ -29,6 +30,7 @@ import { SigleProvenance } from "@/components/SigleProvenance";
 import { LiensEtProvenance } from "@/components/LiensEtProvenance";
 import { BoutonPourquoi } from "@/components/PourquoiCeLien";
 import { BoutonCarteEnonce } from "@/components/CarteEnonce";
+import { EnoncesDeLObjet } from "@/components/EnoncesDeLObjet";
 import { couperTitre, type GroupeDePlante } from "@shared/articles";
 
 /** Le nom, au pluriel, d'un type de fiche dont l'article traite. */
@@ -493,6 +495,8 @@ export default function ArticlePage() {
           </CardContent>
         </Card>
       )}
+
+      <EnoncesDeLObjet type="article" id={id} />
 
       <LiensEtProvenance type="article" id={id} />
 

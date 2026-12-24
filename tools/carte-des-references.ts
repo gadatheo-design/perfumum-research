@@ -158,8 +158,9 @@ const LIENS_A_TYPE: Array<{
   },
   {
     table: "rapprochements_proposes", colonneType: "cible_type", colonneId: "cible_id",
-    types: { Taxon: "plants", "Molécule": "molecules" }, typesHorsCarte: ["Contexte", "Terme", "Lieu-période", "DOI", "Aucun"],
-    raison: "server/sources/rapprochements.ts, server/sources/doiParTitre.ts (lot L2)",
+    types: { Taxon: "plants", "Molécule": "molecules", Article: "bibliography_entries" },
+    typesHorsCarte: ["Contexte", "Terme", "Lieu-période", "DOI", "Aucun", "Axe", "Thème"],
+    raison: "server/sources/rapprochements.ts, server/sources/doiParTitre.ts (lot L2), server/sources/liensEnonces.ts (lot S1)",
   },
   {
     table: "rapprochements_proposes", colonneType: "objet_table", colonneId: "objet_id",

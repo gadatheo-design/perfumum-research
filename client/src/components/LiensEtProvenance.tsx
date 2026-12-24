@@ -29,7 +29,7 @@ function LigneDeLien({ fiche, groupe, lien }: { fiche: { type: TypeDObjet; id: n
     <li className="flex flex-wrap items-center gap-2 text-sm" data-lien={`${lien.type}:${lien.id}`}>
       <SigleProvenance provenance={lien.sigle} avecStatut />
       {lien.type === "énoncé" ? (
-        // Lot R1 : un énoncé des notes de Ted (administration seulement) ouvre sa carte.
+        // Un énoncé ouvre sa carte : publique pour un visiteur (lot S1), complète pour l'administration.
         <BoutonCarteEnonce id={lien.id}>{nom}</BoutonCarteEnonce>
       ) : lien.adresse ? (
         <Link href={lien.adresse} className="text-primary hover:underline">
