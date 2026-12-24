@@ -55,7 +55,7 @@ describe("ce qu'un visiteur lit d'un énoncé", () => {
     // Chaque colonne de la table est soit publique, soit jamais publique : aucune oubliée.
     const schema = lire("drizzle/schema-modules/sources-ted.ts");
     const bloc = schema.slice(schema.indexOf('export const enonces = mysqlTable("enonces"'), schema.indexOf("export const enonceDocumentLiens"));
-    const colonnes = [...bloc.matchAll(/^ {2}\w+: \w+\("([a-z_]+)"/gm)].map(m => m[1]);
+    const colonnes = [...bloc.matchAll(/^ {2}\w+: \w+\("([a-z_]+)"/gm)].map(m => m[1]).filter(n => !n.startsWith("enonces_")); // « enonces_… » : un index
     expect(colonnes).toContain("publique");
     expect([...COLONNES_DE_LA_CARTE_PUBLIQUE, ...CHAMPS_JAMAIS_PUBLICS].sort()).toEqual(colonnes.sort());
   });

@@ -11,9 +11,11 @@
  *
  * Pour un visiteur :
  *   - aucun lien P (proposé) ;
- *   - aucun lien N (écrit par Ted : ses notes ; lot N4d, les mentions de molécules des fiches RAR) ;
- *   - aucun lien des notes de Ted (énoncés, documents, lieux-périodes : tables réservées) — la
- *     condition sur le type écarte leurs branches, qui ne sont pas lues ;
+ *   - aucun lien N (écrit par Ted : ses notes ; lot N4d, les mentions de molécules des fiches RAR),
+ *     sauf l'appui d'un énoncé public sur un article (s_appuie_sur, lot S1) ;
+ *   - aucun lien des notes de Ted (documents, lieux-périodes : tables réservées) — la condition sur
+ *     le type écarte leurs branches, qui ne sont pas lues ; un énoncé, seulement s'il est public
+ *     (lot S1 : server/db/enoncesPublics.ts, enonces.publique = 1) ;
  *   - aucune plante masquée (plantes_masquees), aucune fiche de bibliographie masquée
  *     (entrees_notion) ; la vue ne filtre pas, l'API filtre.
  * Un lien D n'est jamais dans la vue : la page qui le calcule le marque à part.
@@ -23,10 +25,12 @@
  */
 import type { PoolConnection } from "mysql2/promise";
 import { withMysqlConnection } from "./mysqlPool";
+import { idsDesEnoncesPublics, nomsDesEnoncesPublics } from "./enoncesPublics";
 import { RANG_DE_PROVENANCE, STATUT_DE_PROVENANCE, estEtabli, lireProvenance, provenancePlusForte, type Provenance } from "../../shared/provenance";
 import {
   ORDRE_DES_RELATIONS,
   TYPES_RESERVES,
+  TYPE_RESERVE_SAUF_PUBLIC,
   adresseDe,
   cleDuGroupe,
   libelleDuGroupe,
@@ -54,6 +58,9 @@ const NOMS: Record<string, { table: string; colonne: string; reservee?: true }> 
   "énoncé": { table: "enonces", colonne: "assertion", reservee: true },
   // Lot N4d : une fiche RAR ; ses liens (mentions, N) ne vont qu'à l'administration.
   "rareté": { table: "aromatic_rarities", colonne: "name" },
+  // Lot S1 : ce sur quoi porte un énoncé.
+  axe: { table: "research_axes", colonne: "name" },
+  "thème": { table: "thematic_axes", colonne: "name" },
 };
 const NOM_MAX = 300;
 
@@ -81,11 +88,13 @@ const rang = (p: Provenance) => RANG_DE_PROVENANCE.indexOf(p);
  */
 export const BIN = "COLLATE utf8mb4_bin";
 
+/** Pour un visiteur : ni lien proposé (P), ni note de Ted (N), sauf l'appui d'un énoncé sur un article. */
+export const LIENS_D_UN_VISITEUR = `provenance <> 'P' ${BIN} AND (provenance <> 'N' ${BIN} OR relation = 's_appuie_sur' ${BIN})`;
+
 async function lireLignes(conn: PoolConnection, { type, id, admin }: OptionsVoisins): Promise<Ligne[]> {
   const reserves = TYPES_RESERVES.map(t => `${conn.escape(t)} ${BIN}`).join(", ");
-  // Un visiteur ne lit ni un lien proposé (P) ni une note de Ted (N).
   const filtre = (autre: "a_type" | "b_type") =>
-    admin ? "" : ` AND provenance NOT IN ('P' ${BIN}, 'N' ${BIN}) AND ${autre} NOT IN (${reserves})`;
+    admin ? "" : ` AND ${LIENS_D_UN_VISITEUR} AND ${autre} NOT IN (${reserves})`;
   const [rows] = await conn.query(
     `SELECT 'sortant' AS sens, relation, b_type AS autre_type, b_id AS autre_id, provenance, preuve_type, preuve_id
        FROM relations WHERE a_type = ? ${BIN} AND a_id = ?${filtre("b_type")}
@@ -100,6 +109,10 @@ async function lireLignes(conn: PoolConnection, { type, id, admin }: OptionsVois
 export async function lireNoms(conn: PoolConnection, admin: boolean, ids: Map<string, Set<number>>): Promise<Map<string, string>> {
   const noms = new Map<string, string>();
   for (const [type, ensemble] of ids) {
+    if (type === TYPE_RESERVE_SAUF_PUBLIC && !admin) {
+      for (const [id, nom] of await nomsDesEnoncesPublics(conn, [...ensemble])) noms.set(`${type}:${id}`, nom.slice(0, NOM_MAX));
+      continue;
+    }
     const n = NOMS[type];
     if (!n || (n.reservee && !admin) || !ensemble.size) continue;
     try {
@@ -120,6 +133,9 @@ export async function voisinsDe(o: OptionsVoisins): Promise<Voisins> {
   try {
     return await withMysqlConnection(async conn => {
       const lignes = await lireLignes(conn, o);
+      const enoncesPublics = o.admin
+        ? new Set<number>()
+        : await idsDesEnoncesPublics(conn, lignes.filter(l => l.autre_type === TYPE_RESERVE_SAUF_PUBLIC).map(l => Number(l.autre_id)));
 
       // Les lignes d'un même objet lié, réunies.
       type Reuni = { type: string; id: number; sigle: Provenance; preuves: Set<string> };
@@ -128,6 +144,7 @@ export async function voisinsDe(o: OptionsVoisins): Promise<Voisins> {
         const autreId = Number(l.autre_id);
         if (!o.admin) {
           if (l.autre_type === "plante" && o.plantesMasquees.has(autreId)) continue;
+          if (l.autre_type === TYPE_RESERVE_SAUF_PUBLIC && !enoncesPublics.has(autreId)) continue;
           if (l.autre_type === "article" && o.fichesMasquees.has(autreId)) continue;
           if (l.preuve_type === "article" && l.preuve_id !== null && o.fichesMasquees.has(Number(l.preuve_id))) continue;
         }
@@ -177,7 +194,7 @@ export async function voisinsDe(o: OptionsVoisins): Promise<Voisins> {
           relation: g.relation,
           sens: g.sens,
           type: g.type,
-          libelle: libelleDuGroupe(g.relation, g.sens, g.type),
+          libelle: libelleDuGroupe(g.relation, g.sens, g.type, o.admin),
           total: tous.length,
           parSigle,
           liens: page.map(l => ({

@@ -36,7 +36,8 @@ describe("la liste blanche des détails", () => {
     const vue = migration.slice(migration.indexOf("CREATE OR REPLACE VIEW `relations`"));
     const tables = [...new Set([...vue.matchAll(/NULL, NULL, '([a-z_]+)'|'article', t\.`bibliography_entry_id`, '([a-z_]+)'/g)].map(m => m[1] ?? m[2]))].sort();
     expect(tables.length).toBe(19);
-    expect(Object.keys(DETAILS_PAR_TABLE).sort()).toEqual(tables);
+    // Lot S1 : `enonces` n'est pas une table de liens ; sa liste blanche sert à l'énoncé d'un bout du lien.
+    expect(Object.keys(DETAILS_PAR_TABLE).filter(t => t !== "enonces").sort()).toEqual(tables);
   });
 
   it("un visiteur ne reçoit que les champs « pour tous » ; l'administration, tous", () => {
@@ -115,7 +116,9 @@ describe("la fiche d'un article a une adresse", () => {
   it("adresseDe('article', id) mène à /articles/<id>, une route de App.tsx", () => {
     expect(adresseDe("article", 1112686)).toBe("/articles/1112686");
     expect(lire("client/src/App.tsx")).toMatch(/path="\/articles\/:id"/);
-    expect(adresseDe("énoncé", 1)).toBeNull();
+    // Lot S1 : un énoncé a sa page.
+    expect(adresseDe("énoncé", 1)).toBe("/enonces/1");
+    expect(adresseDe("document", 1)).toBeNull();
   });
 
   it("les fiches dont un article traite ont leur libellé", () => {

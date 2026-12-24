@@ -22,6 +22,7 @@
  * laissent sortir.
  */
 
+import { REQUETE_THEME_AXE } from "../db/enoncesPublics";
 import { REQUETE_FICHES_MASQUEES } from "../db/fichesMasquees";
 
 export type Domaine =
@@ -59,7 +60,7 @@ export const TABLES_RESERVEES: Record<string, Domaine> = {
   gestion_agenda: "gestion interne",
   gestion_budget: "gestion interne",
   gestion_mentorat: "gestion interne",
-  // Lot L2 : les sources de Ted. Rien n'en est public dans ce lot.
+  // Lot L2 : les sources de Ted. Depuis le lot S1, une part des énoncés est publique, sous condition (LECTURES_CONDITIONNELLES).
   documents_travail: "notes de travail",
   document_entree_liens: "notes de travail",
   entrees_notion: "notes de travail",
@@ -146,6 +147,10 @@ export const CHAMPS_SENSIBLES: Record<string, Domaine> = {
   state_before: "journaux",
   state_after: "journaux",
   actor_user_id: "journaux",
+  // Notes de travail (lot S1) : le texte des sources d'un énoncé, ses liens vers l'espace de notes.
+  sources_texte: "notes de travail",
+  sujet_sur_le_site: "notes de travail",
+  objet_sur_le_site: "notes de travail",
 };
 
 /**
@@ -236,14 +241,45 @@ export function sensitiveFieldsIn(output: unknown): string[] {
 export const REQUETES_PERMISES: Record<string, string> = {
   [REQUETE_FICHES_MASQUEES]:
     "lot L2 : les lectures publiques de la bibliographie écartent les fiches créées par l'import et pas encore publiées ; la requête ne lit que des identifiants, qui ne sortent pas (server/db/fichesMasquees.ts)",
+  [REQUETE_THEME_AXE]:
+    "lot S1 : quel axe de recherche porte quel thème, pour ranger les énoncés publics ; deux identifiants, sans note ni source (server/db/enoncesPublics.ts)",
+};
+
+/** Les alias sous lesquels une requête lit une table (FROM, JOIN) ; "" sans alias. */
+function aliasDe(sql: string, table: string): string[] {
+  const lectures = sql.matchAll(new RegExp(`\\b(?:FROM|JOIN)\\s+\`?${table}\`?(?:\\s+(?:AS\\s+)?(?!(?:WHERE|JOIN|LEFT|INNER|ON|GROUP|ORDER|LIMIT|UNION|FORCE|USE)\\b)([A-Za-z_]\\w*))?`, "gi"));
+  return [...lectures].map(m => m[1] ?? "");
+}
+
+/** Chaque lecture d'enonces porte la condition « publique = 1 » de son alias, sans colonne réservée ni « * ». */
+function litDesEnoncesPublics(sql: string): boolean {
+  const alias = aliasDe(sql, "enonces");
+  return (
+    alias.length > 0 &&
+    alias.every(a => a !== "" && new RegExp(`\\b${a}\\.publique = 1\\b`).test(sql)) &&
+    !/sources_texte|sur_le_site|\bimport_id\b|\bpublie_par\b/.test(sql) &&
+    !/(^|[\s,(])(\w+\.)?\*/.test(sql.replace(/COUNT\(\*\)/gi, ""))
+  );
+}
+
+/**
+ * Lot S1 : trois tables des notes de Ted qu'une procédure publique peut lire, sous condition ; toute
+ * autre lecture reste signalée. Les énoncés publics ; leurs appuis ; les ponts acceptés d'un énoncé.
+ */
+const LECTURES_CONDITIONNELLES: Record<string, (sql: string) => boolean> = {
+  enonces: litDesEnoncesPublics,
+  enonce_entree_liens: litDesEnoncesPublics,
+  rapprochements_proposes: sql => sql.includes("objet_table = 'enonces'") && sql.includes("statut = 'Acceptée'") && !sql.includes("Candidate"),
 };
 
 /** Tables réservées citées par une requête SQL. */
 export function reservedTablesIn(sql: string): string[] {
   if (sql.trim() in REQUETES_PERMISES) return [];
+  // « objet_table = 'enonces' » nomme la table sans la lire.
+  const sansNoms = sql.replace(/'[a-z_]+'/g, "''");
   const found: string[] = [];
   for (const table of Object.keys(TABLES_RESERVEES)) {
-    if (new RegExp(`(^|[^A-Za-z0-9_])${table}([^A-Za-z0-9_]|$)`).test(sql)) found.push(table);
+    if (new RegExp(`(^|[^A-Za-z0-9_])${table}([^A-Za-z0-9_]|$)`).test(sansNoms) && !LECTURES_CONDITIONNELLES[table]?.(sql)) found.push(table);
   }
   return found;
 }

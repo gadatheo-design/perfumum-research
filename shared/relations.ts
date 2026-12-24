@@ -16,7 +16,9 @@ export const TYPES_D_OBJET = ["plante", "molécule", "recette", "matière", "tab
 export type TypeDObjet = (typeof TYPES_D_OBJET)[number];
 
 /** Les objets des notes de Ted : tables réservées, leurs liens ne vont qu'à l'administration. */
-export const TYPES_RESERVES = ["énoncé", "document", "lieu-période"] as const;
+export const TYPES_RESERVES = ["document", "lieu-période"] as const;
+/** Lot S1 : un énoncé est réservé, sauf s'il est public (enonces.publique = 1). */
+export const TYPE_RESERVE_SAUF_PUBLIC = "énoncé";
 
 export type Sens = "sortant" | "entrant";
 
@@ -66,6 +68,8 @@ const ADRESSES: Record<string, string> = {
   tabac: "/tabac/",
   // Lot R1 : la page d'une fiche de la bibliographie.
   article: "/articles/",
+  // Lot S1 : la fiche d'un énoncé public (pour l'administration, la carte complète).
+  "énoncé": "/enonces/",
 };
 
 /** L'adresse de la fiche d'un objet lié, ou null s'il n'a pas de fiche publique. */
@@ -103,7 +107,7 @@ const LIBELLES: Record<string, string> = {
   "interaction:entrant:molécule": "Interactions",
   "se_transforme_en:sortant:molécule": "Se transforme en",
   "se_transforme_en:entrant:molécule": "Formée à partir de",
-  "porte_sur:entrant:énoncé": "Énoncés des notes de Ted",
+  "porte_sur:entrant:énoncé": "Énoncés du projet",
   "s_appuie_sur:entrant:énoncé": "Énoncés qui s'appuient sur cet article",
   "analyse:entrant:document": "Documents de travail qui l'analysent",
   // Lot N4d : les mentions de molécules des fiches RAR (notes de Ted, administration seulement).
@@ -111,9 +115,15 @@ const LIBELLES: Record<string, string> = {
   "mentionne:sortant:molécule": "Molécules mentionnées (notes de Ted)",
 };
 
+/** Pour l'administration : le groupe réunit aussi les énoncés non publics et les ponts proposés. */
+const LIBELLES_ADMIN: Record<string, string> = {
+  "porte_sur:entrant:énoncé": "Énoncés des notes de Ted",
+};
+
 /** Le libellé d'un groupe ; « relation (type) » pour un groupe sans libellé. */
-export function libelleDuGroupe(relation: string, sens: Sens, type: string): string {
-  return LIBELLES[cleDuGroupe(relation, sens, type)] ?? `${relation} (${type})`;
+export function libelleDuGroupe(relation: string, sens: Sens, type: string, admin = false): string {
+  const cle = cleDuGroupe(relation, sens, type);
+  return (admin ? LIBELLES_ADMIN[cle] : undefined) ?? LIBELLES[cle] ?? `${relation} (${type})`;
 }
 
 /** L'ordre des groupes dans la section : la composition d'abord. */

@@ -36,6 +36,9 @@ export const TYPES_DE_LA_VUE = [
   "document",
   "lieu-période",
   "rareté",
+  // Lot S1 : ce sur quoi porte un énoncé.
+  "axe",
+  "thème",
 ] as const;
 export type TypeDeLaVue = (typeof TYPES_DE_LA_VUE)[number];
 
@@ -72,6 +75,11 @@ export const DETAILS_PAR_TABLE: Record<string, ListeBlanche> = {
   enonce_document_liens: { tous: [], admin: ["cree_le", "import_id"], reservee: true },
   document_entree_liens: { tous: [], admin: ["cree_le", "import_id"], reservee: true },
   rarete_molecules: { tous: [], admin: ["marqueur_brut", "type", "commentaire", "a_regarder"], reservee: true },
+  // Lot S1 : l'énoncé d'un bout du lien (pas une table d'origine de la vue). Pour un visiteur, un énoncé public seulement.
+  enonces: {
+    tous: ["assertion", "statut", "echelle", "niveau_preuve", "confiance", "date_verification"],
+    admin: ["cle", "sujet", "predicat", "objet", "type_relation", "justification", "methode", "publique", "publie_le"],
+  },
 };
 
 /** Les tables d'origine réservées à l'administration : jamais lues pour un visiteur. */
@@ -141,6 +149,18 @@ export const LIBELLES_DES_DETAILS: Record<string, string> = {
   marqueur_brut: "marqueur (texte du paquet)",
   commentaire: "commentaire",
   a_regarder: "à regarder",
+  assertion: "affirmation",
+  echelle: "échelle",
+  niveau_preuve: "niveau de preuve",
+  date_verification: "date de vérification",
+  cle: "clé",
+  sujet: "sujet",
+  predicat: "prédicat",
+  objet: "objet",
+  type_relation: "type de relation",
+  justification: "justification",
+  publique: "public",
+  publie_le: "publié ou masqué le",
 };
 
 /** Une note attachée à un détail : ce qu'il ne faut pas en conclure. */
@@ -269,4 +289,6 @@ export interface Pourquoi {
   parSigle: Partial<Record<Provenance, number>>;
   sigles: Provenance[];
   lignes: LignePourquoi[];
+  /** Lot S1 : l'énoncé de l'un des deux bouts, et ses détails par liste blanche. */
+  enonce?: { id: number; details: Detail[] } | null;
 }

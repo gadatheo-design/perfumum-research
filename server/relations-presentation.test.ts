@@ -64,7 +64,10 @@ describe("groupes et adresses", () => {
     // Lot R1 : une fiche de la bibliographie a sa page, /articles/:id.
     expect(adresseDe("article", 1)).toBe("/articles/1");
     expect(app).toContain('path="/articles/:id"');
-    expect(adresseDe("énoncé", 1)).toBeNull();
+    // Lot S1 : un énoncé a sa page.
+    expect(adresseDe("énoncé", 1)).toBe("/enonces/1");
+    expect(app).toContain('path="/enonces/:id"');
+    expect(adresseDe("document", 1)).toBeNull();
   });
 
   it("la route accepte les types des fiches, la plante d'abord", () => {

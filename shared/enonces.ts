@@ -1,10 +1,13 @@
 /**
- * Lot R1, partie 2 : la carte d'un énoncé des notes de Ted (administration seulement).
+ * Lot R1, partie 2 : la carte d'un énoncé des notes de Ted.
  *
- * Ce module est lu par le serveur (sourcesTed.enonces.carte) et par le client (CarteEnonce) :
- * les champs de la carte, dans l'ordre où elle les montre ; la normalisation du sujet écrit
- * (pour les voisins « même sujet ») ; le sigle d'un pont ; l'adresse d'une cible ; la
+ * Ce module est lu par le serveur (sourcesTed.enonces.carte, enonces.carte) et par le client
+ * (CarteEnonce) : les champs de la carte, dans l'ordre où elle les montre ; la normalisation du
+ * sujet écrit (pour les voisins « même sujet ») ; le sigle d'un pont ; l'adresse d'une cible ; la
  * comparaison champ à champ de deux cartes, faite côté client.
+ *
+ * Lot S1 (décision de Ted, 24.12) : la règle de publication, ce qui ne sort jamais d'un énoncé
+ * public, la clé courte, et les formes que rendent les lectures publiques (enonces.*).
  */
 import type { Provenance } from "./provenance";
 
@@ -45,6 +48,7 @@ export function adresseDeCible(cibleType: string | null | undefined, cibleId: nu
     case "Molécule":
       return `/molecules/${cibleId}`;
     case "Entrée":
+    case "Article":
       return `/articles/${cibleId}`;
     default:
       return null;
@@ -52,7 +56,7 @@ export function adresseDeCible(cibleType: string | null | undefined, cibleId: nu
 }
 
 /** Le type de la vue relations qui correspond à un type de cible (sujet_type, objet_type, cible_type). */
-export function typeDeLaVuePourCible(cibleType: string | null | undefined): "plante" | "molécule" | "lieu-période" | "article" | null {
+export function typeDeLaVuePourCible(cibleType: string | null | undefined): "plante" | "molécule" | "lieu-période" | "article" | "axe" | "thème" | null {
   switch (cibleType) {
     case "Taxon":
       return "plante";
@@ -61,7 +65,12 @@ export function typeDeLaVuePourCible(cibleType: string | null | undefined): "pla
     case "Lieu-période":
       return "lieu-période";
     case "Entrée":
+    case "Article":
       return "article";
+    case "Axe":
+      return "axe";
+    case "Thème":
+      return "thème";
     default:
       return null;
   }
@@ -128,7 +137,121 @@ export function comparerCartes(a: Record<string, unknown>, b: Record<string, unk
   });
 }
 
-/* ---- Ce que rend sourcesTed.enonces.carte ---- */
+/* ---- Lot S1 : ce qui est public ---- */
+
+/** Les colonnes d'enonces qu'aucune réponse publique ne rend (la clé entière, elle, y devient la clé courte). */
+export const CHAMPS_JAMAIS_PUBLICS = ["cle", "sources_texte", "import_id", "sujet_sur_le_site", "objet_sur_le_site", "publie_par"] as const;
+
+type EtatDePublication = { publique: boolean | number; publiePar: number | null | undefined };
+
+/** Masqué par une personne : la règle n'y touche plus, un changement de statut non plus. */
+export function estMasqueALaMain({ publique, publiePar }: EtatDePublication): boolean {
+  return !publique && publiePar !== null && publiePar !== undefined;
+}
+
+/** La règle de Ted (24.12) : tout énoncé est publié, sauf les rejetés et ceux masqués à la main. */
+export function estPublieParLaRegle(e: EtatDePublication & { statut: string }): boolean {
+  return e.statut !== "Rejetée" && !e.publique && !estMasqueALaMain(e);
+}
+
+/** « corpus#T12 » → « T12 » : la partie de la clé montrée au public. */
+export function cleCourte(cle: string): string {
+  return cle.slice(cle.lastIndexOf("#") + 1) || cle;
+}
+
+/** Une adresse de l'espace de notes de Ted, à retirer d'un texte public. */
+const LIEN_DES_NOTES = /(?:https?:\/\/)?(?:[\w-]+\.)*notion\.(?:so|site|com)(?:\/[^\s)\]>"']*)?/gi;
+
+export function sansLienDesNotes<T extends string | null | undefined>(texte: T): T {
+  return (typeof texte === "string" ? texte.replace(LIEN_DES_NOTES, "[lien retiré]") : texte) as T;
+}
+
+/** L'adresse d'un axe de recherche, par son code. */
+export function adresseDeLAxe(code: string): string {
+  return `/axes-recherche/${encodeURIComponent(code)}`;
+}
+
+/** Lignes par page : 50 par défaut, 200 au plus. */
+export const ENONCES_PAR_PAGE = 50;
+export const ENONCES_PAR_PAGE_MAX = 200;
+
+export interface AxeDEnonce {
+  id: number;
+  code: string;
+  nom: string;
+  adresse: string;
+  /** Vrai si l'énoncé est relié à l'axe lui-même ; faux s'il l'est seulement par un thème. */
+  direct: boolean;
+}
+
+export interface ThemeDEnonce {
+  id: number;
+  code: string;
+  nom: string;
+  /** L'axe qui porte ce thème (theme_axe), s'il en a un. */
+  axeId: number | null;
+}
+
+/** Une cible reliée par un pont accepté. Un lieu-période ne donne que son nom. */
+export interface CibleDEnonce {
+  champ: string;
+  type: "plante" | "molécule" | "lieu-période";
+  id: number | null;
+  nom: string;
+  adresse: string | null;
+}
+
+/** Un énoncé dans une liste publique. */
+export interface LigneDEnonce {
+  id: number;
+  cleCourte: string;
+  assertion: string;
+  sujet: string | null;
+  predicat: string | null;
+  objet: string | null;
+  typeRelation: string | null;
+  statut: string;
+  echelle: string | null;
+  niveauPreuve: string | null;
+  confiance: string | null;
+  cibles: CibleDEnonce[];
+  axes: AxeDEnonce[];
+  themes: ThemeDEnonce[];
+  /** Les notices publiques sur lesquelles il s'appuie. */
+  notices: number;
+}
+
+export interface PageDEnonces<L extends LigneDEnonce = LigneDEnonce> {
+  lignes: L[];
+  total: number;
+  decalage: number;
+  suivant: number | null;
+}
+
+/** Une valeur de filtre et son nombre d'énoncés ; null : non renseignée. */
+export interface CompteDeValeur {
+  valeur: string | null;
+  n: number;
+}
+
+export interface FiltresDesEnonces {
+  statuts: CompteDeValeur[];
+  echelles: CompteDeValeur[];
+  typesRelation: CompteDeValeur[];
+  axes: Array<{ id: number; code: string; nom: string; themes: Array<{ id: number; nom: string }> }>;
+}
+
+/** Une ligne d'enonces.parObjet ; via : pour un axe, le thème par lequel l'énoncé y mène (null : relié directement). */
+export type LigneDEnonceDUnObjet = LigneDEnonce & { via: { id: number; nom: string } | null };
+
+/** Les objets d'enonces.parObjet. */
+export const OBJETS_DES_ENONCES = ["plante", "molecule", "article", "axe", "theme"] as const;
+export type ObjetDesEnonces = (typeof OBJETS_DES_ENONCES)[number];
+
+/** Le filtre « sans échelle ». */
+export const ECHELLE_AUCUNE = "aucune";
+
+/* ---- Ce que rendent sourcesTed.enonces.carte et enonces.carte ---- */
 
 export interface FicheLieeALEnonce {
   type: string;
@@ -149,7 +272,7 @@ export interface CarteDEnonce {
   enonce: Record<string, unknown> & { id: number; cle: string; assertion: string; statut: string };
   sujetLie: FicheLieeALEnonce | null;
   objetLie: FicheLieeALEnonce | null;
-  articles: Array<{ id: number; titre: string; annee: number | null; adresse: string; masquee: boolean }>;
+  articles: Array<{ id: number; titre: string; annee: number | null; doi?: string | null; adresse: string; masquee: boolean }>;
   documents: Array<{ id: number; titre: string; type: string | null; statut: string; adresse: string }>;
   ponts: Array<{
     id: number;
@@ -168,4 +291,7 @@ export interface CarteDEnonce {
     memeSujet: { total: number; enonces: VoisinDEnonce[] };
     memeObjet: { total: number; enonces: VoisinDEnonce[] };
   };
+  /** Lot S1, carte publique : ses axes et ses thèmes (dans la carte de l'administration, ses ponts les disent). */
+  axes?: AxeDEnonce[];
+  themes?: ThemeDEnonce[];
 }
