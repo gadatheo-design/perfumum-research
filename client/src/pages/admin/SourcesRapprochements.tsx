@@ -219,7 +219,7 @@ export default function SourcesRapprochements() {
             <div className="flex flex-wrap items-center gap-3">
               <Button variant="outline" onClick={() => proposerArticles.mutate()} disabled={proposerArticles.isPending}>
                 {proposerArticles.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
-                Articles cités par les sources
+                Proposer les articles cités par les sources
               </Button>
               {proposerArticles.data && (
                 <span className="text-sm">
@@ -234,7 +234,7 @@ export default function SourcesRapprochements() {
             <div className="flex flex-wrap items-center gap-3">
               <Button variant="outline" onClick={() => proposerAxes.mutate()} disabled={proposerAxes.isPending}>
                 {proposerAxes.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
-                Axes d'après les étiquettes
+                Proposer les axes d'après les étiquettes
               </Button>
               {proposerAxes.data && (
                 <span className="text-sm">
