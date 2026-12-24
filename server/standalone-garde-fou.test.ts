@@ -2526,6 +2526,223 @@ describe("lot R1 : page d'un article, volet « pourquoi ? », carte d'un énonc�
   }, 90_000);
 });
 
+describe("lot R4 : le portrait aux cinq échelles, « Lire une figure »", () => {
+  const R4 = 9_716_000;
+  const PLANTE = R4 + 1;
+  const MASQUEE = R4 + 2;
+  const MOLECULES = [R4 + 11, R4 + 12];
+  const FICHES = [R4 + 21, R4 + 22];
+  const LOT = R4 + 30;
+  const JETON = "r4gardefou";
+  let visiteur: BrowserContext | undefined;
+  const appelsDuVisiteur: string[] = [];
+
+  async function retirer() {
+    await withMysqlConnection(async connection => {
+      await connection.query("DELETE FROM litterature_liens WHERE lot_id = ?", [LOT]);
+      await connection.query("DELETE FROM litterature_lots WHERE id = ?", [LOT]);
+      await connection.query("DELETE FROM plant_molecules WHERE plant_id IN (?)", [[PLANTE, MASQUEE]]);
+      await connection.query("DELETE FROM plantes_masquees WHERE plant_id = ?", [MASQUEE]);
+      await connection.query("DELETE FROM bibliography_entries WHERE id IN (?)", [FICHES]);
+      await connection.query("DELETE FROM molecules WHERE id IN (?)", [MOLECULES]);
+      await connection.query("DELETE FROM plants WHERE id IN (?)", [[PLANTE, MASQUEE]]);
+    });
+  }
+
+  beforeAll(async () => {
+    await retirer();
+    await withMysqlConnection(async connection => {
+      for (const [id, nom] of [
+        [PLANTE, `AAA plante ${JETON}`],
+        [MASQUEE, `AAA plante masquée ${JETON}`],
+      ] as const) {
+        await connection.query("CREATE TEMPORARY TABLE garde_fou_r4_plante AS SELECT * FROM plants ORDER BY id LIMIT 1");
+        await connection.query("UPDATE garde_fou_r4_plante SET id = ?, name = ?, latin_name = ?, gbif_countries = NULL", [id, nom, `Aaa ${JETON}`]);
+        await connection.query("INSERT INTO plants SELECT * FROM garde_fou_r4_plante");
+        await connection.query("DROP TEMPORARY TABLE garde_fou_r4_plante");
+      }
+      await connection.query("INSERT INTO plantes_masquees (plant_id, raison, origine) VALUES (?, 'R4 : essai du garde-fou', 'essai')", [MASQUEE]);
+      for (const [n, id] of MOLECULES.entries()) {
+        await connection.query("CREATE TEMPORARY TABLE garde_fou_r4_molecule AS SELECT * FROM molecules ORDER BY id LIMIT 1");
+        await connection.query("UPDATE garde_fou_r4_molecule SET id = ?, name = ?", [id, `AAA molécule ${n + 1} ${JETON}`]);
+        await connection.query("INSERT INTO molecules SELECT * FROM garde_fou_r4_molecule");
+        await connection.query("DROP TEMPORARY TABLE garde_fou_r4_molecule");
+      }
+      for (const [n, id] of FICHES.entries())
+        await connection.query("INSERT INTO bibliography_entries (id, entry_key, title, authors, year, journal) VALUES (?, ?, ?, 'Durand, A.', ?, 'Revue')", [
+          id,
+          `${JETON}-${n + 1}`,
+          `Article ${n + 1} ${JETON}`,
+          2010 + 8 * n,
+        ]);
+      // La molécule 1 : une ligne de la base (B) et deux articles ; la molécule 2 : le seul article 1.
+      await connection.query("INSERT INTO plant_molecules (plant_id, molecule_id, source, provenance) VALUES (?, ?, 'essai', 'B'), (?, ?, 'essai', 'B')", [
+        PLANTE,
+        MOLECULES[0],
+        MASQUEE,
+        MOLECULES[0],
+      ]);
+      await connection.query("INSERT INTO litterature_lots (id, nature, etat) VALUES (?, 'garde-fou-r4', 'fini')", [LOT]);
+      for (const [fiche, molecule] of [
+        [FICHES[0], MOLECULES[0]],
+        [FICHES[1], MOLECULES[0]],
+        [FICHES[0], MOLECULES[1]],
+      ])
+        await connection.query(
+          `INSERT INTO litterature_liens (entite_type, entite_id, entite_id2, bibliography_entry_id, methode, source, relation, statut, plant_id, molecule_id, lot_id)
+           VALUES ('couple', ?, ?, ?, 'A', 'LOTUS', 'rapporte la présence', 'automatique', ?, ?, ?)`,
+          [PLANTE, molecule, fiche, PLANTE, molecule, LOT]
+        );
+    });
+    visiteur = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR", acceptDownloads: true });
+    await visiteur.route("**/*", async route => {
+      const url = new URL(route.request().url());
+      if (url.origin === baseUrl && url.pathname.startsWith("/api/trpc/")) appelsDuVisiteur.push(...url.pathname.slice("/api/trpc/".length).split(","));
+      if (url.origin === baseUrl || url.protocol === "data:" || url.protocol === "blob:") return route.continue();
+      browserOutbound.push({ via: "navigateur", host: url.hostname, url: `${url.origin}${url.pathname}` });
+      return route.abort("blockedbyclient");
+    });
+  });
+
+  afterAll(async () => {
+    await visiteur?.close();
+    await retirer();
+  });
+
+  it("/plantes/:id, pour un visiteur : le portrait se rend en vignette, en figure et en frise, sans erreur", async () => {
+    const page = await visiteur!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/plantes/${PLANTE}`);
+      const section = page.locator(`[data-portrait-cinq-echelles="${PLANTE}"]`);
+      await section.locator('[data-dessin="figure"] svg').waitFor({ timeout: 15_000 });
+      const vignette = section.locator('[data-dessin="vignette"] svg');
+      expect(await vignette.getAttribute("width")).toBe("36");
+      expect(await vignette.locator("text, title").count()).toBe(0);
+      expect(await section.locator('[data-dessin="figure"] [data-marque]').count()).toBe(2);
+      expect(await section.locator('[data-dessin="frise"] [data-temoin]').count()).toBe(2);
+      expect(await section.locator("h2").first().innerText()).toContain("Portrait aux cinq échelles");
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("exclure un témoin change les comptes ; réafficher les rétablit (« empreinte identique »)", async () => {
+    const page = await visiteur!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/plantes/${PLANTE}`);
+      const section = page.locator(`[data-portrait-cinq-echelles="${PLANTE}"]`);
+      const comptes = section.locator("[data-comptes-du-portrait]");
+      await comptes.waitFor({ timeout: 15_000 });
+      const avant = await comptes.innerText();
+      expect(avant).toContain("2 marques avec appui");
+      await section.locator("[data-liste-des-temoins] summary").click();
+      await section.locator(`[data-exclure-temoin="${FICHES[0]}"]`).click();
+      await expect.poll(async () => comptes.innerText(), { timeout: 10_000 }).toContain("1 marque avec appui");
+      expect(await comptes.innerText()).toContain("1 témoin dans le calcul sur 2");
+      expect(await section.locator('[data-dessin="figure"] [data-sans-appui="1"]').count()).toBe(1);
+      expect(await section.locator('[data-apres-retrait] [data-couronne-apres="moléculaire"]').innerText()).toContain("2 → 1");
+      await section.locator("[data-reafficher]").click();
+      await expect.poll(async () => section.locator("[data-message-du-portrait]").innerText(), { timeout: 10_000 }).toContain("empreinte identique");
+      expect(await comptes.innerText()).toBe(avant);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("les deux exports produisent un fichier : la planche SVG (date, aucun « var( »), le JSON (spécification et état)", async () => {
+    const page = await visiteur!.newPage();
+    try {
+      await openAndSettle(page, `/plantes/${PLANTE}`);
+      const section = page.locator(`[data-portrait-cinq-echelles="${PLANTE}"]`);
+      await section.locator('[data-exporter="svg"]').waitFor({ timeout: 15_000 });
+      const [svg] = await Promise.all([page.waitForEvent("download"), section.locator('[data-exporter="svg"]').click()]);
+      const planche = fs.readFileSync((await svg.path())!, "utf8");
+      expect(svg.suggestedFilename()).toBe(`portrait-${PLANTE}-${new Date().toISOString().slice(0, 10)}.svg`);
+      expect(planche).toContain("Instantané du");
+      expect(planche).not.toContain("var(");
+      expect((planche.match(/class="ligne-annexe"/g) ?? []).length).toBe(4);
+      const [json] = await Promise.all([page.waitForEvent("download"), section.locator('[data-exporter="json"]').click()]);
+      const relu = JSON.parse(fs.readFileSync((await json.path())!, "utf8"));
+      expect(relu).toMatchObject({ format: "perfumum-figure/1", spec: { figure: "portrait", centre: { id: PLANTE } }, etat: { version: 1 } });
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("un clic sur une marque de la vue ouvre « Pourquoi ce lien ? », Échap le ferme", async () => {
+    const page = await visiteur!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/plantes/${PLANTE}`);
+      const marque = page.locator(`[data-dessin="figure"] [data-marque="contient:sortant:molécule|molécule:${MOLECULES[0]}"]`);
+      await marque.waitFor({ timeout: 15_000 });
+      await marque.dispatchEvent("click");
+      const volet = page.locator('[data-volet-des-liens="pourquoi"]');
+      await volet.waitFor({ state: "visible", timeout: 15_000 });
+      await expect.poll(async () => volet.locator("[data-ligne-pourquoi]").count(), { timeout: 15_000 }).toBe(3);
+      await page.keyboard.press("Escape");
+      await expect.poll(async () => page.locator('[data-volet-des-liens="pourquoi"]').count(), { timeout: 10_000 }).toBe(0);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("une plante masquée : 404, et la section n'est pas rendue à un visiteur", async () => {
+    const page = await visiteur!.newPage();
+    try {
+      const reponse = await page.goto(`${baseUrl}/plantes/${MASQUEE}`, { waitUntil: "domcontentloaded" });
+      expect(reponse?.status()).toBe(404);
+      await page.waitForLoadState("networkidle", { timeout: 30_000 }).catch(() => undefined);
+      await page.waitForTimeout(1500);
+      expect(await page.locator("[data-portrait-cinq-echelles]").count()).toBe(0);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("/lire-une-figure : un en-tête, un pied de page, un fil d'Ariane (… › Projet et sources › Lire une figure), les traits et l'exemple, aucune erreur", async () => {
+    const page = await visiteur!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/lire-une-figure");
+      await page.locator('[data-page="lire-une-figure"]').waitFor({ timeout: 15_000 });
+      expect(await page.evaluate(compter)).toEqual({ entetes: 1, pieds: 1, filsAriane: 1 });
+      const fil = (await page.locator("[data-fil-ariane-entete]").first().innerText()).replace(/\s+/g, " ");
+      expect(fil).toMatch(/Projet et sources.*Lire une figure/);
+      expect(await page.locator("[data-trait]").count()).toBe(8);
+      expect(await page.locator("[data-ligne-de-convention]").count()).toBeGreaterThan(20);
+      expect(await page.locator('[data-page="lire-une-figure"] svg [data-marque]').count()).toBeGreaterThan(5);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("un visiteur n'a appelé aucune procédure des notes de Ted", () => {
+    expect(appelsDuVisiteur.some(nom => nom === "figures.portrait")).toBe(true);
+    expect(appelsDuVisiteur.filter(nom => nom.startsWith("sourcesTed."))).toEqual([]);
+  });
+
+  it("en administrateur : la plante masquée a son portrait, avec la mention « masquée »", async () => {
+    const page = await context!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/plantes/${MASQUEE}`);
+      const section = page.locator(`[data-portrait-cinq-echelles="${MASQUEE}"]`);
+      await section.locator('[data-dessin="figure"] svg').waitFor({ timeout: 15_000 });
+      expect(await section.locator("h2").first().innerText()).toContain("masquée");
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+});
+
 describe("bilan des requêtes sortantes", () => {
   it("aucune vers un domaine contenant manus, forge ou butterfly-effect", () => {
     const all = [...serverOutbound(), ...browserOutbound];
