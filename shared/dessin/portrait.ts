@@ -41,6 +41,8 @@ export const TEMOINS_POUR_LA_LONGUEUR_PLEINE = 7;
 const ECART_ENTRE_GROUPES = 3;
 const PLACES_DU_SEGMENT = 8;
 const BANDE_MIN = 18;
+/** Le plus grand écart, en radians, entre un nom et sa marque (un filet les relie). */
+const DECALAGE_MAX_D_UN_NOM = 0.35;
 
 const encre = couleur(VARIABLE_ENCRE);
 const gris = couleur(VARIABLE_DU_TEXTE_NEUTRE);
@@ -297,6 +299,8 @@ function nomsDesMarques(placees: Placee[], g: Geometrie, rb: number, r2: number,
   const parts: string[] = [];
   candidats.forEach((c, j) => {
     const a = angles[j];
+    // Un nom qu'il faudrait trop éloigner de sa marque n'est pas écrit : il reste au survol et dans la liste.
+    if (Math.abs(a - c.p.angle) > DECALAGE_MAX_D_UN_NOM) return;
     const [x, y] = point(g.cx, g.cy, rL, a);
     const deg = (a * 180) / Math.PI;
     const rotation = deg > 90 && deg < 270 ? deg - 180 : deg;
@@ -316,7 +320,9 @@ function centre(spec: SpecPortrait, g: Geometrie): string {
   const max = Math.max(6, Math.floor((1.8 * g.rc) / (TEXTE.nom * 0.56)));
   const lignes: Array<{ t: string; taille: number; couleur: string; poids?: number; italique?: boolean; h: number }> = [];
   for (const l of enLignes(c.nom, max).slice(0, 2)) lignes.push({ t: l, taille: TEXTE.nom, couleur: encre, poids: 600, h: 15 });
-  if (c.nomLatin) lignes.push({ t: couper(c.nomLatin, Math.floor((1.8 * g.rc) / (TEXTE.latin * 0.56))), taille: TEXTE.latin, couleur: encre, italique: true, h: 14 });
+  if (c.nomLatin)
+    for (const l of enLignes(c.nomLatin, Math.max(6, Math.floor((1.8 * g.rc) / (TEXTE.latin * 0.56)))).slice(0, 2))
+      lignes.push({ t: l, taille: TEXTE.latin, couleur: encre, italique: true, h: 14 });
   lignes.push({ t: c.nature, taille: TEXTE.secondaire, couleur: gris, h: 12 });
   lignes.push({ t: `fiche n° ${c.id}`, taille: TEXTE.secondaire, couleur: gris, h: 12 });
   if (c.masquee) lignes.push({ t: "masquée", taille: TEXTE.secondaire, couleur: action, poids: 600, h: 12 });
@@ -354,8 +360,8 @@ function piedDeFigure(spec: SpecPortrait, lecture: Lecture, largeur: number, y0:
     parts.push(texte(x + 9, y + 2, t === 7 ? "7 et plus" : String(t), { taille: TEXTE.annexe, couleur: gris }));
     x += t === 7 ? 52 : 26;
   }
-  parts.push(texte(x + 6, y + 2, REGLE_DE_LONGUEUR, { taille: TEXTE.annexe, couleur: gris }));
-  y += Math.max(18, L.max - 4);
+  y += Math.max(14, L.max - 2);
+  ligne(REGLE_DE_LONGUEUR);
 
   // Les sigles présents.
   const presents = new Set<Provenance>();

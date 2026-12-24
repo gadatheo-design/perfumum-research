@@ -136,7 +136,7 @@ export function assemblerPortrait(e: EntreeDAssemblage): SpecPortrait {
       total,
       parSigle,
       groupes,
-      lacune: total === 0 ? { phrase: `${[...new Set(absences)].join(", ")}.` } : null,
+      lacune: total === 0 ? { phrase: `${[...new Set(absences.filter(Boolean))].join(", ") || "aucune marque à cette échelle"}.` } : null,
       voile: cb.voile,
     };
   });
