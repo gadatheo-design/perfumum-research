@@ -218,6 +218,9 @@ duplicates.analyzeMolecules	admin	admin		/admin/duplicates			non mesurée (rése
 duplicates.analyzePlants	admin	admin		/admin/duplicates			non mesurée (réservée)	réservée
 duplicates.getMoleculeDuplicateDetails	admin	admin		/admin/duplicates			non mesurée (réservée)	réservée
 duplicates.getPlantDuplicateDetails	admin	admin		/admin/duplicates			non mesurée (réservée)	réservée
+enonces.carte	publique	les deux	(habillage commun : toutes les pages)				ligne introuvable	publique
+enonces.liste	publique	publiques	/enonces				réponse lue	publique
+enonces.parObjet	publique	publiques	/articles/:id /axes-recherche/:code				réponse lue	publique
 entourageRules.getById	publique	aucune					réponse lue	publique
 entourageRules.getByType	publique	aucune					réponse lue	publique
 entourageRules.list	publique	publiques	/interactions-tabac-cannabis /outils/formulation-par-synergies				réponse lue	publique
@@ -852,7 +855,10 @@ smilesEnrichment.preview	publique	aucune					réponse lue	publique
 sourcesTed.documents.filtres	admin	admin		/admin/sources/documents			non mesurée (réservée)	réservée
 sourcesTed.documents.lire	admin	admin		/admin/sources/documents /admin/sources/enonces			non mesurée (réservée)	réservée
 sourcesTed.documents.liste	admin	admin		/admin/sources/documents			non mesurée (réservée)	réservée
+sourcesTed.enonces.apercuRegle	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée
+sourcesTed.enonces.bilan	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée
 sourcesTed.enonces.carte	admin	les deux	(habillage commun : toutes les pages)				non mesurée (réservée)	réservée
+sourcesTed.enonces.chercherCibles	admin	les deux	(habillage commun : toutes les pages)				non mesurée (réservée)	réservée
 sourcesTed.enonces.filtres	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée
 sourcesTed.enonces.lire	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée
 sourcesTed.enonces.liste	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée

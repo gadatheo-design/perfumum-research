@@ -2420,20 +2420,23 @@
       "colonneId": "cible_id",
       "types": {
         "Taxon": "plants",
-        "Molécule": "molecules"
+        "Molécule": "molecules",
+        "Article": "bibliography_entries"
       },
       "typesHorsCarte": [
         "Contexte",
         "Terme",
         "Lieu-période",
         "DOI",
-        "Aucun"
+        "Aucun",
+        "Axe",
+        "Thème"
       ],
       "nulle": true,
       "categorie": "travail",
       "action": "compter",
       "ligne": "id",
-      "origine": "server/sources/rapprochements.ts, server/sources/doiParTitre.ts (lot L2)"
+      "origine": "server/sources/rapprochements.ts, server/sources/doiParTitre.ts (lot L2), server/sources/liensEnonces.ts (lot S1)"
     },
     {
       "genre": "type",
