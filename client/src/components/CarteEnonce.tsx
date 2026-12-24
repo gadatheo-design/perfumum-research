@@ -228,7 +228,7 @@ export function ContenuDeLaCarte({ id }: { id: number }) {
       </dl>
 
       <section className="space-y-2">
-        <h3 className="font-semibold">Ses appuis</h3>
+        <h3 className="text-base md:text-base font-semibold">Ses appuis</h3>
         {carte.articles.length === 0 && carte.documents.length === 0 && (
           <p className="text-xs text-muted-foreground">{admin ? "Aucun article, aucun document." : "Aucune notice publique de la bibliographie."}</p>
         )}
@@ -271,7 +271,7 @@ export function ContenuDeLaCarte({ id }: { id: number }) {
 
       {rangements.length > 0 && (
         <section className="space-y-2" data-axes-et-themes>
-          <h3 className="font-semibold">Ses axes et ses thèmes</h3>
+          <h3 className="text-base md:text-base font-semibold">Ses axes et ses thèmes</h3>
           <ul className="flex flex-wrap gap-2">
             {rangements.map(r => (
               <li key={r.cle}>
@@ -289,7 +289,7 @@ export function ContenuDeLaCarte({ id }: { id: number }) {
       )}
 
       <section className="space-y-2">
-        <h3 className="font-semibold">Ses ponts vers les fiches du site</h3>
+        <h3 className="text-base md:text-base font-semibold">Ses ponts vers les fiches du site</h3>
         {carte.ponts.length === 0 ? (
           <p className="text-xs text-muted-foreground">Aucun rapprochement.</p>
         ) : (
@@ -315,7 +315,7 @@ export function ContenuDeLaCarte({ id }: { id: number }) {
       </section>
 
       <section className="space-y-3">
-        <h3 className="font-semibold">Ses voisins</h3>
+        <h3 className="text-base md:text-base font-semibold">Ses voisins</h3>
         <p className="text-xs text-muted-foreground">Calculés à l'ouverture de la carte, jamais enregistrés : ce sont des rapprochements, pas des liens établis.</p>
         <ListeDeVoisins titre="Même sujet écrit" voisins={carte.voisins.memeSujet} onComparer={setComparerAvec} />
         <ListeDeVoisins titre="Même objet relié" voisins={carte.voisins.memeObjet} onComparer={setComparerAvec} />

@@ -78,7 +78,7 @@ export function AdministrerEnonce({ id }: { id: number }) {
   return (
     <section className="space-y-4 rounded-md border border-dashed p-3 text-sm" data-administrer-enonce={id}>
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-medium">Administrer cet énoncé</h3>
+        <h3 className="mb-0 text-base md:text-base font-medium">Administrer cet énoncé</h3>
         <BadgePublicationEnonce publique={publique} publiePar={publiePar} />
         <Button
           size="sm"
@@ -95,7 +95,7 @@ export function AdministrerEnonce({ id }: { id: number }) {
       </div>
 
       <div className="space-y-1">
-        <h4 className="font-medium">Relié à ({liens.length})</h4>
+        <h4 className="text-sm md:text-sm font-medium">Relié à ({liens.length})</h4>
         {liens.length === 0 && <p className="text-xs text-muted-foreground">Rien encore.</p>}
         <ul className="space-y-1">
           {liens.map(l => (
@@ -122,7 +122,7 @@ export function AdministrerEnonce({ id }: { id: number }) {
       </div>
 
       <div className="space-y-3">
-        <h4 className="font-medium">Relier à…</h4>
+        <h4 className="text-sm md:text-sm font-medium">Relier à…</h4>
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-1 min-w-[10rem]">
             <Label htmlFor={`relier-type-${id}`}>Relier à</Label>

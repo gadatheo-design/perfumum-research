@@ -72,7 +72,7 @@ export function EnoncesDeLObjet({ type, id }: { type: "article" | "axe"; id: num
         {surUnAxe ? (
           parTheme(lignes).map(g => (
             <section key={g.cle} className="space-y-2" data-groupe-enonces={g.cle}>
-              <h3 className="text-sm font-semibold">{g.titre}</h3>
+              <h3 className="text-sm md:text-sm font-semibold">{g.titre}</h3>
               <ul className="space-y-2">
                 {g.lignes.map(l => (
                   <LigneEnonce key={l.id} enonce={l} />
