@@ -45,9 +45,15 @@ export default function SourcesEntree() {
             { label: "Fiche d'une Entrée" },
           ]}
         />
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <BookOpen className="h-8 w-8 text-primary" />
           <h1 className="text-3xl font-bold">{f ? f.fiche.titre : "Fiche d'une Entrée"}</h1>
+          {/* Lot R1 : la page publique de l'article (une fiche masquée n'y est visible que de l'administration). */}
+          {id > 0 && (
+            <Link href={`/articles/${id}`} className="text-sm text-primary hover:underline">
+              Voir la page publique
+            </Link>
+          )}
         </div>
 
         {id <= 0 ? (

@@ -121,6 +121,7 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /archives-terrain/:id	Traditions et patrimoine	/archives-terrain/:id	hors-menu		Fiche d'archive de terrain	données	non	
 /aromatic-rarities	Matières et formules	/matieres-premieres-rares	rediriger	/matieres-premieres-rares	Matières premières rares	découverte	non	
 /aromatic-rarities/:id	Matières et formules	/matieres-premieres-rares/:id	hors-menu		Fiche matière rare	approfondissement	non	
+/articles/:id	Projet et sources	/articles/:id	hors-menu		Fiche article	approfondissement	non	lot R1 (21.12)
 /associations	Matières et formules	/associations-resines-tabacs	rubrique		Associations résines–tabacs	approfondissement	non	aucun lien entrant
 /atlas	Découvrir	/atlas	menu		Atlas olfactif	découverte	non	entrer par le lieu
 /axes-recherche	Projet et sources	/axes-recherche	menu		Axes de recherche	approfondissement	non	écritures intégrées, à réserver à l'admin

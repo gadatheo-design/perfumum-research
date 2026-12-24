@@ -148,7 +148,7 @@ describe("relations.voisins", () => {
       { type: "molécule", id: M(3), nom: `Molécule 3 ${J}`, adresse: `/molecules/${M(3)}`, sigle: "B", statut: "présent dans la base", etabli: true, preuves: 0 },
     ]);
     expect(groupe(v, "traite_de:entrant:article")!.liens).toEqual([
-      { type: "article", id: A(1), nom: `Article 1 ${J}`, adresse: null, sigle: "H", statut: "hérité, à vérifier", etabli: true, preuves: 0 },
+      { type: "article", id: A(1), nom: `Article 1 ${J}`, adresse: `/articles/${A(1)}`, sigle: "H", statut: "hérité, à vérifier", etabli: true, preuves: 0 },
     ]);
     expect(groupe(v, "variete_de:entrant:plante")!.liens.map(l => [l.id, l.nom, l.adresse])).toEqual([[P(3), `Plante 3 ${J}`, `/plantes/${P(3)}`]]);
     expect(v.sigles).toEqual(["L", "B", "H"]);

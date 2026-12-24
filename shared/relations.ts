@@ -1,6 +1,7 @@
 /**
  * Lot N4b, 2.4 : les liens d'un objet, lus dans la vue relations (relations.voisins) et montrés
- * dans la section « Liens et provenance » des fiches plante, molécule et recette.
+ * dans la section « Liens et provenance » des fiches plante, molécule et recette (lot R1 : et de la
+ * page d'un article, /articles/:id).
  *
  * Un groupe réunit les liens d'une même relation, dans un même sens, vers un même type d'objet :
  * « contient:sortant:molécule » (les molécules d'une plante), « contient:entrant:plante » (les
@@ -63,6 +64,8 @@ const ADRESSES: Record<string, string> = {
   recette: "/recette/",
   "matière": "/matieres-premieres/",
   tabac: "/tabac/",
+  // Lot R1 : la page d'une fiche de la bibliographie.
+  article: "/articles/",
 };
 
 /** L'adresse de la fiche d'un objet lié, ou null s'il n'a pas de fiche publique. */
@@ -87,6 +90,11 @@ const LIBELLES: Record<string, string> = {
   "matiere_de:sortant:plante": "Matière tirée de",
   "matiere_de:entrant:plante": "Matières tirées de cette plante",
   "traite_de:entrant:article": "Articles qui en traitent",
+  // Lot R1 : vus de l'article, sur sa page.
+  "traite_de:sortant:plante": "Plantes dont il traite",
+  "traite_de:sortant:molécule": "Molécules dont il traite",
+  "traite_de:sortant:recette": "Recettes dont il traite",
+  "traite_de:sortant:matière": "Matières premières dont il traite",
   "cite:sortant:article": "Articles cités",
   "cite:entrant:article": "Cité par",
   "synergie:sortant:molécule": "Synergies",

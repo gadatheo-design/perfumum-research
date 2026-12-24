@@ -14,6 +14,9 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { adminProcedure, router } from "../_core/trpc";
 import { mentionsDeLaRarete } from "../sources/raretes";
+import { carteEnonce } from "../sources/carteEnonce";
+import { passageDeLArticle } from "../sources/passageArticle";
+import { enoncesParFiche } from "../sources/enoncesParFiche";
 import { withMysqlConnection } from "../db/mysqlPool";
 import { sqlInt } from "../db/sqlInt";
 import { apercuImport, appliquerImport, EmpreinteDifferente, PaquetIllisible } from "../sources/import";
@@ -102,6 +105,16 @@ const enoncesRouter = router({
     )
     .query(({ input }) => withMysqlConnection(conn => listeEnonces(conn, input))),
   lire: adminProcedure.input(ID).query(({ input }) => withMysqlConnection(conn => lireEnonce(conn, input.id))),
+  /** Lot R1 : la carte d'un énoncé (appuis, ponts, voisins calculés), lecture seule. */
+  carte: adminProcedure.input(ID).query(async ({ input }) => {
+    const carte = await withMysqlConnection(conn => carteEnonce(conn, input.id));
+    if (!carte) throw new TRPCError({ code: "NOT_FOUND", message: "Énoncé introuvable." });
+    return carte;
+  }),
+  /** Lot R1 : les articles atteints par les énoncés qui portent sur une fiche plante ou molécule. */
+  parFiche: adminProcedure
+    .input(z.object({ type: z.enum(["plante", "molecule"]), id: z.number().int().positive() }))
+    .query(({ input }) => withMysqlConnection(conn => enoncesParFiche(conn, input.type, input.id))),
   /** Canonique, À vérifier ou Rejetée, avec une date et une justification. */
   changerStatut: adminProcedure
     .input(
@@ -125,6 +138,8 @@ const enoncesRouter = router({
 const entreesRouter = router({
   /** Une fiche de la bibliographie, ses documents et ses énoncés ; null si elle n'existe pas. */
   fiche: adminProcedure.input(ID).query(({ input }) => withMysqlConnection(conn => ficheEntree(conn, input.id))),
+  /** Lot R1 : l'atelier de la page d'un article (documents, énoncés, ponts), lecture seule. */
+  passage: adminProcedure.input(ID).query(({ input }) => withMysqlConnection(conn => passageDeLArticle(conn, input.id))),
   /** Les fiches créées par l'import : masquées ou publiées, DOI vérifié dans le paquet ou non. */
   listeImportees: adminProcedure
     .input(

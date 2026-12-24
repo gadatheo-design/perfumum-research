@@ -11,6 +11,7 @@
  */
 import { useState } from "react";
 import { Link } from "wouter";
+import { ApportsDesArticles } from "@/components/ApportsDesArticles";
 import { BookOpen, ExternalLink } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { Badge } from "@/components/ui/badge";
@@ -80,13 +81,10 @@ function Partie({ type, id, section }: { type: TypeEntite; id: number; section: 
               </p>
             )}
             <p className="text-sm font-medium leading-snug">
-              {l.reference.url ? (
-                <a href={l.reference.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                  {l.reference.titre || "Sans titre"}
-                </a>
-              ) : (
-                l.reference.titre || "Sans titre"
-              )}
+              {/* Lot R1 : le titre mène à la page de l'article ; le lien DOI (ou la source) reste plus bas. */}
+              <Link href={`/articles/${l.reference.ficheId}`} className="hover:underline">
+                {l.reference.titre || "Sans titre"}
+              </Link>
             </p>
             <p className="text-xs text-muted-foreground">
               {[l.reference.auteurs, l.reference.annee, l.reference.revue].filter(Boolean).join(" · ")}
@@ -125,6 +123,11 @@ function Partie({ type, id, section }: { type: TypeEntite; id: number; section: 
                   <ExternalLink className="h-3 w-3" /> DOI {l.reference.doi}
                 </a>
               )}
+              {!l.reference.doi && l.reference.url && (
+                <a href={l.reference.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline">
+                  <ExternalLink className="h-3 w-3" /> Source
+                </a>
+              )}
             </div>
           </div>
         ))}
@@ -153,6 +156,8 @@ export function LitteratureSection({ type, id }: { type: TypeEntite; id: number 
       <h2 id="litterature-titre" className="flex items-center gap-2 text-xl font-semibold">
         <BookOpen className="h-5 w-5" /> Littérature
       </h2>
+      {/* Lot R1 : une première partie, « Ce que les articles apportent » ; les parties existantes restent dessous. */}
+      {type !== "axe" && <ApportsDesArticles type={type} id={id} />}
       {sections.map(s => (
         <Partie key={s} type={type} id={id} section={s} />
       ))}

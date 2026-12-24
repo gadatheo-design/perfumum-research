@@ -6,6 +6,9 @@
  * sigles montrés. Sobre : pas de graphe, pas de nouvelle mise en page. Un lien P (proposé, montré
  * à l'administration seulement) n'est jamais présenté comme établi (SigleProvenance). Les liens
  * calculés (D) ne sont pas dans la vue : la page qui les calcule les marque à part.
+ *
+ * Lot R1 : chaque ligne porte un bouton « pourquoi ? », qui ouvre le volet des lignes de ce lien
+ * (PourquoiCeLien) ; la section se montre aussi sur la page d'un article (type « article »).
  */
 import { useState } from "react";
 import { Link } from "wouter";
@@ -14,16 +17,21 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LegendeProvenance, SigleProvenance } from "@/components/SigleProvenance";
+import { BoutonCarteEnonce } from "@/components/CarteEnonce";
+import { BoutonPourquoi } from "@/components/PourquoiCeLien";
 import type { GroupeDeVoisins, LienVoisin, TypeDObjet } from "@shared/relations";
 
 const SUITE = 50;
 
-function LigneDeLien({ lien }: { lien: LienVoisin }) {
+function LigneDeLien({ fiche, groupe, lien }: { fiche: { type: TypeDObjet; id: number }; groupe: string; lien: LienVoisin }) {
   const nom = lien.nom ?? `${lien.type} ${lien.id}`;
   return (
     <li className="flex flex-wrap items-center gap-2 text-sm" data-lien={`${lien.type}:${lien.id}`}>
       <SigleProvenance provenance={lien.sigle} avecStatut />
-      {lien.adresse ? (
+      {lien.type === "énoncé" ? (
+        // Lot R1 : un énoncé des notes de Ted (administration seulement) ouvre sa carte.
+        <BoutonCarteEnonce id={lien.id}>{nom}</BoutonCarteEnonce>
+      ) : lien.adresse ? (
         <Link href={lien.adresse} className="text-primary hover:underline">
           {nom}
         </Link>
@@ -35,6 +43,7 @@ function LigneDeLien({ lien }: { lien: LienVoisin }) {
           {lien.preuves} preuve{lien.preuves > 1 ? "s" : ""} (article{lien.preuves > 1 ? "s" : ""})
         </span>
       )}
+      <BoutonPourquoi a={fiche} b={{ type: lien.type, id: lien.id }} groupe={groupe} objet={nom} />
     </li>
   );
 }
@@ -64,7 +73,7 @@ function Groupe({ type, id, groupe }: { type: TypeDObjet; id: number; groupe: Gr
       </h3>
       <ul className="space-y-1.5">
         {liens.map(l => (
-          <LigneDeLien key={`${l.type}:${l.id}`} lien={l} />
+          <LigneDeLien key={`${l.type}:${l.id}`} fiche={{ type, id }} groupe={groupe.libelle} lien={l} />
         ))}
       </ul>
       {prochain !== null && (

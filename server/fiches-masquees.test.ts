@@ -94,6 +94,14 @@ async function quiLaMontre(): Promise<string[]> {
     ["crossref.getCitationNetwork(1)", () => p.crossref.getCitationNetwork({ bibliographyEntryId: 1, depth: 2, limit: 100 })],
     ["crossref.getCitationNetwork(fiche)", () => p.crossref.getCitationNetwork({ bibliographyEntryId: ficheId, depth: 1, limit: 100 })],
     ["litterature.parEntite(plante 1)", () => p.litterature.parEntite({ type: "plante", id: 1, section: "reperes", page: 1 })],
+    // Lot R1 : la page de la fiche, ce qu'elle apporte aux fiches plante et molécule, le volet
+    // « pourquoi ce lien ? » du couple qu'elle rapporte, ses voisins.
+    ["articles.page(fiche)", () => p.articles.page({ id: ficheId })],
+    ["litterature.apports(plante 1)", () => p.litterature.apports({ type: "plante", id: 1, page: 1 })],
+    ["litterature.apports(molécule 1)", () => p.litterature.apports({ type: "molecule", id: 1, page: 1 })],
+    ["relations.pourquoi(plante 1, molécule 1)", () => p.relations.pourquoi({ a: { type: "plante", id: 1 }, b: { type: "molécule", id: 1 }, limit: 100 })],
+    ["relations.pourquoi(fiche, plante 1)", () => p.relations.pourquoi({ a: { type: "article", id: ficheId }, b: { type: "plante", id: 1 } })],
+    ["relations.voisins(fiche)", () => p.relations.voisins({ type: "article", id: ficheId })],
   );
   for (const [nom, appel] of directs) {
     try {
@@ -133,6 +141,12 @@ beforeAll(async () => {
   await sql(
     "INSERT INTO litterature_liens (entite_type, entite_id, bibliography_entry_id, methode, source, relation, statut, extrait, lot_id) VALUES ('plante', 1, ?, 'B', 'OpenAlex', 'mentionne', 'automatique', ?, ?)",
     [ficheId, `Phrase ${JETON}.`, lotL3]
+  );
+  // Lot R1 : un couple rapporté (méthode A) par la fiche, plante 1 – molécule 1.
+  await sql(
+    `INSERT INTO litterature_liens (entite_type, entite_id, entite_id2, bibliography_entry_id, methode, source, relation, statut, plant_id, molecule_id, lot_id)
+     VALUES ('couple', 1, 1, ?, 'A', 'LOTUS', 'rapporte la présence', 'automatique', 1, 1, ?)`,
+    [ficheId, lotL3]
   );
   await sql("INSERT INTO reference_citations (citing_id, cited_id) VALUES (?, 1), (1, ?)", [ficheId, ficheId]);
   await sql("INSERT INTO story_elements (storyline_id, entity_type, entity_id, image_url) VALUES (1, 'reference', ?, ?)", [
@@ -177,6 +191,10 @@ describe("une fiche créée par l'import reste masquée jusqu'à sa publication"
         "storylines.getElementsWithImages(1)",
         "litterature.parEntite",
         "litterature.parEntite(plante 1)",
+        "articles.page(fiche)",
+        "litterature.apports(plante 1)",
+        "litterature.apports(molécule 1)",
+        "relations.pourquoi(plante 1, molécule 1)",
       ])
     );
   }, 30 * 60_000);

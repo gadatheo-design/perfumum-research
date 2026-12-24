@@ -394,7 +394,10 @@ function ReferenceCard({ entry, onCopyAPA }: { entry: any; onCopyAPA: (entry: an
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2">
               <h3 className="font-semibold text-lg leading-tight line-clamp-2 group-hover:text-primary transition-colors">
-                {entry.title}
+                {/* Lot R1 : le titre mène à la page de l'article. */}
+                <Link href={`/articles/${entry.id}`} className="hover:underline">
+                  {entry.title}
+                </Link>
               </h3>
               
               {/* Statut de lecture */}
@@ -974,7 +977,9 @@ export default function BibliographiePage() {
                             {entryTypeIcons[entry.entryType as EntryType]}
                           </span>
                           <div className="min-w-0">
-                            <p className="font-medium truncate">{entry.title}</p>
+                            <p className="font-medium truncate">
+                              <Link href={`/articles/${entry.id}`} className="hover:underline">{entry.title}</Link>
+                            </p>
                             <p className="text-sm text-muted-foreground">
                               {entry.authors?.split(' and ')[0]} {entry.year && `(${entry.year})`}
                             </p>
@@ -1044,7 +1049,9 @@ export default function BibliographiePage() {
                                 <div className="space-y-2">
                                   {yearEntries.slice(0, 3).map((entry: any) => (
                                     <div key={entry.id} className="p-3 rounded-lg bg-muted/50">
-                                      <p className="font-medium line-clamp-1">{entry.title}</p>
+                                      <p className="font-medium line-clamp-1">
+                                        <Link href={`/articles/${entry.id}`} className="hover:underline">{entry.title}</Link>
+                                      </p>
                                       <p className="text-sm text-muted-foreground">
                                         {entry.authors?.split(' and ')[0]}
                                         {entry.journal && ` — ${entry.journal}`}

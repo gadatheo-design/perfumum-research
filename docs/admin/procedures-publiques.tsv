@@ -36,6 +36,7 @@ archives.search	publique	aucune					réponse lue	publique
 aromaticAccords.getByCategory	publique	aucune					réponse lue	publique
 aromaticAccords.getById	publique	aucune					réponse lue	publique
 aromaticAccords.list	publique	publiques	/accords-dedies /interactions-tabac-cannabis				réponse lue	publique
+articles.page	publique	publiques	/articles/:id				réponse lue	publique
 audit.getCoverageStats	publique	aucune					réponse lue	publique
 audit.getDataStats	publique	aucune					réponse lue	publique
 audit.getMoleculesWithoutFormula	publique	aucune					réponse lue	publique
@@ -419,6 +420,7 @@ linkingCoverage.getPlantMoleculeAuditStats	publique	les deux	/graphe-plante-mole
 linkingCoverage.getStats	admin	admin		/admin/liaisons /admin/liaisons/objectif-couverture			non mesurée (réservée)	réservée
 linkingCoverage.previewAutoLink	admin	admin		/admin/liaisons			non mesurée (réservée)	réservée
 linkingCoverage.previewPlantMoleculeAutoLink	admin	admin		/admin/liaisons			non mesurée (réservée)	réservée
+litterature.apports	publique	publiques	/axes-recherche/:code /molecules/:id /plantes/:id				réponse lue	publique
 litterature.controle.echantillon	admin	admin		/admin/bibliographie/controle			non mesurée (réservée)	réservée
 litterature.controle.justesse	admin	admin		/admin/bibliographie/controle			non mesurée (réservée)	réservée
 litterature.file.etat	admin	admin		/admin/bibliographie/file			non mesurée (réservée)	réservée
@@ -774,7 +776,8 @@ referenceTags.getByCategory	publique	aucune					réponse lue	publique
 referenceTags.getBySlug	publique	aucune					réponse lue	publique
 referenceTags.getReferences	publique	aucune					réponse lue	publique
 referenceTags.list	publique	aucune					réponse lue	publique
-relations.voisins	publique	publiques	/molecules/:id /plantes/:id /recette/:id				réponse lue	publique
+relations.pourquoi	publique	les deux	(habillage commun : toutes les pages)				réponse lue	publique
+relations.voisins	publique	publiques	/articles/:id /molecules/:id /plantes/:id /recette/:id				réponse lue	publique
 research.getAnalyticalMethods	publique	publiques	/recherche-scientifique/donnees				réponse lue	publique
 research.getAromaticRarities	publique	publiques	/matieres-premieres-rares				réponse lue	publique
 research.getAromaticRarityById	publique	publiques	/matieres-premieres-rares/:id				réponse lue	publique
@@ -849,11 +852,14 @@ smilesEnrichment.preview	publique	aucune					réponse lue	publique
 sourcesTed.documents.filtres	admin	admin		/admin/sources/documents			non mesurée (réservée)	réservée
 sourcesTed.documents.lire	admin	admin		/admin/sources/documents /admin/sources/enonces			non mesurée (réservée)	réservée
 sourcesTed.documents.liste	admin	admin		/admin/sources/documents			non mesurée (réservée)	réservée
+sourcesTed.enonces.carte	admin	les deux	(habillage commun : toutes les pages)				non mesurée (réservée)	réservée
 sourcesTed.enonces.filtres	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée
 sourcesTed.enonces.lire	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée
 sourcesTed.enonces.liste	admin	admin		/admin/sources/enonces			non mesurée (réservée)	réservée
+sourcesTed.enonces.parFiche	admin	publiques	/axes-recherche/:code /molecules/:id /plantes/:id				non mesurée (réservée)	réservée
 sourcesTed.entrees.fiche	admin	admin		/admin/sources/enonces /admin/sources/entrees/:id			non mesurée (réservée)	réservée
 sourcesTed.entrees.listeImportees	admin	admin		/admin/sources/fiches			non mesurée (réservée)	réservée
+sourcesTed.entrees.passage	admin	publiques	/articles/:id				non mesurée (réservée)	réservée
 sourcesTed.imports	admin	admin		/admin/sources/import			non mesurée (réservée)	réservée
 sourcesTed.journal	admin	admin		/admin/sources/import			non mesurée (réservée)	réservée
 sourcesTed.mentionsRarete	admin	publiques	/matieres-premieres-rares/:id				non mesurée (réservée)	réservée
