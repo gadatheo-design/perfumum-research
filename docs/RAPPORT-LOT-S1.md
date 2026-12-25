@@ -1,6 +1,8 @@
 # Rapport du lot S1 — les énoncés visibles (24.12)
 
-Branche `claude/project-thread-oxo40i`, partie de `main` (`d8efc41`, lot R1 fusionné) le 24.12.2026. Pull request en brouillon #40, « Lot S1 — les énoncés visibles ».
+Branche `claude/project-thread-oxo40i`, partie de `main` (`d8efc41`, lot R1 fusionné) le 24.12.2026. Pull request #40, « Lot S1 — les énoncés visibles », mise à jour le 25.12 après la fusion du lot R4 (section « Mise à jour du 25.12 »).
+
+**La migration n'a pas changé** depuis le 24.12 : `deploy/schema/migrations/2026-12-24-lot-s1-enonces.sql` est la version finale.
 
 **Rien n'a été lancé sur la vraie base.** Les tests ont tourné sur des bases locales (MySQL 8 et TiDB v8.5.0, conteneurs), avec des énoncés synthétiques aux noms inventés. Rien des notes de Ted n'entre dans le dépôt, le rapport ou les tests. Les chiffres « attendus » sont ceux du brief (copie du 20.12) ; ils ne sont pas recomptés ici.
 
@@ -12,9 +14,53 @@ Branche `claude/project-thread-oxo40i`, partie de `main` (`d8efc41`, lot R1 fusi
 4. `node deploy/sources/s1-publier-enonces.mjs` (liste), puis `--appliquer`. Le même geste existe dans `/admin/sources/enonces` (« Appliquer la règle »).
 5. Remplir `deploy/sources/correspondance-etiquettes-axes.tsv` (un code AX1 à AX12 par étiquette), le faire entrer dans `main`, attendre le déploiement : le site lit le fichier de l'image.
 6. Dans `/admin/sources/rapprochements`, lancer « Proposer les articles cités par les sources », puis « Proposer les axes d'après les étiquettes », et décider.
-7. Regarder `/enonces`, une fiche plante, un article, un axe.
+7. Regarder `/enonces`, une fiche plante (le portrait en tête de page), un article, un axe.
 
 Tant que l'étape 4 n'est pas faite, aucun énoncé n'est public : `/enonces` dit « Aucun énoncé n'est encore public ».
+
+## Mise à jour du 25.12
+
+La #39 (lot R4) a été fusionnée dans `main` le 25.12 (`b1520bc`). Trois commits : `b595a554`, la fusion ; `65d2e3d6`, les tests en échec ; `70eddbf1`, le code.
+
+### Fusion de `main`, conflit par conflit
+
+| Fichier | Résolution |
+|---|---|
+| `CLAUDE.md` | Les règles et les lignes des deux lots, R4 puis S1 ; la ligne N4e dit « fusionnée le 21.12 » ; la ligne R4 dit fusionnée le 25.12 |
+| `client/src/App.tsx`, `server/routers.ts`, `vitest.config.ts` | Les deux jeux de routes, de routeurs et de suites |
+| `client/src/components/VoletsDesLiens.tsx` | Les volets des deux lots, un seul ouvert à la fois |
+| `shared/relations.ts` | Les deux extensions d'`adresseDe`, et la règle « énoncé réservé, sauf public » |
+| `shared/pourquoi.ts` | Sans conflit : l'union des deux listes blanches |
+| `docs/plan-du-site.tsv` | **495 lignes** (492, plus une du lot R4 et deux du lot S1). Redirections, rubriques et fil d'Ariane refaits par leurs commandes |
+| `docs/donnees/tables-lues-par-main.tsv`, `docs/admin/procedures-publiques.tsv`, carte des références | Refaits par leurs commandes, pas fusionnés à la main |
+| `server/standalone-garde-fou.test.ts` | Les deux blocs, R4 puis S1 |
+| `server/echelles.test.ts` | Un test du lot R4 attendait qu'un énoncé n'ait pas d'adresse ; il attend maintenant `/enonces/:id` |
+
+### Les énoncés dans le portrait
+
+- **Pour un visiteur**, le portrait lit `enonces.parObjet` et place chaque énoncé public dans la couronne de son échelle, en trait N, avec le sigle de son pont accepté en détail. Un clic ouvre la carte publique, qui mène à `/enonces/:id`. Sans échelle : « au bord ». Un pont candidat ou un énoncé masqué n'y est jamais.
+- **Pour l'administration**, l'écart 9 du rapport R4 est corrigé : `sourcesTed.enonces.parFiche` rend aussi `enonces`, tous les énoncés reliés à la fiche par un pont, avec ou sans article. L'onglet « Littérature » lit toujours `articles`, inchangé.
+- **Témoins** : les notices publiques d'un énoncé sont ses témoins ; `enonces.parObjet` les rend (identifiant, titre, année). Exclure un article retire donc aussi son appui à l'énoncé. Un énoncé sans article est sa propre ligne (table `enonces`), sans témoin.
+- **Exports : les énoncés y sont inclus**, puisqu'ils sont publics. Le SVG et le JSON portent leur trait N et le sigle de leur pont, ceux « au bord » compris. L'export d'un administrateur contient aussi ce que lui seul voit : énoncés masqués et ponts candidats, avec le sigle P. À savoir avant de le partager.
+- **La convention publiée** (`/lire-une-figure`) suit : le groupe s'appelle « Énoncés du projet », et le trait N n'est plus dit « administration seulement ».
+- **Limite** : 200 énoncés au plus par fiche pour un visiteur ; au-delà, la page écrit le nombre placé et le total.
+- `figures.portrait` ne change pas : elle ne porte aucun énoncé.
+
+### Vérifications rejouées
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` (dont `acces-reserve`, plan du site, fil d'Ariane, liens internes, `lot-r1-appels-admin`, convention des échelles) | 210 fichiers, 2 615 réussis, 1 ignoré |
+| `pnpm check` | 0 erreur |
+| `pnpm build:standalone` | construit |
+| `lot-s1-base`, `lot-r4-base`, `lot-r1-base`, `relations-voisins` | 84 sur 84, sur MySQL 8 ; les deux premières aussi sur TiDB v8.5.0, 42 sur 42 |
+| `pnpm test:smoke` (champs sensibles, fiches et plantes masquées compris) | 153 sur 153 |
+| `pnpm test:standalone` (garde-fou complet et garde de l'administration) | 184 sur 184, dont le cas ajouté au bloc R4 : un énoncé public dans sa couronne pour un visiteur, sa carte publique au clic, un public sans échelle au bord ; ni l'énoncé masqué, ni le pont candidat |
+| `pnpm test:poids`, base à l'échelle | 66 réussis, 1 ignoré |
+| `pnpm inventaire:procedures` | refait |
+| Lecture à l'œil, énoncés inventés, 1 280 et 390 px | les énoncés dans leurs couronnes, « au bord » en dessous, aucun défilement de côté |
+
+Pas rejouées : `test:sources`, `test:litterature`, `test:nettoyage` et la suite d'intégration entière, absentes de la demande. **Pas vérifié** : la fiche 150008 elle-même (vraie base) ; ses trois énoncés reliés doivent apparaître pour un administrateur.
 
 ## Migration
 
@@ -91,7 +137,7 @@ Les tests ont été poussés d'abord, seuls et en échec, avant la migration et 
 - **« la taille des sous-titres »** : sur la fiche d'un énoncé, les sous-titres étaient plus grands que le titre (vu sur une capture).
 - **Derniers commits** : ce rapport et `CLAUDE.md`.
 
-## Vérifications
+## Vérifications du 24.12, avant la fusion de `main`
 
 | Vérification | Résultat |
 |---|---|
@@ -127,7 +173,7 @@ Script jetable, hors du dépôt : 432 énoncés synthétiques, un pont et un app
 4. **`publie_par` vaut 0** quand la règle publie, par le script ou par le bouton. Le compte de l'administrateur est dans la raison de l'archive.
 5. **Une notice créée** depuis OpenAlex suit le lot L3 : clé `l3-…`, méthode « S ». Ses requêtes comptent dans le budget du jour de la littérature.
 6. **Une proposition d'article sans notice** garde son DOI ou son PMID ; la notice n'est créée qu'à l'acceptation.
-7. **Portrait du lot R4** : la pull request #39 n'est pas dans `main`, l'intégration demandée n'a donc pas pu être écrite. Elle est à faire quand les deux lots seront fusionnés. Les deux branches touchent `CLAUDE.md`, `App.tsx`, les volets, `relations.ts` et le plan du site : celle qui passe en second aura des conflits à résoudre, et le plan comptera 495 lignes.
+7. **Portrait du lot R4 : clos le 25.12.** La pull request #39 est dans `main` ; les énoncés entrent dans le portrait (section « Mise à jour du 25.12 »).
 
 ## Ce qui n'a pas pu être vérifié
 
@@ -142,7 +188,6 @@ Script jetable, hors du dépôt : 432 énoncés synthétiques, un pont et un app
 - Lieux-périodes et documents de travail restent réservés.
 - Une page publique des termes (7 lignes, 40 propositions « Terme »).
 - La publication des fiches RAR et de leurs mentions.
-- Dans `CLAUDE.md`, la ligne N4e dit encore « pull request en brouillon #37 », alors qu'elle est fusionnée.
 
 ## Requêtes à rejouer sur une copie de la vraie base
 
