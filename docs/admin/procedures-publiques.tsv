@@ -243,6 +243,8 @@ europeanaBookmarks.list	admin	admin		/admin/europeana			non mesurée (réservée
 europeanaBookmarks.stats	admin	admin		/admin/europeana			non mesurée (réservée)	réservée
 experimentalAccords.getByType	publique	aucune					réponse lue	publique
 experimentalAccords.list	publique	publiques	/accords-experimentaux				réponse lue	publique
+exploration.comparer	publique	publiques	/articles/:id /enonces/:id /explorer /molecules/:id /plantes/:id				réponse lue	publique
+exploration.fichesAComparer	publique	publiques	/articles/:id /enonces/:id /explorer /molecules/:id /plantes/:id				réponse lue	publique
 export.accords	admin	aucune					non mesurée (réservée)	réservée
 export.familles	admin	aucune					non mesurée (réservée)	réservée
 export.matieres	admin	aucune					non mesurée (réservée)	réservée
