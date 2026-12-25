@@ -1,6 +1,7 @@
 import express, { type Express } from "express";
 import fs from "fs";
 import path from "path";
+import { pageAvecBandeau, siteEnLectureSeule } from "./lectureSeule";
 
 /**
  * Sert le client compilé (dist/public) en production.
@@ -22,11 +23,18 @@ export function serveStatic(app: Express) {
     );
   }
 
+  // Lot X1 : sur le site d'essai, la page d'entrée porte la balise du bandeau, « / » et « /index.html » compris.
+  const lectureSeule = siteEnLectureSeule();
+  const pageDEssai = lectureSeule ? pageAvecBandeau(fs.readFileSync(path.resolve(distPath, "index.html"), "utf8")) : "";
+  if (lectureSeule) app.get(["/", "/index.html"], (_req, res) => void res.type("html").send(pageDEssai));
+
   app.use(express.static(distPath));
 
   // fall through to index.html if the file doesn't exist. Le statut posé avant (404 d'une fiche de
   // plante masquée : server/_core/plantesMasqueesAdresse.ts) est gardé.
   app.use("*", (_req, res) => {
-    res.status(res.locals.statutHttp ?? 200).sendFile(path.resolve(distPath, "index.html"));
+    res.status(res.locals.statutHttp ?? 200);
+    if (lectureSeule) return void res.type("html").send(pageDEssai);
+    res.sendFile(path.resolve(distPath, "index.html"));
   });
 }

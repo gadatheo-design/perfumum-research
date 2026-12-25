@@ -23,6 +23,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useKeyboardNavigation } from "@/hooks/useKeyboardNavigation";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import { GlobalSearchAdvanced } from "@/components/GlobalSearchAdvanced";
+import { BandeauLectureSeule } from "@/components/BandeauLectureSeule";
 import { VoletsDesLiens } from "@/components/VoletsDesLiens";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { ScrollToTop } from "./components/ScrollToTop";
@@ -1221,6 +1222,8 @@ function App() {
             <GlobalSearchAdvanced />
             {/* Lot R1 : le volet « Pourquoi ce lien ? » et la carte d'un énoncé, un seul à la fois. */}
             <VoletsDesLiens />
+            {/* Lot X1 : le bandeau du site d'essai, seulement avec SITE_LECTURE_SEULE=1. */}
+            <BandeauLectureSeule />
             <GuidedNavigationBar />
             <TourSelector />
             <PageTransition>

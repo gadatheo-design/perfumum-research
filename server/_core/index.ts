@@ -10,6 +10,7 @@ import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic } from "./static";
 import { initWebSocket } from "./websocket";
+import { siteEnLectureSeule } from "./lectureSeule";
 import { trpcRateLimiter } from "./rateLimiter";
 import { bridgeConsoleToLogger, logger, shouldBridgeConsole } from "./logger";
 import { registerHealthRoute } from "./health";
@@ -182,10 +183,12 @@ async function startServer() {
     });
   });
 
+  if (siteEnLectureSeule()) logger.info("site d'essai en lecture seule : aucune mutation, aucune écriture au démarrage");
+
   // Lot N2 (point 1 du brief 39) : au démarrage rien ne tourne ; un lot de littérature resté
   // « en cours » a été coupé par un redémarrage et devient « interrompu » (à reprendre ou à
   // abandonner). Sans base ou sans la table, rien.
-  if (process.env.DATABASE_URL) {
+  if (process.env.DATABASE_URL && !siteEnLectureSeule()) {
     interrompreLotsEnCours().then(
       n => n && logger.info("lots de littérature coupés par un redémarrage : interrompus", { n }),
       err => logger.warn("lots de littérature : passage à « interrompu » impossible", { message: err instanceof Error ? err.message : String(err) })
@@ -194,7 +197,7 @@ async function startServer() {
 
   // Lot L3 : passage horaire de la file des liens de littérature, seulement si
   // LITTERATURE_FILE_AUTO=1 (inactif sinon ; la page d'administration le lance à la main).
-  if (demarrerFileAutomatique()) logger.info("file des liens de littérature : passage automatique toutes les heures");
+  if (!siteEnLectureSeule() && demarrerFileAutomatique()) logger.info("file des liens de littérature : passage automatique toutes les heures");
 
   // Arrêt propre (Render, Docker envoient SIGTERM avant de couper) : plus de
   // nouvelles requêtes, puis fermeture des connexions MySQL avec COM_QUIT.

@@ -3,6 +3,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import type { TrpcContext } from "./context";
 import { publicErrorMessage } from "./apiError";
+import { MESSAGE_LECTURE_SEULE, siteEnLectureSeule } from "./lectureSeule";
 
 /**
  * Classe d'accès d'une procédure, lisible sans l'exécuter
@@ -34,7 +35,14 @@ export const router = t.router;
  * deux d'entre eux, c'est celui du DERNIER argument qui l'emporte.
  */
 export const mergeRouters = t.mergeRouters;
-export const publicProcedure = t.procedure;
+
+/** Lot X1 : sur un site d'essai en lecture seule, toute mutation est refusée d'abord, avant même les droits. */
+const refuserLesMutations = t.middleware(({ type, next }) => {
+  if (type === "mutation" && siteEnLectureSeule()) throw new TRPCError({ code: "FORBIDDEN", message: MESSAGE_LECTURE_SEULE });
+  return next();
+});
+
+export const publicProcedure = t.procedure.use(refuserLesMutations);
 
 const requireUser = t.middleware(async opts => {
   const { ctx, next } = opts;
@@ -51,7 +59,7 @@ const requireUser = t.middleware(async opts => {
   });
 });
 
-export const protectedProcedure = t.procedure.meta({ access: "protected" }).use(requireUser);
+export const protectedProcedure = t.procedure.meta({ access: "protected" }).use(refuserLesMutations).use(requireUser);
 
 /**
  * Réservée à l'administration. Deux refus distincts (lot D0) :
@@ -59,7 +67,7 @@ export const protectedProcedure = t.procedure.meta({ access: "protected" }).use(
  *     le client renvoie alors à la connexion ;
  *   - avec une session sans rôle administrateur : FORBIDDEN (403).
  */
-export const adminProcedure = t.procedure.meta({ access: "admin" }).use(
+export const adminProcedure = t.procedure.meta({ access: "admin" }).use(refuserLesMutations).use(
   t.middleware(async opts => {
     const { ctx, next } = opts;
 

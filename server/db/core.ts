@@ -3,6 +3,7 @@
  * Infrastructure de base de données : connexion, getDb, upsertUser, getUserByOpenId
  * Ce module est le fondement de tous les autres modules server/db/
  */
+import { siteEnLectureSeule } from "../_core/lectureSeule";
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import * as schema from "../../drizzle/schema";
@@ -56,6 +57,8 @@ export async function upsertUser(user: schema.InsertUser): Promise<void> {
   if (!user.openId) {
     throw new Error("User openId is required for upsert");
   }
+  // Lot X1 : le site d'essai n'écrit rien ; le compte doit déjà être dans la base.
+  if (siteEnLectureSeule()) return;
 
   const db = await getDb();
   if (!db) {
