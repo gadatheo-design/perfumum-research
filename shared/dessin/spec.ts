@@ -130,3 +130,80 @@ export interface SpecPortrait {
 }
 
 export const cleDeMarque = (groupe: string, type: string, id: number | string): string => `${groupe}|${type}:${id}`;
+
+// ——— Lot X1 : la spécification de l'explorateur (relations.sousGraphe) ———
+
+/** Une marque d'un groupe de relations ; son échelle, si elle n'est pas celle du groupe (un énoncé). */
+export interface MarqueDeRelation extends Marque {
+  echelle?: Echelle | null;
+}
+
+export interface GroupeDeRelations extends Groupe {
+  marques: MarqueDeRelation[];
+  /** L'échelle qui le teinte ; null : le neutre du thème. */
+  echelle: Echelle | null;
+  /** Faux : la catégorie n'est pas dans la sélection ; ses comptes sont là, pas ses marques. */
+  choisi: boolean;
+  /** Vrai pour les articles qui traitent de la fiche : des témoins, déjà comptés comme tels dans l'empreinte. */
+  temoins?: true;
+}
+
+export interface ObjetDuSecondSaut {
+  type: string;
+  id: number;
+  nom: string;
+  adresse: string | null;
+  /** Par quelles marques du premier rang, parmi les marques développées (40 au plus). */
+  via: Array<{ cle: string }>;
+  /** Nombre de chemins : les objets du premier rang par lesquels il est atteint. */
+  n: number;
+  /** Le sigle le plus faible du chemin ; quand il y en a plusieurs, celui du meilleur chemin. */
+  sigle: Provenance;
+}
+
+export interface SecondSaut {
+  categorie: string;
+  relation: string;
+  /** « 597 plantes partagent au moins une molécule avec cette fiche ». */
+  phrase: string;
+  /** Les marques du premier rang dont le détail est donné, sur toutes celles qui sont comptées. */
+  developpees: { nombre: number; total: number };
+  /** Tous les objets atteints ; `objets` en porte 400 au plus. */
+  total: number;
+  objets: ObjetDuSecondSaut[];
+}
+
+export type TypeDeCentre = "plante" | "molécule" | "article" | "énoncé";
+
+export interface SpecRelations {
+  figure: "relations";
+  version: 1;
+  instantane: string;
+  centre: {
+    type: TypeDeCentre;
+    id: number;
+    nom: string;
+    nomLatin: string | null;
+    /** La nature d'une plante, le CAS d'une molécule, l'année d'un article, le statut d'un énoncé. */
+    nature: string;
+    adresse: string;
+    /** Administration seulement. */
+    masquee?: boolean;
+  };
+  groupes: GroupeDeRelations[];
+  second?: SecondSaut;
+  temoins: TemoinDuPortrait[];
+  lignes: LigneDessinee[];
+  regles: {
+    convention: string;
+    disposition: string;
+    couchesCalculees: string[];
+    /** Les plafonds appliqués, en phrases. */
+    plafonds: string[];
+    /** Les tables sans date que le filtre « depuis » garde entières. */
+    sansDate: string[];
+  };
+}
+
+/** Ce que les commandes de lecture savent lire. */
+export type SpecLisible = SpecPortrait | SpecRelations;

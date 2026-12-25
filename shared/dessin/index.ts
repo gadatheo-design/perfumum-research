@@ -12,4 +12,6 @@ export * from "./frise";
 export * from "./export";
 export * from "./legende";
 export * from "./assembler";
+export * from "./relations";
+export * from "./graphe";
 export { echapper, empreinteCourte, dateDInstantane } from "./svg";

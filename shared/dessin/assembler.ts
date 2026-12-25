@@ -10,7 +10,7 @@
 import { STATUT_DE_PROVENANCE, estEtabli, type Provenance } from "../provenance";
 import { comparerNaturel } from "../ordreNaturel";
 import { plusFort } from "./etat";
-import { cleDeMarque, type Couronne, type DetailDeMarque, type Groupe, type LigneDessinee, type ListeDuGroupe, type Marque, type SpecPortrait, type TemoinDuPortrait } from "./spec";
+import { cleDeMarque, type Couronne, type DetailDeMarque, type Groupe, type LigneDessinee, type ListeDuGroupe, type MarqueDeRelation, type SpecPortrait, type TemoinDuPortrait } from "./spec";
 import type { Echelle } from "./teintes";
 
 export const MARQUES_PAR_PAGE = 1000;
@@ -30,6 +30,9 @@ export interface MarqueBrute {
   details: DetailDeMarque[];
   dansLaVue: boolean;
   lignes: LigneBrute[];
+  /** Lot X1 : une clé et une échelle à elle (un énoncé, qui garde la clé de sa couronne du portrait). */
+  cle?: string;
+  echelle?: Echelle | null;
 }
 
 export interface GroupeBrut {
@@ -57,7 +60,7 @@ export interface EntreeDAssemblage {
   centre: SpecPortrait["centre"];
   couronnes: CouronneBrute[];
   /** Les articles connus : titre, année, revue (ceux qui ne sont pas là ne deviennent pas témoins). */
-  articles: Map<number, { annee: number | null; titre: string; revue: string | null }>;
+  articles: ArticlesConnus;
   /** Les liens « traite de » vers la fiche ouverte. */
   traites: Array<LigneBrute & { temoin: number }>;
   regles: SpecPortrait["regles"];
@@ -70,61 +73,87 @@ export interface EntreeDAssemblage {
 const TITRE_MAX = 60;
 const couperTitre = (t: string) => ([...t].length <= TITRE_MAX ? t : `${[...t].slice(0, TITRE_MAX - 1).join("").trimEnd()}…`);
 
+export type ArticlesConnus = Map<number, { annee: number | null; titre: string; revue: string | null }>;
+
+/** Un groupe de la spécification : range, compte, découpe en page ; ajoute les lignes de la page à `lignes`. */
+export function assemblerGroupe(gb: GroupeBrut, articles: ArticlesConnus, lignes: LigneDessinee[], offset: number, parPage: number): Groupe {
+  const toutes = gb.marques
+    .filter(mb => mb.lignes.length)
+    .map(mb => {
+      const sigle = plusFort(mb.lignes.map(l => l.provenance)) as Provenance;
+      const temoins = [...new Set(mb.lignes.map(l => l.temoin).filter((t): t is number => t !== null && articles.has(t)))].sort((a, b) => a - b);
+      const forte = mb.lignes.find(l => l.provenance === sigle)!;
+      const marque: MarqueDeRelation = {
+        cle: mb.cle ?? cleDeMarque(gb.cle, mb.type, mb.id),
+        type: mb.type,
+        id: mb.id,
+        nom: mb.nom,
+        adresse: mb.adresse,
+        sigle,
+        statut: STATUT_DE_PROVENANCE[sigle],
+        etabli: estEtabli(sigle),
+        preuves: temoins.length,
+        temoins,
+        origine: { table: forte.table, ligne: forte.ligne },
+        details: mb.details,
+        dansLaVue: mb.dansLaVue,
+      };
+      if (mb.echelle !== undefined) marque.echelle = mb.echelle;
+      return { marque, brute: mb };
+    });
+  toutes.sort((a, b) => b.marque.temoins.length - a.marque.temoins.length || comparerNaturel(a.marque.nom, b.marque.nom) || String(a.marque.id).localeCompare(String(b.marque.id), "fr", { numeric: true }));
+  const parSigle: Partial<Record<Provenance, number>> = {};
+  for (const { marque } of toutes) parSigle[marque.sigle] = (parSigle[marque.sigle] ?? 0) + 1;
+  const page = toutes.slice(offset, offset + parPage);
+  for (const { marque, brute } of page)
+    for (const l of brute.lignes) lignes.push({ table: l.table, ligne: l.ligne, provenance: l.provenance, marque: marque.cle, groupe: gb.cle, temoin: l.temoin !== null && articles.has(l.temoin) ? l.temoin : null });
+  const g: Groupe = {
+    cle: gb.cle,
+    libelle: gb.libelle,
+    regle: gb.regle,
+    genre: gb.genre,
+    absence: gb.absence,
+    total: toutes.length,
+    parSigle,
+    marques: page.map(x => x.marque),
+    offset,
+    nextOffset: offset + parPage < toutes.length ? offset + parPage : null,
+  };
+  if (gb.calculee) {
+    g.calculee = true;
+    g.allumee = false;
+    if (gb.mention) g.mention = gb.mention(toutes.length);
+  }
+  if (gb.liste) g.liste = gb.liste;
+  return g;
+}
+
+/**
+ * Les témoins d'une série de lignes : chacun compte les marques qu'il soutient. Une ligne sans marque,
+ * ou d'un groupe de `quiTraitent`, dit que l'article traite de la fiche ouverte.
+ */
+export function temoinsDesLignes(lignes: LigneDessinee[], articles: ArticlesConnus, quiTraitent: ReadonlySet<string> = new Set()): TemoinDuPortrait[] {
+  const parTemoin = new Map<number, Set<string>>();
+  const traites = new Map<number, Provenance>();
+  for (const l of lignes) {
+    if (l.temoin === null) continue;
+    if (!parTemoin.has(l.temoin)) parTemoin.set(l.temoin, new Set());
+    if (l.marque && !quiTraitent.has(l.groupe)) parTemoin.get(l.temoin)!.add(l.marque);
+    else traites.set(l.temoin, plusFort([l.provenance, ...(traites.has(l.temoin) ? [traites.get(l.temoin)!] : [])])!);
+  }
+  const temoins: TemoinDuPortrait[] = [...parTemoin.entries()].map(([id, marques]) => {
+    const a = articles.get(id)!;
+    return { id, annee: a.annee, titre: couperTitre(a.titre), revue: a.revue, adresse: `/articles/${id}`, marques: marques.size, traite: traites.get(id) ?? null };
+  });
+  temoins.sort((a, b) => (a.annee === null ? 1 : 0) - (b.annee === null ? 1 : 0) || (a.annee ?? 0) - (b.annee ?? 0) || a.id - b.id);
+  return temoins;
+}
+
 export function assemblerPortrait(e: EntreeDAssemblage): SpecPortrait {
   const parPage = e.parPage ?? MARQUES_PAR_PAGE;
   const lignes: LigneDessinee[] = [];
   const couronnes: Couronne[] = e.couronnes.map(cb => {
-    const groupes: Groupe[] = cb.groupes.map(gb => {
-      const toutes = gb.marques
-        .filter(mb => mb.lignes.length)
-        .map(mb => {
-          const sigle = plusFort(mb.lignes.map(l => l.provenance)) as Provenance;
-          const temoins = [...new Set(mb.lignes.map(l => l.temoin).filter((t): t is number => t !== null && e.articles.has(t)))].sort((a, b) => a - b);
-          const forte = mb.lignes.find(l => l.provenance === sigle)!;
-          const marque: Marque = {
-            cle: cleDeMarque(gb.cle, mb.type, mb.id),
-            type: mb.type,
-            id: mb.id,
-            nom: mb.nom,
-            adresse: mb.adresse,
-            sigle,
-            statut: STATUT_DE_PROVENANCE[sigle],
-            etabli: estEtabli(sigle),
-            preuves: temoins.length,
-            temoins,
-            origine: { table: forte.table, ligne: forte.ligne },
-            details: mb.details,
-            dansLaVue: mb.dansLaVue,
-          };
-          return { marque, brute: mb };
-        });
-      toutes.sort((a, b) => b.marque.temoins.length - a.marque.temoins.length || comparerNaturel(a.marque.nom, b.marque.nom) || String(a.marque.id).localeCompare(String(b.marque.id), "fr", { numeric: true }));
-      const parSigle: Partial<Record<Provenance, number>> = {};
-      for (const { marque } of toutes) parSigle[marque.sigle] = (parSigle[marque.sigle] ?? 0) + 1;
-      const offset = e.page && e.page.groupe === gb.cle ? Math.max(0, e.page.offset) : 0;
-      const page = toutes.slice(offset, offset + parPage);
-      for (const { marque, brute } of page)
-        for (const l of brute.lignes) lignes.push({ table: l.table, ligne: l.ligne, provenance: l.provenance, marque: marque.cle, groupe: gb.cle, temoin: l.temoin !== null && e.articles.has(l.temoin) ? l.temoin : null });
-      const g: Groupe = {
-        cle: gb.cle,
-        libelle: gb.libelle,
-        regle: gb.regle,
-        genre: gb.genre,
-        absence: gb.absence,
-        total: toutes.length,
-        parSigle,
-        marques: page.map(x => x.marque),
-        offset,
-        nextOffset: offset + parPage < toutes.length ? offset + parPage : null,
-      };
-      if (gb.calculee) {
-        g.calculee = true;
-        g.allumee = false;
-        if (gb.mention) g.mention = gb.mention(toutes.length);
-      }
-      if (gb.liste) g.liste = gb.liste;
-      return g;
-    });
+    const groupes: Groupe[] = cb.groupes.map(gb => assemblerGroupe(gb, e.articles, lignes, e.page && e.page.groupe === gb.cle ? Math.max(0, e.page.offset) : 0, parPage));
     const comptees = groupes.filter(g => g.genre === "marques" && !g.calculee);
     const parSigle: Partial<Record<Provenance, number>> = {};
     for (const g of comptees) for (const [s, k] of Object.entries(g.parSigle)) parSigle[s as Provenance] = (parSigle[s as Provenance] ?? 0) + (k ?? 0);
@@ -143,19 +172,7 @@ export function assemblerPortrait(e: EntreeDAssemblage): SpecPortrait {
 
   for (const t of e.traites) if (e.articles.has(t.temoin)) lignes.push({ table: t.table, ligne: t.ligne, provenance: t.provenance, marque: "", groupe: "traite_de:entrant:article", temoin: t.temoin });
 
-  const parTemoin = new Map<number, Set<string>>();
-  const traites = new Map<number, Provenance>();
-  for (const l of lignes) {
-    if (l.temoin === null) continue;
-    if (!parTemoin.has(l.temoin)) parTemoin.set(l.temoin, new Set());
-    if (l.marque) parTemoin.get(l.temoin)!.add(l.marque);
-    else traites.set(l.temoin, plusFort([l.provenance, ...(traites.has(l.temoin) ? [traites.get(l.temoin)!] : [])])!);
-  }
-  const temoins: TemoinDuPortrait[] = [...parTemoin.entries()].map(([id, marques]) => {
-    const a = e.articles.get(id)!;
-    return { id, annee: a.annee, titre: couperTitre(a.titre), revue: a.revue, adresse: `/articles/${id}`, marques: marques.size, traite: traites.get(id) ?? null };
-  });
-  temoins.sort((a, b) => (a.annee === null ? 1 : 0) - (b.annee === null ? 1 : 0) || (a.annee ?? 0) - (b.annee ?? 0) || a.id - b.id);
+  const temoins = temoinsDesLignes(lignes, e.articles);
 
   const spec: SpecPortrait = { figure: "portrait", version: 1, instantane: e.instantane, centre: e.centre, couronnes, temoins, regles: e.regles, lignes };
   if (e.bord) spec.bord = e.bord;

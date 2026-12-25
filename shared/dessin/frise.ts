@@ -4,8 +4,8 @@
  * d'aire proportionnelle au nombre de marques qu'il soutient. Les témoins sans année sont comptés à
  * part. Un article qui traite de la fiche sans soutenir de marque est un cercle vide.
  */
-import { etatInitial, lire, type EtatDeLecture, type Lecture } from "./etat";
-import type { SpecPortrait } from "./spec";
+import { etatInitial, lire, lireRelations, type EtatDeLecture, type Lecture } from "./etat";
+import type { SpecLisible } from "./spec";
 import { echapper, element, n, texte } from "./svg";
 import { TEXTE, largeurDuTexte } from "./tailles";
 import { TRAITS } from "./traits";
@@ -19,7 +19,7 @@ const gris = couleur(VARIABLE_DU_TEXTE_NEUTRE);
 const filet = couleur(VARIABLE_DU_TRAIT_NEUTRE);
 
 /** Le corps de la frise, à poser dans un SVG (planche) ou seul (figure). */
-export function corpsDeLaFrise(spec: SpecPortrait, lecture: Lecture, largeur: number, prefixe: string): { contenu: string; hauteur: number } {
+export function corpsDeLaFrise(lecture: Pick<Lecture, "temoins">, largeur: number, prefixe: string): { contenu: string; hauteur: number } {
   const visibles = lecture.temoins.filter(t => !t.masque);
   const dates = visibles.filter(t => t.temoin.annee !== null);
   const sansDate = visibles.length - dates.length;
@@ -114,11 +114,12 @@ export const STYLE_DES_DESSINS =
   `.dessin-r4 .temoin:hover{stroke:${couleur(VARIABLE_ACTIVE)};stroke-width:1.5}</style>`;
 
 /** La frise seule, dans son SVG. */
-export function dessinerFrise(spec: SpecPortrait, largeur = 720, etat?: EtatDeLecture): string {
-  const lecture = lire(spec, etat ?? etatInitial(spec));
+export function dessinerFrise(spec: SpecLisible, largeur = 720, etat?: EtatDeLecture): string {
+  const e = etat ?? etatInitial(spec);
+  const lecture = spec.figure === "relations" ? lireRelations(spec, e) : lire(spec, e);
   const prefixe = `fr${spec.centre.id}`;
   const l = Math.round(Math.max(240, Math.min(960, largeur)));
-  const { contenu, hauteur } = corpsDeLaFrise(spec, lecture, l, prefixe);
+  const { contenu, hauteur } = corpsDeLaFrise(lecture, l, prefixe);
   return (
     `<svg xmlns="http://www.w3.org/2000/svg"${` class="dessin-r4 frise" width="${l}" height="${n(hauteur)}" viewBox="0 0 ${l} ${n(hauteur)}" role="img" aria-label="${echapper(`Frise des témoins de ${spec.centre.nom}`)}"`}>` +
     STYLE_DES_DESSINS +
