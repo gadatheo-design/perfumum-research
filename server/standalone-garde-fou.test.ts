@@ -2692,6 +2692,61 @@ describe("lot R4 : le portrait aux cinq échelles, « Lire une figure »", () =>
     }
   }, 90_000);
 
+  it("les énoncés publics reliés à la plante entrent dans leur couronne pour un visiteur ; un énoncé masqué ou un pont candidat, jamais (lot S1)", async () => {
+    // Écrits le temps de ce test : les comptes des autres tests du bloc ne bougent pas.
+    const [PUBLIC, MASQUE, CANDIDAT, AU_BORD] = [R4 + 41, R4 + 42, R4 + 43, R4 + 44];
+    const TOUS = [PUBLIC, MASQUE, CANDIDAT, AU_BORD];
+    const retirerLesEnonces = () =>
+      withMysqlConnection(async connection => {
+        await connection.query("DELETE FROM rapprochements_proposes WHERE objet_table = 'enonces' AND objet_id IN (?)", [TOUS]);
+        await connection.query("DELETE FROM enonces WHERE id IN (?)", [TOUS]);
+      });
+    await retirerLesEnonces();
+    const page = await visiteur!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await withMysqlConnection(async connection => {
+        for (const [id, echelle, publique, pont] of [
+          [PUBLIC, "Matière", 1, "Acceptée"],
+          [MASQUE, "Matière", 0, "Acceptée"],
+          [CANDIDAT, "Matière", 1, "Candidate"],
+          [AU_BORD, null, 1, "Acceptée"],
+        ] as const) {
+          await connection.query("INSERT INTO enonces (id, cle, assertion, sujet, statut, methode, echelle, publique) VALUES (?, ?, ?, 'Sujet', 'Canonique', 'test', ?, ?)", [
+            id,
+            `${JETON}-${id}`,
+            `Affirmation ${id} ${JETON}`,
+            echelle,
+            publique,
+          ]);
+          await connection.query(
+            `INSERT INTO rapprochements_proposes (objet_table, objet_id, champ, cible_type, cible_id, cible_cle, cible_libelle, methode, statut, indice)
+             VALUES ('enonces', ?, 'sujet', 'Taxon', ?, ?, 'AAA plante', 'manuel', ?, 'garde-fou')`,
+            [id, PLANTE, `${JETON}-${id}`, pont]
+          );
+        }
+      });
+      await openAndSettle(page, `/plantes/${PLANTE}`);
+      const section = page.locator(`[data-portrait-cinq-echelles="${PLANTE}"]`);
+      const marque = (id: number) => section.locator(`[data-dessin="figure"] [data-marque="enonces:matière|énoncé:${id}"]`);
+      await marque(PUBLIC).waitFor({ state: "attached", timeout: 15_000 });
+      expect(await section.locator('[data-dessin="figure"] [data-marque*="|énoncé:"]').count()).toBe(1);
+      expect(await section.locator("[data-au-bord] button").count()).toBe(1);
+      const html = await section.innerHTML();
+      expect(html).toContain("pont accepté (V)");
+      for (const id of [MASQUE, CANDIDAT]) expect(html).not.toContain(`énoncé:${id}`);
+      await marque(PUBLIC).dispatchEvent("click");
+      const volet = page.locator('[data-volet-des-liens="carte"]');
+      await volet.locator("[data-affirmation]").waitFor({ timeout: 15_000 });
+      expect(await volet.innerText()).toContain(`Affirmation ${PUBLIC} ${JETON}`);
+      expect(await volet.locator(`a[href="/enonces/${PUBLIC}"]`).count()).toBeGreaterThan(0);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+      await retirerLesEnonces();
+    }
+  }, 90_000);
+
   it("une plante masquée : 404, et la section n'est pas rendue à un visiteur", async () => {
     const page = await visiteur!.newPage();
     try {
