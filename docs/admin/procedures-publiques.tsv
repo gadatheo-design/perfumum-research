@@ -269,6 +269,7 @@ favorites.isFavorite	publique	aucune					réponse lue	publique
 favorites.list	publique	les deux	/favoris	/admin/tableau-recherche			réponse lue	publique
 fieldArchives.getById	publique	publiques	/archives-terrain/:id				réponse lue	publique
 fieldArchives.list	publique	publiques	/archives-terrain				réponse lue	publique
+figures.portrait	publique	publiques	/plantes/:id				réponse lue	publique
 finalRecipes.getByClimaticAxis	publique	aucune					réponse lue	publique
 finalRecipes.getById	publique	publiques	/recettes-finales/:id				réponse lue	publique
 finalRecipes.getByRecipeId	publique	aucune					réponse lue	publique

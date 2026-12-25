@@ -66,11 +66,26 @@ const ADRESSES: Record<string, string> = {
   tabac: "/tabac/",
   // Lot R1 : la page d'une fiche de la bibliographie.
   article: "/articles/",
+  // Lot R4 : les objets des couronnes du portrait. Une variété ou une matière rattachée est une
+  // fiche plante (« plante »). Le fil narratif, le parcours et la recette de cigarillo ont une
+  // adresse par leur slug ou leur code, que l'appel donne à la place de l'identifiant.
+  terroir: "/terroirs/",
+  tradition: "/traditions-olfactives/",
+  "fil narratif": "/fils-narratifs/",
+  parcours: "/parcours-olfactif/",
+  "recette de cigarillo": "/recettes-cigarillos/",
 };
 
-/** L'adresse de la fiche d'un objet lié, ou null s'il n'a pas de fiche publique. */
-export function adresseDe(type: string, id: number): string | null {
-  return ADRESSES[type] ? `${ADRESSES[type]}${id}` : null;
+/** Les types dont l'adresse se fait par un slug ou un code, pas par l'identifiant. */
+export const ADRESSES_PAR_SLUG = new Set(["fil narratif", "parcours", "recette de cigarillo"]);
+
+/**
+ * L'adresse de la fiche d'un objet lié, ou null s'il n'a pas de fiche publique. Pour un fil narratif,
+ * un parcours ou une recette de cigarillo, `id` est son slug ou son code.
+ */
+export function adresseDe(type: string, id: number | string): string | null {
+  if (!ADRESSES[type] || id === null || id === undefined || id === "") return null;
+  return `${ADRESSES[type]}${ADRESSES_PAR_SLUG.has(type) ? encodeURIComponent(String(id)) : id}`;
 }
 
 export function cleDuGroupe(relation: string, sens: Sens, type: string): string {

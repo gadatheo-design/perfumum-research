@@ -159,6 +159,7 @@ import { bibliographySourcesRouter } from "./routers/bibliography-sources";
 import { sourcesTedRouter } from "./routers/sources-ted";
 import { litteratureRouter } from "./routers/litterature";
 import { relationsRouter } from "./routers/relations";
+import { figuresRouter } from "./routers/figures";
 import { articlesRouter } from "./routers/articles";
 import { bibliographyPilotRouter } from "./routers/bibliography-pilot";
 import { plantContributionsRouter } from "./routers/plant-contributions";
@@ -810,6 +811,8 @@ export const appRouter = router({
   relations: relationsRouter,
   // Lot R1 : la page d'un article (/articles/:id), en lecture.
   articles: articlesRouter,
+  // Lot R4 : les figures (portrait aux cinq échelles des fiches plante), en lecture.
+  figures: figuresRouter,
   // Lot L : le pilote de la littérature reliée, en lecture seule (administration).
   bibliographyPilot: bibliographyPilotRouter,
 

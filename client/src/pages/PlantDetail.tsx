@@ -62,6 +62,7 @@ import { PlantEnrichPanel } from "@/components/PlantEnrichPanel";
 import { TaxonomyTree } from "@/components/TaxonomyTree";
 import { LitteratureSection } from "@/components/LitteratureSection";
 import { LiensEtProvenance } from "@/components/LiensEtProvenance";
+import { PortraitCinqEchelles } from "@/components/PortraitCinqEchelles";
 import { pageSuivante, SuiteDeLaListe } from "@/components/SuiteDeLaListe";
 
 // Mapping des axes climatiques vers des couleurs
@@ -362,6 +363,9 @@ export default function PlantDetail() {
         </div>
       </div>
       
+      {/* Lot R4 : le portrait aux cinq échelles, première section, avant les sections existantes. */}
+      <PortraitCinqEchelles plantId={plantId} />
+
       {/* Onglets principaux */}
       <Tabs defaultValue="overview" className="space-y-6">
         <TabsList className="grid w-full grid-cols-5 md:grid-cols-12">
