@@ -245,7 +245,7 @@ async function lireLiens(conn: PoolConnection, ids: number[]): Promise<Map<numbe
 }
 
 /** Les lignes d'une page, dans l'ordre des identifiants reçus. */
-async function composerLignes(conn: PoolConnection, ids: number[]): Promise<LigneDEnonce[]> {
+async function composerLignes(conn: PoolConnection, ids: number[], noticesLues?: Ligne[]): Promise<LigneDEnonce[]> {
   if (!ids.length) return [];
   const parId = new Map(
     (
@@ -259,7 +259,7 @@ async function composerLignes(conn: PoolConnection, ids: number[]): Promise<Lign
   );
   const liens = await lireLiens(conn, ids);
   const notices = new Map<number, number>();
-  for (const n of await lireNotices(conn, ids)) notices.set(Number(n.enonce_id), (notices.get(Number(n.enonce_id)) ?? 0) + 1);
+  for (const n of noticesLues ?? (await lireNotices(conn, ids))) notices.set(Number(n.enonce_id), (notices.get(Number(n.enonce_id)) ?? 0) + 1);
   const court = (v: unknown) => couperAffirmation(sansLienDesNotes(v as string | null));
   return ids.flatMap(id => {
     const r = parId.get(id);
@@ -434,8 +434,15 @@ export async function enoncesDUnObjet(
     ids = uniques(await parPont({ plante: "Taxon", molecule: "Molécule", theme: "Thème" }[o.type], [o.id]));
   }
   const choisis = ids.slice(o.decalage, o.decalage + o.limite);
+  const notices = await lireNotices(conn, choisis);
   return {
-    lignes: (await composerLignes(conn, choisis)).map(l => ({ ...l, via: via.get(l.id) ?? null })),
+    lignes: (await composerLignes(conn, choisis, notices)).map(l => ({
+      ...l,
+      via: via.get(l.id) ?? null,
+      articles: notices
+        .filter(n => Number(n.enonce_id) === l.id)
+        .map(n => ({ id: Number(n.id), titre: String(n.title ?? ""), annee: n.year === null ? null : Number(n.year) })),
+    })),
     ...page(ids.length, o.decalage, choisis.length),
   };
 }

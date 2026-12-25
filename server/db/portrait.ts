@@ -6,8 +6,9 @@
  * Visibilité, comme relations.voisins : pour un visiteur, ni ligne P ni ligne N, ni fiche de
  * bibliographie masquée parmi les témoins, ni plante masquée dans une marque (rattachement, variété),
  * qui n'est alors ni montrée ni comptée. La fiche ouverte elle-même, masquée, répond NOT_FOUND à un
- * visiteur (server/routers/figures.ts). Aucune table réservée n'est lue ici : les énoncés des notes
- * de Ted viennent de sourcesTed.enonces.parFiche, appelée par la page pour l'administration seule.
+ * visiteur (server/routers/figures.ts). Aucune table réservée n'est lue ici : la page ajoute les
+ * énoncés (avecEnonces), lus par enonces.parObjet (publics) ou, pour l'administration seule, par
+ * sourcesTed.enonces.parFiche.
  *
  * Les détails d'une marque sont lus par liste blanche : chaque requête nomme ses colonnes.
  */

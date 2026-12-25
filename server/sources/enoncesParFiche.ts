@@ -5,7 +5,8 @@
  * Un énoncé porte sur la fiche par un rapprochement (« Acceptée » : V ; « Candidate » : P ; rien
  * pour « Rejetée ») et s'appuie sur un article, directement (enonce_entree_liens) ou par un
  * document qui l'analyse (enonce_document_liens, document_entree_liens). Les articles sont rangés
- * par nombre d'énoncés, puis par année ; chaque énoncé ouvre sa carte.
+ * par nombre d'énoncés, puis par année ; chaque énoncé ouvre sa carte. `enonces` donne en plus tous
+ * les énoncés reliés à la fiche, avec ou sans article : le portrait (lot R4) les place tous.
  */
 import type { PoolConnection } from "mysql2/promise";
 import { fichesMasquees } from "../db/fichesMasquees";
@@ -22,6 +23,8 @@ async function lignes(conn: PoolConnection, sql: string, params: unknown[] = [])
 export type VoieVersLArticle = { par: "article" } | { par: "document"; id: number; titre: string };
 
 export interface EnoncesParFiche {
+  /** Tous les énoncés reliés à la fiche par un pont, avec ou sans article. */
+  enonces: Array<{ id: number; cle: string; statut: string; echelle: string | null; sigle: "V" | "P" }>;
   articles: Array<{
     id: number;
     titre: string;
@@ -47,7 +50,11 @@ export async function enoncesParFiche(conn: PoolConnection, type: "plante" | "mo
     if (sigle === "V" || !sigles.has(e)) sigles.set(e, sigle);
   }
   const ids = [...sigles.keys()];
-  if (!ids.length) return { articles: [] };
+  if (!ids.length) return { enonces: [], articles: [] };
+  const enonces = new Map((await lignes(conn, "SELECT id, cle, statut, echelle FROM enonces WHERE id IN (?)", [ids])).map(r => [Number(r.id), r]));
+  const relies: EnoncesParFiche["enonces"] = [...enonces.entries()]
+    .map(([e, r]) => ({ id: e, cle: String(r.cle), statut: String(r.statut), echelle: (r.echelle ?? null) as string | null, sigle: sigles.get(e)! }))
+    .sort((x, y) => comparerNaturel(x.cle, y.cle) || x.id - y.id);
 
   // Les articles sur lesquels ils s'appuient, et par où.
   const voies = new Map<string, VoieVersLArticle[]>(); // « article:énoncé »
@@ -70,12 +77,10 @@ export async function enoncesParFiche(conn: PoolConnection, type: "plante" | "mo
     [ids]
   ))
     ajouter(Number(r.bibliography_entry_id), Number(r.enonce_id), { par: "document", id: Number(r.document_id), titre: String(r.titre) });
-  if (!voies.size) return { articles: [] };
+  if (!voies.size) return { enonces: relies, articles: [] };
 
   const idsArticles = [...new Set([...voies.keys()].map(k => Number(k.split(":")[0])))];
-  const idsEnonces = [...new Set([...voies.keys()].map(k => Number(k.split(":")[1])))];
   const refs = new Map((await lignes(conn, "SELECT id, title, year FROM bibliography_entries WHERE id IN (?)", [idsArticles])).map(r => [Number(r.id), r]));
-  const enonces = new Map((await lignes(conn, "SELECT id, cle, statut, echelle FROM enonces WHERE id IN (?)", [idsEnonces])).map(r => [Number(r.id), r]));
   const masquees = await fichesMasquees();
 
   const articles: EnoncesParFiche["articles"] = [];
@@ -114,5 +119,5 @@ export async function enoncesParFiche(conn: PoolConnection, type: "plante" | "mo
     (x, y) =>
       y.enonces.length - x.enonces.length || (x.annee === null ? 1 : 0) - (y.annee === null ? 1 : 0) || (y.annee ?? 0) - (x.annee ?? 0) || x.id - y.id
   );
-  return { articles };
+  return { enonces: relies, articles };
 }

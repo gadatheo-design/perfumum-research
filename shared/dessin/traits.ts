@@ -16,7 +16,7 @@ export interface Trait {
   tirets: string | null;
   /** Couleur atténuée (P, D). */
   attenue: boolean;
-  /** Couleur d'action au lieu de la teinte de l'échelle (N, administration seulement). */
+  /** Couleur d'action au lieu de la teinte de l'échelle (N, les énoncés). */
   action: boolean;
   /** Le trait en mots, pour la légende et la page « Lire une figure ». */
   dessin: string;
@@ -29,7 +29,7 @@ export const TRAITS: Record<Provenance, Trait> = {
   H: { sigle: "H", epaisseur: 1, tirets: "9 4", attenue: false, action: false, dessin: "tirets longs" },
   P: { sigle: "P", epaisseur: 1, tirets: "1.5 3", attenue: true, action: false, dessin: "pointillé, couleur atténuée" },
   D: { sigle: "D", epaisseur: 1, tirets: "1 3.5", attenue: true, action: false, dessin: "pointillé espacé, couleur atténuée" },
-  N: { sigle: "N", epaisseur: 1.6, tirets: null, attenue: false, action: true, dessin: "plein, couleur d'action (administration seulement)" },
+  N: { sigle: "N", epaisseur: 1.6, tirets: null, attenue: false, action: true, dessin: "plein, couleur d'action" },
 };
 
 /** L'opacité d'une couleur atténuée. */

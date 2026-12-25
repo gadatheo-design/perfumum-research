@@ -241,8 +241,14 @@ export interface FiltresDesEnonces {
   axes: Array<{ id: number; code: string; nom: string; themes: Array<{ id: number; nom: string }> }>;
 }
 
-/** Une ligne d'enonces.parObjet ; via : pour un axe, le thème par lequel l'énoncé y mène (null : relié directement). */
-export type LigneDEnonceDUnObjet = LigneDEnonce & { via: { id: number; nom: string } | null };
+/**
+ * Une ligne d'enonces.parObjet. via : pour un axe, le thème par lequel l'énoncé y mène (null : relié
+ * directement) ; articles : les notices publiques que `notices` compte (témoins du portrait).
+ */
+export type LigneDEnonceDUnObjet = LigneDEnonce & {
+  via: { id: number; nom: string } | null;
+  articles: Array<{ id: number; titre: string; annee: number | null }>;
+};
 
 /** Les objets d'enonces.parObjet. */
 export const OBJETS_DES_ENONCES = ["plante", "molecule", "article", "axe", "theme"] as const;

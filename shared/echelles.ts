@@ -8,6 +8,7 @@
  * Toute table d'origine de la vue, et toute table hors de la vue qui touche une plante, est soit
  * rangée ici, soit écartée avec sa raison (server/echelles.test.ts).
  */
+import type { LigneDEnonceDUnObjet } from "./enonces";
 import { sansAccents } from "./ordreNaturel";
 import { ECHELLES, lireEchelle, type Echelle } from "./dessin/teintes";
 import type { Provenance } from "./provenance";
@@ -24,7 +25,7 @@ export type GenreDeLigne = "marques" | "liste" | "voile" | "témoins" | "énonc�
 export interface LigneDeConvention {
   /** La clé du groupe dans la spécification d'une figure. */
   cle: string;
-  echelle: Echelle | "témoins" | "administration";
+  echelle: Echelle | "témoins" | "énoncés";
   libelle: string;
   /** L'origine, écrite pour un lecteur. */
   origine: string;
@@ -377,17 +378,18 @@ export const CONVENTION: readonly LigneDeConvention[] = [
     genre: "témoins",
     absence: "",
   },
-  // Administration
+  // Les énoncés de recherche, dans la couronne de leur échelle
   {
     cle: "enonces",
-    echelle: "administration",
-    libelle: "Énoncés des notes de Ted",
-    origine: "sourcesTed.enonces.parFiche (rapprochements_proposes, enonce_entree_liens, enonce_document_liens, document_entree_liens, enonces)",
+    echelle: "énoncés",
+    libelle: "Énoncés du projet",
+    origine: "enonces.parObjet pour tous ; sourcesTed.enonces.parFiche pour l'administration (rapprochements_proposes, enonce_entree_liens, enonce_document_liens, document_entree_liens, enonces)",
     tables: ["rapprochements_proposes", "enonce_entree_liens", "enonce_document_liens", "document_entree_liens", "enonces"],
     sens: "entrant",
     typeLie: "énoncé",
-    sigle: "N, avec le sigle du pont (V ou P)",
-    regle: "Rangés dans la couronne de leur échelle (enonces.echelle), en trait N ; sans échelle : « au bord », listés à part. Jamais pour un visiteur.",
+    sigle: "N, avec le sigle du pont (V ; ou P, pour l'administration)",
+    regle:
+      "Rangés dans la couronne de leur échelle (enonces.echelle), en trait N, avec ou sans article à l'appui ; sans échelle : « au bord », listés à part. Un visiteur ne voit que les énoncés publics reliés à la fiche par un pont accepté ; l'administration voit aussi les ponts candidats et les énoncés masqués.",
     genre: "énoncés",
     absence: "aucun énoncé à cette échelle",
   },
@@ -535,10 +537,15 @@ export function nommeDansLeTexte(texte: unknown, noms: Array<string | null | und
   return null;
 }
 
-// ——— L'administration : les énoncés des notes de Ted dans les couronnes ———
+// ——— Les énoncés du projet dans les couronnes ———
 
-/** Ce que rend sourcesTed.enonces.parFiche (lot R1), réduit à ce que le portrait lit. */
+/**
+ * Les énoncés reliés à la fiche, réduits à ce que le portrait lit : ce que rend
+ * sourcesTed.enonces.parFiche (administration), ou enoncesPublicsDeLaFiche (visiteur).
+ */
 export interface EnoncesDeLaFiche {
+  /** Tous les énoncés reliés à la fiche par un pont, avec ou sans article. */
+  enonces?: Array<{ id: number; cle: string; statut: string; echelle: string | null; sigle: "V" | "P" }>;
   articles: Array<{
     id: number;
     titre: string;
@@ -549,14 +556,29 @@ export interface EnoncesDeLaFiche {
 
 const PONT: Record<"V" | "P", string> = { V: "accepté (V)", P: "candidat (P)" };
 
+/** Les lignes d'enonces.parObjet (publiques, au pont accepté), dans la forme que lit avecEnonces. */
+export function enoncesPublicsDeLaFiche(lignes: LigneDEnonceDUnObjet[]): EnoncesDeLaFiche {
+  const enonces = lignes.map(l => ({ id: l.id, cle: l.cleCourte, statut: l.statut, echelle: l.echelle, sigle: "V" as const }));
+  const articles = new Map<number, EnoncesDeLaFiche["articles"][number]>();
+  lignes.forEach((l, i) => {
+    for (const a of l.articles) {
+      if (!articles.has(a.id)) articles.set(a.id, { ...a, enonces: [] });
+      articles.get(a.id)!.enonces.push(enonces[i]);
+    }
+  });
+  return { enonces, articles: [...articles.values()] };
+}
+
 /**
- * Ajoute les énoncés à une spécification (administration seulement) : chacun entre dans la couronne
- * de son échelle, en trait N, avec le sigle de son pont en détail ; ses articles sont ses témoins.
- * Ceux sans échelle vont « au bord ». Rend une nouvelle spécification.
+ * Ajoute les énoncés à une spécification : chacun entre dans la couronne de son échelle, en trait N,
+ * avec le sigle de son pont en détail ; ses articles sont ses témoins, et sans article il est sa
+ * propre ligne, sans témoin. Ceux sans échelle vont « au bord ». `publics` : la lecture d'un
+ * visiteur, qui ne dit rien des énoncés qu'il ne voit pas. Rend une nouvelle spécification.
  */
-export function avecEnonces(spec: SpecPortrait, donnees: EnoncesDeLaFiche): SpecPortrait {
+export function avecEnonces(spec: SpecPortrait, donnees: EnoncesDeLaFiche, { publics = false }: { publics?: boolean } = {}): SpecPortrait {
   const enonces = new Map<number, { cle: string; statut: string; echelle: string | null; sigle: "V" | "P"; articles: Map<number, "article" | "document"> }>();
   const articles = new Map<number, { titre: string; annee: number | null }>();
+  for (const e of donnees.enonces ?? []) enonces.set(e.id, { cle: e.cle, statut: e.statut, echelle: e.echelle, sigle: e.sigle, articles: new Map() });
   for (const a of donnees.articles) {
     articles.set(a.id, { titre: a.titre, annee: a.annee });
     for (const e of a.enonces) {
@@ -570,6 +592,7 @@ export function avecEnonces(spec: SpecPortrait, donnees: EnoncesDeLaFiche): Spec
   const bord: EnonceAuBord[] = [...(spec.bord?.enonces ?? [])];
   const parEchelle = new Map<Echelle, Marque[]>();
   const regle = CONVENTION.find(l => l.cle === "enonces")!;
+  const absence = publics ? regle.absence.replace("énoncé", "énoncé public") : regle.absence;
   for (const [id, e] of [...enonces.entries()].sort((a, b) => a[1].cle.localeCompare(b[1].cle, "fr", { numeric: true }) || a[0] - b[0])) {
     const echelle = lireEchelle(e.echelle);
     if (!echelle) {
@@ -581,6 +604,7 @@ export function avecEnonces(spec: SpecPortrait, donnees: EnoncesDeLaFiche): Spec
     const temoins = [...e.articles.keys()].sort((a, b) => a - b);
     for (const [article, par] of [...e.articles.entries()].sort((a, b) => a[0] - b[0]))
       lignes.push({ table: par === "article" ? "enonce_entree_liens" : "enonce_document_liens", ligne: `${id}-${article}`, provenance: "N", marque: cle, groupe, temoin: article });
+    if (!temoins.length) lignes.push({ table: "enonces", ligne: String(id), provenance: "N", marque: cle, groupe, temoin: null });
     const marques = parEchelle.get(echelle) ?? [];
     marques.push({
       cle,
@@ -607,13 +631,13 @@ export function avecEnonces(spec: SpecPortrait, donnees: EnoncesDeLaFiche): Spec
   const couronnes = spec.couronnes.map(c => {
     const marques = (parEchelle.get(c.echelle) ?? []).sort((a, b) => b.temoins.length - a.temoins.length || a.nom.localeCompare(b.nom, "fr", { numeric: true }));
     const sansEnonces = c.groupes.filter(g => !g.cle.startsWith("enonces:"));
-    if (!marques.length) return { ...c, groupes: sansEnonces, lacune: c.lacune ? { phrase: c.lacune.phrase.replace(/\.$/, `, ${regle.absence}.`) } : null };
+    if (!marques.length) return { ...c, groupes: sansEnonces, lacune: c.lacune ? { phrase: c.lacune.phrase.replace(/\.$/, `, ${absence}.`) } : null };
     const groupe: Groupe = {
       cle: `enonces:${c.echelle}`,
       libelle: regle.libelle,
       regle: regle.regle,
       genre: "marques",
-      absence: regle.absence,
+      absence,
       total: marques.length,
       parSigle: { N: marques.length },
       marques,
