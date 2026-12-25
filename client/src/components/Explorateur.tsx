@@ -434,6 +434,8 @@ function BoutonsDUnObjet({ objet, epingle, ouvrir, epingler: basculer }: { objet
 
 function Reglages({ spec, selection, changer, admin, commander }: Pick<ProprietesDeLaVue, "spec" | "selection" | "changer" | "admin"> & { commander: (c: Commande) => void }) {
   const cles = spec.groupes.map(g => g.cle);
+  // Vide, une catégorie dit sa lacune (« aucun terroir ») ; si plusieurs ont la même phrase, leur nom les distingue.
+  const nomDeLaPastille = (g: SpecRelations["groupes"][number], total: number) => (total || !g.absence || spec.groupes.some(x => x !== g && x.absence === g.absence) ? g.libelle : g.absence);
   const rendus: Rendu[] = selection.centre.type === "plante" ? ["liste", "graphe", "frise", "portrait"] : ["liste", "graphe", "frise"];
   const sigles = [...SIGLES_PAR_DEFAUT, ...(admin ? SIGLES_DE_L_ADMINISTRATION : [])];
 
@@ -483,7 +485,7 @@ function Reglages({ spec, selection, changer, admin, commander }: Pick<Propriete
               className={`rounded-full border px-2.5 py-1 text-xs text-left ${total ? "" : HACHURES} ${g.calculee ? "border-dashed" : ""} ${allumee ? "border-primary text-foreground" : "text-muted-foreground opacity-60"}`}
             >
               <span className="bg-card rounded px-0.5">
-                {total ? g.libelle : g.absence || g.libelle} · {total}
+                {nomDeLaPastille(g, total)} · {total}
                 {g.calculee && " · calculé"}
               </span>
             </button>

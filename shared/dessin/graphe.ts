@@ -33,6 +33,9 @@ const fond = couleur(VARIABLE_FOND);
 const PLACES_DU_SEGMENT = 8;
 const ANNEAU_MIN = 9;
 const BANDE_DES_ABSENCES = 9;
+/** En dessous, un anneau est trop étroit pour des noms : ils passent en pied. Au-dessus de la seconde, ils s'écrivent en rayons. */
+const BANDE_DES_NOMS = 24;
+const BANDE_DES_NOMS_RAYONNANTS = 44;
 const pluriel = (k: number, mot: string, motPluriel = `${mot}s`) => `${k} ${k > 1 ? motPluriel : mot}`;
 const teinteOuNeutre = (e: Echelle | null) => (e ? teinteDe(e) : gris);
 
@@ -104,14 +107,15 @@ function corpsDuGraphe(spec: SpecRelations, lecture: LectureDesRelations, cote: 
   const dessus: string[] = [];
   const legende: Array<{ numero: number; g: GroupeDeRelationsLu }> = [];
   const notes: string[] = [];
+  const nomsEnPied = new Map<string, string[]>();
   const reperes = new Map<string, Repere>();
 
   let r1 = rc + 6;
   anneaux.forEach((g, k) => {
     const bande = base + (reste * compte(g)) / Math.max(1, somme);
     const r2 = r1 + bande;
-    // Les noms demandent de la place au-dessus des marques ; un anneau étroit les laisse au survol.
-    const rm = bande >= 24 ? r1 + Math.min(10, bande * 0.3) : r1 + bande / 2;
+    // Les noms demandent de la place au-dessus des marques ; un anneau étroit les donne en pied.
+    const rm = r1 + bande * (bande >= BANDE_DES_NOMS ? 0.4 : 0.5);
     const teinte = teinteOuNeutre(g.groupe.echelle);
     traits.push(element("path", { d: anneau(c.cx, c.cy, r1, r2), "fill-rule": "evenodd", style: `fill:${teinte};fill-opacity:${k % 2 ? 0.09 : 0.05};stroke:none`, "data-anneau": g.groupe.cle }));
     traits.push(element("circle", { cx: c.cx, cy: c.cy, r: r2, style: `fill:none;stroke:${filet};stroke-width:0.5` }));
@@ -158,7 +162,10 @@ function corpsDuGraphe(spec: SpecRelations, lecture: LectureDesRelations, cote: 
       );
       notes.push(`Anneau ${k + 1} : et ${autres} autres, les moins attestées, en un segment ; la liste les donne.`);
     }
-    if (bande >= 24) dessus.push(nomsDesMarques(placees, c, rm, r2, debut, tour, pas));
+    if (bande >= BANDE_DES_NOMS_RAYONNANTS) dessus.push(nomsRayonnants(placees, c, rm, r2, debut, tour));
+    else if (bande >= BANDE_DES_NOMS) dessus.push(nomsDesMarques(placees, c, rm, r2, debut, tour, pas));
+    if (bande < BANDE_DES_NOMS || (bande >= BANDE_DES_NOMS_RAYONNANTS && placeDUnRayon(rm, r2) < 14))
+      nomsEnPied.set(g.groupe.cle, placees.filter(p => p.ml.appui).slice(0, NOMS_PAR_COURONNE).map(p => couper(p.ml.marque.nom, 28)));
     dessus.push(
       `<g data-groupe-du-graphe="${echapper(g.groupe.cle)}"><title>${echapper(`${k + 1} : ${g.groupe.libelle}, ${pluriel(g.avecAppui, "marque")}`)}</title>` +
         element("circle", { cx: c.cx, cy: c.cy - (r1 + r2) / 2, r: Math.min(6.5, bande / 2), style: `fill:${fond};stroke:${filet};stroke-width:0.5` }) +
@@ -201,6 +208,8 @@ function corpsDuGraphe(spec: SpecRelations, lecture: LectureDesRelations, cote: 
   for (const { numero, g } of legende) {
     const t = `${numero} · ${g.groupe.libelle} : ${pluriel(g.avecAppui, "marque")}${g.sansAppui ? `, ${g.sansAppui} sans appui` : ""}${g.groupe.total > g.groupe.marques.length ? ` chargées, sur ${g.groupe.total}` : ""}${g.groupe.calculee ? " (calculé, non établi)" : ""}${g.groupe.echelle ? ` — ${nomDEchelle(g.groupe.echelle).toLowerCase()}` : ""}`;
     ligne(t, teinteOuNeutre(g.groupe.echelle));
+    const noms = nomsEnPied.get(g.groupe.cle);
+    if (noms?.length) ligne(`${noms.join(", ")}${visibles(g).length > noms.length ? "…" : ""}`);
   }
   if (!anneaux.length) ligne("Aucune marque à dessiner dans cette lecture.", encre);
   y += 2;
@@ -217,6 +226,31 @@ function corpsDuGraphe(spec: SpecRelations, lecture: LectureDesRelations, cote: 
   }
   if (lecture.masquees) ligne(`${pluriel(lecture.masquees, "marque masquée", "marques masquées")}, ${lecture.masquees > 1 ? "comptées" : "comptée"}.`);
   return { contenu: parts.join(""), hauteur: y + 4 };
+}
+
+/** Le nombre de lettres qu'un nom en rayon peut prendre ; trop peu, les noms sont aussi en pied. */
+const placeDUnRayon = (rm: number, r2: number) => Math.floor((r2 - rm - 17) / (TEXTE.marque * 0.56));
+
+/** Les noms des marques les plus attestées, en rayons au-delà de leur marque ; un filet relie ce qui s'écarte. */
+function nomsRayonnants(placees: Placee[], c: { cx: number; cy: number }, rm: number, r2: number, debut: number, tour: number): string {
+  const r0 = rm + 14;
+  const place = placeDUnRayon(rm, r2);
+  const ecart = (TEXTE.marque + 1.5) / r0;
+  const parts: string[] = [];
+  let dernier = debut - ecart;
+  for (const p of placees.filter(x => x.ml.appui).slice(0, NOMS_PAR_COURONNE)) {
+    const a = Math.max(p.angle, dernier + ecart);
+    if (a > debut + tour) break;
+    dernier = a;
+    const [x, y] = point(c.cx, c.cy, r0, a);
+    const [x1, y1] = point(c.cx, c.cy, rm + p.longueur + 1, p.angle);
+    const [x2, y2] = point(c.cx, c.cy, r0 - 2, a);
+    const deg = (a * 180) / Math.PI;
+    const aGauche = deg > 180;
+    parts.push(element("line", { x1, y1, x2, y2, style: `stroke:${filet};stroke-width:0.5` }));
+    parts.push(texte(x, y, couper(p.ml.marque.nom, place), { taille: TEXTE.marque, couleur: encre, ancre: aGauche ? "end" : "start", rotation: aGauche ? deg + 90 : deg - 90, classe: "nom-de-marque", data: { nom: p.ml.marque.cle } }));
+  }
+  return parts.join("");
 }
 
 function dessinerSecondSaut(second: NonNullable<SpecRelations["second"]>, reperes: Map<string, Repere>, c: { cx: number; cy: number }, R: number, bande: number): { liens: string; objets: string } {
