@@ -1,8 +1,133 @@
-# Rapport du lot X1 — l'explorateur relationnel (25.12)
+# Rapport du lot X1 — l'explorateur relationnel, parcours 1 (25.12)
 
-Branche `claude/lot-x1-explorateur`, partie de `main` (`2f8f3b8`, lots R1, R4 et S1 fusionnés). Pull request **en brouillon**, « Lot X1 — l'explorateur relationnel ». **Elle ne se fusionne pas avant la relecture de Ted sur un site d'essai** (dernière section).
+Branche `claude/lot-x1-explorateur`, partie de `main` (`2f8f3b8`, lots R1, R4 et S1 fusionnés). Pull request #41, **en brouillon**, « Lot X1 — l'explorateur relationnel, parcours 1 ». **Elle ne se fusionne pas avant la relecture de Ted sur un site d'essai.**
 
-Aucune migration, aucune écriture dans la base : le lot ne fait que lire. Rien n'a été lancé sur la vraie base. Les tests utilisent des données synthétiques aux noms inventés ; rien des notes de Ted n'entre dans le dépôt, le rapport ou les tests. Les chiffres « attendus » sont ceux du brief (copie du 20.12) : ils ne sont **pas recomptés ici**, les requêtes pour le faire sont plus bas.
+Ni migration, ni import, ni publication, ni écriture : le lot ne fait que lire. Rien n'a été lancé sur la vraie base. Les tests et les captures utilisent un jeu inventé (`server/test-support/x1-parcours.ts`) ; rien des notes de Ted n'entre dans le dépôt, le rapport ou les tests. Aucun chiffre attendu n'est écrit dans le code.
+
+La première partie répond à la consigne du parcours 1 (25.12, 18 h 03) ; la seconde est le rapport du premier brief, tenu à jour. Le brief v2 (25.12, 18 h 11) sert de référence d'architecture.
+
+# Première partie — le parcours 1
+
+## Le chemin exact à essayer
+
+Remplacer `<site>` par l'adresse du site d'essai. Chaque adresse rend la vue telle quelle. Faire le tour une fois en visiteur (fenêtre privée), une fois en administrateur.
+
+| Étape | Adresse | Ce qu'on doit lire |
+|---|---|---|
+| 1. La plante | `<site>/plantes/150008` | une phrase sous chaque lien ; « Graphe » puis « Liste » : la même vue, la même adresse |
+| 2. Comparer | `<site>/plantes/150008?cmp=plante:150008\|plante:150011&rel=molécule&suivi=molécule:30006` | le rapport, puis « Remplacer b » : chercher la fiche 1890009. La molécule suivie reste, avec son état de chaque côté ; « Ce qui a changé » dit pourquoi |
+| 2 bis. La paire remplacée | `<site>/plantes/150008?cmp=plante:150008\|plante:1890009&rel=molécule&suivi=molécule:30006` | la même vue, sans « Ce qui a changé » : l'adresse porte la vue, pas les pas qui y mènent |
+| 3. Le détour | sur 150008, cliquer l'énoncé 14, puis sa branche lieu-période : `<site>/explorer?centre=lieu-période:6` | les énoncés du lieu-période ; ouvrir l'énoncé 11 : le pont vers la matière de type « oleoresine » ; en administrateur, le pont proposé en plus. Rien n'y nomme la molécule suivie |
+| 4. La molécule | `<site>/molecules/30006?cmp=plante:150008\|plante:1890009&rel=molécule&suivi=molécule:30006&fiche=plante:150008` | « aucune ligne pour ce couple dans les tables lues » pour (150008, 30006) ; plus bas, la notice reliée au couple de l'espèce, avec le changement de niveau |
+
+Puis le bouton « retour », ou « Fil d'enquête › revenir à cette étape » : la paire, la relation, la molécule suivie, les filtres et le rendu reviennent. Recommencer avec d'autres fiches. Dans ce tableau, `\|` se lit « | ».
+
+## Ce qui est construit
+
+- **La phrase de lecture.** Chaque marque dit « *sujet* — *relation* — *objet*, d'après *source* » ou « calculé par la règle « … » ». Sans source ni règle, il n'y a pas de phrase. Une catégorie sans verbe fait échouer un test.
+- **Comparer** (`exploration.comparer`). Depuis une fiche plante, on cherche `b` par son nom (vingt propositions, jamais une fiche masquée). Molécules, notices ou énoncés. Tout est compté par le serveur, sans plafond : chaque côté par sigle et par source, l'intersection avec ses sources, l'union, « *i* sur *u* distincts (*a* + *b* − *i*) », l'unité et le périmètre.
+- **L'objet suivi** reste affiché avec son état de chaque côté, même quand il sort de l'intersection ou que la relation change.
+- **Les notices d'une molécule** se rangent en deux groupes : celles du couple dont on vient, celles d'un autre couple. Le niveau de l'autre fiche se lit avant d'ouvrir.
+- **Le lieu-période**, centre sans page : son nom et les énoncés reliés par un pont.
+- **La carte d'un énoncé** montre à part le texte écrit, ce qu'est la fiche visée, la décision sur le pont et le statut de l'énoncé. Chaque pont est une branche.
+- **Le fil d'enquête** s'ouvre depuis toute page dès qu'il n'est pas vide. Il dit quand les données d'une vue ont changé depuis la visite. Un export public ne porte ni étape ni épingle privée, et ses adresses sont celles d'un visiteur ; l'export complet, réservé à l'administration, porte sa mention.
+
+## Ce qui est lu, ce qui est calculé
+
+| Lu | Colonnes |
+|---|---|
+| la vue `relations` | tous ses liens, avec sigle et preuve |
+| `plant_molecules` | `source`, `role`, `percentage_typical`, `percentage` |
+| `litterature_liens` | le couple, la notice, `source`, `statut` |
+| `plants` | `name`, `nature`, `material_type` |
+| `plante_rattachements` | la fiche et son espèce |
+| `rapprochements_proposes` | champ, cible, statut, méthode (visiteur : acceptés seulement) |
+| `enonces` | la carte du lot S1 |
+| `lieux_periodes` | `nom` seul |
+
+| Calculé, jamais enregistré | Règle |
+|---|---|
+| intersection, union, entrés, sortis | identifiants distincts des deux côtés, après les règles de visibilité, sans les couches calculées |
+| groupe d'une notice | la plante du couple est, ou n'est pas, la fiche d'où l'on vient |
+| changement de niveau | l'autre fiche est rattachée à celle d'où l'on vient, dans un sens ou dans l'autre |
+| empreinte d'une vue | condensé des lignes servies |
+
+**Venant d'un exemple local : rien.**
+
+## Les chiffres de contrôle
+
+**Ils ne sont pas recalculés ici** : cette session n'a pas accès à la base, et n'a pas à l'avoir. Les requêtes 12 à 17, plus bas, les refont. Elles passent sans erreur sur la base de test.
+
+| Objet | Attendu (copie du 20.12) | Requête |
+|---|---|---|
+| 150008 (141) et 150011 (66) | 3 sur 204 : 30006, 30005, 2053999 | 12 |
+| 150008 et 1890009 (60) | 2 sur 199 : 30005, 2053999 | 12 |
+| 3030020 (128) et 3000014 (50) | 2 sur 176 | 12 |
+| 30006 | « LOTUS » sur 150008 ; « GC-MS Commiphora myrrha - literature », 3,2 %, sur 150011 | 13 |
+| Notices du couple (3030020, 30006) | 1112686, automatique ; aucune pour les quatre autres fiches | 14 |
+| Énoncés 14 et 11 | à vérifier, tertiaire, confiance moyenne ; candidat, un pont proposé vers 150011 | 15 |
+| Lieu-période 6 | énoncés 11 et 14 | 16 |
+
+Les trois rapports sont cohérents entre eux : 141 + 66 − 3 = 204, 141 + 60 − 2 = 199, 128 + 50 − 2 = 176. Le brief v2 donne « 60 sur 66 » pour 150011 et 1890009 : c'est une autre paire, sans contradiction, si les 60 molécules de 1890009 sont toutes dans 150011.
+
+Trois raisons possibles d'un écart, à lire dans cet ordre :
+1. les données ont changé depuis le 20.12 ;
+2. le site compte aussi un couple présent dans `litterature_liens` et absent de `plant_molecules`, ce que fait la requête 12 ;
+3. la vue est lue en administrateur avec P ou N cochés : ces lignes comptent alors, et le périmètre l'écrit.
+
+## Vérifications du parcours 1
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` | 214 fichiers, 2 665 réussis, 1 ignoré |
+| `pnpm check` | 0 erreur |
+| `pnpm build:standalone` | construit |
+| `lot-x1-base` et `lot-x1-parcours`, base de test | 30 sur 30 sur MySQL 8. Sur TiDB v8.5.0 : 29 sur 29, avant l'ajout du test sur la fumée |
+| `pnpm test:smoke` (champs sensibles, fiches et plantes masquées) | 153 sur 153 |
+| `pnpm test:poids`, base à l'échelle | 66 réussis, 1 ignoré |
+| `pnpm test:standalone` (Chromium, toutes les pages) | 199 sur 199, dont les quatre étapes en visiteur et en administrateur, l'adresse identique après « retour », l'export du fil, l'étape privée, la donnée changée et le bandeau |
+| Aucune valeur attendue dans le code | cherché dans les fichiers du lot : aucune |
+
+**Commits**, dans l'ordre : données partagées ; `relations.sousGraphe` (sources, notices du couple, lieu-période) ; `exploration.comparer` ; fil d'enquête ; panneau et branches ; inventaires ; test puis correctif du couple relevé dans la fumée ; ce rapport. Les tests des cinq premiers sont poussés avec le code, pas avant lui : ce sont des ajouts. Le dernier correctif suit la règle 9.
+
+**Un défaut trouvé en relisant** : un couple au rôle « fumée » se lisait « contient » comme pour la plante. Sa phrase ajoute maintenant « relevé dans sa fumée, pas dans la plante », dans la comparaison aussi.
+
+**Pas vérifié** : les chiffres de contrôle, le temps de réponse sur TiDB Cloud, les adresses du chemin sur le vrai jeu.
+
+## Captures
+
+Jeu inventé, 1 280 px. Le dossier : `docs/captures/lot-x1/`.
+
+| Étape | Visiteur | Administrateur |
+|---|---|---|
+| 1. La liste et ses phrases | ![visiteur](captures/lot-x1/parcours1-1-liste-visiteur.png) | ![administrateur](captures/lot-x1/parcours1-1-liste-administrateur.png) |
+| 1. Le même contenu en graphe | ![visiteur](captures/lot-x1/parcours1-1-graphe-visiteur.png) | ![administrateur](captures/lot-x1/parcours1-1-graphe-administrateur.png) |
+| 2. `b` remplacée, la molécule suivie reste | ![visiteur](captures/lot-x1/parcours1-2-comparer-visiteur.png) | ![administrateur](captures/lot-x1/parcours1-2-comparer-administrateur.png) |
+| 3. L'énoncé à vérifier | ![visiteur](captures/lot-x1/parcours1-3-carte-visiteur.png) | ![administrateur](captures/lot-x1/parcours1-3-carte-administrateur.png) |
+| 3. Le lieu-période | ![visiteur](captures/lot-x1/parcours1-3-lieu-periode-visiteur.png) | ![administrateur](captures/lot-x1/parcours1-3-lieu-periode-administrateur.png) |
+| 3. L'énoncé candidat, pont proposé en administrateur | ![visiteur](captures/lot-x1/parcours1-3-candidat-visiteur.png) | ![administrateur](captures/lot-x1/parcours1-3-candidat-administrateur.png) |
+| 4. La molécule, le changement de niveau | ![visiteur](captures/lot-x1/parcours1-4-molecule-visiteur.png) | ![administrateur](captures/lot-x1/parcours1-4-molecule-administrateur.png) |
+| 4. Le fil d'enquête | ![visiteur](captures/lot-x1/parcours1-4-fil-visiteur.png) | ![administrateur](captures/lot-x1/parcours1-4-fil-administrateur.png) |
+
+Le bandeau du site d'essai : ![bandeau](captures/lot-x1/bandeau.png)
+
+## Écarts et choix, à relire
+
+1. **La comparaison ne suit pas vers un énoncé ni un lieu-période**, sauf si l'on compare des énoncés. C'est ce qui garantit que rien ne relie ce détour à la molécule suivie. « Retour » et le fil la rendent.
+2. **P n'est pas coché d'office pour l'administration**, comme au premier brief. Dans la carte, un pont proposé se voit toujours ; dans une liste, il faut cocher P.
+3. **Un objet non public ne se suit pas et ne s'écrit dans aucune adresse**, même pour l'administration. Le fil le garde, marqué « non public ».
+4. **Un visiteur reçoit le numéro d'un lieu-période** visé par un énoncé public : l'adresse demandée le porte. Ni ses dates, ni sa clé, ni son résumé ne sortent. Un lieu-période qu'aucun énoncé public ne vise répond « introuvable ».
+5. **`fiche=plante:…`** s'ajoute à l'adresse d'une molécule : sans elle, « ce couple » n'a pas de sens après un rechargement.
+6. **Une ligne de `raw_materials` se nomme « préparation »** dans l'explorateur (brief v2) ; ailleurs sur le site, rien ne change.
+7. **Cliquer un énoncé ouvre sa carte** ; « d'où vient-il ? » garde le volet du lot R1.
+8. **La date « depuis »** ne s'applique pas à la comparaison ; le panneau l'écrit quand une date est choisie.
+9. **L'empreinte** dit que les données ont changé, pas lesquelles.
+
+**Au-delà de la consigne, laissé en place sans extension** (accord de Ted, 25.12) : portrait, second saut, date « depuis », épingles, import du fil, exports SVG et JSON.
+
+**Prévu par la v2 et non construit** : dossier de matière, groupe « noms », recherche par graphie, jeu local privé, pages d'axe.
+
+# Seconde partie — le premier brief
 
 ## Ce que voit la personne qui ouvre une fiche
 
@@ -40,7 +165,7 @@ Publique, bornée : 100 marques par catégorie (400 au plus), 40 marques dévelo
 
 | Vérification | Résultat |
 |---|---|
-| `pnpm test` | 213 fichiers, 2 649 réussis, 1 ignoré, 1 échec : `tables-lues-par-main.tsv` à refaire. Refait ; ce test rejoué seul est vert |
+| `pnpm test` (avant le parcours 1) | 213 fichiers, 2 649 réussis, 1 ignoré, 1 échec : `tables-lues-par-main.tsv` à refaire. Refait ; ce test rejoué seul est vert |
 | `pnpm check` | 0 erreur |
 | `pnpm build:standalone` | construit |
 | `server/lot-x1-base.test.ts` | 16 sur 16 sur MySQL 8, 16 sur 16 sur TiDB v8.5.0 : groupes et comptes pour chaque centre, visiteur puis administrateur ; second saut ; « depuis » ; masqués ; 900 marques et 420 plantes atteintes sous 2 Mo ; même empreinte que le portrait du lot R4, avant et après un retrait |
@@ -63,17 +188,17 @@ Publique, bornée : 100 marques par catégorie (400 au plus), 40 marques dévelo
 - `plant_molecules` : l'index sur `molecule_id` sert ;
 - `litterature_liens` : l'index unique sert, mais **sur `entite_type` seul** : tous les couples sont parcourus. **Il manque un index `(entite_type, entite_id2)`.** Aucune migration dans ce lot ; à ajouter si le second saut est lent sur le site d'essai.
 
-## Écarts et choix, à relire
+## Écarts et choix du premier brief
 
 1. **Un énoncé porte le sigle de son pont** (V accepté, P proposé), pas N comme dans le portrait : ici, la marque dit le lien. L'empreinte reste la même.
 2. **L'appui d'un énoncé public sur un article** (`s_appuie_sur`, sigle N) se montre au visiteur, comme au lot S1 : il suit sa pastille, pas les cases des sigles.
 3. **Le nom des marques** : un anneau de moins de 24 px ne peut pas porter douze noms ; ils sont écrits en pied, sous sa ligne.
-4. **« Ouvrir » n'apparaît pas** sur un objet sans page (lieu-période, chimiotype, descripteur…).
+4. **« Ouvrir » n'apparaît pas** sur un objet sans page (chimiotype, descripteur…) ; un lieu-période s'ouvre dans l'explorateur depuis le parcours 1.
 5. **« Ouvrir » en plein écran reste en plein écran** pour les quatre types de centre ; ailleurs, il mène à la page de l'objet.
 6. **Le bouton « Réafficher »** ne remonte que les gestes faits depuis le chargement : l'adresse garde l'état, pas son historique. « Tout réafficher » marche toujours.
 7. **Les témoins et les sigles exclus s'ajoutent à l'adresse** : une longue suite d'exclusions fait une longue adresse.
 8. **Les lignes en prose du portrait** (profil écrit) ne sont pas dans l'explorateur ; le rendu « portrait » les laisse à la section du dessus.
-9. **« Comparer » et « comment rejoindre ? »** : aucun bouton, une phrase dans le tiroir dit que cela n'existe pas encore.
+9. **« Comment rejoindre ? »** n'existe pas. « Comparer » est venu avec le parcours 1.
 10. **Une épingle reçue par une adresse** n'a que son type et son numéro : le tiroir l'affiche ainsi tant que l'objet n'est pas ouvert.
 11. **La lecture seule refuse toutes les mutations**, se déconnecter compris. La session de l'administrateur est lue avant le refus : c'est une lecture.
 
@@ -165,9 +290,44 @@ SELECT entity_type, entity_id, role_in_story FROM story_elements WHERE storyline
 -- 11. Les molécules à l'odeur décrite (150008, attendu : 38) et les recettes par ses matières (attendu : 4 ; 150011 : 0).
 SELECT COUNT(DISTINCT d.molecule_id) AS odeur_decrite FROM pyrfume_olfactory_descriptors d JOIN plant_molecules pm ON pm.molecule_id = d.molecule_id WHERE pm.plant_id = 150008;
 SELECT rm.plant_id, COUNT(DISTINCT rrm.recette_id) AS recettes FROM recette_raw_materials rrm JOIN raw_materials rm ON rm.id = rrm.raw_material_id WHERE rm.plant_id IN (150008, 150011) GROUP BY rm.plant_id;
+
+-- 12. Les comparaisons du parcours 1 : chaque côté, l'intersection, l'union (molécules, lignes V, L, B, H).
+WITH m AS (
+  SELECT DISTINCT a_id AS plante, b_id AS molecule FROM relations
+   WHERE relation = 'contient' COLLATE utf8mb4_bin AND a_type = 'plante' COLLATE utf8mb4_bin AND b_type = 'molécule' COLLATE utf8mb4_bin
+     AND provenance IN ('V' COLLATE utf8mb4_bin, 'L' COLLATE utf8mb4_bin, 'B' COLLATE utf8mb4_bin, 'H' COLLATE utf8mb4_bin)
+     AND a_id IN (150008, 150011, 1890009, 3030020, 3000014)
+), n AS (SELECT plante, COUNT(*) AS total FROM m GROUP BY plante)
+SELECT x.plante AS a, y.plante AS b, x.total AS dans_a, y.total AS dans_b, COUNT(c.molecule) AS communes,
+       x.total + y.total - COUNT(c.molecule) AS union_distincte, GROUP_CONCAT(c.molecule ORDER BY c.molecule) AS lesquelles
+  FROM n x JOIN n y ON (x.plante, y.plante) IN ((150008, 150011), (150008, 1890009), (3030020, 3000014), (150011, 1890009))
+  LEFT JOIN (SELECT p.plante AS pa, q.plante AS pb, p.molecule FROM m p JOIN m q ON q.molecule = p.molecule) c ON c.pa = x.plante AND c.pb = y.plante
+ GROUP BY x.plante, y.plante, x.total, y.total;
+
+-- 13. La molécule 30006 de chaque côté, avec la source et la part écrites.
+SELECT plant_id, molecule_id, source, percentage_typical, percentage, provenance FROM plant_molecules
+ WHERE molecule_id = 30006 AND plant_id IN (150008, 150011, 1890009, 3030020, 3000014);
+
+-- 14. Les notices reliées à un couple dont 30006 est la molécule.
+SELECT entite_id AS plante, entite_id2 AS molecule, bibliography_entry_id AS notice, statut, methode, source FROM litterature_liens
+ WHERE entite_type = 'couple' AND entite_id2 = 30006 AND entite_id IN (150008, 150011, 1890009, 3030020, 3000014) ORDER BY 1, 3;
+
+-- 15. Les énoncés 11 et 14 : statut, preuve, confiance, visibilité ; leurs ponts, et ce qu'est la fiche visée.
+SELECT id, statut, niveau_preuve, confiance, publique FROM enonces WHERE id IN (11, 14);
+SELECT r.objet_id AS enonce, r.champ, r.cible_type, r.cible_id, r.statut, p.nature, p.material_type
+  FROM rapprochements_proposes r LEFT JOIN plants p ON p.id = r.cible_id AND r.cible_type = 'Taxon'
+ WHERE r.objet_table = 'enonces' AND r.objet_id IN (11, 14) ORDER BY 1, 2;
+
+-- 16. Les énoncés dont un pont vise le lieu-période 6.
+SELECT DISTINCT e.id, e.statut, e.publique, r.champ, r.statut AS pont FROM rapprochements_proposes r JOIN enonces e ON e.id = r.objet_id
+ WHERE r.objet_table = 'enonces' AND r.cible_type = 'Lieu-période' AND r.cible_id = 6 ORDER BY e.id;
+
+-- 17. La nature des cinq fiches, et leurs rattachements.
+SELECT id, nature, material_type FROM plants WHERE id IN (150008, 150011, 1890009, 3030020, 3000014);
+SELECT plant_id, espece_id, type FROM plante_rattachements WHERE plant_id IN (150008, 150011, 1890009) OR espece_id IN (3030020, 3000014);
 ```
 
-À comparer avec le brief :
+À comparer avec le premier brief :
 
 | Objet | Attendu (copie du 20.12) |
 |---|---|
@@ -209,7 +369,7 @@ Une copie de la base (procédure du kit), sur laquelle rejouer d'abord `2026-12-
 ## Les gestes à faire sur le site d'essai
 
 1. **Le bandeau** : « Site d'essai — données réelles en lecture seule — branche X1 » en haut de chaque page. Connecté en administrateur, enregistrer une fiche : le site répond « Site d'essai en lecture seule ».
-2. **L'oliban** : `/plantes/150008`, section « Explorer les relations ». Comparer les comptes des pastilles au tableau ci-dessus.
+2. **L'oliban** : `/plantes/150008`, section « Explorer les relations ». Mettre en regard les comptes des pastilles au tableau ci-dessus.
 3. **Changer de forme** : liste, graphe, frise, portrait, puis « retour » trois fois.
 4. **Décocher une catégorie, exclure un témoin**, recharger la page : la même vue. « Réafficher » : « empreinte identique ».
 5. **Le second saut** : « deux », puis « Molécules qu'elle contient › Plantes… ». 597 plantes attendues, 3030020 en tête avec 126.
