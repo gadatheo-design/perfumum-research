@@ -13,13 +13,22 @@ function Centre({ centre }: { centre: Selection["centre"] }) {
   // La demande de l'explorateur, telle quelle : une seule requête pour les deux.
   const { data } = trpc.relations.sousGraphe.useQuery(demandeDeLaSelection(lireSelection(window.location.search, centre)), { retry: false, staleTime: 5 * 60_000, refetchOnWindowFocus: false });
   const nom = data?.centre.nom ?? `${libelleDUnObjet(centre.type)} ${centre.id}`;
+  // Un lieu-période n'a pas de page : l'explorateur est sa seule vue.
+  const page = adresseDUnObjet(centre.type, centre.id);
   return (
     <p className="text-lg" data-centre-de-l-explorateur>
       Autour de{" "}
-      <Link href={adresseDUnObjet(centre.type, centre.id)!} className="text-primary hover:underline font-medium">
-        {nom}
-      </Link>{" "}
-      <span className="text-sm text-muted-foreground">({libelleDUnObjet(centre.type, 1, data?.centre.nature)})</span>
+      {page ? (
+        <Link href={page} className="text-primary hover:underline font-medium">
+          {nom}
+        </Link>
+      ) : (
+        <span className="font-medium">{nom}</span>
+      )}{" "}
+      <span className="text-sm text-muted-foreground">
+        ({libelleDUnObjet(centre.type, 1, data?.centre.nature)}
+        {!page && ", sans page"})
+      </span>
     </p>
   );
 }

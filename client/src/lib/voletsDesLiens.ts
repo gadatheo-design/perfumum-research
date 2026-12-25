@@ -24,8 +24,18 @@ export interface DemandePourquoi {
   retour: HTMLElement | null;
 }
 
+/** Ce qu'un pont de la carte ouvre (lot X1). */
+export interface Branche {
+  type: string;
+  id: number;
+  nom: string;
+  adresse: string;
+}
+
 export interface DemandeCarte {
   id: number;
+  /** Lot X1 : ouverte depuis l'explorateur, une branche suivie garde la sélection et laisse une étape dans le fil. */
+  surBranche?: (branche: Branche | null, enonce: { id: number; nom: string }) => void;
   retour: HTMLElement | null;
 }
 

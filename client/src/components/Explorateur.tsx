@@ -13,18 +13,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { keepPreviousData } from "@tanstack/react-query";
-import { Download, Eye, EyeOff, Loader2, Maximize2, Pin, PinOff, RotateCcw, Undo2, Waypoints } from "lucide-react";
+import { Download, Eye, EyeOff, Loader2, Maximize2, Pin, PinOff, RotateCcw, Scale, Undo2, Waypoints } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DessinSvg, pluriel, telecharger, useLargeur, variablesResolues } from "@/components/DessinSvg";
-import { FilDEnquete } from "@/components/FilDEnquete";
+import { BoutonDuFil } from "@/components/FilDEnquete";
 import { ListeDesTemoins } from "@/components/ListeDesTemoins";
+import { ChoisirUneFiche, PanneauComparer } from "@/components/PanneauComparer";
 import { Portrait } from "@/components/PortraitCinqEchelles";
 import { SigleProvenance } from "@/components/SigleProvenance";
-import { changerLEnquete, lireLEnquete, useEnquete } from "@/lib/enquete";
-import { ouvrirOrigine, ouvrirPourquoi } from "@/lib/voletsDesLiens";
+import { changerLEnquete, ecouterLesEpingles, lireLEnquete, useEnquete } from "@/lib/enquete";
+import { fermerLesVolets, ouvrirCarte, ouvrirOrigine, ouvrirPourquoi } from "@/lib/voletsDesLiens";
 import { CLES_DES_CATEGORIES } from "@shared/categories";
 import {
   MARQUES_DE_RELATION_MAX,
@@ -51,8 +52,9 @@ import {
   type SpecRelations,
   type TypeDeCentre,
 } from "@shared/dessin";
-import { empiler, epingler, estEpingle, suivre, type ObjetDeLEnquete } from "@shared/enquete";
+import { empiler, epingler, estEpingle, etapeChangee, suivre, type ObjetDeLEnquete } from "@shared/enquete";
 import {
+  RELATIONS_A_COMPARER,
   RELATIONS_A_SUIVRE,
   SIGLES_DE_L_ADMINISTRATION,
   SIGLES_PAR_DEFAUT,
@@ -67,10 +69,14 @@ import {
   nomDuFichierDExploration,
   selectionDArrivee,
   typeDeLaCle,
+  type Comparaison,
+  type Lecteur,
+  type Reference,
   type Rendu,
   type Selection,
 } from "@shared/exploration";
-import { adresseDUnObjet, libelleDUnObjet } from "@shared/objets";
+import { adresseDUnObjet, adresseOuvrable, libelleDUnObjet, niveauDUnePlante } from "@shared/objets";
+import { PHRASE_DES_CATEGORIES_VIDES } from "@shared/phrases";
 import { STATUT_DE_PROVENANCE, type Provenance } from "@shared/provenance";
 import { libelleDuGroupe, type Sens } from "@shared/relations";
 
@@ -85,10 +91,14 @@ interface Ouvrable {
   id: number | string;
   nom: string;
   adresse: string | null;
+  /** Administration : l'objet n'est pas public ; il n'entre dans aucune adresse. */
+  prive?: boolean;
+  /** La fiche ouverte elle-même : elle s'épingle, elle ne s'ouvre pas. */
+  ouverte?: true;
 }
 
 /** La sélection lue dans l'adresse, et de quoi la réécrire. L'historique des commandes reste dans la page. */
-function useSelection(centre: Selection["centre"], pleinEcran: boolean) {
+function useSelection(centre: Selection["centre"], pleinEcran: boolean, lecteur: Lecteur) {
   useSearch(); // la page se relit quand l'adresse change (réglage, retour, avance)
   const requete = window.location.search;
   const [pas, setPas] = useState<{ requete: string; historique: EtatDeLecture["historique"] }>({ requete, historique: [] });
@@ -100,13 +110,13 @@ function useSelection(centre: Selection["centre"], pleinEcran: boolean) {
   }, [requete, type, id, pas]);
   const changer = useCallback(
     (s: Selection, nouveauPas = false) => {
-      const q = ecrireSelection(s, window.location.search);
+      const q = ecrireSelection(s, window.location.search, lecteur);
       const complete = pleinEcran ? `centre=${type}:${id}${q ? `&${q}` : ""}` : q;
       const adresse = `${window.location.pathname}${complete ? `?${complete}` : ""}${window.location.hash}`;
       window.history[nouveauPas ? "pushState" : "replaceState"](window.history.state, "", adresse);
       setPas({ requete: window.location.search, historique: s.lecture.historique });
     },
-    [pleinEcran, type, id]
+    [pleinEcran, type, id, lecteur]
   );
   return { selection, changer };
 }
@@ -133,7 +143,10 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
   const admin = user?.role === "admin";
   const cadre = useRef<HTMLElement | null>(null);
   const centre = useMemo(() => ({ type, id }), [type, id]);
-  const { selection, changer } = useSelection(centre, pleinEcran);
+  // Ce qui n'est pas public, d'après la dernière lecture : le codec refuse de l'écrire dans une adresse.
+  const [nonPublics, setNonPublics] = useState<ReadonlySet<string>>(() => new Set());
+  const lecteur = useMemo<Lecteur>(() => ({ admin, nonPublics }), [admin, nonPublics]);
+  const { selection, changer } = useSelection(centre, pleinEcran, lecteur);
   const proche = useApproche(cadre, pleinEcran || ecrireSelection(selection) !== "");
   const demande = useMemo(() => demandeDeLaSelection(selection), [selection]);
   const cleDeLaDemande = JSON.stringify([demande, admin]);
@@ -147,6 +160,13 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
     if (!s) return null;
     return suites.demande === cleDeLaDemande && !lue.isPlaceholderData ? suites.pages.reduce((r, p) => ajouterUnePage(r, p.page, p.cle), s) : s;
   }, [lue.data, lue.isPlaceholderData, suites, cleDeLaDemande]);
+  useEffect(() => {
+    if (!admin || !spec) return;
+    const prives = [spec.centre, ...spec.groupes.flatMap(g => g.marques)].filter(x => x.prive).map(x => `${x.type}:${x.id}`);
+    setNonPublics(n => (prives.every(x => n.has(x)) ? n : new Set([...n, ...prives])));
+  }, [admin, spec]);
+  // Les épingles changées dans le tiroir du fil suivent dans l'adresse.
+  useEffect(() => ecouterLesEpingles(e => changer({ ...selection, epingles: e.epingles.map(x => ({ type: x.type, id: x.id })) })), [changer, selection]);
   const chargerLaSuite = async (cle: string, offset: number) => {
     const page = (await utils.relations.sousGraphe.fetch({ ...demande, categories: [cle], profondeur: 1, developper: null, limite: MARQUES_DE_RELATION_MAX, offset })) as SpecRelations;
     setSuites(x => {
@@ -167,9 +187,9 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
           <p className="text-sm text-muted-foreground">Choisissez ce que vous regardez et sous quelle forme. L'adresse de la page garde votre vue.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <FilDEnquete surChangementDesEpingles={e => changer({ ...selection, epingles: e.map(x => ({ type: x.type, id: x.id })) })} />
+          <BoutonDuFil />
           {!pleinEcran && (
-            <Link href={adresseDeLaSelection(selection, true)} className="text-sm text-primary hover:underline inline-flex items-center gap-1" data-plein-ecran>
+            <Link href={adresseDeLaSelection(selection, true, lecteur)} className="text-sm text-primary hover:underline inline-flex items-center gap-1" data-plein-ecran>
               <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" /> Plein écran
             </Link>
           )}
@@ -178,7 +198,7 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
       {lue.error ? (
         <p className="text-sm text-muted-foreground">Les relations ne peuvent pas être lues pour l'instant.</p>
       ) : spec ? (
-        <Vue spec={spec} selection={selection} changer={changer} admin={admin} pleinEcran={pleinEcran} attente={lue.isPlaceholderData} chargerLaSuite={chargerLaSuite} />
+        <Vue spec={spec} selection={selection} changer={changer} lecteur={lecteur} pleinEcran={pleinEcran} attente={lue.isPlaceholderData} empreinte={lue.isPlaceholderData ? undefined : (lue.data as SpecRelations | undefined)?.empreinte} chargerLaSuite={chargerLaSuite} />
       ) : (
         <p className="text-sm text-muted-foreground flex items-center gap-2">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Lecture des relations…
@@ -192,13 +212,16 @@ interface ProprietesDeLaVue {
   spec: SpecRelations;
   selection: Selection;
   changer: (s: Selection, nouveauPas?: boolean) => void;
-  admin: boolean;
+  lecteur: Lecteur;
   pleinEcran: boolean;
   attente: boolean;
+  /** L'empreinte des lignes servies pour cette demande ; absente tant qu'elle se lit. */
+  empreinte: string | undefined;
   chargerLaSuite: (cle: string, offset: number) => Promise<void>;
 }
 
-function Vue({ spec, selection, changer, admin, pleinEcran, attente, chargerLaSuite }: ProprietesDeLaVue) {
+function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte, chargerLaSuite }: ProprietesDeLaVue) {
+  const { admin } = lecteur;
   const [, naviguer] = useLocation();
   const enquete = useEnquete();
   const zone = useRef<HTMLDivElement | null>(null);
@@ -222,16 +245,29 @@ function Vue({ spec, selection, changer, admin, pleinEcran, attente, chargerLaSu
   }, [selection.rendu, spec, etat, largeur, pleinEcran]);
 
   const sigles = useMemo(() => (Object.keys(lecture.parSigle) as Provenance[]).sort(), [lecture]);
-  const ici: ObjetDeLEnquete = { type: spec.centre.type, id: spec.centre.id, nom: spec.centre.nom, adresse: adresseDeLaSelection(selection, pleinEcran) };
+  const ici: ObjetDeLEnquete = {
+    type: spec.centre.type,
+    id: spec.centre.id,
+    nom: spec.centre.nom,
+    adresse: adresseDeLaSelection(selection, pleinEcran, lecteur),
+    ...(spec.centre.prive ? { prive: true } : {}),
+    ...(admin ? { adressePublique: adressePublique(selection) } : {}),
+  };
+  /** La même vue, telle qu'un visiteur peut en recevoir l'adresse. */
+  function adressePublique(s: Selection) {
+    return adresseDeLaSelection(s, pleinEcran, { ...lecteur, admin: false });
+  }
   // L'étape en cours du fil suit les réglages de la vue ; les épingles d'une adresse partagée rejoignent le tiroir.
   const cleDesSigles = sigles.join();
-  useEffect(() => changerLEnquete(e => suivre(e, ici, sigles)), [ici.adresse, ici.nom, cleDesSigles]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => changerLEnquete(e => suivre(e, ici, sigles, empreinte)), [ici.adresse, ici.nom, ici.prive, ici.adressePublique, cleDesSigles, empreinte]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     for (const x of selection.epingles) {
       const adresse = adresseDUnObjet(x.type, x.id);
       if (adresse) changerLEnquete(e => epingler(e, { ...x, nom: `${libelleDUnObjet(x.type)} ${x.id}`, adresse }));
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const changee = attente ? null : etapeChangee(enquete, ici.adresse, empreinte);
 
   // ——— Les commandes de lecture ———
 
@@ -263,19 +299,48 @@ function Vue({ spec, selection, changer, admin, pleinEcran, attente, chargerLaSu
   // ——— Ouvrir, épingler, d'où vient-elle ———
 
   /** La vue de l'objet ouvert : même sélection, autant que son type le permet ; sinon sa page. */
-  const adresseDArrivee = (o: Ouvrable): string | null =>
-    estUnCentre(o.type) && typeof o.id === "number" && o.adresse ? adresseDeLaSelection(selectionDArrivee(selection, { type: o.type, id: o.id }, CLES_DES_CATEGORIES), pleinEcran) : o.adresse;
-  function ouvrir(o: Ouvrable) {
-    const adresse = adresseDArrivee(o);
-    if (!adresse) return;
+  const arrivee = (o: Ouvrable, depuis = selection): Selection | null =>
+    estUnCentre(o.type) && typeof o.id === "number" && adresseOuvrable(o.type, o.id) ? selectionDArrivee(depuis, { type: o.type, id: o.id }, CLES_DES_CATEGORIES) : null;
+  /** L'objet tel que le fil le garde, ou null s'il n'ouvre rien. */
+  function etapeVers(o: Ouvrable, depuis = selection): ObjetDeLEnquete | null {
+    const s = arrivee(o, depuis);
+    const adresse = s ? adresseDeLaSelection(s, pleinEcran, lecteur) : o.adresse;
+    if (!adresse) return null;
+    return { type: o.type, id: o.id, nom: o.nom, adresse, ...(o.prive ? { prive: true } : {}), ...(admin && s ? { adressePublique: adressePublique(s) } : {}) };
+  }
+  const etapeIci = (heure: string) => {
+    const d = lireLEnquete().etapes.at(-1);
+    const deja = d?.type === ici.type && d.id === ici.id ? d : null;
+    return { ...ici, heure: deja?.heure ?? heure, sigles, ...(deja?.empreinte && deja.adresse === ici.adresse ? { empreinte: deja.empreinte } : empreinte ? { empreinte } : {}) };
+  };
+  /** Ouvre un objet, en passant au besoin par un autre (une branche passe par son énoncé) : chacun est une étape. */
+  function ouvrir(o: Ouvrable, par?: Ouvrable) {
     const heure = new Date().toISOString();
-    changerLEnquete(e => empiler(e, { ...ici, heure: e.etapes.at(-1)?.type === ici.type && e.etapes.at(-1)?.id === ici.id ? e.etapes.at(-1)!.heure : heure, sigles }, { type: o.type, id: o.id, nom: o.nom, adresse, heure, sigles: [] }));
-    naviguer(adresse);
+    const passage = par ? etapeVers(par) : null;
+    const but = etapeVers(o, (par && arrivee(par)) ?? selection);
+    if (!but) return;
+    const depart = etapeIci(heure);
+    changerLEnquete(e => {
+      if (!passage) return empiler(e, depart, { ...but, heure, sigles: [] });
+      const etape = { ...passage, heure, sigles: [] };
+      return empiler(empiler(e, depart, etape), etape, { ...but, heure, sigles: [] });
+    });
+    fermerLesVolets();
+    naviguer(but.adresse);
+  }
+  /** La carte d'un énoncé, en volet ; ses ponts sont des branches. */
+  function ouvrirLEnonce(x: Ouvrable, retour: HTMLElement | null) {
+    ouvrirCarte({
+      id: Number(x.id),
+      // Une branche ouverte par l'administration est tenue pour non publique jusqu'à ce que sa vue dise le contraire.
+      surBranche: branche => (branche ? ouvrir({ ...branche, ...(admin ? { prive: true } : {}) }, x) : ouvrir(x)),
+      retour,
+    });
   }
   function basculerEpingle(o: Ouvrable) {
-    const adresse = o.type === ici.type && o.id === ici.id ? ici.adresse : adresseDArrivee(o);
-    if (!adresse) return;
-    changerLEnquete(e => (estEpingle(e, o) ? { ...e, epingles: e.epingles.filter(x => !(x.type === o.type && String(x.id) === String(o.id))) } : epingler(e, { type: o.type, id: o.id, nom: o.nom, adresse })));
+    const garde = o.type === ici.type && o.id === ici.id ? ici : etapeVers(o);
+    if (!garde) return;
+    changerLEnquete(e => (estEpingle(e, o) ? { ...e, epingles: e.epingles.filter(x => !(x.type === o.type && String(x.id) === String(o.id))) } : epingler(e, garde)));
     changer({ ...selection, epingles: lireLEnquete().epingles.map(x => ({ type: x.type, id: x.id })) });
   }
   function dOuVientElle(cle: string, retour: HTMLElement | null) {
@@ -306,7 +371,12 @@ function Vue({ spec, selection, changer, admin, pleinEcran, attente, chargerLaSu
     const temoin = lireAttribut("data-adresse");
     if (temoin) return naviguer(temoin);
     const marque = lireAttribut("data-marque");
-    if (marque) return dOuVientElle(marque, zone.current);
+    if (marque) {
+      const x = marques.get(marque)?.m.marque;
+      if (x?.type !== "énoncé") return dOuVientElle(marque, zone.current);
+      setTouchee(marque);
+      return ouvrirLEnonce(x, zone.current);
+    }
     const second = lireAttribut("data-second");
     if (second) return montrerLaListe("second");
     const groupe = lireAttribut("data-autres") ?? lireAttribut("data-groupe-du-graphe");
@@ -316,14 +386,60 @@ function Vue({ spec, selection, changer, admin, pleinEcran, attente, chargerLaSu
   const exporterLaPlanche = () => telecharger(nomDuFichierDExploration(spec, "svg"), "image/svg+xml", exporterSvg(dessinerGraphe(spec, "planche", etat), variablesResolues()));
   const exporterLeJson = () => telecharger(nomDuFichierDExploration(spec, "json"), "application/json", exporterExploration(spec, selection));
 
-  const boutons = (o: Ouvrable) => <BoutonsDUnObjet objet={o} epingle={estEpingle(enquete, o)} ouvrir={ouvrir} epingler={basculerEpingle} />;
-  const laListe = <ListeDesRelations {...{ lecture: lecture.groupes, spec, depliees, setDepliees, commander, dOuVientElle, chargerLaSuite, boutons }} reference={liste} seule={cle => changer({ ...selection, categories: [cle] })} />;
+  // ——— Comparer ———
+
+  const { comparaison } = selection;
+  const [choixDeB, setChoixDeB] = useState(false);
+  const comparer = (c: Comparaison | null, nouveauPas = false) => changer({ ...selection, comparaison: c }, nouveauPas);
+  const suivable = (o: Ouvrable): o is Ouvrable & Reference => comparaison !== null && !o.prive && (RELATIONS_A_COMPARER as readonly string[]).includes(o.type) && typeof o.id === "number";
+  const estSuivi = (o: Ouvrable) => comparaison?.suivi?.type === o.type && comparaison.suivi.id === o.id;
+  const estPlante = spec.centre.type === "plante";
+  const deLaPaire = comparaison !== null && [comparaison.a.id, comparaison.b.id].includes(spec.centre.id);
+
+  const boutons = (o: Ouvrable) => (
+    <>
+      {suivable(o) && (
+        <Button type="button" size="sm" variant={estSuivi(o) ? "default" : "ghost"} className="h-7 text-xs" aria-pressed={estSuivi(o)} aria-label={`Suivre ${o.nom}`} data-suivre={`${o.type}:${o.id}`} onClick={() => comparer({ ...comparaison!, suivi: estSuivi(o) ? null : { type: o.type, id: o.id } })}>
+          {estSuivi(o) ? "suivi" : "suivre"}
+        </Button>
+      )}
+      <BoutonsDUnObjet objet={o} epingle={estEpingle(enquete, o)} ouvrir={ouvrir} epingler={basculerEpingle} />
+    </>
+  );
+  const laListe = <ListeDesRelations {...{ lecture: lecture.groupes, spec, depliees, setDepliees, commander, dOuVientElle, ouvrirLEnonce, chargerLaSuite, boutons }} reference={liste} seule={cle => changer({ ...selection, categories: [cle] })} />;
   const choisie = touchee ? marques.get(touchee) : undefined;
   const masquees = lecture.masquees;
 
   return (
     <div className={`space-y-4 ${attente ? "opacity-60" : ""}`} aria-busy={attente}>
+      {changee && (
+        <p className="rounded-md border border-dashed p-2 text-sm" role="status" data-donnees-changees>
+          Les données de cette vue ont changé depuis le {new Date(changee.heure).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}, quand vous l'avez vue. La sélection est la même ; ce qui s'affiche est l'état d'aujourd'hui.
+        </p>
+      )}
       <Reglages {...{ spec, selection, changer, admin, commander }} />
+
+      {comparaison ? (
+        <PanneauComparer comparaison={comparaison} sigles={selection.sigles} depuis={selection.depuis} autreFiche={estPlante && !deLaPaire && !spec.centre.prive ? { type: "plante", id: spec.centre.id } : null} changer={comparer} ouvrir={ouvrir} />
+      ) : (
+        estPlante &&
+        !spec.centre.prive && (
+          <div className="space-y-2">
+            <Button type="button" size="sm" variant="outline" className="h-8" aria-expanded={choixDeB} onClick={() => setChoixDeB(!choixDeB)} data-comparer-avec>
+              <Scale className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> Comparer avec une autre fiche
+            </Button>
+            {choixDeB && (
+              <ChoisirUneFiche
+                sauf={[spec.centre.id]}
+                choisir={id => {
+                  setChoixDeB(false);
+                  comparer({ a: { type: "plante", id: spec.centre.id }, b: { type: "plante", id }, relation: "molécule", suivi: null }, true);
+                }}
+              />
+            )}
+          </div>
+        )
+      )}
 
       <p className="text-xs text-muted-foreground" data-comptes-de-l-explorateur>
         {descriptionDuGraphe(lecture)}
@@ -349,6 +465,7 @@ function Vue({ spec, selection, changer, admin, pleinEcran, attente, chargerLaSu
           <SigleProvenance provenance={choisie.m.sigle ?? choisie.m.marque.sigle} />
           <span className="font-medium">{choisie.m.marque.nom}</span>
           <span className="text-xs text-muted-foreground">{choisie.g.groupe.libelle}</span>
+          {choisie.m.marque.phrase && <span className="basis-full text-xs text-muted-foreground">{choisie.m.marque.phrase}</span>}
           <span className="ml-auto flex flex-wrap gap-1">{boutons(choisie.m.marque)}</span>
         </div>
       )}
@@ -384,7 +501,7 @@ function Vue({ spec, selection, changer, admin, pleinEcran, attente, chargerLaSu
                 <RotateCcw className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> Tout réafficher
               </Button>
               <span className="flex-1" />
-              {boutons({ ...spec.centre, adresse: null })}
+              {boutons({ ...spec.centre, adresse: null, ouverte: true })}
               <Button type="button" size="sm" variant="outline" className="h-8" onClick={exporterLaPlanche} data-exporter="svg">
                 <Download className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> SVG
               </Button>
@@ -413,11 +530,13 @@ function Vue({ spec, selection, changer, admin, pleinEcran, attente, chargerLaSu
 }
 
 function BoutonsDUnObjet({ objet, epingle, ouvrir, epingler: basculer }: { objet: Ouvrable; epingle: boolean; ouvrir: (o: Ouvrable) => void; epingler: (o: Ouvrable) => void }) {
-  const centre = objet.adresse === null && estUnCentre(objet.type);
-  if (objet.adresse === null && !centre) return null;
+  // Un lieu-période n'a pas de page, mais une vue dans l'explorateur ; la fiche ouverte (sans adresse ici) s'épingle seulement.
+  const ouvrable = objet.adresse !== null || (objet.type === "lieu-période" && !objet.ouverte);
+  const centre = !ouvrable && estUnCentre(objet.type);
+  if (!ouvrable && !centre) return null;
   return (
     <>
-      {objet.adresse !== null && (
+      {ouvrable && (
         <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" aria-label={`Ouvrir ${objet.nom}`} data-ouvrir={`${objet.type}:${objet.id}`} onClick={() => ouvrir(objet)}>
           ouvrir
         </Button>
@@ -432,7 +551,7 @@ function BoutonsDUnObjet({ objet, epingle, ouvrir, epingler: basculer }: { objet
 
 // ——— La sélection ———
 
-function Reglages({ spec, selection, changer, admin, commander }: Pick<ProprietesDeLaVue, "spec" | "selection" | "changer" | "admin"> & { commander: (c: Commande) => void }) {
+function Reglages({ spec, selection, changer, admin, commander }: Pick<ProprietesDeLaVue, "spec" | "selection" | "changer"> & { admin: boolean; commander: (c: Commande) => void }) {
   const cles = spec.groupes.map(g => g.cle);
   // Vide, une catégorie dit sa lacune (« aucun terroir ») ; si plusieurs ont la même phrase, leur nom les distingue.
   const nomDeLaPastille = (g: SpecRelations["groupes"][number], total: number) => (total || !g.absence || spec.groupes.some(x => x !== g && x.absence === g.absence) ? g.libelle : g.absence);
@@ -497,6 +616,7 @@ function Reglages({ spec, selection, changer, admin, commander }: Pick<Propriete
           </Button>
         )}
       </div>
+      {spec.groupes.some(g => !(g.genre === "liste" ? g.liste?.total : g.total)) && <p className="text-xs text-muted-foreground">{PHRASE_DES_CATEGORIES_VIDES}</p>}
 
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3 text-sm">
         <fieldset className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -512,7 +632,7 @@ function Reglages({ spec, selection, changer, admin, commander }: Pick<Propriete
           Depuis le
           <Input type="date" className="h-8 w-40" value={selection.depuis ?? ""} data-depuis onChange={e => (e.target.value === "" || dateValide(e.target.value)) && changer({ ...selection, depuis: e.target.value || null })} />
         </label>
-        <div className="flex flex-col gap-1 min-w-0 max-w-full">
+        <div className={`flex flex-col gap-1 min-w-0 max-w-full ${selection.centre.type === "lieu-période" ? "hidden" : ""}`}>
           <span className="text-xs text-muted-foreground">Sauts</span>
           <div className="flex flex-wrap items-center gap-2">
             {([1, 2] as const).map(p => (
@@ -560,6 +680,7 @@ interface ProprietesDeLaListe {
   setDepliees: React.Dispatch<React.SetStateAction<Record<string, number>>>;
   commander: (c: Commande) => void;
   dOuVientElle: (cle: string, retour: HTMLElement | null) => void;
+  ouvrirLEnonce: (x: Ouvrable, retour: HTMLElement | null) => void;
   chargerLaSuite: (cle: string, offset: number) => Promise<void>;
   boutons: (o: Ouvrable) => React.ReactNode;
   seule: (cle: string) => void;
@@ -571,6 +692,12 @@ function ListeDesRelations(p: ProprietesDeLaListe) {
   return (
     <div ref={p.reference} className="space-y-5" data-liste-de-l-explorateur>
       {montres.filter(g => g.groupe.genre === "marques" && g.groupe.total > 0).map(g => <Categorie key={g.groupe.cle} g={g} {...p} />)}
+      {/* Le couple dont on vient n'a pas de notice : la page le dit, avec le nom du couple. */}
+      {montres.filter(g => g.groupe.cle === "notices_du_couple" && !g.groupe.total).map(({ groupe }) => (
+        <p key={groupe.cle} className="text-sm" data-couple-sans-notice>
+          <span className="font-semibold">{groupe.libelle}</span> : {groupe.absence}.
+        </p>
+      ))}
       {montres.filter(g => g.groupe.genre === "liste" && g.groupe.liste && g.groupe.liste.total > 0).map(({ groupe }) => (
         <details key={groupe.cle} className="text-sm" data-categorie={groupe.cle}>
           <summary className="cursor-pointer">
@@ -589,7 +716,7 @@ function ListeDesRelations(p: ProprietesDeLaListe) {
   );
 }
 
-function Categorie({ g, depliees, setDepliees, commander, dOuVientElle, chargerLaSuite, boutons, seule }: ProprietesDeLaListe & { g: GroupeDeRelationsLu }) {
+function Categorie({ g, depliees, setDepliees, commander, dOuVientElle, ouvrirLEnonce, chargerLaSuite, boutons, seule }: ProprietesDeLaListe & { g: GroupeDeRelationsLu }) {
   const [enCours, setEnCours] = useState(false);
   const { cle, libelle, total, nextOffset, calculee, regle } = g.groupe;
   const montrees = g.marques.slice(0, depliees[cle] ?? PREMIERES);
@@ -625,7 +752,7 @@ function Categorie({ g, depliees, setDepliees, commander, dOuVientElle, chargerL
       </div>
       <ul className="divide-y text-sm">
         {montrees.map(m => (
-          <LigneDeMarque key={m.marque.cle} m={m} {...{ commander, dOuVientElle, boutons }} />
+          <LigneDeMarque key={m.marque.cle} m={m} {...{ commander, dOuVientElle, ouvrirLEnonce, boutons }} />
         ))}
       </ul>
       {(montrees.length < g.marques.length || nextOffset !== null) && (
@@ -642,9 +769,10 @@ function Categorie({ g, depliees, setDepliees, commander, dOuVientElle, chargerL
   );
 }
 
-function LigneDeMarque({ m, commander, dOuVientElle, boutons }: { m: MarqueLue } & Pick<ProprietesDeLaListe, "commander" | "dOuVientElle" | "boutons">) {
+function LigneDeMarque({ m, commander, dOuVientElle, ouvrirLEnonce, boutons }: { m: MarqueLue } & Pick<ProprietesDeLaListe, "commander" | "dOuVientElle" | "ouvrirLEnonce" | "boutons">) {
   const x = m.marque;
   const sigle = m.sigle ?? x.sigle;
+  const enonce = x.type === "énoncé";
   const details = x.details.map(d => `${d.libelle} : ${d.valeur}`).join(" · ");
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1" data-marque-de-l-explorateur={x.cle}>
@@ -653,19 +781,29 @@ function LigneDeMarque({ m, commander, dOuVientElle, boutons }: { m: MarqueLue }
         type="button"
         className={`text-left text-primary hover:underline ${m.appui ? "" : "line-through"}`}
         title={`${x.nom} — ${libelleDUnObjet(x.type)} — ${sigleEnToutesLettres(sigle)} — ${pluriel(m.temoins.length, "témoin")} — ${x.origine.table} ${x.origine.ligne}`}
-        onClick={e => dOuVientElle(x.cle, e.currentTarget)}
+        onClick={e => (enonce ? ouvrirLEnonce(x, e.currentTarget) : dOuVientElle(x.cle, e.currentTarget))}
       >
         {x.nom}
       </button>
       <span className="text-xs text-muted-foreground min-w-0 break-words">
-        {[m.temoins.length > 0 && pluriel(m.temoins.length, "témoin"), !m.appui && "sans appui", m.masquee && "masquée, comptée", details].filter(Boolean).join(" · ")}
+        {[x.type === "plante" && x.nature !== undefined && niveauDUnePlante(x.nature), x.prive && !enonce && "non public", m.temoins.length > 0 && pluriel(m.temoins.length, "témoin"), !m.appui && "sans appui", m.masquee && "masquée, comptée", details].filter(Boolean).join(" · ")}
       </span>
       <span className="ml-auto flex flex-wrap gap-1">
+        {enonce && (
+          <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" aria-label={`D'où vient le lien vers ${x.nom} ?`} onClick={e => dOuVientElle(x.cle, e.currentTarget)}>
+            d'où vient-il ?
+          </Button>
+        )}
         {boutons(x)}
         <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" aria-label={`${m.masquee ? "Démasquer" : "Masquer"} ${x.nom}`} onClick={() => commander({ action: m.masquee ? "demasquer" : "masquer", cible: { genre: "marque", cle: x.cle } })}>
           {m.masquee ? <Eye className="h-3.5 w-3.5" aria-hidden="true" /> : <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
         </Button>
       </span>
+      {x.phrase && (
+        <p className="basis-full text-xs text-muted-foreground break-words" data-phrase>
+          {x.phrase}
+        </p>
+      )}
     </li>
   );
 }
@@ -728,7 +866,7 @@ function SecondSaut({ spec, depliees, setDepliees, boutons, lecture }: Propriete
 function ApresRetraitEnClair({ retrait }: { retrait: ApresRetraitDesRelations }) {
   return (
     <div className="rounded-md border p-3 space-y-2 text-sm" role="status" data-apres-retrait>
-      <h3 className="font-semibold">Après retrait</h3>
+      <h3 className="text-base md:text-base font-semibold">Après retrait</h3>
       <p className="text-muted-foreground">{PHRASE_DU_RETRAIT}</p>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
         {retrait.groupes.map(g => (
