@@ -363,6 +363,7 @@ it("les requêtes du second saut suivent les index de plant_molecules et de litt
     ["molécule", suite(40).map(MG), "contient", "plante"]
   );
   if (process.env.EXPLAIN_X1) console.table(plan.map(l => ({ type: l.select_type, table: l.table, acces: l.type, cle: l.key, lignes: l.rows, extra: l.Extra })));
-  const cles = plan.map(l => l.key).filter(Boolean);
+  // MySQL nomme l'index dans `key`, TiDB dans `access object`.
+  const cles = plan.map(l => l.key ?? /index:(\w+)/.exec(String(l["access object"] ?? ""))?.[1]).filter(Boolean);
   expect(cles.length, JSON.stringify(plan)).toBeGreaterThanOrEqual(2);
 });
