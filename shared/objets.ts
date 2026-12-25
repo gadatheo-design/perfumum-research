@@ -4,7 +4,7 @@
  * (null : le neutre du thème) et le type de fiche où son adresse mène.
  *
  * La clé est celle que rendent déjà la vue relations, le portrait et les énoncés : `matière` y
- * désigne une ligne de `raw_materials` (« matière première ») ; une plante de nature « matière » est
+ * désigne une ligne de `raw_materials` (« préparation ») ; une plante de nature « matière » est
  * une fiche plante (« matière (fiche plante) »). libelleDUnObjet() tient la distinction.
  */
 import type { Echelle } from "./dessin/teintes";
@@ -31,7 +31,7 @@ export const OBJETS: Readonly<Record<string, TypeDObjetDuSite>> = Object.fromEnt
     type("article", "article", "articles", "fiche publique", null),
     type("énoncé", "énoncé", "énoncés", "fiche publique", null),
     // Les objets rencontrés.
-    type("matière", "matière première", "matières premières", "fiche publique", "matière"),
+    type("matière", "préparation", "préparations", "fiche publique", "matière"),
     type("recette", "recette", "recettes", "fiche publique", "objet"),
     type("tabac", "tabac", "tabacs", "fiche publique", "objet"),
     type("recette de cigarillo", "recette de cigarillo", "recettes de cigarillos", "fiche publique", "objet"),
@@ -72,6 +72,9 @@ export function libelleDUnObjet(cle: string, nombre = 1, nature?: string | null)
   return t ? (nombre > 1 ? t.pluriel : t.singulier) : cle;
 }
 
+/** Le niveau d'une fiche plante, d'après plants.nature seulement : « espèce », « matière », « variété ». */
+export const niveauDUnePlante = (nature: string | null | undefined): string => nature?.trim() || "fiche plante (nature non précisée)";
+
 /**
  * L'adresse d'un objet, ou null s'il n'a pas de page. `cle` : le slug d'un fil narratif ou d'une
  * recette de cigarillo, le code d'un parcours ou d'un axe, sinon l'identifiant.
@@ -79,4 +82,10 @@ export function libelleDUnObjet(cle: string, nombre = 1, nature?: string | null)
 export function adresseDUnObjet(type: string, cle: number | string): string | null {
   if (type === "axe") return cle === "" ? null : adresseDeLAxe(String(cle));
   return adresseDe(type, cle);
+}
+
+/** Où « ouvrir » mène : la page de l'objet ; un lieu-période, qui n'en a pas, ouvre l'explorateur. */
+export function adresseOuvrable(type: string, cle: number | string): string | null {
+  if (type === "lieu-période") return typeof cle === "number" ? `/explorer?centre=lieu-période:${cle}` : null;
+  return adresseDUnObjet(type, cle);
 }

@@ -33,6 +33,10 @@ export interface MarqueBrute {
   /** Lot X1 : une clé et une échelle à elle (un énoncé, qui garde la clé de sa couronne du portrait). */
   cle?: string;
   echelle?: Echelle | null;
+  /** Lot X1 : avant les autres quand il est plus petit (0 sans autre valeur). */
+  rang?: number;
+  /** Lot X1 : l'objet de la phrase de lecture, quand ce n'est pas la fiche ouverte (un couple). */
+  objetDeLaPhrase?: string;
 }
 
 export interface GroupeBrut {
@@ -101,7 +105,7 @@ export function assemblerGroupe(gb: GroupeBrut, articles: ArticlesConnus, lignes
       if (mb.echelle !== undefined) marque.echelle = mb.echelle;
       return { marque, brute: mb };
     });
-  toutes.sort((a, b) => b.marque.temoins.length - a.marque.temoins.length || comparerNaturel(a.marque.nom, b.marque.nom) || String(a.marque.id).localeCompare(String(b.marque.id), "fr", { numeric: true }));
+  toutes.sort((a, b) => (a.brute.rang ?? 0) - (b.brute.rang ?? 0) || b.marque.temoins.length - a.marque.temoins.length || comparerNaturel(a.marque.nom, b.marque.nom) || String(a.marque.id).localeCompare(String(b.marque.id), "fr", { numeric: true }));
   const parSigle: Partial<Record<Provenance, number>> = {};
   for (const { marque } of toutes) parSigle[marque.sigle] = (parSigle[marque.sigle] ?? 0) + 1;
   const page = toutes.slice(offset, offset + parPage);

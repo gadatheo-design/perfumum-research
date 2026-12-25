@@ -25,6 +25,16 @@ export interface LigneDessinee {
   temoin: number | null;
 }
 
+/** D'où vient une ligne. */
+export interface SourceDeLigne {
+  table: string;
+  sigle: Provenance;
+  /** Ce que la ligne dit de sa source (« LOTUS », « lien automatique ») : on compte par elle. */
+  source: string;
+  /** La même, avec ce qui la précise : la part, la notice. */
+  texte: string;
+}
+
 export interface Marque {
   /** Unique dans la spécification : « <groupe>|<type>:<id> ». */
   cle: string;
@@ -43,6 +53,14 @@ export interface Marque {
   /** La ligne la plus forte. */
   origine: { table: string; ligne: string };
   details: DetailDeMarque[];
+  /** Lot X1 : la phrase de lecture, « sujet — relation — objet, d'après source » (shared/phrases.ts). */
+  phrase?: string;
+  /** Lot X1 : d'où viennent ses lignes, les plus fortes d'abord, cinq au plus. */
+  sources?: SourceDeLigne[];
+  /** Lot X1 : pour une fiche plante, plants.nature telle quelle (null : non précisée). */
+  nature?: string | null;
+  /** Lot X1, administration seulement : l'objet n'est pas public. */
+  prive?: true;
   /** L'objet est-il relié à la fiche ouverte dans la vue relations (volet « pourquoi ce lien ? ») ? */
   dansLaVue: boolean;
 }
@@ -173,12 +191,14 @@ export interface SecondSaut {
   objets: ObjetDuSecondSaut[];
 }
 
-export type TypeDeCentre = "plante" | "molécule" | "article" | "énoncé";
+export type TypeDeCentre = "plante" | "molécule" | "article" | "énoncé" | "lieu-période";
 
 export interface SpecRelations {
   figure: "relations";
   version: 1;
   instantane: string;
+  /** L'empreinte des lignes servies : elle change quand la donnée change, pas quand la lecture change. */
+  empreinte?: string;
   centre: {
     type: TypeDeCentre;
     id: number;
@@ -189,6 +209,8 @@ export interface SpecRelations {
     adresse: string;
     /** Administration seulement. */
     masquee?: boolean;
+    /** Administration seulement : l'objet ouvert n'est pas public. */
+    prive?: true;
   };
   groupes: GroupeDeRelations[];
   second?: SecondSaut;

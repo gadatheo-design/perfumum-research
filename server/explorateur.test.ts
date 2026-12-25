@@ -80,12 +80,14 @@ describe("l'adresse", () => {
     lecture: { version: 1, masques: { marques: [`${MOLECULES}|molécule:3`], groupes: ["terroirs"], temoins: [92] }, exclus: { temoins: [91], sigles: ["H"], couches: ["traditions_nommant"] }, historique: [] },
     epingles: [{ type: "plante", id: 12 }, { type: "fil narratif", id: "un-fil" }],
     depuis: "2026-12-20",
+    comparaison: { a: { type: "plante", id: 7 }, b: { type: "plante", id: 8 }, relation: "molécule", suivi: { type: "molécule", id: 3 } },
+    fiche: null,
   };
 
   it("aller-retour d'une sélection complète, et la même adresse deux fois", () => {
     const q = ecrireSelection(complete);
     expect(q).toBe(
-      "cat=contient:sortant:molécule,traite_de:entrant:article&sig=V,L,B&prof=2&dev=contient:sortant:molécule>contient:entrant:plante&rendu=graphe&ex=t91,sH&al=recettes_nommant&masq=mcontient:sortant:molécule|molécule:3,gterroirs,t92&ep=plante:12,fil%20narratif:un-fil&depuis=2026-12-20"
+      "cat=contient:sortant:molécule,traite_de:entrant:article&sig=V,L,B&prof=2&dev=contient:sortant:molécule>contient:entrant:plante&rendu=graphe&ex=t91,sH&al=recettes_nommant&masq=mcontient:sortant:molécule|molécule:3,gterroirs,t92&ep=plante:12,fil%20narratif:un-fil&depuis=2026-12-20&cmp=plante:7|plante:8&rel=molécule&suivi=molécule:3"
     );
     expect(lireSelection(q, complete.centre)).toEqual(complete);
     expect(lireSelection(encodeURI(q).replace(/%25/g, "%"), complete.centre)).toEqual(complete);
@@ -93,7 +95,7 @@ describe("l'adresse", () => {
   });
 
   it("une adresse vide est la sélection par défaut, et l'inverse, pour chaque centre", () => {
-    for (const type of ["plante", "molécule", "article", "énoncé"] as const) {
+    for (const type of ["plante", "molécule", "article", "énoncé", "lieu-période"] as const) {
       const defaut = selectionParDefaut({ type, id: 3 });
       expect(ecrireSelection(defaut)).toBe("");
       expect(lireSelection("", defaut.centre)).toEqual(defaut);
@@ -122,8 +124,45 @@ describe("l'adresse", () => {
     expect(selectionDArrivee({ ...complete, categories: ["terroirs"] }, { type: "article", id: 3 }, CLES_DES_CATEGORIES).categories).toEqual([]);
   });
 
+  it("la comparaison : illisible, elle est ignorée ; une relation inconnue vaut « molécule »", () => {
+    const c = complete.centre;
+    for (const q of ["cmp=plante:7", "cmp=plante:7|plante:7", "cmp=plante:7|molécule:8", "cmp=plante:7|plante:8|plante:9", "cmp=plante:x|plante:8"]) expect(lireSelection(q, c).comparaison, q).toBeNull();
+    expect(lireSelection("cmp=plante:7|plante:8&rel=odeur&suivi=plante:4", c).comparaison).toEqual({ a: { type: "plante", id: 7 }, b: { type: "plante", id: 8 }, relation: "molécule", suivi: null });
+  });
+
+  it("changer de rendu ne change que « rendu » dans l'adresse", () => {
+    const cles = (r: Selection["rendu"]) => ecrireSelection({ ...complete, rendu: r }).split("&").filter(p => !p.startsWith("rendu="));
+    expect(cles("liste")).toEqual(cles("graphe"));
+  });
+
+  it("un lieu-période n'a que l'explorateur, qui se relit", () => {
+    const a = adresseDeLaSelection({ ...selectionParDefaut({ type: "lieu-période", id: 6 }), rendu: "graphe" });
+    expect(a).toBe("/explorer?centre=lieu-période:6&rendu=graphe");
+    expect(lireCentre(new URL(`http://x.test${a}`).searchParams.get("centre"))).toEqual({ type: "lieu-période", id: 6 });
+  });
+
+  it("aucun objet non public dans une adresse : ni pour un visiteur, ni pour l'administration ; P et N pour elle seule", () => {
+    const nonPublics = new Set(["plante:8", "molécule:3", "plante:12"]);
+    const s: Selection = { ...complete, sigles: ["V", "P"], epingles: [...complete.epingles, { type: "document", id: 5 }] };
+    for (const admin of [false, true]) {
+      const q = ecrireSelection(s, "", { admin, nonPublics });
+      for (const interdit of ["plante:8", "plante:12", "document", "molécule|molécule:3"]) expect(q, interdit).not.toContain(interdit);
+      expect(q).not.toContain("cmp=");
+      expect(q.includes("sig=V,P")).toBe(admin);
+    }
+    expect(ecrireSelection(s)).not.toContain("document");
+  });
+
+  it("la comparaison suit vers une plante, une molécule, un article ; jamais vers un énoncé ni un lieu-période", () => {
+    const vers = (type: Selection["centre"]["type"], s = complete) => selectionDArrivee(s, { type, id: 3 }, CLES_DES_CATEGORIES);
+    for (const t of ["plante", "molécule", "article"] as const) expect(vers(t).comparaison, t).toEqual(complete.comparaison);
+    for (const t of ["énoncé", "lieu-période"] as const) expect(vers(t).comparaison, t).toBeNull();
+    expect(vers("molécule").fiche).toBe(7);
+    expect(vers("article").fiche).toBeNull();
+  });
+
   it("la demande au serveur ne porte ni rendu, ni lecture, ni épingles", () => {
-    expect(Object.keys(demandeDeLaSelection(complete)).sort()).toEqual(["categories", "centre", "depuis", "developper", "limite", "profondeur", "sigles"]);
+    expect(Object.keys(demandeDeLaSelection(complete)).sort()).toEqual(["categories", "centre", "depuis", "developper", "fiche", "limite", "profondeur", "sigles"]);
   });
 });
 
@@ -135,7 +174,7 @@ describe("les types d'objet et les catégories", () => {
   });
 
   it("les deux sens de « matière » sont distingués", () => {
-    expect(libelleDUnObjet("matière")).toBe("matière première");
+    expect(libelleDUnObjet("matière")).toBe("préparation");
     expect(libelleDUnObjet("plante", 1, "matière")).toBe("matière (fiche plante)");
     expect(libelleDUnObjet("plante", 2)).toBe("plantes");
   });

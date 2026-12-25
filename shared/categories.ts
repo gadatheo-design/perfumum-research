@@ -13,6 +13,7 @@ import { ECHELLES, type Echelle } from "./dessin/teintes";
 import type { TypeDeCentre } from "./dessin/spec";
 import type { CategoriesParCentre } from "./exploration";
 import { echelleDuType } from "./objets";
+import { ABSENCE_D_UN_COUPLE } from "./phrases";
 import { ORDRE_DES_RELATIONS, libelleDuGroupe, type Sens } from "./relations";
 
 export interface Categorie {
@@ -27,6 +28,8 @@ export interface Categorie {
   temoins?: true;
   /** Montrée à l'administration seulement. */
   administration?: true;
+  /** Montrée seulement quand l'on vient d'une fiche plante (Selection.fiche). */
+  avecFiche?: true;
 }
 
 const REGLE_DE_LA_VUE = "Un lien de la base, lu dans la vue des relations ; son sigle dit d'où il vient.";
@@ -54,9 +57,10 @@ const plante: Categorie[] = [
     const temoins = l.cle === "traite_de:entrant:article";
     return {
       cle: l.cle,
-      libelle: l.libelle,
+      // Le mot « matière » est gardé pour une fiche plante de cette nature : une ligne de raw_materials est une préparation.
+      libelle: l.cle === "issue_de:entrant:matière" ? "Préparations qui en sont issues" : l.cle === "recettes_par_matiere" ? "Recettes qui emploient une de ses préparations" : l.libelle,
       regle: l.regle,
-      absence: l.absence || (temoins ? "aucun article" : ""),
+      absence: (l.cle === "issue_de:entrant:matière" ? "aucune préparation" : l.absence) || (temoins ? "aucun article" : ""),
       genre: l.genre === "liste" ? "liste" : "marques",
       echelle: temoins ? null : (l.echelle as Echelle),
       ...(l.calculee ? { calculee: true as const } : {}),
@@ -66,6 +70,7 @@ const plante: Categorie[] = [
   enonces,
 ].sort((a, b) => rangDeLaRelation(a.cle) - rangDeLaRelation(b.cle));
 
+const REGLE_DES_COUPLES = "Une notice reliée à un couple plante–molécule (automatique : L ; validé : V) ; les détails nomment la fiche plante du couple et son niveau.";
 const molecule: Categorie[] = [
   deLaVue("contient:entrant:plante", "aucune plante"),
   deLaVue("contient:entrant:recette", "aucune recette"),
@@ -75,6 +80,8 @@ const molecule: Categorie[] = [
   deLaVue("synergie:sortant:molécule", "aucune synergie"),
   deLaVue("interaction:sortant:molécule", "aucune interaction"),
   deLaVue("traite_de:entrant:article", "aucun article", { temoins: true }),
+  categorieDe("notices_du_couple", "Notices reliées au couple", null, { avecFiche: true, regle: REGLE_DES_COUPLES, absence: ABSENCE_D_UN_COUPLE }),
+  categorieDe("notices_d_un_autre_couple", "Notices reliées à un couple de cette molécule", null, { regle: REGLE_DES_COUPLES, absence: "aucune notice reliée à un couple" }),
   enonces,
   deLaVue("mentionne:entrant:rareté", "aucune mention", { administration: true }),
   categorieDe("odeur_decrite", "Odeur décrite dans un catalogue importé", "corps", {
@@ -91,7 +98,7 @@ const article: Categorie[] = [
   deLaVue("traite_de:sortant:plante", "aucune plante"),
   deLaVue("traite_de:sortant:molécule", "aucune molécule"),
   deLaVue("traite_de:sortant:recette", "aucune recette"),
-  deLaVue("traite_de:sortant:matière", "aucune matière première"),
+  deLaVue("traite_de:sortant:matière", "aucune préparation", { libelle: "Préparations dont il traite" }),
   deLaVue("cite:sortant:article", "aucun article cité"),
   deLaVue("cite:entrant:article", "aucun article ne le cite"),
   deLaVue("s_appuie_sur:entrant:énoncé", "aucun énoncé", { regle: "Un énoncé qui s'appuie sur cet article, noté par l'auteur (N) ; la catégorie suit sa pastille, pas les sigles." }),
@@ -125,11 +132,15 @@ const enonce: Categorie[] = [
   categorieDe("meme_objet_relie", "Énoncés au même objet relié", null, { calculee: true, regle: "Calculé, jamais enregistré : l'objet relié à la même fiche.", absence: "aucun autre énoncé" }),
 ];
 
-export const CATEGORIES: Readonly<Record<TypeDeCentre, readonly Categorie[]>> = { plante, "molécule": molecule, article, "énoncé": enonce };
+/** Un lieu-période, sans page : les énoncés dont un pont le vise, rien d'autre. */
+const lieu: Categorie[] = [{ ...enonces, regle: "Un énoncé dont un pont vise ce lieu-période ; le sigle est celui du pont (accepté : V ; proposé : P, administration seulement)." }];
+
+export const CATEGORIES: Readonly<Record<TypeDeCentre, readonly Categorie[]>> = { plante, "molécule": molecule, article, "énoncé": enonce, "lieu-période": lieu };
 
 export const CLES_DES_CATEGORIES: CategoriesParCentre = {
   plante: plante.map(c => c.cle),
   "molécule": molecule.map(c => c.cle),
   article: article.map(c => c.cle),
   "énoncé": enonce.map(c => c.cle),
+  "lieu-période": lieu.map(c => c.cle),
 };

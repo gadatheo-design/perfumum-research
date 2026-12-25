@@ -82,6 +82,9 @@ function vignette(spec: SpecRelations, lecture: LectureDesRelations, prefixe: st
   );
 }
 
+/** Au survol : la phrase de lecture, puis ses témoins. */
+const titreDansLeGraphe = (ml: MarqueLue): string => (ml.marque.phrase && ml.appui ? `${ml.marque.phrase} — ${pluriel(ml.temoins.length, "témoin")}` : titreDeMarque(ml));
+
 interface Repere {
   x: number;
   y: number;
@@ -145,7 +148,7 @@ function corpsDuGraphe(spec: SpecRelations, lecture: LectureDesRelations, cote: 
       reperes.set(p.ml.marque.cle, { x, y, ml: p.ml });
       dessus.push(
         `<g data-marque="${echapper(p.ml.marque.cle)}"${p.ml.appui ? "" : ' data-sans-appui="1"'}>` +
-          `<title>${echapper(titreDeMarque(p.ml))}</title>` +
+          `<title>${echapper(titreDansLeGraphe(p.ml))}</title>` +
           element("line", { x1: x0, y1: y0, x2: xb, y2: yb, class: "trait", style: `${trait};opacity:0.4;pointer-events:none` }) +
           element("circle", { cx: x, cy: y, r: Math.max(rayon, Math.min(6, (pas * rm) / 2)), class: "clic", style: "fill:transparent;stroke:none" }) +
           element("circle", { cx: x, cy: y, r: rayon, class: "marque", style: corps }) +
