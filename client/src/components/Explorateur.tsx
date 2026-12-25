@@ -1,0 +1,751 @@
+/**
+ * Lot X1 : « Explorer les relations », sur les fiches plante, molécule, article et énoncé, et en plein
+ * écran (/explorer).
+ *
+ * L'adresse de la page est la seule source de la sélection (shared/exploration.ts) : chaque réglage la
+ * réécrit (replaceState), un changement de rendu ou de centre y ajoute un pas (pushState) ; la charger
+ * rend la même vue. Une seule spécification (relations.sousGraphe) et une seule lecture (shared/dessin/)
+ * servent la liste, le graphe, la frise et le portrait : ils comptent pareil.
+ *
+ * La requête part quand la section approche de l'écran, ou tout de suite si l'adresse porte une
+ * sélection : une fiche ouverte pour autre chose ne la paie pas. Aucune écriture.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useSearch } from "wouter";
+import { keepPreviousData } from "@tanstack/react-query";
+import { Download, Eye, EyeOff, Loader2, Maximize2, Pin, PinOff, RotateCcw, Undo2, Waypoints } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { DessinSvg, pluriel, telecharger, useLargeur, variablesResolues } from "@/components/DessinSvg";
+import { FilDEnquete } from "@/components/FilDEnquete";
+import { ListeDesTemoins } from "@/components/ListeDesTemoins";
+import { Portrait } from "@/components/PortraitCinqEchelles";
+import { SigleProvenance } from "@/components/SigleProvenance";
+import { changerLEnquete, lireLEnquete, useEnquete } from "@/lib/enquete";
+import { ouvrirOrigine, ouvrirPourquoi } from "@/lib/voletsDesLiens";
+import { CLES_DES_CATEGORIES } from "@shared/categories";
+import {
+  MARQUES_DE_RELATION_MAX,
+  PHRASE_DU_RETRAIT,
+  ajouterUnePage,
+  appliquer,
+  apresRetraitDesRelations,
+  descriptionDuGraphe,
+  dessinerFrise,
+  dessinerGraphe,
+  empreinteAfficheeDe,
+  estAtteintEtabli,
+  exporterSvg,
+  lireRelations,
+  portraitDesRelations,
+  reafficher,
+  sigleEnToutesLettres,
+  toutReafficher,
+  type ApresRetraitDesRelations,
+  type Commande,
+  type EtatDeLecture,
+  type GroupeDeRelationsLu,
+  type MarqueLue,
+  type SpecRelations,
+  type TypeDeCentre,
+} from "@shared/dessin";
+import { empiler, epingler, estEpingle, suivre, type ObjetDeLEnquete } from "@shared/enquete";
+import {
+  RELATIONS_A_SUIVRE,
+  SIGLES_DE_L_ADMINISTRATION,
+  SIGLES_PAR_DEFAUT,
+  adresseDeLaSelection,
+  basculerCategorie,
+  dateValide,
+  demandeDeLaSelection,
+  ecrireSelection,
+  estUnCentre,
+  exporterExploration,
+  lireSelection,
+  nomDuFichierDExploration,
+  selectionDArrivee,
+  typeDeLaCle,
+  type Rendu,
+  type Selection,
+} from "@shared/exploration";
+import { adresseDUnObjet, libelleDUnObjet } from "@shared/objets";
+import { STATUT_DE_PROVENANCE, type Provenance } from "@shared/provenance";
+import { libelleDuGroupe, type Sens } from "@shared/relations";
+
+const NOM_DU_RENDU: Record<Rendu, string> = { liste: "Liste", graphe: "Graphe", frise: "Frise", portrait: "Portrait" };
+/** Marques montrées d'abord dans chaque catégorie de la liste. */
+const PREMIERES = 12;
+/** Une catégorie vide : hachurée, comme dans la figure. */
+const HACHURES = "bg-[repeating-linear-gradient(45deg,transparent_0_4px,var(--border)_4px_5px)]";
+
+interface Ouvrable {
+  type: string;
+  id: number | string;
+  nom: string;
+  adresse: string | null;
+}
+
+/** La sélection lue dans l'adresse, et de quoi la réécrire. L'historique des commandes reste dans la page. */
+function useSelection(centre: Selection["centre"], pleinEcran: boolean) {
+  useSearch(); // la page se relit quand l'adresse change (réglage, retour, avance)
+  const requete = window.location.search;
+  const [pas, setPas] = useState<{ requete: string; historique: EtatDeLecture["historique"] }>({ requete, historique: [] });
+  const { type, id } = centre;
+  const selection = useMemo(() => {
+    const s = lireSelection(requete, { type, id });
+    if (pas.requete === requete) s.lecture.historique = pas.historique;
+    return s;
+  }, [requete, type, id, pas]);
+  const changer = useCallback(
+    (s: Selection, nouveauPas = false) => {
+      const q = ecrireSelection(s, window.location.search);
+      const complete = pleinEcran ? `centre=${type}:${id}${q ? `&${q}` : ""}` : q;
+      const adresse = `${window.location.pathname}${complete ? `?${complete}` : ""}${window.location.hash}`;
+      window.history[nouveauPas ? "pushState" : "replaceState"](window.history.state, "", adresse);
+      setPas({ requete: window.location.search, historique: s.lecture.historique });
+    },
+    [pleinEcran, type, id]
+  );
+  return { selection, changer };
+}
+
+/** Vrai dès que l'élément approche de l'écran. */
+function useApproche(ref: React.RefObject<HTMLElement | null>, deja: boolean): boolean {
+  const [vu, setVu] = useState(deja);
+  useEffect(() => {
+    if (vu || !ref.current) return;
+    const obs = new IntersectionObserver(e => e.some(x => x.isIntersecting) && setVu(true), { rootMargin: "300px" });
+    obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, [vu, ref]);
+  return vu || deja;
+}
+
+export function Explorateur({ type, id, pleinEcran = false }: { type: TypeDeCentre; id: number; pleinEcran?: boolean }) {
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  return <Section key={`${type}:${id}`} type={type} id={id} pleinEcran={pleinEcran} />;
+}
+
+function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; pleinEcran: boolean }) {
+  const { user } = useAuth();
+  const admin = user?.role === "admin";
+  const cadre = useRef<HTMLElement | null>(null);
+  const centre = useMemo(() => ({ type, id }), [type, id]);
+  const { selection, changer } = useSelection(centre, pleinEcran);
+  const proche = useApproche(cadre, pleinEcran || ecrireSelection(selection) !== "");
+  const demande = useMemo(() => demandeDeLaSelection(selection), [selection]);
+  const cleDeLaDemande = JSON.stringify([demande, admin]);
+  const lue = trpc.relations.sousGraphe.useQuery(demande, { enabled: proche, retry: false, staleTime: 5 * 60_000, refetchOnWindowFocus: false, placeholderData: keepPreviousData });
+
+  // Les pages suivantes d'une catégorie, pour cette demande seulement.
+  const utils = trpc.useUtils();
+  const [suites, setSuites] = useState<{ demande: string; pages: Array<{ cle: string; page: SpecRelations }> }>({ demande: "", pages: [] });
+  const spec = useMemo(() => {
+    const s = lue.data as SpecRelations | undefined;
+    if (!s) return null;
+    return suites.demande === cleDeLaDemande && !lue.isPlaceholderData ? suites.pages.reduce((r, p) => ajouterUnePage(r, p.page, p.cle), s) : s;
+  }, [lue.data, lue.isPlaceholderData, suites, cleDeLaDemande]);
+  const chargerLaSuite = async (cle: string, offset: number) => {
+    const page = (await utils.relations.sousGraphe.fetch({ ...demande, categories: [cle], profondeur: 1, developper: null, limite: MARQUES_DE_RELATION_MAX, offset })) as SpecRelations;
+    setSuites(x => {
+      const pages = x.demande === cleDeLaDemande ? x.pages : [];
+      return pages.some(p => p.cle === cle && p.page.groupes.find(g => g.cle === cle)?.offset === offset) ? x : { demande: cleDeLaDemande, pages: [...pages, { cle, page }] };
+    });
+  };
+
+  // Une fiche masquée pour un visiteur : rien, comme les autres sections.
+  if (lue.error?.data?.code === "NOT_FOUND") return pleinEcran ? <p className="text-muted-foreground">Cet objet n'existe pas, ou n'est pas public.</p> : null;
+  return (
+    <section ref={cadre} id="explorer-les-relations" className="rounded-lg border bg-card p-4 md:p-6 my-6 space-y-4 scroll-mt-20" aria-labelledby="explorateur-titre" data-explorateur={`${type}:${id}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 id="explorateur-titre" className="text-lg font-semibold flex items-center gap-2">
+            <Waypoints className="h-5 w-5" aria-hidden="true" /> Explorer les relations
+          </h2>
+          <p className="text-sm text-muted-foreground">Choisissez ce que vous regardez et sous quelle forme. L'adresse de la page garde votre vue.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <FilDEnquete surChangementDesEpingles={e => changer({ ...selection, epingles: e.map(x => ({ type: x.type, id: x.id })) })} />
+          {!pleinEcran && (
+            <Link href={adresseDeLaSelection(selection, true)} className="text-sm text-primary hover:underline inline-flex items-center gap-1" data-plein-ecran>
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" /> Plein écran
+            </Link>
+          )}
+        </div>
+      </div>
+      {lue.error ? (
+        <p className="text-sm text-muted-foreground">Les relations ne peuvent pas être lues pour l'instant.</p>
+      ) : spec ? (
+        <Vue spec={spec} selection={selection} changer={changer} admin={admin} pleinEcran={pleinEcran} attente={lue.isPlaceholderData} chargerLaSuite={chargerLaSuite} />
+      ) : (
+        <p className="text-sm text-muted-foreground flex items-center gap-2">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Lecture des relations…
+        </p>
+      )}
+    </section>
+  );
+}
+
+interface ProprietesDeLaVue {
+  spec: SpecRelations;
+  selection: Selection;
+  changer: (s: Selection, nouveauPas?: boolean) => void;
+  admin: boolean;
+  pleinEcran: boolean;
+  attente: boolean;
+  chargerLaSuite: (cle: string, offset: number) => Promise<void>;
+}
+
+function Vue({ spec, selection, changer, admin, pleinEcran, attente, chargerLaSuite }: ProprietesDeLaVue) {
+  const [, naviguer] = useLocation();
+  const enquete = useEnquete();
+  const zone = useRef<HTMLDivElement | null>(null);
+  const liste = useRef<HTMLDivElement | null>(null);
+  const largeur = useLargeur(zone);
+  const [retrait, setRetrait] = useState<ApresRetraitDesRelations | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [touchee, setTouchee] = useState<string | null>(null);
+  const [depliees, setDepliees] = useState<Record<string, number>>({});
+  const [enListe, setEnListe] = useState(false);
+
+  const etat = selection.lecture;
+  const lecture = useMemo(() => lireRelations(spec, etat), [spec, etat]);
+  const marques = useMemo(() => new Map(lecture.groupes.flatMap(g => g.marques.map(m => [m.marque.cle, { m, g }] as const))), [lecture]);
+  const temoins = useMemo(() => new Map(spec.temoins.map(t => [t.id, t])), [spec]);
+  const portrait = useMemo(() => (selection.rendu === "portrait" ? portraitDesRelations(spec) : null), [selection.rendu, spec]);
+  const dessin = useMemo(() => {
+    if (selection.rendu === "graphe") return dessinerGraphe(spec, { nom: "figure", largeur: Math.min(largeur, pleinEcran ? 960 : 720) }, etat);
+    if (selection.rendu === "frise") return dessinerFrise(spec, Math.min(largeur, 720), etat);
+    return null;
+  }, [selection.rendu, spec, etat, largeur, pleinEcran]);
+
+  const sigles = useMemo(() => (Object.keys(lecture.parSigle) as Provenance[]).sort(), [lecture]);
+  const ici: ObjetDeLEnquete = { type: spec.centre.type, id: spec.centre.id, nom: spec.centre.nom, adresse: adresseDeLaSelection(selection, pleinEcran) };
+  // L'étape en cours du fil suit les réglages de la vue ; les épingles d'une adresse partagée rejoignent le tiroir.
+  const cleDesSigles = sigles.join();
+  useEffect(() => changerLEnquete(e => suivre(e, ici, sigles)), [ici.adresse, ici.nom, cleDesSigles]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    for (const x of selection.epingles) {
+      const adresse = adresseDUnObjet(x.type, x.id);
+      if (adresse) changerLEnquete(e => epingler(e, { ...x, nom: `${libelleDUnObjet(x.type)} ${x.id}`, adresse }));
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ——— Les commandes de lecture ———
+
+  const lire = (lectureSuivante: EtatDeLecture, s = selection) => changer({ ...s, lecture: lectureSuivante });
+  function commander(commande: Commande) {
+    const suivant = appliquer(spec, etat, commande);
+    if (suivant === etat) return;
+    lire(suivant);
+    if (commande.action === "exclure" || commande.action === "reinclure") {
+      setRetrait(apresRetraitDesRelations(spec, lecture, lireRelations(spec, suivant)));
+      setMessage(null);
+    } else setMessage(commande.action === "masquer" ? "Masqué : aucun compte ne change." : "Démasqué.");
+  }
+  function annuler() {
+    const r = reafficher(spec, etat);
+    if (r.identique === null) return;
+    lire(r.etat);
+    setRetrait(null);
+    setMessage(`Lecture précédente rétablie : empreinte ${r.identique ? "identique" : "différente"} (${empreinteAfficheeDe(spec, r.etat)}).`);
+  }
+  function toutAnnuler() {
+    const premier = toutReafficher(spec);
+    lire(premier);
+    setRetrait(null);
+    setMessage(`Première lecture rétablie (empreinte ${empreinteAfficheeDe(spec, premier)}).`);
+  }
+  const touche = [...etat.masques.marques, ...etat.masques.groupes, ...etat.masques.temoins, ...etat.exclus.temoins, ...etat.exclus.sigles].length > 0 || spec.regles.couchesCalculees.some(c => !etat.exclus.couches.includes(c));
+
+  // ——— Ouvrir, épingler, d'où vient-elle ———
+
+  /** La vue de l'objet ouvert : même sélection, autant que son type le permet ; sinon sa page. */
+  const adresseDArrivee = (o: Ouvrable): string | null =>
+    estUnCentre(o.type) && typeof o.id === "number" && o.adresse ? adresseDeLaSelection(selectionDArrivee(selection, { type: o.type, id: o.id }, CLES_DES_CATEGORIES), pleinEcran) : o.adresse;
+  function ouvrir(o: Ouvrable) {
+    const adresse = adresseDArrivee(o);
+    if (!adresse) return;
+    const heure = new Date().toISOString();
+    changerLEnquete(e => empiler(e, { ...ici, heure: e.etapes.at(-1)?.type === ici.type && e.etapes.at(-1)?.id === ici.id ? e.etapes.at(-1)!.heure : heure, sigles }, { type: o.type, id: o.id, nom: o.nom, adresse, heure, sigles: [] }));
+    naviguer(adresse);
+  }
+  function basculerEpingle(o: Ouvrable) {
+    const adresse = o.type === ici.type && o.id === ici.id ? ici.adresse : adresseDArrivee(o);
+    if (!adresse) return;
+    changerLEnquete(e => (estEpingle(e, o) ? { ...e, epingles: e.epingles.filter(x => !(x.type === o.type && String(x.id) === String(o.id))) } : epingler(e, { type: o.type, id: o.id, nom: o.nom, adresse })));
+    changer({ ...selection, epingles: lireLEnquete().epingles.map(x => ({ type: x.type, id: x.id })) });
+  }
+  function dOuVientElle(cle: string, retour: HTMLElement | null) {
+    const trouve = marques.get(cle);
+    if (!trouve) return;
+    const { m, g } = trouve;
+    const x = m.marque;
+    setTouchee(cle);
+    if (x.dansLaVue) return ouvrirPourquoi({ a: { type: spec.centre.type, id: spec.centre.id }, b: { type: x.type, id: Number(x.id) }, contexte: { groupe: g.groupe.libelle, objet: x.nom }, retour });
+    ouvrirOrigine({
+      contexte: { fiche: spec.centre.nom, groupe: g.groupe.libelle, regle: g.groupe.regle },
+      marque: { type: x.type, nom: x.nom, adresse: x.adresse, sigle: x.sigle, details: x.details, origine: x.origine },
+      lignes: m.lignes.map(l => {
+        const t = l.temoin !== null ? temoins.get(l.temoin) : undefined;
+        return { table: l.table, ligne: l.ligne, provenance: l.provenance, temoin: t ? { id: t.id, titre: t.titre, annee: t.annee, adresse: t.adresse } : null };
+      }),
+      retour,
+    });
+  }
+  function montrerLaListe(cle: string) {
+    setEnListe(true);
+    setDepliees(d => ({ ...d, [cle]: Infinity }));
+    requestAnimationFrame(() => requestAnimationFrame(() => [...(liste.current?.querySelectorAll("[data-categorie]") ?? [])].find(x => x.getAttribute("data-categorie") === cle)?.scrollIntoView({ block: "nearest" })));
+  }
+  function surLeDessin(e: React.MouseEvent<HTMLDivElement>) {
+    const cible = e.target as Element;
+    const lireAttribut = (nom: string) => cible.closest(`[${nom}]`)?.getAttribute(nom) ?? null;
+    const temoin = lireAttribut("data-adresse");
+    if (temoin) return naviguer(temoin);
+    const marque = lireAttribut("data-marque");
+    if (marque) return dOuVientElle(marque, zone.current);
+    const second = lireAttribut("data-second");
+    if (second) return montrerLaListe("second");
+    const groupe = lireAttribut("data-autres") ?? lireAttribut("data-groupe-du-graphe");
+    if (groupe) montrerLaListe(groupe);
+  }
+
+  const exporterLaPlanche = () => telecharger(nomDuFichierDExploration(spec, "svg"), "image/svg+xml", exporterSvg(dessinerGraphe(spec, "planche", etat), variablesResolues()));
+  const exporterLeJson = () => telecharger(nomDuFichierDExploration(spec, "json"), "application/json", exporterExploration(spec, selection));
+
+  const boutons = (o: Ouvrable) => <BoutonsDUnObjet objet={o} epingle={estEpingle(enquete, o)} ouvrir={ouvrir} epingler={basculerEpingle} />;
+  const laListe = <ListeDesRelations {...{ lecture: lecture.groupes, spec, depliees, setDepliees, commander, dOuVientElle, chargerLaSuite, boutons }} reference={liste} seule={cle => changer({ ...selection, categories: [cle] })} />;
+  const choisie = touchee ? marques.get(touchee) : undefined;
+  const masquees = lecture.masquees;
+
+  return (
+    <div className={`space-y-4 ${attente ? "opacity-60" : ""}`} aria-busy={attente}>
+      <Reglages {...{ spec, selection, changer, admin, commander }} />
+
+      <p className="text-xs text-muted-foreground" data-comptes-de-l-explorateur>
+        {descriptionDuGraphe(lecture)}
+        {lecture.sansAppui > 0 && ` · ${pluriel(lecture.sansAppui, "marque")} sans appui dans cette lecture`}
+        {masquees > 0 && ` · ${pluriel(masquees, "masquée")}, ${masquees > 1 ? "comptées" : "comptée"}`} · empreinte <span data-empreinte>{empreinteAfficheeDe(spec, etat)}</span>
+      </p>
+
+      <div ref={zone} tabIndex={-1} className="outline-none">
+        {selection.rendu === "liste" && laListe}
+        {dessin && (
+          <div
+            className={`mx-auto w-full ${selection.rendu === "graphe" && pleinEcran ? "max-w-[960px]" : "max-w-[720px]"} [&_[data-marque]]:cursor-pointer [&_[data-autres]]:cursor-pointer [&_[data-second]]:cursor-pointer [&_[data-groupe-du-graphe]]:cursor-pointer [&_[data-temoin]]:cursor-pointer`}
+            onClick={surLeDessin}
+          >
+            <DessinSvg svg={dessin} etiquette={`explorateur-${selection.rendu}`} />
+          </div>
+        )}
+        {portrait && <Portrait spec={portrait} admin={admin} lie={{ etat, changer: lire }} />}
+      </div>
+
+      {selection.rendu === "graphe" && choisie && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border p-2 text-sm" data-marque-touchee={choisie.m.marque.cle}>
+          <SigleProvenance provenance={choisie.m.sigle ?? choisie.m.marque.sigle} />
+          <span className="font-medium">{choisie.m.marque.nom}</span>
+          <span className="text-xs text-muted-foreground">{choisie.g.groupe.libelle}</span>
+          <span className="ml-auto flex flex-wrap gap-1">{boutons(choisie.m.marque)}</span>
+        </div>
+      )}
+      {selection.rendu === "graphe" && (
+        <details open={enListe} onToggle={e => setEnListe(e.currentTarget.open)} className="text-sm">
+          <summary className="cursor-pointer" data-graphe-en-liste>
+            Le même graphe, en liste
+          </summary>
+          {enListe && <div className="mt-3">{laListe}</div>}
+        </details>
+      )}
+
+      {selection.rendu !== "portrait" && (
+        <>
+          <ListeDesTemoins temoins={lecture.temoins} commander={commander} />
+          <div className="space-y-2" data-commandes-de-l-explorateur>
+            <div className="flex flex-wrap items-center gap-2">
+              {spec.lignes.length > 0 &&
+                ([...new Set(spec.lignes.map(l => l.provenance))].filter(s => s !== "D").sort() as Provenance[]).map(s => {
+                  const exclu = etat.exclus.sigles.includes(s);
+                  return (
+                    <Button key={s} type="button" size="sm" variant={exclu ? "default" : "outline"} className="h-8 text-xs" onClick={() => commander({ action: exclu ? "reinclure" : "exclure", cible: { genre: "sigle", sigle: s } })}>
+                      {exclu ? "réinclure" : "exclure du calcul"} les lignes {s}
+                    </Button>
+                  );
+                })}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button type="button" size="sm" variant="outline" className="h-8" onClick={annuler} disabled={!etat.historique.length} data-reafficher>
+                <Undo2 className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> Réafficher
+              </Button>
+              <Button type="button" size="sm" variant="ghost" className="h-8" onClick={toutAnnuler} disabled={!touche}>
+                <RotateCcw className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> Tout réafficher
+              </Button>
+              <span className="flex-1" />
+              {boutons({ ...spec.centre, adresse: null })}
+              <Button type="button" size="sm" variant="outline" className="h-8" onClick={exporterLaPlanche} data-exporter="svg">
+                <Download className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> SVG
+              </Button>
+              <Button type="button" size="sm" variant="outline" className="h-8" onClick={exporterLeJson} data-exporter="json">
+                <Download className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> JSON
+              </Button>
+            </div>
+            {message && (
+              <p className="text-sm" role="status" data-message-de-l-explorateur>
+                {message}
+              </p>
+            )}
+          </div>
+          {retrait && <ApresRetraitEnClair retrait={retrait} />}
+        </>
+      )}
+
+      {(spec.regles.plafonds.length > 0 || spec.regles.sansDate.length > 0) && (
+        <p className="text-xs text-muted-foreground">
+          {spec.regles.plafonds.join(" ")}
+          {spec.regles.sansDate.length > 0 && ` Tables sans date, gardées entières : ${spec.regles.sansDate.join(", ")}.`}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function BoutonsDUnObjet({ objet, epingle, ouvrir, epingler: basculer }: { objet: Ouvrable; epingle: boolean; ouvrir: (o: Ouvrable) => void; epingler: (o: Ouvrable) => void }) {
+  const centre = objet.adresse === null && estUnCentre(objet.type);
+  if (objet.adresse === null && !centre) return null;
+  return (
+    <>
+      {objet.adresse !== null && (
+        <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" aria-label={`Ouvrir ${objet.nom}`} data-ouvrir={`${objet.type}:${objet.id}`} onClick={() => ouvrir(objet)}>
+          ouvrir
+        </Button>
+      )}
+      <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" aria-pressed={epingle} aria-label={`${epingle ? "Retirer l'épingle" : "Épingler"} ${objet.nom}`} data-epingler={`${objet.type}:${objet.id}`} onClick={() => basculer(objet)}>
+        {epingle ? <PinOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Pin className="h-3.5 w-3.5" aria-hidden="true" />}
+        {centre && <span className="ml-1">{epingle ? "épinglée" : "épingler cette fiche"}</span>}
+      </Button>
+    </>
+  );
+}
+
+// ——— La sélection ———
+
+function Reglages({ spec, selection, changer, admin, commander }: Pick<ProprietesDeLaVue, "spec" | "selection" | "changer" | "admin"> & { commander: (c: Commande) => void }) {
+  const cles = spec.groupes.map(g => g.cle);
+  const rendus: Rendu[] = selection.centre.type === "plante" ? ["liste", "graphe", "frise", "portrait"] : ["liste", "graphe", "frise"];
+  const sigles = [...SIGLES_PAR_DEFAUT, ...(admin ? SIGLES_DE_L_ADMINISTRATION : [])];
+
+  /** Une couche calculée : sa pastille l'allume et l'éteint. */
+  const couche = (cle: string) => {
+    const eteinte = selection.lecture.exclus.couches.includes(cle);
+    if (eteinte && selection.categories.length && !selection.categories.includes(cle)) {
+      const couches = selection.lecture.exclus.couches.filter(c => c !== cle);
+      return changer({ ...selection, categories: [...selection.categories, cle], lecture: { ...selection.lecture, exclus: { ...selection.lecture.exclus, couches } } });
+    }
+    commander({ action: eteinte ? "reinclure" : "exclure", cible: { genre: "couche", cle } });
+  };
+
+  // Les catégories dont les marques se développent, et les relations à suivre depuis leur type.
+  const aSuivre = spec.groupes.flatMap(g => {
+    const type = g.marques[0]?.type ?? typeDeLaCle(g.cle);
+    return g.genre === "marques" && !g.calculee && g.total > 0 && RELATIONS_A_SUIVRE[type] ? RELATIONS_A_SUIVRE[type].map(relation => ({ categorie: g.cle, relation, libelle: `${g.libelle} › ${enClair(relation)}` })) : [];
+  });
+  const valeur = selection.developper ? `${selection.developper.categorie}>${selection.developper.relation}` : "";
+  const profondeur = (p: 1 | 2) => {
+    const premiere = selection.developper ?? (aSuivre[0] ? { categorie: aSuivre[0].categorie, relation: aSuivre[0].relation } : null);
+    changer({ ...selection, profondeur: p, developper: p === 2 ? premiere : null });
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="La forme de la vue">
+        {rendus.map(r => (
+          <Button key={r} type="button" size="sm" variant={selection.rendu === r ? "default" : "outline"} className="h-8" aria-pressed={selection.rendu === r} data-rendu={r} onClick={() => selection.rendu !== r && changer({ ...selection, rendu: r }, true)}>
+            {NOM_DU_RENDU[r]}
+          </Button>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Les catégories de relations">
+        {spec.groupes.map(g => {
+          const total = g.genre === "liste" ? (g.liste?.total ?? 0) : g.total;
+          const allumee = g.calculee ? g.choisi && !selection.lecture.exclus.couches.includes(g.cle) : g.choisi;
+          return (
+            <button
+              key={g.cle}
+              type="button"
+              aria-pressed={allumee}
+              title={total ? g.regle : g.absence || g.libelle}
+              data-pastille={g.cle}
+              onClick={() => (g.calculee ? couche(g.cle) : changer(basculerCategorie(selection, cles, g.cle)))}
+              className={`rounded-full border px-2.5 py-1 text-xs text-left ${total ? "" : HACHURES} ${g.calculee ? "border-dashed" : ""} ${allumee ? "border-primary text-foreground" : "text-muted-foreground opacity-60"}`}
+            >
+              <span className="bg-card rounded px-0.5">
+                {total ? g.libelle : g.absence || g.libelle} · {total}
+                {g.calculee && " · calculé"}
+              </span>
+            </button>
+          );
+        })}
+        {selection.categories.length > 0 && (
+          <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" onClick={() => changer({ ...selection, categories: [] })} data-toutes-les-categories>
+            toutes les catégories
+          </Button>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-3 text-sm">
+        <fieldset className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <legend className="text-xs text-muted-foreground mb-1">D'où viennent les liens</legend>
+          {sigles.map(s => (
+            <label key={s} className="inline-flex items-center gap-1 text-xs" title={sigleEnToutesLettres(s)}>
+              <input type="checkbox" checked={selection.sigles.includes(s)} data-sigle={s} onChange={e => changer({ ...selection, sigles: e.target.checked ? [...selection.sigles, s] : selection.sigles.filter(x => x !== s) })} />
+              <span className="font-mono font-semibold">{s}</span> {STATUT_DE_PROVENANCE[s]}
+            </label>
+          ))}
+        </fieldset>
+        <label className="text-xs text-muted-foreground flex flex-col gap-1">
+          Depuis le
+          <Input type="date" className="h-8 w-40" value={selection.depuis ?? ""} data-depuis onChange={e => (e.target.value === "" || dateValide(e.target.value)) && changer({ ...selection, depuis: e.target.value || null })} />
+        </label>
+        <div className="flex flex-col gap-1 min-w-0 max-w-full">
+          <span className="text-xs text-muted-foreground">Sauts</span>
+          <div className="flex flex-wrap items-center gap-2">
+            {([1, 2] as const).map(p => (
+              <Button key={p} type="button" size="sm" variant={selection.profondeur === p ? "default" : "outline"} className="h-8" aria-pressed={selection.profondeur === p} data-profondeur={p} disabled={p === 2 && !aSuivre.length} onClick={() => profondeur(p)}>
+                {p === 1 ? "un" : "deux"}
+              </Button>
+            ))}
+            {selection.profondeur === 2 && (
+              <select
+                aria-label="La relation à suivre au second saut"
+                className="h-8 rounded-md border bg-background px-2 text-xs max-w-full"
+                value={valeur}
+                data-a-suivre
+                onChange={e => {
+                  const [categorie, relation] = e.target.value.split(">");
+                  changer({ ...selection, developper: { categorie, relation } });
+                }}
+              >
+                {!aSuivre.some(x => `${x.categorie}>${x.relation}` === valeur) && <option value={valeur}>Choisir une relation à suivre</option>}
+                {aSuivre.map(x => (
+                  <option key={`${x.categorie}>${x.relation}`} value={`${x.categorie}>${x.relation}`}>
+                    {x.libelle}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const enClair = (cle: string) => {
+  const [relation, sens] = cle.split(":");
+  return libelleDuGroupe(relation, sens as Sens, typeDeLaCle(cle));
+};
+
+// ——— La liste ———
+
+interface ProprietesDeLaListe {
+  lecture: GroupeDeRelationsLu[];
+  spec: SpecRelations;
+  depliees: Record<string, number>;
+  setDepliees: React.Dispatch<React.SetStateAction<Record<string, number>>>;
+  commander: (c: Commande) => void;
+  dOuVientElle: (cle: string, retour: HTMLElement | null) => void;
+  chargerLaSuite: (cle: string, offset: number) => Promise<void>;
+  boutons: (o: Ouvrable) => React.ReactNode;
+  seule: (cle: string) => void;
+  reference: React.RefObject<HTMLDivElement | null>;
+}
+
+function ListeDesRelations(p: ProprietesDeLaListe) {
+  const montres = p.lecture.filter(g => g.groupe.choisi && g.dessine);
+  return (
+    <div ref={p.reference} className="space-y-5" data-liste-de-l-explorateur>
+      {montres.filter(g => g.groupe.genre === "marques" && g.groupe.total > 0).map(g => <Categorie key={g.groupe.cle} g={g} {...p} />)}
+      {montres.filter(g => g.groupe.genre === "liste" && g.groupe.liste && g.groupe.liste.total > 0).map(({ groupe }) => (
+        <details key={groupe.cle} className="text-sm" data-categorie={groupe.cle}>
+          <summary className="cursor-pointer">
+            {groupe.libelle} : {groupe.liste!.phrase}
+          </summary>
+          <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            {groupe.liste!.elements.map(e => (
+              <li key={String(e.id)}>{e.adresse ? <Link href={e.adresse} className="text-primary hover:underline">{e.nom}</Link> : e.nom}</li>
+            ))}
+          </ul>
+        </details>
+      ))}
+      {!montres.some(g => g.groupe.total > 0) && <p className="text-sm text-muted-foreground">Aucune marque dans cette sélection.</p>}
+      {p.spec.second && <SecondSaut {...p} />}
+    </div>
+  );
+}
+
+function Categorie({ g, depliees, setDepliees, commander, dOuVientElle, chargerLaSuite, boutons, seule }: ProprietesDeLaListe & { g: GroupeDeRelationsLu }) {
+  const [enCours, setEnCours] = useState(false);
+  const { cle, libelle, total, nextOffset, calculee, regle } = g.groupe;
+  const montrees = g.marques.slice(0, depliees[cle] ?? PREMIERES);
+  const suite = async () => {
+    setDepliees(d => ({ ...d, [cle]: Infinity }));
+    if (montrees.length < g.marques.length || nextOffset === null) return;
+    setEnCours(true);
+    try {
+      await chargerLaSuite(cle, nextOffset);
+    } finally {
+      setEnCours(false);
+    }
+  };
+  return (
+    <section className="space-y-1.5" data-categorie={cle}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold" title={regle}>
+          {libelle}{" "}
+          <span className="font-normal text-muted-foreground">
+            ({total}
+            {calculee ? ", calculé, non établi" : ""}
+            {g.sansAppui > 0 && `, dont ${g.sansAppui} sans appui`})
+          </span>
+        </h3>
+        <span className="flex flex-wrap gap-1">
+          <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" onClick={() => seule(cle)}>
+            elle seule
+          </Button>
+          <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" onClick={() => commander({ action: g.masque ? "demasquer" : "masquer", cible: { genre: "groupe", cle } })}>
+            {g.masque ? "démasquer" : "masquer"}
+          </Button>
+        </span>
+      </div>
+      <ul className="divide-y text-sm">
+        {montrees.map(m => (
+          <LigneDeMarque key={m.marque.cle} m={m} {...{ commander, dOuVientElle, boutons }} />
+        ))}
+      </ul>
+      {(montrees.length < g.marques.length || nextOffset !== null) && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">
+            {montrees.length} affichées sur {total}
+          </span>
+          <Button type="button" size="sm" variant="outline" className="h-7 text-xs" onClick={suite} disabled={enCours} data-suite={cle}>
+            {enCours && <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" aria-hidden="true" />} Afficher la suite
+          </Button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function LigneDeMarque({ m, commander, dOuVientElle, boutons }: { m: MarqueLue } & Pick<ProprietesDeLaListe, "commander" | "dOuVientElle" | "boutons">) {
+  const x = m.marque;
+  const sigle = m.sigle ?? x.sigle;
+  const details = x.details.map(d => `${d.libelle} : ${d.valeur}`).join(" · ");
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1" data-marque-de-l-explorateur={x.cle}>
+      <SigleProvenance provenance={sigle} />
+      <button
+        type="button"
+        className={`text-left text-primary hover:underline ${m.appui ? "" : "line-through"}`}
+        title={`${x.nom} — ${libelleDUnObjet(x.type)} — ${sigleEnToutesLettres(sigle)} — ${pluriel(m.temoins.length, "témoin")} — ${x.origine.table} ${x.origine.ligne}`}
+        onClick={e => dOuVientElle(x.cle, e.currentTarget)}
+      >
+        {x.nom}
+      </button>
+      <span className="text-xs text-muted-foreground min-w-0 break-words">
+        {[m.temoins.length > 0 && pluriel(m.temoins.length, "témoin"), !m.appui && "sans appui", m.masquee && "masquée, comptée", details].filter(Boolean).join(" · ")}
+      </span>
+      <span className="ml-auto flex flex-wrap gap-1">
+        {boutons(x)}
+        <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" aria-label={`${m.masquee ? "Démasquer" : "Masquer"} ${x.nom}`} onClick={() => commander({ action: m.masquee ? "demasquer" : "masquer", cible: { genre: "marque", cle: x.cle } })}>
+          {m.masquee ? <Eye className="h-3.5 w-3.5" aria-hidden="true" /> : <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
+        </Button>
+      </span>
+    </li>
+  );
+}
+
+function SecondSaut({ spec, depliees, setDepliees, boutons, lecture }: ProprietesDeLaListe) {
+  const s = spec.second!;
+  const noms = useMemo(() => new Map(lecture.flatMap(g => g.marques.map(m => [m.marque.cle, m.marque.nom] as const))), [lecture]);
+  const montres = s.objets.slice(0, depliees.second ?? 40);
+  return (
+    <section className="space-y-1.5" data-categorie="second">
+      <h3 className="text-sm font-semibold">Second saut : {s.phrase}</h3>
+      <p className="text-xs text-muted-foreground">
+        Un compte par objet atteint, pas un lien entre eux. Les comptes sont ceux de la base : une exclusion n'y change rien.
+        {s.developpees.nombre < s.developpees.total && ` « Par » nomme les ${s.developpees.nombre} marques les plus attestées, sur ${s.developpees.total}.`}
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm border-collapse">
+          <thead>
+            <tr className="text-left text-xs text-muted-foreground border-b">
+              <th className="py-1 pr-3 font-medium">Objet atteint</th>
+              <th className="py-1 pr-3 font-medium">Combien</th>
+              <th className="py-1 pr-3 font-medium">Par</th>
+              <th className="py-1 font-medium">
+                <span className="sr-only">Ouvrir, épingler</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {montres.map(o => {
+              const par = o.via.map(v => noms.get(v.cle)).filter(Boolean);
+              return (
+                <tr key={`${o.type}:${o.id}`} className="border-b align-top" data-atteint={`${o.type}:${o.id}`}>
+                  <td className="py-1 pr-3">
+                    <SigleProvenance provenance={o.sigle} /> {o.nom}
+                    {!estAtteintEtabli(o) && <span className="text-xs text-muted-foreground"> · non établi</span>}
+                  </td>
+                  <td className="py-1 pr-3 tabular-nums">{o.n}</td>
+                  <td className="py-1 pr-3 text-xs text-muted-foreground" title={par.join(", ")}>
+                    {par.slice(0, 3).join(", ")}
+                    {o.n > Math.min(3, par.length) && "…"}
+                  </td>
+                  <td className="py-1 whitespace-nowrap">{boutons(o)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {montres.length < s.objets.length ? (
+        <Button type="button" size="sm" variant="outline" className="h-7 text-xs" onClick={() => setDepliees(d => ({ ...d, second: Infinity }))}>
+          Afficher la suite ({montres.length} sur {s.total})
+        </Button>
+      ) : (
+        s.total > s.objets.length && <p className="text-xs text-muted-foreground">Les {s.objets.length} premiers sur {s.total}.</p>
+      )}
+    </section>
+  );
+}
+
+function ApresRetraitEnClair({ retrait }: { retrait: ApresRetraitDesRelations }) {
+  return (
+    <div className="rounded-md border p-3 space-y-2 text-sm" role="status" data-apres-retrait>
+      <h3 className="font-semibold">Après retrait</h3>
+      <p className="text-muted-foreground">{PHRASE_DU_RETRAIT}</p>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        {retrait.groupes.map(g => (
+          <li key={g.cle}>
+            {g.libelle} : {g.avant} → {g.apres}
+          </li>
+        ))}
+        {!retrait.groupes.length && <li>Aucun compte de catégorie ne change.</li>}
+      </ul>
+      {retrait.touchees.length > 0 && (
+        <ul className="space-y-1 text-xs">
+          {retrait.touchees.slice(0, 40).map(t => (
+            <li key={t.marque.cle}>
+              <span className="font-medium">{t.marque.nom}</span> : {t.phrase}
+            </li>
+          ))}
+          {retrait.touchees.length > 40 && <li>Et {retrait.touchees.length - 40} autres.</li>}
+        </ul>
+      )}
+    </div>
+  );
+}

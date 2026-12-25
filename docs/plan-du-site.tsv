@@ -197,6 +197,7 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /etudes-climatiques/:id	Projet et sources	/etudes-climatiques/:id	hors-menu		Fiche d'étude climatique	données	non	
 /europeana-map	Traditions et patrimoine	/carte-europeana	menu		Carte Europeana	données	non	[H] sans en-tête du site
 /experimental-accords	Matières et formules	/accords-experimentaux	rubrique		Accords expérimentaux	approfondissement	non	aucun lien entrant
+/explorer	Projet et sources	/explorer	hors-menu		Explorateur de relations	approfondissement	non	lot X1 (25.12)
 /explorer-par-odeur	Découvrir	/explorer-par-odeur	menu		Explorer par odeur	découverte	non	entrer par la sensation
 /extraction-methods	Matières et formules	/methodes-extraction	rediriger	/methodes-extraction	Méthodes d'extraction et publications	sources	non	
 /extraction-procedes	Matières et formules	/extraction-procedes	menu		Procédés d'extraction	approfondissement	non	

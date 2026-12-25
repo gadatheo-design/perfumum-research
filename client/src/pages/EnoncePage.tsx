@@ -10,6 +10,7 @@ import { Link, useParams } from "wouter";
 import { ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ContenuDeLaCarte, useCarteEnonce } from "@/components/CarteEnonce";
+import { Explorateur } from "@/components/Explorateur";
 import { useBreadcrumbSegments } from "@/contexts/BreadcrumbContext";
 import { cleCourte } from "@shared/enonces";
 
@@ -54,6 +55,8 @@ export default function EnoncePage() {
         </p>
       </header>
       <ContenuDeLaCarte key={id} id={id} />
+      {/* Lot X1 : l'explorateur relationnel. */}
+      {carte && <Explorateur type="énoncé" id={id} />}
     </div>
   );
 }

@@ -11,7 +11,7 @@
  * session administrateur, tous, ponts candidats compris (sourcesTed.enonces.parFiche). Une plante masquée vue par un visiteur :
  * figures.portrait répond NOT_FOUND, et la section ne s'affiche pas.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Download, EyeOff, Eye, RotateCcw, Undo2, Loader2 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
@@ -19,11 +19,12 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { DessinSvg, pluriel, telecharger, useLargeur, variablesResolues } from "@/components/DessinSvg";
+import { ListeDesTemoins } from "@/components/ListeDesTemoins";
 import { SigleProvenance } from "@/components/SigleProvenance";
 import { ouvrirCarte, ouvrirOrigine, ouvrirPourquoi } from "@/lib/voletsDesLiens";
 import {
   PHRASE_DU_RETRAIT,
-  VARIABLES_DU_DESSIN,
   apresRetrait,
   appliquer,
   dessinerFrise,
@@ -50,52 +51,11 @@ import { ENONCES_PAR_PAGE_MAX } from "@shared/enonces";
 import { sansAccents } from "@shared/ordreNaturel";
 import { STATUT_DE_PROVENANCE, type Provenance } from "@shared/provenance";
 
-const LARGEUR_PAR_DEFAUT = 720;
-
-function telecharger(nom: string, type: string, contenu: string) {
-  const url = URL.createObjectURL(new Blob([contenu], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = nom;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-/** Les variables du thème, telles que la page les calcule (thème clair ou sombre). */
-function variablesResolues(): Record<string, string> {
-  const style = getComputedStyle(document.documentElement);
-  return Object.fromEntries(VARIABLES_DU_DESSIN.map(v => [v, style.getPropertyValue(v).trim()]));
-}
-
-/** La largeur du conteneur, suivie. */
-function useLargeur(ref: React.RefObject<HTMLElement | null>): number {
-  const [largeur, setLargeur] = useState(LARGEUR_PAR_DEFAUT);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const mesurer = () => setLargeur(Math.round(el.clientWidth) || LARGEUR_PAR_DEFAUT);
-    mesurer();
-    const obs = new ResizeObserver(mesurer);
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [ref]);
-  return largeur;
-}
-
-const pluriel = (k: number, un: string, plusieurs = `${un}s`) => `${k} ${k > 1 ? plusieurs : un}`;
-
 /** Une marque par sa clé, dans une lecture. */
 function indexDesMarques(lecture: Lecture): Map<string, MarqueLue & { libelleDuGroupe: string; regle: string }> {
   const m = new Map<string, MarqueLue & { libelleDuGroupe: string; regle: string }>();
   for (const c of lecture.couronnes) for (const g of c.groupes) for (const x of g.marques) m.set(x.marque.cle, { ...x, libelleDuGroupe: g.groupe.libelle, regle: g.groupe.regle });
   return m;
-}
-
-function DessinSvg({ svg, className, etiquette }: { svg: string; className?: string; etiquette?: string }) {
-  // Le SVG vient de la grammaire du site (shared/dessin/), qui échappe chaque texte.
-  return <div className={className} data-dessin={etiquette} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 export function PortraitCinqEchelles({ plantId }: { plantId: number }) {
@@ -164,9 +124,15 @@ function EnTete({ spec, admin, vignette }: { spec: SpecPortrait | null; admin: b
   );
 }
 
-function Portrait({ spec, admin }: { spec: SpecPortrait; admin: boolean }) {
+/**
+ * Le portrait d'une spécification. Sans `lie`, il tient son propre état de lecture ; dans l'explorateur (lot
+ * X1), `lie` lui donne l'état partagé et reçoit chaque changement.
+ */
+export function Portrait({ spec, admin, lie }: { spec: SpecPortrait; admin: boolean; lie?: { etat: EtatDeLecture; changer: (e: EtatDeLecture) => void } }) {
   const [, naviguer] = useLocation();
-  const [etat, setEtat] = useState<EtatDeLecture>(() => etatInitial(spec));
+  const [sien, setSien] = useState<EtatDeLecture>(() => etatInitial(spec));
+  const etat = lie?.etat ?? sien;
+  const setEtat = lie?.changer ?? setSien;
   const [retrait, setRetrait] = useState<ApresRetrait | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [couronneOuverte, setCouronneOuverte] = useState<Echelle | null>(null);
@@ -265,7 +231,7 @@ function Portrait({ spec, admin }: { spec: SpecPortrait; admin: boolean }) {
 
   return (
     <>
-      <EnTete spec={spec} admin={admin} vignette={vignette} />
+      {!lie && <EnTete spec={spec} admin={admin} vignette={vignette} />}
 
       <p className="text-xs text-muted-foreground" data-comptes-du-portrait>
         {pluriel(lecture.avecAppui, "marque")} avec appui
@@ -415,41 +381,7 @@ function Portrait({ spec, admin }: { spec: SpecPortrait; admin: boolean }) {
         <div className="w-full max-w-[720px] [&_[data-temoin]]:cursor-pointer" onClick={surLaFrise}>
           <DessinSvg svg={frise} etiquette="frise" />
         </div>
-        {spec.temoins.length > 0 && (
-          <details className="text-sm" data-liste-des-temoins>
-            <summary className="cursor-pointer">La liste des {pluriel(spec.temoins.length, "témoin")} : exclure du calcul, masquer</summary>
-            <ul className="mt-2 divide-y">
-              {lecture.temoins.map(t => (
-                <li key={t.temoin.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1" data-temoin-liste={t.temoin.id}>
-                  <span className="text-xs text-muted-foreground w-12">{t.temoin.annee ?? "s. d."}</span>
-                  <Link href={t.temoin.adresse} className={`text-primary hover:underline ${t.exclu ? "line-through" : ""}`}>
-                    {t.temoin.titre}
-                  </Link>
-                  <span className="text-xs text-muted-foreground">
-                    {pluriel(t.marques, "marque")}
-                    {t.temoin.traite && ` · en traite (${t.temoin.traite})`}
-                    {t.masque && " · masqué, compté"}
-                  </span>
-                  <span className="ml-auto flex flex-wrap gap-1">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="h-7 text-xs"
-                      data-exclure-temoin={t.temoin.id}
-                      onClick={() => commander({ action: t.exclu ? "reinclure" : "exclure", cible: { genre: "temoin", id: t.temoin.id } })}
-                    >
-                      {t.exclu ? "réinclure" : "exclure du calcul"}
-                    </Button>
-                    <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" onClick={() => commander({ action: t.masque ? "demasquer" : "masquer", cible: { genre: "temoin", id: t.temoin.id } })}>
-                      {t.masque ? "démasquer" : "masquer"}
-                    </Button>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
+        <ListeDesTemoins temoins={lecture.temoins} commander={commander} />
       </div>
 
       <div className="space-y-2" data-commandes-du-portrait>
@@ -522,7 +454,7 @@ function PanneauApresRetrait({ retrait, admin }: { retrait: ApresRetrait; admin:
         <ul className="space-y-1">
           {retrait.touchees.map(t => (
             <li key={t.marque.cle} className="text-xs">
-              <span className="font-medium">{t.marque.nom}</span> ({nomDEchelle(t.echelle)}) : {t.phrase}
+              <span className="font-medium">{t.marque.nom}</span> ({t.echelle ? nomDEchelle(t.echelle) : "sans échelle"}) : {t.phrase}
               {admin && t.marque.type !== "énoncé" && " Les énoncés du projet qui la visent restent dans leur couronne."}
             </li>
           ))}

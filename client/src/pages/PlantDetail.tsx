@@ -62,6 +62,7 @@ import { PlantEnrichPanel } from "@/components/PlantEnrichPanel";
 import { TaxonomyTree } from "@/components/TaxonomyTree";
 import { LitteratureSection } from "@/components/LitteratureSection";
 import { LiensEtProvenance } from "@/components/LiensEtProvenance";
+import { Explorateur } from "@/components/Explorateur";
 import { PortraitCinqEchelles } from "@/components/PortraitCinqEchelles";
 import { pageSuivante, SuiteDeLaListe } from "@/components/SuiteDeLaListe";
 
@@ -365,6 +366,9 @@ export default function PlantDetail() {
       
       {/* Lot R4 : le portrait aux cinq échelles, première section, avant les sections existantes. */}
       <PortraitCinqEchelles plantId={plantId} />
+
+      {/* Lot X1 : l'explorateur relationnel. */}
+      <Explorateur type="plante" id={plantId} />
 
       {/* Onglets principaux */}
       <Tabs defaultValue="overview" className="space-y-6">
