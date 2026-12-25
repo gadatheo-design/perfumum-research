@@ -33,20 +33,7 @@ export const METHODE_LIBELLE: Record<string, { libelle: string; nature: string }
   saisie: { libelle: "saisie", nature: "saisi" },
 };
 
-export const STATUT_ENONCE_COULEUR: Record<string, string> = {
-  Candidate: "bg-slate-100 text-slate-800 border-slate-300",
-  Canonique: "bg-emerald-100 text-emerald-900 border-emerald-300",
-  "À vérifier": "bg-amber-100 text-amber-900 border-amber-300",
-  Rejetée: "bg-rose-100 text-rose-900 border-rose-300",
-};
-
-export function BadgeStatutEnonce({ statut }: { statut: string }) {
-  return (
-    <Badge variant="outline" className={STATUT_ENONCE_COULEUR[statut] ?? ""}>
-      {statut}
-    </Badge>
-  );
-}
+export { BadgeStatutEnonce, STATUT_ENONCE_COULEUR } from "@/components/StatutEnonce";
 
 export function BadgeProvenanceEnonce({ methode, valide }: { methode: string; valide: boolean }) {
   const m = METHODE_LIBELLE[methode] ?? { libelle: methode, nature: "inconnue" };

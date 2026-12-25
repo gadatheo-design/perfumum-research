@@ -2692,6 +2692,61 @@ describe("lot R4 : le portrait aux cinq échelles, « Lire une figure »", () =>
     }
   }, 90_000);
 
+  it("les énoncés publics reliés à la plante entrent dans leur couronne pour un visiteur ; un énoncé masqué ou un pont candidat, jamais (lot S1)", async () => {
+    // Écrits le temps de ce test : les comptes des autres tests du bloc ne bougent pas.
+    const [PUBLIC, MASQUE, CANDIDAT, AU_BORD] = [R4 + 41, R4 + 42, R4 + 43, R4 + 44];
+    const TOUS = [PUBLIC, MASQUE, CANDIDAT, AU_BORD];
+    const retirerLesEnonces = () =>
+      withMysqlConnection(async connection => {
+        await connection.query("DELETE FROM rapprochements_proposes WHERE objet_table = 'enonces' AND objet_id IN (?)", [TOUS]);
+        await connection.query("DELETE FROM enonces WHERE id IN (?)", [TOUS]);
+      });
+    await retirerLesEnonces();
+    const page = await visiteur!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await withMysqlConnection(async connection => {
+        for (const [id, echelle, publique, pont] of [
+          [PUBLIC, "Matière", 1, "Acceptée"],
+          [MASQUE, "Matière", 0, "Acceptée"],
+          [CANDIDAT, "Matière", 1, "Candidate"],
+          [AU_BORD, null, 1, "Acceptée"],
+        ] as const) {
+          await connection.query("INSERT INTO enonces (id, cle, assertion, sujet, statut, methode, echelle, publique) VALUES (?, ?, ?, 'Sujet', 'Canonique', 'test', ?, ?)", [
+            id,
+            `${JETON}-${id}`,
+            `Affirmation ${id} ${JETON}`,
+            echelle,
+            publique,
+          ]);
+          await connection.query(
+            `INSERT INTO rapprochements_proposes (objet_table, objet_id, champ, cible_type, cible_id, cible_cle, cible_libelle, methode, statut, indice)
+             VALUES ('enonces', ?, 'sujet', 'Taxon', ?, ?, 'AAA plante', 'manuel', ?, 'garde-fou')`,
+            [id, PLANTE, `${JETON}-${id}`, pont]
+          );
+        }
+      });
+      await openAndSettle(page, `/plantes/${PLANTE}`);
+      const section = page.locator(`[data-portrait-cinq-echelles="${PLANTE}"]`);
+      const marque = (id: number) => section.locator(`[data-dessin="figure"] [data-marque="enonces:matière|énoncé:${id}"]`);
+      await marque(PUBLIC).waitFor({ state: "attached", timeout: 15_000 });
+      expect(await section.locator('[data-dessin="figure"] [data-marque*="|énoncé:"]').count()).toBe(1);
+      expect(await section.locator("[data-au-bord] button").count()).toBe(1);
+      const html = await section.innerHTML();
+      expect(html).toContain("pont accepté (V)");
+      for (const id of [MASQUE, CANDIDAT]) expect(html).not.toContain(`énoncé:${id}`);
+      await marque(PUBLIC).dispatchEvent("click");
+      const volet = page.locator('[data-volet-des-liens="carte"]');
+      await volet.locator("[data-affirmation]").waitFor({ timeout: 15_000 });
+      expect(await volet.innerText()).toContain(`Affirmation ${PUBLIC} ${JETON}`);
+      expect(await volet.locator(`a[href="/enonces/${PUBLIC}"]`).count()).toBeGreaterThan(0);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+      await retirerLesEnonces();
+    }
+  }, 90_000);
+
   it("une plante masquée : 404, et la section n'est pas rendue à un visiteur", async () => {
     const page = await visiteur!.newPage();
     try {
@@ -2736,6 +2791,223 @@ describe("lot R4 : le portrait aux cinq échelles, « Lire une figure »", () =>
       const section = page.locator(`[data-portrait-cinq-echelles="${MASQUEE}"]`);
       await section.locator('[data-dessin="figure"] svg').waitFor({ timeout: 15_000 });
       expect(await section.locator("h2").first().innerText()).toContain("masquée");
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+});
+
+/**
+ * Lot S1 : les énoncés visibles. Trois énoncés synthétiques : un public, relié à une plante et à un
+ * thème ; un public d'une autre échelle, relié à l'axe ; un masqué. Un visiteur lit la liste, la
+ * filtre, ouvre une fiche, la carte publique depuis une plante, l'onglet « Énoncés » d'un axe ; un
+ * administrateur relie un énoncé à une plante, puis l'en délie. Les ponts de l'essai sont retirés.
+ */
+describe("lot S1 : les énoncés publics, et les relier", () => {
+  const S1 = 9_715_000;
+  const PLANTE = S1 + 1;
+  const FICHE = S1 + 2;
+  const E_PLANTE = S1 + 3;
+  const E_AXE = S1 + 4;
+  const E_MASQUE = S1 + 5;
+  const AXE = S1 + 6;
+  const THEME = S1 + 7;
+  const JETON = "s1gardefou";
+  const SECRET = `source-secrete-${JETON}`;
+  // Une adresse à ce bloc, le dernier du fichier : les tests d'avant ont déjà consommé une grande
+  // part des requêtes que le limiteur de débit accorde à celle de la machine (TRUST_PROXY, plus haut).
+  const ADRESSE_DU_BLOC = { "X-Forwarded-For": "10.79.0.1" };
+  let visiteur: BrowserContext | undefined;
+  const appelsDuVisiteur: string[] = [];
+
+  async function retirer() {
+    await withMysqlConnection(async connection => {
+      const enonces = [E_PLANTE, E_AXE, E_MASQUE];
+      await connection.query("DELETE FROM archive_valeurs WHERE table_nom = 'rapprochements_proposes' AND ligne_id IN (SELECT id FROM rapprochements_proposes WHERE objet_table = 'enonces' AND objet_id IN (?))", [enonces]);
+      await connection.query("DELETE FROM rapprochements_proposes WHERE objet_table = 'enonces' AND objet_id IN (?)", [enonces]);
+      await connection.query("DELETE FROM enonce_entree_liens WHERE enonce_id IN (?)", [enonces]);
+      await connection.query("DELETE FROM enonces WHERE id IN (?)", [enonces]);
+      await connection.query("DELETE FROM theme_axe WHERE thematic_axis_id = ?", [THEME]);
+      await connection.query("DELETE FROM thematic_axes WHERE id = ?", [THEME]);
+      await connection.query("DELETE FROM research_axes WHERE id = ?", [AXE]);
+      await connection.query("DELETE FROM bibliography_entries WHERE id = ?", [FICHE]);
+      await connection.query("DELETE FROM plants WHERE id = ?", [PLANTE]);
+    });
+  }
+
+  beforeAll(async () => {
+    await retirer();
+    await withMysqlConnection(async connection => {
+      await connection.query("CREATE TEMPORARY TABLE garde_fou_s1_plante AS SELECT * FROM plants ORDER BY id LIMIT 1");
+      await connection.query("UPDATE garde_fou_s1_plante SET id = ?, name = ?, latin_name = ?", [PLANTE, `AAA plante ${JETON}`, `Aaa ${JETON}`]);
+      await connection.query("INSERT INTO plants SELECT * FROM garde_fou_s1_plante");
+      await connection.query("DROP TEMPORARY TABLE garde_fou_s1_plante");
+      await connection.query("INSERT INTO bibliography_entries (id, entry_key, title, year) VALUES (?, ?, ?, 2021)", [FICHE, `${JETON}-1`, `Article ${JETON}`]);
+      await connection.query("CREATE TEMPORARY TABLE garde_fou_s1_axe AS SELECT * FROM research_axes ORDER BY id LIMIT 1");
+      await connection.query("UPDATE garde_fou_s1_axe SET id = ?, axis_code = 'S1GF', code = 'S1GF', name = ?", [AXE, `Axe ${JETON}`]);
+      await connection.query("INSERT INTO research_axes SELECT * FROM garde_fou_s1_axe");
+      await connection.query("DROP TEMPORARY TABLE garde_fou_s1_axe");
+      await connection.query("CREATE TEMPORARY TABLE garde_fou_s1_theme AS SELECT * FROM thematic_axes ORDER BY id LIMIT 1");
+      await connection.query("UPDATE garde_fou_s1_theme SET id = ?, axis_code = 'S1GFT', name = ?", [THEME, `Thème ${JETON}`]);
+      await connection.query("INSERT INTO thematic_axes SELECT * FROM garde_fou_s1_theme");
+      await connection.query("DROP TEMPORARY TABLE garde_fou_s1_theme");
+      await connection.query("INSERT INTO theme_axe (thematic_axis_id, research_axis_id, source) VALUES (?, ?, 'garde-fou')", [THEME, AXE]);
+      for (const [id, assertion, echelle, publique] of [
+        [E_PLANTE, `Affirmation végétale ${JETON}`, "Matière", 1],
+        [E_AXE, `Affirmation moléculaire ${JETON}`, "Moléculaire", 1],
+        [E_MASQUE, `Affirmation masquée ${JETON}`, "Matière", 0],
+      ] as const)
+        await connection.query(
+          "INSERT INTO enonces (id, cle, assertion, sujet, statut, methode, echelle, sources_texte, publique) VALUES (?, ?, ?, ?, 'Canonique', 'test', ?, ?, ?)",
+          [id, `${JETON}-${id}`, assertion, `Sujet ${id}`, echelle, SECRET, publique]
+        );
+      await connection.query("INSERT INTO enonce_entree_liens (enonce_id, bibliography_entry_id) VALUES (?, ?)", [E_PLANTE, FICHE]);
+      for (const [enonce, champ, type, cible, libelle] of [
+        [E_PLANTE, "sujet", "Taxon", PLANTE, `AAA plante ${JETON}`],
+        [E_PLANTE, "contexte", "Thème", THEME, `Thème ${JETON}`],
+        [E_AXE, "contexte", "Axe", AXE, `Axe ${JETON}`],
+      ] as const)
+        await connection.query(
+          `INSERT INTO rapprochements_proposes (objet_table, objet_id, champ, cible_type, cible_id, cible_cle, cible_libelle, methode, statut, indice)
+           VALUES ('enonces', ?, ?, ?, ?, ?, ?, 'manuel', 'Acceptée', 'garde-fou')`,
+          [enonce, champ, type, cible, `${JETON}-${enonce}-${type}`, libelle]
+        );
+    });
+    visiteur = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR", extraHTTPHeaders: ADRESSE_DU_BLOC });
+    await visiteur.route("**/*", async route => {
+      const url = new URL(route.request().url());
+      if (url.origin === baseUrl && url.pathname.startsWith("/api/trpc/")) appelsDuVisiteur.push(...url.pathname.slice("/api/trpc/".length).split(","));
+      if (url.origin === baseUrl || url.protocol === "data:" || url.protocol === "blob:") return route.continue();
+      browserOutbound.push({ via: "navigateur", host: url.hostname, url: `${url.origin}${url.pathname}` });
+      return route.abort("blockedbyclient");
+    });
+  });
+
+  afterAll(async () => {
+    await visiteur?.close();
+    await retirer();
+  });
+
+  it("/enonces, pour un visiteur : la liste, le filtre par échelle, puis la fiche d'un énoncé", async () => {
+    const page = await visiteur!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/enonces");
+      const ligne = (id: number) => page.locator(`[data-enonce-public="${id}"]`);
+      await ligne(E_PLANTE).waitFor({ timeout: 15_000 });
+      expect(await ligne(E_AXE).count()).toBe(1);
+      expect(await ligne(E_MASQUE).count()).toBe(0);
+      expect(await page.evaluate(compter)).toEqual({ entetes: 1, pieds: 1, filsAriane: 1 });
+      expect((await page.locator("[data-fil-ariane-entete]").first().innerText()).replace(/\s+/g, " ")).toMatch(/Projet et sources.*Énoncés du projet/);
+
+      await page.locator("#enonces-echelle").click();
+      await page.getByRole("option", { name: /^Matière/ }).click();
+      await expect.poll(async () => ligne(E_AXE).count(), { timeout: 15_000 }).toBe(0);
+      expect(await ligne(E_PLANTE).count()).toBe(1);
+
+      await ligne(E_PLANTE).locator(`a[href="/enonces/${E_PLANTE}"]`).click();
+      await page.locator('[data-page="enonce"] [data-affirmation]').waitFor({ timeout: 15_000 });
+      expect(new URL(page.url()).pathname).toBe(`/enonces/${E_PLANTE}`);
+      const texte = await page.locator('[data-page="enonce"]').innerText();
+      expect(texte).toContain(`Affirmation végétale ${JETON}`);
+      expect(texte).toContain(`Article ${JETON}`);
+      expect(texte).toContain(`Thème ${JETON}`);
+      expect(texte).not.toContain(SECRET);
+      expect(await page.locator("[data-administrer-enonce]").count()).toBe(0);
+      expect(await page.evaluate(compter)).toEqual({ entetes: 1, pieds: 1, filsAriane: 1 });
+      expect((await page.locator("[data-fil-ariane-entete]").first().innerText()).replace(/\s+/g, " ")).toMatch(/Projet et sources.*Énoncés du projet.*s1gardef/);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("/enonces/:id d'un énoncé masqué, pour un visiteur : « Énoncé introuvable »", async () => {
+    const page = await visiteur!.newPage();
+    try {
+      await openAndSettle(page, `/enonces/${E_MASQUE}`);
+      await expect.poll(async () => page.locator("main, body").first().innerText(), { timeout: 15_000 }).toContain("Énoncé introuvable");
+      expect(await page.locator("body").innerText()).not.toContain(`Affirmation masquée ${JETON}`);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("/plantes/:id, pour un visiteur : le groupe « Énoncés du projet » ouvre la carte publique", async () => {
+    const page = await visiteur!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/plantes/${PLANTE}`);
+      const section = page.locator('[data-section="liens-et-provenance"]');
+      const bouton = section.locator(`[data-bouton-carte="${E_PLANTE}"]`).first();
+      await bouton.waitFor({ timeout: 15_000 });
+      expect(await section.innerText()).toContain("Énoncés du projet");
+      await bouton.scrollIntoViewIfNeeded();
+      await bouton.click();
+      const carte = page.locator('[data-volet-des-liens="carte"]');
+      await carte.locator("[data-affirmation]").waitFor({ timeout: 15_000 });
+      expect(await carte.locator('[data-carte="publique"]').count()).toBe(1);
+      expect(await carte.innerText()).not.toContain(SECRET);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("la page d'un axe a un onglet « Énoncés », par thème puis reliés à l'axe ; la page d'un article a sa section", async () => {
+    const page = await visiteur!.newPage();
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/axes-recherche/S1GF");
+      await page.getByRole("tab", { name: "Énoncés" }).click();
+      const section = page.locator('[data-section="enonces"]');
+      await section.locator(`[data-groupe-enonces="theme-${THEME}"] [data-enonce-public="${E_PLANTE}"]`).waitFor({ timeout: 15_000 });
+      expect(await section.locator(`[data-groupe-enonces="axe"] [data-enonce-public="${E_AXE}"]`).count()).toBe(1);
+      await openAndSettle(page, `/articles/${FICHE}`);
+      await page.locator(`[data-section="enonces"] [data-enonce-public="${E_PLANTE}"]`).waitFor({ timeout: 15_000 });
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("un visiteur n'a appelé aucune procédure des notes de Ted", () => {
+    expect(appelsDuVisiteur).toContain("enonces.liste");
+    expect(appelsDuVisiteur.filter(nom => nom.startsWith("sourcesTed."))).toEqual([]);
+  });
+
+  it("en administrateur : relier un énoncé à une plante, puis l'en délier", async () => {
+    const page = await context!.newPage();
+    await page.setExtraHTTPHeaders(ADRESSE_DU_BLOC);
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, `/enonces/${E_AXE}`);
+      const outils = page.locator(`[data-administrer-enonce="${E_AXE}"]`);
+      await outils.waitFor({ timeout: 15_000 });
+      await outils.locator(`#relier-q-${E_AXE}`).fill(JETON);
+      await outils.locator(`[data-cible-a-relier="${PLANTE}"] button`).click();
+      const lien = outils.locator("[data-lien-enonce]", { hasText: `AAA plante ${JETON}` });
+      await expect.poll(async () => lien.count(), { timeout: 15_000 }).toBe(1);
+      await lien.locator("button").click();
+      await expect.poll(async () => lien.count(), { timeout: 15_000 }).toBe(0);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("/admin/sources/enonces : le bilan, puis le filtre des masqués", async () => {
+    const page = await context!.newPage();
+    await page.setExtraHTTPHeaders(ADRESSE_DU_BLOC);
+    const errors = consoleErrorsOf(page);
+    try {
+      await openAndSettle(page, "/admin/sources/enonces");
+      await expect.poll(async () => page.locator("[data-bilan-enonces]").innerText(), { timeout: 15_000 }).toMatch(/Bilan : \d+ énoncés, \d+ publics/);
+      await page.locator("#f-publication").click();
+      await page.getByRole("option", { name: "masqués" }).click();
+      await expect.poll(async () => page.locator('[data-publication="public"]').count(), { timeout: 15_000 }).toBe(0);
+      await expect.poll(async () => page.locator('[data-publication="masque"]').count(), { timeout: 15_000 }).toBeGreaterThan(0);
       expect(errors).toEqual([]);
     } finally {
       await page.close();

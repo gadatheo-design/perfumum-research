@@ -188,6 +188,8 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /dashboard	admin	/admin	retirer	/admin	Tableau de bord	outil	oui	page vide : 11 lignes, un message de diagnostic ; 8 liens entrants à repointer
 /dashboard/recherche	admin	/admin/tableau-recherche	rubrique		Tableau de bord de recherche	outil	non	
 /enhanced-radar	Relations	/profils-radar-enrichis	hors-menu		Profils radar enrichis	données	oui	[H] page de démonstration : à intégrer ou à retirer
+/enonces	Projet et sources	/enonces	rubrique		Énoncés du projet	approfondissement	non	lot S1 (24.12)
+/enonces/:id	Projet et sources	/enonces/:id	hors-menu		Fiche d'un énoncé	approfondissement	non	lot S1 (24.12)
 /enrichissement	admin	/admin/enrichissements	menu		Enrichissements	outil	non	lance PubChem et ChEBI ; au menu public aujourd'hui
 /enrichment	admin	/admin/enrichissements	rediriger	/admin/enrichissements	Enrichissements	outil	non	
 /etudes	Projet et sources	/etudes	rubrique		Études	approfondissement	non	cinq gammes atmosphériques ; [H] recoupe /gammes

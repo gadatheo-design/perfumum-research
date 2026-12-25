@@ -8,21 +8,27 @@
  * de la littérature), son origine (table et ligne), et des détails lus dans la ligne d'origine par
  * la liste blanche de shared/pourquoi.ts.
  *
- * Pour un visiteur, mêmes règles que relations.voisins : ni lien P ni lien N, aucune ligne dont la
- * preuve est une fiche masquée ; un type réservé, une plante masquée ou une fiche masquée de part
+ * Pour un visiteur, mêmes règles que relations.voisins : ni lien P ni lien N (sauf l'appui d'un
+ * énoncé public sur un article, lot S1), aucune ligne dont la preuve est une fiche masquée ; un
+ * énoncé non public, un type réservé, une plante masquée ou une fiche masquée de part
  * ou d'autre répond NOT_FOUND (la route le vérifie avant de lire). Les tables d'origine réservées
  * (notes de Ted) ne sont lues que pour l'administration.
+ *
+ * Lot S1 : quand un bout du lien est un énoncé, la réponse porte aussi ses champs de la liste
+ * blanche (`enonce`) ; pour un visiteur, les seuls champs « pour tous ».
  *
  * L'ordre : le sigle le plus fort d'abord, puis la preuve la plus récente ; une page de 50 lignes
  * par défaut, 100 au plus. Les détails ne sont lus que pour les lignes de la page.
  */
 import type { PoolConnection } from "mysql2/promise";
 import { withMysqlConnection } from "./mysqlPool";
-import { BIN, lireNoms } from "./relationsVoisines";
+import { ENONCE_PUBLIC } from "./enoncesPublics";
+import { BIN, LIENS_D_UN_VISITEUR, lireNoms } from "./relationsVoisines";
 import { normalizeDoi } from "../_core/openalex";
 import { unePhrase } from "../litterature/affichage";
 import { STATUT_DE_PROVENANCE, estEtabli, lireProvenance, type Provenance } from "../../shared/provenance";
-import { adresseDe, libelleDuGroupe, type Sens } from "../../shared/relations";
+import { sansLienDesNotes } from "../../shared/enonces";
+import { TYPE_RESERVE_SAUF_PUBLIC, adresseDe, libelleDuGroupe, type Sens } from "../../shared/relations";
 import {
   champsDesDetails,
   ordonnerLignes,
@@ -49,8 +55,7 @@ export interface OptionsPourquoi {
 }
 
 async function lireLignes(conn: PoolConnection, { a, b, admin }: OptionsPourquoi): Promise<LigneVue[]> {
-  // Un visiteur ne lit ni un lien proposé (P) ni une note de Ted (N).
-  const filtre = admin ? "" : ` AND provenance NOT IN ('P' ${BIN}, 'N' ${BIN})`;
+  const filtre = admin ? "" : ` AND ${LIENS_D_UN_VISITEUR}`;
   const colonnes = "relation, provenance, preuve_type, preuve_id, table_origine, ligne_origine";
   const meme = a.type === b.type && a.id === b.id;
   const [rows] = await conn.query(
@@ -120,6 +125,21 @@ async function lireOrigines(conn: PoolConnection, admin: boolean, lignes: LigneV
   return origines;
 }
 
+/** L'énoncé d'un bout du lien, par la liste blanche ; pour un visiteur, un énoncé public seulement. */
+async function lireEnonce(conn: PoolConnection, id: number, admin: boolean): Promise<Pourquoi["enonce"]> {
+  const colonnes = champsDesDetails("enonces", admin).map(c => `e.${c}`).join(", ");
+  const [rows] = await conn.query(`SELECT ${colonnes} FROM enonces e WHERE ${admin ? "" : `${ENONCE_PUBLIC} AND `}e.id = ?`, [id]);
+  const ligne = (rows as Array<Record<string, unknown>>)[0];
+  if (!ligne) return null;
+  // Le pilote rend une DATE à minuit, heure locale : la relire ainsi, pas en UTC.
+  if (ligne.date_verification instanceof Date) {
+    const d = ligne.date_verification;
+    ligne.date_verification = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  if (!admin) for (const [c, v] of Object.entries(ligne)) if (typeof v === "string") ligne[c] = sansLienDesNotes(v);
+  return { id, details: presenterDetails("enonces", ligne, admin) };
+}
+
 export async function pourquoiCeLien(o: OptionsPourquoi): Promise<Pourquoi> {
   const bout = (x: { type: string; id: number }): BoutDuLien => ({ type: x.type, id: x.id, nom: null, adresse: adresseDe(x.type, x.id) });
   const vide: Pourquoi = { vue: false, a: bout(o.a), b: bout(o.b), total: 0, offset: o.offset, nextOffset: null, parSigle: {}, sigles: [], lignes: [] };
@@ -151,7 +171,7 @@ export async function pourquoiCeLien(o: OptionsPourquoi): Promise<Pourquoi> {
       const lignes: LignePourquoi[] = page.map(p => ({
         relation: p.brute.relation,
         sens: p.brute.sens,
-        libelle: libelleDuGroupe(p.brute.relation, p.brute.sens, o.b.type),
+        libelle: libelleDuGroupe(p.brute.relation, p.brute.sens, o.b.type, o.admin),
         sigle: p.sigle,
         statut: STATUT_DE_PROVENANCE[p.sigle],
         etabli: estEtabli(p.sigle),
@@ -159,6 +179,8 @@ export async function pourquoiCeLien(o: OptionsPourquoi): Promise<Pourquoi> {
         origine: p.origine,
         details: presenterDetails(p.origine.table, origines.get(`${p.origine.table}:${p.origine.ligne}`) ?? {}, o.admin),
       }));
+      const boutEnonce = [o.a, o.b].find(x => x.type === TYPE_RESERVE_SAUF_PUBLIC);
+      const enonce = boutEnonce ? await lireEnonce(conn, boutEnonce.id, o.admin) : null;
       const parSigle: Pourquoi["parSigle"] = {};
       for (const p of ordonnees) parSigle[p.sigle] = (parSigle[p.sigle] ?? 0) + 1;
       const suivant = o.offset + page.length;
@@ -172,6 +194,7 @@ export async function pourquoiCeLien(o: OptionsPourquoi): Promise<Pourquoi> {
         parSigle,
         sigles: siglesPresents(ordonnees),
         lignes,
+        enonce,
       };
     });
   } catch (erreur) {

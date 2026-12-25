@@ -17,7 +17,6 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { LegendeProvenance, SigleProvenance } from "@/components/SigleProvenance";
-import { useAuth } from "@/_core/hooks/useAuth";
 import { ouvrirCarte, ouvrirPourquoi, type DemandePourquoi, type ObjetDuLien } from "@/lib/voletsDesLiens";
 import { LIBELLES_DES_DETAILS, grouperParSigle, type Detail, type LignePourquoi, type TypeDeLaVue } from "@shared/pourquoi";
 
@@ -54,7 +53,23 @@ function valeurLisible(d: Detail): React.ReactNode {
   return String(d.valeur);
 }
 
-function LigneDuVolet({ ligne, admin, autre }: { ligne: LignePourquoi; admin: boolean; autre: ObjetDuLien }) {
+function Details({ details }: { details: Detail[] }) {
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
+      {details.map(d => (
+        <div key={d.champ} className="contents">
+          <dt className="text-muted-foreground">{LIBELLES_DES_DETAILS[d.champ] ?? d.champ}</dt>
+          <dd className="break-words">
+            {valeurLisible(d)}
+            {d.note && <span className="ml-1 italic text-muted-foreground">({d.note})</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function LigneDuVolet({ ligne }: { ligne: LignePourquoi }) {
   return (
     <li className="rounded-md border p-3 space-y-2 text-sm" data-ligne-pourquoi={`${ligne.origine.table}:${ligne.origine.ligne}`}>
       <div className="flex flex-wrap items-center gap-2">
@@ -80,24 +95,7 @@ function LigneDuVolet({ ligne, admin, autre }: { ligne: LignePourquoi; admin: bo
           </p>
         </div>
       )}
-      {ligne.details.length > 0 && (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
-          {ligne.details.map(d => (
-            <div key={d.champ} className="contents">
-              <dt className="text-muted-foreground">{LIBELLES_DES_DETAILS[d.champ] ?? d.champ}</dt>
-              <dd className="break-words">
-                {valeurLisible(d)}
-                {d.note && <span className="ml-1 italic text-muted-foreground">({d.note})</span>}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {admin && autre.type === "énoncé" && (
-        <Button type="button" variant="outline" size="sm" onClick={e => ouvrirCarte({ id: autre.id, retour: e.currentTarget })}>
-          Voir la carte de l'énoncé
-        </Button>
-      )}
+      {ligne.details.length > 0 && <Details details={ligne.details} />}
       <p className="text-[11px] text-muted-foreground">
         origine : <span className="font-mono">{ligne.origine.table}</span> · ligne <span className="font-mono">{ligne.origine.ligne}</span>
       </p>
@@ -107,8 +105,6 @@ function LigneDuVolet({ ligne, admin, autre }: { ligne: LignePourquoi; admin: bo
 
 /** Le contenu du volet, pour une demande. */
 function ContenuDuVolet({ demande }: { demande: DemandePourquoi }) {
-  const { user } = useAuth();
-  const admin = user?.role === "admin";
   const utils = trpc.useUtils();
   const { a, b } = demande;
   // Les types viennent de la vue relations (shared/pourquoi.ts, TYPES_DE_LA_VUE).
@@ -134,8 +130,7 @@ function ContenuDuVolet({ demande }: { demande: DemandePourquoi }) {
   };
   const lignes = [...(data?.lignes ?? []), ...suite];
   const fiche = data?.a.nom ?? "cette fiche";
-  // L'autre objet de chaque ligne est b ; si c'est a qui est un énoncé, la carte est celle de a.
-  const enonce = a.type === "énoncé" ? a : b;
+  const enonce = data?.enonce ?? null;
 
   return (
     <>
@@ -154,6 +149,16 @@ function ContenuDuVolet({ demande }: { demande: DemandePourquoi }) {
             {data.total} ligne{data.total > 1 ? "s" : ""} relie{data.total > 1 ? "nt" : ""} ces deux fiches, la plus sûre d'abord, puis la preuve la plus récente.
           </p>
         )}
+        {enonce && (
+          // Lot S1 : l'énoncé d'un bout du lien, par la liste blanche de shared/pourquoi.ts.
+          <section className="rounded-md bg-muted/50 p-3 space-y-2" data-enonce-du-lien={enonce.id}>
+            <h3 className="text-sm font-semibold">L'énoncé</h3>
+            <Details details={enonce.details} />
+            <Button type="button" variant="outline" size="sm" onClick={e => ouvrirCarte({ id: enonce.id, retour: e.currentTarget })}>
+              Voir la carte de l'énoncé
+            </Button>
+          </section>
+        )}
         {grouperParSigle(lignes).map(g => (
           <section key={g.sigle} className="space-y-2" data-groupe-sigle={g.sigle}>
             <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -162,7 +167,7 @@ function ContenuDuVolet({ demande }: { demande: DemandePourquoi }) {
             </h3>
             <ul className="space-y-2">
               {g.lignes.map(l => (
-                <LigneDuVolet key={`${l.origine.table}:${l.origine.ligne}`} ligne={l} admin={admin} autre={enonce} />
+                <LigneDuVolet key={`${l.origine.table}:${l.origine.ligne}`} ligne={l} />
               ))}
             </ul>
           </section>

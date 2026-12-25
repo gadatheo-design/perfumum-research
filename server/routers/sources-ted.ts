@@ -9,6 +9,9 @@
  * document public.
  * Étape 4 : rapprochements proposés (« Candidate »), appliqués seulement
  * quand un administrateur les accepte.
+ *
+ * Lot S1 : publier ou masquer un énoncé, le relier et le délier à la main, proposer ses articles
+ * et ses axes, le bilan. Les lectures publiques sont ailleurs (server/routers/enonces.ts).
  */
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
@@ -17,6 +20,11 @@ import { mentionsDeLaRarete } from "../sources/raretes";
 import { carteEnonce } from "../sources/carteEnonce";
 import { passageDeLArticle } from "../sources/passageArticle";
 import { enoncesParFiche } from "../sources/enoncesParFiche";
+import { proposerArticlesDesSources } from "../sources/articlesDesSources";
+import { proposerAxesParEtiquettes } from "../sources/etiquettesAxes";
+import { CHAMPS_A_RELIER, LienRefuse, TYPES_A_RELIER, chercherCibles, delierEnonce, relierEnonce } from "../sources/liensEnonces";
+import { NoticeIntrouvable, noticeDeLArticle } from "../sources/noticesDesEnonces";
+import { ConflitDePublication, apercuDeLaRegle, appliquerLaRegle, bilanDesEnonces, publierEnonce } from "../sources/publicationEnonces";
 import { withMysqlConnection } from "../db/mysqlPool";
 import { sqlInt } from "../db/sqlInt";
 import { apercuImport, appliquerImport, EmpreinteDifferente, PaquetIllisible } from "../sources/import";
@@ -67,6 +75,18 @@ const ID = z.object({ id: z.number().int().positive() });
 const FILTRE = z.string().trim().max(255).optional();
 const PAGE = { limite: z.number().int().min(1).max(500).optional(), decalage: z.number().int().min(0).optional() };
 
+/** Les refus des écritures du lot S1, en réponses de l'API. */
+async function avecRefus<T>(faire: () => Promise<T>): Promise<T> {
+  try {
+    return await faire();
+  } catch (error) {
+    if (error instanceof LienRefuse) throw new TRPCError({ code: error.code, message: error.message });
+    if (error instanceof NoticeIntrouvable) throw new TRPCError({ code: "NOT_FOUND", message: error.message });
+    if (error instanceof ConflitDePublication || error instanceof ConflitRapprochement) throw new TRPCError({ code: "CONFLICT", message: error.message });
+    throw error;
+  }
+}
+
 const documentsRouter = router({
   filtres: adminProcedure.query(() => withMysqlConnection(conn => filtresDocuments(conn))),
   liste: adminProcedure
@@ -99,6 +119,7 @@ const enoncesRouter = router({
         typeRelation: FILTRE,
         documentId: z.number().int().positive().optional(),
         entreeId: z.number().int().positive().optional(),
+        publication: z.enum(["publics", "masques"]).optional(),
         q: FILTRE,
         ...PAGE,
       })
@@ -133,6 +154,60 @@ const enoncesRouter = router({
       if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Énoncé introuvable." });
       return { ok: true as const };
     }),
+  /** Lot S1 : les énoncés par statut et par publication, et ce à quoi ils sont reliés. */
+  bilan: adminProcedure.query(() => withMysqlConnection(conn => bilanDesEnonces(conn))),
+  /** Publier ou masquer un énoncé, à la main (la ligne est archivée d'abord). */
+  publier: adminProcedure.input(ID.extend({ publique: z.boolean() })).mutation(({ input, ctx }) =>
+    avecRefus(async () => {
+      const fait = await withMysqlConnection(conn => publierEnonce(conn, input.id, input.publique, ctx.user.id));
+      if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Énoncé introuvable." });
+      return { ok: true as const };
+    })
+  ),
+  /** Ce que publierait la règle du 24.12 (tous sauf les rejetés et ceux masqués à la main). N'écrit rien. */
+  apercuRegle: adminProcedure.query(() => withMysqlConnection(conn => apercuDeLaRegle(conn))),
+  /** Applique la règle, si elle vise encore le nombre d'énoncés que l'aperçu a montré. */
+  appliquerRegle: adminProcedure
+    .input(z.object({ attendu: z.number().int().min(0) }))
+    .mutation(({ input, ctx }) => avecRefus(() => withMysqlConnection(conn => appliquerLaRegle(conn, input.attendu, ctx.user.id)))),
+  /** Les fiches à relier, par type. */
+  chercherCibles: adminProcedure
+    .input(z.object({ type: z.enum(TYPES_A_RELIER), q: z.string().max(255).default("") }))
+    .query(({ input }) => withMysqlConnection(conn => chercherCibles(conn, input.type, input.q))),
+  relier: adminProcedure
+    .input(
+      z.object({
+        enonceId: z.number().int().positive(),
+        type: z.enum(TYPES_A_RELIER),
+        cibleId: z.number().int().positive(),
+        /** Sans objet pour un article : c'est un appui. */
+        champ: z.enum(CHAMPS_A_RELIER).optional(),
+        justification: z.string().trim().max(5000).optional(),
+      })
+    )
+    .mutation(({ input, ctx }) => avecRefus(() => withMysqlConnection(conn => relierEnonce(conn, input, ctx.user.id)))),
+  /** Délie un pont accepté (rapprochementId) ou un article (articleId) : archivé, jamais effacé sans trace. */
+  delier: adminProcedure
+    .input(
+      z
+        .object({
+          enonceId: z.number().int().positive(),
+          rapprochementId: z.number().int().positive().optional(),
+          articleId: z.number().int().positive().optional(),
+          justification: z.string().trim().max(5000).optional(),
+        })
+        .refine(d => (d.rapprochementId === undefined) !== (d.articleId === undefined), "un pont ou un article, l'un des deux")
+    )
+    .mutation(({ input, ctx }) =>
+      avecRefus(async () => {
+        await withMysqlConnection(conn => delierEnonce(conn, input, ctx.user.id));
+        return { ok: true as const };
+      })
+    ),
+  /** La notice d'un DOI, créée depuis OpenAlex si aucune ne le porte. */
+  creerNotice: adminProcedure
+    .input(z.object({ doi: z.string().trim().min(7).max(255) }))
+    .mutation(({ input, ctx }) => avecRefus(() => withMysqlConnection(conn => noticeDeLArticle(conn, input.doi, ctx.user.id)))),
 });
 
 const entreesRouter = router({
@@ -241,6 +316,10 @@ const rapprochementsRouter = router({
   doiParTitre: doiParTitreRouter,
   /** Cherche des rapprochements et écrit les nouveaux, « Candidate » ; ne touche à aucun énoncé. */
   proposer: adminProcedure.mutation(() => withMysqlConnection(conn => proposerRapprochements(conn))),
+  /** Lot S1 : les articles cités par le texte des sources, « Candidate » ; le texte ne sort pas de la base. */
+  proposerArticles: adminProcedure.mutation(({ ctx }) => withMysqlConnection(conn => proposerArticlesDesSources(conn, ctx.user.id))),
+  /** Lot S1 : les axes, d'après les étiquettes et la correspondance de Ted, « Candidate ». */
+  proposerAxes: adminProcedure.mutation(() => withMysqlConnection(conn => proposerAxesParEtiquettes(conn))),
   resume: adminProcedure.query(() => withMysqlConnection(conn => resumeRapprochements(conn))),
   liste: adminProcedure
     .input(
@@ -266,7 +345,7 @@ const rapprochementsRouter = router({
     .mutation(async ({ input, ctx }) => {
       const { id, ...decision } = input;
       try {
-        const fait = await withMysqlConnection(conn => deciderRapprochement(conn, id, decision, ctx.user.id));
+        const fait = await avecRefus(() => withMysqlConnection(conn => deciderRapprochement(conn, id, decision, ctx.user.id)));
         if (!fait) throw new TRPCError({ code: "NOT_FOUND", message: "Rapprochement introuvable." });
         return { ok: true as const };
       } catch (error) {

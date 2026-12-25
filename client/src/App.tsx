@@ -327,6 +327,9 @@ const Terrains = React.lazy(() => import('./pages/Terrains'));
 const BibliographiePage = React.lazy(() => import('./pages/BibliographiePage'));
 // Lot R1 : la page d'un article (fiche de la bibliographie).
 const ArticlePage = lazy(() => import("./pages/ArticlePage"));
+// Lot S1 : les énoncés publics du projet, et la fiche de chacun.
+const Enonces = lazy(() => import("./pages/Enonces"));
+const EnoncePage = lazy(() => import("./pages/EnoncePage"));
 // Lot R4 (24.12) : la grammaire des figures, rendue depuis shared/dessin et shared/echelles.
 const LireUneFigure = lazy(() => import("./pages/LireUneFigure"));
 // Lazy-loaded: BibliographieGlobale (1129 lignes)
@@ -957,6 +960,21 @@ function Router() {
         {() => (
           <Suspense fallback={<PageLoader />}>
             <WithLayout><ArticlePage /></WithLayout>
+          </Suspense>
+        )}
+      </Route>
+      {/* Lot S1 (24.12) : les énoncés du projet et la fiche d'un énoncé ; même enveloppe que /articles/:id. */}
+      <Route path="/enonces">
+        {() => (
+          <Suspense fallback={<PageLoader />}>
+            <WithLayout><Enonces /></WithLayout>
+          </Suspense>
+        )}
+      </Route>
+      <Route path="/enonces/:id">
+        {() => (
+          <Suspense fallback={<PageLoader />}>
+            <WithLayout><EnoncePage /></WithLayout>
           </Suspense>
         )}
       </Route>

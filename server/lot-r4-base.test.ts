@@ -21,7 +21,7 @@ import { withMysqlConnection } from "./db/mysqlPool";
 import { appRouter } from "./routers";
 import { createAdminContext, createPublicContext } from "./test-support/appel-procedures";
 import type { SpecPortrait } from "../shared/dessin/spec";
-import { avecEnonces } from "../shared/echelles";
+import { avecEnonces, enoncesPublicsDeLaFiche } from "../shared/echelles";
 import { dessinerPortrait } from "../shared/dessin/portrait";
 import { etatInitial, lire } from "../shared/dessin/etat";
 
@@ -210,6 +210,9 @@ beforeAll(async () => {
     await enonce(1, "Canonique", "Moléculaire");
     await enonce(2, "Candidate", null);
     await enonce(3, "Canonique", "Espace");
+    await enonce(4, "Canonique", "Matière"); // relié par un pont, sans aucun article
+    await enonce(5, "Canonique", "Corps"); // accepté, masqué
+    await q("UPDATE enonces SET publique = (id <> ?) WHERE id BETWEEN ? AND ?", [E(5), E(1), E(5)]);
     await q("INSERT INTO enonce_entree_liens (enonce_id, bibliography_entry_id) VALUES (?, ?), (?, ?)", [E(1), F(1), E(3), F(2)]);
     await q("INSERT INTO document_entree_liens (document_id, bibliography_entry_id) VALUES (?, ?)", [D1, F(1)]);
     await q("INSERT INTO enonce_document_liens (enonce_id, document_id) VALUES (?, ?)", [E(2), D1]);
@@ -222,6 +225,8 @@ beforeAll(async () => {
     await pont(1, "Acceptée");
     await pont(2, "Candidate");
     await pont(3, "Rejetée");
+    await pont(4, "Acceptée");
+    await pont(5, "Acceptée");
   });
 }, 60_000);
 
@@ -375,7 +380,25 @@ describe("l'administration : les énoncés dans les couronnes", () => {
     expect(enonces.marques[0].details).toContainEqual({ cle: "pont", libelle: "pont vers la fiche", valeur: "accepté (V)" });
     expect(s.bord?.enonces).toEqual([{ id: E(2), cle: `${J}-e2`, sigle: "P" }]);
     expect(s.couronnes.flatMap(c => c.groupes).flatMap(g => g.marques).some(m => m.id === E(3))).toBe(false);
-    expect(s.lignes.filter(l => l.provenance === "N")).toHaveLength(1);
+    // L'énoncé 4 n'a aucun article : il entre par son pont (écart 9 du rapport R4). Le 5, masqué, n'est vu qu'ici.
+    expect(donnees.enonces.map((e: any) => [e.id, e.sigle])).toEqual([[E(1), "V"], [E(2), "P"], [E(4), "V"], [E(5), "V"]]);
+    expect(groupe(s, "enonces:matière").marques).toEqual([expect.objectContaining({ id: E(4), sigle: "N", temoins: [] })]);
+    expect(groupe(s, "enonces:corps").marques.map(m => m.id)).toEqual([E(5)]);
+    expect(s.lignes.filter(l => l.provenance === "N")).toHaveLength(3);
     expect(couronne(s, "moléculaire").parSigle.N).toBe(1);
+  });
+});
+
+describe("un visiteur : les énoncés publics dans les couronnes (lot S1)", () => {
+  it("les publics au pont accepté, avec leurs notices ; ni candidat, ni rejeté, ni masqué", async () => {
+    const page = await appel(false).enonces.parObjet({ type: "plante", id: P(1), limite: 200 });
+    expect(page.lignes.map((l: any) => l.id).sort()).toEqual([E(1), E(4)]);
+    const s = avecEnonces(await portrait(false, P(1)), enoncesPublicsDeLaFiche(page.lignes), { publics: true });
+    expect(groupe(s, "enonces:moléculaire").marques).toEqual([expect.objectContaining({ id: E(1), sigle: "N", temoins: [F(1)] })]);
+    expect(groupe(s, "enonces:matière").marques.map(m => m.id)).toEqual([E(4)]);
+    expect(s.bord?.enonces).toEqual([]);
+    const texte = JSON.stringify(s);
+    for (const interdit of [`${J}-e2`, `${J}-e3`, `${J}-e5`, "candidat (P)", `Document ${J}`]) expect(texte, interdit).not.toContain(interdit);
+    expect(s.couronnes.flatMap(c => c.groupes).flatMap(g => g.marques).filter(m => m.type === "énoncé").map(m => m.id).sort()).toEqual([E(1), E(4)]);
   });
 });

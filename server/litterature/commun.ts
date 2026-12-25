@@ -97,7 +97,8 @@ export async function ecrireReglage(conn: PoolConnection, cle: CleReglage, valeu
 
 // ─── Lots et journal ─────────────────────────────────────────────────────────
 
-export type NatureLot = "lotus-lecture" | "lotus-application" | "entite" | "file" | "retrait" | "decision";
+/** « notice » et « sources » : lot S1, les notices créées pour un énoncé et les PMID lus dans ses sources. */
+export type NatureLot = "lotus-lecture" | "lotus-application" | "entite" | "file" | "retrait" | "decision" | "notice" | "sources";
 
 export async function creerLot(
   conn: PoolConnection,

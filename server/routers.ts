@@ -159,6 +159,7 @@ import { bibliographySourcesRouter } from "./routers/bibliography-sources";
 import { sourcesTedRouter } from "./routers/sources-ted";
 import { litteratureRouter } from "./routers/litterature";
 import { relationsRouter } from "./routers/relations";
+import { enoncesRouter } from "./routers/enonces";
 import { figuresRouter } from "./routers/figures";
 import { articlesRouter } from "./routers/articles";
 import { bibliographyPilotRouter } from "./routers/bibliography-pilot";
@@ -809,6 +810,8 @@ export const appRouter = router({
   litterature: litteratureRouter,
   // Lot N4b : la vue relations, en lecture (section « Liens et provenance » des fiches).
   relations: relationsRouter,
+  // Lot S1 : les énoncés publics, en lecture seule.
+  enonces: enoncesRouter,
   // Lot R1 : la page d'un article (/articles/:id), en lecture.
   articles: articlesRouter,
   // Lot R4 : les figures (portrait aux cinq échelles des fiches plante), en lecture.

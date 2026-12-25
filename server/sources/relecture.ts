@@ -198,6 +198,8 @@ export type FiltresEnonces = {
   typeRelation?: string;
   documentId?: number;
   entreeId?: number;
+  /** Lot S1 : ce que voit un visiteur, ou ce qu'il ne voit pas. */
+  publication?: "publics" | "masques";
   q?: string;
   limite?: number;
   decalage?: number;
@@ -212,7 +214,7 @@ export async function filtresEnonces(conn: PoolConnection) {
 
 const ENONCE_COLONNES = `e.id, e.cle, e.assertion, e.sujet, e.predicat, e.objet, e.type_relation, e.statut, e.niveau_preuve,
   e.confiance, DATE_FORMAT(e.date_verification, '%Y-%m-%d') AS date_verification, e.methode, e.sujet_type, e.sujet_ref_id,
-  e.objet_type, e.objet_ref_id, e.statut_modifie_le`;
+  e.objet_type, e.objet_ref_id, e.statut_modifie_le, e.echelle, e.publique, e.publie_le, e.publie_par`;
 
 function enonceResume(r: Ligne) {
   return {
@@ -233,6 +235,11 @@ function enonceResume(r: Ligne) {
     objetType: r.objet_type as string | null,
     objetRefId: r.objet_ref_id == null ? null : Number(r.objet_ref_id),
     statutModifieLe: (r.statut_modifie_le ?? null) as Date | null,
+    // Lot S1.
+    echelle: (r.echelle || null) as string | null,
+    publique: Number(r.publique) === 1,
+    publieLe: (r.publie_le ?? null) as Date | null,
+    publiePar: r.publie_par == null ? null : Number(r.publie_par),
   };
 }
 
@@ -256,6 +263,7 @@ export async function listeEnonces(conn: PoolConnection, f: FiltresEnonces) {
     conditions.push("EXISTS (SELECT 1 FROM enonce_entree_liens l WHERE l.enonce_id = e.id AND l.bibliography_entry_id = ?)");
     params.push(f.entreeId);
   }
+  if (f.publication) conditions.push(`e.publique = ${f.publication === "publics" ? 1 : 0}`);
   if (f.q) {
     conditions.push("(e.cle LIKE ? OR e.assertion LIKE ? OR e.sujet LIKE ? OR e.objet LIKE ?)");
     params.push(`%${f.q}%`, `%${f.q}%`, `%${f.q}%`, `%${f.q}%`);
@@ -341,6 +349,11 @@ export async function changerStatutEnonce(
               statut_modifie_le = CURRENT_TIMESTAMP WHERE id = ?`,
       [changement.statut, changement.date, changement.justification, id]
     );
+    // Lot S1 : un énoncé rejeté quitte le site public du même geste. Celui qu'une personne a masqué
+    // garde sa marque : il reste masqué quel que soit son statut.
+    if (changement.statut === "Rejetée") {
+      await conn.query("UPDATE enonces SET publique = 0, publie_le = NULL, publie_par = NULL WHERE id = ? AND publique = 1", [id]);
+    }
     await conn.commit();
     return true;
   } catch (error) {

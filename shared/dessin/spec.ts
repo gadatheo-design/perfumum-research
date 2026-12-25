@@ -125,7 +125,7 @@ export interface SpecPortrait {
   temoins: TemoinDuPortrait[];
   regles: { convention: string; disposition: string; couchesCalculees: string[] };
   lignes: LigneDessinee[];
-  /** Administration : les énoncés sans échelle renseignée, « au bord ». */
+  /** Les énoncés sans échelle renseignée, « au bord » (publics pour un visiteur). */
   bord?: { enonces: EnonceAuBord[] };
 }
 

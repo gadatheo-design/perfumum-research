@@ -201,6 +201,7 @@
         {"adresse":"/collaborations","titre":"Collaborations","niveau":"découverte","sort":"rubrique"},
         {"adresse":"/contact","titre":"Contact","niveau":"découverte","sort":"rubrique"},
         {"adresse":"/contribuer","titre":"Contribuer","niveau":"découverte","sort":"menu"},
+        {"adresse":"/enonces","titre":"Énoncés du projet","niveau":"approfondissement","sort":"rubrique"},
         {"adresse":"/etudes","titre":"Études","niveau":"approfondissement","sort":"rubrique"},
         {"adresse":"/etudes-climatiques","titre":"Études climatiques","niveau":"données","sort":"rubrique"},
         {"adresse":"/graphe-publications-molecules","titre":"Graphe publications–molécules","niveau":"sources","sort":"rubrique"},

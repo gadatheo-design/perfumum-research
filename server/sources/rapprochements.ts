@@ -21,6 +21,7 @@
 import type { PoolConnection, ResultSetHeader } from "mysql2/promise";
 import { sqlInt } from "../db/sqlInt";
 import { archiverLigne } from "./import";
+import { noticeDeLArticle } from "./noticesDesEnonces";
 import { normaliserTitre } from "./paquet";
 
 type Ligne = Record<string, any>;
@@ -138,13 +139,22 @@ export const avecLeReste = (indice: string, reste: number) => (reste > 0 ? `${in
  */
 export async function insererProposition(
   conn: PoolConnection,
-  p: { enonceId: number; champ: "sujet" | "objet"; cible: CibleProposee; methode: string; indice: string }
+  p: {
+    enonceId: number;
+    /** Lot S1 : « contexte » (un axe), « appui » (un article). */
+    champ: "sujet" | "objet" | "contexte" | "appui";
+    /** Lot S1 : un article sans notice n'a pas encore d'identifiant ; sa clé est alors son DOI. */
+    cible: CibleProposee | { type: "Axe" | "Article"; table: string; id: number | null; libelle: string };
+    cle?: string;
+    methode: string;
+    indice: string;
+  }
 ): Promise<boolean> {
   const [r] = await conn.query<ResultSetHeader>(
     `INSERT IGNORE INTO rapprochements_proposes
        (objet_table, objet_id, champ, cible_type, cible_id, cible_cle, cible_libelle, methode, indice)
      VALUES ('enonces', ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [p.enonceId, p.champ, p.cible.type, p.cible.id, `${p.cible.table}:${p.cible.id}`, String(p.cible.libelle ?? "").slice(0, 500), p.methode, p.indice]
+    [p.enonceId, p.champ, p.cible.type, p.cible.id, (p.cle ?? `${p.cible.table}:${p.cible.id}`).slice(0, 191), String(p.cible.libelle ?? "").slice(0, 500), p.methode, p.indice]
   );
   return r.affectedRows > 0;
 }
@@ -640,7 +650,7 @@ export async function listeRapprochements(conn: PoolConnection, f: FiltresRappro
       enonceAssertion: r.enonce_assertion as string,
       typeRelation: r.type_relation as string | null,
       champ: r.champ as string,
-      valeur: (r.champ === "sujet" ? r.sujet : r.objet) as string | null,
+      valeur: (r.champ === "sujet" ? r.sujet : r.champ === "objet" ? r.objet : null) as string | null,
       cibleType: r.cible_type as string,
       cibleId: r.cible_id == null ? null : Number(r.cible_id),
       cibleCle: r.cible_cle as string,
@@ -681,58 +691,88 @@ export async function resumeRapprochements(conn: PoolConnection) {
 
 export class ConflitRapprochement extends Error {}
 
-export async function deciderRapprochement(
-  conn: PoolConnection,
-  id: number,
-  d: { decision: (typeof DECISIONS)[number]; justification: string; confiance?: string | null },
-  userId: number | null
-): Promise<boolean> {
+type Decision = { decision: (typeof DECISIONS)[number]; justification: string; confiance?: string | null };
+
+const surLEnonce = (r: Ligne) => r.objet_table === "enonces" && (r.champ === "sujet" || r.champ === "objet");
+
+/** Le sujet et l'objet d'un énoncé n'ont qu'un pont accepté chacun ; son contexte en a autant qu'il faut. */
+export async function refuserUnSecondPont(conn: PoolConnection, enonceId: number, champ: string, id: number | null): Promise<void> {
+  if (champ !== "sujet" && champ !== "objet") return;
+  const autres = await lignes(
+    conn,
+    "SELECT id FROM rapprochements_proposes WHERE objet_table = 'enonces' AND objet_id = ? AND champ = ? AND statut = 'Acceptée' AND id <> ?",
+    [enonceId, champ, id ?? 0]
+  );
+  if (autres.length) {
+    throw new ConflitRapprochement(`Le ${champ} de cet énoncé a déjà un rapprochement accepté (n° ${autres[0].id}) : le rejeter d'abord.`);
+  }
+}
+
+/** Un pont accepté sur le sujet ou l'objet : l'énoncé, archivé d'abord, désigne la fiche. Ailleurs, rien. */
+export async function relierLeChamp(conn: PoolConnection, r: Ligne): Promise<void> {
+  if (!surLEnonce({ objet_table: "enonces", ...r })) return;
+  await archiverLigne(conn, "enonces", r.objet_id, `rapprochement n° ${r.id} accepté : ${r.champ} → ${r.cible_type} ${r.cible_cle}`, ORIGINE_DECISION, null);
+  await conn.query(`UPDATE enonces SET ${r.champ}_type = ?, ${r.champ}_ref_id = ? WHERE id = ?`, [r.cible_type, r.cible_id, r.objet_id]);
+}
+
+/** Décide, dans la transaction de l'appelant. `noticeId` : la notice d'une proposition d'article qui n'en avait pas. */
+export async function deciderSansTransaction(conn: PoolConnection, id: number, d: Decision, userId: number | null, noticeId?: number): Promise<boolean> {
+  const [r] = await lignes(conn, "SELECT * FROM rapprochements_proposes WHERE id = ? FOR UPDATE", [id]);
+  if (!r) return false;
+  if (r.cible_id === null && noticeId !== undefined) r.cible_id = noticeId;
+  const acceptee = d.decision === "Acceptée";
+  if (acceptee && r.objet_table === "enonces") await refuserUnSecondPont(conn, r.objet_id, r.champ, id);
+  await archiverLigne(
+    conn,
+    "rapprochements_proposes",
+    id,
+    `décision : ${r.statut} → ${d.decision} — ${d.justification}${userId ? ` (compte ${userId})` : ""}`.slice(0, 255),
+    ORIGINE_DECISION,
+    null
+  );
+  await conn.query(
+    "UPDATE rapprochements_proposes SET statut = ?, justification = ?, confiance = ?, cible_id = ?, decide_le = CURRENT_TIMESTAMP, decide_par = ? WHERE id = ?",
+    [d.decision, d.justification, d.confiance ?? null, r.cible_id, userId, id]
+  );
+  if (surLEnonce(r)) {
+    const [e] = await lignes(conn, `SELECT id, ${r.champ}_type AS t, ${r.champ}_ref_id AS ref FROM enonces WHERE id = ? FOR UPDATE`, [r.objet_id]);
+    if (e && acceptee) {
+      await relierLeChamp(conn, r);
+    } else if (e && r.statut === "Acceptée" && e.ref != null && Number(e.ref) === Number(r.cible_id) && e.t === r.cible_type) {
+      // Un rapprochement accepté puis rejeté : l'énoncé revient à « non rapproché ».
+      await archiverLigne(conn, "enonces", e.id, `rapprochement n° ${id} rejeté après acceptation : ${r.champ} retiré`, ORIGINE_DECISION, null);
+      await conn.query(`UPDATE enonces SET ${r.champ}_type = NULL, ${r.champ}_ref_id = NULL WHERE id = ?`, [e.id]);
+    }
+  } else if (r.objet_table === "enonces" && r.cible_type === "Article" && r.cible_id !== null) {
+    // Lot S1 : un article accepté devient un appui de l'énoncé ; rejeté après coup, l'appui posé hors import est retiré.
+    if (acceptee) {
+      await conn.query("INSERT IGNORE INTO enonce_entree_liens (enonce_id, bibliography_entry_id, import_id) VALUES (?, ?, NULL)", [r.objet_id, r.cible_id]);
+    } else if (r.statut === "Acceptée") {
+      const [lien] = await lignes(conn, "SELECT id FROM enonce_entree_liens WHERE enonce_id = ? AND bibliography_entry_id = ? AND import_id IS NULL FOR UPDATE", [
+        r.objet_id,
+        r.cible_id,
+      ]);
+      if (lien) {
+        await archiverLigne(conn, "enonce_entree_liens", Number(lien.id), `rapprochement n° ${id} rejeté après acceptation : appui retiré`, ORIGINE_DECISION, null);
+        await conn.query("DELETE FROM enonce_entree_liens WHERE id = ?", [lien.id]);
+      }
+    }
+  }
+  return true;
+}
+
+export async function deciderRapprochement(conn: PoolConnection, id: number, d: Decision, userId: number | null): Promise<boolean> {
+  // Lot S1 : accepter un article sans notice la crée d'abord (OpenAlex), hors de la transaction de la décision.
+  let noticeId: number | undefined;
+  if (d.decision === "Acceptée") {
+    const [r] = await lignes(conn, "SELECT cible_cle FROM rapprochements_proposes WHERE id = ? AND objet_table = 'enonces' AND cible_type = 'Article' AND cible_id IS NULL", [id]);
+    if (r) noticeId = (await noticeDeLArticle(conn, String(r.cible_cle), userId)).id;
+  }
   await conn.beginTransaction();
   try {
-    const [r] = await lignes(conn, "SELECT * FROM rapprochements_proposes WHERE id = ? FOR UPDATE", [id]);
-    if (!r) {
-      await conn.rollback();
-      return false;
-    }
-    const champ = r.champ === "sujet" || r.champ === "objet" ? (r.champ as "sujet" | "objet") : null;
-    const surUnEnonce = r.objet_table === "enonces" && champ !== null;
-    if (d.decision === "Acceptée" && surUnEnonce) {
-      const autres = await lignes(
-        conn,
-        "SELECT id FROM rapprochements_proposes WHERE objet_table = 'enonces' AND objet_id = ? AND champ = ? AND statut = 'Acceptée' AND id <> ?",
-        [r.objet_id, champ, id]
-      );
-      if (autres.length) {
-        throw new ConflitRapprochement(
-          `Le ${champ} de cet énoncé a déjà un rapprochement accepté (n° ${autres[0].id}) : le rejeter d'abord.`
-        );
-      }
-    }
-    await archiverLigne(
-      conn,
-      "rapprochements_proposes",
-      id,
-      `décision : ${r.statut} → ${d.decision} — ${d.justification}${userId ? ` (compte ${userId})` : ""}`.slice(0, 255),
-      ORIGINE_DECISION,
-      null
-    );
-    await conn.query(
-      "UPDATE rapprochements_proposes SET statut = ?, justification = ?, confiance = ?, decide_le = CURRENT_TIMESTAMP, decide_par = ? WHERE id = ?",
-      [d.decision, d.justification, d.confiance ?? null, userId, id]
-    );
-    if (surUnEnonce) {
-      const [e] = await lignes(conn, `SELECT id, ${champ}_type AS t, ${champ}_ref_id AS ref FROM enonces WHERE id = ? FOR UPDATE`, [r.objet_id]);
-      if (e && d.decision === "Acceptée") {
-        await archiverLigne(conn, "enonces", e.id, `rapprochement n° ${id} accepté : ${champ} → ${r.cible_type} ${r.cible_cle}`, ORIGINE_DECISION, null);
-        await conn.query(`UPDATE enonces SET ${champ}_type = ?, ${champ}_ref_id = ? WHERE id = ?`, [r.cible_type, r.cible_id, e.id]);
-      } else if (e && r.statut === "Acceptée" && e.ref != null && Number(e.ref) === Number(r.cible_id) && e.t === r.cible_type) {
-        // Un rapprochement accepté puis rejeté : l'énoncé revient à « non rapproché ».
-        await archiverLigne(conn, "enonces", e.id, `rapprochement n° ${id} rejeté après acceptation : ${champ} retiré`, ORIGINE_DECISION, null);
-        await conn.query(`UPDATE enonces SET ${champ}_type = NULL, ${champ}_ref_id = NULL WHERE id = ?`, [e.id]);
-      }
-    }
+    const fait = await deciderSansTransaction(conn, id, d, userId, noticeId);
     await conn.commit();
-    return true;
+    return fait;
   } catch (error) {
     await conn.rollback();
     throw error;

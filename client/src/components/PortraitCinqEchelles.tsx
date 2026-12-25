@@ -6,8 +6,9 @@
  * lecture (masquer, exclure, réafficher), ouvre les volets et exporte. Aucune écriture : les
  * commandes ne changent que ce que la page affiche et ce qu'elle peut encore affirmer.
  *
- * Pour une session administrateur seulement, les énoncés des notes de Ted (sourcesTed.enonces.parFiche)
- * entrent dans la couronne de leur échelle, en trait N. Une plante masquée vue par un visiteur :
+ * Les énoncés du projet reliés à la fiche entrent dans la couronne de leur échelle, en trait N, et dans
+ * les exports : pour un visiteur, les énoncés publics au pont accepté (enonces.parObjet) ; pour une
+ * session administrateur, tous, ponts candidats compris (sourcesTed.enonces.parFiche). Une plante masquée vue par un visiteur :
  * figures.portrait répond NOT_FOUND, et la section ne s'affiche pas.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -44,7 +45,8 @@ import {
   type MarqueLue,
   type SpecPortrait,
 } from "@shared/dessin";
-import { avecEnonces } from "@shared/echelles";
+import { avecEnonces, enoncesPublicsDeLaFiche } from "@shared/echelles";
+import { ENONCES_PAR_PAGE_MAX } from "@shared/enonces";
 import { sansAccents } from "@shared/ordreNaturel";
 import { STATUT_DE_PROVENANCE, type Provenance } from "@shared/provenance";
 
@@ -101,11 +103,14 @@ export function PortraitCinqEchelles({ plantId }: { plantId: number }) {
   const admin = user?.role === "admin";
   const portrait = trpc.figures.portrait.useQuery({ type: "plante", id: plantId }, { retry: false, staleTime: 5 * 60_000, refetchOnWindowFocus: false });
   const enonces = trpc.sourcesTed.enonces.parFiche.useQuery({ type: "plante", id: plantId }, { enabled: admin && !!portrait.data, retry: false, refetchOnWindowFocus: false });
+  // Demandés en même temps que le portrait (même envoi) : la figure n'est pas redessinée après coup.
+  const publics = trpc.enonces.parObjet.useQuery({ type: "plante", id: plantId, limite: ENONCES_PAR_PAGE_MAX }, { enabled: !admin, retry: false, staleTime: 5 * 60_000, refetchOnWindowFocus: false });
   const spec: SpecPortrait | null = useMemo(() => {
     if (!portrait.data) return null;
     const s = portrait.data as SpecPortrait;
-    return admin && enonces.data ? avecEnonces(s, enonces.data) : s;
-  }, [portrait.data, enonces.data, admin]);
+    if (admin) return enonces.data ? avecEnonces(s, enonces.data) : s;
+    return publics.data ? avecEnonces(s, enoncesPublicsDeLaFiche(publics.data.lignes), { publics: true }) : s;
+  }, [portrait.data, enonces.data, publics.data, admin]);
 
   if (portrait.error) {
     if (portrait.error.data?.code === "NOT_FOUND") return null;
@@ -129,6 +134,11 @@ export function PortraitCinqEchelles({ plantId }: { plantId: number }) {
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Chargement du portrait…
           </p>
         </>
+      )}
+      {!admin && publics.data && publics.data.suivant !== null && (
+        <p className="text-sm text-muted-foreground">
+          Le portrait place les {publics.data.lignes.length} premiers énoncés publics de cette fiche, sur {publics.data.total}.
+        </p>
       )}
     </section>
   );
@@ -385,7 +395,7 @@ function Portrait({ spec, admin }: { spec: SpecPortrait; admin: boolean }) {
         </div>
       )}
 
-      {admin && bord.length > 0 && (
+      {bord.length > 0 && (
         <div className="rounded-md border border-dashed p-3 text-sm space-y-1" data-au-bord>
           <p className="font-medium">Au bord : {pluriel(bord.length, "énoncé")} sans échelle renseignée</p>
           <ul className="flex flex-wrap gap-2">
@@ -513,7 +523,7 @@ function PanneauApresRetrait({ retrait, admin }: { retrait: ApresRetrait; admin:
           {retrait.touchees.map(t => (
             <li key={t.marque.cle} className="text-xs">
               <span className="font-medium">{t.marque.nom}</span> ({nomDEchelle(t.echelle)}) : {t.phrase}
-              {admin && t.marque.type !== "énoncé" && " Les énoncés des notes de Ted qui la visent restent dans leur couronne."}
+              {admin && t.marque.type !== "énoncé" && " Les énoncés du projet qui la visent restent dans leur couronne."}
             </li>
           ))}
         </ul>

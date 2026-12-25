@@ -8,7 +8,7 @@
  * server/sources-migration.test.ts vérifie qu'il suit le SQL colonne par
  * colonne. Aucune clé étrangère vers une table existante.
  */
-import { date, decimal, index, int, json, mediumtext, mysqlTable, text, timestamp, tinyint, uniqueIndex, varchar, char } from "drizzle-orm/mysql-core";
+import { boolean, date, datetime, decimal, index, int, json, mediumtext, mysqlTable, text, timestamp, tinyint, uniqueIndex, varchar, char } from "drizzle-orm/mysql-core";
 
 export const sourcesImports = mysqlTable("sources_imports", {
   id: int("id").autoincrement().primaryKey(),
@@ -168,10 +168,17 @@ export const enonces = mysqlTable("enonces", {
   creeLe: timestamp("cree_le").defaultNow().notNull(),
   modifieLe: timestamp("modifie_le").defaultNow().onUpdateNow().notNull(),
   statutModifieLe: timestamp("statut_modifie_le"),
+  // Lot S1 (migration 2026-12-24-lot-s1-enonces.sql) : public ou non, le dernier geste et son auteur.
+  // publie_par = 0 : la règle du 24.12 ; publique = 0 avec publie_par renseigné : masqué à la main.
+  publique: boolean("publique").notNull().default(false),
+  publieLe: datetime("publie_le"),
+  publiePar: int("publie_par"),
 }, table => ({
   cleUq: uniqueIndex("enonces_cle_uq").on(table.cle),
   statutIdx: index("enonces_statut_idx").on(table.statut),
   typeRelationIdx: index("enonces_type_relation_idx").on(table.typeRelation),
+  publiqueIdx: index("enonces_publique_idx").on(table.publique),
+  objetRefIdx: index("enonces_objet_ref_idx").on(table.objetType, table.objetRefId),
 }));
 
 export const enonceDocumentLiens = mysqlTable("enonce_document_liens", {
@@ -256,9 +263,9 @@ export const rapprochementsProposes = mysqlTable("rapprochements_proposes", {
   /** enonces | bibliography_entries */
   objetTable: varchar("objet_table", { length: 40 }).notNull(),
   objetId: int("objet_id").notNull(),
-  /** sujet | objet | doi */
+  /** sujet | objet | doi ; lot S1 : contexte (axe, thème, lieu-période), appui (article) */
   champ: varchar("champ", { length: 20 }).notNull(),
-  /** Entrée | Contexte | Terme | Lieu-période | Taxon | Molécule | DOI */
+  /** Entrée | Contexte | Terme | Lieu-période | Taxon | Molécule | DOI ; lot S1 : Axe | Thème | Article */
   cibleType: varchar("cible_type", { length: 20 }).notNull(),
   cibleId: int("cible_id"),
   cibleCle: varchar("cible_cle", { length: 191 }).notNull(),
@@ -275,4 +282,5 @@ export const rapprochementsProposes = mysqlTable("rapprochements_proposes", {
 }, table => ({
   uq: uniqueIndex("rapprochements_proposes_uq").on(table.objetTable, table.objetId, table.champ, table.cibleCle),
   statutIdx: index("rapprochements_proposes_statut_idx").on(table.statut),
+  cibleIdx: index("rapprochements_proposes_cible_idx").on(table.cibleType, table.cibleId),
 }));

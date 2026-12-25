@@ -70,6 +70,7 @@ import {
 } from "lucide-react";
 import { TabErrorBoundary } from "@/components/TabErrorBoundary";
 import { LitteratureSection } from "@/components/LitteratureSection";
+import { EnoncesDeLObjet } from "@/components/EnoncesDeLObjet";
 
 // Types
 type EntryType = 'note' | 'observation' | 'hypothese' | 'resultat' | 'conclusion' | 'question' | 'idee' | 'protocole' | 'donnees' | 'analyse' | 'reference' | 'citation' | 'media' | 'lien' | 'autre';
@@ -429,6 +430,7 @@ export default function AxeRechercheDetail() {
               <TabsTrigger value="bibliography">Bibliographie ({bibliography?.length || 0})</TabsTrigger>
               <TabsTrigger value="info">Informations</TabsTrigger>
               <TabsTrigger value="litterature">Littérature</TabsTrigger>
+              <TabsTrigger value="enonces">Énoncés</TabsTrigger>
             </TabsList>
 
             <TabErrorBoundary>
@@ -1061,6 +1063,11 @@ export default function AxeRechercheDetail() {
             {/* Lot L3 : suggestions et articles repérés automatiquement */}
             <TabsContent value="litterature" className="space-y-4">
               <LitteratureSection type="axe" id={Number(axis?.id ?? 0)} />
+            </TabsContent>
+
+            {/* Lot S1 : les énoncés du projet reliés à cet axe, ou à l'un de ses thèmes */}
+            <TabsContent value="enonces">
+              <EnoncesDeLObjet type="axe" id={Number(axis?.id ?? 0)} />
             </TabsContent>
             </TabErrorBoundary>
           </Tabs>

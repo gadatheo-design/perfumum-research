@@ -75,7 +75,7 @@ export function ouvrirOrigine(demande: DemandeOrigine): void {
 }
 
 /**
- * Ouvre la carte d'un énoncé (administration), à la place de ce qui était ouvert. Ouverte depuis le
+ * Ouvre la carte d'un énoncé, à la place de ce qui était ouvert. Ouverte depuis le
  * volet ou depuis une carte, le focus reviendra au bouton qui avait ouvert le premier.
  */
 export function ouvrirCarte(demande: DemandeCarte): void {

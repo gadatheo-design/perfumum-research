@@ -24,7 +24,7 @@ export const VARIABLE_D_ECHELLE: Record<Echelle, string> = {
 /** Le neutre : anneaux, absences, textes secondaires. */
 export const VARIABLE_DU_TRAIT_NEUTRE = "--border";
 export const VARIABLE_DU_TEXTE_NEUTRE = "--muted-foreground";
-/** L'élément actif, survolé, choisi ; et le trait N (administration). */
+/** L'élément actif, survolé, choisi ; et le trait N (les énoncés). */
 export const VARIABLE_ACTIVE = "--primary";
 /** L'encre et le fond du site. */
 export const VARIABLE_ENCRE = "--foreground";

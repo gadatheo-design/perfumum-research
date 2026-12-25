@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  avecEnonces,
+  enoncesPublicsDeLaFiche,
   CE_QU_UNE_MARQUE_COMPTE,
   CONVENTION,
   ECARTEES,
@@ -14,6 +16,12 @@ import {
   TABLES_HORS_VUE,
   nommeDansLeTexte,
 } from "../shared/echelles";
+import { EXEMPLE_DE_PORTRAIT } from "../shared/dessin/exemple";
+import { etatInitial, lire } from "../shared/dessin/etat";
+import { exporterJson } from "../shared/dessin/export";
+import { dessinerPortrait } from "../shared/dessin/portrait";
+import type { SpecPortrait } from "../shared/dessin/spec";
+import type { LigneDEnonceDUnObjet } from "../shared/enonces";
 import { adresseDe, libelleDuGroupe, type Sens } from "../shared/relations";
 
 const RACINE = join(__dirname, "..");
@@ -93,7 +101,7 @@ describe("adresseDe, étendu au lot R4", () => {
     expect(adresseDe("plante", 3)).toBe("/plantes/3");
     expect(adresseDe("molécule", 3)).toBe("/molecules/3");
     expect(adresseDe("article", 3)).toBe("/articles/3");
-    expect(adresseDe("énoncé", 3)).toBeNull();
+    expect(adresseDe("énoncé", 3)).toBe("/enonces/3"); // la page publique, depuis le lot S1
   });
   it("terroir, tradition par l'identifiant ; fil narratif, parcours, recette de cigarillo par leur slug ou leur code", () => {
     expect(adresseDe("terroir", 12)).toBe("/terroirs/12");
@@ -107,5 +115,62 @@ describe("adresseDe, étendu au lot R4", () => {
     const app = readFileSync(join(RACINE, "client/src/App.tsx"), "utf8");
     for (const route of ["/terroirs/:id", "/traditions-olfactives/:id", "/fils-narratifs/:slug", "/parcours-olfactif/:code", "/recettes-cigarillos/:slug", "/plantes/:id", "/parfums", "/articles/:id"])
       expect(app, route).toContain(`"${route}"`);
+  });
+});
+
+describe("les énoncés dans le portrait (lot S1, mise à jour du 25.12)", () => {
+  const ligne = (id: number, echelle: string | null, articles: Array<{ id: number; titre: string; annee: number | null }> = []) =>
+    ({ id, cleCourte: `E${id}`, statut: "Canonique", echelle, articles }) as unknown as LigneDEnonceDUnObjet;
+  const enonces = (s: SpecPortrait) => s.couronnes.flatMap(c => c.groupes.filter(g => g.cle.startsWith("enonces:")).flatMap(g => g.marques.map(m => [c.echelle, m.id])));
+
+  it("un énoncé relié par un pont, sans aucun article, entre dans sa couronne, en trait N, le sigle du pont en détail", () => {
+    const s = avecEnonces(EXEMPLE_DE_PORTRAIT, {
+      articles: [],
+      enonces: [
+        { id: 7, cle: "essai-e7", statut: "Canonique", echelle: "Matière", sigle: "V" },
+        { id: 8, cle: "essai-e8", statut: "Candidate", echelle: null, sigle: "P" },
+      ],
+    });
+    expect(enonces(s)).toEqual([["matière", 7]]);
+    const m = s.couronnes.flatMap(c => c.groupes).flatMap(g => g.marques).find(x => x.type === "énoncé")!;
+    expect(m).toMatchObject({ sigle: "N", temoins: [] });
+    expect(m.details).toContainEqual({ cle: "pont", libelle: "pont vers la fiche", valeur: "accepté (V)" });
+    expect(s.lignes.filter(l => l.marque === m.cle)).toEqual([{ table: "enonces", ligne: "7", provenance: "N", marque: m.cle, groupe: "enonces:matière", temoin: null }]);
+    expect(s.bord?.enonces).toEqual([{ id: 8, cle: "essai-e8", sigle: "P" }]);
+    // Il garde son appui : aucun témoin ne peut le lui retirer.
+    expect(lire(s, etatInitial(s)).couronnes.find(c => c.echelle === "matière")!.groupes.flatMap(g => g.marques).find(x => x.marque.cle === m.cle)!.appui).toBe(true);
+  });
+
+  it("les énoncés publics (enonces.parObjet) : la couronne de leur échelle, « au bord » sans échelle, leurs notices pour témoins", () => {
+    const publics = enoncesPublicsDeLaFiche([ligne(1, "Moléculaire", [{ id: 990, titre: "Article d'essai", annee: 2020 }]), ligne(2, "Espace"), ligne(3, null)]);
+    const s = avecEnonces(EXEMPLE_DE_PORTRAIT, publics, { publics: true });
+    expect(enonces(s)).toEqual([["moléculaire", 1], ["espace", 2]]);
+    expect(s.bord?.enonces).toEqual([{ id: 3, cle: "E3", sigle: "V" }]);
+    expect(s.temoins.find(t => t.id === 990)).toMatchObject({ titre: "Article d'essai", annee: 2020, marques: 1 });
+  });
+
+  it("pour un visiteur, une couronne vide ne dit pas « aucun énoncé », mais « aucun énoncé public »", () => {
+    const vide = { ...EXEMPLE_DE_PORTRAIT, couronnes: EXEMPLE_DE_PORTRAIT.couronnes.map(c => ({ ...c, lacune: { phrase: "aucun lien." } })) };
+    expect(avecEnonces(vide, { articles: [] }, { publics: true }).couronnes[0].lacune!.phrase).toBe("aucun lien, aucun énoncé public à cette échelle.");
+    expect(avecEnonces(vide, { articles: [] }).couronnes[0].lacune!.phrase).toBe("aucun lien, aucun énoncé à cette échelle.");
+  });
+
+  it("les exports portent les énoncés avec le sigle de leur pont, ceux « au bord » compris", () => {
+    const s = avecEnonces(EXEMPLE_DE_PORTRAIT, enoncesPublicsDeLaFiche([ligne(1, "Matière"), ligne(3, null)]), { publics: true });
+    const planche = dessinerPortrait(s, "planche");
+    expect(planche).toContain("E1 — énoncé — ");
+    expect(planche).toContain("pont accepté (V)");
+    expect(planche).toMatch(/Au bord : 1 énoncé sans échelle renseignée : E3 \(pont V\)\./);
+    const json = JSON.parse(exporterJson(s, etatInitial(s)));
+    expect(json.spec.bord.enonces).toEqual([{ id: 3, cle: "E3", sigle: "V" }]);
+    expect(JSON.stringify(json.spec.couronnes)).toContain("accepté (V)");
+  });
+
+  it("la convention publiée ne dit plus que les énoncés sont réservés", () => {
+    const l = CONVENTION.find(x => x.cle === "enonces")!;
+    expect(l.echelle).toBe("énoncés");
+    expect(l.origine).toContain("enonces.parObjet");
+    expect(l.regle).not.toMatch(/jamais pour un visiteur/i);
+    expect(l.regle).toMatch(/pont accepté/);
   });
 });

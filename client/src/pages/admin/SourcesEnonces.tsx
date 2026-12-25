@@ -5,7 +5,11 @@
  * statut (Canonique, À vérifier, Rejetée) avec une date et une justification ;
  * la valeur d'avant est archivée. « Candidate » ne se donne pas ici : c'est le
  * statut de ce qu'une méthode propose.
+ *
+ * Lot S1 : le bilan des énoncés, la règle de publication du 24.12 (le compte d'abord), le filtre
+ * « publics / masqués » ; pour un énoncé, le publier ou le masquer, le relier et le délier.
  */
+import { AdministrerEnonce, BadgePublicationEnonce } from "@/components/AdministrerEnonce";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -57,7 +61,7 @@ function Detail({ id }: { id: number }) {
   const utils = trpc.useUtils();
   const e = trpc.sourcesTed.enonces.lire.useQuery({ id });
   const changer = trpc.sourcesTed.enonces.changerStatut.useMutation({
-    onSuccess: () => utils.sourcesTed.enonces.invalidate(),
+    onSuccess: () => Promise.all([utils.sourcesTed.enonces.invalidate(), utils.enonces.invalidate(), utils.relations.invalidate()]),
   });
   const [statut, setStatut] = useState<StatutValidation>("Canonique");
   const [date, setDate] = useState(dateDuJour());
@@ -149,6 +153,8 @@ function Detail({ id }: { id: number }) {
           </ul>
         </section>
 
+        <AdministrerEnonce id={d.id} />
+
         <section className="space-y-3 rounded-md border p-3">
           <h3 className="font-medium">Changer le statut</h3>
           <div className="flex flex-wrap items-end gap-3">
@@ -190,11 +196,85 @@ function Detail({ id }: { id: number }) {
               {changer.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Enregistrer le statut
             </Button>
-            <span className="text-xs text-muted-foreground">La valeur d'avant est archivée.</span>
+            <span className="text-xs text-muted-foreground">
+              La valeur d'avant est archivée. Un énoncé rejeté quitte le site public ; un énoncé masqué à la main le reste.
+            </span>
           </div>
           {changer.isSuccess && <p className="text-sm text-emerald-700">Statut enregistré.</p>}
           {changer.error && <p className="text-sm text-destructive">{changer.error.message}</p>}
         </section>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Lot S1 : où en sont les énoncés, et la règle de publication. */
+function Bilan() {
+  const utils = trpc.useUtils();
+  const bilan = trpc.sourcesTed.enonces.bilan.useQuery();
+  const apercu = trpc.sourcesTed.enonces.apercuRegle.useQuery();
+  const appliquer = trpc.sourcesTed.enonces.appliquerRegle.useMutation({
+    onSuccess: () => Promise.all([utils.sourcesTed.enonces.invalidate(), utils.enonces.invalidate(), utils.relations.invalidate()]),
+    onError: () => utils.sourcesTed.enonces.apercuRegle.invalidate(),
+  });
+  const [confirmer, setConfirmer] = useState(false);
+  const b = bilan.data;
+  const aPublier = apercu.data?.total ?? 0;
+  return (
+    <Card data-bilan-enonces>
+      <CardHeader>
+        <CardTitle className="text-lg">Bilan{b ? ` : ${b.total} énoncés, ${b.publics} publics` : ""}</CardTitle>
+        <CardDescription>Les liens comptés sont les ponts acceptés et les appuis ; une proposition ne compte pas.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4 text-sm">
+        {bilan.error && <p className="text-destructive">{bilan.error.message}</p>}
+        {b && (
+          <>
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              {b.parStatut.map(s => (
+                <span key={s.statut} className="inline-flex flex-wrap items-center gap-2">
+                  <BadgeStatutEnonce statut={s.statut} />
+                  {s.publics} public{s.publics > 1 ? "s" : ""}, {s.masques} masqué{s.masques > 1 ? "s" : ""}
+                </span>
+              ))}
+            </div>
+            <ul className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+              <li>Reliés à une plante ou à une molécule : {b.relies.plantesOuMolecules}</li>
+              <li>Reliés à un axe ou à un thème : {b.relies.axesOuThemes}</li>
+              <li>Appuyés sur une notice : {b.relies.notices}</li>
+              <li>Sans aucun lien (ni pont, ni notice, ni document) : {b.sansLien}</li>
+              <li>Justifications d'un seul caractère : {b.justificationsCourtes}</li>
+            </ul>
+          </>
+        )}
+        <div className="flex flex-wrap items-center gap-3 border-t pt-3">
+          <span>
+            Règle du 24.12 (tous publics, sauf les rejetés et ceux masqués à la main) :{" "}
+            {apercu.data ? (aPublier ? `${aPublier} à publier (${apercu.data.parStatut.map(s => `${s.valeur} ${s.n}`).join(", ")})` : "rien à publier") : "…"}
+          </span>
+          {aPublier > 0 && !confirmer && (
+            <Button size="sm" variant="outline" onClick={() => setConfirmer(true)}>
+              Appliquer la règle
+            </Button>
+          )}
+          {aPublier > 0 && confirmer && (
+            <>
+              <Button
+                size="sm"
+                disabled={appliquer.isPending}
+                onClick={() => appliquer.mutate({ attendu: aPublier }, { onSettled: () => setConfirmer(false) })}
+              >
+                {appliquer.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Publier ces {aPublier} énoncés
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setConfirmer(false)}>
+                Annuler
+              </Button>
+            </>
+          )}
+          {appliquer.data && <span className="text-emerald-700">{appliquer.data.publies} énoncés publiés.</span>}
+          {appliquer.error && <span className="text-destructive">{appliquer.error.message}</span>}
+        </div>
       </CardContent>
     </Card>
   );
@@ -206,6 +286,7 @@ export default function SourcesEnonces() {
   const [typeRelation, setTypeRelation] = useState("");
   const [documentId, setDocumentId] = useState<number | null>(() => nombreDeLaRequete(search, "document"));
   const [entreeId, setEntreeId] = useState<number | null>(() => nombreDeLaRequete(search, "entree"));
+  const [publication, setPublication] = useState("");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(0);
   const [choisi, setChoisi] = useState<number | null>(() => nombreDeLaRequete(search, "id"));
@@ -221,13 +302,14 @@ export default function SourcesEnonces() {
     typeRelation: typeRelation || undefined,
     documentId: documentId ?? undefined,
     entreeId: entreeId ?? undefined,
+    publication: (publication || undefined) as "publics" | "masques" | undefined,
     q: q.trim() || undefined,
     limite: TAILLE_PAGE,
     decalage: page * TAILLE_PAGE,
   });
   const documentFiltre = trpc.sourcesTed.documents.lire.useQuery({ id: documentId ?? 0 }, { enabled: !!documentId });
   const entreeFiltre = trpc.sourcesTed.entrees.fiche.useQuery({ id: entreeId ?? 0 }, { enabled: !!entreeId });
-  useEffect(() => setPage(0), [statut, typeRelation, documentId, entreeId, q]);
+  useEffect(() => setPage(0), [statut, typeRelation, documentId, entreeId, publication, q]);
 
   const total = liste.data?.total ?? 0;
 
@@ -263,6 +345,8 @@ export default function SourcesEnonces() {
           </div>
         </div>
 
+        <Bilan />
+
         <Card>
           <CardContent className="pt-6 space-y-3">
             <div className="flex flex-wrap items-end gap-3">
@@ -274,6 +358,17 @@ export default function SourcesEnonces() {
                 onChange={setTypeRelation}
                 options={filtres.data?.typesRelation ?? []}
                 extra={[{ valeur: "aucun", libelle: "sans type" }]}
+              />
+              <Filtre
+                id="f-publication"
+                titre="Site public"
+                valeur={publication}
+                onChange={setPublication}
+                options={[]}
+                extra={[
+                  { valeur: "publics", libelle: "publics" },
+                  { valeur: "masques", libelle: "masqués" },
+                ]}
               />
               <div className="space-y-1 min-w-[12rem] flex-1">
                 <Label htmlFor="f-q">Chercher</Label>
@@ -320,6 +415,7 @@ export default function SourcesEnonces() {
                       <span className="flex flex-wrap items-center gap-2">
                         <BadgeStatutEnonce statut={e.statut} />
                         <span className="font-mono text-xs text-muted-foreground">{e.cle}</span>
+                        <BadgePublicationEnonce publique={e.publique} publiePar={e.publiePar} />
                       </span>
                       <span className="mt-1 block">{e.assertion}</span>
                       {e.typeRelation && <span className="mt-1 block text-xs text-muted-foreground">{e.typeRelation}</span>}

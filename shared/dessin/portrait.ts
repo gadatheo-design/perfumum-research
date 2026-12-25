@@ -164,7 +164,9 @@ function longueurs(bande: number) {
 function titreDeMarque(ml: MarqueLue): string {
   const m = ml.marque;
   const sigle = ml.sigle ? `${STATUT_DE_PROVENANCE[ml.sigle]} (${ml.sigle})` : "sans appui dans cette lecture";
-  return `${m.nom} — ${m.type} — ${sigle} — ${pluriel(ml.temoins.length, "témoin")} — origine : ${m.origine.table} n° ${m.origine.ligne}`;
+  // Un énoncé dit aussi le sigle de son pont vers la fiche, à l'écran comme dans l'export.
+  const pont = m.type === "énoncé" ? m.details.find(d => d.cle === "pont") : undefined;
+  return `${m.nom} — ${m.type} — ${sigle}${pont ? ` — pont ${pont.valeur}` : ""} — ${pluriel(ml.temoins.length, "témoin")} — origine : ${m.origine.table} n° ${m.origine.ligne}`;
 }
 
 function dessinerCouronne(cl: CouronneLue, k: number, g: Geometrie, prefixe: string): { contenu: string; notes: string[] } {
@@ -391,7 +393,7 @@ function piedDeFigure(spec: SpecPortrait, lecture: Lecture, largeur: number, y0:
 
   // Ce qui se dit sans marque, couronne par couronne.
   for (const note of notes) ligne(`${note.echelle ? `${nomDEchelle(note.echelle)} — ` : ""}${note.texte}`);
-  if (spec.bord?.enonces.length) ligne(`Au bord : ${pluriel(spec.bord.enonces.length, "énoncé")} sans échelle renseignée.`);
+  if (spec.bord?.enonces.length) ligne(`Au bord : ${pluriel(spec.bord.enonces.length, "énoncé")} sans échelle renseignée : ${spec.bord.enonces.map(e => `${e.cle} (pont ${e.sigle})`).join(", ")}.`);
   if (lecture.masquees) ligne(`${pluriel(lecture.masquees, "marque masquée", "marques masquées")}, ${lecture.masquees > 1 ? "comptées" : "comptée"}.`);
   return { contenu: parts.join(""), y };
 }

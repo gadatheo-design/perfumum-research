@@ -43,7 +43,7 @@ function Dessin({ svg, className }: { svg: string; className?: string }) {
 
 const TITRES_DES_PARTIES: Record<string, string> = {
   témoins: "Les témoins (pas une couronne)",
-  administration: "Administration seulement",
+  énoncés: "Les énoncés du projet, dans la couronne de leur échelle",
 };
 
 function TableDeConvention({ lignes }: { lignes: LigneDeConvention[] }) {
@@ -91,7 +91,7 @@ export default function LireUneFigure() {
   const exemple = useMemo(() => dessinerPortrait(EXEMPLE_DE_PORTRAIT, { nom: "figure", largeur }), [largeur]);
   const frise = useMemo(() => dessinerFrise(EXEMPLE_DE_PORTRAIT, largeur), [largeur]);
   const vignette = useMemo(() => dessinerPortrait(EXEMPLE_DE_PORTRAIT, "vignette"), []);
-  const parties = [...ECHELLES, "témoins", "administration"] as const;
+  const parties = [...ECHELLES, "témoins", "énoncés"] as const;
 
   return (
     <div className="container max-w-4xl py-8 space-y-10" data-page="lire-une-figure">
@@ -114,8 +114,7 @@ export default function LireUneFigure() {
               <Dessin svg={dessinerTrait(s, "moléculaire")} className="shrink-0" />
               <span className="font-medium">{sigleEnToutesLettres(s)}</span>
               <span className="text-muted-foreground">
-                {TRAITS[s].dessin}
-                {TRAITS[s].action ? " ; administration seulement" : ""} — {legendeDuTrait(s)}
+                {TRAITS[s].dessin} — {legendeDuTrait(s)}
               </span>
             </li>
           ))}

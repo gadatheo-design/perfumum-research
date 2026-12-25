@@ -1,0 +1,13 @@
+# Lot S1 : l'axe de recherche que propose chaque étiquette des énoncés. À REMPLIR PAR TED.
+# axe_code : AX1 à AX12 (research_axes.code) ; laissé vide, l'étiquette ne propose aucun axe.
+# Une fois le fichier rempli et déployé : /admin/sources/rapprochements, « Proposer les axes d'après les étiquettes ».
+etiquette	axe_code	remarque
+Chimie		
+Histoire		
+Parfumerie		
+Culture		
+Botanique		
+Tabac		
+Encens		
+Terroir		
+Cannabis		

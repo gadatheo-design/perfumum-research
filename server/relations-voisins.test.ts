@@ -115,7 +115,7 @@ describe("la vue relations", () => {
       "SELECT COUNT(*) AS n FROM pyrolysis_transformations WHERE source_molecule_id IS NOT NULL AND product_molecule_id IS NOT NULL",
       "SELECT COUNT(*) AS n FROM lieux_periodes WHERE parent_id IS NOT NULL",
       `SELECT COUNT(*) AS n FROM rapprochements_proposes WHERE objet_table = 'enonces' AND statut IN ('Acceptée', 'Candidate')
-          AND cible_type IN ('Taxon', 'Molécule', 'Lieu-période') AND cible_id IS NOT NULL`,
+          AND cible_type IN ('Taxon', 'Molécule', 'Lieu-période', 'Axe', 'Thème') AND cible_id IS NOT NULL`,
       "SELECT COUNT(*) AS n FROM enonce_entree_liens",
       "SELECT COUNT(*) AS n FROM enonce_document_liens",
       "SELECT COUNT(*) AS n FROM document_entree_liens",
@@ -152,7 +152,7 @@ describe("relations.voisins", () => {
     ]);
     expect(groupe(v, "variete_de:entrant:plante")!.liens.map(l => [l.id, l.nom, l.adresse])).toEqual([[P(3), `Plante 3 ${J}`, `/plantes/${P(3)}`]]);
     expect(v.sigles).toEqual(["L", "B", "H"]);
-    // Aucun lien P, ni aucun lien des notes de Ted (tables réservées), pour un visiteur.
+    // Aucun lien P, ni aucun énoncé qui n'est pas public (lot S1), pour un visiteur.
     expect(JSON.stringify(v)).not.toMatch(/"sigle":"P"/);
     expect(v.groupes.map(g => g.type)).not.toContain("énoncé");
   });

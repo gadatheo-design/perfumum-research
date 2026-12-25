@@ -99,7 +99,7 @@ export async function remplirParConsultations(types: readonly TypeEntite[] = ["a
 /** Ce qui a été dépensé aujourd'hui par la file (lots « file » depuis minuit UTC). */
 export async function depenseDuJour(now: Date = new Date()): Promise<number> {
   return withMysqlConnection(async conn => {
-    const [row] = await requete(conn, "SELECT COALESCE(SUM(cout_usd), 0) AS s FROM litterature_lots WHERE nature = 'file' AND cree_le >= ?", [debutDuJour(now)]);
+    const [row] = await requete(conn, "SELECT COALESCE(SUM(cout_usd), 0) AS s FROM litterature_lots WHERE nature IN ('file', 'sources', 'notice') AND cree_le >= ?", [debutDuJour(now)]);
     return Number(row?.s ?? 0);
   });
 }
@@ -132,7 +132,7 @@ export async function etatDeLaFile(now: Date = new Date()): Promise<EtatDeLaFile
     const reglages = await lireReglages(conn);
     const comptes: Record<string, number> = { "en attente": 0, fait: 0, échec: 0 };
     for (const r of await requete(conn, "SELECT etat, COUNT(*) AS n FROM litterature_file GROUP BY etat")) comptes[texte(r.etat)] = Number(r.n);
-    const [depense] = await requete(conn, "SELECT COALESCE(SUM(cout_usd), 0) AS s FROM litterature_lots WHERE nature = 'file' AND cree_le >= ?", [debutDuJour(now)]);
+    const [depense] = await requete(conn, "SELECT COALESCE(SUM(cout_usd), 0) AS s FROM litterature_lots WHERE nature IN ('file', 'sources', 'notice') AND cree_le >= ?", [debutDuJour(now)]);
     const prochaines = (await requete(conn, "SELECT id, entite_type, entite_id, rang, origine, note FROM litterature_file WHERE etat = 'en attente' ORDER BY rang, id LIMIT 50")).map(r => ({
       id: Number(r.id),
       type: texte(r.entite_type),
