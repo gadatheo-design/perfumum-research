@@ -102,6 +102,7 @@ export async function installerLeParcours(): Promise<void> {
       [P1.B2, P1.COMMUNE, "Analyse inventée", 2, "B"],
       [P1.B2, P1.ENTRANTE, "Analyse inventée", 4, "B"],
     ]]],
+    ["UPDATE plant_molecules SET role = 'fumée' WHERE plant_id = ? AND molecule_id = ?", [P1.B1, P1.PROPOSEE]],
     ["INSERT INTO bibliography_entries (id, entry_key, title, authors, year, journal) VALUES (?, ?, ?, 'Durand, A.', 2011, 'Revue')", [P1.NOTICE, `${JETON_P1}-n`, `Notice du couple ${JETON_P1}`]],
     ["INSERT INTO litterature_lots (id, nature, etat) VALUES (?, 'test-parcours1', 'fini')", [P1.LOT]],
     [

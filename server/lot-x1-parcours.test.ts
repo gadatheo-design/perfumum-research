@@ -81,6 +81,13 @@ describe("comparer deux fiches", () => {
   });
 });
 
+it("un couple relevé dans la fumée le dit, dans la phrase et dans la comparaison", async () => {
+  const phrase = g(await lire(false, "plante", P1.B1), "contient:sortant:molécule").marques.find(m => m.id === P1.PROPOSEE)!.phrase;
+  expect(phrase).toContain("relevé dans sa fumée, pas dans la plante");
+  const c = await comparer(true, P1.A, P1.B1, { sigles: TOUS });
+  expect(JSON.stringify(c.communs.find(o => o.id === P1.PROPOSEE)!.b)).toContain("relevé dans sa fumée");
+});
+
 describe("les notices d'un couple", () => {
   it("depuis la matière : aucune pour ce couple ; celle de l'espèce est dite, avec le changement de niveau", async () => {
     const s = await lire(false, "molécule", P1.SUIVIE, { fiche: P1.A });
