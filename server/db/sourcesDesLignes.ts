@@ -8,6 +8,7 @@ import type { SourceDeLigne, SpecRelations } from "../../shared/dessin/spec";
 import type { Provenance } from "../../shared/provenance";
 import { RANG_DE_PROVENANCE } from "../../shared/provenance";
 import { phraseDeLecture, verbeDeLaCategorie } from "../../shared/phrases";
+import { estDansLaFumee } from "../../shared/roleDuCouple";
 
 export interface LigneASourcer {
   table: string;
@@ -35,11 +36,12 @@ export async function sourcesDesLignes(conn: PoolConnection, lues: LigneASourcer
   const connues = new Map<string, { source: string; precision: string | null }>();
 
   const couples = de("plant_molecules").map(c => c.split("-").map(Number));
-  for (const r of await lire("SELECT plant_id, molecule_id, source, percentage_typical, percentage FROM plant_molecules WHERE (plant_id, molecule_id) IN (?)", couples)) {
+  for (const r of await lire("SELECT plant_id, molecule_id, source, role, percentage_typical, percentage FROM plant_molecules WHERE (plant_id, molecule_id) IN (?)", couples)) {
     const part = r.percentage_typical ?? r.percentage;
     connues.set(`plant_molecules ${r.plant_id}-${r.molecule_id}`, {
       source: String(r.source ?? "").trim() || "une ligne de composition sans source écrite",
-      precision: part === null || part === undefined ? null : `${nombre(part)} %`,
+      // Une source sur la pyrolyse dit ce que porte la fumée (lot N3d) : la phrase ne le laisse pas croire de la plante.
+      precision: [part === null || part === undefined ? null : `${nombre(part)} %`, estDansLaFumee(r.role) ? "relevé dans sa fumée, pas dans la plante" : null].filter(Boolean).join(", ") || null,
     });
   }
   for (const r of await lire("SELECT id, source, statut FROM litterature_liens WHERE id IN (?)", de("litterature_liens").filter(l => /^\d+$/.test(l)).map(Number)))
