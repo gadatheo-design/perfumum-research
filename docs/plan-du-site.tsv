@@ -273,6 +273,7 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /le-projet	Projet et sources	/le-projet	rubrique		Le projet	découverte	non	
 /leaf-economies	Plantes et terroirs	/san-andres	rediriger	/san-andres	San Andrés, Leaf Economies	approfondissement	non	au menu aujourd'hui
 /linking-dashboard	admin	/admin/liaisons	menu		Liaisons	outil	non	pivot des outils de liaison
+/lire-une-figure	Projet et sources	/lire-une-figure	hors-menu		Lire une figure	approfondissement	non	lot R4 (24.12)
 /login	Découvrir	/connexion	hors-menu		Connexion	découverte	non	page de connexion du mode autonome
 /manifeste	Projet et sources	/manifeste	menu		Manifeste	découverte	non	
 /mass-spectrometry	Molécules	/spectres-masse	rediriger	/spectres-masse	Spectres de masse	données	non	

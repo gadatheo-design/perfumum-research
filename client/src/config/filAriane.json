@@ -239,6 +239,7 @@
     {"adresse":"/landraces-cannabis/:slug","titre":"Fiche de landrace de cannabis","parent":"/rubriques/plantes-et-terroirs"},
     {"adresse":"/le-projet","titre":"Le projet","parent":"/rubriques/projet-et-sources"},
     {"adresse":"/admin/liaisons","titre":"Liaisons","parent":"/admin"},
+    {"adresse":"/lire-une-figure","titre":"Lire une figure","parent":"/rubriques/projet-et-sources"},
     {"adresse":"/connexion","titre":"Connexion","parent":"/rubriques/decouvrir"},
     {"adresse":"/manifeste","titre":"Manifeste","parent":"/rubriques/projet-et-sources"},
     {"adresse":"/matieres-premieres","titre":"Matières premières","parent":"/rubriques/matieres-et-formules"},

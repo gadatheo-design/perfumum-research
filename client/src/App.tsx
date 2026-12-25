@@ -330,6 +330,8 @@ const ArticlePage = lazy(() => import("./pages/ArticlePage"));
 // Lot S1 : les énoncés publics du projet, et la fiche de chacun.
 const Enonces = lazy(() => import("./pages/Enonces"));
 const EnoncePage = lazy(() => import("./pages/EnoncePage"));
+// Lot R4 (24.12) : la grammaire des figures, rendue depuis shared/dessin et shared/echelles.
+const LireUneFigure = lazy(() => import("./pages/LireUneFigure"));
 // Lazy-loaded: BibliographieGlobale (1129 lignes)
 const BibliographieGlobale = lazy(() => import("./pages/BibliographieGlobale"));
 const ReferencesV3 = React.lazy(() => import('./pages/ReferencesV3'));
@@ -951,6 +953,8 @@ function Router() {
       <LazyRouteRaw path="/projets" component={Projets} />
       <LazyRouteRaw path="/terrains" component={Terrains} />
       <LazyRouteRaw path="/bibliographie" component={BibliographiePage} />
+      {/* Lot R4 (24.12) : « Lire une figure ». */}
+      <LazyRoute path="/lire-une-figure" component={LireUneFigure} />
       {/* Lot R1 (21.12) : la page d'un article ; en-tête, pied de page et fil d'Ariane du site, une fois (comme /plantes/:id). */}
       <Route path="/articles/:id">
         {() => (
