@@ -14,11 +14,13 @@
  * Le second saut suit une relation de la vue depuis toutes les marques d'une catégorie et rend un
  * compte par objet atteint (shared/dessin/relations.ts).
  */
+import { createHash } from "node:crypto";
 import type { PoolConnection } from "mysql2/promise";
 import { withMysqlConnection } from "./mysqlPool";
-import { carteDUnEnoncePublic, datesDesLiensPublics, enoncesPourLExplorateur, idsDesEnoncesPublics, lireAxesEtThemes, ouRien } from "./enoncesPublics";
+import { carteDUnEnoncePublic, type CentreDesEnonces, datesDesLiensPublics, enoncesPourLExplorateur, idsDesEnoncesPublics, lireAxesEtThemes, nomPublicDuLieuPeriode, ouRien } from "./enoncesPublics";
 import { autresArticlesDesCouples } from "./pageArticle";
 import { lirePortraitAvec } from "./portrait";
+import { phraser } from "./sourcesDesLignes";
 import { BIN, LIENS_D_UN_VISITEUR, lignesVisibles, lireNoms } from "./relationsVoisines";
 import { carteEnonce } from "../sources/carteEnonce";
 import { datesDesLiensDesNotes, enoncesDeLObjetPourLAdministration } from "../sources/explorateurAdmin";
@@ -39,7 +41,7 @@ import { plusFort } from "../../shared/dessin/etat";
 import { lireEchelle } from "../../shared/dessin/teintes";
 import { CATEGORIES, categorieDe, type Categorie } from "../../shared/categories";
 import { secondSautPermis, typeDeLaCle, type ASuivre } from "../../shared/exploration";
-import { adresseDUnObjet, echelleDuType, libelleDUnObjet } from "../../shared/objets";
+import { OBJETS, adresseDUnObjet, adresseOuvrable, echelleDuType, libelleDUnObjet, niveauDUnePlante } from "../../shared/objets";
 import { comparerNaturel } from "../../shared/ordreNaturel";
 import { lireProvenance, provenancePlusForte, type Provenance } from "../../shared/provenance";
 import { ORDRE_DES_RELATIONS, cleDuGroupe, libelleDuGroupe } from "../../shared/relations";
@@ -55,6 +57,8 @@ export interface OptionsSousGraphe {
   profondeur: 1 | 2;
   developper: ASuivre | null;
   depuis: string | null;
+  /** Une molécule au centre : la fiche plante d'où l'on vient. */
+  fiche?: number | null;
   limite: number;
   offset: number;
   admin: boolean;
@@ -63,7 +67,7 @@ export interface OptionsSousGraphe {
   fichesMasquees: Set<number>;
 }
 
-interface Lu {
+export interface Lu {
   centre: SpecRelations["centre"];
   groupes: GroupeBrutDeRelations[];
   articles: ArticlesConnus;
@@ -101,7 +105,7 @@ function groupe(c: Categorie, marques: MarqueBrute[] = []): GroupeBrutDeRelation
 
 // ——— Une plante : le portrait, par catégorie ———
 
-async function lirePlante(conn: PoolConnection, o: OptionsSousGraphe): Promise<Lu | null> {
+export async function lirePlante(conn: PoolConnection, o: OptionsSousGraphe): Promise<Lu | null> {
   const p = await lirePortraitAvec(conn, { id: o.centre.id, admin: o.admin, plantesMasquees: o.plantesMasquees, fichesMasquees: o.fichesMasquees, parPage: Infinity });
   if (!p) return null;
   const parMarque = new Map<string, LigneBrute[]>();
@@ -133,7 +137,7 @@ async function lirePlante(conn: PoolConnection, o: OptionsSousGraphe): Promise<L
 }
 
 /** Les énoncés reliés à une plante ou à une molécule : le sigle de leur pont, leurs notices en témoins. */
-async function lireEnonces(conn: PoolConnection, o: OptionsSousGraphe, type: "plante" | "molécule"): Promise<{ marques: MarqueBrute[]; articles: ArticlesConnus }> {
+async function lireEnonces(conn: PoolConnection, o: OptionsSousGraphe, type: CentreDesEnonces): Promise<{ marques: MarqueBrute[]; articles: ArticlesConnus }> {
   const lus = o.admin
     ? await ouRien(() => enoncesDeLObjetPourLAdministration(conn, type, o.centre.id), [])
     : await ouRien(() => enoncesPourLExplorateur(conn, type, o.centre.id), []);
@@ -206,7 +210,7 @@ async function lireLaVue(conn: PoolConnection, o: OptionsSousGraphe): Promise<{ 
 
 /** Les catégories attendues d'un centre, remplies ; puis ce que la vue porte en plus, dans l'ordre des relations. */
 function ranger(o: OptionsSousGraphe, lus: Map<string, MarqueBrute[]>): GroupeBrutDeRelations[] {
-  const attendues = CATEGORIES[o.centre.type].filter(c => o.admin || !c.administration);
+  const attendues = CATEGORIES[o.centre.type].filter(c => (o.admin || !c.administration) && (!c.avecFiche || o.fiche));
   const connues = new Set(attendues.map(c => c.cle));
   const ordre = (cle: string) => {
     const i = (ORDRE_DES_RELATIONS as readonly string[]).indexOf(cle.split(":")[0]);
@@ -223,6 +227,54 @@ function ranger(o: OptionsSousGraphe, lus: Map<string, MarqueBrute[]>): GroupeBr
   return [...attendues, ...enPlus].map(c => groupe(c, lus.get(c.cle) ?? []));
 }
 
+/**
+ * Les notices reliées à un couple plante–molécule, en deux groupes : celles du couple (la fiche d'où l'on
+ * vient, cette molécule), et celles d'un autre couple de la même molécule, qui nomment le niveau de
+ * l'autre fiche. Les couples de l'espèce d'une matière, ou des matières d'une espèce, passent d'abord :
+ * c'est le changement de niveau à voir avant d'ouvrir. Rien de plus n'est lu que les lignes de la vue.
+ */
+async function noticesDesCouples(conn: PoolConnection, o: OptionsSousGraphe, molecule: string, plantes: MarqueBrute[], articles: ArticlesConnus) {
+  const rapportes = plantes.flatMap(p => p.lignes.filter(l => l.table === "litterature_liens" && l.temoin !== null).map(l => ({ plante: Number(p.id), nom: p.nom, notice: l.temoin!, ligne: l })));
+  const ids = [...new Set([...rapportes.map(r => r.plante), ...(o.fiche ? [o.fiche] : [])])];
+  const fiches = new Map((ids.length ? await lignes(conn, "SELECT id, name, nature FROM plants WHERE id IN (?)", [ids]) : []).map(r => [Number(r.id), { nom: texte(r.name), niveau: niveauDUnePlante(r.nature) }]));
+  const depart = o.fiche ? fiches.get(o.fiche) : undefined;
+  if (!depart) o = { ...o, fiche: null };
+  const rattachements = depart ? await lignes(conn, "SELECT plant_id, espece_id FROM plante_rattachements WHERE plant_id = ? OR espece_id = ?", [o.fiche, o.fiche]) : [];
+  const proches = new Set(rattachements.flatMap(r => [Number(r.plant_id), Number(r.espece_id)]));
+  const couple = (plante: number) => `${fiches.get(plante)?.niveau ?? "fiche"} ${fiches.get(plante)?.nom ?? plante} (${plante}) – ${molecule}`;
+
+  const reunir = (siennes: typeof rapportes): MarqueBrute[] => {
+    const parNotice = new Map<number, typeof rapportes>();
+    for (const r of siennes) (parNotice.get(r.notice) ?? parNotice.set(r.notice, []).get(r.notice)!).push(r);
+    return [...parNotice].map(([id, lues]) => {
+      const des = [...new Set(lues.map(l => l.plante))].sort((a, b) => Number(proches.has(b)) - Number(proches.has(a)) || comparerNaturel(couple(a), couple(b)));
+      const premiere = des[0];
+      const niveau = fiches.get(premiere)?.niveau;
+      const change = depart && premiere !== o.fiche && proches.has(premiere) ? `la notice est reliée au couple de l'autre fiche (${niveau}), pas à celui de la fiche d'où vous venez (${depart.niveau} ${depart.nom}, ${o.fiche})` : null;
+      return {
+        type: "article",
+        id,
+        nom: articles.get(id)?.titre || `article ${id}`,
+        adresse: adresseDUnObjet("article", id),
+        details: [
+          { cle: "couple", libelle: "reliée au couple", valeur: `${couple(premiere)}${des.length > 1 ? ` ; et ${des.length - 1} autre${des.length > 2 ? "s" : ""} couple${des.length > 2 ? "s" : ""} de cette molécule` : ""}` },
+          ...(change ? [{ cle: "niveau", libelle: "changement de niveau", valeur: change }] : []),
+        ],
+        dansLaVue: false,
+        rang: proches.has(premiere) || premiere === o.fiche ? 0 : 1,
+        objetDeLaPhrase: couple(premiere),
+        lignes: lues.map(l => l.ligne),
+      };
+    });
+  };
+  return {
+    fiche: o.fiche ?? null,
+    nomDuCouple: depart ? couple(o.fiche!) : null,
+    duCouple: depart ? reunir(rapportes.filter(r => r.plante === o.fiche)) : [],
+    dUnAutre: reunir(rapportes.filter(r => r.plante !== o.fiche)),
+  };
+}
+
 async function lireMolecule(conn: PoolConnection, o: OptionsSousGraphe): Promise<Lu | null> {
   const id = o.centre.id;
   const [m] = await lignes(conn, "SELECT * FROM molecules WHERE id = ?", [id]);
@@ -232,7 +284,17 @@ async function lireMolecule(conn: PoolConnection, o: OptionsSousGraphe): Promise
   vue.groupes.set(GROUPE_DES_ENONCES, enonces.marques);
   const articles = await lireArticles(conn, vue.preuves);
   for (const [k, a] of enonces.articles) articles.set(k, a);
+  const visible = o.fiche && (o.admin || !o.plantesMasquees.has(o.fiche)) ? o.fiche : null;
+  const notices = await noticesDesCouples(conn, { ...o, fiche: visible }, texte(m.name) || `molécule ${id}`, vue.groupes.get("contient:entrant:plante") ?? [], articles);
+  o = { ...o, fiche: notices.fiche };
+  vue.groupes.set("notices_du_couple", notices.duCouple);
+  vue.groupes.set("notices_d_un_autre_couple", notices.dUnAutre);
+  if (!notices.fiche) vue.groupes.delete("notices_du_couple");
   const groupes = ranger(o, vue.groupes);
+  for (const g of groupes) {
+    if (g.cle === "notices_du_couple") g.libelle = `Notices reliées au couple ${notices.nomDuCouple}`;
+    if (g.cle === "notices_d_un_autre_couple" && notices.fiche) g.libelle = "Notices reliées à un autre couple de la même molécule";
+  }
   const descripteurs = await lignes(conn, "SELECT descriptor, dataset FROM pyrfume_olfactory_descriptors WHERE molecule_id = ? ORDER BY dataset, descriptor", [id]);
   const jeux = [...new Set(descripteurs.map(d => texte(d.dataset)))];
   const vus = new Map<string, Set<string>>();
@@ -327,6 +389,22 @@ async function lireArticle(conn: PoolConnection, o: OptionsSousGraphe): Promise<
   };
 }
 
+// ——— Un lieu-période : sans page, son nom et les énoncés dont un pont le vise ———
+
+async function lireLieuPeriode(conn: PoolConnection, o: OptionsSousGraphe): Promise<Lu | null> {
+  const id = o.centre.id;
+  const nom = o.admin
+    ? ((await lireNoms(conn, true, new Map([["lieu-période", new Set([id])]]))).get(`lieu-période:${id}`) ?? null)
+    : await ouRien(() => nomPublicDuLieuPeriode(conn, id), null);
+  if (nom === null) return null;
+  const { marques, articles } = await lireEnonces(conn, o, "lieu-période");
+  return {
+    centre: { type: "lieu-période", id, nom, nomLatin: null, nature: "sans page", adresse: adresseOuvrable("lieu-période", id)! },
+    groupes: ranger(o, new Map([[GROUPE_DES_ENONCES, marques]])),
+    articles,
+  };
+}
+
 // ——— Un énoncé ———
 
 async function lireEnonce(conn: PoolConnection, o: OptionsSousGraphe): Promise<Lu | null> {
@@ -362,7 +440,7 @@ async function lireEnonce(conn: PoolConnection, o: OptionsSousGraphe): Promise<L
       adresse: p.type === "axe" ? (axe ? adresseDUnObjet("axe", axe.code) : null) : p.cibleId === null ? null : adresseDUnObjet(p.type, p.cibleId),
       details: [{ cle: "champ", libelle: "côté de l'énoncé", valeur: p.champ }],
       // Le nom d'un lieu-période se dit ; la vue ne l'ouvre pas à un visiteur.
-      dansLaVue: p.cibleId !== null,
+      dansLaVue: p.cibleId !== null && (o.admin || p.type !== "lieu-période"),
       lignes: [{ table: "rapprochements_proposes", ligne: String(p.id), provenance: p.sigle, temoin: null }],
     });
     // Un thème emporte son axe.
@@ -554,6 +632,28 @@ async function lignesRecentes(conn: PoolConnection, o: OptionsSousGraphe, lues: 
   return { garde: (table: string, ligne: string) => gardees.get(table)?.has(ligne) ?? true, sansDate: sansDate.sort() };
 }
 
+// ——— Ce qui n'est pas public, dit à l'administration ———
+
+/** Marque le centre et les objets qu'un visiteur ne verrait pas : un export public du fil les laisse de côté. */
+async function direCeQuiEstPrive(conn: PoolConnection, o: OptionsSousGraphe, spec: SpecRelations): Promise<void> {
+  const marques = spec.groupes.flatMap(g => g.marques);
+  const enonces = [...marques, spec.centre].filter(x => x.type === "énoncé").map(x => Number(x.id));
+  const publics = await idsDesEnoncesPublics(conn, enonces);
+  const lieux = new Set<number>();
+  for (const x of [...marques, spec.centre])
+    if (x.type === "lieu-période" && typeof x.id === "number" && !lieux.has(x.id) && (await ouRien(() => nomPublicDuLieuPeriode(conn, Number(x.id)), null)) !== null) lieux.add(x.id);
+  const prive = (x: { type: string; id: number | string }) => {
+    const id = Number(x.id);
+    if (x.type === "plante") return o.plantesMasquees.has(id);
+    if (x.type === "article") return o.fichesMasquees.has(id);
+    if (x.type === "énoncé") return !publics.has(id);
+    if (x.type === "lieu-période") return !lieux.has(id);
+    return OBJETS[x.type]?.nature === "réservée";
+  };
+  if (prive(spec.centre)) spec.centre.prive = true;
+  for (const m of marques) if (prive(m)) m.prive = true;
+}
+
 // ——— La procédure ———
 
 export async function lireSousGraphe(o: OptionsSousGraphe): Promise<SpecRelations | null> {
@@ -561,7 +661,7 @@ export async function lireSousGraphe(o: OptionsSousGraphe): Promise<SpecRelation
 }
 
 export async function lireSousGrapheAvec(conn: PoolConnection, o: OptionsSousGraphe): Promise<SpecRelations | null> {
-  const lu = await { plante: lirePlante, "molécule": lireMolecule, article: lireArticle, "énoncé": lireEnonce }[o.centre.type](conn, o);
+  const lu = await { plante: lirePlante, "molécule": lireMolecule, article: lireArticle, "énoncé": lireEnonce, "lieu-période": lireLieuPeriode }[o.centre.type](conn, o);
   if (!lu) return null;
   const calculees = new Set(lu.groupes.filter(g => g.calculee).map(g => g.cle));
   const recentes = o.depuis
@@ -584,7 +684,14 @@ export async function lireSousGrapheAvec(conn: PoolConnection, o: OptionsSousGra
     offset: o.offset,
     garder,
   });
-  if (o.profondeur === 2 && o.developper) {
+  const objets = new Map(lu.groupes.flatMap(g => g.marques.flatMap(m => (m.objetDeLaPhrase ? [[`${g.cle}\n${m.type}:${m.id}`, m.objetDeLaPhrase] as const] : []))));
+  await phraser(conn, spec, lu.articles, objets);
+  spec.empreinte = createHash("sha256")
+    .update(JSON.stringify([spec.centre, spec.groupes.map(g => [g.cle, g.total, g.liste?.total ?? 0]), spec.lignes.map(l => [l.table, l.ligne, l.provenance, l.marque, l.temoin]).sort((a, b) => (a.join() < b.join() ? -1 : 1))]))
+    .digest("hex")
+    .slice(0, 12);
+  if (o.admin) await direCeQuiEstPrive(conn, o, spec);
+  if (o.profondeur === 2 && o.developper && o.centre.type !== "lieu-période") {
     const g = filtrerLesGroupes(lu.groupes, garder).find(x => x.cle === o.developper!.categorie && x.genre === "marques");
     const second = g ? await lireSecondSaut(conn, o, o.developper, g) : null;
     if (second) spec.second = second;

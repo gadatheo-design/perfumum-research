@@ -35,14 +35,14 @@ export interface EnoncesParFiche {
   }>;
 }
 
-export async function enoncesParFiche(conn: PoolConnection, type: "plante" | "molecule", id: number): Promise<EnoncesParFiche> {
+export async function enoncesParFiche(conn: PoolConnection, type: "plante" | "molecule" | "Taxon" | "Molécule" | "Lieu-période", id: number): Promise<EnoncesParFiche> {
   // Les énoncés qui portent sur la fiche, avec le sigle de leur pont le plus fort.
   const sigles = new Map<number, "V" | "P">();
   for (const r of await lignes(
     conn,
     `SELECT objet_id, statut FROM rapprochements_proposes
       WHERE objet_table = 'enonces' AND cible_type = ? AND cible_id = ? AND statut IN ('Acceptée', 'Candidate')`,
-    [type === "plante" ? "Taxon" : "Molécule", id]
+    [{ plante: "Taxon", molecule: "Molécule" }[type as string] ?? type, id]
   )) {
     const sigle = siglePont(r.statut);
     if (!sigle) continue;

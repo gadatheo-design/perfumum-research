@@ -4,7 +4,7 @@
  * Lecture seule.
  */
 import type { PoolConnection } from "mysql2/promise";
-import type { EnonceDeLExplorateur } from "../db/enoncesPublics";
+import { CIBLE_DU_CENTRE, type CentreDesEnonces, type EnonceDeLExplorateur } from "../db/enoncesPublics";
 import { enoncesParFiche } from "./enoncesParFiche";
 
 async function lignes(conn: PoolConnection, sql: string, params: unknown[] = []): Promise<Array<Record<string, any>>> {
@@ -13,8 +13,8 @@ async function lignes(conn: PoolConnection, sql: string, params: unknown[] = [])
 }
 
 /** Tous les énoncés reliés à la fiche, avec le sigle de leur pont et les articles sur lesquels ils s'appuient. */
-export async function enoncesDeLObjetPourLAdministration(conn: PoolConnection, type: "plante" | "molécule", id: number): Promise<EnonceDeLExplorateur[]> {
-  const lus = await enoncesParFiche(conn, type === "plante" ? "plante" : "molecule", id);
+export async function enoncesDeLObjetPourLAdministration(conn: PoolConnection, type: CentreDesEnonces, id: number): Promise<EnonceDeLExplorateur[]> {
+  const lus = await enoncesParFiche(conn, CIBLE_DU_CENTRE[type], id);
   if (!lus.enonces.length) return [];
   const ids = lus.enonces.map(e => e.id);
   const textes = new Map((await lignes(conn, "SELECT id, assertion, publique FROM enonces WHERE id IN (?)", [ids])).map(r => [Number(r.id), r]));
@@ -22,7 +22,7 @@ export async function enoncesDeLObjetPourLAdministration(conn: PoolConnection, t
     conn,
     `SELECT id, objet_id, statut FROM rapprochements_proposes
       WHERE objet_table = 'enonces' AND cible_type = ? AND cible_id = ? AND statut IN ('Acceptée', 'Candidate') ORDER BY id`,
-    [type === "plante" ? "Taxon" : "Molécule", id]
+    [CIBLE_DU_CENTRE[type], id]
   );
   return lus.enonces.map(e => ({
     ...e,

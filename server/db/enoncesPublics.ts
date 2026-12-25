@@ -7,7 +7,8 @@
  *     jamais lues ici, sauf la clé, rendue courte ; un lien vers l'espace de notes est retiré des
  *     autres textes ;
  *   - un pont n'est lu que s'il est accepté ; ni document de travail, ni lieu-période (de celui-ci,
- *     seul le nom écrit sur le pont est rendu) ;
+ *     seuls le nom écrit sur le pont et, depuis le lot X1, l'identifiant sont rendus : de quoi ouvrir
+ *     l'explorateur autour de lui) ;
  *   - une plante masquée, une fiche de bibliographie masquée n'est ni nommée ni comptée.
  *
  * Un thème porte l'énoncé jusqu'à son axe (theme_axe) ; un énoncé relié à un axe seulement
@@ -18,6 +19,7 @@
  */
 import type { PoolConnection } from "mysql2/promise";
 import { withMysqlConnection } from "./mysqlPool";
+import { lireFichesVisees } from "./fichesVisees";
 import { fichesMasquees } from "./fichesMasquees";
 import { motifContient } from "./ordreNaturel";
 import { plantesMasquees } from "./plantesMasquees";
@@ -463,14 +465,29 @@ export interface EnonceDeLExplorateur {
   articles: number[];
 }
 
-/** Les énoncés publics reliés à une plante ou à une molécule par un pont accepté. */
-export async function enoncesPourLExplorateur(conn: PoolConnection, type: "plante" | "molécule", id: number): Promise<EnonceDeLExplorateur[]> {
+/** Ce qu'un pont vise, pour chaque centre de l'explorateur que des énoncés rejoignent. */
+export const CIBLE_DU_CENTRE = { plante: "Taxon", "molécule": "Molécule", "lieu-période": "Lieu-période" } as const;
+export type CentreDesEnonces = keyof typeof CIBLE_DU_CENTRE;
+
+/** Le nom d'un lieu-période, écrit sur le pont accepté d'un énoncé public ; null s'il n'y en a pas : le lieu n'est pas public. */
+export async function nomPublicDuLieuPeriode(conn: PoolConnection, id: number): Promise<string | null> {
+  const [r] = await lignes(
+    conn,
+    `SELECT MIN(r.cible_libelle) AS nom FROM enonces e JOIN rapprochements_proposes r ON r.objet_id = e.id
+      WHERE ${ENONCE_PUBLIC} AND ${PONT_ACCEPTE} AND r.cible_type = 'Lieu-période' AND r.cible_id = ?`,
+    [id]
+  );
+  return r?.nom ? sansLienDesNotes(String(r.nom)) : null;
+}
+
+/** Les énoncés publics reliés à une plante, à une molécule ou à un lieu-période par un pont accepté. */
+export async function enoncesPourLExplorateur(conn: PoolConnection, type: CentreDesEnonces, id: number): Promise<EnonceDeLExplorateur[]> {
   const lus = await lignes(
     conn,
     `SELECT e.id, e.cle, e.assertion, e.statut, e.echelle, MIN(r.id) AS pont_id FROM enonces e JOIN rapprochements_proposes r ON r.objet_id = e.id
       WHERE ${ENONCE_PUBLIC} AND ${PONT_ACCEPTE} AND r.cible_type = ? AND r.cible_id = ?
       GROUP BY e.id, e.cle, e.assertion, e.statut, e.echelle ORDER BY e.id`,
-    [type === "plante" ? "Taxon" : "Molécule", id]
+    [CIBLE_DU_CENTRE[type], id]
   );
   const notices = await lireNotices(conn, lus.map(r => Number(r.id)));
   return lus.map(r => ({
@@ -565,6 +582,7 @@ export async function carteDUnEnoncePublic(conn: PoolConnection, id: number): Pr
       ).map(r => Number(r.id))
     : [];
 
+  const visee = await lireFichesVisees(conn, ponts);
   return {
     enonce: enonce as CarteDEnonce["enonce"],
     sujetLie: fiche("sujet"),
@@ -582,12 +600,13 @@ export async function carteDUnEnoncePublic(conn: PoolConnection, id: number): Pr
       id: p.id,
       champ: p.champ,
       cibleType: p.cibleType,
-      cibleId: p.cibleType === "Lieu-période" ? null : p.cibleId,
+      cibleId: p.cibleId,
       cibleLibelle: sansLienDesNotes(p.libelle),
       methode: p.methode,
       statut: "Acceptée",
       sigle: "V" as const,
       adresse: adresseDuPont(p, axes),
+      fiche: visee(p),
     })),
     voisins: {
       provenance: "D",

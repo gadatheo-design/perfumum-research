@@ -15,6 +15,10 @@
  * de visibilité ; pour un visiteur, un type réservé, un énoncé non public, une plante masquée ou une
  * fiche masquée de part ou d'autre répond NOT_FOUND.
  *
+ * Parcours 1 du lot X1 (25.12) : un lieu-période se met au centre, sans page ; pour un visiteur, il n'existe
+ * que si un énoncé public le vise par un pont accepté. `fiche` : la plante d'où l'on vient, pour séparer les
+ * notices d'un couple.
+ *
  * Lot X1 : `sousGraphe(sélection)` rend la spécification de l'explorateur (server/db/sousGraphe.ts) autour
  * d'une plante, d'une molécule, d'un article ou d'un énoncé. Mêmes règles ; les sigles P et N demandés par
  * un visiteur sont ignorés.
@@ -101,6 +105,7 @@ export const relationsRouter = router({
         profondeur: z.union([z.literal(1), z.literal(2)]).default(1),
         developper: z.object({ categorie: z.string().max(80), relation: z.string().max(80) }).nullable().default(null),
         depuis: z.string().refine(dateValide, "Une date AAAA-MM-JJ.").nullable().default(null),
+        fiche: z.number().int().positive().nullable().default(null),
         limite: z.number().int().min(1).max(MARQUES_DE_RELATION_MAX).default(MARQUES_DE_RELATION_DEFAUT),
         offset: z.number().int().min(0).max(SQL_OFFSET_MAX).default(0),
       })

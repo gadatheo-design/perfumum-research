@@ -301,7 +301,7 @@ describe("une molécule, un article, un énoncé", () => {
     expect(g(s, "odeur_decrite").liste).toMatchObject({ total: 2 });
     expect(s.groupes.some(x => x.cle === "mentionne:entrant:rareté")).toBe(false);
     sansRienDeReserve(s);
-    expect((await lire(true, "molécule", M(1), { sigles: TOUS })).groupes.map(x => x.cle)).toEqual(CLES_DES_CATEGORIES["molécule"]);
+    expect((await lire(true, "molécule", M(1), { sigles: TOUS })).groupes.map(x => x.cle)).toEqual(CLES_DES_CATEGORIES["molécule"].filter(c => c !== "notices_du_couple"));
   });
 
   it("un article : ce qu'il rapporte, ce dont il traite, ses thèmes, les autres articles (D, éteints)", async () => {
@@ -329,8 +329,7 @@ describe("une molécule, un article, un énoncé", () => {
     expect(g(s, "porte_sur:sortant:axe").marques[0]).toMatchObject({ id: AXE, adresse: "/axes-recherche/AX81" });
     expect(g(s, "porte_sur:sortant:thème").marques[0]).toMatchObject({ id: THEME, adresse: null });
     expect(g(s, "axes_par_theme").marques[0]).toMatchObject({ id: AXE_DU_THEME, sigle: "V" });
-    expect(g(s, "porte_sur:sortant:lieu-période").marques[0]).toMatchObject({ nom: `Lieu ${J}`, adresse: null, dansLaVue: false });
-    expect(JSON.stringify(g(s, "porte_sur:sortant:lieu-période"))).not.toContain(String(LIEU));
+    expect(g(s, "porte_sur:sortant:lieu-période").marques[0]).toMatchObject({ id: LIEU, nom: `Lieu ${J}`, adresse: null, dansLaVue: false });
     expect(ids(s, "s_appuie_sur:sortant:article")).toEqual([F(1)]);
     expect(ids(s, "meme_sujet_ecrit")).toEqual([E(3)]);
     expect(s.centre).toMatchObject({ type: "énoncé", nom: "E1", nature: "Canonique" });
