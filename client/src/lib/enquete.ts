@@ -41,3 +41,29 @@ export function useEnquete(): Enquete {
     return () => abonnes.delete(f);
   }, lireLEnquete);
 }
+
+// ——— Le tiroir : un seul, monté dans App.tsx, ouvert d'où l'on veut ———
+
+let ouvert = false;
+const abonnesDuTiroir = new Set<() => void>();
+
+export function ouvrirLeFil(o: boolean): void {
+  ouvert = o;
+  for (const f of abonnesDuTiroir) f();
+}
+export function useFilOuvert(): boolean {
+  return useSyncExternalStore(f => {
+    abonnesDuTiroir.add(f);
+    return () => abonnesDuTiroir.delete(f);
+  }, () => ouvert);
+}
+
+/** L'explorateur affiché écoute les épingles changées dans le tiroir : son adresse les porte. */
+let surLesEpingles: ((e: Enquete) => void) | null = null;
+export function ecouterLesEpingles(f: (e: Enquete) => void): () => void {
+  surLesEpingles = f;
+  return () => {
+    if (surLesEpingles === f) surLesEpingles = null;
+  };
+}
+export const direLesEpingles = (): void => surLesEpingles?.(lireLEnquete());

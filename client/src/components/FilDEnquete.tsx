@@ -1,16 +1,17 @@
 /**
- * Lot X1 : le fil d'enquête, un tiroir ouvert depuis l'explorateur. Chaque objet ouvert depuis
- * l'explorateur y laisse une étape, avec l'adresse complète de sa vue ; les épingles gardent des objets de
- * côté. Tout vit dans cet onglet (sessionStorage) : rien ne part au serveur.
+ * Lot X1 : le fil d'enquête. Un seul tiroir, monté dans App.tsx : on l'ouvre depuis l'explorateur, et
+ * depuis toute page dès que le fil n'est pas vide. Fermé, il ne demande rien au serveur. Chaque objet
+ * ouvert depuis l'explorateur y laisse une étape, avec l'adresse complète de sa vue ; les épingles
+ * gardent des objets de côté. Tout vit dans cet onglet (sessionStorage) : rien ne part au serveur.
  */
 import { useRef, useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Download, Footprints, PinOff, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { pluriel, telecharger } from "@/components/DessinSvg";
-import { changerLEnquete, useEnquete } from "@/lib/enquete";
-import { couperApres, enJson, enMarkdown, enqueteVide, lireEnquete, type Enquete, type ObjetDeLEnquete } from "@shared/enquete";
+import { changerLEnquete, direLesEpingles, ouvrirLeFil, useEnquete, useFilOuvert } from "@/lib/enquete";
+import { couperApres, enJson, enMarkdown, enquetePublique, enqueteVide, lireEnquete, type Enquete } from "@shared/enquete";
 import { libelleDUnObjet } from "@shared/objets";
 
 const heureLisible = (iso: string) => {
@@ -18,9 +19,45 @@ const heureLisible = (iso: string) => {
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
 };
 
-export function FilDEnquete({ surChangementDesEpingles }: { surChangementDesEpingles: (epingles: ObjetDeLEnquete[]) => void }) {
+/** Le bouton qui ouvre le tiroir, avec ses comptes. */
+export function BoutonDuFil() {
+  const { etapes, epingles } = useEnquete();
+  return (
+    <Button type="button" size="sm" variant="ghost" className="h-8" data-ouvrir-le-fil onClick={() => ouvrirLeFil(true)}>
+      <Footprints className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> Fil d'enquête{etapes.length > 0 && ` · ${etapes.length}`}
+      {epingles.length > 0 && ` · ${pluriel(epingles.length, "épingle")}`}
+    </Button>
+  );
+}
+
+/** Sur toute page, quand le fil n'est pas vide : une ligne en haut, avec la dernière étape. */
+export function FilSurToutePage() {
+  const { etapes } = useEnquete();
+  const [location] = useLocation();
+  if (!etapes.length) return null;
+  const derniere = etapes[etapes.length - 1];
+  const ici = new URL(derniere.adresse, window.location.origin).pathname === location;
+  return (
+    <div className="border-b bg-muted/40" data-fil-sur-la-page>
+      <div className="container flex flex-wrap items-center gap-x-3 gap-y-1 py-1 text-sm">
+        <BoutonDuFil />
+        <span className="min-w-0 truncate text-xs text-muted-foreground">
+          {ici ? "vous êtes à la dernière étape : " : "dernière étape : "}
+          {ici ? derniere.nom : (
+            <Link href={derniere.adresse} className="text-primary hover:underline">
+              {derniere.nom}
+            </Link>
+          )}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function FilDEnquete() {
   const enquete = useEnquete();
-  const [ouvert, setOuvert] = useState(false);
+  const ouvert = useFilOuvert();
+  const setOuvert = ouvrirLeFil;
   const [message, setMessage] = useState<string | null>(null);
   const fichier = useRef<HTMLInputElement | null>(null);
   const { etapes, epingles } = enquete;
@@ -28,11 +65,14 @@ export function FilDEnquete({ surChangementDesEpingles }: { surChangementDesEpin
 
   const remplacer = (e: Enquete) => {
     changerLEnquete(() => e);
-    surChangementDesEpingles(e.epingles);
+    direLesEpingles();
   };
-  const exporter = (format: "md" | "json") => {
-    const nom = `enquete-${new Date().toISOString().slice(0, 10)}.${format}`;
-    telecharger(nom, format === "md" ? "text/markdown" : "application/json", format === "md" ? enMarkdown(enquete) : enJson(enquete));
+  const { enquete: publique, laissees } = enquetePublique(enquete);
+  const exporter = (format: "md" | "json", complet = false) => {
+    const e = complet ? enquete : publique;
+    const nom = `enquete-${complet ? "administration-" : ""}${new Date().toISOString().slice(0, 10)}.${format}`;
+    telecharger(nom, format === "md" ? "text/markdown" : "application/json", format === "md" ? enMarkdown(e, complet) : enJson(e, complet));
+    setMessage(!complet && laissees ? `Export public : ${pluriel(laissees, "objet non public laissé", "objets non publics laissés")} de côté.` : null);
   };
   const importer = async (f: File | undefined) => {
     if (!f) return;
@@ -44,15 +84,9 @@ export function FilDEnquete({ surChangementDesEpingles }: { surChangementDesEpin
 
   return (
     <Sheet open={ouvert} onOpenChange={setOuvert}>
-      <SheetTrigger asChild>
-        <Button type="button" size="sm" variant="ghost" className="h-8" data-ouvrir-le-fil>
-          <Footprints className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> Fil d'enquête{etapes.length > 0 && ` · ${etapes.length}`}
-          {epingles.length > 0 && ` · ${pluriel(epingles.length, "épingle")}`}
-        </Button>
-      </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md flex flex-col" data-fil-d-enquete>
         <SheetHeader className="border-b">
-          <SheetTitle>Fil d'enquête</SheetTitle>
+          <SheetTitle className="text-lg md:text-lg">Fil d'enquête</SheetTitle>
           <SheetDescription>Les objets ouverts depuis l'explorateur, dans l'ordre. Il reste dans cet onglet ; exportez-le pour le garder.</SheetDescription>
         </SheetHeader>
         <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-5 text-sm">
@@ -64,6 +98,7 @@ export function FilDEnquete({ surChangementDesEpingles }: { surChangementDesEpin
                 <li key={`${i}:${e.heure}`} className="border-l-2 pl-3 space-y-1" data-etape={`${e.type}:${e.id}`}>
                   <p>
                     <span className="font-medium">{e.nom}</span> <span className="text-xs text-muted-foreground">({libelleDUnObjet(e.type)})</span>
+                    {e.prive && <span className="text-xs text-muted-foreground"> · non public</span>}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {heureLisible(e.heure)}
@@ -84,7 +119,7 @@ export function FilDEnquete({ surChangementDesEpingles }: { surChangementDesEpin
             </ol>
           )}
           <section className="space-y-2" aria-label="Épingles">
-            <h3 className="font-semibold">Épingles</h3>
+            <h3 className="text-base md:text-base font-semibold">Épingles</h3>
             {epingles.length === 0 ? (
               <p className="text-muted-foreground">Aucun objet gardé de côté.</p>
             ) : (
@@ -102,7 +137,7 @@ export function FilDEnquete({ surChangementDesEpingles }: { surChangementDesEpin
                 ))}
               </ul>
             )}
-            {epingles.length > 1 && <p className="text-xs text-muted-foreground">Comparer deux épingles, ou chercher comment les rejoindre, n'existe pas encore.</p>}
+            {epingles.length > 1 && <p className="text-xs text-muted-foreground">« Comparer » s'ouvre depuis l'explorateur d'une fiche plante.</p>}
           </section>
           <div className="flex flex-wrap gap-2 border-t pt-3">
             <Button type="button" size="sm" variant="outline" disabled={vide} onClick={() => exporter("md")} data-exporter-le-fil="md">
@@ -111,6 +146,11 @@ export function FilDEnquete({ surChangementDesEpingles }: { surChangementDesEpin
             <Button type="button" size="sm" variant="outline" disabled={vide} onClick={() => exporter("json")} data-exporter-le-fil="json">
               <Download className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> JSON
             </Button>
+            {laissees > 0 && (
+              <Button type="button" size="sm" variant="ghost" onClick={() => exporter("json", true)} data-exporter-le-fil="complet">
+                <Download className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> Export complet (administration)
+              </Button>
+            )}
             <Button type="button" size="sm" variant="outline" onClick={() => fichier.current?.click()}>
               <Upload className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> Importer
             </Button>

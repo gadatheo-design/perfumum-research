@@ -1,6 +1,6 @@
 /** Lot X1 : le fil d'enquête en données (shared/enquete.ts) et la bascule des catégories. */
 import { describe, expect, it } from "vitest";
-import { FORMAT_DE_L_ENQUETE, couperApres, desepingler, empiler, enJson, enMarkdown, enqueteVide, epingler, estEpingle, lireEnquete, suivre, type Etape } from "../shared/enquete";
+import { FORMAT_DE_L_ENQUETE, couperApres, desepingler, empiler, enJson, enMarkdown, enquetePublique, enqueteVide, epingler, estEpingle, etapeChangee, lireEnquete, suivre, type Etape } from "../shared/enquete";
 import { basculerCategorie, selectionParDefaut } from "../shared/exploration";
 
 const etape = (type: string, id: number, reste: Partial<Etape> = {}): Etape => ({ type, id, nom: `Objet ${id}`, adresse: `/plantes/${id}?rendu=graphe`, heure: "2026-12-25T10:00:00.000Z", sigles: ["B"], ...reste });
@@ -52,6 +52,41 @@ describe("Le fil d'enquête", () => {
     expect(lignes).toHaveLength(2);
     expect(lignes[0]).toContain("[Ombrelle \\[essai\\]](/plantes/1?rendu=graphe) — plante");
     expect(lignes[1]).toContain("sigles : B, L");
+  });
+});
+
+describe("L'empreinte et les étapes privées", () => {
+  const vue = { type: "molécule", id: 2, nom: "Objet 2", adresse: "/molecules/2" };
+  const depart = empiler(enqueteVide(), etape("plante", 1, { empreinte: "p1" }), etape("molécule", 2, { adresse: vue.adresse }));
+
+  it("la première empreinte lue à une adresse est gardée : la donnée changée se dit, la sélection reste", () => {
+    const lue = suivre(depart, vue, ["B"], "m1");
+    expect(lue.etapes[1].empreinte).toBe("m1");
+    expect(etapeChangee(lue, vue.adresse, "m1")).toBeNull();
+    const relue = suivre(lue, vue, ["B"], "m2");
+    expect(relue).toBe(lue);
+    expect(etapeChangee(relue, vue.adresse, "m2")).toMatchObject({ id: 2, empreinte: "m1" });
+    expect(etapeChangee(relue, "/molecules/2?rendu=frise", "m2")).toBeNull();
+    expect(suivre(lue, { ...vue, adresse: "/molecules/2?prof=2" }, ["B"], "m3").etapes[1].empreinte).toBe("m3");
+    expect(lireEnquete(enJson(lue))).toEqual(lue);
+  });
+
+  it("un export public laisse les étapes privées de côté et réécrit les adresses ; l'export complet le dit", () => {
+    const e = {
+      etapes: [etape("plante", 1, { adresse: "/plantes/1?sig=V,P", adressePublique: "/plantes/1?sig=V", sigles: ["V", "P"] }), etape("énoncé", 7, { nom: "Secret", prive: true })],
+      epingles: [{ type: "énoncé", id: 7, nom: "Secret", adresse: "/enonces/7", prive: true }],
+    };
+    const { enquete, laissees } = enquetePublique(e);
+    expect(laissees).toBe(2);
+    expect(enquete).toEqual({ etapes: [etape("plante", 1, { adresse: "/plantes/1?sig=V", sigles: ["V"] })], epingles: [] });
+    for (const t of [enJson(enquete), enMarkdown(enquete)]) expect(t).not.toMatch(/Secret|enonces|prive|administration/);
+    expect(enJson(e, true)).toContain("export complet (administration)");
+    expect(enMarkdown(e, true)).toContain("Export complet (administration)");
+  });
+
+  it("une étape tenue pour privée ne l'est plus quand sa vue dit que l'objet est public", () => {
+    const e = empiler(enqueteVide(), etape("plante", 1), etape("molécule", 2, { adresse: vue.adresse, prive: true }));
+    expect(suivre(e, vue, []).etapes[1].prive).toBeUndefined();
   });
 });
 

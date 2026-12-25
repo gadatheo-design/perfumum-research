@@ -24,6 +24,7 @@ import { useKeyboardNavigation } from "@/hooks/useKeyboardNavigation";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import { GlobalSearchAdvanced } from "@/components/GlobalSearchAdvanced";
 import { BandeauLectureSeule } from "@/components/BandeauLectureSeule";
+import { FilDEnquete, FilSurToutePage } from "@/components/FilDEnquete";
 import { VoletsDesLiens } from "@/components/VoletsDesLiens";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { ScrollToTop } from "./components/ScrollToTop";
@@ -1224,6 +1225,9 @@ function App() {
             <VoletsDesLiens />
             {/* Lot X1 : le bandeau du site d'essai, seulement avec SITE_LECTURE_SEULE=1. */}
             <BandeauLectureSeule />
+            {/* Lot X1 : le fil d'enquête, sur toute page quand il n'est pas vide. */}
+            <FilSurToutePage />
+            <FilDEnquete />
             <GuidedNavigationBar />
             <TourSelector />
             <PageTransition>
