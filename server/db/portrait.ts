@@ -42,6 +42,8 @@ export interface OptionsPortrait {
   fichesMasquees: Set<number>;
   /** Une page d'un groupe (offset) ; les autres groupes commencent à 0. */
   page?: { groupe: string; offset: number };
+  /** Marques par groupe ; MARQUES_PAR_PAGE sans autre demande (l'explorateur les lit toutes, puis coupe). */
+  parPage?: number;
 }
 
 const TEXTE_MAX = 300;
@@ -479,6 +481,7 @@ export async function lirePortraitAvec(conn: PoolConnection, o: OptionsPortrait)
       couchesCalculees: CONVENTION.filter(l => l.calculee).map(l => l.cle),
     },
     page: o.page,
+    parPage: o.parPage,
   });
 }
 

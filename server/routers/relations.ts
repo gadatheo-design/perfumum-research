@@ -14,18 +14,26 @@
  * avec la preuve, l'origine et les détails de chacune (server/db/pourquoiCeLien.ts). Mêmes règles
  * de visibilité ; pour un visiteur, un type réservé, un énoncé non public, une plante masquée ou une
  * fiche masquée de part ou d'autre répond NOT_FOUND.
+ *
+ * Lot X1 : `sousGraphe(sélection)` rend la spécification de l'explorateur (server/db/sousGraphe.ts) autour
+ * d'une plante, d'une molécule, d'un article ou d'un énoncé. Mêmes règles ; les sigles P et N demandés par
+ * un visiteur sont ignorés.
  */
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { publicProcedure, router } from "../_core/trpc";
 import { estEnoncePublic } from "../db/enoncesPublics";
 import { fichesMasquees } from "../db/fichesMasquees";
-import { masquerPour, plantesMasqueesPour } from "../db/plantesMasquees";
+import { masquerPour, plantesMasquees, plantesMasqueesPour } from "../db/plantesMasquees";
 import { masqueDeLaRarete } from "../db/raretesMasquees";
 import { voisinsDe } from "../db/relationsVoisines";
+import { lireSousGraphe } from "../db/sousGraphe";
 import { pourquoiCeLien } from "../db/pourquoiCeLien";
 import { SQL_OFFSET_MAX } from "../db/sqlInt";
 import { TYPES_D_OBJET, TYPES_RESERVES, TYPE_RESERVE_SAUF_PUBLIC, VOISINS_PAR_GROUPE_DEFAUT, VOISINS_PAR_GROUPE_MAX } from "../../shared/relations";
+import { MARQUES_DE_RELATION_DEFAUT, MARQUES_DE_RELATION_MAX } from "../../shared/dessin/relations";
+import { SIGLES_DE_L_ADMINISTRATION, SIGLES_PAR_DEFAUT, TYPES_DE_CENTRE, dateValide } from "../../shared/exploration";
+import { PROVENANCES } from "../../shared/provenance";
 import { POURQUOI_LIMITE_DEFAUT, POURQUOI_LIMITE_MAX, TYPES_DE_LA_VUE } from "../../shared/pourquoi";
 
 const INTROUVABLE = () => new TRPCError({ code: "NOT_FOUND", message: "Fiche introuvable." });
@@ -82,5 +90,35 @@ export const relationsRouter = router({
         }
       }
       return pourquoiCeLien({ ...input, admin, fichesMasquees: fiches });
+    }),
+
+  sousGraphe: publicProcedure
+    .input(
+      z.object({
+        centre: z.object({ type: z.enum(TYPES_DE_CENTRE), id: z.number().int().positive() }),
+        categories: z.array(z.string().max(80)).max(40).default([]),
+        sigles: z.array(z.enum(PROVENANCES)).max(7).default([...SIGLES_PAR_DEFAUT]),
+        profondeur: z.union([z.literal(1), z.literal(2)]).default(1),
+        developper: z.object({ categorie: z.string().max(80), relation: z.string().max(80) }).nullable().default(null),
+        depuis: z.string().refine(dateValide, "Une date AAAA-MM-JJ.").nullable().default(null),
+        limite: z.number().int().min(1).max(MARQUES_DE_RELATION_MAX).default(MARQUES_DE_RELATION_DEFAUT),
+        offset: z.number().int().min(0).max(SQL_OFFSET_MAX).default(0),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      const admin = !masquerPour(ctx.user);
+      const { type, id } = input.centre;
+      const plantes = await plantesMasquees();
+      const fiches = await fichesMasquees();
+      if (!admin && ((type === "plante" && plantes.has(id)) || (type === "article" && fiches.has(id)))) throw INTROUVABLE();
+      const spec = await lireSousGraphe({
+        ...input,
+        sigles: input.sigles.filter(s => admin || !SIGLES_DE_L_ADMINISTRATION.includes(s)),
+        admin,
+        plantesMasquees: plantes,
+        fichesMasquees: fiches,
+      });
+      if (!spec) throw INTROUVABLE();
+      return spec;
     }),
 });

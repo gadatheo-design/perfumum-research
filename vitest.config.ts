@@ -86,6 +86,7 @@ export const DB_DEPENDENT_TESTS = [
   "server/lot-s1-base.test.ts",
   // Lot R4 : le portrait aux cinq échelles (figures.portrait), sur données synthétiques.
   "server/lot-r4-base.test.ts",
+  "server/lot-x1-base.test.ts",
   "server/emissions-olfactives.test.ts",
   "server/citations-entre-fiches.test.ts",
   "server/transformations-calculees.test.ts",
