@@ -8,6 +8,7 @@
  */
 import type { PoolConnection } from "mysql2/promise";
 import { fichesMasquees } from "../db/fichesMasquees";
+import { lireFichesVisees } from "../db/fichesVisees";
 import { lireNoms } from "../db/relationsVoisines";
 import { sqlInt } from "../db/sqlInt";
 import { adresseDe } from "../../shared/relations";
@@ -156,6 +157,8 @@ export async function carteEnonce(conn: PoolConnection, id: number): Promise<Car
     };
   });
 
+  const visee = await lireFichesVisees(conn, ponts);
+
   // Ses voisins, calculés (D) : même sujet écrit, après normalisation.
   const sujet = normaliserSujet(e.sujet);
   let idsMemeSujet: number[] = [];
@@ -188,7 +191,7 @@ export async function carteEnonce(conn: PoolConnection, id: number): Promise<Car
     objetLie: fiche("objet"),
     articles,
     documents,
-    ponts,
+    ponts: ponts.map(p => ({ ...p, fiche: visee(p) })),
     voisins: {
       provenance: "D",
       memeSujet: { total: idsMemeSujet.length, enonces: await lireVoisins(conn, idsMemeSujet.slice(0, VOISINS_MAX)) },

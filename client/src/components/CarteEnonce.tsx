@@ -31,11 +31,13 @@ import { ouvrirCarte, type DemandeCarte } from "@/lib/voletsDesLiens";
 import {
   CHAMPS_DE_LA_CARTE,
   comparerCartes,
+  decisionDuPont,
   texteDuChamp,
   type CarteDEnonce,
   type FicheLieeALEnonce,
   type VoisinDEnonce,
 } from "@shared/enonces";
+import { adresseOuvrable, libelleDUnObjet } from "@shared/objets";
 
 /** Toujours montrés, « non renseigné » quand ils sont vides. */
 const CHAMPS_TOUJOURS = new Set(["statut", "niveauPreuve", "confiance", "dateVerification"]);
@@ -68,12 +70,13 @@ export function BoutonCarteEnonce({ id, children, className }: { id: number; chi
 }
 
 function ValeurLiee({ texte, fiche }: { texte: string | null; fiche: FicheLieeALEnonce | null }) {
+  // Le texte écrit et la fiche reliée se lisent à part : un texte absent n'est pas remplacé par le nom de la fiche.
   const t = texte?.trim() ? texte : null;
   if (!fiche) return <span>{t ?? <span className="text-muted-foreground">non renseigné</span>}</span>;
   const nom = fiche.nom ?? `${fiche.type} ${fiche.id}`;
   return (
     <span>
-      {t ?? nom}{" "}
+      {t ?? <span className="text-muted-foreground">non renseigné</span>}{" "}
       {fiche.adresse ? (
         <Link href={fiche.adresse} className="text-primary hover:underline text-xs">
           (fiche : {nom})
@@ -182,8 +185,54 @@ function Comparaison({ carte, autreId, onRetour }: { carte: CarteDEnonce; autreI
   );
 }
 
+/** Un pont : le texte écrit de ce côté, la fiche visée et ce qu'elle est, la décision. Il mène à la fiche, sauf rejeté. */
+function Pont({ pont: p, carte, surBranche }: { pont: CarteDEnonce["ponts"][number]; carte: CarteDEnonce; surBranche?: DemandeCarte["surBranche"] }) {
+  const nom = p.cibleLibelle ?? `${p.cibleType} ${p.cibleId ?? ""}`;
+  const type = p.fiche?.type ?? null;
+  const adresse = p.adresse ?? (p.sigle && type === "lieu-période" && p.cibleId !== null ? adresseOuvrable(type, p.cibleId) : null);
+  const ecrit = p.champ === "sujet" || p.champ === "objet" ? texteDuChamp(carte.enonce[p.champ]) : null;
+  const ceQuElleEst = !p.fiche
+    ? p.cibleType
+    : type === "plante"
+      ? `fiche plante de nature ${p.fiche.nature ?? "non précisée"}${p.fiche.typeDeMatiere ? `, type « ${p.fiche.typeDeMatiere.replaceAll("_", " ")} »` : ", type de matière non renseigné"}`
+      : `${libelleDUnObjet(type!)}${type === "lieu-période" ? ", sans page" : ""}`;
+  return (
+    <li className="rounded border p-2 space-y-1" data-pont={p.id} data-decision={decisionDuPont(p.statut)}>
+      <div className="flex flex-wrap items-center gap-2">
+        {p.sigle ? <SigleProvenance provenance={p.sigle} avecStatut /> : <Badge variant="outline">rejeté</Badge>}
+        <span className="text-xs text-muted-foreground">{p.champ}</span>
+        {adresse && surBranche && type && p.cibleId !== null ? (
+          <button type="button" className="text-left text-primary hover:underline" data-branche={`${type}:${p.cibleId}`} onClick={() => surBranche({ type, id: p.cibleId!, nom, adresse }, { id: carte.enonce.id, nom: String(carte.enonce.cle) })}>
+            {nom}
+          </button>
+        ) : adresse ? (
+          <Link href={adresse} className="text-primary hover:underline" data-branche={`${type}:${p.cibleId}`}>
+            {nom}
+          </Link>
+        ) : (
+          <span className={p.sigle ? "" : "text-muted-foreground line-through"}>{nom}</span>
+        )}
+      </div>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-xs">
+        {ecrit !== null && (
+          <>
+            <dt className="text-muted-foreground">Texte écrit</dt>
+            <dd data-texte-ecrit>« {ecrit} »</dd>
+          </>
+        )}
+        <dt className="text-muted-foreground">Fiche visée</dt>
+        <dd data-type-de-la-fiche>{ceQuElleEst}</dd>
+        <dt className="text-muted-foreground">Décision sur le pont</dt>
+        <dd>
+          {decisionDuPont(p.statut)} <span className="text-muted-foreground">(méthode : {p.methode})</span>
+        </dd>
+      </dl>
+    </li>
+  );
+}
+
 /** Le contenu de la carte : dans le volet, et sur la page /enonces/:id. */
-export function ContenuDeLaCarte({ id }: { id: number }) {
+export function ContenuDeLaCarte({ id, surBranche }: { id: number; surBranche?: DemandeCarte["surBranche"] }) {
   const { carte, isLoading, admin } = useCarteEnonce(id);
   const [comparerAvec, setComparerAvec] = useState<number | null>(null);
 
@@ -290,25 +339,15 @@ export function ContenuDeLaCarte({ id }: { id: number }) {
 
       <section className="space-y-2">
         <h3 className="text-base md:text-base font-semibold">Ses ponts vers les fiches du site</h3>
+        <p className="text-xs text-muted-foreground">
+          Quatre choses se lisent à part : le texte écrit, ce qu'est la fiche visée, la décision sur le pont, et le statut de l'énoncé (<span data-statut-de-l-enonce>{carte.enonce.statut}</span>).
+        </p>
         {carte.ponts.length === 0 ? (
           <p className="text-xs text-muted-foreground">Aucun rapprochement.</p>
         ) : (
-          <ul className="space-y-1">
+          <ul className="space-y-2">
             {carte.ponts.map(p => (
-              <li key={p.id} className="flex flex-wrap items-center gap-2" data-pont={p.id}>
-                {p.sigle ? <SigleProvenance provenance={p.sigle} avecStatut /> : <Badge variant="outline">rejeté</Badge>}
-                <span className="text-xs text-muted-foreground">{p.champ}</span>
-                {p.adresse ? (
-                  <Link href={p.adresse} className="text-primary hover:underline">
-                    {p.cibleLibelle ?? `${p.cibleType} ${p.cibleId}`}
-                  </Link>
-                ) : (
-                  <span className={p.sigle ? "" : "text-muted-foreground line-through"}>{p.cibleLibelle ?? `${p.cibleType} ${p.cibleId ?? ""}`}</span>
-                )}
-                <span className="text-xs text-muted-foreground">
-                  {p.cibleType} · {p.methode}
-                </span>
-              </li>
+              <Pont key={p.id} pont={p} carte={carte} surBranche={surBranche} />
             ))}
           </ul>
         )}
@@ -327,7 +366,7 @@ export function ContenuDeLaCarte({ id }: { id: number }) {
 }
 
 /** Le titre du volet et son contenu ; useAuth n'est appelé qu'une fois la carte ouverte. */
-function CarteOuverte({ id }: { id: number }) {
+function CarteOuverte({ id, surBranche }: Pick<DemandeCarte, "id" | "surBranche">) {
   const { user } = useAuth();
   return (
     <>
@@ -335,12 +374,18 @@ function CarteOuverte({ id }: { id: number }) {
         <DialogTitle>Carte d'un énoncé</DialogTitle>
         <DialogDescription>
           {user?.role === "admin" ? "Notes de Ted : la carte complète, visible de l'administration seulement. " : "Une affirmation de recherche du projet, tirée des notes de Ted. "}
-          <Link href={`/enonces/${id}`} className="text-primary hover:underline">
-            Ouvrir sa page
-          </Link>
+          {surBranche ? (
+            <button type="button" className="text-primary hover:underline" data-ouvrir-l-enonce={id} onClick={() => surBranche(null, { id, nom: "" })}>
+              Ouvrir sa page
+            </button>
+          ) : (
+            <Link href={`/enonces/${id}`} className="text-primary hover:underline">
+              Ouvrir sa page
+            </Link>
+          )}
         </DialogDescription>
       </DialogHeader>
-      <ContenuDeLaCarte id={id} />
+      <ContenuDeLaCarte id={id} surBranche={surBranche} />
     </>
   );
 }
@@ -363,7 +408,7 @@ export function CarteEnonce({ demande, onFermer }: { demande: DemandeCarte | nul
           if (retour.current?.isConnected) retour.current.focus();
         }}
       >
-        {demande && <CarteOuverte key={demande.id} id={demande.id} />}
+        {demande && <CarteOuverte key={demande.id} id={demande.id} surBranche={demande.surBranche} />}
       </DialogContent>
     </Dialog>
   );

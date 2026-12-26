@@ -113,6 +113,47 @@ function horsDe(colonne: string, ids: Set<number>): { clause: string; params: nu
   return ids.size ? { clause: ` AND ${colonne} NOT IN (?)`, params: [[...ids]] } : { clause: "", params: [] };
 }
 
+/** Les autres articles qui rapportent les mêmes couples : calculés (D), jamais enregistrés. Lus aussi par l'explorateur (lot X1). */
+export async function autresArticlesDesCouples(
+  conn: PoolConnection,
+  id: number,
+  plantes: Set<number>,
+  fiches: Set<number>,
+  limite: number
+): Promise<{ total: number; articles: PageDArticle["autres"]["articles"] }> {
+  const horsPlantes = horsDe("l1.entite_id", plantes);
+  const horsFiches = horsDe("l2.bibliography_entry_id", fiches);
+  const depuis = `FROM litterature_liens l1
+      JOIN litterature_liens l2 ON l2.entite_type = 'couple' AND l2.entite_id = l1.entite_id AND l2.entite_id2 = l1.entite_id2
+           AND l2.bibliography_entry_id <> l1.bibliography_entry_id AND l2.statut IN ${PUBLICS}`;
+  const ou = `WHERE l1.bibliography_entry_id = ? AND l1.entite_type = 'couple' AND l1.statut IN ${PUBLICS}${horsPlantes.clause}${horsFiches.clause}`;
+  const params = [id, ...horsPlantes.params, ...horsFiches.params];
+  const [compte] = await lignes(conn, `SELECT COUNT(DISTINCT l2.bibliography_entry_id) AS n ${depuis} ${ou}`, params);
+  const articles = rangerAutresArticles(
+    (
+      await lignes(
+        conn,
+        `SELECT b.id, b.title, b.year, b.journal, COUNT(DISTINCT l2.entite_id, l2.entite_id2) AS communs
+         ${depuis}
+           JOIN bibliography_entries b ON b.id = l2.bibliography_entry_id
+         ${ou}
+         GROUP BY b.id, b.title, b.year, b.journal
+         ORDER BY communs DESC, b.year IS NULL, b.year DESC, b.id
+         LIMIT ${sqlInt(limite, { min: 1, max: 1000 })}`,
+        params
+      )
+    ).map(r => ({
+      id: Number(r.id),
+      titre: texte(r.title),
+      annee: nombre(r.year),
+      revue: texte(r.journal) || null,
+      adresse: `/articles/${Number(r.id)}`,
+      communs: Number(r.communs),
+    }))
+  );
+  return { total: Number(compte?.n ?? 0), articles };
+}
+
 export async function pageDeLArticle(o: OptionsPageArticle): Promise<PageDArticle | null> {
   return withMysqlConnection(async conn => {
     const [b] = await lignes(conn, "SELECT id, entry_type, title, authors, year, journal, doi, url, wikidata_qid, abstract FROM bibliography_entries WHERE id = ?", [o.id]);
@@ -211,37 +252,7 @@ export async function pageDeLArticle(o: OptionsPageArticle): Promise<PageDArticl
       else if (c === o.id && !fiches.has(a)) citePar++;
     }
 
-    // Les autres articles qui rapportent les mêmes couples : calculés (D), jamais enregistrés.
-    const horsPlantes = horsDe("l1.entite_id", plantes);
-    const horsFiches = horsDe("l2.bibliography_entry_id", fiches);
-    const depuis = `FROM litterature_liens l1
-        JOIN litterature_liens l2 ON l2.entite_type = 'couple' AND l2.entite_id = l1.entite_id AND l2.entite_id2 = l1.entite_id2
-             AND l2.bibliography_entry_id <> l1.bibliography_entry_id AND l2.statut IN ${PUBLICS}`;
-    const ou = `WHERE l1.bibliography_entry_id = ? AND l1.entite_type = 'couple' AND l1.statut IN ${PUBLICS}${horsPlantes.clause}${horsFiches.clause}`;
-    const params = [o.id, ...horsPlantes.params, ...horsFiches.params];
-    const [compte] = await lignes(conn, `SELECT COUNT(DISTINCT l2.bibliography_entry_id) AS n ${depuis} ${ou}`, params);
-    const autres = rangerAutresArticles(
-      (
-        await lignes(
-          conn,
-          `SELECT b.id, b.title, b.year, b.journal, COUNT(DISTINCT l2.entite_id, l2.entite_id2) AS communs
-           ${depuis}
-             JOIN bibliography_entries b ON b.id = l2.bibliography_entry_id
-           ${ou}
-           GROUP BY b.id, b.title, b.year, b.journal
-           ORDER BY communs DESC, b.year IS NULL, b.year DESC, b.id
-           LIMIT ${sqlInt(AUTRES_ARTICLES_MAX, { min: 1, max: AUTRES_ARTICLES_MAX })}`,
-          params
-        )
-      ).map(r => ({
-        id: Number(r.id),
-        titre: texte(r.title),
-        annee: nombre(r.year),
-        revue: texte(r.journal) || null,
-        adresse: `/articles/${Number(r.id)}`,
-        communs: Number(r.communs),
-      }))
-    );
+    const autres = await autresArticlesDesCouples(conn, o.id, plantes, fiches, AUTRES_ARTICLES_MAX);
 
     const fiche: PageDArticle["fiche"] = {
       id: Number(b.id),
@@ -268,7 +279,7 @@ export async function pageDeLArticle(o: OptionsPageArticle): Promise<PageDArticl
       aucunLien: totalCouples === 0 && nTraite === 0 && axes.length === 0 && cite + citePar === 0,
       composition: { total: totalCouples, offset: o.offset, nextOffset: page.nextOffset, groupes: page.groupes },
       axes,
-      autres: { provenance: "D", total: Number(compte?.n ?? 0), articles: autres },
+      autres: { provenance: "D", ...autres },
     };
   });
 }

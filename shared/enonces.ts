@@ -274,6 +274,18 @@ export interface VoisinDEnonce {
   affirmation: string;
 }
 
+/** Ce qu'est la fiche visée par un pont, lu sur la fiche (lot X1) ; null : non renseigné. */
+export interface FicheVisee {
+  type: string;
+  /** plants.nature. */
+  nature: string | null;
+  /** plants.material_type. */
+  typeDeMatiere: string | null;
+}
+
+/** La décision prise sur un pont, en un mot. */
+export const decisionDuPont = (statut: string): string => ({ Acceptée: "acceptée", Candidate: "proposée", Rejetée: "rejetée" })[statut] ?? statut;
+
 export interface CarteDEnonce {
   enonce: Record<string, unknown> & { id: number; cle: string; assertion: string; statut: string };
   sujetLie: FicheLieeALEnonce | null;
@@ -290,6 +302,7 @@ export interface CarteDEnonce {
     statut: string;
     sigle: "V" | "P" | null;
     adresse: string | null;
+    fiche?: FicheVisee | null;
   }>;
   voisins: {
     /** Toujours D : des voisins calculés, jamais enregistrés. */

@@ -40,7 +40,7 @@ import {
   type Voisins,
 } from "../../shared/relations";
 
-type Ligne = { sens: Sens; relation: string; autre_type: string; autre_id: number | string; provenance: string; preuve_type: string | null; preuve_id: number | string | null };
+type Ligne = { sens: Sens; relation: string; autre_type: string; autre_id: number | string; provenance: string; preuve_type: string | null; preuve_id: number | string | null; table_origine: string; ligne_origine: string };
 
 /** Le nom d'un objet lié, par type : la table et sa colonne. Les tables réservées ne se lisent que pour l'administration. */
 const NOMS: Record<string, { table: string; colonne: string; reservee?: true }> = {
@@ -91,19 +91,33 @@ export const BIN = "COLLATE utf8mb4_bin";
 /** Pour un visiteur : ni lien proposé (P), ni note de Ted (N), sauf l'appui d'un énoncé sur un article. */
 export const LIENS_D_UN_VISITEUR = `provenance <> 'P' ${BIN} AND (provenance <> 'N' ${BIN} OR relation = 's_appuie_sur' ${BIN})`;
 
-async function lireLignes(conn: PoolConnection, { type, id, admin }: OptionsVoisins): Promise<Ligne[]> {
+async function lireLignes(conn: PoolConnection, { type, id, admin }: Pick<OptionsVoisins, "type" | "id" | "admin">): Promise<Ligne[]> {
   const reserves = TYPES_RESERVES.map(t => `${conn.escape(t)} ${BIN}`).join(", ");
   const filtre = (autre: "a_type" | "b_type") =>
     admin ? "" : ` AND ${LIENS_D_UN_VISITEUR} AND ${autre} NOT IN (${reserves})`;
   const [rows] = await conn.query(
-    `SELECT 'sortant' AS sens, relation, b_type AS autre_type, b_id AS autre_id, provenance, preuve_type, preuve_id
+    `SELECT 'sortant' AS sens, relation, b_type AS autre_type, b_id AS autre_id, provenance, preuve_type, preuve_id, table_origine, ligne_origine
        FROM relations WHERE a_type = ? ${BIN} AND a_id = ?${filtre("b_type")}
      UNION ALL
-     SELECT 'entrant', relation, a_type, a_id, provenance, preuve_type, preuve_id
+     SELECT 'entrant', relation, a_type, a_id, provenance, preuve_type, preuve_id, table_origine, ligne_origine
        FROM relations WHERE b_type = ? ${BIN} AND b_id = ?${filtre("a_type")}`,
     [type, id, type, id]
   );
   return rows as Ligne[];
+}
+
+/** Les lignes de la vue autour d'un objet que ce lecteur peut voir ; lues aussi par l'explorateur (server/db/sousGraphe.ts). */
+export async function lignesVisibles(conn: PoolConnection, o: Pick<OptionsVoisins, "type" | "id" | "admin" | "plantesMasquees" | "fichesMasquees">): Promise<Ligne[]> {
+  const lignes = await lireLignes(conn, o);
+  if (o.admin) return lignes;
+  const enoncesPublics = await idsDesEnoncesPublics(conn, lignes.filter(l => l.autre_type === TYPE_RESERVE_SAUF_PUBLIC).map(l => Number(l.autre_id)));
+  return lignes.filter(l => {
+    const autreId = Number(l.autre_id);
+    if (l.autre_type === "plante" && o.plantesMasquees.has(autreId)) return false;
+    if (l.autre_type === TYPE_RESERVE_SAUF_PUBLIC && !enoncesPublics.has(autreId)) return false;
+    if (l.autre_type === "article" && o.fichesMasquees.has(autreId)) return false;
+    return !(l.preuve_type === "article" && l.preuve_id !== null && o.fichesMasquees.has(Number(l.preuve_id)));
+  });
 }
 
 export async function lireNoms(conn: PoolConnection, admin: boolean, ids: Map<string, Set<number>>): Promise<Map<string, string>> {
@@ -132,22 +146,13 @@ export async function voisinsDe(o: OptionsVoisins): Promise<Voisins> {
   const vide: Voisins = { vue: false, objet: { type: o.type, id: o.id }, groupes: [], sigles: [] };
   try {
     return await withMysqlConnection(async conn => {
-      const lignes = await lireLignes(conn, o);
-      const enoncesPublics = o.admin
-        ? new Set<number>()
-        : await idsDesEnoncesPublics(conn, lignes.filter(l => l.autre_type === TYPE_RESERVE_SAUF_PUBLIC).map(l => Number(l.autre_id)));
+      const lignes = await lignesVisibles(conn, o);
 
       // Les lignes d'un même objet lié, réunies.
       type Reuni = { type: string; id: number; sigle: Provenance; preuves: Set<string> };
       const groupes = new Map<string, { relation: string; sens: Sens; type: string; liens: Map<string, Reuni> }>();
       for (const l of lignes) {
         const autreId = Number(l.autre_id);
-        if (!o.admin) {
-          if (l.autre_type === "plante" && o.plantesMasquees.has(autreId)) continue;
-          if (l.autre_type === TYPE_RESERVE_SAUF_PUBLIC && !enoncesPublics.has(autreId)) continue;
-          if (l.autre_type === "article" && o.fichesMasquees.has(autreId)) continue;
-          if (l.preuve_type === "article" && l.preuve_id !== null && o.fichesMasquees.has(Number(l.preuve_id))) continue;
-        }
         const cle = cleDuGroupe(l.relation, l.sens, l.autre_type);
         if (!groupes.has(cle)) groupes.set(cle, { relation: l.relation, sens: l.sens, type: l.autre_type, liens: new Map() });
         const liens = groupes.get(cle)!.liens;

@@ -13,7 +13,7 @@
 import { STATUT_DE_PROVENANCE, type Provenance } from "../provenance";
 import { etatInitial, lire, type CouronneLue, type EtatDeLecture, type Lecture, type MarqueLue, empreinteAffichee } from "./etat";
 import { STYLE_DES_DESSINS, corpsDeLaFrise, defsDuDessin } from "./frise";
-import type { SpecPortrait } from "./spec";
+import type { LigneDessinee, SpecPortrait } from "./spec";
 import { anneau, arc, dateDInstantane, echapper, element, n, point, texte } from "./svg";
 import { TEXTE, couper, enLignes, largeurDuTexte, resoudreTaille, type Taille } from "./tailles";
 import {
@@ -65,7 +65,7 @@ export function dessinerPortrait(spec: SpecPortrait, taille: Taille = "figure", 
   return planche(spec, lecture, e, t.largeur, prefixe);
 }
 
-function envelopper(largeur: number, hauteur: number, classe: string, libelle: string, prefixe: string, contenu: string): string {
+export function envelopper(largeur: number, hauteur: number, classe: string, libelle: string, prefixe: string, contenu: string): string {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" class="dessin-r4 ${classe}" width="${n(largeur)}" height="${n(hauteur)}" viewBox="0 0 ${n(largeur)} ${n(hauteur)}" role="img" aria-label="${echapper(libelle)}">` +
     STYLE_DES_DESSINS +
@@ -104,7 +104,7 @@ function vignette(spec: SpecPortrait, lecture: Lecture, prefixe: string): string
 
 // ——— La figure ———
 
-interface Placee {
+export interface Placee {
   ml: MarqueLue;
   angle: number;
   longueur: number;
@@ -161,7 +161,7 @@ function longueurs(bande: number) {
   return { min, max, de: (temoins: number) => min + ((max - min) * Math.min(temoins, TEMOINS_POUR_LA_LONGUEUR_PLEINE)) / TEMOINS_POUR_LA_LONGUEUR_PLEINE };
 }
 
-function titreDeMarque(ml: MarqueLue): string {
+export function titreDeMarque(ml: MarqueLue): string {
   const m = ml.marque;
   const sigle = ml.sigle ? `${STATUT_DE_PROVENANCE[ml.sigle]} (${ml.sigle})` : "sans appui dans cette lecture";
   // Un énoncé dit aussi le sigle de son pont vers la fiche, à l'écran comme dans l'export.
@@ -272,7 +272,7 @@ function dessinerCouronne(cl: CouronneLue, k: number, g: Geometrie, prefixe: str
   return { contenu: parts.join(""), notes };
 }
 
-function nomsDesMarques(placees: Placee[], g: Geometrie, rb: number, r2: number, debut: number, disponible: number, pas: number): string {
+export function nomsDesMarques(placees: Placee[], g: { cx: number; cy: number }, rb: number, r2: number, debut: number, disponible: number, pas: number): string {
   const fs = TEXTE.marque;
   const rL = r2 - fs * 0.75 - 1.5;
   let candidats = placees
@@ -366,23 +366,33 @@ function piedDeFigure(spec: SpecPortrait, lecture: Lecture, largeur: number, y0:
   ligne(REGLE_DE_LONGUEUR);
 
   // Les sigles présents.
+  const legende = legendeDesSigles(lecture.couronnes.flatMap(c => c.groupes.filter(gl => gl.dessine && !gl.masque).flatMap(gl => gl.marques.filter(m => !m.masquee))), x0, y, largeur);
+  parts.push(legende.contenu);
+  y = legende.y;
+
+  // Ce qui se dit sans marque, couronne par couronne.
+  for (const note of notes) ligne(`${note.echelle ? `${nomDEchelle(note.echelle)} — ` : ""}${note.texte}`);
+  if (spec.bord?.enonces.length) ligne(`Au bord : ${pluriel(spec.bord.enonces.length, "énoncé")} sans échelle renseignée : ${spec.bord.enonces.map(e => `${e.cle} (pont ${e.sigle})`).join(", ")}.`);
+  if (lecture.masquees) ligne(`${pluriel(lecture.masquees, "marque masquée", "marques masquées")}, ${lecture.masquees > 1 ? "comptées" : "comptée"}.`);
+  return { contenu: parts.join(""), y };
+}
+
+/** La légende des sigles présents parmi des marques dessinées. */
+export function legendeDesSigles(marques: MarqueLue[], x0: number, y0: number, largeur: number): { contenu: string; y: number } {
+  const parts: string[] = [];
+  let y = y0;
   const presents = new Set<Provenance>();
   let sansAppui = false;
-  for (const c of lecture.couronnes)
-    for (const gl of c.groupes)
-      if (gl.dessine && !gl.masque)
-        for (const m of gl.marques)
-          if (!m.masquee) {
-            if (m.appui && m.sigle) presents.add(m.sigle);
-            else sansAppui = true;
-          }
+  for (const m of marques)
+    if (m.appui && m.sigle) presents.add(m.sigle);
+    else sansAppui = true;
   const entrees: Array<{ style: string; texte: string }> = ORDRE_DES_TRAITS.filter(s => presents.has(s)).map(s => ({ style: styleDuTrait(s, encre), texte: `${s} ${STATUT_DE_PROVENANCE[s]}` }));
   if (sansAppui) entrees.push({ style: styleSansAppui(), texte: TRAIT_SANS_APPUI.dessin });
-  x = x0;
+  let x = x0;
   for (const e of entrees) {
     const w = 30 + largeurDuTexte(e.texte, TEXTE.annexe) + 14;
     if (x + w > largeur - 12) {
-      x = x0;
+      let x = x0;
       y += 14;
     }
     parts.push(element("line", { x1: x, y1: y, x2: x + 24, y2: y, style: e.style }));
@@ -390,11 +400,6 @@ function piedDeFigure(spec: SpecPortrait, lecture: Lecture, largeur: number, y0:
     x += w;
   }
   if (entrees.length) y += 18;
-
-  // Ce qui se dit sans marque, couronne par couronne.
-  for (const note of notes) ligne(`${note.echelle ? `${nomDEchelle(note.echelle)} — ` : ""}${note.texte}`);
-  if (spec.bord?.enonces.length) ligne(`Au bord : ${pluriel(spec.bord.enonces.length, "énoncé")} sans échelle renseignée : ${spec.bord.enonces.map(e => `${e.cle} (pont ${e.sigle})`).join(", ")}.`);
-  if (lecture.masquees) ligne(`${pluriel(lecture.masquees, "marque masquée", "marques masquées")}, ${lecture.masquees > 1 ? "comptées" : "comptée"}.`);
   return { contenu: parts.join(""), y };
 }
 
@@ -441,23 +446,33 @@ function planche(spec: SpecPortrait, lecture: Lecture, etat: EtatDeLecture, larg
 
   parts.push(texte(marge, y, "Les témoins", { taille: TEXTE.secondaire, couleur: encre, poids: 600 }));
   y += 8;
-  const frise = corpsDeLaFrise(spec, lecture, interieur, prefixe);
+  const frise = corpsDeLaFrise(lecture, interieur, prefixe);
   parts.push(`<g transform="translate(${marge} ${n(y)})">${frise.contenu}</g>`);
   y += frise.hauteur + 10;
 
   // L'annexe : la table jumelle, une ligne par ligne de la spécification, avec son état.
   parts.push(texte(marge, y, "Annexe : les lignes de la figure (table, ligne, sigle, marque, état dans cette lecture)", { taille: TEXTE.secondaire, couleur: encre, poids: 600 }));
   y += 14;
+  const annexe = annexeDesLignes(spec.lignes, lecture.couronnes.flatMap(c => c.groupes.flatMap(g => g.marques)), etat, marge, y, interieur);
+  parts.push(annexe.contenu);
+  y = annexe.y + marge;
+  return envelopper(largeur, y, "portrait planche", `Planche du portrait aux cinq échelles de ${spec.centre.nom}`, prefixe, parts.join(""));
+}
+
+/** La table jumelle d'une planche : une ligne par ligne de la spécification, avec son état dans la lecture. */
+export function annexeDesLignes(lignes: LigneDessinee[], lues: MarqueLue[], etat: EtatDeLecture, marge: number, y0: number, interieur: number): { contenu: string; y: number } {
+  const parts: string[] = [];
+  let y = y0;
   const noms = new Map<string, string>();
   const marques = new Map<string, MarqueLue>();
-  for (const c of lecture.couronnes) for (const gl of c.groupes) for (const m of gl.marques) {
+  for (const m of lues) {
     noms.set(m.marque.cle, m.marque.nom);
     marques.set(m.marque.cle, m);
   }
   const exclT = new Set(etat.exclus.temoins);
   const exclS = new Set<string>(etat.exclus.sigles);
   const exclC = new Set(etat.exclus.couches);
-  const etatDeLaLigne = (l: SpecPortrait["lignes"][number]) => {
+  const etatDeLaLigne = (l: LigneDessinee) => {
     if (exclC.has(l.groupe)) return "couche éteinte";
     if (exclS.has(l.provenance)) return "sigle exclu";
     if (l.temoin !== null && exclT.has(l.temoin)) return "témoin exclu";
@@ -468,15 +483,15 @@ function planche(spec: SpecPortrait, lecture: Lecture, etat: EtatDeLecture, larg
   const colonne = interieur / 2;
   const max = Math.floor((colonne - 8) / (TEXTE.annexe * 0.56));
   const hauteurDeLigne = 11;
-  const parColonne = Math.ceil(spec.lignes.length / 2);
-  spec.lignes.forEach((l, i) => {
+  const parColonne = Math.ceil(lignes.length / 2);
+  lignes.forEach((l, i) => {
     const col = i < parColonne ? 0 : 1;
     const rang = col ? i - parColonne : i;
     const quoi = l.marque ? (noms.get(l.marque) ?? l.marque) : "la fiche ouverte (traite de)";
     const t = couper(`${l.table} · ${l.ligne} · ${l.provenance} · ${quoi}${l.temoin !== null ? ` · article ${l.temoin}` : ""} · ${etatDeLaLigne(l)}`, max);
     parts.push(texte(marge + col * colonne, y + rang * hauteurDeLigne, t, { taille: TEXTE.annexe, couleur: gris, classe: "ligne-annexe" }));
   });
-  if (!spec.lignes.length) parts.push(texte(marge, y, "Aucune ligne : la base ne relie rien à cette fiche.", { taille: TEXTE.annexe, couleur: gris }));
-  y += Math.max(1, parColonne) * hauteurDeLigne + marge;
-  return envelopper(largeur, y, "portrait planche", `Planche du portrait aux cinq échelles de ${spec.centre.nom}`, prefixe, parts.join(""));
+  if (!lignes.length) parts.push(texte(marge, y, "Aucune ligne : la base ne relie rien à cette fiche.", { taille: TEXTE.annexe, couleur: gris }));
+  y += Math.max(1, parColonne) * hauteurDeLigne;
+  return { contenu: parts.join(""), y };
 }

@@ -62,7 +62,7 @@ function freePort(): Promise<number> {
   });
 }
 
-export async function startStandaloneSite(): Promise<StandaloneSite> {
+export async function startStandaloneSite(enPlus: Record<string, string> = {}): Promise<StandaloneSite> {
   const databaseUrl = process.env.DATABASE_URL ?? "";
   if (!databaseUrl) throw new Error("DATABASE_URL manquant : ce test demande la base de test (pnpm test:db:load).");
   const dbName = decodeURIComponent(new URL(databaseUrl).pathname.replace(/^\//, ""));
@@ -97,6 +97,7 @@ export async function startStandaloneSite(): Promise<StandaloneSite> {
     LOG_LEVEL: "warn",
     NODE_OPTIONS: `--import=${path.join(root, "server", "test-support", "outbound-recorder.mjs")}`,
     GARDE_FOU_OUTBOUND_LOG: path.join(workDir, "sorties-serveur.jsonl"),
+    ...enPlus,
   };
 
   let output = "";

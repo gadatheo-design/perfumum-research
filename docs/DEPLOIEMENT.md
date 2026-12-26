@@ -238,6 +238,24 @@ Tant que `SITE_ACCESS_PASSWORD` est défini :
 
 Pour administrer le site, il faut passer cette porte **puis** se connecter avec `ADMIN_EMAIL` et le mot de passe administrateur.
 
+### Un site d'essai en lecture seule
+
+Pour essayer une branche sur les vraies données sans toucher au site (lot X1), créez un **second** service web. Le site public ne change pas.
+
+1. **Un compte de base qui ne peut que lire.** Dans l'éditeur SQL de TiDB Cloud (le nom porte le préfixe de votre cluster ; valeurs fictives) :
+
+   ```sql
+   CREATE USER '3xAmPlEpReFiX.lecture' IDENTIFIED BY 'MotDePasseFictif456';
+   GRANT SELECT ON perfumum.* TO '3xAmPlEpReFiX.lecture';
+   ```
+
+   C'est lui qui protège les données ; la variable ci-dessous est un second garde-fou.
+2. **Le service.** Comme à l'étape 4, avec l'étiquette de la branche, par exemple `ghcr.io/gadatheo-design/perfumum-research:claude-lot-x1-explorateur`. Pas de disque : les images envoyées ne s'affichent pas sur le site d'essai.
+3. **Les variables.** Celles du site, sauf `DATABASE_URL` (le compte en lecture), `PUBLIC_BASE_URL` (l'adresse du second service), `JWT_SECRET` (une valeur nouvelle), et en plus `SITE_LECTURE_SEULE` à `1`. Ne copiez pas `LITTERATURE_FILE_AUTO`.
+4. **Contrôle.** Un bandeau « Site d'essai — données réelles en lecture seule » est en haut de chaque page. Enregistrer quoi que ce soit répond « Site d'essai en lecture seule ».
+
+La connexion administrateur marche si ce compte s'est déjà connecté une fois au vrai site. Une fois l'essai fini, supprimez le service et le compte de base. Ne posez jamais `SITE_LECTURE_SEULE` sur le site public.
+
 ---
 
 ## 7. Fichiers hérités de Manus

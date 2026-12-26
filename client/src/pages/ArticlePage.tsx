@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SigleProvenance } from "@/components/SigleProvenance";
 import { LiensEtProvenance } from "@/components/LiensEtProvenance";
+import { Explorateur } from "@/components/Explorateur";
 import { BoutonPourquoi } from "@/components/PourquoiCeLien";
 import { BoutonCarteEnonce } from "@/components/CarteEnonce";
 import { EnoncesDeLObjet } from "@/components/EnoncesDeLObjet";
@@ -497,6 +498,9 @@ export default function ArticlePage() {
       )}
 
       <EnoncesDeLObjet type="article" id={id} />
+
+      {/* Lot X1 : l'explorateur relationnel. */}
+      <Explorateur type="article" id={id} />
 
       <LiensEtProvenance type="article" id={id} />
 

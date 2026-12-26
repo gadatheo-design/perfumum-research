@@ -2534,6 +2534,9 @@ describe("lot R4 : le portrait aux cinq échelles, « Lire une figure »", () =>
   const FICHES = [R4 + 21, R4 + 22];
   const LOT = R4 + 30;
   const JETON = "r4gardefou";
+  // Une adresse à ce bloc, comme au bloc S1 : celle de la machine a déjà presque épuisé les 300 appels par
+  // quart d'heure du limiteur, et chaque fiche en fait un de plus depuis l'explorateur (lot X1).
+  const ADRESSE_DU_BLOC = { "X-Forwarded-For": "10.79.0.2" };
   let visiteur: BrowserContext | undefined;
   const appelsDuVisiteur: string[] = [];
 
@@ -2594,7 +2597,7 @@ describe("lot R4 : le portrait aux cinq échelles, « Lire une figure »", () =>
           [PLANTE, molecule, fiche, PLANTE, molecule, LOT]
         );
     });
-    visiteur = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR", acceptDownloads: true });
+    visiteur = await browser!.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR", acceptDownloads: true, extraHTTPHeaders: ADRESSE_DU_BLOC });
     await visiteur.route("**/*", async route => {
       const url = new URL(route.request().url());
       if (url.origin === baseUrl && url.pathname.startsWith("/api/trpc/")) appelsDuVisiteur.push(...url.pathname.slice("/api/trpc/".length).split(","));
@@ -2785,6 +2788,7 @@ describe("lot R4 : le portrait aux cinq échelles, « Lire une figure »", () =>
 
   it("en administrateur : la plante masquée a son portrait, avec la mention « masquée »", async () => {
     const page = await context!.newPage();
+    await page.setExtraHTTPHeaders(ADRESSE_DU_BLOC);
     const errors = consoleErrorsOf(page);
     try {
       await openAndSettle(page, `/plantes/${MASQUEE}`);

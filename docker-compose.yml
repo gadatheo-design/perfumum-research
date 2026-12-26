@@ -72,6 +72,8 @@ services:
       # Porte d'accès privée (voir server/_core/accessGate.ts). Vide : site
       # ouvert. Défini : tout le site exige ce mot de passe, saisi sur /acces.
       SITE_ACCESS_PASSWORD: ${SITE_ACCESS_PASSWORD:-}
+      # Site d'essai en lecture seule (lot X1, server/_core/lectureSeule.ts) : "1", ou vide.
+      SITE_LECTURE_SEULE: ${SITE_LECTURE_SEULE:-}
       # Caddy est le seul chemin vers l'application : on lui fait confiance
       # pour l'adresse du visiteur (limites de débit et d'essais par IP).
       TRUST_PROXY: ${TRUST_PROXY:-1}

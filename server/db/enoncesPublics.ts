@@ -7,7 +7,8 @@
  *     jamais lues ici, sauf la clé, rendue courte ; un lien vers l'espace de notes est retiré des
  *     autres textes ;
  *   - un pont n'est lu que s'il est accepté ; ni document de travail, ni lieu-période (de celui-ci,
- *     seul le nom écrit sur le pont est rendu) ;
+ *     seuls le nom écrit sur le pont et, depuis le lot X1, l'identifiant sont rendus : de quoi ouvrir
+ *     l'explorateur autour de lui) ;
  *   - une plante masquée, une fiche de bibliographie masquée n'est ni nommée ni comptée.
  *
  * Un thème porte l'énoncé jusqu'à son axe (theme_axe) ; un énoncé relié à un axe seulement
@@ -18,6 +19,7 @@
  */
 import type { PoolConnection } from "mysql2/promise";
 import { withMysqlConnection } from "./mysqlPool";
+import { lireFichesVisees } from "./fichesVisees";
 import { fichesMasquees } from "./fichesMasquees";
 import { motifContient } from "./ordreNaturel";
 import { plantesMasquees } from "./plantesMasquees";
@@ -140,7 +142,7 @@ type Themes = Map<number, ThemeDEnonce>;
 type Axes = Map<number, Omit<AxeDEnonce, "direct">>;
 
 /** Les axes de recherche et les thèmes, avec l'axe qui porte chaque thème. */
-async function lireAxesEtThemes(conn: PoolConnection): Promise<{ axes: Axes; themes: Themes }> {
+export async function lireAxesEtThemes(conn: PoolConnection): Promise<{ axes: Axes; themes: Themes }> {
   const axes: Axes = new Map(
     (await lignes(conn, "SELECT id, code, name FROM research_axes")).map(a => [
       Number(a.id),
@@ -447,6 +449,80 @@ export async function enoncesDUnObjet(
   };
 }
 
+/* ---- L'explorateur (lot X1, server/db/sousGraphe.ts) ---- */
+
+export interface EnonceDeLExplorateur {
+  id: number;
+  cle: string;
+  assertion: string;
+  statut: string;
+  echelle: string | null;
+  publique: boolean;
+  /** Le sigle et l'identifiant de son pont vers la fiche ouverte. */
+  sigle: "V" | "P";
+  pontId: number;
+  /** Les notices sur lesquelles il s'appuie. */
+  articles: number[];
+}
+
+/** Ce qu'un pont vise, pour chaque centre de l'explorateur que des énoncés rejoignent. */
+export const CIBLE_DU_CENTRE = { plante: "Taxon", "molécule": "Molécule", "lieu-période": "Lieu-période" } as const;
+export type CentreDesEnonces = keyof typeof CIBLE_DU_CENTRE;
+
+/** Le nom d'un lieu-période, écrit sur le pont accepté d'un énoncé public ; null s'il n'y en a pas : le lieu n'est pas public. */
+export async function nomPublicDuLieuPeriode(conn: PoolConnection, id: number): Promise<string | null> {
+  const [r] = await lignes(
+    conn,
+    `SELECT MIN(r.cible_libelle) AS nom FROM enonces e JOIN rapprochements_proposes r ON r.objet_id = e.id
+      WHERE ${ENONCE_PUBLIC} AND ${PONT_ACCEPTE} AND r.cible_type = 'Lieu-période' AND r.cible_id = ?`,
+    [id]
+  );
+  return r?.nom ? sansLienDesNotes(String(r.nom)) : null;
+}
+
+/** Les énoncés publics reliés à une plante, à une molécule ou à un lieu-période par un pont accepté. */
+export async function enoncesPourLExplorateur(conn: PoolConnection, type: CentreDesEnonces, id: number): Promise<EnonceDeLExplorateur[]> {
+  const lus = await lignes(
+    conn,
+    `SELECT e.id, e.cle, e.assertion, e.statut, e.echelle, MIN(r.id) AS pont_id FROM enonces e JOIN rapprochements_proposes r ON r.objet_id = e.id
+      WHERE ${ENONCE_PUBLIC} AND ${PONT_ACCEPTE} AND r.cible_type = ? AND r.cible_id = ?
+      GROUP BY e.id, e.cle, e.assertion, e.statut, e.echelle ORDER BY e.id`,
+    [CIBLE_DU_CENTRE[type], id]
+  );
+  const notices = await lireNotices(conn, lus.map(r => Number(r.id)));
+  return lus.map(r => ({
+    id: Number(r.id),
+    cle: cleCourte(String(r.cle)),
+    assertion: couperAffirmation(sansLienDesNotes(String(r.assertion))) ?? "",
+    statut: String(r.statut),
+    echelle: r.echelle || null,
+    publique: true,
+    sigle: "V" as const,
+    pontId: Number(r.pont_id),
+    articles: notices.filter(n => Number(n.enonce_id) === Number(r.id)).map(n => Number(n.id)),
+  }));
+}
+
+/** Parmi ces ponts acceptés, ou ces appuis d'énoncés publics, ceux posés depuis la date. */
+export async function datesDesLiensPublics(conn: PoolConnection, table: string, cles: string[], depuis: string): Promise<Set<string>> {
+  const garde = new Set<string>();
+  const ids = cles.filter(c => /^\d+$/.test(c)).map(Number);
+  const paires = cles.filter(c => c.includes("-")).map(c => c.split("-").map(Number));
+  if (table === "rapprochements_proposes" && ids.length)
+    for (const r of await lignes(conn, `SELECT r.id FROM rapprochements_proposes r WHERE ${PONT_ACCEPTE} AND r.id IN (?) AND COALESCE(r.decide_le, r.cree_le) >= ?`, [ids, depuis])) garde.add(String(r.id));
+  if (table === "enonce_entree_liens")
+    for (const [cible, valeurs] of [["l.id", ids], ["(l.enonce_id, l.bibliography_entry_id)", paires]] as const) {
+      if (!valeurs.length) continue;
+      for (const r of await lignes(
+        conn,
+        `SELECT l.id, l.enonce_id, l.bibliography_entry_id FROM enonce_entree_liens l JOIN enonces e ON e.id = l.enonce_id WHERE ${ENONCE_PUBLIC} AND ${cible} IN (?) AND l.cree_le >= ?`,
+        [valeurs, depuis]
+      ))
+        garde.add(cible === "l.id" ? String(r.id) : `${r.enonce_id}-${r.bibliography_entry_id}`);
+    }
+  return garde;
+}
+
 /* ---- enonces.carte ---- */
 
 function etiquettes(v: unknown): string[] {
@@ -506,6 +582,7 @@ export async function carteDUnEnoncePublic(conn: PoolConnection, id: number): Pr
       ).map(r => Number(r.id))
     : [];
 
+  const visee = await lireFichesVisees(conn, ponts);
   return {
     enonce: enonce as CarteDEnonce["enonce"],
     sujetLie: fiche("sujet"),
@@ -523,12 +600,13 @@ export async function carteDUnEnoncePublic(conn: PoolConnection, id: number): Pr
       id: p.id,
       champ: p.champ,
       cibleType: p.cibleType,
-      cibleId: p.cibleType === "Lieu-période" ? null : p.cibleId,
+      cibleId: p.cibleId,
       cibleLibelle: sansLienDesNotes(p.libelle),
       methode: p.methode,
       statut: "Acceptée",
       sigle: "V" as const,
       adresse: adresseDuPont(p, axes),
+      fiche: visee(p),
     })),
     voisins: {
       provenance: "D",

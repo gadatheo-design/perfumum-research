@@ -23,6 +23,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useKeyboardNavigation } from "@/hooks/useKeyboardNavigation";
 import { useNavigationHistory } from "@/hooks/useNavigationHistory";
 import { GlobalSearchAdvanced } from "@/components/GlobalSearchAdvanced";
+import { BandeauLectureSeule } from "@/components/BandeauLectureSeule";
+import { FilDEnquete, FilSurToutePage } from "@/components/FilDEnquete";
 import { VoletsDesLiens } from "@/components/VoletsDesLiens";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { ScrollToTop } from "./components/ScrollToTop";
@@ -331,6 +333,7 @@ const ArticlePage = lazy(() => import("./pages/ArticlePage"));
 const Enonces = lazy(() => import("./pages/Enonces"));
 const EnoncePage = lazy(() => import("./pages/EnoncePage"));
 // Lot R4 (24.12) : la grammaire des figures, rendue depuis shared/dessin et shared/echelles.
+const ExplorerPage = lazy(() => import("./pages/ExplorerPage"));
 const LireUneFigure = lazy(() => import("./pages/LireUneFigure"));
 // Lazy-loaded: BibliographieGlobale (1129 lignes)
 const BibliographieGlobale = lazy(() => import("./pages/BibliographieGlobale"));
@@ -955,6 +958,8 @@ function Router() {
       <LazyRouteRaw path="/bibliographie" component={BibliographiePage} />
       {/* Lot R4 (24.12) : « Lire une figure ». */}
       <LazyRoute path="/lire-une-figure" component={LireUneFigure} />
+      {/* Lot X1 (25.12) : l'explorateur de relations en plein écran. */}
+      <LazyRoute path="/explorer" component={ExplorerPage} />
       {/* Lot R1 (21.12) : la page d'un article ; en-tête, pied de page et fil d'Ariane du site, une fois (comme /plantes/:id). */}
       <Route path="/articles/:id">
         {() => (
@@ -1218,6 +1223,11 @@ function App() {
             <GlobalSearchAdvanced />
             {/* Lot R1 : le volet « Pourquoi ce lien ? » et la carte d'un énoncé, un seul à la fois. */}
             <VoletsDesLiens />
+            {/* Lot X1 : le bandeau du site d'essai, seulement avec SITE_LECTURE_SEULE=1. */}
+            <BandeauLectureSeule />
+            {/* Lot X1 : le fil d'enquête, sur toute page quand il n'est pas vide. */}
+            <FilSurToutePage />
+            <FilDEnquete />
             <GuidedNavigationBar />
             <TourSelector />
             <PageTransition>

@@ -184,6 +184,7 @@
     {"adresse":"/etudes-climatiques/:id","titre":"Fiche d'étude climatique","parent":"/rubriques/projet-et-sources"},
     {"adresse":"/carte-europeana","titre":"Carte Europeana","parent":"/rubriques/traditions-et-patrimoine"},
     {"adresse":"/accords-experimentaux","titre":"Accords expérimentaux","parent":"/rubriques/matieres-et-formules"},
+    {"adresse":"/explorer","titre":"Explorateur de relations","parent":"/rubriques/projet-et-sources"},
     {"adresse":"/explorer-par-odeur","titre":"Explorer par odeur","parent":"/rubriques/decouvrir"},
     {"adresse":"/extraction-procedes","titre":"Procédés d'extraction","parent":"/rubriques/matieres-et-formules"},
     {"adresse":"/famille/:name","titre":"Fiche de famille olfactive","parent":"/rubriques/molecules"},

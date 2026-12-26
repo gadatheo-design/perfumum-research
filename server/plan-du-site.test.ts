@@ -83,9 +83,9 @@ const ou = (fautives: typeof lignes, dire: (ligne: (typeof lignes)[number]) => s
 
 describe("docs/plan-du-site.tsv : les règles du tableur", () => {
   // 481 lignes au lot E ; le lot L (11.12) ajoute /admin/bibliographie/pilote, le lot L2 (11.12) les cinq pages des sources de Ted, puis la liste des fiches créées par l'import ; le lot L3 (12.12) les trois pages des liens de littérature (méthode A en masse, file, contrôle) ; le lot R1 (21.12) la page d'un article, /articles/:id ; le lot R4 (24.12) « Lire une figure », /lire-une-figure ; le lot S1 (24.12) les énoncés du projet, /enonces, et la fiche d'un énoncé, /enonces/:id.
-  it("495 lignes, neuf colonnes", () => {
+  it("496 lignes, neuf colonnes", () => {
     expect(plan.entete).toEqual([...COLONNES]);
-    expect(lignes.length).toBe(495);
+    expect(lignes.length).toBe(496);
     expect(plan.largeurs.filter(largeur => largeur !== COLONNES.length)).toEqual([]);
   });
 
