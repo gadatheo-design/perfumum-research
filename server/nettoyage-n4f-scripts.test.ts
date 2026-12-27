@@ -162,7 +162,7 @@ describe("lot N4f : la création des fiches d'espèce", () => {
     const catalogue = await visiteur.plants.catalogue({ search: "Fictus primus" });
     expect(catalogue.items.map((p: Ligne) => p.id)).toContain(id);
     const page = await visiteur.plantStatistics.getPlantWithDetails({ plantId: id });
-    expect(page.plant).toMatchObject({ id, validationStatus: "brouillon", notes: expect.stringContaining("10.9999/invente") });
+    expect(page).toMatchObject({ id, validationStatus: "brouillon", notes: expect.stringContaining("10.9999/invente") });
     const relations = await visiteur.relations.sousGraphe({ centre: { type: "plante", id } });
     expect(relations.centre).toMatchObject({ nature: "espèce", adresse: `/plantes/${id}` });
   });
