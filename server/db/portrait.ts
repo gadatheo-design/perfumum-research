@@ -20,6 +20,7 @@ import { REGLE_DE_DISPOSITION } from "../../shared/dessin/portrait";
 import { CONVENTION, VERSION_DE_LA_CONVENTION, nommeDansLeTexte, type LigneDeConvention } from "../../shared/echelles";
 import { ECHELLES, nomDEchelle, type Echelle } from "../../shared/dessin/teintes";
 import { lireProvenance, provenancePlusForte, RANG_DE_PROVENANCE, type Provenance } from "../../shared/provenance";
+import { nomDeCategorie } from "../../shared/preparations";
 import { adresseDe } from "../../shared/relations";
 
 type Ligne = Record<string, any>;
@@ -158,20 +159,44 @@ export async function lirePortraitAvec(conn: PoolConnection, o: OptionsPortrait)
 
   // ——— Matière ———
   const matieres = new Map<string, MarqueBrute>();
-  const matieresDeLaPlante = await lignes(conn, "SELECT id, name, plant_part FROM raw_materials WHERE plant_id = ?", [id]);
+  const matieresDeLaPlante = await lignes(conn, `SELECT rm.id, rm.name, rm.latin_name, rm.category, rm.plant_part, rm.origin_country, x.name AS methode
+       FROM raw_materials rm LEFT JOIN extraction_methods x ON x.id = rm.extraction_method_id WHERE rm.plant_id = ?`, [id]);
+  const recettesParMatiere = (
+    await lignes(
+      conn,
+      `SELECT rrm.id, rrm.recette_id, rrm.provenance, rm.id AS matiere_id, rm.name AS matiere, r.name
+       FROM raw_materials rm
+       JOIN recette_raw_materials rrm ON rrm.raw_material_id = rm.id
+       JOIN recettes r ON r.id = rrm.recette_id
+      WHERE rm.plant_id = ?`,
+      [id]
+    )
+  ).filter(r => visible(lireProvenance(r.provenance)));
+  /** Les recettes qui emploient une préparation : trois noms, puis un compte. */
+  const emplois = (matiere: number) => {
+    const n = [...new Map(recettesParMatiere.filter(r => Number(r.matiere_id) === matiere).map(r => [Number(r.recette_id), texte(r.name)])).values()];
+    return n.length ? `${n.slice(0, 3).join(" ; ")}${n.length > 3 ? ` ; et ${n.length - 3} autre${n.length > 4 ? "s" : ""}` : ""}` : null;
+  };
   for (const r of matieresDeLaPlante)
     ajouter(
       matieres,
       `rm${r.id}`,
       { type: "matière", id: Number(r.id), nom: texte(r.name), adresse: adresseDe("matière", Number(r.id)), dansLaVue: true },
       { table: "raw_materials", ligne: String(r.id), provenance: "B", temoin: null },
-      detail("partie", "partie de la plante", r.plant_part)
+      [
+        ...detail("categorie", "catégorie", rempli(r.category) ? nomDeCategorie(String(r.category)) : null),
+        ...detail("partie", "partie de la plante", r.plant_part),
+        ...detail("latin", "nom latin écrit sur la préparation", r.latin_name),
+        ...detail("pays", "pays d'origine", r.origin_country),
+        ...detail("methode", "méthode d'extraction", r.methode),
+        ...detail("emplois", "recettes qui l'emploient", emplois(Number(r.id))),
+      ]
     );
   remplir("issue_de:entrant:matière", matieres);
 
   const rattachements = await lignes(
     conn,
-    `SELECT r.id, r.plant_id, r.espece_id, r.type, a.name AS nom_plante, e.name AS nom_espece
+    `SELECT r.id, r.plant_id, r.espece_id, r.type, r.raison, r.origine, a.name AS nom_plante, e.name AS nom_espece
        FROM plante_rattachements r
        JOIN plants a ON a.id = r.plant_id
        JOIN plants e ON e.id = r.espece_id
@@ -192,7 +217,7 @@ export async function lirePortraitAvec(conn: PoolConnection, o: OptionsPortrait)
       `p${autre}`,
       { type: "plante", id: autre, nom: texte(sortant ? r.nom_espece : r.nom_plante), adresse: adresseDe("plante", autre), dansLaVue: true },
       { table: "plante_rattachements", ligne: String(r.id), provenance: "B", temoin: null },
-      detail("type", "rattachement", type === "variete_de" ? "variété de" : "matière tirée de")
+      [...detail("type", "rattachement", type === "variete_de" ? "variété de" : "matière tirée de"), ...detail("raison", "raison du rattachement", r.raison), ...detail("origine", "origine du rattachement", r.origine)]
     );
     parGroupe.set(cle, m);
   }
@@ -223,18 +248,8 @@ export async function lirePortraitAvec(conn: PoolConnection, o: OptionsPortrait)
 
   // ——— Objet ———
   const recettes = new Map<string, MarqueBrute>();
-  const recettesParMatiere = await lignes(
-    conn,
-    `SELECT rrm.id, rrm.recette_id, rrm.provenance, rm.name AS matiere, r.name
-       FROM raw_materials rm
-       JOIN recette_raw_materials rrm ON rrm.raw_material_id = rm.id
-       JOIN recettes r ON r.id = rrm.recette_id
-      WHERE rm.plant_id = ?`,
-    [id]
-  );
   for (const r of recettesParMatiere) {
     const sigle = plusFaible(lireProvenance(r.provenance), "B");
-    if (!visible(lireProvenance(r.provenance))) continue;
     ajouter(
       recettes,
       `r${r.recette_id}`,

@@ -10,6 +10,7 @@ import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic } from "./static";
 import { initWebSocket } from "./websocket";
+import { jeuLocal } from "./jeuLocal";
 import { siteEnLectureSeule } from "./lectureSeule";
 import { trpcRateLimiter } from "./rateLimiter";
 import { bridgeConsoleToLogger, logger, shouldBridgeConsole } from "./logger";
@@ -182,6 +183,9 @@ async function startServer() {
       env: process.env.NODE_ENV ?? "development",
     });
   });
+
+  const { etat, message } = jeuLocal();
+  if (message) logger[etat === "lu" ? "info" : "warn"](message);
 
   if (siteEnLectureSeule()) logger.info("site d'essai en lecture seule : aucune mutation, aucune écriture au démarrage");
 

@@ -46,7 +46,7 @@ describe("la phrase de lecture", () => {
   });
   it("chaque catégorie qui porte des marques a son verbe", () => {
     const sansVerbe = Object.values(CATEGORIES).flat().map(c => c.cle).filter(c => !verbeDeLaCategorie(c));
-    // L'odeur décrite est une liste avec sa phrase, pas des marques.
-    expect([...new Set(sansVerbe)]).toEqual(["odeur_decrite"]);
+    // L'odeur décrite et les noms sont des listes, pas des marques.
+    expect([...new Set(sansVerbe)]).toEqual(["odeur_decrite", "noms"]);
   });
 });

@@ -26,6 +26,8 @@ import { plantesMasquees } from "./plantesMasquees";
 import { sqlInt, SQL_OFFSET_MAX } from "./sqlInt";
 import { normalizeDoi } from "../_core/openalex";
 import { unePhrase } from "../litterature/affichage";
+import { formeDe, type Forme, type ObjetNomme } from "../../shared/formes";
+import { adresseDUnObjet } from "../../shared/objets";
 import { adresseDe } from "../../shared/relations";
 import { comparerNaturel } from "../../shared/ordreNaturel";
 import {
@@ -501,6 +503,36 @@ export async function enoncesPourLExplorateur(conn: PoolConnection, type: Centre
     pontId: Number(r.pont_id),
     articles: notices.filter(n => Number(n.enonce_id) === Number(r.id)).map(n => Number(n.id)),
   }));
+}
+
+/* ---- Les formes écrites (lot X1, parcours 2) : le sujet et l'objet d'un énoncé public ---- */
+
+const formesEcrites = (r: Ligne, cotes: ReadonlyArray<"sujet" | "objet">, cible: ObjetNomme | null): Forme[] => {
+  const enonce: ObjetNomme = { type: "énoncé", id: Number(r.id), nom: cleCourte(String(r.cle)), adresse: adresseDUnObjet("énoncé", Number(r.id)) };
+  return cotes.flatMap(cote => (r[cote] && String(r[cote]).trim() ? [formeDe(sansLienDesNotes(String(r[cote])), `enonces.${cote}`, enonce, cible)] : []));
+};
+
+/** Le côté écrit de chaque énoncé public qu'un pont accepté relie à la fiche : c'est lui qui la nomme. */
+export async function formesDesEnoncesPublics(conn: PoolConnection, type: "plante" | "molécule", cible: ObjetNomme): Promise<Forme[]> {
+  const lus = await lignes(
+    conn,
+    `SELECT DISTINCT e.id, e.cle, e.sujet, e.objet, r.champ FROM enonces e JOIN rapprochements_proposes r ON r.objet_id = e.id
+      WHERE ${ENONCE_PUBLIC} AND ${PONT_ACCEPTE} AND r.cible_type = ? AND r.cible_id = ? AND r.champ IN ('sujet', 'objet') ORDER BY e.id, r.champ DESC`,
+    [CIBLE_DU_CENTRE[type], cible.id]
+  );
+  return lus.flatMap(r => formesEcrites(r, [r.champ as "sujet" | "objet"], cible));
+}
+
+/** Le sujet et l'objet écrits d'un énoncé, s'il est public ; rien ne dit ici ce qu'ils nomment. */
+export async function formesDUnEnoncePublic(conn: PoolConnection, id: number): Promise<Forme[]> {
+  const [r] = await lignes(conn, `SELECT e.id, e.cle, e.sujet, e.objet FROM enonces e WHERE ${ENONCE_PUBLIC} AND e.id = ?`, [id]);
+  return r ? formesEcrites(r, ["sujet", "objet"], null) : [];
+}
+
+/** Les énoncés publics dont un texte répond à la condition (alias « e »), par clé ; les liens des notes retirés. */
+export async function chercherDansLesEnoncesPublics(conn: PoolConnection, condition: { sql: string; params: unknown[] }, limite: number): Promise<Array<{ id: number; cle: string; sujet: string | null; objet: string | null; assertion: string }>> {
+  const lus = await lignes(conn, `SELECT e.id, e.cle, e.sujet, e.objet, e.assertion FROM enonces e WHERE ${ENONCE_PUBLIC} AND ${condition.sql} ORDER BY e.cle, e.id LIMIT ${sqlInt(limite, { min: 1, max: 500 })}`, condition.params);
+  return lus.map(r => ({ id: Number(r.id), cle: cleCourte(String(r.cle)), sujet: sansLienDesNotes(r.sujet as string | null), objet: sansLienDesNotes(r.objet as string | null), assertion: sansLienDesNotes(String(r.assertion)) }));
 }
 
 /** Parmi ces ponts acceptés, ou ces appuis d'énoncés publics, ceux posés depuis la date. */

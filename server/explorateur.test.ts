@@ -82,12 +82,13 @@ describe("l'adresse", () => {
     depuis: "2026-12-20",
     comparaison: { a: { type: "plante", id: 7 }, b: { type: "plante", id: 8 }, relation: "molécule", suivi: { type: "molécule", id: 3 } },
     fiche: null,
+    question: "Quel nom, ici & là ?",
   };
 
   it("aller-retour d'une sélection complète, et la même adresse deux fois", () => {
     const q = ecrireSelection(complete);
     expect(q).toBe(
-      "cat=contient:sortant:molécule,traite_de:entrant:article&sig=V,L,B&prof=2&dev=contient:sortant:molécule>contient:entrant:plante&rendu=graphe&ex=t91,sH&al=recettes_nommant&masq=mcontient:sortant:molécule|molécule:3,gterroirs,t92&ep=plante:12,fil%20narratif:un-fil&depuis=2026-12-20&cmp=plante:7|plante:8&rel=molécule&suivi=molécule:3"
+      "cat=contient:sortant:molécule,traite_de:entrant:article&sig=V,L,B&prof=2&dev=contient:sortant:molécule>contient:entrant:plante&rendu=graphe&ex=t91,sH&al=recettes_nommant&masq=mcontient:sortant:molécule|molécule:3,gterroirs,t92&ep=plante:12,fil%20narratif:un-fil&depuis=2026-12-20&cmp=plante:7|plante:8&rel=molécule&suivi=molécule:3&question=Quel%20nom,%20ici%20%26%20là%20?"
     );
     expect(lireSelection(q, complete.centre)).toEqual(complete);
     expect(lireSelection(encodeURI(q).replace(/%25/g, "%"), complete.centre)).toEqual(complete);

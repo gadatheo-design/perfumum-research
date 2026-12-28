@@ -20,13 +20,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DessinSvg, pluriel, telecharger, useLargeur, variablesResolues } from "@/components/DessinSvg";
 import { BoutonDuFil } from "@/components/FilDEnquete";
+import { DossierDeLaPlante } from "@/components/DossierDeLaPlante";
+import { JeuLocalPrive, LesNoms, type ActionsDesNoms } from "@/components/LesNoms";
 import { ListeDesTemoins } from "@/components/ListeDesTemoins";
+import { MaQuestion } from "@/components/MaQuestion";
 import { ChoisirUneFiche, PanneauComparer } from "@/components/PanneauComparer";
 import { Portrait } from "@/components/PortraitCinqEchelles";
 import { SigleProvenance } from "@/components/SigleProvenance";
 import { changerLEnquete, ecouterLesEpingles, lireLEnquete, useEnquete } from "@/lib/enquete";
 import { fermerLesVolets, ouvrirCarte, ouvrirOrigine, ouvrirPourquoi } from "@/lib/voletsDesLiens";
-import { CLES_DES_CATEGORIES } from "@shared/categories";
+import { CLES_DES_CATEGORIES, GROUPE_DES_NOMS } from "@shared/categories";
 import {
   MARQUES_DE_RELATION_MAX,
   PHRASE_DU_RETRAIT,
@@ -58,6 +61,7 @@ import {
   RELATIONS_A_SUIVRE,
   SIGLES_DE_L_ADMINISTRATION,
   SIGLES_PAR_DEFAUT,
+  adresseDeLaRecherche,
   adresseDeLaSelection,
   basculerCategorie,
   dateValide,
@@ -67,6 +71,7 @@ import {
   exporterExploration,
   lireSelection,
   nomDuFichierDExploration,
+  rendusDe,
   selectionDArrivee,
   typeDeLaCle,
   type Comparaison,
@@ -80,7 +85,7 @@ import { PHRASE_DES_CATEGORIES_VIDES } from "@shared/phrases";
 import { STATUT_DE_PROVENANCE, type Provenance } from "@shared/provenance";
 import { libelleDuGroupe, type Sens } from "@shared/relations";
 
-const NOM_DU_RENDU: Record<Rendu, string> = { liste: "Liste", graphe: "Graphe", frise: "Frise", portrait: "Portrait" };
+const NOM_DU_RENDU: Record<Rendu, string> = { liste: "Liste", dossier: "Dossier", graphe: "Graphe", frise: "Frise", portrait: "Portrait" };
 /** Marques montrées d'abord dans chaque catégorie de la liste. */
 const PREMIERES = 12;
 /** Une catégorie vide : hachurée, comme dans la figure. */
@@ -337,6 +342,20 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
       retour,
     });
   }
+  /** Chercher une graphie : la vue quittée, puis la recherche, dans le fil. La question suit. */
+  function chercherLaGraphie(graphie: string) {
+    const heure = new Date().toISOString();
+    const adresse = adresseDeLaRecherche(graphie, selection.question);
+    const depart = etapeIci(heure);
+    changerLEnquete(e => empiler(e, depart, { type: "recherche", id: graphie, nom: graphie, adresse, heure, sigles: [] }));
+    fermerLesVolets();
+    naviguer(adresse);
+  }
+  const noms: ActionsDesNoms = {
+    voirLePassage: (o, retour) => (o.type === "énoncé" ? ouvrirLEnonce(o, retour) : o.type === spec.centre.type && o.id === spec.centre.id && o.adresse ? naviguer(o.adresse) : ouvrir(o)),
+    surCettePage: o => !pleinEcran && o.type === spec.centre.type && o.id === spec.centre.id,
+    chercher: chercherLaGraphie,
+  };
   function basculerEpingle(o: Ouvrable) {
     const garde = o.type === ici.type && o.id === ici.id ? ici : etapeVers(o);
     if (!garde) return;
@@ -406,7 +425,7 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
       <BoutonsDUnObjet objet={o} epingle={estEpingle(enquete, o)} ouvrir={ouvrir} epingler={basculerEpingle} />
     </>
   );
-  const laListe = <ListeDesRelations {...{ lecture: lecture.groupes, spec, depliees, setDepliees, commander, dOuVientElle, ouvrirLEnonce, chargerLaSuite, boutons }} reference={liste} seule={cle => changer({ ...selection, categories: [cle] })} />;
+  const laListe = <ListeDesRelations {...{ lecture: lecture.groupes, spec, depliees, setDepliees, commander, dOuVientElle, ouvrirLEnonce, chargerLaSuite, boutons, noms }} reference={liste} seule={cle => changer({ ...selection, categories: [cle] })} />;
   const choisie = touchee ? marques.get(touchee) : undefined;
   const masquees = lecture.masquees;
 
@@ -417,6 +436,7 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
           Les données de cette vue ont changé depuis le {new Date(changee.heure).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}, quand vous l'avez vue. La sélection est la même ; ce qui s'affiche est l'état d'aujourd'hui.
         </p>
       )}
+      <MaQuestion question={selection.question} changer={question => changer({ ...selection, question })} />
       <Reglages {...{ spec, selection, changer, admin, commander }} />
 
       {comparaison ? (
@@ -449,6 +469,9 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
 
       <div ref={zone} tabIndex={-1} className="outline-none">
         {selection.rendu === "liste" && laListe}
+        {selection.rendu === "dossier" && (
+          <DossierDeLaPlante spec={spec} groupes={lecture.groupes} admin={admin} noms={noms} chargerLaSuite={chargerLaSuite} ligne={m => <LigneDeMarque key={m.marque.cle} m={m} {...{ commander, dOuVientElle, ouvrirLEnonce, boutons }} />} versLaListe={() => changer({ ...selection, rendu: "liste" }, true)} />
+        )}
         {dessin && (
           <div
             className={`mx-auto w-full ${selection.rendu === "graphe" && pleinEcran ? "max-w-[960px]" : "max-w-[720px]"} [&_[data-marque]]:cursor-pointer [&_[data-autres]]:cursor-pointer [&_[data-second]]:cursor-pointer [&_[data-groupe-du-graphe]]:cursor-pointer [&_[data-temoin]]:cursor-pointer`}
@@ -555,7 +578,7 @@ function Reglages({ spec, selection, changer, admin, commander }: Pick<Propriete
   const cles = spec.groupes.map(g => g.cle);
   // Vide, une catégorie dit sa lacune (« aucun terroir ») ; si plusieurs ont la même phrase, leur nom les distingue.
   const nomDeLaPastille = (g: SpecRelations["groupes"][number], total: number) => (total || !g.absence || spec.groupes.some(x => x !== g && x.absence === g.absence) ? g.libelle : g.absence);
-  const rendus: Rendu[] = selection.centre.type === "plante" ? ["liste", "graphe", "frise", "portrait"] : ["liste", "graphe", "frise"];
+  const rendus = rendusDe(selection.centre.type);
   const sigles = [...SIGLES_PAR_DEFAUT, ...(admin ? SIGLES_DE_L_ADMINISTRATION : [])];
 
   /** Une couche calculée : sa pastille l'allume et l'éteint. */
@@ -683,6 +706,7 @@ interface ProprietesDeLaListe {
   ouvrirLEnonce: (x: Ouvrable, retour: HTMLElement | null) => void;
   chargerLaSuite: (cle: string, offset: number) => Promise<void>;
   boutons: (o: Ouvrable) => React.ReactNode;
+  noms: ActionsDesNoms;
   seule: (cle: string) => void;
   reference: React.RefObject<HTMLDivElement | null>;
 }
@@ -703,13 +727,18 @@ function ListeDesRelations(p: ProprietesDeLaListe) {
           <summary className="cursor-pointer">
             {groupe.libelle} : {groupe.liste!.phrase}
           </summary>
-          <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-            {groupe.liste!.elements.map(e => (
-              <li key={String(e.id)}>{e.adresse ? <Link href={e.adresse} className="text-primary hover:underline">{e.nom}</Link> : e.nom}</li>
-            ))}
-          </ul>
+          {groupe.cle === GROUPE_DES_NOMS ? (
+            <LesNoms formes={groupe.formes ?? []} total={groupe.liste!.total} {...p.noms} />
+          ) : (
+            <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+              {groupe.liste!.elements.map(e => (
+                <li key={String(e.id)}>{e.adresse ? <Link href={e.adresse} className="text-primary hover:underline">{e.nom}</Link> : e.nom}</li>
+              ))}
+            </ul>
+          )}
         </details>
       ))}
+      <JeuLocalPrive formes={p.spec.jeuLocal} />
       {!montres.some(g => g.groupe.total > 0) && <p className="text-sm text-muted-foreground">Aucune marque dans cette sélection.</p>}
       {p.spec.second && <SecondSaut {...p} />}
     </div>
@@ -783,10 +812,10 @@ function LigneDeMarque({ m, commander, dOuVientElle, ouvrirLEnonce, boutons }: {
         title={`${x.nom} — ${libelleDUnObjet(x.type)} — ${sigleEnToutesLettres(sigle)} — ${pluriel(m.temoins.length, "témoin")} — ${x.origine.table} ${x.origine.ligne}`}
         onClick={e => (enonce ? ouvrirLEnonce(x, e.currentTarget) : dOuVientElle(x.cle, e.currentTarget))}
       >
-        {x.nom}
+        <bdi dir="auto">{x.nom}</bdi>
       </button>
       <span className="text-xs text-muted-foreground min-w-0 break-words">
-        {[x.type === "plante" && x.nature !== undefined && niveauDUnePlante(x.nature), x.prive && !enonce && "non public", m.temoins.length > 0 && pluriel(m.temoins.length, "témoin"), !m.appui && "sans appui", m.masquee && "masquée, comptée", details].filter(Boolean).join(" · ")}
+        {[x.type === "plante" && x.nature !== undefined && niveauDUnePlante(x.nature), x.prive && !enonce && "non public", m.temoins.length > 0 && pluriel(m.temoins.length, "témoin"), x.aussiSurLeTaxon && "aussi sur le taxon", !m.appui && "sans appui", m.masquee && "masquée, comptée", details].filter(Boolean).join(" · ")}
       </span>
       <span className="ml-auto flex flex-wrap gap-1">
         {enonce && (

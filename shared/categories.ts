@@ -52,6 +52,16 @@ const rangDeLaRelation = (cle: string) => {
 
 const enonces = deLaVue(GROUPE_DES_ENONCES, "aucun énoncé", { regle: REGLE_DES_ENONCES });
 
+/** Parcours 2 : les noms de l'objet, une ligne par forme écrite dans une colonne. */
+export const GROUPE_DES_NOMS = "noms";
+const noms = (regle: string) =>
+  categorieDe(GROUPE_DES_NOMS, "Noms", null, {
+    genre: "liste",
+    absence: "aucun nom relevé",
+    regle: `${regle} Une ligne par forme, telle que stockée ; ni les sigles ni la date ne la filtrent.`,
+  });
+const DES_ENONCES = "le côté écrit des énoncés publics qu'un pont accepté relie à elle";
+
 const plante: Categorie[] = [
   ...CONVENTION.filter(l => l.cle === "traite_de:entrant:article" || ((ECHELLES as readonly string[]).includes(l.echelle) && l.genre !== "voile")).map((l): Categorie => {
     const temoins = l.cle === "traite_de:entrant:article";
@@ -68,6 +78,7 @@ const plante: Categorie[] = [
     };
   }),
   enonces,
+  noms(`Le nom, le nom latin et les synonymes de la fiche, le nom de ses préparations, et ${DES_ENONCES}.`),
 ].sort((a, b) => rangDeLaRelation(a.cle) - rangDeLaRelation(b.cle));
 
 const REGLE_DES_COUPLES = "Une notice reliée à un couple plante–molécule (automatique : L ; validé : V) ; les détails nomment la fiche plante du couple et son niveau.";
@@ -89,6 +100,7 @@ const molecule: Categorie[] = [
     absence: "aucune odeur décrite",
     regle: "Des descripteurs importés, avec le jeu dont ils viennent : une liste, pas une marque ; ce n'est pas une mesure du site.",
   }),
+  noms(`Le nom, le nom anglais et les synonymes importés de PubChem, et ${DES_ENONCES}.`),
 ];
 
 const REGLE_RAPPORTE = "Les couples plante–molécule lus dans cet article (automatique : L ; validé : V) ; le nombre de couples est dans les détails.";
@@ -130,6 +142,7 @@ const enonce: Categorie[] = [
   categorieDe("axes_par_theme", "Axes emportés par ses thèmes", null, { regle: "Un énoncé relié à un thème compte pour l'axe de ce thème ; le sigle est celui du pont vers le thème.", absence: "aucun axe par un thème" }),
   categorieDe("meme_sujet_ecrit", "Énoncés au même sujet écrit", null, { calculee: true, regle: "Calculé, jamais enregistré : le même sujet, une fois la casse et les espaces mis de côté.", absence: "aucun autre énoncé" }),
   categorieDe("meme_objet_relie", "Énoncés au même objet relié", null, { calculee: true, regle: "Calculé, jamais enregistré : l'objet relié à la même fiche.", absence: "aucun autre énoncé" }),
+  noms("Le sujet et l'objet écrits de l'énoncé, s'il est public."),
 ];
 
 /** Un lieu-période, sans page : les énoncés dont un pont le vise, rien d'autre. */
