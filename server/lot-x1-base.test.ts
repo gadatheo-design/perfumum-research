@@ -138,7 +138,7 @@ beforeAll(async () => {
     await sql("INSERT INTO research_axes (id, axis_code, code, name, short_name, emoji, description, color) VALUES (?, ?, ?, ?, 'axe', '•', 'essai', '#000')", [id, code, code, `Axe ${code} ${J}`]);
   await sql("INSERT INTO thematic_axes (id, axis_code, name, meta_axis) VALUES (?, 'TX1', ?, 'other')", [THEME, `Thème ${J}`]);
   await sql("INSERT INTO theme_axe (thematic_axis_id, research_axis_id) VALUES (?, ?)", [THEME, AXE_DU_THEME]);
-  await sql("INSERT INTO bibliography_axis_links (bibliography_id, axis_id) VALUES (?, ?)", [F(1), THEME]);
+  await sql("INSERT INTO bibliography_axis_links (bibliography_id, axis_id) VALUES (?, ?)", [F(1), AXE]);
   await sql("INSERT INTO lieux_periodes (id, cle, nom) VALUES (?, ?, ?)", [LIEU, `${J}-lieu`, `Lieu ${J}`]);
   await sql("INSERT INTO documents_travail (id, notion_id, titre) VALUES (?, ?, ?)", [DOC, `${J}-doc`, `Document ${J}`]);
   for (const [n, echelle, publique] of [[1, "Moléculaire", 1], [2, "Matière", 0], [3, null, 1]] as const)
@@ -304,7 +304,7 @@ describe("une molécule, un article, un énoncé", () => {
     expect((await lire(true, "molécule", M(1), { sigles: TOUS })).groupes.map(x => x.cle)).toEqual(CLES_DES_CATEGORIES["molécule"].filter(c => c !== "notices_du_couple"));
   });
 
-  it("un article : ce qu'il rapporte, ce dont il traite, ses thèmes, les autres articles (D, éteints)", async () => {
+  it("un article : ce qu'il rapporte, ce dont il traite, ses axes, les autres articles (D, éteints)", async () => {
     const s = await lire(false, "article", F(1), { sigles: TOUS });
     expect(g(s, "rapporte:sortant:plante").marques.map(m => [m.id, m.sigle, m.details[0].valeur])).toEqual([[P(1), "V", "2"], [P(2), "L", "1"]]);
     expect(ids(s, "rapporte:sortant:molécule")).toEqual([M(1), M(5)]);
@@ -313,7 +313,7 @@ describe("une molécule, un article, un énoncé", () => {
     expect(ids(s, "traite_de:sortant:plante")).toEqual([P(1)]);
     expect(g(s, "traite_de:sortant:molécule").marques[0]).toMatchObject({ id: M(1), sigle: "H" });
     expect(ids(s, "s_appuie_sur:entrant:énoncé")).toEqual([E(1)]);
-    expect(g(s, "axes_de_l_article").marques[0]).toMatchObject({ id: THEME, sigle: "B" });
+    expect(g(s, "axes_de_l_article").marques[0]).toMatchObject({ type: "axe", id: AXE, sigle: "B", voie: "direct", adresse: "/axes-recherche/AX81" });
     expect(g(s, "autres_articles")).toMatchObject({ calculee: true, allumee: false, total: 1 });
     expect(g(s, "autres_articles").marques[0]).toMatchObject({ id: F(2), sigle: "D", etabli: false });
     sansRienDeReserve(s);
@@ -326,9 +326,10 @@ describe("une molécule, un article, un énoncé", () => {
     const s = await lire(false, "énoncé", E(1), { sigles: TOUS });
     expect(ids(s, "porte_sur:sortant:plante")).toEqual([P(1)]);
     expect(ids(s, "porte_sur:sortant:molécule")).toEqual([M(1)]);
-    expect(g(s, "porte_sur:sortant:axe").marques[0]).toMatchObject({ id: AXE, adresse: "/axes-recherche/AX81" });
+    const axes = g(s, "porte_sur:sortant:axe").marques;
+    expect(axes.find(m => m.id === AXE)).toMatchObject({ voie: "direct", adresse: "/axes-recherche/AX81" });
+    expect(axes.find(m => m.id === AXE_DU_THEME)).toMatchObject({ voie: "thème", sigle: "V", chemins: [`par le thème TX1 « Thème ${J} »`] });
     expect(g(s, "porte_sur:sortant:thème").marques[0]).toMatchObject({ id: THEME, adresse: null });
-    expect(g(s, "axes_par_theme").marques[0]).toMatchObject({ id: AXE_DU_THEME, sigle: "V" });
     expect(g(s, "porte_sur:sortant:lieu-période").marques[0]).toMatchObject({ id: LIEU, nom: `Lieu ${J}`, adresse: null, dansLaVue: false });
     expect(ids(s, "s_appuie_sur:sortant:article")).toEqual([F(1)]);
     expect(ids(s, "meme_sujet_ecrit")).toEqual([E(3)]);

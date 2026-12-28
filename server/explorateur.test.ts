@@ -17,6 +17,7 @@ import {
   lireCentre,
   lireExportDExploration,
   lireSelection,
+  relationsComparables,
   selectionDArrivee,
   selectionParDefaut,
   typeDeLaCle,
@@ -77,7 +78,7 @@ describe("l'adresse", () => {
     profondeur: 2,
     developper: { categorie: MOLECULES, relation: PLANTES },
     rendu: "graphe",
-    lecture: { version: 1, masques: { marques: [`${MOLECULES}|molécule:3`], groupes: ["terroirs"], temoins: [92] }, exclus: { temoins: [91], sigles: ["H"], couches: ["traditions_nommant"] }, historique: [] },
+    lecture: { version: 1, masques: { marques: [`${MOLECULES}|molécule:3`], groupes: ["terroirs"], temoins: [92] }, exclus: { temoins: [91], sigles: ["H"], couches: ["fiches_equivalentes", "traditions_nommant"] }, historique: [] },
     epingles: [{ type: "plante", id: 12 }, { type: "fil narratif", id: "un-fil" }],
     depuis: "2026-12-20",
     comparaison: { a: { type: "plante", id: 7 }, b: { type: "plante", id: 8 }, relation: "molécule", suivi: { type: "molécule", id: 3 } },
@@ -125,9 +126,20 @@ describe("l'adresse", () => {
     expect(selectionDArrivee({ ...complete, categories: ["terroirs"] }, { type: "article", id: 3 }, CLES_DES_CATEGORIES).categories).toEqual([]);
   });
 
+  it("deux fiches de types différents se comparent par ce qu'elles ont en commun", () => {
+    expect(relationsComparables("plante", "molécule")).toEqual(["article", "énoncé"]);
+    expect(relationsComparables("article", "énoncé")).toEqual(["molécule", "plante", "axe"]);
+    expect(relationsComparables("plante", "terroir")).toEqual([]);
+    expect(lireSelection("cmp=plante:7|molécule:7&rel=molécule", complete.centre).comparaison).toMatchObject({ relation: "article" });
+  });
+
+  it("une adresse d'avant qui nomme les axes d'un thème mène au groupe des axes", () => {
+    expect(lireSelection("cat=axes_par_theme", { type: "énoncé", id: 1 }).categories).toEqual(["porte_sur:sortant:axe"]);
+  });
+
   it("la comparaison : illisible, elle est ignorée ; une relation inconnue vaut « molécule »", () => {
     const c = complete.centre;
-    for (const q of ["cmp=plante:7", "cmp=plante:7|plante:7", "cmp=plante:7|molécule:8", "cmp=plante:7|plante:8|plante:9", "cmp=plante:x|plante:8"]) expect(lireSelection(q, c).comparaison, q).toBeNull();
+    for (const q of ["cmp=plante:7", "cmp=plante:7|plante:7", "cmp=plante:7|terroir:8", "cmp=plante:7|plante:8|plante:9", "cmp=plante:x|plante:8"]) expect(lireSelection(q, c).comparaison, q).toBeNull();
     expect(lireSelection("cmp=plante:7|plante:8&rel=odeur&suivi=plante:4", c).comparaison).toEqual({ a: { type: "plante", id: 7 }, b: { type: "plante", id: 8 }, relation: "molécule", suivi: null });
   });
 
@@ -239,6 +251,19 @@ describe("le graphe rayonnant", () => {
     expect(svg).toContain(`et ${3000 - n} autres`);
   });
 
+  it("un axe dit sa voie et ses chemins", () => {
+    const s = spec(3);
+    const sans = dessinerGraphe(s);
+    expect(sans).not.toContain("data-voie");
+    Object.assign(s.groupes.find(g => g.cle === MOLECULES)!.marques.find(m => m.id === 3)!, { voie: "thème", chemins: ["thème Z1", "thème Z2"] });
+    for (const t of ["figure", "planche"] as const) {
+      const svg = dessinerGraphe(s, t);
+      expect(svg.match(/data-voie="thème"/g)).toHaveLength(1);
+      expect(svg).toContain("voie : thème (thème Z1 ; thème Z2)");
+    }
+    expect(dessinees(dessinerGraphe(s))).toEqual(dessinees(sans));
+  });
+
   it("une marque sans appui est hachurée", () => {
     const s = spec();
     const svg = dessinerGraphe(s, "figure", appliquer(s, etatInitial(s), { action: "exclure", cible: { genre: "temoin", id: 92 } }));
@@ -289,7 +314,8 @@ describe("la lecture partagée", () => {
     const p = portraitDesRelations(s);
     let a = etatInitial(s);
     let b = etatInitial(p);
-    expect(b.exclus.couches).toEqual(a.exclus.couches);
+    // Les fiches peut-être équivalentes ne sont à aucune échelle : le portrait ne les dessine pas.
+    expect(b.exclus.couches).toEqual(a.exclus.couches.filter(c => c !== "fiches_equivalentes"));
     for (const commande of [
       { action: "exclure", cible: { genre: "temoin", id: 92 } },
       { action: "masquer", cible: { genre: "groupe", cle: "terroirs" } },
