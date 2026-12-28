@@ -3,7 +3,7 @@
  * Lot N2, étape 4 : les rattachements de n2-plantes-rattachements.tsv
  * (variétés et matières premières → fiche d'espèce), dans plante_rattachements.
  *
- *   node deploy/nettoyage/n2-rattachements.mjs [--liste|--appliquer] [--json] [--annexe=n3]
+ *   node deploy/nettoyage/n2-rattachements.mjs [--liste|--appliquer] [--json] [--annexe=n3|n4f]
  *
  * La fiche d'espèce peut être une clé E01 à E18 (nettoyage_cles) ; une
  * matière peut se rattacher à une variété. Le script s'arrête sans rien
@@ -13,6 +13,7 @@
  *
  * Lot N3 (17.12) : --annexe=n3 lit deploy/nettoyage/n3/n3-rattachements.tsv
  * (clés E19 à E155, ou une fiche d'espèce existante) ; origine « nettoyage-N3 ».
+ * Lot N4f (27.12) : --annexe=n4f, un fichier sans ligne (aucune matière à rattacher).
  */
 import { enTransaction, lancer, ouvrir } from "./commun.mjs";
 import { absorbeePar, annexe as lireAnnexe, existe, lireOptionsN2, resoudre } from "./n2-commun.mjs";

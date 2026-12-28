@@ -6,6 +6,7 @@
  *   node deploy/nettoyage/n3-qid-verifier.mjs            lit Wikidata, compare au fichier versionné
  *   node deploy/nettoyage/n3-qid-verifier.mjs --ecrire   (ré)écrit deploy/nettoyage/n3/n3-qid-verifies.tsv
  *   … --json                                              le résultat en JSON
+ *   … --annexe=n4f                                        lot N4f : les fichiers de deploy/nettoyage/n4f/
  *
  * Pour chaque QID : le nom de taxon (P225), le rang (P105) et la nature (P31), par le point
  * SPARQL de Wikidata (comme server/utils/sparql.ts). Verdict d'un candidat :
@@ -30,6 +31,11 @@ import { lancer } from "./commun.mjs";
 export const DOSSIER_N3 = new URL("./n3/", import.meta.url);
 export const FICHIER_A_VERIFIER = "n3-qid-a-verifier.tsv";
 export const FICHIER_VERIFIES = "n3-qid-verifies.tsv";
+/** Les annexes que ce script vérifie : leur dossier et leurs deux fichiers. */
+export const ANNEXES_QID = {
+  n3: { dossier: DOSSIER_N3, aVerifier: FICHIER_A_VERIFIER, verifies: FICHIER_VERIFIES },
+  n4f: { dossier: new URL("./n4f/", import.meta.url), aVerifier: "n4f-qid-a-verifier.tsv", verifies: "n4f-qid-verifies.tsv" },
+};
 export const POINT_SPARQL = "https://query.wikidata.org/sparql";
 export const PAQUET_QID = 80;
 
@@ -59,7 +65,7 @@ export const candidats = texte =>
 
 const numero = qid => Number(String(qid).slice(1));
 
-/** Lit un fichier de l'annexe N3 (tabulations, une ligne d'en-tête). */
+/** Lit un fichier d'une annexe, N3 par défaut (tabulations, une ligne d'en-tête). */
 export function lireTsvN3(nom, dossier = DOSSIER_N3) {
   const texte = readFileSync(new URL(nom, dossier), "utf8").replace(/\r/g, "");
   const [tete, ...corps] = texte.split("\n").filter(l => l.trim() !== "");
@@ -255,26 +261,27 @@ export function enTsv(resultat) {
 }
 
 /** Les QID retenus du fichier versionné : clé → { qid, verdict, detail } (QID vide hors « ok »). */
-export function lireVerifies(dossier = DOSSIER_N3) {
-  const lignes = lireTsvN3(FICHIER_VERIFIES, dossier);
+export function lireVerifies(dossier = DOSSIER_N3, fichier = FICHIER_VERIFIES) {
+  const lignes = lireTsvN3(fichier, dossier);
   return new Map(lignes.map(l => [l["clé"], { qid: l.verdict === "ok" ? l["QID retenu"] : "", verdict: l.verdict, detail: l["détail"], binome: l["binôme"] }]));
 }
 
 /** Différences entre le résultat du jour et le fichier versionné (clé, QID retenu, verdict). */
-export function comparer(resultat, versionne) {
+export function comparer(resultat, versionne, annexe = "n3") {
   const ecarts = [];
   for (const c of resultat.cles) {
     const v = versionne.get(c.cle);
     if (!v) ecarts.push(`${c.cle} : absente du fichier versionné`);
     else if (v.qid !== c.qid || v.verdict !== c.verdict) ecarts.push(`${c.cle} : fichier « ${v.verdict} » ${v.qid || "(sans QID)"}, Wikidata aujourd'hui « ${c.verdict} » ${c.qid || "(sans QID)"}`);
   }
-  for (const cle of versionne.keys()) if (!resultat.cles.some(c => c.cle === cle)) ecarts.push(`${cle} : dans le fichier versionné, plus dans ${FICHIER_A_VERIFIER}`);
+  for (const cle of versionne.keys()) if (!resultat.cles.some(c => c.cle === cle)) ecarts.push(`${cle} : dans le fichier versionné, plus dans ${ANNEXES_QID[annexe].aVerifier}`);
   return ecarts;
 }
 
-export function decrire(resultat, { ecarts = null, ecrit = false } = {}) {
+export function decrire(resultat, { ecarts = null, ecrit = false, annexe = "n3" } = {}) {
+  const a = ANNEXES_QID[annexe];
   const c = resultat.comptes;
-  const out = [`=== QID des fiches d'espèce (${FICHIER_A_VERIFIER}) ===`];
+  const out = [`=== QID des fiches d'espèce (${a.aVerifier}) ===`];
   for (const v of ["écart", "introuvable"]) {
     const lignes = resultat.cles.filter(k => k.verdict === v);
     if (!lignes.length) continue;
@@ -287,30 +294,42 @@ export function decrire(resultat, { ecarts = null, ecrit = false } = {}) {
     for (const k of doublons) out.push(`${k.cle} ${k.binome} : ${k.qid} retenu ; aussi « ok » : ${k.doublons.join(", ")}`);
   }
   out.push(`Total : ${c.cles} clés, ${c.candidats} candidats — ${c.ok} « ok », ${c["écart"]} « écart », ${c.introuvable} « introuvable ».`);
-  if (ecrit) out.push(`Écrit : deploy/nettoyage/n3/${FICHIER_VERIFIES}.`);
-  else if (ecarts) out.push(ecarts.length ? `DIFFÉRENT du fichier versionné (${ecarts.length}) :\n${ecarts.map(e => `  ${e}`).join("\n")}` : `Identique au fichier versionné (${FICHIER_VERIFIES}). Rien n'a été écrit.`);
+  if (ecrit) out.push(`Écrit : deploy/nettoyage/${annexe}/${a.verifies}.`);
+  else if (ecarts) out.push(ecarts.length ? `DIFFÉRENT du fichier versionné (${ecarts.length}) :\n${ecarts.map(e => `  ${e}`).join("\n")}` : `Identique au fichier versionné (${a.verifies}). Rien n'a été écrit.`);
   return out.join("\n");
 }
 
+export function lireOptions(argv) {
+  const o = { ecrire: false, json: false, annexe: "n3", inconnues: [] };
+  for (const a of argv) {
+    if (a === "--liste") continue;
+    else if (a === "--ecrire") o.ecrire = true;
+    else if (a === "--json") o.json = true;
+    else if (a.startsWith("--annexe=") && Object.hasOwn(ANNEXES_QID, a.slice("--annexe=".length))) o.annexe = a.slice("--annexe=".length);
+    else o.inconnues.push(a);
+  }
+  return o;
+}
+
 lancer(import.meta.url, async () => {
-  const argv = process.argv.slice(2);
-  const inconnues = argv.filter(a => !["--ecrire", "--json", "--liste"].includes(a));
+  const { ecrire, json, annexe, inconnues } = lireOptions(process.argv.slice(2));
   if (inconnues.length) {
     console.error(`Options inconnues : ${inconnues.join(" ")}`);
     return 2;
   }
-  const resultat = await verifier(lireTsvN3(FICHIER_A_VERIFIER));
-  if (argv.includes("--ecrire")) {
-    writeFileSync(new URL(FICHIER_VERIFIES, DOSSIER_N3), enTsv(resultat));
-    console.log(argv.includes("--json") ? JSON.stringify(resultat, null, 2) : decrire(resultat, { ecrit: true }));
+  const a = ANNEXES_QID[annexe];
+  const resultat = await verifier(lireTsvN3(a.aVerifier, a.dossier));
+  if (ecrire) {
+    writeFileSync(new URL(a.verifies, a.dossier), enTsv(resultat));
+    console.log(json ? JSON.stringify(resultat, null, 2) : decrire(resultat, { ecrit: true, annexe }));
     return 0;
   }
   let ecarts = [];
   try {
-    ecarts = comparer(resultat, lireVerifies());
+    ecarts = comparer(resultat, lireVerifies(a.dossier, a.verifies), annexe);
   } catch (e) {
     ecarts = [`fichier versionné illisible : ${e.message}`];
   }
-  console.log(argv.includes("--json") ? JSON.stringify({ ...resultat, ecarts }, null, 2) : decrire(resultat, { ecarts }));
+  console.log(json ? JSON.stringify({ ...resultat, ecarts }, null, 2) : decrire(resultat, { ecarts, annexe }));
   return ecarts.length ? 3 : 0;
 });

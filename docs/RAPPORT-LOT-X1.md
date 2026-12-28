@@ -413,7 +413,7 @@ Données inventées (`server/test-support/x1-noms.ts`).
 | Vérification | Résultat |
 |---|---|
 | `pnpm check` | aucune erreur |
-| `pnpm test` | 2 682 réussis, 1 ignoré (scripts perdus) |
+| `pnpm test` | 2 682 réussis, 1 ignoré ; 2 691 après la fusion de `main` (lot N4f) dans la branche, avec types, construction, suites X1 et explorateur dans Chromium rejoués |
 | `pnpm build:standalone` | réussie |
 | Suites X1 et `relations-voisins`, MySQL 8 | 52 réussis |
 | Suites X1, TiDB 8.5.0 en conteneur | 45 réussis ; les requêtes 18 à 24 passent aussi |
