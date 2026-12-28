@@ -13,6 +13,9 @@
  * plante d'où l'on vient quand le centre est une molécule :
  *   &cmp=plante:4|plante:5&rel=molécule&suivi=molécule:12 — &fiche=plante:4
  *
+ * Le parcours 2 (27.12) y ajoute le rendu « dossier » d'une plante et « ma question », un texte libre que
+ * rien n'interprète (&question=…) ; et, sans centre, la graphie cherchée : /explorer?q=…&question=…
+ *
  * `al` : les couches calculées allumées (éteintes par défaut). L'historique des commandes n'est pas
  * dans l'adresse : une adresse rechargée rend la même lecture, pas les pas qui y ont mené.
  */
@@ -23,8 +26,11 @@ import { OBJETS, adresseOuvrable } from "./objets";
 import { PROVENANCES, type Provenance } from "./provenance";
 
 export const TYPES_DE_CENTRE = ["plante", "molécule", "article", "énoncé", "lieu-période"] as const satisfies readonly TypeDeCentre[];
-export const RENDUS = ["liste", "graphe", "frise", "portrait"] as const;
+export const RENDUS = ["liste", "dossier", "graphe", "frise", "portrait"] as const;
+/** Les rendus que seule une fiche plante a. */
+export const RENDUS_D_UNE_PLANTE = ["dossier", "portrait"] as const;
 export type Rendu = (typeof RENDUS)[number];
+export const rendusDe = (type: TypeDeCentre): Rendu[] => RENDUS.filter(r => type === "plante" || !(RENDUS_D_UNE_PLANTE as readonly string[]).includes(r));
 
 /** Les sigles d'une sélection : ceux d'un visiteur, puis ceux que seule l'administration peut cocher. */
 export const SIGLES_PAR_DEFAUT: readonly Provenance[] = ["V", "L", "B", "H"];
@@ -74,7 +80,13 @@ export interface Selection {
   comparaison: Comparaison | null;
   /** Une molécule au centre : la fiche plante d'où l'on vient (« les notices de ce couple »). */
   fiche: number | null;
+  /** « Ma question » : le texte du lecteur, tel quel ; il le suit d'une vue à l'autre. */
+  question: string | null;
 }
+
+export const QUESTION_MAX = 200;
+/** La question telle qu'écrite, coupée à 200 caractères ; null si elle est vide. */
+export const lireQuestion = (t: string | null | undefined): string | null => (t && t.trim() ? [...t].slice(0, QUESTION_MAX).join("") : null);
 
 /**
  * Pour qui l'adresse s'écrit. Un visiteur par défaut : aucun objet non public n'y entre, ni d'un type
@@ -120,6 +132,7 @@ export const selectionParDefaut = (centre: Selection["centre"]): Selection => ({
   depuis: null,
   comparaison: null,
   fiche: null,
+  question: null,
 });
 
 // ——— Le second saut : les relations à suivre depuis un type d'objet ———
@@ -148,7 +161,7 @@ export function secondSautPermis(dev: ASuivre, type: string): boolean {
 
 // ——— Le codec ———
 
-const CLES_DE_L_ADRESSE = ["cat", "sig", "prof", "dev", "rendu", "ex", "al", "masq", "ep", "depuis", "cmp", "rel", "suivi", "fiche"] as const;
+const CLES_DE_L_ADRESSE = ["cat", "sig", "prof", "dev", "rendu", "ex", "al", "masq", "ep", "depuis", "cmp", "rel", "suivi", "fiche", "question"] as const;
 const CLE_DE_GROUPE = /^[\p{L}\d_ :.-]{1,80}$/u;
 const estCleDeGroupe = (t: string) => CLE_DE_GROUPE.test(t);
 const ID = /^[1-9]\d{0,9}$/;
@@ -200,6 +213,7 @@ function parametres(s: Selection, lecteur: Lecteur): Array<[string, string]> {
     r.push(["cmp", `${enReference(c.a)}|${enReference(c.b)}`], ["rel", c.relation]);
     if (c.suivi && permis(c.suivi)) r.push(["suivi", enReference(c.suivi)]);
   }
+  if (s.question) r.push(["question", s.question]);
   if (s.fiche != null && permis({ type: "plante", id: s.fiche })) r.push(["fiche", `plante:${s.fiche}`]);
   return r;
 }
@@ -220,6 +234,16 @@ export function adresseDeLaSelection(s: Selection, pleinEcran = false, lecteur: 
   return `${page}${q ? `${page.includes("?") ? "&" : "?"}${q}` : ""}`;
 }
 
+/** L'adresse d'une recherche par une graphie : la graphie et la question, telles quelles. */
+export const adresseDeLaRecherche = (q: string, question: string | null = null): string => `/explorer?q=${ecrire(q)}${question ? `&question=${ecrire(question)}` : ""}`;
+
+/** La graphie cherchée et la question, lues dans l'adresse ; `q` n'est ni rognée ni corrigée. */
+export function lireRecherche(requete: string): { q: string | null; question: string | null } {
+  const p = new URLSearchParams(requete);
+  const q = p.get("q");
+  return { q: q && q.trim() ? q : null, question: lireQuestion(p.get("question")) };
+}
+
 const liste = (t: string | null) => uniques((t ?? "").split(",").map(x => x.trim()).filter(Boolean));
 
 /** Lit la sélection d'une requête d'adresse ; ce qui n'est pas reconnu est ignoré. */
@@ -235,7 +259,7 @@ export function lireSelection(requete: string, centre: Selection["centre"]): Sel
   const [categorie, relation, reste] = (p.get("dev") ?? "").split(">");
   if (categorie && relation && reste === undefined && estCleDeGroupe(categorie) && Object.values(RELATIONS_A_SUIVRE).some(l => l.includes(relation))) s.developper = { categorie, relation };
   const rendu = p.get("rendu") as Rendu;
-  if (RENDUS.includes(rendu) && (rendu !== "portrait" || centre.type === "plante")) s.rendu = rendu;
+  if (rendusDe(centre.type).includes(rendu)) s.rendu = rendu;
 
   const nombres = (l: string[], prefixe: string) => uniques(l.filter(x => x[0] === prefixe && ID.test(x.slice(1))).map(x => Number(x.slice(1)))).sort((a, b) => a - b);
   const ex = liste(p.get("ex"));
@@ -250,6 +274,7 @@ export function lireSelection(requete: string, centre: Selection["centre"]): Sel
   s.lecture.masques.temoins = nombres(masq, "t");
 
   s.epingles = liste(p.get("ep")).flatMap(lireEpingle);
+  s.question = lireQuestion(p.get("question"));
   const depuis = p.get("depuis");
   if (dateValide(depuis)) s.depuis = depuis;
   s.comparaison = lireComparaison(p);
@@ -314,7 +339,8 @@ export function selectionDArrivee(s: Selection, centre: Selection["centre"], cat
     sigles: [...s.sigles],
     profondeur: s.profondeur,
     developper: dev,
-    rendu: s.rendu === "portrait" && centre.type !== "plante" ? "liste" : s.rendu,
+    rendu: rendusDe(centre.type).includes(s.rendu) ? s.rendu : "liste",
+    question: s.question,
     epingles: s.epingles.map(e => ({ ...e })),
     depuis: s.depuis,
     comparaison: s.comparaison && (["plante", "molécule", "article"].includes(centre.type) || (s.comparaison.relation === "énoncé" && centre.type === "énoncé")) ? { ...s.comparaison } : null,
@@ -356,7 +382,8 @@ export interface ExportDExploration {
   selection: Selection;
 }
 
-export const exporterExploration = (spec: SpecRelations, selection: Selection): string =>
+/** Le jeu local privé n'y entre jamais. */
+export const exporterExploration = ({ jeuLocal: _prive, ...spec }: SpecRelations, selection: Selection): string =>
   JSON.stringify({ format: FORMAT_DE_L_EXPLORATION, spec, selection } satisfies ExportDExploration, null, 2);
 
 /** Relit un export ; redonnés à dessinerGraphe, la spécification et l'état de lecture redessinent la même figure. */
