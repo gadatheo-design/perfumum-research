@@ -59,7 +59,9 @@ describe("adresseDeCible", () => {
 describe("les champs de la carte", () => {
   const migration = readFileSync("deploy/schema/migrations/2026-12-11-lot-l2-sources-de-ted.sql", "utf8");
   const table = migration.slice(migration.indexOf("CREATE TABLE IF NOT EXISTS `enonces`"));
-  const colonnes = [...table.slice(0, table.indexOf(") ENGINE")).matchAll(/^\s+`([a-z_]+)`\s/gm)].map(m => m[1]);
+  // Lot I1 : trois colonnes ajoutées par une migration à part.
+  const ajoutees = readFileSync("deploy/schema/migrations/2026-12-28-lot-i1-import.sql", "utf8").matchAll(/^ALTER TABLE `enonces` ADD COLUMN IF NOT EXISTS `([a-z_]+)`/gm);
+  const colonnes = [...table.slice(0, table.indexOf(") ENGINE")).matchAll(/^\s+`([a-z_]+)`\s/gm), ...ajoutees].map(m => m[1]);
 
   it("enCamel : les noms des colonnes deviennent ceux de la carte", () => {
     expect(enCamel("entree_avant_transformation")).toBe("entreeAvantTransformation");
@@ -73,9 +75,12 @@ describe("les champs de la carte", () => {
       "Sujet",
       "Prédicat",
       "Objet",
+      "Nature du lien",
+      "Portée",
       "Statut",
       "Niveau de preuve",
       "Confiance",
+      "Référence vérifiée",
       "Date de vérification",
       "Justification",
       "Conditions",

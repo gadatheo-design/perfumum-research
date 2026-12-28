@@ -66,8 +66,9 @@ beforeAll(async () => {
 }, 120_000);
 afterAll(async () => {
   await navigateur?.close();
-  await site?.stop();
+  // Avant stop(), qui ferme aussi les connexions de ce processus.
   await nettoyer();
+  await site?.stop();
 }, 60_000);
 
 describe("lot I1 : la publication par import, puis les trois champs", () => {
