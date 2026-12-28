@@ -90,9 +90,10 @@ export async function decisionDuQid(conn: PoolConnection, qid: string, cibles: M
   if (CLE_E.test(decision.cible)) {
     const [c] = await lireSiPossible(conn, "SELECT ligne_id FROM nettoyage_cles WHERE cle = ? AND table_nom = 'plants'", [decision.cible]);
     if (!c) {
-      // E01 à E18 : lot N2 ; E19 à E155 : lot N3 (n2-creations.mjs --annexe=n3).
-      const n3 = Number(decision.cible.slice(1)) > 18 ? " --annexe=n3" : "";
-      return { cible: null, cle: decision.cible, saute: `clé ${decision.cible} absente de nettoyage_cles : lancer d'abord deploy/nettoyage/n2-creations.mjs${n3}`, vide: false };
+      // E01 à E18 : lot N2 ; E19 à E155 : lot N3 ; à partir de E156 : lot N4f (n2-creations.mjs --annexe=…).
+      const n = Number(decision.cible.slice(1));
+      const annexe = n > 155 ? " --annexe=n4f" : n > 18 ? " --annexe=n3" : "";
+      return { cible: null, cle: decision.cible, saute: `clé ${decision.cible} absente de nettoyage_cles : lancer d'abord deploy/nettoyage/n2-creations.mjs${annexe}`, vide: false };
     }
     return { cible: await suivre(conn, Number(c.ligne_id)), cle: decision.cible, saute: null, vide: false };
   }

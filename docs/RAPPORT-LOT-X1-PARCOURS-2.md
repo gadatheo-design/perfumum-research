@@ -4,6 +4,8 @@ Consigne du 27.12. Branche `claude/lot-x1-parcours-2`, partie de `main` (`b78ac0
 
 Ni migration, ni import, ni publication, ni écriture : le lot ne fait que lire. Rien n'a été lancé sur la vraie base. Les tests et les captures utilisent un jeu inventé (`server/test-support/x1-noms.ts`) ; rien des notes de Ted, ni aucune ligne d'un vrai jeu local, n'est dans le dépôt ou dans ce rapport.
 
+> **Doublon à trancher.** La pull request #43 (branche `claude/lot-x1-explorateur`), ouverte par une autre session, construit aussi le dossier, les noms, la recherche d'une graphie, « Ma question » et le jeu local. Les deux branches modifient les mêmes fichiers : n'en fusionner qu'une.
+
 ## Le chemin exact à essayer
 
 Remplacer `<site>` par l'adresse du site d'essai. Faire le tour une fois en visiteur (fenêtre privée), une fois en administrateur.
@@ -122,7 +124,7 @@ EXPLAIN SELECT id FROM molecules WHERE CAST(pubchem_synonyms AS CHAR) COLLATE ut
 
 | Vérification | Résultat |
 |---|---|
-| `pnpm test` | 215 fichiers, 2 698 réussis, 1 ignoré |
+| `pnpm test` | 216 fichiers, 2 707 réussis, 1 ignoré, `main` (lot N4f) fusionné dans la branche |
 | `pnpm check` | 0 erreur |
 | `pnpm build:standalone` | construit |
 | `lot-x1-noms` (nouveau), `lot-x1-base`, `lot-x1-parcours`, `lot-r4-base`, MySQL 8 | 59 sur 59 |
@@ -133,6 +135,8 @@ EXPLAIN SELECT id FROM molecules WHERE CAST(pubchem_synonyms AS CHAR) COLLATE ut
 | `pnpm test:smoke` | 152 sur 153, avec d'autres suites en parallèle sur le même serveur. L'échec, `champs-sensibles`, lit le journal général de ce serveur et y trouvait leurs requêtes ; rejoué seul : 5 sur 5 |
 | `pnpm test:poids`, base à l'échelle | 66 réussis, 1 ignoré ; `exploration.chercher` rend 32 Ko au plus dans mes mesures |
 | Inventaires (`inventaire:procedures`, `tables-lues`) refaits, `carte-des-references --verifier` | à jour |
+
+Après cette fusion de `main`, ont été rejoués : `pnpm test`, `pnpm check`, la construction, les suites sur MySQL 8 et les deux suites Chromium de l'explorateur.
 
 **Pas vérifié** : les repères chiffrés, le temps de réponse sur TiDB Cloud, les adresses du chemin sur le vrai jeu, l'image Docker (construite par le workflow à la poussée).
 

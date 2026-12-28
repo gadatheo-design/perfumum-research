@@ -2,7 +2,7 @@
 /**
  * Lot N2, étape 4 : les 18 fiches d'espèce (E01 à E18) de n2-creations.tsv.
  *
- *   node deploy/nettoyage/n2-creations.mjs [--liste|--appliquer] [--json] [--annexe=n3]
+ *   node deploy/nettoyage/n2-creations.mjs [--liste|--appliquer] [--json] [--annexe=n3|n4f]
  *
  * Chaque fiche : nom et nom latin = le binôme ; famille du fichier ; règne
  * Plantae ; aucun type de matière ; catégorie de la première matière qui lui
@@ -23,6 +23,11 @@
  * n3-rattachements.tsv ; ni suppressions ni homonymes listés). La fiche reçoit
  * le QID de n3-qid-verifies.tsv si son verdict est « ok », sinon NULL ; sa note
  * est celle du lot N3. Sans option, l'annexe du lot N2, comme avant.
+ *
+ * Lot N4f (27.12) : --annexe=n4f lit deploy/nettoyage/n4f/. Aucune matière à rattacher : la
+ * catégorie est « autre », et tout homonyme bloque. La note dit la source du nom (article, DOI,
+ * lieu) et celle de la famille ; --liste la montre. Un QID « ok » déjà porté par une autre fiche
+ * n'est pas écrit (règle du lot N3b) : la fiche est créée sans QID, et le journal nomme le porteur.
  */
 import { enTransaction, lancer, ouvrir } from "./commun.mjs";
 import { ANNEXES, annexe as lireAnnexe, ficheDeCle, lireOptionsN2 } from "./n2-commun.mjs";
@@ -62,6 +67,12 @@ function qidDeCle(cle, verifies, fichier) {
   if (!v) return { qid: null, motif: `clé absente de ${fichier}` };
   if (v.verdict !== "ok" || !v.qid) return { qid: null, motif: `verdict « ${v.verdict} »` };
   return { qid: v.qid, motif: null };
+}
+
+/** Une autre plante qui porte déjà ce QID, ou undefined. */
+async function porteurDuQid(conn, qid) {
+  const [[p]] = await conn.query("SELECT id, name FROM plants WHERE UPPER(TRIM(wikidata_qid)) = ? ORDER BY id LIMIT 1", [qid]);
+  return p;
 }
 
 export async function executer(conn, { appliquer = false, decisions = {}, annexe = "n2" } = {}) {
@@ -106,6 +117,11 @@ export async function executer(conn, { appliquer = false, decisions = {}, annexe
     }
     const { categorie, depuis } = await categorieDe(conn, cle, rattachements);
     Object.assign(fiche, { categorie, depuisFiche: depuis });
+    if (a.qidUnique && fiche.qid) {
+      const p = await porteurDuQid(conn, fiche.qid);
+      if (p) Object.assign(fiche, { qid: null, qidMotif: `${fiche.qid} « ok », mais déjà porté par plants ${p.id} ${p.name}` });
+    }
+    if (a.noteDe) fiche.note = a.noteDe(l);
     if (verifies) sortie[fiche.qid ? "avecQid" : "sansQid"]++;
     if (!appliquer) {
       fiche.etat = "a-creer";
@@ -116,7 +132,7 @@ export async function executer(conn, { appliquer = false, decisions = {}, annexe
       const [ins] = await c.query(
         `INSERT INTO plants (name, latin_name, family, kingdom, category, material_type, validation_status, wikidata_qid, notes)
          VALUES (?, ?, ?, 'Plantae', ?, NULL, 'brouillon', ?, ?)`,
-        [nom, nom, l.famille || null, categorie, fiche.qid ?? null, a.note]
+        [nom, nom, l.famille || null, categorie, fiche.qid ?? null, fiche.note ?? a.note]
       );
       await c.query("INSERT INTO nettoyage_cles (cle, table_nom, ligne_id) VALUES (?, 'plants', ?)", [cle, ins.insertId]);
       // Lot N4b : une fiche à clé E est une espèce (sans effet avant la migration).
@@ -142,7 +158,8 @@ export function decrire(r) {
     else if (f.etat === "signalee") out.push(`${f.cle} ${f.nom} : SIGNALÉE — ${f.motif}${attendus(f)}`);
     else
       out.push(
-        `${f.cle} ${f.nom} : ${f.etat === "creee" ? `créée (plants ${f.id})` : "à créer"} ; famille ${f.famille || "—"} ; catégorie ${f.categorie}${f.depuisFiche ? ` (celle de ${f.depuisFiche})` : ""}${qid(f)}${attendus(f)}`
+        `${f.cle} ${f.nom} : ${f.etat === "creee" ? `créée (plants ${f.id})` : "à créer"} ; famille ${f.famille || "—"} ; catégorie ${f.categorie}${f.depuisFiche ? ` (celle de ${f.depuisFiche})` : ""}${qid(f)}${attendus(f)}`,
+        ...(f.note ? f.note.split("\n").slice(1).map(n => `    ${n}`) : [])
       );
   }
   out.push(`Total : ${r.creees} créées, ${r.aCreer} à créer, ${r.dejaCreees} déjà créées, ${r.signalees} signalées.`);
