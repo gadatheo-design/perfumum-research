@@ -128,7 +128,7 @@ beforeAll(async () => {
       "INSERT INTO bibliography_cross_citations (id, source_id, target_doi, target_id, relation_type, data_source) VALUES (?, ?, ?, ?, 'cites', 'crossref')",
       [CITATION, F(1), `10.9999/${J}.2`, F(2)]
     );
-    await conn.query("INSERT INTO research_axes (id, code, name) VALUES (?, ?, ?)", [AXE, "R1AX", `Axe ${J}`]);
+    await conn.query("INSERT INTO research_axes (id, code, axis_code, name, short_name, emoji, description, color) VALUES (?, 'R1AX', 'R1AX', ?, 'axe', '•', 'essai', '#000')", [AXE, `Axe ${J}`]);
     await conn.query("INSERT INTO bibliography_axis_links (id, bibliography_id, axis_id) VALUES (?, ?, ?)", [AXE_LIEN, F(1), AXE]);
 
     // Les notes de Ted, synthétiques : trois énoncés, un document.
@@ -353,7 +353,7 @@ describe("sourcesTed.enonces.carte", () => {
 
   it("ses ponts : V pour « Acceptée », P pour « Candidate », ni sigle ni lien pour « Rejetée »", async () => {
     expect((await carte(true, E(1))).ponts).toEqual([
-      { id: R(1), champ: "sujet", cibleType: "Taxon", cibleId: P(1), cibleLibelle: `Plante 1 ${J}`, methode: "nom contenu", statut: "Acceptée", sigle: "V", adresse: `/plantes/${P(1)}` },
+      { id: R(1), champ: "sujet", cibleType: "Taxon", cibleId: P(1), cibleLibelle: `Plante 1 ${J}`, methode: "nom contenu", statut: "Acceptée", sigle: "V", adresse: `/plantes/${P(1)}`, fiche: { type: "plante", nature: null, typeDeMatiere: null } },
     ]);
     expect((await carte(true, E(2))).ponts.map(p => [p.statut, p.sigle])).toEqual([["Candidate", "P"]]);
     expect((await carte(true, E(3))).ponts.map(p => [p.statut, p.sigle, p.adresse])).toEqual([["Rejetée", null, null]]);
