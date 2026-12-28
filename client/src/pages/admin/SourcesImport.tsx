@@ -34,6 +34,7 @@ const ACTION_LIBELLE: Record<string, string> = {
   ignore: "ignoré",
   deja_la: "déjà là",
   relie: "relié",
+  masque: "masqué",
   conflit: "conflit",
   echec: "échec",
 };
@@ -143,6 +144,26 @@ function ApercuDuPaquet({ apercu }: { apercu: Apercu }) {
           />
         ))}
         <Compte
+          titre="Énoncés : trois champs"
+          valeurs={[
+            ["portent la nature du lien", c.champsDesEnonces.natureDuLien],
+            ["portent la portée", c.champsDesEnonces.portee],
+            ["portent la référence vérifiée", c.champsDesEnonces.referenceVerifiee],
+          ]}
+        />
+        {c.masques.total > 0 && (
+          <Compte
+            titre="Énoncés marqués « masqué »"
+            valeurs={[
+              ["dans le paquet", c.masques.total],
+              ["nouveaux : créés masqués", c.masques.nouveaux],
+              ["jamais décidés : masqués", c.masques.jamaisDecides],
+              ["publics par la règle : masqués", c.masques.publicsParLaRegle],
+              ["réglés à la main : laissés tels quels", c.masques.reglesALaMain],
+            ]}
+          />
+        )}
+        <Compte
           titre="Liens nouveaux"
           valeurs={[
             ["document ↔ Entrée", c.liens.documentEntree],
@@ -191,6 +212,18 @@ function ApercuDuPaquet({ apercu }: { apercu: Apercu }) {
           seulement : elles restent cachées du site public (« fiche à compléter ») jusqu'à ce qu'elles soient complétées. Les
           mentions de molécules sont des notes de Ted : elles ne se montrent qu'en administration.
         </p>
+      )}
+
+      {apercu.publicsMasques.length > 0 && (
+        <Liste
+          titre="Énoncés publics que cet import masquera"
+          lignes={apercu.publicsMasques}
+          vide="Aucun."
+          colonnes={[
+            { titre: "Clé", rendu: l => <code className="text-xs">{l.cle}</code> },
+            { titre: "Assertion", rendu: l => l.assertion },
+          ]}
+        />
       )}
 
       <Liste
@@ -248,6 +281,7 @@ function ApercuDuPaquet({ apercu }: { apercu: Apercu }) {
           { titre: "Assertion", rendu: l => l.assertion },
           { titre: "Statut", rendu: l => l.statut },
           { titre: "Action", rendu: l => <Badge variant="outline">{ACTION_LIBELLE[l.action] ?? l.action}</Badge> },
+          { titre: "Champs changés", rendu: l => l.champs.join(", ") || "—" },
         ]}
       />
       {avecRaretes && (
@@ -322,6 +356,9 @@ export default function SourcesImport() {
       setResultat(data);
       setJournalOuvert(data.importId);
       void utils.sourcesTed.imports.invalidate();
+      // Un import réécrit des énoncés, et peut en masquer (lot I1).
+      void utils.sourcesTed.enonces.invalidate();
+      void utils.enonces.invalidate();
     },
   });
 
