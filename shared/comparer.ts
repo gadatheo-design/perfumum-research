@@ -9,12 +9,17 @@ import { comparerNaturel } from "./ordreNaturel";
 import { ABSENCE_D_UN_COUPLE, PHRASE_DE_LA_COMPARAISON } from "./phrases";
 import { PROVENANCES, type Provenance } from "./provenance";
 
-export const UNITE: Record<RelationAComparer, string> = { "molécule": "identifiants de molécules", article: "notices", "énoncé": "énoncés" };
+export const UNITE: Record<RelationAComparer, string> = { "molécule": "identifiants de molécules", plante: "fiches plante", article: "notices", "énoncé": "énoncés", axe: "axes de recherche" };
+
+/** Les deux façons dont un article touche une fiche : elles ne disent pas la même chose, elles se comptent à part. */
+export const VOIES_D_UN_ARTICLE = { litterature_liens: "un couple lu dans l'article", autre: "« traite de »" } as const;
 
 /** Une fiche comparée, et les objets que la relation lui relie, sans plafond. */
 export interface CoteLu {
   fiche: Reference & { nom: string; nature: string; adresse: string };
   objets: ObjetLu[];
+  /** La lecture a été tronquée : le compte est un minimum. */
+  incomplet?: boolean;
 }
 export interface ObjetLu {
   id: number;
@@ -81,13 +86,18 @@ export interface ComparaisonRendue {
   union: number;
   /** « 3 sur 204 distincts (141 + 66 − 3) ». */
   rapport: string;
+  /** Articles seulement : les mêmes comptes, voie par voie. */
+  parVoie?: Array<{ voie: string; a: number; b: number; communs: number; union: number }>;
+  /** « calcul incomplet » : un plafond a tronqué une des deux lectures. */
+  incomplet: boolean;
   suivi: SuiviCompare | null;
   difference: DifferenceDeComparaison | null;
 }
 
-export const perimetreDe = (sigles: readonly Provenance[]): string => {
+/** LOTUS porte des couples plante–molécule : le périmètre le dit quand ce sont eux que l'on compte. */
+export const perimetreDe = (sigles: readonly Provenance[], relation?: RelationAComparer): string => {
   const lus = PROVENANCES.filter(s => s !== "D" && sigles.includes(s));
-  return lus.length ? `lignes ${lus.join(", ")}, sans les couches calculées` : "aucun sigle choisi : aucune ligne lue";
+  return lus.length ? `lignes ${lus.join(", ")}${relation === "molécule" || relation === "plante" ? ", sources LOTUS comprises" : ""}, sans les couches calculées` : "aucun sigle choisi : aucune ligne lue";
 };
 
 export const etatDUnCote = (o: ObjetLu | undefined): EtatDUnCote => (o ? { present: true, sigle: o.sigle, sources: o.sources } : { present: false, phrase: ABSENCE_D_UN_COUPLE });
@@ -130,21 +140,35 @@ export function comparer(e: EntreeDeComparaison): ComparaisonRendue {
     instantane: e.instantane,
     relation: e.relation,
     unite: UNITE[e.relation],
-    perimetre: perimetreDe(e.sigles),
+    perimetre: `${perimetreDe(e.sigles, e.relation)}${parAppui(e) ? " ; l'appui d'un énoncé sur un article (N) est toujours lu" : ""}`,
     a: compter(e.a),
     b: compter(e.b),
     communs,
     union,
     rapport: `${communs.length} sur ${union} distincts (${a.size} + ${b.size} − ${communs.length})`,
+    ...(e.relation === "article" ? { parVoie: compterParVoie(e.a, e.b) } : {}),
+    incomplet: Boolean(e.a.incomplet || e.b.incomplet),
     suivi: e.suivi,
     difference: e.avant ? comparerAvant({ ...e, avant: e.avant }, new Set(communs.map(o => o.id)), union) : null,
   };
 }
 
+/** La relation passe-t-elle, d'un côté, par l'appui noté d'un énoncé sur un article ? */
+const parAppui = (e: EntreeDeComparaison) => [e.a, e.b].some(c => (c.fiche.type === "énoncé" && e.relation === "article") || (c.fiche.type === "article" && e.relation === "énoncé"));
+
+function compterParVoie(a: CoteLu, b: CoteLu): NonNullable<ComparaisonRendue["parVoie"]> {
+  const par = (c: CoteLu, couple: boolean) => new Set(c.objets.filter(o => o.sources.some(s => (s.table === "litterature_liens") === couple)).map(o => o.id));
+  return [true, false].map(couple => {
+    const [x, y] = [par(a, couple), par(b, couple)];
+    const communs = [...x].filter(id => y.has(id)).length;
+    return { voie: couple ? VOIES_D_UN_ARTICLE.litterature_liens : VOIES_D_UN_ARTICLE.autre, a: x.size, b: y.size, communs, union: x.size + y.size - communs };
+  });
+}
+
 function comparerAvant(e: EntreeDeComparaison & { avant: NonNullable<EntreeDeComparaison["avant"]> }, communs: Set<number>, union: number): DifferenceDeComparaison | null {
   const { avant } = e;
   const pourquoi: string[] = [];
-  for (const cote of ["a", "b"] as const) if (avant[cote].fiche.id !== e[cote].fiche.id) pourquoi.push(`${cote} a changé : ${avant[cote].fiche.id} → ${e[cote].fiche.id}`);
+  for (const cote of ["a", "b"] as const) if (avant[cote].fiche.id !== e[cote].fiche.id || avant[cote].fiche.type !== e[cote].fiche.type) pourquoi.push(`${cote} a changé : ${avant[cote].fiche.id} → ${e[cote].fiche.id}`);
   const comparable = avant.relation === e.relation;
   if (!comparable) pourquoi.push(`la relation a changé : ${UNITE[avant.relation]} → ${UNITE[e.relation]}`);
   if (perimetreDe(avant.sigles) !== perimetreDe(e.sigles)) pourquoi.push(`le périmètre a changé : ${perimetreDe(avant.sigles)} → ${perimetreDe(e.sigles)}`);

@@ -55,7 +55,7 @@ async function nettoyer() {
     await conn.query("DELETE FROM bibliography_entity_links WHERE id BETWEEN ? AND ?", [BEL(0), BEL(99)]);
     await conn.query("DELETE FROM bibliography_cross_citations WHERE id = ?", [CITATION]);
     await conn.query("DELETE FROM bibliography_axis_links WHERE id = ?", [AXE_LIEN]);
-    await conn.query("DELETE FROM thematic_axes WHERE id = ?", [AXE]);
+    await conn.query("DELETE FROM research_axes WHERE id = ?", [AXE]);
     await conn.query("DELETE FROM plant_molecules WHERE plant_id BETWEEN ? AND ?", PLANTES);
     await conn.query("DELETE FROM plantes_masquees WHERE plant_id BETWEEN ? AND ?", PLANTES);
     await conn.query("DELETE FROM bibliography_entries WHERE id BETWEEN ? AND ?", FICHES);
@@ -128,7 +128,7 @@ beforeAll(async () => {
       "INSERT INTO bibliography_cross_citations (id, source_id, target_doi, target_id, relation_type, data_source) VALUES (?, ?, ?, ?, 'cites', 'crossref')",
       [CITATION, F(1), `10.9999/${J}.2`, F(2)]
     );
-    await conn.query("INSERT INTO thematic_axes (id, axis_code, name, meta_axis) VALUES (?, ?, ?, 'other')", [AXE, "R1AX", `Axe ${J}`]);
+    await conn.query("INSERT INTO research_axes (id, code, name) VALUES (?, ?, ?)", [AXE, "R1AX", `Axe ${J}`]);
     await conn.query("INSERT INTO bibliography_axis_links (id, bibliography_id, axis_id) VALUES (?, ?, ?)", [AXE_LIEN, F(1), AXE]);
 
     // Les notes de Ted, synthétiques : trois énoncés, un document.

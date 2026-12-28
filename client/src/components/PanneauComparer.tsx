@@ -1,6 +1,6 @@
 /**
- * Lot X1, parcours 1 : « Comparer », dans l'explorateur. Deux fiches plante, une relation (molécules,
- * notices, énoncés), et un objet suivi qui reste affiché avec son état de chaque côté, même quand il sort
+ * Lot X1 : « Comparer », dans l'explorateur. Deux fiches (plante, molécule, article, énoncé), une relation
+ * qu'elles ont en commun, et un objet suivi qui reste affiché avec son état de chaque côté, même quand il sort
  * de ce que les deux fiches partagent. Tout compte vient du serveur (exploration.comparer), avant tout
  * plafond ; la paire, la relation et l'objet suivi vivent dans l'adresse.
  */
@@ -11,7 +11,8 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { UNITE, type ComparaisonRendue, type CoteCompare, type EtatDUnCote } from "@shared/comparer";
-import { RELATIONS_A_COMPARER, type Comparaison, type Reference } from "@shared/exploration";
+import { relationsComparables, type Comparaison, type Reference, type TypeComparable } from "@shared/exploration";
+import { useEnquete } from "@/lib/enquete";
 import { libelleDUnObjet, niveauDUnePlante } from "@shared/objets";
 import { PROVENANCES, type Provenance } from "@shared/provenance";
 
@@ -30,7 +31,7 @@ export interface ProprietesDuPanneau {
   sigles: Provenance[];
   /** La date choisie dans l'explorateur, que la comparaison n'applique pas. */
   depuis: string | null;
-  /** La fiche plante ouverte, si c'en est une et qu'elle n'est pas de la paire. */
+  /** La fiche ouverte, si elle se compare à b et qu'elle n'est pas de la paire. */
   autreFiche: Reference | null;
   changer: (c: Comparaison | null, nouveauPas?: boolean) => void;
   ouvrir: (o: Ouvrable) => void;
@@ -52,6 +53,12 @@ export function PanneauComparer({ comparaison, sigles, depuis, autreFiche, chang
   const avant = useAvant(comparaison, sigles);
   const [remplacer, setRemplacer] = useState(false);
   const lue = trpc.exploration.comparer.useQuery({ a: fiche(a), b: fiche(b), relation, suivi: suivi as never, sigles, avant: avant && { ...avant, a: fiche(avant.a), b: fiche(avant.b) } }, { retry: false, staleTime: 5 * 60_000, refetchOnWindowFocus: false, placeholderData: keepPreviousData });
+  const relations = relationsComparables(a.type, b.type);
+  /** Une autre fiche d'un côté : la relation reste si les deux l'ont encore ; l'objet suivi aussi. */
+  const avec = (paire: { a: Reference; b: Reference }): Comparaison => {
+    const permises = relationsComparables(paire.a.type, paire.b.type);
+    return { ...paire, relation: permises.includes(relation) ? relation : permises[0], suivi: suivi && (permises as string[]).includes(suivi.type) ? suivi : null };
+  };
   const c = lue.data as ComparaisonRendue | undefined;
   return (
     <section className={`rounded-md border p-3 space-y-3 text-sm ${lue.isPlaceholderData ? "opacity-60" : ""}`} aria-labelledby="comparer-titre" aria-busy={lue.isPlaceholderData} data-comparer={`${a.id}|${b.id}`}>
@@ -81,11 +88,12 @@ export function PanneauComparer({ comparaison, sigles, depuis, autreFiche, chang
               <Button type="button" size="sm" variant="outline" className="h-7 text-xs" aria-expanded={remplacer} onClick={() => setRemplacer(!remplacer)} data-remplacer-b>
                 Remplacer b
               </Button>
-              {remplacer && <ChoisirUneFiche sauf={[a.id, b.id]} choisir={id => (setRemplacer(false), changer({ ...comparaison, b: { type: "plante", id } }, true))} />}
+              {remplacer && a.type === "plante" && <ChoisirUneFiche sauf={[a, b].filter(x => x.type === "plante").map(x => x.id)} choisir={id => (setRemplacer(false), changer(avec({ a, b: { type: "plante", id } }), true))} />}
+              {remplacer && <ChoisirUneEpingle avec={a} sauf={[a, b]} choisir={x => (setRemplacer(false), changer(avec({ a, b: x }), true))} />}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Ce que l'on compare">
-            {RELATIONS_A_COMPARER.map(r => (
+            {relations.map(r => (
               <Button key={r} type="button" size="sm" variant={relation === r ? "default" : "outline"} className="h-8" aria-pressed={relation === r} data-relation-comparee={r} onClick={() => relation !== r && changer({ ...comparaison, relation: r }, true)}>
                 {UNITE[r]}
               </Button>
@@ -99,13 +107,27 @@ export function PanneauComparer({ comparaison, sigles, depuis, autreFiche, chang
               — unité : {c.unite} ; périmètre : {c.perimetre} ; compté avant tout plafond d'affichage{depuis ? " ; la date choisie plus haut ne s'y applique pas" : ""}.
             </span>
           </p>
+          {c.incomplet && (
+            <p className="font-semibold" data-calcul-incomplet>
+              Calcul incomplet : une des lectures a été tronquée, ces comptes sont des minimums.
+            </p>
+          )}
+          {c.parVoie && (
+            <ul className="text-xs" data-par-voie>
+              {c.parVoie.map(v => (
+                <li key={v.voie}>
+                  Par {v.voie} : {v.communs} en commun sur {v.union} ({v.a} et {v.b})
+                </li>
+              ))}
+            </ul>
+          )}
           {c.suivi && <Suivi c={c} ouvrir={ouvrir} arreter={() => changer({ ...comparaison, suivi: null })} />}
           {c.difference && <Difference d={c.difference} />}
           <Communs c={c} suivi={suivi} suivre={o => changer({ ...comparaison, suivi: o })} ouvrir={ouvrir} />
         </>
       )}
       {autreFiche && (
-        <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" onClick={() => changer({ ...comparaison, a: autreFiche }, true)} data-comparer-cette-fiche>
+        <Button type="button" size="sm" variant="ghost" className="h-7 text-xs" onClick={() => changer(avec({ a: autreFiche, b }), true)} data-comparer-cette-fiche>
           Mettre la fiche ouverte à la place de a
         </Button>
       )}
@@ -113,7 +135,28 @@ export function PanneauComparer({ comparaison, sigles, depuis, autreFiche, chang
   );
 }
 
-const fiche = (r: Reference) => ({ type: "plante" as const, id: r.id });
+const fiche = (r: Reference) => ({ type: r.type as TypeComparable, id: r.id });
+
+/** Une épingle à comparer : publique, d'un type qui a une relation en commun avec la fiche. */
+export function ChoisirUneEpingle({ avec, sauf, choisir }: { avec: Reference; sauf: Reference[]; choisir: (o: Reference) => void }) {
+  const { epingles } = useEnquete();
+  const proposees = epingles.flatMap(e => (typeof e.id === "number" && !e.prive && relationsComparables(avec.type, e.type).length && !sauf.some(s => s.type === e.type && s.id === e.id) ? [{ type: e.type, id: e.id, nom: e.nom }] : []));
+  if (!proposees.length) return avec.type === "plante" ? null : <p className="text-xs text-muted-foreground">Épinglez d'abord une autre fiche : elle se propose ici.</p>;
+  return (
+    <div className="space-y-1" data-choisir-une-epingle>
+      <p className="text-xs text-muted-foreground">Parmi vos épingles</p>
+      <ul>
+        {proposees.map(e => (
+          <li key={`${e.type}:${e.id}`}>
+            <button type="button" className="text-left text-sm hover:underline" onClick={() => choisir({ type: e.type, id: e.id })} data-epingle-proposee={`${e.type}:${e.id}`}>
+              {e.nom} <span className="text-xs text-muted-foreground">({libelleDUnObjet(e.type)})</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function Cote({ lettre, cote, unite, ouvrir }: { lettre: "a" | "b"; cote: CoteCompare; unite: string; ouvrir: (o: Ouvrable) => void }) {
   return (
