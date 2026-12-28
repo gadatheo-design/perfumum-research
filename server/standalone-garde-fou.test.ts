@@ -3009,7 +3009,7 @@ describe("lot S1 : les énoncés publics, et les relier", () => {
       await openAndSettle(page, "/admin/sources/enonces");
       await expect.poll(async () => page.locator("[data-bilan-enonces]").innerText(), { timeout: 15_000 }).toMatch(/Bilan : \d+ énoncés, \d+ publics/);
       await page.locator("#f-publication").click();
-      await page.getByRole("option", { name: "masqués" }).click();
+      await page.getByRole("option", { name: "masqués ou rejetés" }).click();
       await expect.poll(async () => page.locator('[data-publication="public"]').count(), { timeout: 15_000 }).toBe(0);
       await expect.poll(async () => page.locator('[data-publication="masque"]').count(), { timeout: 15_000 }).toBeGreaterThan(0);
       expect(errors).toEqual([]);

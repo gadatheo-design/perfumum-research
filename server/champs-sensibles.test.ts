@@ -24,8 +24,11 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { NETWORK_CUT, allProcedures, createPublicContext, publicQueries } from "./test-support/appel-procedures";
-import { CHAMPS_PERMIS, LECTURES_PERMISES, TABLES_RESERVEES, CHAMPS_SENSIBLES } from "./test-support/champs-sensibles";
+import { CHAMPS_PERMIS, COLONNES_PUBLIQUES_D_UN_ENONCE, LECTURES_PERMISES, TABLES_RESERVEES, CHAMPS_SENSIBLES } from "./test-support/champs-sensibles";
 import { openExposureProbe, type Exposure } from "./test-support/exposition";
+import { withMysqlConnection } from "./db/mysqlPool";
+import { appRouter } from "./routers";
+import { enCamel } from "../shared/enonces";
 
 /** Une session valide, sans rôle administrateur. */
 const ORDINARY_ACCOUNT = {
@@ -116,5 +119,28 @@ describe("procédures publiques de lecture : aucune donnée réservée", () => {
       return !exposures.get(name)?.tables.includes(table);
     });
     expect([...staleFields, ...staleTables]).toEqual([]);
+  });
+});
+
+describe("lot I1 : la carte publique d'un énoncé, toutes colonnes remplies", () => {
+  const ID = 9_818_900;
+  const retirer = () => withMysqlConnection(c => c.query("DELETE FROM enonces WHERE id = ?", [ID]));
+  beforeAll(async () => {
+    await retirer();
+    await withMysqlConnection(async c => {
+      // Chaque colonne de texte porte son propre nom : une colonne qui sort se reconnaît à sa valeur.
+      const [colonnes] = await c.query("SELECT COLUMN_NAME AS nom, DATA_TYPE AS type FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'enonces'");
+      const valeurs: Record<string, unknown> = { id: ID, publique: 1, publie_par: 0, import_id: 987_654 };
+      for (const { nom, type } of colonnes as Array<{ nom: string; type: string }>) if (/char|text/.test(type)) valeurs[nom] = nom.slice(0, 20);
+      await c.query("INSERT INTO enonces SET ?", [valeurs]);
+    });
+  });
+  afterAll(retirer);
+
+  it("ne rend que les colonnes de la liste explicite ; ni sources_texte, ni import_id, ni « sur le site »", async () => {
+    const carte = await appRouter.createCaller(createPublicContext()).enonces.carte({ id: ID });
+    expect(Object.keys(carte.enonce).sort()).toEqual(COLONNES_PUBLIQUES_D_UN_ENONCE.map(enCamel).sort());
+    const texte = JSON.stringify(carte);
+    for (const interdit of ["sources_texte", "sujet_sur_le_site", "objet_sur_le_site", "987654"]) expect(texte, interdit).not.toContain(interdit);
   });
 });

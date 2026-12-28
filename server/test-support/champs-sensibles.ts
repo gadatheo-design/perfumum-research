@@ -154,6 +154,52 @@ export const CHAMPS_SENSIBLES: Record<string, Domaine> = {
 };
 
 /**
+ * Lot I1 : les colonnes d'enonces que la carte publique d'un énoncé peut rendre, écrites une à une.
+ * Une colonne ajoutée à la table n'est pas publique par défaut : la carte qui en rendrait une absente
+ * d'ici fait échouer server/champs-sensibles.test.ts et server/lot-i1.test.ts. La clé y est courte.
+ */
+export const COLONNES_PUBLIQUES_D_UN_ENONCE = [
+  "id",
+  "cle",
+  "assertion",
+  "sujet",
+  "predicat",
+  "objet",
+  "type_relation",
+  "nature_du_lien",
+  "portee",
+  "statut",
+  "niveau_preuve",
+  "confiance",
+  "reference_verifiee",
+  "date_verification",
+  "date_verification_texte",
+  "justification",
+  "conditions",
+  "mecanisme",
+  "type_transformation",
+  "entree_avant_transformation",
+  "entree_apres_transformation",
+  "produits_emissions",
+  "effet_olfactif",
+  "echelle",
+  "reversibilite",
+  "processus_central",
+  "etiquettes",
+  "methode",
+  "sujet_type",
+  "sujet_ref_id",
+  "objet_type",
+  "objet_ref_id",
+  "extrait",
+  "cree_le",
+  "modifie_le",
+  "statut_modifie_le",
+  "publique",
+  "publie_le",
+] as const;
+
+/**
  * Champs dont le nom est sensible mais que des pages publiques affichent
  * légitimement. Clé : `procédure champ`. Chaque entrée donne sa raison.
  */
