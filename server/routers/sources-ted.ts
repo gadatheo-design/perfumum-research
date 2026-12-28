@@ -30,6 +30,7 @@ import { sqlInt } from "../db/sqlInt";
 import { apercuImport, appliquerImport, EmpreinteDifferente, PaquetIllisible } from "../sources/import";
 import {
   changerStatutEnonce,
+  ETATS_DE_PUBLICATION,
   ficheEntree,
   filtresDocuments,
   filtresEnonces,
@@ -119,7 +120,11 @@ const enoncesRouter = router({
         typeRelation: FILTRE,
         documentId: z.number().int().positive().optional(),
         entreeId: z.number().int().positive().optional(),
-        publication: z.enum(["publics", "masques"]).optional(),
+        publication: z.enum(ETATS_DE_PUBLICATION).optional(),
+        /** Lot I1 : le dernier import qui a écrit l'énoncé ; « aucun » : pas d'import. */
+        importId: z.union([z.number().int().positive(), z.literal("aucun")]).optional(),
+        /** Lot I1 : « aucune » : non renseignée. */
+        natureDuLien: FILTRE,
         q: FILTRE,
         ...PAGE,
       })
@@ -164,12 +169,14 @@ const enoncesRouter = router({
       return { ok: true as const };
     })
   ),
-  /** Ce que publierait la règle du 24.12 (tous sauf les rejetés et ceux masqués à la main). N'écrit rien. */
-  apercuRegle: adminProcedure.query(() => withMysqlConnection(conn => apercuDeLaRegle(conn))),
-  /** Applique la règle, si elle vise encore le nombre d'énoncés que l'aperçu a montré. */
+  /** Lot I1 : les énoncés en attente, import par import ; avec un import, leur liste. N'écrit rien. */
+  apercuRegle: adminProcedure
+    .input(z.object({ importId: z.number().int().positive().optional() }).optional())
+    .query(({ input }) => withMysqlConnection(conn => apercuDeLaRegle(conn, input?.importId ?? null))),
+  /** Applique la règle à un seul import, si elle y vise encore le nombre d'énoncés que l'aperçu a montré. */
   appliquerRegle: adminProcedure
-    .input(z.object({ attendu: z.number().int().min(0) }))
-    .mutation(({ input, ctx }) => avecRefus(() => withMysqlConnection(conn => appliquerLaRegle(conn, input.attendu, ctx.user.id)))),
+    .input(z.object({ importId: z.number().int().positive(), attendu: z.number().int().min(0) }))
+    .mutation(({ input, ctx }) => avecRefus(() => withMysqlConnection(conn => appliquerLaRegle(conn, input, ctx.user.id)))),
   /** Les fiches à relier, par type. */
   chercherCibles: adminProcedure
     .input(z.object({ type: z.enum(TYPES_A_RELIER), q: z.string().max(255).default("") }))
