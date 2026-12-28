@@ -334,7 +334,7 @@ function RegleDePublication() {
         {choisi && choisi.total > 0 && (
           <section className="space-y-3 rounded-md border p-3" data-liste-de-l-import={choisi.importId}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-medium">
+              <h3 className="mb-0 text-base md:text-base font-medium">
                 Import n° {choisi.importId} : {pluriel(choisi.total)} en attente ({choisi.parStatut.map(s => `${s.valeur} ${s.n}`).join(", ")})
               </h3>
               <Button size="sm" variant="ghost" onClick={() => choisir(null)}>

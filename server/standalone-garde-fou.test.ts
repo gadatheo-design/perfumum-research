@@ -2866,6 +2866,8 @@ describe("lot S1 : les énoncés publics, et les relier", () => {
           "INSERT INTO enonces (id, cle, assertion, sujet, statut, methode, echelle, sources_texte, publique) VALUES (?, ?, ?, ?, 'Canonique', 'test', ?, ?, ?)",
           [id, `${JETON}-${id}`, assertion, `Sujet ${id}`, echelle, SECRET, publique]
         );
+      // Lot I1 : masqué par décision ; sans publie_par, il serait « en attente ».
+      await connection.query("UPDATE enonces SET publie_par = 7 WHERE id = ?", [E_MASQUE]);
       await connection.query("INSERT INTO enonce_entree_liens (enonce_id, bibliography_entry_id) VALUES (?, ?)", [E_PLANTE, FICHE]);
       for (const [enonce, champ, type, cible, libelle] of [
         [E_PLANTE, "sujet", "Taxon", PLANTE, `AAA plante ${JETON}`],
