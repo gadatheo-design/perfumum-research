@@ -2,15 +2,20 @@
  * Lot X1, parcours 1 : comparer deux fiches plante par une relation (molécules, notices, énoncés). Lecture
  * publique : la visibilité s'applique avant tout compte (server/db/comparer.ts) ; une fiche masquée répond
  * NOT_FOUND à un visiteur, comme une fiche absente ; ses sigles P et N sont ignorés. Aucun plafond.
+ *
+ * Parcours 2 : chercher une graphie telle quelle (server/db/formes.ts). La réponse est la même pour tout le
+ * monde : énoncés publics seulement, aucune plante masquée ; vingt résultats par groupe.
  */
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { publicProcedure, router } from "../_core/trpc";
 import { getPlantCataloguePage } from "../db/catalogue-plantes";
 import { comparerDeuxFiches } from "../db/comparer";
+import { chercherUneGraphie } from "../db/formes";
 import { fichesMasquees } from "../db/fichesMasquees";
 import { masquerPour, plantesMasquees } from "../db/plantesMasquees";
 import { RELATIONS_A_COMPARER, SIGLES_DE_L_ADMINISTRATION, SIGLES_PAR_DEFAUT, TYPES_COMPARABLES } from "../../shared/exploration";
+import { RECHERCHE_MAX, estCherchable } from "../../shared/formes";
 import { PROVENANCES } from "../../shared/provenance";
 
 const FICHES_PROPOSEES_MAX = 20;
@@ -24,6 +29,10 @@ export const explorationRouter = router({
     const page = await getPlantCataloguePage({ filters: { search: input.q }, limit: FICHES_PROPOSEES_MAX, offset: 0, masquees: await plantesMasquees() });
     return { total: page.total, fiches: page.items.map(p => ({ id: p.id, nom: p.name, nomLatin: p.latinName, nature: p.nature })) };
   }),
+
+  chercher: publicProcedure
+    .input(z.object({ q: z.string().max(4 * RECHERCHE_MAX).refine(estCherchable, `Une graphie de 1 à ${RECHERCHE_MAX} caractères.`) }))
+    .query(({ input }) => chercherUneGraphie(input.q)),
 
   comparer: publicProcedure
     .input(

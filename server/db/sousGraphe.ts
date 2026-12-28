@@ -18,6 +18,8 @@ import { createHash } from "node:crypto";
 import type { PoolConnection } from "mysql2/promise";
 import { withMysqlConnection } from "./mysqlPool";
 import { carteDUnEnoncePublic, type CentreDesEnonces, datesDesLiensPublics, enoncesPourLExplorateur, idsDesEnoncesPublics, lireAxesEtThemes, nomPublicDuLieuPeriode, ouRien } from "./enoncesPublics";
+import { FORMES_MAX, formesDUnObjet, phraseDesFormes } from "./formes";
+import { formesPriveesDe } from "../_core/jeuLocal";
 import { autresArticlesDesCouples } from "./pageArticle";
 import { lirePortraitAvec } from "./portrait";
 import { phraser } from "./sourcesDesLignes";
@@ -39,7 +41,7 @@ import {
 import { cleDeMarque, type LigneDessinee, type SecondSaut, type SpecRelations, type TypeDeCentre } from "../../shared/dessin/spec";
 import { plusFort } from "../../shared/dessin/etat";
 import { lireEchelle } from "../../shared/dessin/teintes";
-import { CATEGORIES, categorieDe, type Categorie } from "../../shared/categories";
+import { CATEGORIES, GROUPE_DES_NOMS, categorieDe, type Categorie } from "../../shared/categories";
 import { secondSautPermis, typeDeLaCle, type ASuivre } from "../../shared/exploration";
 import { OBJETS, adresseDUnObjet, adresseOuvrable, echelleDuType, libelleDUnObjet, niveauDUnePlante } from "../../shared/objets";
 import { comparerNaturel } from "../../shared/ordreNaturel";
@@ -117,6 +119,12 @@ export async function lirePlante(conn: PoolConnection, o: OptionsSousGraphe): Pr
   const enonces = await lireEnonces(conn, o, "plante");
   for (const [id, a] of enonces.articles) if (!articles.has(id)) articles.set(id, a);
 
+  const surLeTaxon = await moleculesDuTaxon(
+    conn,
+    ["matiere_de:sortant:plante", "variete_de:sortant:plante"].flatMap(cle => (parCle.get(cle)?.marques ?? []).map(m => Number(m.id))),
+    o.admin
+  );
+
   const groupes = CATEGORIES.plante.map((c): GroupeBrutDeRelations => {
     if (c.cle === GROUPE_DES_ENONCES) return groupe({ ...c, libelle: libelleDuGroupe("porte_sur", "entrant", "énoncé", o.admin) }, enonces.marques);
     if (c.temoins)
@@ -128,12 +136,20 @@ export async function lirePlante(conn: PoolConnection, o: OptionsSousGraphe): Pr
         )
       );
     const g = parCle.get(c.cle);
-    const base = groupe(c, (g?.marques ?? []).map(m => ({ type: m.type, id: m.id, nom: m.nom, adresse: m.adresse, details: m.details, dansLaVue: m.dansLaVue, lignes: parMarque.get(m.cle) ?? [] })));
+    const base = groupe(c, (g?.marques ?? []).map(m => ({ type: m.type, id: m.id, nom: m.nom, adresse: m.adresse, details: m.details, dansLaVue: m.dansLaVue, lignes: parMarque.get(m.cle) ?? [], ...(m.type === "molécule" && c.cle === MOLECULES_DE_LA_PLANTE && surLeTaxon.has(Number(m.id)) ? { aussiSurLeTaxon: true as const } : {}) })));
     if (g?.liste) base.liste = g.liste;
     if (g?.calculee) base.mention = () => g.mention ?? g.libelle;
     return base;
   });
   return { centre: { ...p.centre }, groupes, articles };
+}
+
+const MOLECULES_DE_LA_PLANTE = "contient:sortant:molécule";
+/** Les molécules des taxons auxquels la fiche est rattachée, d'après leurs lignes de composition visibles : une trace, rien n'est additionné. */
+async function moleculesDuTaxon(conn: PoolConnection, taxons: number[], admin: boolean): Promise<Set<number>> {
+  if (!taxons.length) return new Set();
+  const lues = await lignes(conn, "SELECT molecule_id, provenance FROM plant_molecules WHERE plant_id IN (?)", [taxons]);
+  return new Set(lues.filter(r => admin || !["P", "N"].includes(lireProvenance(r.provenance))).map(r => Number(r.molecule_id)));
 }
 
 /** Les énoncés reliés à une plante ou à une molécule : le sigle de leur pont, leurs notices en témoins. */
@@ -663,6 +679,12 @@ export async function lireSousGraphe(o: OptionsSousGraphe): Promise<SpecRelation
 export async function lireSousGrapheAvec(conn: PoolConnection, o: OptionsSousGraphe): Promise<SpecRelations | null> {
   const lu = await { plante: lirePlante, "molécule": lireMolecule, article: lireArticle, "énoncé": lireEnonce, "lieu-période": lireLieuPeriode }[o.centre.type](conn, o);
   if (!lu) return null;
+  const noms = lu.groupes.find(g => g.cle === GROUPE_DES_NOMS);
+  if (noms) {
+    const formes = await formesDUnObjet(conn, lu.centre);
+    noms.liste = phraseDesFormes(formes);
+    noms.formes = !o.categories.length || o.categories.includes(GROUPE_DES_NOMS) ? formes.slice(0, FORMES_MAX) : [];
+  }
   const calculees = new Set(lu.groupes.filter(g => g.calculee).map(g => g.cle));
   const recentes = o.depuis
     ? await lignesRecentes(conn, o, lu.groupes.filter(g => !g.calculee).flatMap(g => g.marques.flatMap(m => m.lignes)))
@@ -687,9 +709,12 @@ export async function lireSousGrapheAvec(conn: PoolConnection, o: OptionsSousGra
   const objets = new Map(lu.groupes.flatMap(g => g.marques.flatMap(m => (m.objetDeLaPhrase ? [[`${g.cle}\n${m.type}:${m.id}`, m.objetDeLaPhrase] as const] : []))));
   await phraser(conn, spec, lu.articles, objets);
   spec.empreinte = createHash("sha256")
-    .update(JSON.stringify([spec.centre, spec.groupes.map(g => [g.cle, g.total, g.liste?.total ?? 0]), spec.lignes.map(l => [l.table, l.ligne, l.provenance, l.marque, l.temoin]).sort((a, b) => (a.join() < b.join() ? -1 : 1))]))
+    .update(JSON.stringify([spec.centre, spec.groupes.map(g => [g.cle, g.total, g.liste?.total ?? 0, ...(g.formes ?? []).map(f => f.graphie)]), spec.lignes.map(l => [l.table, l.ligne, l.provenance, l.marque, l.temoin]).sort((a, b) => (a.join() < b.join() ? -1 : 1))]))
     .digest("hex")
     .slice(0, 12);
+  // Après l'empreinte : le jeu local n'est pas une donnée du site.
+  const prives = spec.groupes.find(g => g.cle === GROUPE_DES_NOMS)?.choisi ? formesPriveesDe(o.centre.type, o.centre.id) : undefined;
+  if (prives?.length) spec.jeuLocal = prives;
   if (o.admin) await direCeQuiEstPrive(conn, o, spec);
   if (o.profondeur === 2 && o.developper && o.centre.type !== "lieu-période") {
     const g = filtrerLesGroupes(lu.groupes, garder).find(x => x.cle === o.developper!.categorie && x.genre === "marques");
