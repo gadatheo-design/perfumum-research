@@ -68,6 +68,8 @@ export const litteratureLiens = mysqlTable("litterature_liens", {
 }, table => ({
   uq: uniqueIndex("litterature_liens_uq").on(table.entiteType, table.entiteId, table.entiteId2, table.bibliographyEntryId, table.methode),
   entiteIdx: index("litterature_liens_entite_idx").on(table.entiteType, table.entiteId, table.statut),
+  /** Lot I1 : les couples lus depuis leur second côté (les plantes d'une molécule). */
+  entite2Idx: index("litterature_liens_entite2_idx").on(table.entiteType, table.entiteId2),
   planteIdx: index("litterature_liens_plante_idx").on(table.plantId, table.methode),
   moleculeIdx: index("litterature_liens_molecule_idx").on(table.moleculeId, table.methode),
   ficheIdx: index("litterature_liens_fiche_idx").on(table.bibliographyEntryId),
