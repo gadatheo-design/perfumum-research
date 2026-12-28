@@ -43,9 +43,9 @@ export function FilSurToutePage() {
         <BoutonDuFil />
         <span className="min-w-0 truncate text-xs text-muted-foreground">
           {ici ? "vous êtes à la dernière étape : " : "dernière étape : "}
-          {ici ? derniere.nom : (
+          {ici ? <bdi dir="auto">{derniere.nom}</bdi> : (
             <Link href={derniere.adresse} className="text-primary hover:underline">
-              {derniere.nom}
+              <bdi dir="auto">{derniere.nom}</bdi>
             </Link>
           )}
         </span>
@@ -97,7 +97,7 @@ export function FilDEnquete() {
               {etapes.map((e, i) => (
                 <li key={`${i}:${e.heure}`} className="border-l-2 pl-3 space-y-1" data-etape={`${e.type}:${e.id}`}>
                   <p>
-                    <span className="font-medium">{e.nom}</span> <span className="text-xs text-muted-foreground">({libelleDUnObjet(e.type)})</span>
+                    <bdi dir="auto" className="font-medium">{e.nom}</bdi> <span className="text-xs text-muted-foreground">({libelleDUnObjet(e.type)})</span>
                     {e.prive && <span className="text-xs text-muted-foreground"> · non public</span>}
                   </p>
                   <p className="text-xs text-muted-foreground">

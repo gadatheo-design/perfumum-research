@@ -72,11 +72,11 @@ export function BoutonCarteEnonce({ id, children, className }: { id: number; chi
 function ValeurLiee({ texte, fiche }: { texte: string | null; fiche: FicheLieeALEnonce | null }) {
   // Le texte écrit et la fiche reliée se lisent à part : un texte absent n'est pas remplacé par le nom de la fiche.
   const t = texte?.trim() ? texte : null;
-  if (!fiche) return <span>{t ?? <span className="text-muted-foreground">non renseigné</span>}</span>;
+  if (!fiche) return <span dir="auto">{t ?? <span className="text-muted-foreground">non renseigné</span>}</span>;
   const nom = fiche.nom ?? `${fiche.type} ${fiche.id}`;
   return (
     <span>
-      {t ?? <span className="text-muted-foreground">non renseigné</span>}{" "}
+      {t ? <bdi dir="auto">{t}</bdi> : <span className="text-muted-foreground">non renseigné</span>}{" "}
       {fiche.adresse ? (
         <Link href={fiche.adresse} className="text-primary hover:underline text-xs">
           (fiche : {nom})
@@ -217,7 +217,7 @@ function Pont({ pont: p, carte, surBranche }: { pont: CarteDEnonce["ponts"][numb
         {ecrit !== null && (
           <>
             <dt className="text-muted-foreground">Texte écrit</dt>
-            <dd data-texte-ecrit>« {ecrit} »</dd>
+            <dd dir="auto" data-texte-ecrit>« {ecrit} »</dd>
           </>
         )}
         <dt className="text-muted-foreground">Fiche visée</dt>
@@ -252,7 +252,7 @@ export function ContenuDeLaCarte({ id, surBranche }: { id: number; surBranche?: 
   ];
   return (
     <div className="space-y-5 text-sm" data-carte={admin ? "administration" : "publique"}>
-      <p className="text-base leading-snug" data-affirmation>
+      <p dir="auto" className="text-base leading-snug" data-affirmation>
         {carte.enonce.assertion}
       </p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">

@@ -1,13 +1,14 @@
 /**
  * Lot X1 : l'explorateur de relations en plein écran (/explorer?centre=plante:12&…). La même section que
  * sur les fiches, sans la fiche ; le centre est nommé en tête, avec un lien vers sa page. Sans centre
- * lisible dans l'adresse, la page dit par où entrer.
+ * lisible dans l'adresse, on y entre par un nom (?q=), ou par une fiche.
  */
 import { Link, useSearch } from "wouter";
+import { ChercherUneGraphie } from "@/components/ChercherUneGraphie";
 import { Explorateur } from "@/components/Explorateur";
 import { trpc } from "@/lib/trpc";
 import { adresseDUnObjet, libelleDUnObjet } from "@shared/objets";
-import { demandeDeLaSelection, lireCentre, lireSelection, type Selection } from "@shared/exploration";
+import { demandeDeLaSelection, lireCentre, lireRecherche, lireSelection, type Selection } from "@shared/exploration";
 
 function Centre({ centre }: { centre: Selection["centre"] }) {
   // La demande de l'explorateur, telle quelle : une seule requête pour les deux.
@@ -20,10 +21,10 @@ function Centre({ centre }: { centre: Selection["centre"] }) {
       Autour de{" "}
       {page ? (
         <Link href={page} className="text-primary hover:underline font-medium">
-          {nom}
+          <bdi dir="auto">{nom}</bdi>
         </Link>
       ) : (
-        <span className="font-medium">{nom}</span>
+        <bdi dir="auto" className="font-medium">{nom}</bdi>
       )}{" "}
       <span className="text-sm text-muted-foreground">
         ({libelleDUnObjet(centre.type, 1, data?.centre.nature)}
@@ -44,7 +45,7 @@ export default function ExplorerPage() {
           <Centre centre={centre} />
         ) : (
           <p className="text-muted-foreground">
-            L'explorateur part d'un objet. Ouvrez une{" "}
+            L'explorateur part d'un objet. Cherchez-le par un de ses noms, ou ouvrez une{" "}
             <Link href="/plantes" className="text-primary hover:underline">
               plante
             </Link>
@@ -64,7 +65,7 @@ export default function ExplorerPage() {
           </p>
         )}
       </header>
-      {centre && <Explorateur type={centre.type} id={centre.id} pleinEcran />}
+      {centre ? <Explorateur type={centre.type} id={centre.id} pleinEcran /> : <ChercherUneGraphie {...lireRecherche(window.location.search)} />}
     </div>
   );
 }
