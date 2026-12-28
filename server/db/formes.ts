@@ -134,7 +134,7 @@ export async function chercherUneGraphieAvec(conn: PoolConnection, q: string): P
     groupes.push(
       groupe(cle, libelle, lues.length, lues.flatMap(r => {
         const f = formesQuiPortent(r, PLANTE, q);
-        return f.length ? [resultat(objetNomme("plante", Number(r.id), String(r.name)), libelleDUnObjet("plante", 1, r.nature ?? undefined), f)] : [];
+        return f.length ? [resultat(objetNomme("plante", Number(r.id), String(r.name)), r.nature === "matière" ? "matière (fiche plante)" : r.nature ?? "plante, nature non précisée", f)] : [];
       }))
     );
   }

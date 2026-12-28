@@ -68,6 +68,7 @@ describe.each([["visiteur", false], ["administrateur", true]] as const)("%s", (_
     const r = await chercher(admin, "lígnaria");
     expect(trouves(r)).toEqual({ matières: [P2.A], taxons: [P2.SOLA, P2.ESPECE], préparations: [P2.TEINTURE] });
     expect(r.groupes[0].resultats[0].trouvees.map(t => [t.colonne, t.graphie])).toEqual([["plants.latin_name", `${GENRE} ficta`], ["plants.synonyms", `${GENRE} dubia`]]);
+    expect(r.groupes.map(x => x.resultats[0].nature)).toEqual(["matière (fiche plante)", "espèce", "préparation"]);
     expect([r.total, r.auMoins, r.q]).toEqual([4, false, "lígnaria"]);
     expect(trouves(await chercher(admin, `INVENTA "mill`))).toEqual({ taxons: [P2.ESPECE] });
     expect(trouves(await chercher(admin, "lignum fictum"))).toEqual({ taxons: [P2.ESPECE] });
