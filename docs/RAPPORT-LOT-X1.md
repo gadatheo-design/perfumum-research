@@ -1,4 +1,6 @@
-# Rapport du lot X1 — l'explorateur relationnel, parcours 1 (25.12)
+# Rapport du lot X1 — l'explorateur relationnel
+
+**À lire d'abord : la troisième partie, en fin de document (27 et 28.12), qui construit le reste du brief v2.** Les deux premières décrivent ce que la pull request #41 a fusionné dans `main` le 26.12 ; elles sont gardées telles quelles.
 
 Branche `claude/lot-x1-explorateur`, partie de `main` (`2f8f3b8`, lots R1, R4 et S1 fusionnés). Pull request #41, **en brouillon**, « Lot X1 — l'explorateur relationnel, parcours 1 ». **Elle ne se fusionne pas avant la relecture de Ted sur un site d'essai.**
 
@@ -125,7 +127,7 @@ Le bandeau du site d'essai : ![bandeau](captures/lot-x1/bandeau.png)
 
 **Au-delà de la consigne, laissé en place sans extension** (accord de Ted, 25.12) : portrait, second saut, date « depuis », épingles, import du fil, exports SVG et JSON.
 
-**Prévu par la v2 et non construit** : dossier de matière, groupe « noms », recherche par graphie, jeu local privé, pages d'axe.
+**Prévu par la v2 et non construit** : dossier de matière, groupe « noms », recherche par graphie, jeu local privé, pages d'axe. *(28.12 : construit, troisième partie ; la page d'un axe reste celle du site.)*
 
 # Seconde partie — le premier brief
 
@@ -380,3 +382,138 @@ Une copie de la base (procédure du kit), sur laquelle rejouer d'abord `2026-12-
 10. **Les fiches très reliées** : `/explorer?centre=plante:330002&rendu=graphe` et `/explorer?centre=molécule:30007&rendu=graphe`. Noter si le graphe se lit et si la page est lente.
 11. **Un article et un énoncé** : `/articles/1112686`, `/enonces/1`.
 12. **En visiteur** (fenêtre privée) : ni P, ni N dans les cases des sigles.
+
+# Troisième partie — la suite du brief v2 (27 et 28.12)
+
+Les deux premières parties sont dans `main` depuis le 26.12 (pull request #41). Celle-ci construit ce qu'elles laissaient : dossier de matière, noms, recherche par graphie, jeu local privé, axes par voie nommée, question du lecteur, comparaison de tous les types. Même branche, `claude/lot-x1-explorateur`, repartie de `main` (`b78ac00`) ; **nouvelle pull request, en brouillon : elle ne se fusionne pas avant la relecture de Ted sur un site d'essai.** Ni migration, ni import, ni écriture.
+
+## Commit par commit
+
+1. **Serveur et partagé** : noms et écritures (`shared/formes.ts`, `server/db/formes.ts`), fiches peut-être équivalentes, source de chaque ligne et trace du taxon, plantes d'une molécule par nature, axes d'un article par voie, `exploration.chercher`, `exploration.comparer` pour quatre types, jeu local privé.
+2. **Interface** : rendu « dossier », champ « Ma question », groupe des noms, `/explorer` par une graphie, comparaison depuis deux épingles, voie d'un axe et point du taxon dans le graphe, export « essai privé ».
+3. **Rapport et consignes.**
+
+## Ce que voit la personne
+
+- **Le dossier**, cinquième forme sur une fiche plante : la fiche et sa nature ; le taxon ou les matières ; les préparations par catégorie ; les molécules par source de ligne, avec « aussi sur le taxon » ; les articles ; les énoncés ; les noms ; les fiches peut-être équivalentes si on les allume. Mêmes marques et mêmes comptes que la liste et le graphe ; rien ne s'additionne d'une fiche à l'autre.
+- **Les noms** : chaque graphie avec la colonne où elle se lit. L'écriture est détectée, et le mot le dit ; la langue est « non renseignée » sauf pour un nom latin (« latin scientifique ») et `name_en` (anglais).
+- **Entrer par un nom** : `/explorer`, puis `/explorer?graphie=…`. La chaîne est cherchée telle quelle ; « aucune fiche ne porte cette graphie » est une réponse.
+- **Ma question** : 200 caractères, dans l'adresse (`q`). Elle suit « ouvrir », « retour », le fil et ses exports.
+- **Un axe** dit sa voie, `direct` ou `thème`, et ses chemins ; il est compté une fois. L'ouvrir mène à `/axes-recherche/<code>`, page inchangée ; le fil y est, et rend la vue de départ.
+- **Comparer deux épingles** depuis le fil : plante, molécule, article, énoncé, de même type ou non, par ce qu'ils ont en commun.
+
+| Le dossier | L'entrée par une graphie | Le jeu local privé |
+|---|---|---|
+| ![dossier](captures/lot-x1/dossier.png) | ![graphie](captures/lot-x1/graphie.png) | ![jeu privé](captures/lot-x1/jeu-prive.png) |
+
+Données inventées (`server/test-support/x1-noms.ts`).
+
+## Vérifications de la suite
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm check` | aucune erreur |
+| `pnpm test` | 2 682 réussis, 1 ignoré (scripts perdus) |
+| `pnpm build:standalone` | réussie |
+| Suites X1 et `relations-voisins`, MySQL 8 | 52 réussis |
+| Suites X1, TiDB 8.5.0 en conteneur | 45 réussis ; les requêtes 18 à 24 passent aussi |
+| `pnpm test:smoke` | 152 sur 153 au premier passage : « aucune procédure publique ne lit une table réservée » avait échoué parce que d'autres suites tournaient en même temps sur le même serveur, dont il lit le journal global. Relancé seul : réussi |
+| `pnpm test:poids`, base à l'échelle | 66 réussis, 1 ignoré : rien au-dessus de 2 Mo |
+| `pnpm test:standalone`, Chromium | 205 réussis (site 175, administration 9, explorateur 21) |
+| Tables générées (`--verifier`), inventaire des procédures | à jour ; une procédure publique de plus, `exploration.chercher` |
+
+**Pas vérifié** : aucun chiffre attendu du brief (cette session n'a pas accès à la base) ; le temps de réponse sur TiDB Cloud ; l'image Docker, construite par le workflow à la poussée ; un vrai fichier de jeu privé.
+
+### Les index
+
+- **Second saut** : inchangé, voir la seconde partie (l'index manquant de `litterature_liens` y est dit).
+- **`exploration.chercher`** : aucun index ne peut servir, le plan est un balayage complet de `plants`, `raw_materials` et `molecules`. C'est le prix d'une chaîne cherchée n'importe où, `synonyms` et `pubchem_synonyms` compris. Mesuré sur la base à l'échelle (7 473 molécules, 3 782 plantes, MySQL local) : 30 à 70 ms, réponse de 15 Ko au plus. Les synonymes y sont synthétiques : à remesurer sur le site d'essai. La recherche ne part qu'à la validation du formulaire.
+
+## Écarts et choix, à relire
+
+1. **Une nouvelle pull request**, la #41 étant fusionnée. Le titre et la branche sont ceux du brief.
+2. **Les axes d'un article** sont lus dans `research_axes`, comme le brief le demande. La page d'un article (`server/db/pageArticle.ts`, lot R1) lit les mêmes `axis_id` dans `thematic_axes` : la page et l'explorateur peuvent donc nommer deux axes différents pour le même lien. Non corrigé ; la requête 23 montre l'écart. À trancher.
+3. **Le jeu local privé n'est lu qu'avec `SITE_LECTURE_SEULE=1`** : posée par erreur sur le site public, la variable seule ne montre rien. Le fichier garde les champs du brief ; un fichier mal formé est refusé en entier, avec le rang et le champ, jamais la valeur. Sur le site d'essai, **tout visiteur qui passe la porte d'accès voit ce jeu**.
+4. **Une graphie s'écrit `graphie=` dans l'adresse** : `q` porte déjà la question.
+5. **« Au moins N »** ne s'affiche que si la lecture elle-même a été tronquée. Une catégorie simplement affichée par pages garde son total exact.
+6. **Fiches peut-être équivalentes** : les noms latins se comparent sans leur auteur (« Boswellia carteri Birdw. » et « Boswellia carteri »). Sans cela, la synonymie attendue ne se voit pas.
+7. **L'écriture d'un nom mêlé** (« Résine … » suivi d'un mot arabe) est celle qui y domine.
+8. **Les plantes d'une molécule** sont en quatre groupes (espèces, matières, variétés, nature non précisée) ; le second saut les suit ensemble.
+9. **Une épingle d'axe** reprise d'une adresse partagée n'entre pas dans le tiroir : l'adresse ne porte que son numéro, et la page d'un axe s'ouvre par son code. Épinglée dans la session, elle y est.
+
+## Relevé sans corriger
+
+- **Libellés d'axes figés** : les `axisConfig` de `ReseauAxes.tsx` et de `BibliographiePage.tsx`.
+- **Non lus par ce lot** : `text_fragments`, `perfumum_manuscripts`, `olfactory_term_pilot_proposals`, les glossaires. L'explorateur ne montre donc comme passage que la carte d'un énoncé public ou la fiche source.
+- **Recherche globale** (`search.global`, `advancedSearch.crossSearch`) : inchangée, lot S2.
+- **Nettoyage (N5)**, d'après le brief : 2010373 et 3030015 ; les quatre fiches d'incensole ; les deux matières d'oliban ; une préparation d'une autre espèce sur 150008 ; une préparation de bouleau sur 210038 ; le pont de l'énoncé 11 sur l'huile ; les 7 entrées de recherche d'un axe inexistant.
+- « Comment rejoindre ? », la synopse (R5), les rubans (R3), la partition (R2) : non construits, et aucun bouton ne les annonce.
+
+## Réel, simulé, à construire dans le modèle
+
+| | Réel | Simulé (site d'essai) | Évolution du modèle |
+|---|---|---|---|
+| Relations, provenance, exports, dossier | oui | — | tables `preparations` et `lots` |
+| Fiches peut-être équivalentes | couche calculée, quatre critères | — | la décision, la fiche de référence |
+| Axes par voie | oui | — | un répertoire unique d'axes, `objet_axe` |
+| Noms relevés | oui ; langue « non renseignée » | — | table `formes` : langue, traduction, source, statut |
+| Entrée par une graphie | oui | les formes du jeu privé (P, bloc à part) | recherche globale (S2) |
+| Passage source | énoncés publics | — | fragments et manuscrits, après tri (N5) |
+| Comparer | des comptes, avec unité et périmètre | — | la synopse (R5) |
+
+## Les requêtes à rejouer, suite
+
+Lecture seule ; elles passent sans erreur sur la base de test. La numérotation suit celle de la seconde partie, dont les requêtes 1 à 17 valent toujours. La comparaison 150008 / 30014 (attendu : 9 communes sur 142) et 3030020 / 2010373 (99) : requête 12, en y ajoutant ces fiches et ces paires.
+
+```sql
+-- 18. Les molécules d'une matière qui sont aussi sur son taxon (attendu : 150008 126 sur 141 ; 210038, 150011 à lire).
+SELECT r.plant_id AS matiere, r.espece_id AS taxon, COUNT(DISTINCT m.molecule_id) AS molecules, COUNT(DISTINCT e.molecule_id) AS aussi_sur_le_taxon
+  FROM plante_rattachements r JOIN plant_molecules m ON m.plant_id = r.plant_id
+  LEFT JOIN plant_molecules e ON e.plant_id = r.espece_id AND e.molecule_id = m.molecule_id
+ WHERE r.plant_id IN (150008, 30014, 150011, 1890009, 210038, 240002, 600002, 1950002) GROUP BY r.plant_id, r.espece_id;
+
+-- 19. Les préparations par catégorie (attendu : 150008 10 ; 30014 3 ; 150011 5 ; 210038 7).
+SELECT plant_id, category, COUNT(*) AS n, GROUP_CONCAT(id ORDER BY id) AS lesquelles FROM raw_materials
+ WHERE plant_id IN (150008, 30014, 150011, 210038) GROUP BY plant_id, category ORDER BY 1, 2;
+
+-- 20. Les graphies cherchées. Attendu : 0 partout pour les quatre premières.
+SELECT g.graphie,
+       (SELECT COUNT(*) FROM plants WHERE INSTR(name, g.graphie) OR INSTR(latin_name, g.graphie) OR INSTR(CAST(synonyms AS CHAR), g.graphie)) AS plantes,
+       (SELECT COUNT(*) FROM raw_materials WHERE INSTR(name, g.graphie)) AS preparations,
+       (SELECT COUNT(*) FROM molecules WHERE INSTR(name, g.graphie) OR INSTR(name_en, g.graphie) OR INSTR(CAST(pubchem_synonyms AS CHAR), g.graphie)) AS molecules,
+       (SELECT COUNT(*) FROM enonces WHERE publique = 1 AND (INSTR(sujet, g.graphie) OR INSTR(objet, g.graphie) OR INSTR(assertion, g.graphie))) AS enonces_publics
+  FROM (SELECT '沉香' AS graphie UNION ALL SELECT '沈香' UNION ALL SELECT '香' UNION ALL SELECT 'عود' UNION ALL SELECT 'Aquilaria') g;
+
+-- 21. Les fiches Aquilaria, visibles ou masquées (attendu : 47, dont 37 masquées).
+SELECT COUNT(*) AS fiches, COUNT(m.plant_id) AS masquees FROM plants p LEFT JOIN plantes_masquees m ON m.plant_id = p.id WHERE p.latin_name LIKE 'Aquilaria%';
+
+-- 22. Les axes de l'article 240061 : la voie directe (attendu : AX5), puis la référence au même DOI et ses thèmes
+--     (attendu : AX11 par J2 et B2, AX10 par D1).
+SELECT l.axis_id, a.axis_code, a.name FROM bibliography_axis_links l LEFT JOIN research_axes a ON a.id = l.axis_id WHERE l.bibliography_id = 240061;
+SELECT v.id, v.axis_primary_code, v.axes_secondary FROM v3_references v JOIN bibliography_entries b ON b.id = 240061
+ WHERE LOWER(REPLACE(v.doi, 'https://doi.org/', '')) = LOWER(REPLACE(b.doi, 'https://doi.org/', ''));
+SELECT t.axis_code AS theme, a.axis_code AS axe FROM theme_axe x JOIN thematic_axes t ON t.id = x.thematic_axis_id JOIN research_axes a ON a.id = x.research_axis_id ORDER BY 2, 1;
+
+-- 23. Le désaccord signalé : un axis_id de bibliography_axis_links, lu dans research_axes puis dans thematic_axes.
+SELECT l.axis_id, COUNT(*) AS liens, MAX(r.name) AS dans_research_axes, MAX(t.name) AS dans_thematic_axes
+  FROM bibliography_axis_links l LEFT JOIN research_axes r ON r.id = l.axis_id LEFT JOIN thematic_axes t ON t.id = l.axis_id GROUP BY l.axis_id ORDER BY 1;
+
+-- 24. Fiches peut-être équivalentes : QID, molécules et témoins communs (attendu : 2010373 99 et 16 ; 3030015 0 et 0).
+SELECT p.id, p.latin_name, p.wikidata_qid,
+       (SELECT COUNT(DISTINCT x.molecule_id) FROM plant_molecules x JOIN plant_molecules y ON y.molecule_id = x.molecule_id WHERE x.plant_id = 3030020 AND y.plant_id = p.id) AS molecules_communes,
+       (SELECT COUNT(DISTINCT x.bibliography_entry_id) FROM litterature_liens x JOIN litterature_liens y ON y.bibliography_entry_id = x.bibliography_entry_id
+         WHERE x.entite_type = 'couple' AND y.entite_type = 'couple' AND x.entite_id = 3030020 AND y.entite_id = p.id
+           AND x.statut IN ('automatique', 'validé') AND y.statut IN ('automatique', 'validé')) AS temoins_communs
+  FROM plants p WHERE p.id IN (2010373, 3030015);
+```
+
+## Les gestes à ajouter sur le site d'essai
+
+Les deux voies (second service Render, ou site en local) sont décrites plus haut. En plus, facultatif : `JEU_LOCAL_PRIVE`, le chemin d'un fichier déposé en « Secret File » Render ou gardé en local, **jamais dans le dépôt** (`docs/DEPLOIEMENT.md`).
+
+1. **Trajet A, l'oliban.** `/plantes/150008`, écrire une question, puis « Dossier » : nature, taxon et raison, 10 préparations, molécules par source, noms. « Graphe » : la sélection reste. Exclure les lignes B et lire « Après retrait ». Ouvrir le taxon 3030020, « deux » sauts, allumer « Fiches peut-être équivalentes ». Ouvrir un énoncé ; s'il a un axe, l'ouvrir. Revenir par le fil : la vue et la question reviennent. Puis de l'autre bout : `/molecules/840013`. Enfin la myrrhe : épingler 150011 et 1890009, « comparer ces deux fiches ».
+2. **Trajet B, le bois d'agar.** `/explorer`, chercher « Aquilaria », puis « 沉香 », « 沈香 », « 香 », « عود » : la graphie intacte, et « aucune fiche ne porte cette graphie ». Avec le jeu privé : le bloc « jeu local privé (non publié) », à part. Puis « Dhūpana », « fumigation » : des énoncés publics, ouvrables. « Boisé », « amaderado » ne doivent mener à aucune matière.
+3. **Trajet C, comparer.** 3030020 et 2010373 ; 150008 et 30014. Lire l'unité, le périmètre et la phrase en tête.
+4. **Retour** par le navigateur et par le fil, depuis une page d'axe comprise : la question est toujours là.
+5. **Un export de chaque** : SVG, JSON, le fil en Markdown et en JSON ; avec le jeu privé, « JSON, essai privé », et vérifier que le JSON ordinaire n'en contient rien.
+6. **Le bandeau** : « + jeu local privé » s'y ajoute quand le fichier est chargé.
