@@ -11,9 +11,11 @@
  */
 import { comparerNaturel } from "../ordreNaturel";
 import { RANG_DE_PROVENANCE, estEtabli, type Provenance } from "../provenance";
+import { estChoisie } from "../exploration";
 import { assemblerGroupe, temoinsDesLignes, type ArticlesConnus, type GroupeBrut, type LigneBrute } from "./assembler";
 import { GROUPE_DES_ENONCES } from "./etat";
-import type { Couronne, Groupe, GroupeDeRelations, LigneDessinee, MarqueDeRelation, ObjetDuSecondSaut, SecondSaut, SpecPortrait, SpecRelations } from "./spec";
+import type { Couronne, Groupe, GroupeDeRelations, LigneDessinee, MarqueDeRelation, ObjetDuSecondSaut, SecondSaut, SourceDuGroupe, SpecPortrait, SpecRelations } from "./spec";
+import { cleDeMarque } from "./spec";
 import { ECHELLES, nomDEchelle, type Echelle } from "./teintes";
 
 /** Marques par groupe : 100 par défaut, 400 au plus. */
@@ -26,6 +28,10 @@ export const OBJETS_DU_SECOND_SAUT_MAX = 400;
 export interface GroupeBrutDeRelations extends GroupeBrut {
   echelle: Echelle | null;
   temoins?: true;
+  plafonne?: boolean;
+  formes?: GroupeDeRelations["formes"];
+  /** La source d'une ligne, quand le groupe se range par source (les molécules d'une plante). */
+  sourceDeLaLigne?: (l: LigneBrute) => string;
 }
 
 export interface EntreeDesRelations {
@@ -52,9 +58,18 @@ export function assemblerRelations(e: EntreeDesRelations): SpecRelations {
   const offset = Math.max(0, e.offset);
   const lignes: LigneDessinee[] = [];
   const groupes = filtrerLesGroupes(e.groupes, e.garder).map((gb): GroupeDeRelations => {
-    const choisi = !e.categories.length || e.categories.includes(gb.cle);
+    const choisi = estChoisie(e.categories, gb.cle);
     const g = assemblerGroupe(gb, e.articles, lignes, choisi ? offset : 0, choisi ? limite : 0);
-    return { ...g, nextOffset: choisi ? g.nextOffset : null, echelle: gb.echelle, choisi, ...(gb.temoins ? { temoins: true as const } : {}) };
+    return {
+      ...g,
+      nextOffset: choisi ? g.nextOffset : null,
+      echelle: gb.echelle,
+      choisi,
+      plafonne: gb.plafonne ?? false,
+      ...(gb.temoins ? { temoins: true as const } : {}),
+      ...(gb.formes ? { formes: choisi ? gb.formes : { ...gb.formes, lues: [] } } : {}),
+      ...(gb.sourceDeLaLigne ? { parSource: rangerParSource(gb, new Set(g.marques.map(m => m.cle))) } : {}),
+    };
   });
   const quiTraitent = new Set(e.groupes.filter(g => g.temoins).map(g => g.cle));
   return {
@@ -69,6 +84,18 @@ export function assemblerRelations(e: EntreeDesRelations): SpecRelations {
   };
 }
 
+/** Les objets d'un groupe par source de leurs lignes : le total avant la pagination, les clés des marques servies. */
+function rangerParSource(gb: GroupeBrutDeRelations, servies: ReadonlySet<string>): SourceDuGroupe[] {
+  const par = new Map<string, Set<string>>();
+  for (const m of gb.marques)
+    for (const l of m.lignes) {
+      const s = gb.sourceDeLaLigne!(l);
+      if (!par.has(s)) par.set(s, new Set());
+      par.get(s)!.add(m.cle ?? cleDeMarque(gb.cle, m.type, m.id));
+    }
+  return [...par].map(([source, cles]) => ({ source, total: cles.size, marques: [...cles].filter(c => servies.has(c)) })).sort((a, b) => b.total - a.total || comparerNaturel(a.source, b.source));
+}
+
 /** Ajoute à la spécification la page suivante d'une catégorie (« Afficher la suite »). */
 export function ajouterUnePage(spec: SpecRelations, page: SpecRelations, cle: string): SpecRelations {
   const suite = page.groupes.find(g => g.cle === cle);
@@ -80,7 +107,7 @@ export function ajouterUnePage(spec: SpecRelations, page: SpecRelations, cle: st
   }
   return {
     ...spec,
-    groupes: spec.groupes.map(g => (g.cle === cle ? { ...g, marques: [...g.marques, ...suite.marques], nextOffset: suite.nextOffset } : g)),
+    groupes: spec.groupes.map(g => (g.cle === cle ? { ...g, marques: [...g.marques, ...suite.marques], nextOffset: suite.nextOffset, ...(g.parSource ? { parSource: g.parSource.map(s => ({ ...s, marques: [...s.marques, ...(suite.parSource?.find(x => x.source === s.source)?.marques ?? [])] })) } : {}) } : g)),
     temoins: [...temoins.values()].sort((a, b) => (a.annee === null ? 1 : 0) - (b.annee === null ? 1 : 0) || (a.annee ?? 0) - (b.annee ?? 0) || a.id - b.id),
     lignes: [...spec.lignes, ...page.lignes.filter(l => l.groupe === cle)],
   };

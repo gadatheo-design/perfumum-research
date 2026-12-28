@@ -5,6 +5,7 @@
  */
 import type { Provenance } from "../provenance";
 import type { Echelle } from "./teintes";
+import type { Forme, FormePrivee } from "../formes";
 
 /** Un détail de marque, lu par liste blanche et déjà présenté (texte coupé à 300 caractères). */
 export interface DetailDeMarque {
@@ -35,6 +36,9 @@ export interface SourceDeLigne {
   texte: string;
 }
 
+/** Par où un axe ou un thème est relié : un lien direct, un thème qui l'emporte, un calcul. */
+export type Voie = "direct" | "thème" | "calculé";
+
 export interface Marque {
   /** Unique dans la spécification : « <groupe>|<type>:<id> ». */
   cle: string;
@@ -61,6 +65,11 @@ export interface Marque {
   nature?: string | null;
   /** Lot X1, administration seulement : l'objet n'est pas public. */
   prive?: true;
+  /** Lot X1 : pour un axe ou un thème, la voie la plus directe, et tous ses chemins en toutes lettres. */
+  voie?: Voie;
+  chemins?: string[];
+  /** Lot X1 : une molécule d'une matière, portée aussi par l'espèce rattachée. Une lecture, pas un lien. */
+  aussiSurLeTaxon?: boolean;
   /** L'objet est-il relié à la fiche ouverte dans la vue relations (volet « pourquoi ce lien ? ») ? */
   dansLaVue: boolean;
 }
@@ -156,8 +165,22 @@ export interface MarqueDeRelation extends Marque {
   echelle?: Echelle | null;
 }
 
+/** Les marques d'un groupe, rangées par ce que leurs lignes disent de leur source. */
+export interface SourceDuGroupe {
+  source: string;
+  /** Les objets qu'elle porte ; un objet compte une fois par source. */
+  total: number;
+  /** Les marques servies, par leur clé. */
+  marques: string[];
+}
+
 export interface GroupeDeRelations extends Groupe {
   marques: MarqueDeRelation[];
+  /** Vrai : la lecture elle-même a été tronquée ; son total se dit « au moins N ». La pagination n'est pas un plafond. */
+  plafonne: boolean;
+  /** Le groupe des noms : les formes lues, `total` les compte toutes. */
+  formes?: { total: number; lues: Forme[] };
+  parSource?: SourceDuGroupe[];
   /** L'échelle qui le teinte ; null : le neutre du thème. */
   echelle: Echelle | null;
   /** Faux : la catégorie n'est pas dans la sélection ; ses comptes sont là, pas ses marques. */
@@ -211,8 +234,12 @@ export interface SpecRelations {
     masquee?: boolean;
     /** Administration seulement : l'objet ouvert n'est pas public. */
     prive?: true;
+    /** Ce que la fiche écrit d'elle-même (type de matière, partie, origine, QID). */
+    details?: DetailDeMarque[];
   };
   groupes: GroupeDeRelations[];
+  /** Site d'essai seulement : les formes du jeu local privé qui visent ce centre. Hors des comptes, de l'empreinte et des exports. */
+  essaiPrive?: FormePrivee[];
   second?: SecondSaut;
   temoins: TemoinDuPortrait[];
   lignes: LigneDessinee[];

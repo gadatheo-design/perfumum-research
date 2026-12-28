@@ -49,6 +49,8 @@ export const OBJETS: Readonly<Record<string, TypeDObjetDuSite>> = Object.fromEnt
     type("saison", "saison", "saisons", "sans page", "matière"),
     type("variété", "variété", "variétés", "sans page", "matière"),
     type("expérience", "expérience olfactive", "expériences olfactives", "sans page", "corps"),
+    // Un nom donné à un objet, tel qu'une colonne le porte (shared/formes.ts).
+    type("forme", "forme", "formes", "sans page", null),
     type("descripteur", "descripteur", "descripteurs", "sans page", "corps"),
     type("zone", "zone géographique", "zones géographiques", "sans page", "espace"),
     type("marqueur", "marqueur de civilisation", "marqueurs de civilisation", "sans page", "espace"),

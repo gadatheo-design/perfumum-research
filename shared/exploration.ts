@@ -13,6 +13,9 @@
  * plante d'où l'on vient quand le centre est une molécule :
  *   &cmp=plante:4|plante:5&rel=molécule&suivi=molécule:12 — &fiche=plante:4
  *
+ * `q` : la question du lecteur, un texte court que rien n'interprète. Une catégorie se nomme par sa clé,
+ * ou par le début de sa clé : « contient:entrant:plante » désigne les quatre natures de plante.
+ *
  * `al` : les couches calculées allumées (éteintes par défaut). L'historique des commandes n'est pas
  * dans l'adresse : une adresse rechargée rend la même lecture, pas les pas qui y ont mené.
  */
@@ -23,8 +26,18 @@ import { OBJETS, adresseOuvrable } from "./objets";
 import { PROVENANCES, type Provenance } from "./provenance";
 
 export const TYPES_DE_CENTRE = ["plante", "molécule", "article", "énoncé", "lieu-période"] as const satisfies readonly TypeDeCentre[];
-export const RENDUS = ["liste", "graphe", "frise", "portrait"] as const;
+export const RENDUS = ["liste", "graphe", "frise", "portrait", "dossier"] as const;
 export type Rendu = (typeof RENDUS)[number];
+/** Le portrait et le dossier rangent une fiche plante : ils n'existent pas ailleurs. */
+export const RENDUS_D_UNE_PLANTE: readonly Rendu[] = ["portrait", "dossier"];
+export const renduPermis = (r: Rendu, type: TypeDeCentre): boolean => type === "plante" || !RENDUS_D_UNE_PLANTE.includes(r);
+
+export const QUESTION_MAX = 200;
+/** La question, sur une ligne, coupée à deux cents caractères ; null si elle est vide. */
+export const couperLaQuestion = (t: string | null | undefined): string | null => {
+  const ligne = [...(t ?? "").replace(/[\r\n\t]+/g, " ")].slice(0, QUESTION_MAX).join("");
+  return ligne.trim() ? ligne : null;
+};
 
 /** Les sigles d'une sélection : ceux d'un visiteur, puis ceux que seule l'administration peut cocher. */
 export const SIGLES_PAR_DEFAUT: readonly Provenance[] = ["V", "L", "B", "H"];
@@ -46,10 +59,20 @@ export interface Reference {
 }
 
 /** Ce que l'on compare de deux fiches : la relation est le type des objets reliés. */
-export const RELATIONS_A_COMPARER = ["molécule", "article", "énoncé"] as const;
+export const RELATIONS_A_COMPARER = ["molécule", "plante", "article", "énoncé", "axe"] as const;
 export type RelationAComparer = (typeof RELATIONS_A_COMPARER)[number];
 /** Les fiches qui se comparent. */
-export const TYPES_COMPARABLES = ["plante"] as const;
+export const TYPES_COMPARABLES = ["plante", "molécule", "article", "énoncé"] as const;
+export type TypeComparable = (typeof TYPES_COMPARABLES)[number];
+const RELATIONS_PAR_TYPE: Record<TypeComparable, readonly RelationAComparer[]> = {
+  plante: ["molécule", "article", "énoncé"],
+  "molécule": ["plante", "article", "énoncé"],
+  article: ["plante", "molécule", "énoncé", "axe"],
+  "énoncé": ["plante", "molécule", "article", "axe"],
+};
+/** Les relations que deux types ont en commun, dans l'ordre : deux fiches ne se comparent que par elles. */
+export const relationsComparables = (a: string, b: string): RelationAComparer[] =>
+  RELATIONS_A_COMPARER.filter(r => RELATIONS_PAR_TYPE[a as TypeComparable]?.includes(r) && RELATIONS_PAR_TYPE[b as TypeComparable]?.includes(r));
 
 export interface Comparaison {
   a: Reference;
@@ -74,6 +97,8 @@ export interface Selection {
   comparaison: Comparaison | null;
   /** Une molécule au centre : la fiche plante d'où l'on vient (« les notices de ce couple »). */
   fiche: number | null;
+  /** La question du lecteur, telle qu'il l'écrit ; elle ne filtre rien. */
+  question: string | null;
 }
 
 /**
@@ -94,8 +119,8 @@ export function sEcritDansLAdresse(o: { type: string; id: number | string }, lec
 
 /** Les couches calculées (D) de chaque centre : éteintes à l'ouverture. */
 export const COUCHES_CALCULEES: Record<TypeDeCentre, readonly string[]> = {
-  plante: ["recettes_nommant", "traditions_nommant"],
-  "molécule": [],
+  plante: ["fiches_equivalentes", "recettes_nommant", "traditions_nommant"],
+  "molécule": ["ingredient"],
   article: ["autres_articles"],
   "énoncé": ["meme_objet_relie", "meme_sujet_ecrit"],
   "lieu-période": [],
@@ -120,6 +145,7 @@ export const selectionParDefaut = (centre: Selection["centre"]): Selection => ({
   depuis: null,
   comparaison: null,
   fiche: null,
+  question: null,
 });
 
 // ——— Le second saut : les relations à suivre depuis un type d'objet ———
@@ -138,8 +164,13 @@ export const RELATIONS_A_SUIVRE: Readonly<Record<string, readonly string[]>> = {
   tabac: [M],
 };
 
-/** Le type d'objet au bout d'une clé « relation:sens:type ». */
-export const typeDeLaCle = (cle: string): string => cle.split(":").slice(2).join(":");
+/** Le type d'objet d'une clé « relation:sens:type », ou « relation:sens:type:nature ». */
+export const typeDeLaCle = (cle: string): string => cle.split(":")[2] ?? "";
+
+/** Une clé choisie désigne ce groupe : la sienne, ou le début de la sienne (« contient:entrant:plante »). */
+export const designe = (choisie: string, cle: string): boolean => cle === choisie || cle.startsWith(`${choisie}:`);
+/** Le groupe est-il choisi ? Aucune catégorie : toutes. */
+export const estChoisie = (categories: readonly string[], cle: string): boolean => !categories.length || categories.some(c => designe(c, cle));
 
 /** Un second saut possible : la relation part bien d'un objet de la catégorie. `type` : celui de ses marques. */
 export function secondSautPermis(dev: ASuivre, type: string): boolean {
@@ -148,7 +179,7 @@ export function secondSautPermis(dev: ASuivre, type: string): boolean {
 
 // ——— Le codec ———
 
-const CLES_DE_L_ADRESSE = ["cat", "sig", "prof", "dev", "rendu", "ex", "al", "masq", "ep", "depuis", "cmp", "rel", "suivi", "fiche"] as const;
+const CLES_DE_L_ADRESSE = ["cat", "sig", "prof", "dev", "rendu", "ex", "al", "masq", "ep", "depuis", "cmp", "rel", "suivi", "fiche", "q"] as const;
 const CLE_DE_GROUPE = /^[\p{L}\d_ :.-]{1,80}$/u;
 const estCleDeGroupe = (t: string) => CLE_DE_GROUPE.test(t);
 const ID = /^[1-9]\d{0,9}$/;
@@ -201,6 +232,8 @@ function parametres(s: Selection, lecteur: Lecteur): Array<[string, string]> {
     if (c.suivi && permis(c.suivi)) r.push(["suivi", enReference(c.suivi)]);
   }
   if (s.fiche != null && permis({ type: "plante", id: s.fiche })) r.push(["fiche", `plante:${s.fiche}`]);
+  const question = couperLaQuestion(s.question);
+  if (question) r.push(["q", question]);
   return r;
 }
 
@@ -222,11 +255,14 @@ export function adresseDeLaSelection(s: Selection, pleinEcran = false, lecteur: 
 
 const liste = (t: string | null) => uniques((t ?? "").split(",").map(x => x.trim()).filter(Boolean));
 
+/** Une clé d'une adresse d'avant : les axes emportés par un thème sont dans le groupe des axes. */
+const cleActuelle = (cle: string) => (cle === "axes_par_theme" ? "porte_sur:sortant:axe" : cle);
+
 /** Lit la sélection d'une requête d'adresse ; ce qui n'est pas reconnu est ignoré. */
 export function lireSelection(requete: string, centre: Selection["centre"]): Selection {
   const p = new URLSearchParams(requete);
   const s = selectionParDefaut(centre);
-  s.categories = liste(p.get("cat")).filter(estCleDeGroupe).slice(0, 40);
+  s.categories = uniques(liste(p.get("cat")).filter(estCleDeGroupe).map(cleActuelle)).slice(0, 40);
   if (p.has("sig")) {
     const lus = liste(p.get("sig")).filter((x): x is Provenance => (PROVENANCES as readonly string[]).includes(x) && x !== "D");
     if (lus.length || p.get("sig") === "aucun") s.sigles = PROVENANCES.filter(x => lus.includes(x));
@@ -235,7 +271,7 @@ export function lireSelection(requete: string, centre: Selection["centre"]): Sel
   const [categorie, relation, reste] = (p.get("dev") ?? "").split(">");
   if (categorie && relation && reste === undefined && estCleDeGroupe(categorie) && Object.values(RELATIONS_A_SUIVRE).some(l => l.includes(relation))) s.developper = { categorie, relation };
   const rendu = p.get("rendu") as Rendu;
-  if (RENDUS.includes(rendu) && (rendu !== "portrait" || centre.type === "plante")) s.rendu = rendu;
+  if (RENDUS.includes(rendu) && renduPermis(rendu, centre.type)) s.rendu = rendu;
 
   const nombres = (l: string[], prefixe: string) => uniques(l.filter(x => x[0] === prefixe && ID.test(x.slice(1))).map(x => Number(x.slice(1)))).sort((a, b) => a - b);
   const ex = liste(p.get("ex"));
@@ -255,6 +291,7 @@ export function lireSelection(requete: string, centre: Selection["centre"]): Sel
   s.comparaison = lireComparaison(p);
   const fiche = lireReference(p.get("fiche"));
   if (centre.type === "molécule" && fiche?.type === "plante") s.fiche = fiche.id;
+  s.question = couperLaQuestion(p.get("q"));
   return s;
 }
 
@@ -268,10 +305,12 @@ function lireComparaison(p: URLSearchParams): Comparaison | null {
   const [ta, tb, reste] = (p.get("cmp") ?? "").split("|");
   const [a, b] = [lireReference(ta), lireReference(tb)];
   const comparable = (o: Reference | null): o is Reference => o !== null && (TYPES_COMPARABLES as readonly string[]).includes(o.type);
-  if (reste !== undefined || !comparable(a) || !comparable(b) || a.id === b.id) return null;
+  if (reste !== undefined || !comparable(a) || !comparable(b) || (a.type === b.type && a.id === b.id)) return null;
+  const relations = relationsComparables(a.type, b.type);
+  if (!relations.length) return null;
   const lue = p.get("rel") as RelationAComparer;
   const suivi = lireReference(p.get("suivi"));
-  return { a, b, relation: RELATIONS_A_COMPARER.includes(lue) ? lue : "molécule", suivi: suivi && (RELATIONS_A_COMPARER as readonly string[]).includes(suivi.type) ? suivi : null };
+  return { a, b, relation: relations.includes(lue) ? lue : relations[0], suivi: suivi && (relations as string[]).includes(suivi.type) ? suivi : null };
 }
 
 /** « plante:4 » : un type déclaré (shared/objets.ts) et un identifiant. */
@@ -297,7 +336,7 @@ export type CategoriesParCentre = Record<TypeDeCentre, readonly string[]>;
 
 /**
  * La sélection d'arrivée quand on ouvre un objet : mêmes sigles, même profondeur, même rendu, même
- * date, mêmes épingles ; les catégories qui existent pour le type d'arrivée, sinon toutes ; une lecture
+ * date, même question, mêmes épingles ; les catégories qui existent pour le type d'arrivée, sinon toutes ; une lecture
  * neuve (les exclusions portaient sur les lignes de l'autre fiche).
  *
  * La comparaison suit vers une plante, une molécule, un article. Elle ne suit pas vers un énoncé ni un
@@ -306,19 +345,20 @@ export type CategoriesParCentre = Record<TypeDeCentre, readonly string[]>;
  */
 export function selectionDArrivee(s: Selection, centre: Selection["centre"], categories: CategoriesParCentre): Selection {
   const connues = categories[centre.type];
-  const gardees = s.categories.filter(c => connues.includes(c));
-  const dev = s.developper && connues.includes(s.developper.categorie) && (!gardees.length || gardees.includes(s.developper.categorie)) ? s.developper : null;
+  const gardees = s.categories.filter(c => connues.some(k => designe(c, k)));
+  const dev = s.developper && connues.some(k => designe(s.developper!.categorie, k) && estChoisie(gardees, k)) ? s.developper : null;
   return {
     ...selectionParDefaut(centre),
     categories: gardees,
     sigles: [...s.sigles],
     profondeur: s.profondeur,
     developper: dev,
-    rendu: s.rendu === "portrait" && centre.type !== "plante" ? "liste" : s.rendu,
+    rendu: renduPermis(s.rendu, centre.type) ? s.rendu : "liste",
     epingles: s.epingles.map(e => ({ ...e })),
     depuis: s.depuis,
     comparaison: s.comparaison && (["plante", "molécule", "article"].includes(centre.type) || (s.comparaison.relation === "énoncé" && centre.type === "énoncé")) ? { ...s.comparaison } : null,
-    fiche: centre.type !== "molécule" ? null : s.centre.type === "plante" ? s.centre.id : (s.fiche ?? s.comparaison?.a.id ?? null),
+    fiche: centre.type !== "molécule" ? null : s.centre.type === "plante" ? s.centre.id : (s.fiche ?? (s.comparaison?.a.type === "plante" ? s.comparaison.a.id : null)),
+    question: s.question,
   };
 }
 
@@ -327,8 +367,7 @@ export function selectionDArrivee(s: Selection, centre: Selection["centre"], cat
  * sélection revient à toutes, comme une adresse sans « cat ».
  */
 export function basculerCategorie(s: Selection, cles: readonly string[], cle: string): Selection {
-  const cochees = s.categories.length ? s.categories : cles;
-  const gardees = cles.filter(c => (c === cle ? !cochees.includes(c) : cochees.includes(c)));
+  const gardees = cles.filter(c => (c === cle ? !estChoisie(s.categories, c) : estChoisie(s.categories, c)));
   return { ...s, categories: gardees.length === cles.length ? [] : gardees };
 }
 
@@ -352,12 +391,24 @@ export function demandeDeLaSelection(s: Selection) {
 export const FORMAT_DE_L_EXPLORATION = "perfumum-exploration/1";
 export interface ExportDExploration {
   format: typeof FORMAT_DE_L_EXPLORATION;
+  /** « essai privé » : le fichier porte des formes du jeu local. */
+  mention?: string;
   spec: SpecRelations;
   selection: Selection;
 }
 
 export const exporterExploration = (spec: SpecRelations, selection: Selection): string =>
-  JSON.stringify({ format: FORMAT_DE_L_EXPLORATION, spec, selection } satisfies ExportDExploration, null, 2);
+  JSON.stringify({ format: FORMAT_DE_L_EXPLORATION, spec: sansLEssaiPrive(spec), selection } satisfies ExportDExploration, null, 2);
+
+/** La spécification sans les formes du jeu local privé : elles ne sortent que d'un export marqué. */
+export function sansLEssaiPrive(spec: SpecRelations): SpecRelations {
+  const { essaiPrive: _, ...publique } = spec;
+  return publique;
+}
+
+/** L'export de l'essai, marqué comme tel : le seul qui porte le jeu local privé. */
+export const exporterLEssaiPrive = (spec: SpecRelations, selection: Selection): string =>
+  JSON.stringify({ format: FORMAT_DE_L_EXPLORATION, mention: "essai privé — ne pas publier", spec, selection }, null, 2);
 
 /** Relit un export ; redonnés à dessinerGraphe, la spécification et l'état de lecture redessinent la même figure. */
 export function lireExportDExploration(texte: string): ExportDExploration {

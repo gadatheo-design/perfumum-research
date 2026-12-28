@@ -11,12 +11,15 @@ import { OBJETS, adresseDUnObjet, libelleDUnObjet } from "../shared/objets";
 import {
   RELATIONS_A_SUIVRE,
   adresseDeLaSelection,
+  basculerCategorie,
   demandeDeLaSelection,
   ecrireSelection,
+  estChoisie,
   exporterExploration,
   lireCentre,
   lireExportDExploration,
   lireSelection,
+  relationsComparables,
   selectionDArrivee,
   selectionParDefaut,
   typeDeLaCle,
@@ -77,17 +80,18 @@ describe("l'adresse", () => {
     profondeur: 2,
     developper: { categorie: MOLECULES, relation: PLANTES },
     rendu: "graphe",
-    lecture: { version: 1, masques: { marques: [`${MOLECULES}|molécule:3`], groupes: ["terroirs"], temoins: [92] }, exclus: { temoins: [91], sigles: ["H"], couches: ["traditions_nommant"] }, historique: [] },
+    lecture: { version: 1, masques: { marques: [`${MOLECULES}|molécule:3`], groupes: ["terroirs"], temoins: [92] }, exclus: { temoins: [91], sigles: ["H"], couches: ["fiches_equivalentes", "traditions_nommant"] }, historique: [] },
     epingles: [{ type: "plante", id: 12 }, { type: "fil narratif", id: "un-fil" }],
     depuis: "2026-12-20",
     comparaison: { a: { type: "plante", id: 7 }, b: { type: "plante", id: 8 }, relation: "molécule", suivi: { type: "molécule", id: 3 } },
     fiche: null,
+    question: "d'où vient ce nom & à qui ?",
   };
 
   it("aller-retour d'une sélection complète, et la même adresse deux fois", () => {
     const q = ecrireSelection(complete);
     expect(q).toBe(
-      "cat=contient:sortant:molécule,traite_de:entrant:article&sig=V,L,B&prof=2&dev=contient:sortant:molécule>contient:entrant:plante&rendu=graphe&ex=t91,sH&al=recettes_nommant&masq=mcontient:sortant:molécule|molécule:3,gterroirs,t92&ep=plante:12,fil%20narratif:un-fil&depuis=2026-12-20&cmp=plante:7|plante:8&rel=molécule&suivi=molécule:3"
+      "cat=contient:sortant:molécule,traite_de:entrant:article&sig=V,L,B&prof=2&dev=contient:sortant:molécule>contient:entrant:plante&rendu=graphe&ex=t91,sH&al=recettes_nommant&masq=mcontient:sortant:molécule|molécule:3,gterroirs,t92&ep=plante:12,fil%20narratif:un-fil&depuis=2026-12-20&cmp=plante:7|plante:8&rel=molécule&suivi=molécule:3&q=d'où%20vient%20ce%20nom%20%26%20à%20qui%20?"
     );
     expect(lireSelection(q, complete.centre)).toEqual(complete);
     expect(lireSelection(encodeURI(q).replace(/%25/g, "%"), complete.centre)).toEqual(complete);
@@ -124,9 +128,43 @@ describe("l'adresse", () => {
     expect(selectionDArrivee({ ...complete, categories: ["terroirs"] }, { type: "article", id: 3 }, CLES_DES_CATEGORIES).categories).toEqual([]);
   });
 
+  it("la question : coupée à deux cents caractères, sur une ligne, vide elle ne s'écrit pas ; « ouvrir » la garde", () => {
+    const lue = lireSelection(`q=${encodeURIComponent("é".repeat(250))}`, complete.centre).question!;
+    expect([...lue]).toHaveLength(200);
+    expect(lireSelection("q=%20%0A", complete.centre).question).toBeNull();
+    expect(lireSelection("q=une%0Aligne", complete.centre).question).toBe("une ligne");
+    expect(ecrireSelection({ ...selectionParDefaut(complete.centre), question: "   " })).toBe("");
+    expect(selectionDArrivee(complete, { type: "énoncé", id: 3 }, CLES_DES_CATEGORIES).question).toBe(complete.question);
+    expect(demandeDeLaSelection(complete)).not.toHaveProperty("question");
+  });
+
+  it("le dossier et le portrait ne valent que pour une plante", () => {
+    expect(lireSelection("rendu=dossier", { type: "plante", id: 7 }).rendu).toBe("dossier");
+    expect(lireSelection("rendu=dossier", { type: "molécule", id: 7 }).rendu).toBe("liste");
+    expect(selectionDArrivee({ ...complete, rendu: "dossier" }, { type: "molécule", id: 3 }, CLES_DES_CATEGORIES).rendu).toBe("liste");
+  });
+
+  it("le début d'une clé désigne ses groupes ; décocher une nature laisse les autres", () => {
+    const m = { type: "molécule", id: 3 } as const;
+    const s = lireSelection("cat=contient:entrant:plante", m);
+    const cles = CLES_DES_CATEGORIES["molécule"];
+    expect(cles.filter(c => estChoisie(s.categories, c))).toEqual(["espèce", "matière", "variété", "non précisée"].map(n => `contient:entrant:plante:${n}`));
+    expect(basculerCategorie(s, cles, "contient:entrant:plante:matière").categories).toEqual(["espèce", "variété", "non précisée"].map(n => `contient:entrant:plante:${n}`));
+    expect(selectionDArrivee(s, { type: "molécule", id: 4 }, CLES_DES_CATEGORIES).categories).toEqual(["contient:entrant:plante"]);
+    expect(typeDeLaCle("contient:entrant:plante:non précisée")).toBe("plante");
+    expect(lireSelection("cat=axes_par_theme", { type: "énoncé", id: 1 }).categories).toEqual(["porte_sur:sortant:axe"]);
+  });
+
+  it("deux fiches de types différents se comparent par ce qu'elles ont en commun", () => {
+    expect(relationsComparables("plante", "molécule")).toEqual(["article", "énoncé"]);
+    expect(relationsComparables("article", "énoncé")).toEqual(["molécule", "plante", "axe"]);
+    expect(relationsComparables("plante", "terroir")).toEqual([]);
+    expect(lireSelection("cmp=plante:7|molécule:7&rel=molécule", complete.centre).comparaison).toMatchObject({ relation: "article" });
+  });
+
   it("la comparaison : illisible, elle est ignorée ; une relation inconnue vaut « molécule »", () => {
     const c = complete.centre;
-    for (const q of ["cmp=plante:7", "cmp=plante:7|plante:7", "cmp=plante:7|molécule:8", "cmp=plante:7|plante:8|plante:9", "cmp=plante:x|plante:8"]) expect(lireSelection(q, c).comparaison, q).toBeNull();
+    for (const q of ["cmp=plante:7", "cmp=plante:7|plante:7", "cmp=plante:7|terroir:8", "cmp=plante:7|plante:8|plante:9", "cmp=plante:x|plante:8"]) expect(lireSelection(q, c).comparaison, q).toBeNull();
     expect(lireSelection("cmp=plante:7|plante:8&rel=odeur&suivi=plante:4", c).comparaison).toEqual({ a: { type: "plante", id: 7 }, b: { type: "plante", id: 8 }, relation: "molécule", suivi: null });
   });
 
@@ -288,7 +326,8 @@ describe("la lecture partagée", () => {
     const p = portraitDesRelations(s);
     let a = etatInitial(s);
     let b = etatInitial(p);
-    expect(b.exclus.couches).toEqual(a.exclus.couches);
+    // Les fiches peut-être équivalentes ne sont à aucune échelle : le portrait ne les dessine pas, et l'empreinte ne les compte pas.
+    expect(b.exclus.couches).toEqual(a.exclus.couches.filter(c => c !== "fiches_equivalentes"));
     for (const commande of [
       { action: "exclure", cible: { genre: "temoin", id: 92 } },
       { action: "masquer", cible: { genre: "groupe", cle: "terroirs" } },

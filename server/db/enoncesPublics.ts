@@ -503,6 +503,34 @@ export async function enoncesPourLExplorateur(conn: PoolConnection, type: Centre
   }));
 }
 
+/** Le côté écrit (sujet, objet) des énoncés publics dont un pont accepté vise la fiche : un nom, à sa place. */
+export async function nomsEcritsDesEnonces(conn: PoolConnection, type: CentreDesEnonces, id: number): Promise<Array<{ id: number; cle: string; champ: "sujet" | "objet"; texte: string }>> {
+  const lus = await lignes(
+    conn,
+    `SELECT DISTINCT e.id, e.cle, r.champ, e.sujet, e.objet FROM enonces e JOIN rapprochements_proposes r ON r.objet_id = e.id
+      WHERE ${ENONCE_PUBLIC} AND ${PONT_ACCEPTE} AND r.champ IN ('sujet', 'objet') AND r.cible_type = ? AND r.cible_id = ? ORDER BY e.id, r.champ`,
+    [CIBLE_DU_CENTRE[type], id]
+  );
+  return lus.flatMap(r => {
+    const champ = r.champ as "sujet" | "objet";
+    const texte = (sansLienDesNotes(String(r[champ] ?? "")) ?? "").trim();
+    return texte ? [{ id: Number(r.id), cle: cleCourte(String(r.cle)), champ, texte }] : [];
+  });
+}
+
+/** Les énoncés publics dont le sujet, l'objet ou l'affirmation porte le motif ; le texte rendu est sans lien des notes. */
+export async function enoncesQuiPortent(conn: PoolConnection, motif: string, collation: string): Promise<Array<{ id: number; cle: string; sujet: string; objet: string; affirmation: string }>> {
+  const contient = (c: string) => `e.${c} COLLATE ${collation} LIKE ?`;
+  const lus = await lignes(
+    conn,
+    `SELECT e.id, e.cle, e.sujet, e.objet, e.assertion FROM enonces e
+      WHERE ${ENONCE_PUBLIC} AND (${["sujet", "objet", "assertion"].map(contient).join(" OR ")}) ORDER BY e.cle, e.id`,
+    [motif, motif, motif]
+  );
+  const net = (v: unknown) => sansLienDesNotes(String(v ?? "")) ?? "";
+  return lus.map(r => ({ id: Number(r.id), cle: cleCourte(String(r.cle)), sujet: net(r.sujet), objet: net(r.objet), affirmation: net(r.assertion) }));
+}
+
 /** Parmi ces ponts acceptés, ou ces appuis d'énoncés publics, ceux posés depuis la date. */
 export async function datesDesLiensPublics(conn: PoolConnection, table: string, cles: string[], depuis: string): Promise<Set<string>> {
   const garde = new Set<string>();

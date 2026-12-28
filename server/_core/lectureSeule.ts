@@ -8,11 +8,15 @@
  */
 export const MESSAGE_LECTURE_SEULE = "Site d'essai en lecture seule";
 export const BANDEAU_LECTURE_SEULE = "Site d'essai — données réelles en lecture seule — branche X1";
+/** Ajoutée au bandeau quand JEU_LOCAL_PRIVE est renseignée. */
+export const MENTION_DU_JEU_LOCAL = " + jeu local privé";
 export const META_LECTURE_SEULE = "perfumum-lecture-seule";
 
 export const siteEnLectureSeule = (): boolean => process.env.SITE_LECTURE_SEULE === "1";
 
 /** La page HTML du site, avec la balise que le bandeau lit ; inchangée sans la variable. */
 export function pageAvecBandeau(html: string): string {
-  return siteEnLectureSeule() ? html.replace("</head>", `  <meta name="${META_LECTURE_SEULE}" content="${BANDEAU_LECTURE_SEULE}" />\n  </head>`) : html;
+  if (!siteEnLectureSeule()) return html;
+  const texte = `${BANDEAU_LECTURE_SEULE}${process.env.JEU_LOCAL_PRIVE?.trim() ? MENTION_DU_JEU_LOCAL : ""}`;
+  return html.replace("</head>", `  <meta name="${META_LECTURE_SEULE}" content="${texte}" />\n  </head>`);
 }

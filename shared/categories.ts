@@ -52,13 +52,30 @@ const rangDeLaRelation = (cle: string) => {
 
 const enonces = deLaVue(GROUPE_DES_ENONCES, "aucun énoncé", { regle: REGLE_DES_ENONCES });
 
+const LIBELLES_D_UNE_PLANTE: Readonly<Record<string, string>> = {
+  "issue_de:entrant:matière": "Préparations qui en sont issues",
+  recettes_par_matiere: "Recettes qui emploient une de ses préparations",
+  "matiere_de:sortant:plante": "Taxon dont elle est tirée",
+  "matiere_de:entrant:plante": "Matières (fiches plante) qui en sont tirées",
+};
+
+/** Les noms relevés : une liste de formes, sans marque ; ils ne comptent pas dans l'empreinte. */
+export const GROUPE_DES_NOMS = "noms";
+const noms = categorieDe(GROUPE_DES_NOMS, "Noms relevés", null, {
+  genre: "liste",
+  absence: "aucun nom relevé",
+  regle: "Chaque graphie telle qu'une colonne de la base la porte, avec sa source ; l'écriture est détectée d'après les lettres, la langue n'est donnée que si la colonne la dit.",
+});
+
+export const NATURES_DE_PLANTE = ["espèce", "matière", "variété", "non précisée"] as const;
+
 const plante: Categorie[] = [
   ...CONVENTION.filter(l => l.cle === "traite_de:entrant:article" || ((ECHELLES as readonly string[]).includes(l.echelle) && l.genre !== "voile")).map((l): Categorie => {
     const temoins = l.cle === "traite_de:entrant:article";
     return {
       cle: l.cle,
       // Le mot « matière » est gardé pour une fiche plante de cette nature : une ligne de raw_materials est une préparation.
-      libelle: l.cle === "issue_de:entrant:matière" ? "Préparations qui en sont issues" : l.cle === "recettes_par_matiere" ? "Recettes qui emploient une de ses préparations" : l.libelle,
+      libelle: LIBELLES_D_UNE_PLANTE[l.cle] ?? l.libelle,
       regle: l.regle,
       absence: (l.cle === "issue_de:entrant:matière" ? "aucune préparation" : l.absence) || (temoins ? "aucun article" : ""),
       genre: l.genre === "liste" ? "liste" : "marques",
@@ -67,12 +84,25 @@ const plante: Categorie[] = [
       ...(temoins ? { temoins: true as const } : {}),
     };
   }),
+  categorieDe("fiches_equivalentes", "Fiches peut-être équivalentes", null, {
+    calculee: true,
+    regle: "Calculé, jamais enregistré : même nom latin, synonyme déclaré ou même QID, les noms comparés sans leur auteur ; une proposition de lecture, ni fusion ni redirection.",
+    absence: "aucune fiche peut-être équivalente",
+  }),
+  noms,
   enonces,
 ].sort((a, b) => rangDeLaRelation(a.cle) - rangDeLaRelation(b.cle));
 
+const LIBELLES_PAR_NATURE: Record<(typeof NATURES_DE_PLANTE)[number], string> = {
+  "espèce": "Espèces qui la contiennent",
+  "matière": "Matières (fiches plante) qui la contiennent",
+  "variété": "Variétés qui la contiennent",
+  "non précisée": "Fiches de nature non précisée qui la contiennent",
+};
 const REGLE_DES_COUPLES = "Une notice reliée à un couple plante–molécule (automatique : L ; validé : V) ; les détails nomment la fiche plante du couple et son niveau.";
 const molecule: Categorie[] = [
-  deLaVue("contient:entrant:plante", "aucune plante"),
+  // Une matière et l'espèce dont elle est tirée ne sont pas deux plantes : la nature sépare les comptes.
+  ...NATURES_DE_PLANTE.map(nature => deLaVue(`contient:entrant:plante:${nature}`, `aucune ${nature === "non précisée" ? "fiche de nature non précisée" : nature}`, { libelle: LIBELLES_PAR_NATURE[nature] })),
   deLaVue("contient:entrant:recette", "aucune recette"),
   deLaVue("contient:entrant:tabac", "aucun tabac"),
   deLaVue("se_transforme_en:sortant:molécule", "aucune transformation"),
@@ -84,6 +114,12 @@ const molecule: Categorie[] = [
   categorieDe("notices_d_un_autre_couple", "Notices reliées à un couple de cette molécule", null, { regle: REGLE_DES_COUPLES, absence: "aucune notice reliée à un couple" }),
   enonces,
   deLaVue("mentionne:entrant:rareté", "aucune mention", { administration: true }),
+  categorieDe("ingredient", "Préparations qui la nomment comme ingrédient", "matière", {
+    calculee: true,
+    regle: "Calculé, jamais enregistré : une préparation de catégorie « molécule isolée » au même QID, ou au même nom exact.",
+    absence: "aucune préparation de ce nom",
+  }),
+  noms,
   categorieDe("odeur_decrite", "Odeur décrite dans un catalogue importé", "corps", {
     genre: "liste",
     absence: "aucune odeur décrite",
@@ -102,7 +138,11 @@ const article: Categorie[] = [
   deLaVue("cite:sortant:article", "aucun article cité"),
   deLaVue("cite:entrant:article", "aucun article ne le cite"),
   deLaVue("s_appuie_sur:entrant:énoncé", "aucun énoncé", { regle: "Un énoncé qui s'appuie sur cet article, noté par l'auteur (N) ; la catégorie suit sa pastille, pas les sigles." }),
-  categorieDe("axes_de_l_article", "Thèmes et axes de recherche", null, { regle: "Un thème de recherche sous lequel l'article est rangé.", absence: "aucun axe" }),
+  categorieDe("axes_de_l_article", "Axes de recherche", null, {
+    regle: "Un axe compte une fois, avec tous ses chemins : un lien direct (« direct »), ou un thème de la référence au même DOI (« thème »).",
+    absence: "aucun axe",
+  }),
+  categorieDe("themes_par_doi", "Thèmes de la référence au même DOI", null, { regle: "Les thèmes sous lesquels la référence de même DOI est rangée.", absence: "aucun thème" }),
   categorieDe("autres_articles", "Autres articles qui rapportent les mêmes couples", null, {
     calculee: true,
     regle: "Calculé, jamais enregistré : les articles qui rapportent au moins un même couple plante–molécule.",
@@ -115,7 +155,10 @@ const pont = (type: string, libelle: string, absence: string) => categorieDe(`po
 const enonce: Categorie[] = [
   pont("plante", "Plantes sur lesquelles il porte", "aucune plante"),
   pont("molécule", "Molécules sur lesquelles il porte", "aucune molécule"),
-  pont("axe", "Axes auxquels il est relié", "aucun axe"),
+  categorieDe("porte_sur:sortant:axe", "Axes auxquels il est relié", echelleDuType("axe"), {
+    regle: "Un axe compte une fois, avec tous ses chemins : un pont vers l'axe (« direct »), ou un pont vers un thème de cet axe (« thème ») ; le sigle est celui du pont.",
+    absence: "aucun axe",
+  }),
   pont("thème", "Thèmes auxquels il est relié", "aucun thème"),
   pont("lieu-période", "Lieux et périodes", "aucun lieu-période"),
   deLaVue("s_appuie_sur:sortant:article", "aucun article à l'appui", {
@@ -127,7 +170,7 @@ const enonce: Categorie[] = [
     regle: "Un document des notes, à l'appui de l'énoncé : administration seulement.",
     administration: true,
   }),
-  categorieDe("axes_par_theme", "Axes emportés par ses thèmes", null, { regle: "Un énoncé relié à un thème compte pour l'axe de ce thème ; le sigle est celui du pont vers le thème.", absence: "aucun axe par un thème" }),
+  { ...noms, libelle: "Sujet et objet écrits", regle: "Le sujet et l'objet tels que l'énoncé les écrit ; l'écriture est détectée d'après les lettres, la langue n'est pas renseignée." },
   categorieDe("meme_sujet_ecrit", "Énoncés au même sujet écrit", null, { calculee: true, regle: "Calculé, jamais enregistré : le même sujet, une fois la casse et les espaces mis de côté.", absence: "aucun autre énoncé" }),
   categorieDe("meme_objet_relie", "Énoncés au même objet relié", null, { calculee: true, regle: "Calculé, jamais enregistré : l'objet relié à la même fiche.", absence: "aucun autre énoncé" }),
 ];

@@ -150,3 +150,5 @@ paquets-ted/
 # Lot N4d : le paquet des notes restantes (notion/lot-n4d/paquet-n4d-….json, sur le Mac de Ted).
 paquet-n4*.json
 notion/lot-n4*/
+# Lot X1 : le jeu local privé du site d'essai (JEU_LOCAL_PRIVE), un fichier de formes de Ted.
+*formes*.json

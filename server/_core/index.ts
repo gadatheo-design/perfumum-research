@@ -11,6 +11,7 @@ import { createContext } from "./context";
 import { serveStatic } from "./static";
 import { initWebSocket } from "./websocket";
 import { siteEnLectureSeule } from "./lectureSeule";
+import { annoncerLeJeuPrive } from "./jeuLocalPrive";
 import { trpcRateLimiter } from "./rateLimiter";
 import { bridgeConsoleToLogger, logger, shouldBridgeConsole } from "./logger";
 import { registerHealthRoute } from "./health";
@@ -184,6 +185,7 @@ async function startServer() {
   });
 
   if (siteEnLectureSeule()) logger.info("site d'essai en lecture seule : aucune mutation, aucune écriture au démarrage");
+  annoncerLeJeuPrive();
 
   // Lot N2 (point 1 du brief 39) : au démarrage rien ne tourne ; un lot de littérature resté
   // « en cours » a été coupé par un redémarrage et devient « interrompu » (à reprendre ou à
