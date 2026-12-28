@@ -8,14 +8,16 @@
  * `X1_CAPTURES=<dossier>` garde des captures d'écran.
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { withMysqlConnection } from "./db/mysqlPool";
 import { P1, installerLeParcours, nomDe, retirerLeParcours } from "./test-support/x1-parcours";
 import { ABSENCE_D_UN_COUPLE, PHRASE_DE_LA_COMPARAISON } from "../shared/phrases";
+import { ARABE, ART, AX1, ESP, M, RES, installerLesNoms, retirerLesNoms } from "./test-support/x1-noms";
 import { startStandaloneSite, type StandaloneSite } from "./test-support/site-autonome";
-import { BANDEAU_LECTURE_SEULE, MESSAGE_LECTURE_SEULE } from "./_core/lectureSeule";
+import { BANDEAU_LECTURE_SEULE, MENTION_DU_JEU_LOCAL, MESSAGE_LECTURE_SEULE } from "./_core/lectureSeule";
 import { FORMAT_DE_L_ENQUETE } from "../shared/enquete";
 import { lireExportDExploration } from "../shared/exploration";
 
@@ -31,6 +33,8 @@ const CONTIENT = "contient:sortant:molécule";
 let site: StandaloneSite | undefined;
 /** Le même site, en lecture seule ; arrêté à la fin seulement : arrêter un site ferme les connexions à la base du test. */
 let essai: StandaloneSite | undefined;
+/** Le site au jeu local privé, arrêté à la fin lui aussi. */
+const sitesPrives: StandaloneSite[] = [];
 let navigateur: Browser | undefined;
 let visiteur: BrowserContext | undefined;
 let adresses = 0;
@@ -98,6 +102,7 @@ async function capture(page: Page, nom: string) {
 beforeAll(async () => {
   await retirer();
   await installerLeParcours();
+  await installerLesNoms();
   await copier("plants", PLANTE, { name: `AAA plante ${JETON}`, latin_name: `Aaa ${JETON}`, gbif_countries: null });
   for (const [n, id] of MOLECULES.entries()) await copier("molecules", id, { name: `AAA molécule ${n + 1} ${JETON}` });
   await withMysqlConnection(async c => {
@@ -128,6 +133,8 @@ afterAll(async () => {
   await navigateur?.close();
   await retirer();
   await retirerLeParcours();
+  await retirerLesNoms();
+  for (const s of sitesPrives) await s.stop();
   await essai?.stop();
   await site?.stop();
 }, 60_000);
@@ -369,6 +376,198 @@ describe("lot X1 : le site d'essai en lecture seule", () => {
     expect(await r.text()).toContain(MESSAGE_LECTURE_SEULE);
     expect(erreurs).toEqual([]);
     expect(await connexions()).toEqual(avant);
+  }, 120_000);
+});
+
+describe("lot X1, suite : le dossier, les noms, la question, les axes", () => {
+  const QUESTION = "Qui nomme cette résine ?";
+
+  it("le dossier : par niveau, les mêmes comptes que la liste, rien d'additionné avec le taxon", async () => {
+    const page = await visiteur!.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await ouvrir(page, `/plantes/${RES}`);
+      const s = section(page);
+      const avant = await empreinte(page);
+      const enListe = await s.locator(`[data-categorie="${CONTIENT}"] [data-marque-de-l-explorateur]`).count();
+      expect(enListe).toBe(4);
+      await s.locator('[data-rendu="dossier"]').click();
+      const d = s.locator("[data-dossier]");
+      await d.waitFor();
+      expect(new URL(page.url()).searchParams.get("rendu")).toBe("dossier");
+      expect(await empreinte(page)).toBe(avant);
+      expect(await d.locator('[data-niveau="fiche"]').innerText()).toMatch(/matière.*resine_brute/s);
+      expect(await d.locator('[data-niveau="taxon"]').innerText()).toContain("Zorbal des collines");
+      expect(await d.locator('[data-preparations="huile_essentielle"]').innerText()).toContain("Huile de zorbal");
+      const molecules = d.locator('[data-niveau="molecules"]');
+      expect(await molecules.innerText()).toContain("4 molécules sur cette fiche");
+      expect(await molecules.innerText()).toContain("3 des 4 molécules chargées ont aussi une ligne sur le taxon");
+      const lotus = molecules.locator('[data-source-de-ligne^="LOTUS"]');
+      await lotus.locator("summary").click();
+      expect(await lotus.locator("[data-marque-de-l-explorateur]").count()).toBe(3);
+      expect(await molecules.locator("[data-source-de-ligne]").count()).toBe(2);
+      // Éteinte à l'ouverture ; sa pastille l'allume.
+      expect(await d.locator('[data-niveau="equivalentes"]').count()).toBe(0);
+      await s.locator('[data-pastille="fiches_equivalentes"]').click();
+      await d.locator('[data-niveau="equivalentes"]').waitFor();
+      expect(await d.locator('[data-niveau="equivalentes"]').innerText()).toMatch(/Zorbal du soir.*synonym/is);
+      expect(await d.locator('[data-niveau="equivalentes"]').innerText()).not.toContain("Zorbal caché");
+      await capture(page, "dossier");
+      expect(erreurs).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("la question suit dans l'adresse, survit à « ouvrir » puis « retour », et s'exporte avec le fil", async () => {
+    const c = await contexte(site!, null);
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await ouvrir(page, `/plantes/${RES}`);
+      const s = section(page);
+      await s.locator("[data-ma-question]").fill(QUESTION);
+      await expect.poll(() => new URL(page.url()).searchParams.get("q")).toBe(QUESTION);
+      await s.locator(`[data-ouvrir="molécule:${M(1)}"]`).click();
+      await page.waitForURL(`**/molecules/${M(1)}**`);
+      await section(page).locator("[data-ma-question]").waitFor({ timeout: 20_000 });
+      expect(await section(page).locator("[data-ma-question]").inputValue()).toBe(QUESTION);
+      await page.goBack();
+      await page.waitForURL(`**/plantes/${RES}**`);
+      await section(page).locator("[data-ma-question]").waitFor({ timeout: 20_000 });
+      expect(await section(page).locator("[data-ma-question]").inputValue()).toBe(QUESTION);
+      await section(page).locator("[data-ouvrir-le-fil]").click();
+      const fil = page.locator("[data-fil-d-enquete]");
+      expect(await fil.locator("[data-question-de-l-etape]").count()).toBe(2);
+      const attendu = page.waitForEvent("download");
+      await fil.locator('[data-exporter-le-fil="md"]').click();
+      expect(fs.readFileSync((await (await attendu).path())!, "utf8")).toContain(`question : ${QUESTION}`);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 90_000);
+
+  it("ouvrir un axe mène à sa page ; le fil, présent sur elle, rend la vue de départ et la question", async () => {
+    const c = await contexte(site!, null);
+    const page = await c.newPage();
+    try {
+      await ouvrir(page, `/articles/${ART}?q=${encodeURIComponent(QUESTION)}&rendu=graphe`);
+      const s = section(page);
+      expect(await s.locator('[data-dessin="explorateur-graphe"] [data-voie]').count()).toBeGreaterThan(0);
+      await s.locator("[data-graphe-en-liste]").click();
+      const axe = s.locator(`[data-ouvrir="axe:${AX1}"]`);
+      await axe.waitFor();
+      expect(await s.locator(`[data-marque-de-l-explorateur$="axe:${AX1}"]`).innerText()).toMatch(/voie : direct/);
+      await axe.click();
+      await page.waitForURL("**/axes-recherche/AX91**");
+      const bouton = page.locator("[data-fil-sur-la-page] [data-ouvrir-le-fil]");
+      await bouton.waitFor({ timeout: 20_000 });
+      await bouton.click();
+      expect(await page.locator("[data-fil-d-enquete] [data-etape]").count()).toBe(2);
+      await page.locator('[data-revenir="0"]').click();
+      await page.waitForURL(`**/articles/${ART}**`);
+      await section(page).locator('[data-dessin="explorateur-graphe"] svg').waitFor({ timeout: 20_000 });
+      expect(await section(page).locator("[data-ma-question]").inputValue()).toBe(QUESTION);
+    } finally {
+      await c.close();
+    }
+  }, 90_000);
+
+  it("/explorer par une graphie : intacte, de droite à gauche, dans l'adresse ; rien d'inventé quand rien ne la porte", async () => {
+    const page = await visiteur!.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await page.goto(`${site!.baseUrl}/explorer`, { waitUntil: "domcontentloaded" });
+      const zone = page.locator("[data-chercher-une-graphie]");
+      await zone.locator("input").fill(ARABE);
+      await zone.locator('button[type="submit"]').click();
+      const r = zone.locator("[data-resultats-de-graphie]");
+      await r.waitFor({ timeout: 20_000 });
+      expect(new URL(page.url()).searchParams.get("graphie")).toBe(ARABE);
+      const graphie = r.locator("[data-graphie]").first();
+      expect(await graphie.innerText()).toBe(ARABE);
+      expect(await graphie.evaluate(e => getComputedStyle(e).direction)).toBe("rtl");
+      expect(await r.innerText()).toContain("écriture arabe, détectée");
+      expect(await r.locator(`[data-resultat="plante:${RES}"]`).count()).toBe(1);
+      expect(await page.locator("[data-jeu-local-prive]").count()).toBe(0);
+      if (process.env.X1_CAPTURES) await page.screenshot({ path: path.join(process.env.X1_CAPTURES, "graphie.png") });
+      await r.locator(`[data-resultat="plante:${RES}"] a`).click();
+      await section(page).locator("[data-comptes-de-l-explorateur]").waitFor({ timeout: 20_000 });
+      expect(new URL(page.url()).searchParams.get("centre")).toBe(`plante:${RES}`);
+      await page.goto(`${site!.baseUrl}/explorer?graphie=${encodeURIComponent("沉香")}`, { waitUntil: "domcontentloaded" });
+      await page.getByText("aucune fiche ne porte cette graphie").waitFor({ timeout: 20_000 });
+      expect(await page.locator("[data-resultat]").count()).toBe(0);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }, 90_000);
+
+  it("deux épingles de types différents se comparent depuis le fil", async () => {
+    const c = await contexte(site!, null);
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await ouvrir(page, `/plantes/${RES}`);
+      await section(page).locator(`[data-epingler="plante:${ESP}"]`).first().click();
+      await section(page).locator(`[data-epingler="molécule:${M(1)}"]`).first().click();
+      await section(page).locator("[data-ouvrir-le-fil]").click();
+      await page.locator(`[data-choisir-l-epingle="plante:${ESP}"]`).check();
+      await page.locator(`[data-choisir-l-epingle="molécule:${M(1)}"]`).check();
+      await page.locator("[data-comparer-les-epingles]").click();
+      const p = page.locator("[data-comparer]");
+      await p.locator("[data-rapport]").waitFor({ timeout: 20_000 });
+      expect(await p.locator("[data-phrase-de-la-comparaison]").innerText()).toBe(PHRASE_DE_LA_COMPARAISON);
+      expect(await p.locator("[data-relation-comparee]").count()).toBeGreaterThan(0);
+      expect(await p.locator('[data-relation-comparee="plante"], [data-relation-comparee="molécule"]').count()).toBe(0);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 90_000);
+
+  it("le jeu local privé, sur le site d'essai seulement : un bloc à part, hors des comptes, des adresses et des exports ordinaires", async () => {
+    const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "perfumum-jeu-"));
+    const fichier = path.join(dossier, "essai.json");
+    const forme = { graphie: "ζορβαλον", ecriture: "grecque", langue: "langue inventée", translitteration: "zorbalon", sens: null, traduction: null, source: { type: "liste inventée", reference: "ligne 1", lieu: null, periode: null }, cible: { type: "plante", id: RES }, statut: "de travail" };
+    fs.writeFileSync(fichier, JSON.stringify({ format: "perfumum-formes/1", formes: [forme] }));
+    const prive = await startStandaloneSite({ SITE_LECTURE_SEULE: "1", JEU_LOCAL_PRIVE: fichier });
+    const c = await contexte(prive, null);
+    const page = await c.newPage();
+    try {
+      await ouvrir(page, `/plantes/${RES}`, prive);
+      expect(await page.locator("[data-bandeau-lecture-seule]").innerText()).toContain(MENTION_DU_JEU_LOCAL);
+      const s = section(page);
+      expect(await s.locator("[data-jeu-local-prive]").innerText()).toContain(forme.graphie);
+      expect(await s.locator("[data-jeu-local-prive] a").count()).toBe(0);
+      await s.locator('[data-categorie="noms"] summary').click();
+      expect(await s.locator("[data-formes-relevees]").innerText()).not.toContain(forme.graphie);
+      const exporter = async (quoi: string) => {
+        const attendu = page.waitForEvent("download");
+        await s.locator(`[data-exporter="${quoi}"]`).click();
+        const f = await attendu;
+        return { nom: f.suggestedFilename(), texte: fs.readFileSync((await f.path())!, "utf8") };
+      };
+      expect((await exporter("json")).texte).not.toContain(forme.graphie);
+      const essaiPrive = await exporter("essai-prive");
+      expect(essaiPrive.nom).toMatch(/^essai-prive-/);
+      expect(essaiPrive.texte).toContain(forme.graphie);
+      expect(JSON.parse(essaiPrive.texte).mention).toMatch(/essai privé/);
+      await capture(page, "jeu-prive");
+      await page.goto(`${prive.baseUrl}/explorer?graphie=${encodeURIComponent(forme.graphie)}`, { waitUntil: "domcontentloaded" });
+      await page.locator("[data-jeu-local-prive]").waitFor({ timeout: 20_000 });
+      expect(await page.locator("[data-resultats-de-graphie]").getAttribute("data-resultats-de-graphie")).toBe("0");
+      // Le même fichier, sans les variables : rien.
+      const ailleurs = await visiteur!.newPage();
+      await ouvrir(ailleurs, `/plantes/${RES}`);
+      expect(await ailleurs.locator("[data-jeu-local-prive]").count()).toBe(0);
+      await ailleurs.close();
+    } finally {
+      await c.close();
+      sitesPrives.push(prive);
+      fs.rmSync(dossier, { recursive: true });
+    }
   }, 120_000);
 });
 

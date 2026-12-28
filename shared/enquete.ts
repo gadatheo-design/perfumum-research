@@ -4,6 +4,7 @@
  */
 import { safeNextPath } from "./safeNextPath";
 import { libelleDUnObjet } from "./objets";
+import { couperLaQuestion } from "./exploration";
 
 export const CLE_DE_L_ENQUETE = "perfumum-enquete";
 export const FORMAT_DE_L_ENQUETE = "perfumum-enquete/1";
@@ -96,14 +97,21 @@ export const desepingler = (e: Enquete, o: Reference): Enquete => ({ ...e, eping
 const enTexte = (t: string) => t.replace(/[\\`*_[\]<>]/g, "\\$&").replace(/\s+/g, " ");
 const enAdresse = (t: string) => t.replace(/[()<>\s]/g, c => `%${c.charCodeAt(0).toString(16).padStart(2, "0")}`);
 
-/** Une ligne par étape : nom, type, adresse, sigles présents. */
+/** La question du lecteur, lue dans l'adresse de l'étape : elle n'est gardée qu'à un endroit. */
+export function questionDe(o: ObjetDeLEnquete): string | null {
+  const i = o.adresse.indexOf("?");
+  // « q » n'est une question que dans une vue de l'explorateur : sa page, ou une fiche qui le porte.
+  return i < 0 ? null : couperLaQuestion(new URLSearchParams(o.adresse.slice(i + 1).split("#")[0]).get("q"));
+}
+
+/** Une ligne par étape : nom, type, adresse, sigles présents, question. */
 export function enMarkdown(e: Enquete, complet = false): string {
   const ligne = (o: ObjetDeLEnquete) => `[${enTexte(o.nom)}](${enAdresse(o.adresse)}) — ${libelleDUnObjet(o.type)}`;
   return [
     "# Fil d'enquête",
     "",
     ...(complet ? ["Export complet (administration) : ce fil peut nommer des objets non publics.", ""] : []),
-    ...(e.etapes.length ? e.etapes.map((x, i) => `${i + 1}. ${ligne(x)}${x.prive ? " (non public)" : ""} — sigles : ${x.sigles.join(", ") || "aucun"} — ${x.heure}`) : ["Aucune étape."]),
+    ...(e.etapes.length ? e.etapes.map((x, i) => `${i + 1}. ${ligne(x)}${x.prive ? " (non public)" : ""} — sigles : ${x.sigles.join(", ") || "aucun"} — ${x.heure}${questionDe(x) ? ` — question : ${enTexte(questionDe(x)!)}` : ""}`) : ["Aucune étape."]),
     ...(e.epingles.length ? ["", "## Épingles", "", ...e.epingles.map(x => `- ${ligne(x)}`)] : []),
     "",
   ].join("\n");

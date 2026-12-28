@@ -1,9 +1,10 @@
 /**
  * Lot X1 : l'explorateur de relations en plein écran (/explorer?centre=plante:12&…). La même section que
  * sur les fiches, sans la fiche ; le centre est nommé en tête, avec un lien vers sa page. Sans centre
- * lisible dans l'adresse, la page dit par où entrer.
+ * lisible dans l'adresse, on y entre par une graphie (/explorer?graphie=…), ou par une fiche.
  */
 import { Link, useSearch } from "wouter";
+import { ChercherUneGraphie } from "@/components/ChercherUneGraphie";
 import { Explorateur } from "@/components/Explorateur";
 import { trpc } from "@/lib/trpc";
 import { adresseDUnObjet, libelleDUnObjet } from "@shared/objets";
@@ -35,7 +36,8 @@ function Centre({ centre }: { centre: Selection["centre"] }) {
 
 export default function ExplorerPage() {
   useSearch();
-  const centre = lireCentre(new URLSearchParams(window.location.search).get("centre"));
+  const p = new URLSearchParams(window.location.search);
+  const centre = lireCentre(p.get("centre"));
   return (
     <div className="container py-8">
       <header className="space-y-2">
@@ -44,7 +46,7 @@ export default function ExplorerPage() {
           <Centre centre={centre} />
         ) : (
           <p className="text-muted-foreground">
-            L'explorateur part d'un objet. Ouvrez une{" "}
+            L'explorateur part d'un objet. Cherchez-en le nom ci-dessous, ou ouvrez une{" "}
             <Link href="/plantes" className="text-primary hover:underline">
               plante
             </Link>
@@ -64,7 +66,7 @@ export default function ExplorerPage() {
           </p>
         )}
       </header>
-      {centre && <Explorateur type={centre.type} id={centre.id} pleinEcran />}
+      {centre ? <Explorateur type={centre.type} id={centre.id} pleinEcran /> : <ChercherUneGraphie graphie={p.get("graphie")} />}
     </div>
   );
 }

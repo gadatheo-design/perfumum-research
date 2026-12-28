@@ -252,7 +252,8 @@ Pour essayer une branche sur les vraies données sans toucher au site (lot X1), 
    C'est lui qui protège les données ; la variable ci-dessous est un second garde-fou.
 2. **Le service.** Comme à l'étape 4, avec l'étiquette de la branche, par exemple `ghcr.io/gadatheo-design/perfumum-research:claude-lot-x1-explorateur`. Pas de disque : les images envoyées ne s'affichent pas sur le site d'essai.
 3. **Les variables.** Celles du site, sauf `DATABASE_URL` (le compte en lecture), `PUBLIC_BASE_URL` (l'adresse du second service), `JWT_SECRET` (une valeur nouvelle), et en plus `SITE_LECTURE_SEULE` à `1`. Ne copiez pas `LITTERATURE_FILE_AUTO`.
-4. **Contrôle.** Un bandeau « Site d'essai — données réelles en lecture seule » est en haut de chaque page. Enregistrer quoi que ce soit répond « Site d'essai en lecture seule ».
+   Facultatif : `JEU_LOCAL_PRIVE`, le chemin d'un fichier de noms à vous (format `perfumum-formes/1`), déposé en « Secret File » dans Render, par exemple `/etc/secrets/essai-formes.json`. Jamais dans le dépôt. Il est lu au démarrage, seulement avec `SITE_LECTURE_SEULE=1`, et n'entre pas en base. **Toute personne qui passe la porte d'accès du site d'essai le voit** : gardez `SITE_ACCESS_PASSWORD`.
+4. **Contrôle.** Un bandeau « Site d'essai — données réelles en lecture seule » est en haut de chaque page (« + jeu local privé » s'y ajoute avec le fichier). Enregistrer quoi que ce soit répond « Site d'essai en lecture seule ».
 
 La connexion administrateur marche si ce compte s'est déjà connecté une fois au vrai site. Une fois l'essai fini, supprimez le service et le compte de base. Ne posez jamais `SITE_LECTURE_SEULE` sur le site public.
 

@@ -276,6 +276,25 @@ describe("le graphe rayonnant", () => {
     expect(svg).toContain(`et ${3000 - n} autres`);
   });
 
+  it("un axe dit sa voie et ses chemins ; un point dit qu'une molécule a aussi une ligne sur le taxon", () => {
+    const s = spec(3);
+    const sans = dessinerGraphe(s);
+    expect(sans).not.toContain("data-voie");
+    expect(sans).not.toContain("ligne sur le taxon");
+    const groupe = s.groupes.find(g => g.cle === MOLECULES)!;
+    Object.assign(groupe.marques.find(m => m.id === 2)!, { aussiSurLeTaxon: true });
+    Object.assign(groupe.marques.find(m => m.id === 3)!, { voie: "thème", chemins: ["thème Z1", "thème Z2"] });
+    for (const t of ["figure", "planche"] as const) {
+      const svg = dessinerGraphe(s, t);
+      expect(dessinerGraphe(structuredClone(s), t)).toBe(svg);
+      expect(svg.match(/data-aussi-sur-le-taxon/g)).toHaveLength(1);
+      expect(svg.match(/data-voie="thème"/g)).toHaveLength(1);
+      expect(svg).toContain("voie : thème (thème Z1 ; thème Z2)");
+      expect(svg).toContain("Une trace de lecture, pas un lien");
+    }
+    expect(dessinees(dessinerGraphe(s))).toEqual(dessinees(sans));
+  });
+
   it("une marque sans appui est hachurée", () => {
     const s = spec();
     const svg = dessinerGraphe(s, "figure", appliquer(s, etatInitial(s), { action: "exclure", cible: { genre: "temoin", id: 92 } }));

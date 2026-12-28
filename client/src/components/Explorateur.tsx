@@ -5,7 +5,7 @@
  * L'adresse de la page est la seule source de la sélection (shared/exploration.ts) : chaque réglage la
  * réécrit (replaceState), un changement de rendu ou de centre y ajoute un pas (pushState) ; la charger
  * rend la même vue. Une seule spécification (relations.sousGraphe) et une seule lecture (shared/dessin/)
- * servent la liste, le graphe, la frise et le portrait : ils comptent pareil.
+ * servent la liste, le graphe, la frise, le portrait et le dossier : ils comptent pareil.
  *
  * La requête part quand la section approche de l'écran, ou tout de suite si l'adresse porte une
  * sélection : une fiche ouverte pour autre chose ne la paie pas. Aucune écriture.
@@ -20,13 +20,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DessinSvg, pluriel, telecharger, useLargeur, variablesResolues } from "@/components/DessinSvg";
 import { BoutonDuFil } from "@/components/FilDEnquete";
+import { DossierDeLaFiche } from "@/components/DossierDeLaFiche";
+import { FormesPrivees, FormesRelevees } from "@/components/FormesRelevees";
 import { ListeDesTemoins } from "@/components/ListeDesTemoins";
-import { ChoisirUneFiche, PanneauComparer } from "@/components/PanneauComparer";
+import { ChoisirUneEpingle, ChoisirUneFiche, PanneauComparer } from "@/components/PanneauComparer";
 import { Portrait } from "@/components/PortraitCinqEchelles";
 import { SigleProvenance } from "@/components/SigleProvenance";
 import { changerLEnquete, ecouterLesEpingles, lireLEnquete, useEnquete } from "@/lib/enquete";
 import { fermerLesVolets, ouvrirCarte, ouvrirOrigine, ouvrirPourquoi } from "@/lib/voletsDesLiens";
-import { CLES_DES_CATEGORIES } from "@shared/categories";
+import { CLES_DES_CATEGORIES, GROUPE_DES_NOMS } from "@shared/categories";
 import {
   MARQUES_DE_RELATION_MAX,
   PHRASE_DU_RETRAIT,
@@ -54,19 +56,24 @@ import {
 } from "@shared/dessin";
 import { empiler, epingler, estEpingle, etapeChangee, suivre, type ObjetDeLEnquete } from "@shared/enquete";
 import {
-  RELATIONS_A_COMPARER,
+  QUESTION_MAX,
   RELATIONS_A_SUIVRE,
+  RENDUS,
   SIGLES_DE_L_ADMINISTRATION,
   SIGLES_PAR_DEFAUT,
   adresseDeLaSelection,
   basculerCategorie,
+  couperLaQuestion,
   dateValide,
   demandeDeLaSelection,
   ecrireSelection,
   estUnCentre,
   exporterExploration,
+  exporterLEssaiPrive,
   lireSelection,
   nomDuFichierDExploration,
+  relationsComparables,
+  renduPermis,
   selectionDArrivee,
   typeDeLaCle,
   type Comparaison,
@@ -80,7 +87,8 @@ import { PHRASE_DES_CATEGORIES_VIDES } from "@shared/phrases";
 import { STATUT_DE_PROVENANCE, type Provenance } from "@shared/provenance";
 import { libelleDuGroupe, type Sens } from "@shared/relations";
 
-const NOM_DU_RENDU: Record<Rendu, string> = { liste: "Liste", graphe: "Graphe", frise: "Frise", portrait: "Portrait" };
+const NOM_DU_RENDU: Record<Rendu, string> = { liste: "Liste", graphe: "Graphe", frise: "Frise", portrait: "Portrait", dossier: "Dossier" };
+const PLANTES = "contient:entrant:plante";
 /** Marques montrées d'abord dans chaque catégorie de la liste. */
 const PREMIERES = 12;
 /** Une catégorie vide : hachurée, comme dans la figure. */
@@ -262,7 +270,8 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
   useEffect(() => changerLEnquete(e => suivre(e, ici, sigles, empreinte)), [ici.adresse, ici.nom, ici.prive, ici.adressePublique, cleDesSigles, empreinte]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     for (const x of selection.epingles) {
-      const adresse = adresseDUnObjet(x.type, x.id);
+      // L'adresse d'un axe porte son code, que l'épingle d'une adresse n'a pas.
+      const adresse = x.type === "axe" ? null : adresseDUnObjet(x.type, x.id);
       if (adresse) changerLEnquete(e => epingler(e, { ...x, nom: `${libelleDUnObjet(x.type)} ${x.id}`, adresse }));
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -384,6 +393,7 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
   }
 
   const exporterLaPlanche = () => telecharger(nomDuFichierDExploration(spec, "svg"), "image/svg+xml", exporterSvg(dessinerGraphe(spec, "planche", etat), variablesResolues()));
+  const exporterLEssai = () => telecharger(`essai-prive-${nomDuFichierDExploration(spec, "json")}`, "application/json", exporterLEssaiPrive(spec, selection));
   const exporterLeJson = () => telecharger(nomDuFichierDExploration(spec, "json"), "application/json", exporterExploration(spec, selection));
 
   // ——— Comparer ———
@@ -391,10 +401,16 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
   const { comparaison } = selection;
   const [choixDeB, setChoixDeB] = useState(false);
   const comparer = (c: Comparaison | null, nouveauPas = false) => changer({ ...selection, comparaison: c }, nouveauPas);
-  const suivable = (o: Ouvrable): o is Ouvrable & Reference => comparaison !== null && !o.prive && (RELATIONS_A_COMPARER as readonly string[]).includes(o.type) && typeof o.id === "number";
+  const suivable = (o: Ouvrable): o is Ouvrable & Reference => comparaison !== null && !o.prive && (relationsComparables(comparaison.a.type, comparaison.b.type) as string[]).includes(o.type) && typeof o.id === "number";
   const estSuivi = (o: Ouvrable) => comparaison?.suivi?.type === o.type && comparaison.suivi.id === o.id;
   const estPlante = spec.centre.type === "plante";
-  const deLaPaire = comparaison !== null && [comparaison.a.id, comparaison.b.id].includes(spec.centre.id);
+  const reference: Reference = { type: spec.centre.type, id: spec.centre.id };
+  const deLaPaire = comparaison !== null && [comparaison.a, comparaison.b].some(x => x.type === reference.type && x.id === reference.id);
+  const comparable = relationsComparables(reference.type, reference.type).length > 0 && !spec.centre.prive;
+  const choisirB = (b: Reference) => {
+    setChoixDeB(false);
+    comparer({ a: reference, b, relation: relationsComparables(reference.type, b.type)[0], suivi: null }, true);
+  };
 
   const boutons = (o: Ouvrable) => (
     <>
@@ -407,6 +423,22 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
     </>
   );
   const laListe = <ListeDesRelations {...{ lecture: lecture.groupes, spec, depliees, setDepliees, commander, dOuVientElle, ouvrirLEnonce, chargerLaSuite, boutons }} reference={liste} seule={cle => changer({ ...selection, categories: [cle] })} />;
+  const leDossier = () => (
+    <DossierDeLaFiche
+      spec={spec}
+      lecture={lecture.groupes}
+      categorie={g => <Categorie key={g.groupe.cle} g={g} {...{ spec, depliees, setDepliees, commander, dOuVientElle, ouvrirLEnonce, chargerLaSuite, boutons }} lecture={lecture.groupes} reference={liste} seule={cle => changer({ ...selection, categories: [cle] })} />}
+      ligne={m => <LigneDeMarque key={m.marque.cle} m={m} {...{ commander, dOuVientElle, ouvrirLEnonce, boutons }} />}
+      suite={cle => {
+        const g = spec.groupes.find(x => x.cle === cle);
+        return g?.nextOffset ? (
+          <Button type="button" size="sm" variant="outline" className="h-7 text-xs" onClick={() => void chargerLaSuite(cle, g.nextOffset!)} data-suite={cle}>
+            Charger la suite ({g.marques.length} sur {g.total})
+          </Button>
+        ) : null;
+      }}
+    />
+  );
   const choisie = touchee ? marques.get(touchee) : undefined;
   const masquees = lecture.masquees;
 
@@ -420,23 +452,15 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
       <Reglages {...{ spec, selection, changer, admin, commander }} />
 
       {comparaison ? (
-        <PanneauComparer comparaison={comparaison} sigles={selection.sigles} depuis={selection.depuis} autreFiche={estPlante && !deLaPaire && !spec.centre.prive ? { type: "plante", id: spec.centre.id } : null} changer={comparer} ouvrir={ouvrir} />
+        <PanneauComparer comparaison={comparaison} sigles={selection.sigles} depuis={selection.depuis} autreFiche={comparable && !deLaPaire && relationsComparables(reference.type, comparaison.b.type).length ? reference : null} changer={comparer} ouvrir={ouvrir} />
       ) : (
-        estPlante &&
-        !spec.centre.prive && (
+        comparable && (
           <div className="space-y-2">
             <Button type="button" size="sm" variant="outline" className="h-8" aria-expanded={choixDeB} onClick={() => setChoixDeB(!choixDeB)} data-comparer-avec>
               <Scale className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> Comparer avec une autre fiche
             </Button>
-            {choixDeB && (
-              <ChoisirUneFiche
-                sauf={[spec.centre.id]}
-                choisir={id => {
-                  setChoixDeB(false);
-                  comparer({ a: { type: "plante", id: spec.centre.id }, b: { type: "plante", id }, relation: "molécule", suivi: null }, true);
-                }}
-              />
-            )}
+            {choixDeB && estPlante && <ChoisirUneFiche sauf={[spec.centre.id]} choisir={id => choisirB({ type: "plante", id })} />}
+            {choixDeB && <ChoisirUneEpingle avec={reference} sauf={[reference]} choisir={choisirB} />}
           </div>
         )
       )}
@@ -449,6 +473,7 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
 
       <div ref={zone} tabIndex={-1} className="outline-none">
         {selection.rendu === "liste" && laListe}
+        {selection.rendu === "dossier" && leDossier()}
         {dessin && (
           <div
             className={`mx-auto w-full ${selection.rendu === "graphe" && pleinEcran ? "max-w-[960px]" : "max-w-[720px]"} [&_[data-marque]]:cursor-pointer [&_[data-autres]]:cursor-pointer [&_[data-second]]:cursor-pointer [&_[data-groupe-du-graphe]]:cursor-pointer [&_[data-temoin]]:cursor-pointer`}
@@ -508,6 +533,11 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
               <Button type="button" size="sm" variant="outline" className="h-8" onClick={exporterLeJson} data-exporter="json">
                 <Download className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> JSON
               </Button>
+              {spec.essaiPrive && (
+                <Button type="button" size="sm" variant="ghost" className="h-8" onClick={exporterLEssai} data-exporter="essai-prive">
+                  <Download className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> JSON, essai privé
+                </Button>
+              )}
             </div>
             {message && (
               <p className="text-sm" role="status" data-message-de-l-explorateur>
@@ -555,7 +585,7 @@ function Reglages({ spec, selection, changer, admin, commander }: Pick<Propriete
   const cles = spec.groupes.map(g => g.cle);
   // Vide, une catégorie dit sa lacune (« aucun terroir ») ; si plusieurs ont la même phrase, leur nom les distingue.
   const nomDeLaPastille = (g: SpecRelations["groupes"][number], total: number) => (total || !g.absence || spec.groupes.some(x => x !== g && x.absence === g.absence) ? g.libelle : g.absence);
-  const rendus: Rendu[] = selection.centre.type === "plante" ? ["liste", "graphe", "frise", "portrait"] : ["liste", "graphe", "frise"];
+  const rendus: Rendu[] = RENDUS.filter(r => renduPermis(r, selection.centre.type));
   const sigles = [...SIGLES_PAR_DEFAUT, ...(admin ? SIGLES_DE_L_ADMINISTRATION : [])];
 
   /** Une couche calculée : sa pastille l'allume et l'éteint. */
@@ -569,10 +599,13 @@ function Reglages({ spec, selection, changer, admin, commander }: Pick<Propriete
   };
 
   // Les catégories dont les marques se développent, et les relations à suivre depuis leur type.
-  const aSuivre = spec.groupes.flatMap(g => {
+  // Les plantes d'une molécule sont en quatre groupes : le second saut les suit ensemble, dans la limite de la sélection.
+  const parNature = `${PLANTES}:`;
+  const ensemble = spec.groupes.some(g => g.cle.startsWith(parNature) && g.choisi && g.total > 0) ? RELATIONS_A_SUIVRE.plante.map(relation => ({ categorie: PLANTES, relation, libelle: `Plantes qui la contiennent › ${enClair(relation)}` })) : [];
+  const aSuivre = [...ensemble, ...spec.groupes.filter(g => !g.cle.startsWith(parNature)).flatMap(g => {
     const type = g.marques[0]?.type ?? typeDeLaCle(g.cle);
     return g.genre === "marques" && !g.calculee && g.total > 0 && RELATIONS_A_SUIVRE[type] ? RELATIONS_A_SUIVRE[type].map(relation => ({ categorie: g.cle, relation, libelle: `${g.libelle} › ${enClair(relation)}` })) : [];
-  });
+  })];
   const valeur = selection.developper ? `${selection.developper.categorie}>${selection.developper.relation}` : "";
   const profondeur = (p: 1 | 2) => {
     const premiere = selection.developper ?? (aSuivre[0] ? { categorie: aSuivre[0].categorie, relation: aSuivre[0].relation } : null);
@@ -581,6 +614,7 @@ function Reglages({ spec, selection, changer, admin, commander }: Pick<Propriete
 
   return (
     <div className="space-y-3">
+      <MaQuestion question={selection.question} changer={question => changer({ ...selection, question })} />
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="La forme de la vue">
         {rendus.map(r => (
           <Button key={r} type="button" size="sm" variant={selection.rendu === r ? "default" : "outline"} className="h-8" aria-pressed={selection.rendu === r} data-rendu={r} onClick={() => selection.rendu !== r && changer({ ...selection, rendu: r }, true)}>
@@ -666,6 +700,25 @@ function Reglages({ spec, selection, changer, admin, commander }: Pick<Propriete
   );
 }
 
+/** La question du lecteur : gardée dans l'adresse après une pause de la frappe, ou en quittant le champ. */
+function MaQuestion({ question, changer }: { question: string | null; changer: (q: string | null) => void }) {
+  const [texte, setTexte] = useState(question ?? "");
+  const dernier = useRef(changer);
+  dernier.current = changer;
+  useEffect(() => setTexte(t => (couperLaQuestion(t) === question ? t : (question ?? ""))), [question]);
+  const garder = (t: string) => couperLaQuestion(t) !== question && dernier.current(couperLaQuestion(t));
+  useEffect(() => {
+    const attente = setTimeout(() => garder(texte), 500);
+    return () => clearTimeout(attente);
+  }, [texte]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <label className="flex flex-col gap-1 text-xs text-muted-foreground">
+      Ma question (elle suit dans l'adresse et le fil ; rien ne l'interprète)
+      <Input dir="auto" className="h-9 text-foreground" maxLength={QUESTION_MAX} value={texte} data-ma-question onChange={e => setTexte(e.target.value)} onBlur={() => garder(texte)} />
+    </label>
+  );
+}
+
 const enClair = (cle: string) => {
   const [relation, sens] = cle.split(":");
   return libelleDuGroupe(relation, sens as Sens, typeDeLaCle(cle));
@@ -698,7 +751,16 @@ function ListeDesRelations(p: ProprietesDeLaListe) {
           <span className="font-semibold">{groupe.libelle}</span> : {groupe.absence}.
         </p>
       ))}
-      {montres.filter(g => g.groupe.genre === "liste" && g.groupe.liste && g.groupe.liste.total > 0).map(({ groupe }) => (
+      {montres.filter(g => g.groupe.cle === GROUPE_DES_NOMS && g.groupe.formes?.total).map(({ groupe }) => (
+        <details key={groupe.cle} className="text-sm" data-categorie={groupe.cle}>
+          <summary className="cursor-pointer">
+            {groupe.libelle} : {groupe.liste!.phrase}
+          </summary>
+          <FormesRelevees formes={groupe.formes!} />
+        </details>
+      ))}
+      <FormesPrivees formes={p.spec.essaiPrive ?? []} />
+      {montres.filter(g => g.groupe.genre === "liste" && g.groupe.cle !== GROUPE_DES_NOMS && g.groupe.liste && g.groupe.liste.total > 0).map(({ groupe }) => (
         <details key={groupe.cle} className="text-sm" data-categorie={groupe.cle}>
           <summary className="cursor-pointer">
             {groupe.libelle} : {groupe.liste!.phrase}
@@ -736,7 +798,8 @@ function Categorie({ g, depliees, setDepliees, commander, dOuVientElle, ouvrirLE
         <h3 className="text-sm font-semibold" title={regle}>
           {libelle}{" "}
           <span className="font-normal text-muted-foreground">
-            ({total}
+            ({g.groupe.plafonne && "au moins "}
+            {total}
             {calculee ? ", calculé, non établi" : ""}
             {g.sansAppui > 0 && `, dont ${g.sansAppui} sans appui`})
           </span>
@@ -773,7 +836,11 @@ function LigneDeMarque({ m, commander, dOuVientElle, ouvrirLEnonce, boutons }: {
   const x = m.marque;
   const sigle = m.sigle ?? x.sigle;
   const enonce = x.type === "énoncé";
-  const details = x.details.map(d => `${d.libelle} : ${d.valeur}`).join(" · ");
+  const details = [
+    ...(x.voie ? [`voie : ${x.voie}${x.chemins?.length ? ` (${x.chemins.join(" ; ")})` : ""}`] : []),
+    ...(x.aussiSurLeTaxon ? ["aussi sur le taxon"] : []),
+    ...x.details.map(d => `${d.libelle} : ${d.valeur}`),
+  ].join(" · ");
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1" data-marque-de-l-explorateur={x.cle}>
       <SigleProvenance provenance={sigle} />

@@ -83,7 +83,11 @@ function vignette(spec: SpecRelations, lecture: LectureDesRelations, prefixe: st
 }
 
 /** Au survol : la phrase de lecture, puis ses témoins. */
-const titreDansLeGraphe = (ml: MarqueLue): string => (ml.marque.phrase && ml.appui ? `${ml.marque.phrase} — ${pluriel(ml.temoins.length, "témoin")}` : titreDeMarque(ml));
+const titreDansLeGraphe = (ml: MarqueLue): string => {
+  const { phrase, voie, chemins, aussiSurLeTaxon } = ml.marque;
+  const base = phrase && ml.appui ? `${phrase} — ${pluriel(ml.temoins.length, "témoin")}` : titreDeMarque(ml);
+  return [base, voie && `voie : ${voie}${chemins?.length ? ` (${chemins.join(" ; ")})` : ""}`, aussiSurLeTaxon && "aussi sur le taxon"].filter(Boolean).join(" — ");
+};
 
 interface Repere {
   x: number;
@@ -147,11 +151,12 @@ function corpsDuGraphe(spec: SpecRelations, lecture: LectureDesRelations, cote: 
       const corps = !p.ml.appui ? `fill:url(#${prefixe}-hachures);${styleSansAppui()}` : etabli ? `fill:${t};stroke:none` : `fill:${fond};${trait}`;
       reperes.set(p.ml.marque.cle, { x, y, ml: p.ml });
       dessus.push(
-        `<g data-marque="${echapper(p.ml.marque.cle)}"${p.ml.appui ? "" : ' data-sans-appui="1"'}>` +
+        `<g data-marque="${echapper(p.ml.marque.cle)}"${p.ml.appui ? "" : ' data-sans-appui="1"'}${p.ml.marque.voie ? ` data-voie="${p.ml.marque.voie}"` : ""}>` +
           `<title>${echapper(titreDansLeGraphe(p.ml))}</title>` +
           element("line", { x1: x0, y1: y0, x2: xb, y2: yb, class: "trait", style: `${trait};opacity:0.4;pointer-events:none` }) +
           element("circle", { cx: x, cy: y, r: Math.max(rayon, Math.min(6, (pas * rm) / 2)), class: "clic", style: "fill:transparent;stroke:none" }) +
           element("circle", { cx: x, cy: y, r: rayon, class: "marque", style: corps }) +
+          (p.ml.marque.aussiSurLeTaxon ? element("circle", { cx: x, cy: y, r: Math.max(0.4, rayon / 3), style: `fill:${fond};stroke:none`, "data-aussi-sur-le-taxon": 1 }) : "") +
           `</g>`
       );
     }
@@ -221,6 +226,7 @@ function corpsDuGraphe(spec: SpecRelations, lecture: LectureDesRelations, cote: 
   y = sigles.y;
   if (vides.length) ligne(`Au bord, hachuré : ${vides.map(g => g.groupe.absence || g.groupe.libelle).join(", ")}.`);
   for (const t of notes) ligne(t);
+  if (anneaux.some(g => g.marques.some(m => m.marque.aussiSurLeTaxon))) ligne("Un point au cœur d'une molécule : elle a aussi une ligne sur le taxon rattaché. Une trace de lecture, pas un lien.");
   for (const g of lecture.groupes) if (g.groupe.calculee && !g.dessine && g.groupe.choisi && g.groupe.total > 0) ligne(`${g.groupe.mention ?? g.groupe.libelle} — couche calculée, éteinte.`);
   if (second) {
     const dessines = Math.min(second.objets.length, OBJETS_DESSINES_DU_SECOND_SAUT);

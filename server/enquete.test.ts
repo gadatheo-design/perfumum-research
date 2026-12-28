@@ -1,6 +1,6 @@
 /** Lot X1 : le fil d'enquête en données (shared/enquete.ts) et la bascule des catégories. */
 import { describe, expect, it } from "vitest";
-import { FORMAT_DE_L_ENQUETE, couperApres, desepingler, empiler, enJson, enMarkdown, enquetePublique, enqueteVide, epingler, estEpingle, etapeChangee, lireEnquete, suivre, type Etape } from "../shared/enquete";
+import { FORMAT_DE_L_ENQUETE, couperApres, desepingler, empiler, enJson, enMarkdown, enquetePublique, enqueteVide, epingler, estEpingle, etapeChangee, lireEnquete, suivre, type Etape, questionDe } from "../shared/enquete";
 import { basculerCategorie, selectionParDefaut } from "../shared/exploration";
 
 const etape = (type: string, id: number, reste: Partial<Etape> = {}): Etape => ({ type, id, nom: `Objet ${id}`, adresse: `/plantes/${id}?rendu=graphe`, heure: "2026-12-25T10:00:00.000Z", sigles: ["B"], ...reste });
@@ -53,6 +53,16 @@ describe("Le fil d'enquête", () => {
     expect(lignes[0]).toContain("[Ombrelle \\[essai\\]](/plantes/1?rendu=graphe) — plante");
     expect(lignes[1]).toContain("sigles : B, L");
   });
+});
+
+it("la question d'une étape se lit dans son adresse, et suit dans l'export ; coupée, jamais ajoutée ailleurs", () => {
+  const e = empiler(enqueteVide(), etape("plante", 1, { adresse: `/plantes/1?rendu=graphe&q=${encodeURIComponent("Qui *nomme* cela ?")}#haut` }), etape("axe", 2, { adresse: "/axes-recherche/AX91" }));
+  expect(e.etapes.map(questionDe)).toEqual(["Qui *nomme* cela ?", null]);
+  const lignes = enMarkdown(e).split("\n").filter(l => /^\d+\. /.test(l));
+  expect(lignes[0]).toContain("question : Qui \\*nomme\\* cela ?");
+  expect(lignes[1]).not.toContain("question");
+  expect(lireEnquete(enJson(e))!.etapes.map(questionDe)).toEqual(["Qui *nomme* cela ?", null]);
+  expect(questionDe({ ...e.etapes[0], adresse: `/plantes/1?q=${"x".repeat(900)}` })).toHaveLength(200);
 });
 
 describe("L'empreinte et les étapes privées", () => {

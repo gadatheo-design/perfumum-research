@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { pluriel, telecharger } from "@/components/DessinSvg";
 import { changerLEnquete, direLesEpingles, ouvrirLeFil, useEnquete, useFilOuvert } from "@/lib/enquete";
-import { couperApres, enJson, enMarkdown, enquetePublique, enqueteVide, lireEnquete, type Enquete } from "@shared/enquete";
+import { adresseDeLaSelection, estUnCentre, relationsComparables, selectionParDefaut } from "@shared/exploration";
+import { couperApres, enJson, enMarkdown, enquetePublique, enqueteVide, lireEnquete, questionDe, type Enquete } from "@shared/enquete";
 import { libelleDUnObjet } from "@shared/objets";
 
 const heureLisible = (iso: string) => {
@@ -51,6 +52,33 @@ export function FilSurToutePage() {
         </span>
       </div>
     </div>
+  );
+}
+
+/** Deux épingles publiques, côte à côte dans l'explorateur ; des comptes, pas une figure. */
+function ComparerDeuxEpingles({ epingles, fermer }: { epingles: Enquete["epingles"]; fermer: () => void }) {
+  const [choisies, setChoisies] = useState<string[]>([]);
+  const cle = (e: { type: string; id: number | string }) => `${e.type}:${e.id}`;
+  const comparables = epingles.filter(e => !e.prive && typeof e.id === "number" && relationsComparables(e.type, e.type).length > 0);
+  if (comparables.length < 2) return null;
+  const [a, b] = choisies.flatMap(c => comparables.filter(e => cle(e) === c)).map(e => ({ type: e.type, id: Number(e.id) }));
+  const relation = a && b ? relationsComparables(a.type, b.type)[0] : undefined;
+  return (
+    <fieldset className="space-y-1 rounded-md border p-2" data-comparer-deux-epingles>
+      <legend className="text-xs font-semibold px-1">Comparer deux épingles</legend>
+      {comparables.map(e => (
+        <label key={cle(e)} className="flex items-center gap-2 text-xs">
+          <input type="checkbox" checked={choisies.includes(cle(e))} data-choisir-l-epingle={cle(e)} onChange={x => setChoisies(l => (x.target.checked ? [...l, cle(e)].slice(-2) : l.filter(c => c !== cle(e))))} />
+          {e.nom}
+        </label>
+      ))}
+      {a && b && relation && estUnCentre(a.type) && (
+        <Link href={adresseDeLaSelection({ ...selectionParDefaut({ type: a.type, id: a.id }), comparaison: { a, b, relation, suivi: null } }, true)} className="text-xs text-primary hover:underline" onClick={fermer} data-comparer-les-epingles>
+          comparer ces deux fiches
+        </Link>
+      )}
+      {a && b && !relation && <p className="text-xs text-muted-foreground">Ces deux fiches n'ont pas de relation en commun à compter.</p>}
+    </fieldset>
   );
 }
 
@@ -104,6 +132,11 @@ export function FilDEnquete() {
                     {heureLisible(e.heure)}
                     {e.sigles.length > 0 && ` · sigles ${e.sigles.join(", ")}`}
                   </p>
+                  {questionDe(e) && (
+                    <p className="text-xs italic" dir="auto" data-question-de-l-etape>
+                      {questionDe(e)}
+                    </p>
+                  )}
                   <div className="flex flex-wrap gap-2">
                     <Link href={e.adresse} className="text-xs text-primary hover:underline" onClick={() => setOuvert(false)} data-revenir={i}>
                       revenir à cette étape
@@ -137,7 +170,7 @@ export function FilDEnquete() {
                 ))}
               </ul>
             )}
-            {epingles.length > 1 && <p className="text-xs text-muted-foreground">« Comparer » s'ouvre depuis l'explorateur d'une fiche plante.</p>}
+            {epingles.length > 1 && <ComparerDeuxEpingles epingles={epingles} fermer={() => setOuvert(false)} />}
           </section>
           <div className="flex flex-wrap gap-2 border-t pt-3">
             <Button type="button" size="sm" variant="outline" disabled={vide} onClick={() => exporter("md")} data-exporter-le-fil="md">
