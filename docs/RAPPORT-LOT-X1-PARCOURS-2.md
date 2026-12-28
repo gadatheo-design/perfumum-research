@@ -4,7 +4,7 @@ Consigne du 27.12. Branche `claude/lot-x1-parcours-2`, partie de `main` (`b78ac0
 
 Ni migration, ni import, ni publication, ni écriture : le lot ne fait que lire. Rien n'a été lancé sur la vraie base. Les tests et les captures utilisent un jeu inventé (`server/test-support/x1-noms.ts`) ; rien des notes de Ted, ni aucune ligne d'un vrai jeu local, n'est dans le dépôt ou dans ce rapport.
 
-> **Doublon à trancher.** La pull request #43 (branche `claude/lot-x1-explorateur`), ouverte par une autre session, construit aussi le dossier, les noms, la recherche d'une graphie, « Ma question » et le jeu local. Les deux branches modifient les mêmes fichiers : n'en fusionner qu'une.
+> **Doublon tranché.** Une autre session avait construit en grande partie la même chose dans la pull request #43 (branche `claude/lot-x1-explorateur`). Ted garde la #44 (28.12) : la #43 ne se fusionne pas.
 
 ## Le chemin exact à essayer
 
