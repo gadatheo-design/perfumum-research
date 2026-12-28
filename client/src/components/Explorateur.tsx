@@ -24,7 +24,7 @@ import { DossierDeLaPlante } from "@/components/DossierDeLaPlante";
 import { JeuLocalPrive, LesNoms, type ActionsDesNoms } from "@/components/LesNoms";
 import { ListeDesTemoins } from "@/components/ListeDesTemoins";
 import { MaQuestion } from "@/components/MaQuestion";
-import { ChoisirUneFiche, PanneauComparer } from "@/components/PanneauComparer";
+import { ChoisirUneEpingle, ChoisirUneFiche, PanneauComparer } from "@/components/PanneauComparer";
 import { Portrait } from "@/components/PortraitCinqEchelles";
 import { SigleProvenance } from "@/components/SigleProvenance";
 import { changerLEnquete, ecouterLesEpingles, lireLEnquete, useEnquete } from "@/lib/enquete";
@@ -39,6 +39,7 @@ import {
   descriptionDuGraphe,
   dessinerFrise,
   dessinerGraphe,
+  direLaVoie,
   empreinteAfficheeDe,
   estAtteintEtabli,
   exporterSvg,
@@ -57,7 +58,6 @@ import {
 } from "@shared/dessin";
 import { empiler, epingler, estEpingle, etapeChangee, suivre, type ObjetDeLEnquete } from "@shared/enquete";
 import {
-  RELATIONS_A_COMPARER,
   RELATIONS_A_SUIVRE,
   SIGLES_DE_L_ADMINISTRATION,
   SIGLES_PAR_DEFAUT,
@@ -71,6 +71,7 @@ import {
   exporterExploration,
   lireSelection,
   nomDuFichierDExploration,
+  relationsComparables,
   rendusDe,
   selectionDArrivee,
   typeDeLaCle,
@@ -267,7 +268,8 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
   useEffect(() => changerLEnquete(e => suivre(e, ici, sigles, empreinte)), [ici.adresse, ici.nom, ici.prive, ici.adressePublique, cleDesSigles, empreinte]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     for (const x of selection.epingles) {
-      const adresse = adresseDUnObjet(x.type, x.id);
+      // L'adresse d'un axe porte son code, que l'épingle d'une adresse n'a pas.
+      const adresse = x.type === "axe" ? null : adresseDUnObjet(x.type, x.id);
       if (adresse) changerLEnquete(e => epingler(e, { ...x, nom: `${libelleDUnObjet(x.type)} ${x.id}`, adresse }));
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -410,10 +412,16 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
   const { comparaison } = selection;
   const [choixDeB, setChoixDeB] = useState(false);
   const comparer = (c: Comparaison | null, nouveauPas = false) => changer({ ...selection, comparaison: c }, nouveauPas);
-  const suivable = (o: Ouvrable): o is Ouvrable & Reference => comparaison !== null && !o.prive && (RELATIONS_A_COMPARER as readonly string[]).includes(o.type) && typeof o.id === "number";
+  const suivable = (o: Ouvrable): o is Ouvrable & Reference => comparaison !== null && !o.prive && (relationsComparables(comparaison.a.type, comparaison.b.type) as string[]).includes(o.type) && typeof o.id === "number";
   const estSuivi = (o: Ouvrable) => comparaison?.suivi?.type === o.type && comparaison.suivi.id === o.id;
   const estPlante = spec.centre.type === "plante";
-  const deLaPaire = comparaison !== null && [comparaison.a.id, comparaison.b.id].includes(spec.centre.id);
+  const reference: Reference = { type: spec.centre.type, id: spec.centre.id };
+  const deLaPaire = comparaison !== null && [comparaison.a, comparaison.b].some(x => x.type === reference.type && x.id === reference.id);
+  const comparable = relationsComparables(reference.type, reference.type).length > 0 && !spec.centre.prive;
+  const choisirB = (b: Reference) => {
+    setChoixDeB(false);
+    comparer({ a: reference, b, relation: relationsComparables(reference.type, b.type)[0], suivi: null }, true);
+  };
 
   const boutons = (o: Ouvrable) => (
     <>
@@ -440,23 +448,15 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
       <Reglages {...{ spec, selection, changer, admin, commander }} />
 
       {comparaison ? (
-        <PanneauComparer comparaison={comparaison} sigles={selection.sigles} depuis={selection.depuis} autreFiche={estPlante && !deLaPaire && !spec.centre.prive ? { type: "plante", id: spec.centre.id } : null} changer={comparer} ouvrir={ouvrir} />
+        <PanneauComparer comparaison={comparaison} sigles={selection.sigles} depuis={selection.depuis} autreFiche={comparable && !deLaPaire && relationsComparables(reference.type, comparaison.b.type).length ? reference : null} changer={comparer} ouvrir={ouvrir} />
       ) : (
-        estPlante &&
-        !spec.centre.prive && (
+        comparable && (
           <div className="space-y-2">
             <Button type="button" size="sm" variant="outline" className="h-8" aria-expanded={choixDeB} onClick={() => setChoixDeB(!choixDeB)} data-comparer-avec>
               <Scale className="h-3.5 w-3.5 mr-1" aria-hidden="true" /> Comparer avec une autre fiche
             </Button>
-            {choixDeB && (
-              <ChoisirUneFiche
-                sauf={[spec.centre.id]}
-                choisir={id => {
-                  setChoixDeB(false);
-                  comparer({ a: { type: "plante", id: spec.centre.id }, b: { type: "plante", id }, relation: "molécule", suivi: null }, true);
-                }}
-              />
-            )}
+            {choixDeB && estPlante && <ChoisirUneFiche sauf={[spec.centre.id]} choisir={id => choisirB({ type: "plante", id })} />}
+            {choixDeB && <ChoisirUneEpingle avec={reference} sauf={[reference]} choisir={choisirB} />}
           </div>
         )
       )}
@@ -765,7 +765,8 @@ function Categorie({ g, depliees, setDepliees, commander, dOuVientElle, ouvrirLE
         <h3 className="text-sm font-semibold" title={regle}>
           {libelle}{" "}
           <span className="font-normal text-muted-foreground">
-            ({total}
+            ({g.groupe.plafonne && "au moins "}
+            {total}
             {calculee ? ", calculé, non établi" : ""}
             {g.sansAppui > 0 && `, dont ${g.sansAppui} sans appui`})
           </span>
@@ -815,7 +816,7 @@ function LigneDeMarque({ m, commander, dOuVientElle, ouvrirLEnonce, boutons }: {
         <bdi dir="auto">{x.nom}</bdi>
       </button>
       <span className="text-xs text-muted-foreground min-w-0 break-words">
-        {[x.type === "plante" && x.nature !== undefined && niveauDUnePlante(x.nature), x.prive && !enonce && "non public", m.temoins.length > 0 && pluriel(m.temoins.length, "témoin"), x.aussiSurLeTaxon && "aussi sur le taxon", !m.appui && "sans appui", m.masquee && "masquée, comptée", details].filter(Boolean).join(" · ")}
+        {[x.type === "plante" && x.nature !== undefined && niveauDUnePlante(x.nature), x.prive && !enonce && "non public", m.temoins.length > 0 && pluriel(m.temoins.length, "témoin"), x.aussiSurLeTaxon && "aussi sur le taxon", direLaVoie(x), !m.appui && "sans appui", m.masquee && "masquée, comptée", details].filter(Boolean).join(" · ")}
       </span>
       <span className="ml-auto flex flex-wrap gap-1">
         {enonce && (
