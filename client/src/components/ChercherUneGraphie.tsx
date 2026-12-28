@@ -53,7 +53,7 @@ export function ChercherUneGraphie({ q, question }: { q: string | null; question
         <BoutonDuFil />
       </div>
       <form onSubmit={chercher} className="space-y-1">
-        <label htmlFor="graphie" className="text-xs text-muted-foreground">
+        <label htmlFor="graphie" className="block text-xs text-muted-foreground">
           Un nom, dans son écriture : il est cherché tel quel (casse et accents ne comptent pas pour les lettres latines)
         </label>
         <div className="flex flex-wrap gap-2">
@@ -78,7 +78,8 @@ export function ChercherUneGraphie({ q, question }: { q: string | null; question
           <p className="text-sm" role="status">
             <Graphie className="font-semibold">{data.q}</Graphie> <span className="text-xs text-muted-foreground">(écriture détectée : {direLesEcritures(data.ecritures)})</span> :{" "}
             {data.total === 0 ? (
-              <span data-aucune-fiche>{AUCUNE_FICHE}</span>
+              // Une lecture plafonnée sans résultat n'est pas une absence : elle ne le dit pas.
+              data.auMoins ? <span>rien dans les premières lignes lues, et il en reste : précisez la graphie.</span> : <span data-aucune-fiche>{AUCUNE_FICHE}</span>
             ) : (
               <span data-total-des-resultats>
                 {data.auMoins && "au moins "}

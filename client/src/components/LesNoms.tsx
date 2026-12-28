@@ -38,7 +38,7 @@ export function LesNoms({ formes, total, jeuLocal, voirLePassage, surCettePage, 
             <Graphie className="font-medium">{f.graphie}</Graphie>
             <span className="text-xs text-muted-foreground min-w-0">
               écriture détectée : <span data-ecriture>{direLesEcritures(f.ecritures)}</span> · langue : <span data-langue>{f.langue}</span> · source : <span data-source>{f.source.libelle}</span>
-              {f.source.objet.type === "énoncé" && ` ${f.source.objet.nom}`} · <span data-statut>{f.statut}</span>
+              {f.source.objet.type === "énoncé" && ` ${f.source.objet.nom}`} · statut : <span data-statut>{f.statut}</span>
             </span>
             <span className="ml-auto flex flex-wrap gap-1">
               {surCettePage(f.source.objet) ? (

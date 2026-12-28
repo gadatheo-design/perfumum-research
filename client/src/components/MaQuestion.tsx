@@ -31,7 +31,7 @@ export function MaQuestion({ question, changer }: { question: string | null; cha
   }, [texte]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="text-xs text-muted-foreground">
+      <label htmlFor={id} className="block text-xs text-muted-foreground">
         Ma question (elle reste dans l'adresse et vous suit ; rien ne l'interprète)
       </label>
       <Input id={id} dir="auto" className="h-9 max-w-2xl" maxLength={QUESTION_MAX} value={texte} placeholder="Ce que je cherche…" data-ma-question onChange={e => setTexte(e.target.value)} onBlur={() => garder(texte)} onKeyDown={e => e.key === "Enter" && garder(texte)} />
