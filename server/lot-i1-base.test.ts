@@ -15,8 +15,6 @@ import { empreinteDuTexte } from "./sources/paquet";
 import { createAdminContext, createPublicContext } from "./test-support/appel-procedures";
 // @ts-expect-error module JavaScript sans types
 import { executer } from "../deploy/sources/s1-publier-enonces.mjs";
-// @ts-expect-error module JavaScript sans types
-import { migrationPourLeServeur } from "../deploy/test-db/adapter-migration.mjs";
 
 const J = "loti1";
 const ORIGINE = `paquet inventé ${J}`;
@@ -210,7 +208,7 @@ describe("la migration et son retour, dans une base jetable", () => {
           // TiDB joue le fichier tel quel ; sur MySQL, « IF [NOT] EXISTS » est retiré et l'erreur qu'il tait est tue.
           if (tidb) await conn.query(instruction);
           else
-            await conn.query(migrationPourLeServeur(instruction, version).replace(/ IF EXISTS/g, "")).catch(e => {
+            await conn.query(instruction.replace(/ IF (?:NOT )?EXISTS/g, "")).catch(e => {
               if (!DEJA_FAIT.has(e.code)) throw e;
             });
         }
