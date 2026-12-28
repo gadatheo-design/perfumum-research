@@ -254,6 +254,26 @@ Pour essayer une branche sur les vraies données sans toucher au site (lot X1), 
 3. **Les variables.** Celles du site, sauf `DATABASE_URL` (le compte en lecture), `PUBLIC_BASE_URL` (l'adresse du second service), `JWT_SECRET` (une valeur nouvelle), et en plus `SITE_LECTURE_SEULE` à `1`. Ne copiez pas `LITTERATURE_FILE_AUTO`.
 4. **Contrôle.** Un bandeau « Site d'essai — données réelles en lecture seule » est en haut de chaque page. Enregistrer quoi que ce soit répond « Site d'essai en lecture seule ».
 
+5. **Un jeu de formes privé (facultatif, lot X1, parcours 2).** Dans le service d'essai, « Environment » puis « Secret Files » : ajoutez un fichier, par exemple `formes.json`, au format `perfumum-formes/1` (une liste d'objets). Render le sert sous `/etc/secrets/formes.json` ; donnez ce chemin à `JEU_LOCAL_PRIVE`. Le bandeau dit alors « + jeu local privé ». Au démarrage, le journal dit combien de formes sont lues, ou que le fichier est absent ou illisible ; le site démarre dans tous les cas. **Toute personne qui ouvre le site d'essai voit ces formes** : gardez `SITE_ACCESS_PASSWORD`. Ne posez jamais cette variable sur le site public, et ne versionnez pas le fichier.
+
+   Un objet, valeurs inventées ; seule `graphie` est obligatoire, `cible.type` vaut `plante`, `molécule` ou `énoncé` :
+
+   ```json
+   [
+     {
+       "graphie": "虛構木香",
+       "ecriture": "han",
+       "langue": "chinois classique",
+       "translitteration": "xūgòu mùxiāng",
+       "sens": "bois inventé",
+       "traduction": { "texte": "le bois inventé", "auteur": "essai", "statut": "de travail" },
+       "source": { "type": "livre", "reference": "Livre inventé", "lieu": "Ville inventée", "periode": "XIe siècle" },
+       "cible": { "type": "plante", "id": 1 },
+       "statut": "proposée"
+     }
+   ]
+   ```
+
 La connexion administrateur marche si ce compte s'est déjà connecté une fois au vrai site. Une fois l'essai fini, supprimez le service et le compte de base. Ne posez jamais `SITE_LECTURE_SEULE` sur le site public.
 
 ---

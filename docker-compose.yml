@@ -74,6 +74,8 @@ services:
       SITE_ACCESS_PASSWORD: ${SITE_ACCESS_PASSWORD:-}
       # Site d'essai en lecture seule (lot X1, server/_core/lectureSeule.ts) : "1", ou vide.
       SITE_LECTURE_SEULE: ${SITE_LECTURE_SEULE:-}
+      # Jeu de formes privé du site d'essai (lot X1, server/_core/jeuLocal.ts) : un chemin dans le conteneur, ou vide.
+      JEU_LOCAL_PRIVE: ${JEU_LOCAL_PRIVE:-}
       # Caddy est le seul chemin vers l'application : on lui fait confiance
       # pour l'adresse du visiteur (limites de débit et d'essais par IP).
       TRUST_PROXY: ${TRUST_PROXY:-1}
