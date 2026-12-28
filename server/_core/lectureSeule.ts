@@ -12,7 +12,10 @@ export const META_LECTURE_SEULE = "perfumum-lecture-seule";
 
 export const siteEnLectureSeule = (): boolean => process.env.SITE_LECTURE_SEULE === "1";
 
+/** Le bandeau dit aussi qu'un jeu local privé est chargé (lot X1, parcours 2). */
+export const texteDuBandeau = (): string => `${BANDEAU_LECTURE_SEULE}${process.env.JEU_LOCAL_PRIVE?.trim() ? " + jeu local privé" : ""}`;
+
 /** La page HTML du site, avec la balise que le bandeau lit ; inchangée sans la variable. */
 export function pageAvecBandeau(html: string): string {
-  return siteEnLectureSeule() ? html.replace("</head>", `  <meta name="${META_LECTURE_SEULE}" content="${BANDEAU_LECTURE_SEULE}" />\n  </head>`) : html;
+  return siteEnLectureSeule() ? html.replace("</head>", `  <meta name="${META_LECTURE_SEULE}" content="${texteDuBandeau()}" />\n  </head>`) : html;
 }
