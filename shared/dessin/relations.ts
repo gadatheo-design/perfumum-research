@@ -26,6 +26,7 @@ export const OBJETS_DU_SECOND_SAUT_MAX = 400;
 export interface GroupeBrutDeRelations extends GroupeBrut {
   echelle: Echelle | null;
   temoins?: true;
+  plafonne?: boolean;
 }
 
 export interface EntreeDesRelations {
@@ -54,7 +55,7 @@ export function assemblerRelations(e: EntreeDesRelations): SpecRelations {
   const groupes = filtrerLesGroupes(e.groupes, e.garder).map((gb): GroupeDeRelations => {
     const choisi = !e.categories.length || e.categories.includes(gb.cle);
     const g = assemblerGroupe(gb, e.articles, lignes, choisi ? offset : 0, choisi ? limite : 0);
-    return { ...g, nextOffset: choisi ? g.nextOffset : null, echelle: gb.echelle, choisi, ...(gb.temoins ? { temoins: true as const } : {}) };
+    return { ...g, nextOffset: choisi ? g.nextOffset : null, echelle: gb.echelle, choisi, ...(gb.temoins ? { temoins: true as const } : {}), ...(gb.plafonne ? { plafonne: true as const } : {}) };
   });
   const quiTraitent = new Set(e.groupes.filter(g => g.temoins).map(g => g.cle));
   return {

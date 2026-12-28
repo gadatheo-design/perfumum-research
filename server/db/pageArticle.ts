@@ -18,6 +18,8 @@
  */
 import type { PoolConnection } from "mysql2/promise";
 import { withMysqlConnection } from "./mysqlPool";
+import { axesDUnArticle } from "./axesDUnArticle";
+import { comparerNaturel } from "../../shared/ordreNaturel";
 import { sqlInt } from "./sqlInt";
 import { normalizeDoi } from "../_core/openalex";
 import { LONGUEUR_MAX_RESUME, licenceLibre, unePhrase } from "../litterature/affichage";
@@ -225,15 +227,11 @@ export async function pageDeLArticle(o: OptionsPageArticle): Promise<PageDArticl
     };
     const traite = [...comptes.values()].sort((a, c) => rangType(a.type) - rangType(c.type) || RANG_DE_PROVENANCE.indexOf(a.sigle) - RANG_DE_PROVENANCE.indexOf(c.sigle));
 
-    // Ses axes.
-    const axes = (
-      await lignes(
-        conn,
-        `SELECT a.id, a.axis_code, a.name FROM bibliography_axis_links l JOIN thematic_axes a ON a.id = l.axis_id
-          WHERE l.bibliography_id = ? ORDER BY a.name, a.id`,
-        [o.id]
-      )
-    ).map(r => ({ id: Number(r.id), code: texte(r.axis_code), nom: texte(r.name), adresse: `/axes-recherche/${encodeURIComponent(texte(r.axis_code))}` }));
+    // Ses axes, par lien direct ; un identifiant qui n'est que celui d'un thème garde son nom de thème.
+    const ranges = await axesDUnArticle(conn, o.id, { directs: true });
+    const axes = [...ranges.axes.filter(a => a.voie === "direct"), ...ranges.themes]
+      .sort((a, b) => comparerNaturel(a.nom, b.nom) || a.id - b.id)
+      .map(({ id, code, nom }) => ({ id, code, nom, adresse: `/axes-recherche/${encodeURIComponent(code)}` }));
 
     // Ses citations, dans le sens de la vue : « is_cited_by » se lit à l'envers.
     let cite = 0;

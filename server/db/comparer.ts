@@ -17,7 +17,7 @@ import { sourcesDesLignes, sourcesDistinctes, type LigneASourcer } from "./sourc
 import { lireLeCentre, type Lu, type OptionsSousGraphe } from "./sousGraphe";
 import { comparer, etatDUnCote, type ComparaisonRendue, type CoteLu, type ObjetLu, type SuiviCompare } from "../../shared/comparer";
 import { GROUPE_DES_ENONCES, plusFort } from "../../shared/dessin/etat";
-import { designe, type Reference, type RelationAComparer, type TypeComparable } from "../../shared/exploration";
+import { type Reference, type RelationAComparer, type TypeComparable } from "../../shared/exploration";
 import { adresseDUnObjet } from "../../shared/objets";
 import type { Provenance } from "../../shared/provenance";
 
@@ -104,7 +104,7 @@ async function nomDuSuivi(conn: PoolConnection, s: Reference, regard: Regard): P
 async function objetsRelies(conn: PoolConnection, lu: Lu, relation: RelationAComparer, sigles: Set<Provenance>, regard: Regard): Promise<Pick<CoteLu, "objets" | "incomplet">> {
   const parId = new Map<number, { nom: string; adresse: string | null; lignes: LigneASourcer[] }>();
   const poser = (id: number, nom: string, adresse: string | null, l: LigneASourcer) => (parId.get(id) ?? parId.set(id, { nom, adresse, lignes: [] }).get(id)!).lignes.push(l);
-  const lus = (cles: readonly string[]) => lu.groupes.filter(g => cles.some(c => designe(c, g.cle)));
+  const lus = (cles: readonly string[]) => lu.groupes.filter(g => cles.includes(g.cle));
   // L'appui d'un énoncé sur un article (N) suit la règle du lot S1, pas les sigles cochés.
   const garde = (l: LigneASourcer) => sigles.has(l.provenance) || l.table === "enonce_entree_liens";
   const siens = lus(GROUPES[lu.centre.type as TypeComparable][relation] ?? (relation === "article" ? [TRAITENT, ...COUPLES] : []));

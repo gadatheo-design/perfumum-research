@@ -43,6 +43,8 @@ export interface NiveauDuDossier {
 export interface Dossier {
   niveaux: NiveauDuDossier[];
   noms: GroupeDeRelationsLu | null;
+  /** Les fiches peut-être équivalentes (calculé, D) : seulement quand la couche est allumée. */
+  equivalentes: GroupeDuDossier | null;
   /** Ce que le dossier ne range pas (terroirs, recettes…) : la liste le montre. */
   ailleurs: Array<{ cle: string; libelle: string; total: number }>;
 }
@@ -51,6 +53,7 @@ const detail = (m: MarqueDeRelation, cle: string) => m.details.find(d => d.cle =
 
 const PREPARATIONS = "issue_de:entrant:matière";
 const MOLECULES = "contient:sortant:molécule";
+const EQUIVALENTES = "fiches_equivalentes";
 const NIVEAUX: ReadonlyArray<{ cle: NiveauDuDossier["cle"]; titre: string; groupes: readonly string[]; par?: (m: MarqueLue) => string }> = [
   { cle: "taxon", titre: "Le taxon et ses matières", groupes: ["matiere_de:sortant:plante", "variete_de:sortant:plante", "matiere_de:entrant:plante", "variete_de:entrant:plante"] },
   { cle: "préparations", titre: "Les préparations, par catégorie", groupes: [PREPARATIONS], par: m => detail(m.marque, "categorie") ?? SANS_CATEGORIE },
@@ -88,10 +91,11 @@ function ranger(g: GroupeDeRelationsLu, par?: (m: MarqueLue) => string): GroupeD
 export function rangerLeDossier(groupes: GroupeDeRelationsLu[]): Dossier {
   const montres = groupes.filter(g => g.groupe.choisi && g.dessine);
   const parCle = new Map(montres.map(g => [g.groupe.cle, g]));
-  const ranges = new Set<string>([...NIVEAUX.flatMap(n => n.groupes), GROUPE_DES_NOMS]);
+  const ranges = new Set<string>([...NIVEAUX.flatMap(n => n.groupes), GROUPE_DES_NOMS, EQUIVALENTES]);
   return {
     niveaux: NIVEAUX.map(n => ({ cle: n.cle, titre: n.titre, groupes: n.groupes.flatMap(cle => (parCle.has(cle) ? [ranger(parCle.get(cle)!, n.par)] : [])) })),
     noms: parCle.get(GROUPE_DES_NOMS) ?? null,
+    equivalentes: parCle.has(EQUIVALENTES) ? ranger(parCle.get(EQUIVALENTES)!) : null,
     ailleurs: montres
       .filter(g => !ranges.has(g.groupe.cle))
       .map(g => ({ cle: g.groupe.cle, libelle: g.groupe.libelle, total: g.groupe.genre === "liste" ? (g.groupe.liste?.total ?? 0) : g.groupe.total }))

@@ -36,6 +36,12 @@ export interface SourceDeLigne {
   texte: string;
 }
 
+/** Par où un axe ou un thème est relié : un lien direct, un thème qui l'emporte, un calcul. */
+export type Voie = "direct" | "thème" | "calculé";
+
+/** « voie : thème (par le thème Z1 ; par le thème Z2) » ; vide sans voie. */
+export const direLaVoie = (m: { voie?: Voie; chemins?: string[] }): string => (m.voie ? `voie : ${m.voie}${m.chemins?.length ? ` (${m.chemins.join(" ; ")})` : ""}` : "");
+
 export interface Marque {
   /** Unique dans la spécification : « <groupe>|<type>:<id> ». */
   cle: string;
@@ -64,6 +70,9 @@ export interface Marque {
   aussiSurLeTaxon?: true;
   /** Lot X1, administration seulement : l'objet n'est pas public. */
   prive?: true;
+  /** Lot X1 : pour un axe ou un thème, la voie la plus directe, et tous ses chemins en toutes lettres. */
+  voie?: Voie;
+  chemins?: string[];
   /** L'objet est-il relié à la fiche ouverte dans la vue relations (volet « pourquoi ce lien ? ») ? */
   dansLaVue: boolean;
 }
@@ -163,6 +172,8 @@ export interface MarqueDeRelation extends Marque {
 
 export interface GroupeDeRelations extends Groupe {
   marques: MarqueDeRelation[];
+  /** La lecture elle-même a été tronquée : son total se dit « au moins N ». La pagination n'est pas un plafond. */
+  plafonne?: true;
   /** L'échelle qui le teinte ; null : le neutre du thème. */
   echelle: Echelle | null;
   /** Faux : la catégorie n'est pas dans la sélection ; ses comptes sont là, pas ses marques. */
