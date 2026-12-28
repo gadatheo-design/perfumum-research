@@ -4,6 +4,7 @@
  * et ne porte aucun score : des lignes, des témoins, des sigles.
  */
 import type { Provenance } from "../provenance";
+import type { Forme, FormePrivee } from "../formes";
 import type { Echelle } from "./teintes";
 
 /** Un détail de marque, lu par liste blanche et déjà présenté (texte coupé à 300 caractères). */
@@ -59,6 +60,8 @@ export interface Marque {
   sources?: SourceDeLigne[];
   /** Lot X1 : pour une fiche plante, plants.nature telle quelle (null : non précisée). */
   nature?: string | null;
+  /** Parcours 2 : pour une molécule d'une fiche rattachée, le taxon la porte aussi. Une trace de lecture, pas un lien. */
+  aussiSurLeTaxon?: true;
   /** Lot X1, administration seulement : l'objet n'est pas public. */
   prive?: true;
   /** L'objet est-il relié à la fiche ouverte dans la vue relations (volet « pourquoi ce lien ? ») ? */
@@ -92,6 +95,8 @@ export interface Groupe {
   /** Pour une couche calculée : ce qu'elle compte, en une phrase (« 3 recettes nomment cette plante dans leur texte (calculé) »). */
   mention?: string;
   liste?: ListeDuGroupe;
+  /** Parcours 2, groupe « noms » : une ligne par forme relevée. */
+  formes?: Forme[];
 }
 
 export interface Couronne {
@@ -213,6 +218,8 @@ export interface SpecRelations {
     prive?: true;
   };
   groupes: GroupeDeRelations[];
+  /** Parcours 2 : les formes du jeu local privé qui visent ce centre ; ni comptées, ni exportées. */
+  jeuLocal?: FormePrivee[];
   second?: SecondSaut;
   temoins: TemoinDuPortrait[];
   lignes: LigneDessinee[];

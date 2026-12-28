@@ -9,6 +9,7 @@
  */
 import { STATUT_DE_PROVENANCE, estEtabli, type Provenance } from "../provenance";
 import { comparerNaturel } from "../ordreNaturel";
+import type { Forme } from "../formes";
 import { plusFort } from "./etat";
 import { cleDeMarque, type Couronne, type DetailDeMarque, type Groupe, type LigneDessinee, type ListeDuGroupe, type MarqueDeRelation, type SpecPortrait, type TemoinDuPortrait } from "./spec";
 import type { Echelle } from "./teintes";
@@ -37,6 +38,7 @@ export interface MarqueBrute {
   rang?: number;
   /** Lot X1 : l'objet de la phrase de lecture, quand ce n'est pas la fiche ouverte (un couple). */
   objetDeLaPhrase?: string;
+  aussiSurLeTaxon?: true;
 }
 
 export interface GroupeBrut {
@@ -50,6 +52,7 @@ export interface GroupeBrut {
   /** Pour une couche calculée : la phrase, selon son total. */
   mention?: (total: number) => string;
   liste?: ListeDuGroupe;
+  formes?: Forme[];
 }
 
 export interface CouronneBrute {
@@ -103,6 +106,7 @@ export function assemblerGroupe(gb: GroupeBrut, articles: ArticlesConnus, lignes
         dansLaVue: mb.dansLaVue,
       };
       if (mb.echelle !== undefined) marque.echelle = mb.echelle;
+      if (mb.aussiSurLeTaxon) marque.aussiSurLeTaxon = true;
       return { marque, brute: mb };
     });
   toutes.sort((a, b) => (a.brute.rang ?? 0) - (b.brute.rang ?? 0) || b.marque.temoins.length - a.marque.temoins.length || comparerNaturel(a.marque.nom, b.marque.nom) || String(a.marque.id).localeCompare(String(b.marque.id), "fr", { numeric: true }));
@@ -129,6 +133,7 @@ export function assemblerGroupe(gb: GroupeBrut, articles: ArticlesConnus, lignes
     if (gb.mention) g.mention = gb.mention(toutes.length);
   }
   if (gb.liste) g.liste = gb.liste;
+  if (gb.formes) g.formes = gb.formes;
   return g;
 }
 
