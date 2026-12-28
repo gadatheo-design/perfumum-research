@@ -54,6 +54,7 @@ export const DB_DEPENDENT_TESTS = [
   "server/forceGraph.test.ts",
   "server/garde-admin.test.ts",
   "server/explorateur-garde-fou.test.ts",
+  "server/explorateur-noms-garde-fou.test.ts",
   "server/geographic-origins.test.ts",
   "server/geographic-zones.test.ts",
   "server/ghost-variety-links.test.ts",
