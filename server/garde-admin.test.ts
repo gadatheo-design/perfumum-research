@@ -38,6 +38,7 @@ import { startStandaloneSite, type StandaloneSite } from "./test-support/site-au
 const root = path.resolve(import.meta.dirname, "..");
 const artefacts = process.env.GARDE_FOU_ARTEFACTS ? path.resolve(process.env.GARDE_FOU_ARTEFACTS) : null;
 const CONCURRENCY = 4;
+const ACCES_RESERVE = '[data-testid="acces-reserve"]';
 /** La garde lit la session : `auth.me` rend le compte du visiteur, ou rien. */
 const SESSION_READ = "auth.me";
 /** La page de connexion du mode autonome (lot E, étape 5 : `/login` jusque-là). */
@@ -113,7 +114,10 @@ function within<T>(ms: number, work: Promise<T>): Promise<T> {
   ]).finally(() => clearTimeout(timer));
 }
 
-async function visit(context: BrowserContext, route: string, expectLogin = false, ralenti = 1): Promise<Visit> {
+/** L'écran que la garde doit montrer : attendu avant d'être cherché, sinon une machine lente fait échouer le test. */
+type EcranAttendu = "connexion" | "réservé";
+
+async function visit(context: BrowserContext, route: string, attendu?: EcranAttendu, ralenti = 1): Promise<Visit> {
   const address = exampleAddress(route);
   const page = await context.newPage();
   if (ralenti > 1) await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: ralenti });
@@ -145,19 +149,21 @@ async function visit(context: BrowserContext, route: string, expectLogin = false
   });
   try {
     await page.goto(`${site.baseUrl}${address}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
-    if (expectLogin) await page.waitForURL(url => url.pathname === CONNEXION, { timeout: 8_000 }).catch(() => undefined);
+    if (attendu === "connexion") await page.waitForURL(url => url.pathname === CONNEXION, { timeout: 8_000 }).catch(() => undefined);
+    // Une page ouverte à tort ne montre jamais cet écran : l'attente expire, et le compte plus bas vaut 0.
+    if (attendu === "réservé") await page.locator(ACCES_RESERVE).waitFor({ timeout: 15_000 }).catch(() => undefined);
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
     await page.waitForTimeout(300);
     await Promise.all(pending);
     const final = new URL(page.url());
-    const reserved = (await within(10_000, page.locator('[data-testid="acces-reserve"]').count())) > 0;
+    const reserved = (await within(10_000, page.locator(ACCES_RESERVE).count())) > 0;
     return { route, address, finalAddress: `${final.pathname}${final.search}`, reserved, calls };
   } finally {
     await within(5_000, page.close()).catch(() => undefined);
   }
 }
 
-async function visitAll(context: BrowserContext, routes: string[], expectLogin = false): Promise<Visit[]> {
+async function visitAll(context: BrowserContext, routes: string[], attendu?: EcranAttendu): Promise<Visit[]> {
   const results: Visit[] = new Array(routes.length);
   let next = 0;
   await Promise.all(
@@ -165,7 +171,7 @@ async function visitAll(context: BrowserContext, routes: string[], expectLogin =
       for (;;) {
         const index = next++;
         if (index >= routes.length) return;
-        results[index] = await visit(context, routes[index], expectLogin);
+        results[index] = await visit(context, routes[index], attendu);
       }
     })
   );
@@ -222,7 +228,7 @@ describe("garde des pages d'administration", () => {
       // Seuls appels permis : la lecture de la session par la garde, et ce
       // que la page de connexion appelle elle-même.
       const baseline = new Set([SESSION_READ, ...Object.keys((await visit(anonymous, CONNEXION)).calls)]);
-      const visits = await visitAll(anonymous, adminRoutes, true);
+      const visits = await visitAll(anonymous, adminRoutes, "connexion");
       const notRedirected: string[] = [];
       const withData: string[] = [];
       for (const result of visits) {
@@ -254,7 +260,7 @@ describe("garde des pages d'administration", () => {
     "avec une session sans rôle administrateur, chaque page /admin affiche « Accès réservé »",
     async () => {
       const baseline = new Set([SESSION_READ, ...Object.keys((await visit(ordinary, CONNEXION)).calls)]);
-      const visits = await visitAll(ordinary, adminRoutes);
+      const visits = await visitAll(ordinary, adminRoutes, "réservé");
       const open: string[] = [];
       const withData: string[] = [];
       for (const result of visits) {
@@ -276,7 +282,7 @@ describe("garde des pages d'administration", () => {
     "sur une machine lente, l'écran « Accès réservé » est attendu avant d'être compté",
     async () => {
       // Processeur ralenti vingt fois : le réseau est calme avant même la lecture de la session.
-      const result = await visit(ordinary, "/admin/wikidata-sync", false, 20);
+      const result = await visit(ordinary, "/admin/wikidata-sync", "réservé", 20);
       expect(result.reserved).toBe(true);
       expect(Object.keys(result.calls)).toEqual([SESSION_READ]);
     },
