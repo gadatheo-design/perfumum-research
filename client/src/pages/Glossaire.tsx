@@ -1,6 +1,9 @@
 import { useState, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
+import { Link } from "wouter";
 import { trpc } from "../lib/trpc";
+import { ADRESSE_EXPORT_VOCABULAIRE, LICENCE_DU_VOCABULAIRE, adresseDuConcept } from "@shared/concepts";
+import { compterParCategorie, nomDeCategorie } from "@/lib/categoriesDuGlossaire";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -24,17 +27,8 @@ const REAL_CATEGORY_COLORS: Record<string, string> = {
   outil: "bg-cyan-100 text-cyan-800 border-cyan-200 dark:bg-cyan-900/30 dark:text-cyan-300 dark:border-cyan-800",
 };
 
-const REAL_CATEGORY_LABELS: Record<string, string> = {
-  technique: "Technique",
-  concept_perfumum: "Concept PERFUMUM",
-  "matière_première": "Matière première",
-  concept: "Concept",
-  caractère_olfactif: "Caractère olfactif",
-  composition: "Composition",
-  classification: "Classification",
-  "méthode": "Méthode",
-  outil: "Outil",
-};
+/** Un terme de la page : un concept du vocabulaire (lot V1), ou une ligne du glossaire d'avant. */
+type Terme = { id: string; cle: string | null; term: string; definition: string | null; category: string | null; synonymes: string[]; context: string | null };
 
 const ALPHABET_LETTERS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"];
 
@@ -44,21 +38,21 @@ export function Glossaire() {
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
   const letterRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  const { data: allTerms = [], isLoading } = trpc.glossary.list.useQuery();
+  // Lot V1 : le vocabulaire dès qu'un concept est publié ; le glossaire d'avant sinon.
+  const vocabulaire = trpc.glossary.concepts.useQuery();
+  const estLeVocabulaire = !!vocabulaire.data?.length;
+  const ancien = trpc.glossary.list.useQuery(undefined, { enabled: !vocabulaire.isLoading && !estLeVocabulaire });
+  const isLoading = vocabulaire.isLoading || (!estLeVocabulaire && ancien.isLoading);
+  const allTerms = useMemo<Terme[]>(
+    () =>
+      vocabulaire.data?.length
+        ? vocabulaire.data.map((c) => ({ id: c.cle, cle: c.cle, term: c.terme, definition: c.definition, category: c.categorie, synonymes: c.synonymes, context: c.note }))
+        : (ancien.data ?? []).map((t) => ({ id: String(t.id), cle: null, term: t.term, definition: t.definition, category: t.category, synonymes: [], context: t.context })),
+    [vocabulaire.data, ancien.data]
+  );
 
-  // Categories for filter — aligned with actual DB values
-  const categories = [
-    { value: "all", label: "Toutes les catégories" },
-    { value: "technique", label: "Technique" },
-    { value: "concept_perfumum", label: "Concept PERFUMUM" },
-    { value: "matière_première", label: "Matière première" },
-    { value: "concept", label: "Concept" },
-    { value: "caractère_olfactif", label: "Caractère olfactif" },
-    { value: "composition", label: "Composition" },
-    { value: "classification", label: "Classification" },
-    { value: "méthode", label: "Méthode" },
-    { value: "outil", label: "Outil" },
-  ];
+  // Les filtres viennent des termes : une catégorie sans terme n'est pas proposée.
+  const categories = useMemo(() => compterParCategorie(allTerms), [allTerms]);
 
   // Filter terms
   const filteredTerms = useMemo(() => {
@@ -83,6 +77,7 @@ export function Glossaire() {
       terms = terms.filter(
         (term) =>
           term.term.toLowerCase().includes(query) ||
+          term.synonymes.some((s) => s.toLowerCase().includes(query)) ||
           term.definition?.toLowerCase().includes(query)
       );
     }
@@ -118,29 +113,17 @@ export function Glossaire() {
     }
   };
 
-  // Calculate stats by category
-  const categoryStats = useMemo(() => {
-    const stats: Record<string, number> = {};
-    allTerms?.forEach((term) => {
-      stats[term.category] = (stats[term.category] || 0) + 1;
-    });
-    return stats;
-  }, [allTerms]);
+  const getCategoryColor = (category: string | null) =>
+    REAL_CATEGORY_COLORS[category ?? ""] || "bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-300";
 
-  const getCategoryColor = (category: string) =>
-    REAL_CATEGORY_COLORS[category] || "bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-300";
-
-  const getCategoryLabel = (category: string) =>
-    REAL_CATEGORY_LABELS[category] || category;
-
-  const getCategoryIcon = (category: string) => {
+  const getCategoryIcon = (category: string | null) => {
     const icons: Record<string, React.ReactNode> = {
       technique: <FlaskConical className="w-4 h-4" />,
       concept_perfumum: <Sparkles className="w-4 h-4" />,
       concept: <BookMarked className="w-4 h-4" />,
       "méthode": <Layers className="w-4 h-4" />,
     };
-    return icons[category] || null;
+    return icons[category ?? ""] || null;
   };
 
   if (isLoading) {
@@ -201,17 +184,15 @@ export function Glossaire() {
                   <div className="text-xs text-muted-foreground">Termes définis</div>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-3 border border-border/50">
-                  <div className="text-2xl font-bold text-foreground">{Object.keys(categoryStats).length}</div>
+                  <div className="text-2xl font-bold text-foreground">{categories.length}</div>
                   <div className="text-xs text-muted-foreground">Catégories</div>
                 </div>
-                <div className="bg-muted/50 rounded-lg p-3 border border-border/50">
-                  <div className="text-2xl font-bold text-foreground">{categoryStats.technique || 0}</div>
-                  <div className="text-xs text-muted-foreground">Techniques</div>
-                </div>
-                <div className="bg-muted/50 rounded-lg p-3 border border-border/50">
-                  <div className="text-2xl font-bold text-foreground">{categoryStats.concept_perfumum || 0}</div>
-                  <div className="text-xs text-muted-foreground">Concepts PERFUMUM</div>
-                </div>
+                {categories.slice(0, 2).map((c) => (
+                  <div key={c.categorie} className="bg-muted/50 rounded-lg p-3 border border-border/50">
+                    <div className="text-2xl font-bold text-foreground">{c.nombre}</div>
+                    <div className="text-xs text-muted-foreground">{c.nom}</div>
+                  </div>
+                ))}
               </div>
             </motion.div>
           </div>
@@ -237,7 +218,7 @@ export function Glossaire() {
               <FilterSelect
                 value={selectedCategory}
                 onChange={setSelectedCategory}
-                options={categories.slice(1)}
+                options={categories.map((c) => ({ value: c.categorie, label: `${c.nom} (${c.nombre})` }))}
                 placeholder="Catégorie"
               />
             </div>
@@ -300,7 +281,7 @@ export function Glossaire() {
             </span>
             {selectedCategory !== "all" && (
               <Badge variant="secondary" className="cursor-pointer" onClick={() => setSelectedCategory("all")}>
-                {getCategoryLabel(selectedCategory)} ✕
+                {nomDeCategorie(selectedCategory)} ✕
               </Badge>
             )}
           </motion.div>
@@ -337,6 +318,7 @@ export function Glossaire() {
                     {groupedByLetter[letter].map((term, index) => (
                       <motion.div
                         key={term.id}
+                        data-terme={term.id}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.03 }}
@@ -347,14 +329,19 @@ export function Glossaire() {
                               <div className="flex-1">
                                 <CardTitle className="text-xl mb-2 flex items-center gap-2 group-hover:text-primary transition-colors">
                                   {getCategoryIcon(term.category)}
-                                  {term.term}
+                                  {term.cle ? (
+                                    <Link href={adresseDuConcept(term.cle)} className="min-w-0 break-words hover:underline">
+                                      {term.term}
+                                    </Link>
+                                  ) : (
+                                    term.term
+                                  )}
                                 </CardTitle>
-                                <Badge
-                                  variant="outline"
-                                  className={getCategoryColor(term.category)}
-                                >
-                                  {getCategoryLabel(term.category)}
-                                </Badge>
+                                {term.category && (
+                                  <Badge variant="outline" className={getCategoryColor(term.category)}>
+                                    {nomDeCategorie(term.category)}
+                                  </Badge>
+                                )}
                               </div>
                             </div>
                           </CardHeader>
@@ -365,6 +352,9 @@ export function Glossaire() {
                               </h3>
                               <p className="text-foreground leading-relaxed">{term.definition}</p>
                             </div>
+                            {term.synonymes.length > 0 && (
+                              <p className="text-sm text-muted-foreground">Aussi : {term.synonymes.join(", ")}</p>
+                            )}
                             {term.context && (
                               <p className="text-xs text-muted-foreground italic border-l-2 border-primary/20 pl-2">
                                 {term.context}
@@ -378,6 +368,19 @@ export function Glossaire() {
                 </section>
               ))}
             </div>
+          )}
+
+          {estLeVocabulaire && (
+            <p className="mt-10 text-sm text-muted-foreground" data-licence>
+              Vocabulaire de PERFUMUM sous licence{" "}
+              <a href={LICENCE_DU_VOCABULAIRE.page} target="_blank" rel="noopener noreferrer license" className="underline underline-offset-2">
+                {LICENCE_DU_VOCABULAIRE.nom}
+              </a>
+              .{" "}
+              <a href={ADRESSE_EXPORT_VOCABULAIRE} download className="underline underline-offset-2">
+                Télécharger en SKOS (Turtle)
+              </a>
+            </p>
           )}
 
           {/* Navigation vers pages connexes */}

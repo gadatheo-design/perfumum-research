@@ -1,3 +1,4 @@
+import { adresseDuConcept } from "@shared/concepts";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
@@ -35,6 +36,8 @@ import { cn } from "@/lib/utils";
 interface SearchResult {
   id: number | string;
   type: "molecule" | "recette" | "glossaire" | "plante" | "accord";
+  /** Lot V1 : la clé d'un concept du vocabulaire. */
+  cle?: string;
   name: string;
   description?: string;
   family?: string;
@@ -467,6 +470,7 @@ export function SmartSearch({
         allResults.push({
           id: term.id,
           type: "glossaire",
+          cle: term.metadata?.cle,
           name: term.name,
           description: term.description?.substring(0, 100),
           relevanceScore: term.relevanceScore,
@@ -544,7 +548,7 @@ export function SmartSearch({
       const routes: Record<string, string> = {
         molecule: `/molecules/${result.id}`,
         recette: `/recette/${result.id}`,
-        glossaire: `/glossaire#${result.id}`,
+        glossaire: result.cle ? adresseDuConcept(result.cle) : `/glossaire#${result.id}`,
         plante: `/plantes/${result.id}`,
         accord: `/accords/${result.id}`,
       };
