@@ -32,6 +32,8 @@ async function ouvrir(adresse: string, { largeur = 1440, s = site, attendre = "[
   const contexte: BrowserContext = await navigateur.newContext({
     viewport: { width: largeur, height: 900 },
     locale: "fr-FR",
+    // À la première visite, le service worker recharge la page (client/src/main.tsx) : un clic déjà fait serait perdu.
+    serviceWorkers: "block",
     ...(CAPTURES ? { deviceScaleFactor: 2 } : {}),
     extraHTTPHeaders: { "x-forwarded-for": `198.51.100.${++adresses}` },
   });
@@ -39,7 +41,7 @@ async function ouvrir(adresse: string, { largeur = 1440, s = site, attendre = "[
   const page = await contexte.newPage();
   const erreurs: string[] = [];
   page.on("pageerror", e => erreurs.push(e.message));
-  page.on("console", m => m.type() === "error" && !/ERR_BLOCKED_BY_CLIENT/.test(m.text()) && erreurs.push(m.text()));
+  page.on("console", m => m.type() === "error" && !/ERR_BLOCKED_BY_CLIENT|^\[PWA\] Service Worker registration failed/.test(m.text()) && erreurs.push(m.text()));
   await page.goto(`${s.baseUrl}${adresse}`, { waitUntil: "domcontentloaded" });
   await page.locator(attendre).first().waitFor({ timeout: 20_000 });
   return { page, erreurs, fermer: () => contexte.close() };
