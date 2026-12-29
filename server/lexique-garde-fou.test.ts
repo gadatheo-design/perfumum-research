@@ -16,6 +16,8 @@ import { startStandaloneSite, type StandaloneSite } from "./test-support/site-au
 
 const PEGANUM = 2280002;
 const LARGEURS = [380, 768, 1440];
+/** La licence écrite dans le corpus : les pages la montrent telle quelle. */
+const LICENCE = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "..", "research/mots/mots.json"), "utf8")).licence as Record<string, string>;
 const CAPTURES = process.env.M1_CAPTURES;
 
 let site: StandaloneSite;
@@ -81,6 +83,9 @@ describe("/mots", () => {
       expect(await page.locator("[data-paquet] [data-mot]").count()).toBe(69);
       expect(await page.locator("[data-paquet]").count()).toBe(7);
       expect(await page.locator("[data-avertissement]").innerText()).toContain("Aucun spécialiste n'a encore relu");
+      const licence = page.locator("[data-licence]");
+      expect(await licence.locator("a[rel~='license']").getAttribute("href")).toBe(LICENCE.url);
+      for (const texte of [LICENCE.nom, LICENCE.couvre, LICENCE.ne_couvre_pas, LICENCE.citer]) expect(await licence.innerText()).toContain(texte);
       expect(await debordement(page)).toBeLessThanOrEqual(0);
       await capture(page, `mots-${largeur}`);
       await page.getByRole("button", { name: "Par langue" }).click();
@@ -157,6 +162,8 @@ describe("/mots/:cle", () => {
       expect(await page.locator("[data-relecture]").innerText()).toBe("Non relu par un spécialiste");
       expect(await page.locator("[data-section-du-mot='sens'] > ul > li").count()).toBe(8);
       expect(await page.locator("[data-definition-originale]").count()).toBe(7);
+      const licence = page.locator("[data-licence] a[rel~='license']");
+      expect([await licence.innerText(), await licence.getAttribute("href")]).toEqual([LICENCE.nom, LICENCE.url]);
       // Une seule des sept n'est qu'un extrait : la première.
       expect((await page.locator("[data-definition-originale]").allInnerTexts()).map(t => t.endsWith(" extrait"))).toEqual([true, false, false, false, false, false, false]);
       const rapprochements = await page.locator("[data-statut='rapprochement']").allInnerTexts();

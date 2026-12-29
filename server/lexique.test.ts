@@ -42,6 +42,13 @@ describe("le fichier du corpus", () => {
     expect(listeDesMots(c).nombres).toEqual({ mots: 69, langues: 24, ecritures: 9, sources: 30 });
   });
 
+  it("la licence est lue, et rendue avec la liste et avec chaque mot", () => {
+    const { licence } = brut();
+    expect(licence).toMatchObject({ nom: "CC BY-SA 4.0", auteur: "PERFUMUM" });
+    expect(listeDesMots(c).licence).toEqual({ nom: licence.nom, url: licence.url, auteur: licence.auteur, couvre: licence.couvre, neCouvrePas: licence.ne_couvre_pas, citer: licence.citer });
+    expect(lireUnMot(c, "xun")!.licence).toEqual({ nom: licence.nom, url: licence.url, auteur: licence.auteur });
+  });
+
   it("chaque groupe a un nom", () => {
     expect([...new Set(c.termes.map(t => t.cas))].filter(n => !GROUPES[n])).toEqual([]);
   });
@@ -54,6 +61,9 @@ describe("le fichier du corpus", () => {
     };
     expect(abime(() => {})).not.toThrow();
     expect(abime(x => (x.format = "perfumum-mots/2"))).toThrow(/format/);
+    expect(abime(x => delete x.licence)).toThrow(/licence/);
+    for (const cle of ["nom", "url", "auteur", "depuis", "couvre", "ne_couvre_pas", "citer"]) expect(abime(x => delete x.licence[cle]), cle).toThrow(`licence.${cle}`);
+    expect(abime(x => (x.licence.url = "javascript:alert(1)"))).toThrow(/licence\.url/);
     expect(abime(x => (x.termes[0].sens = []))).toThrow(/termes\.0\.sens/);
     expect(abime(x => (x.termes[3].forme = x.termes[3].forme.normalize("NFD")))).toThrow(/NFC/);
     expect(abime(x => (x.termes[0].sens[0].source = "absente"))).toThrow("mot « chenxiang » : source inconnue « absente »");
