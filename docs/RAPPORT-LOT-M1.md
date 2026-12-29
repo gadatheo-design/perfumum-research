@@ -28,6 +28,7 @@ Nombres relevés : 69 mots, 120 sens, 43 liens, 14 passages, 30 sources, 13 chos
 | Licence : les tests, puis le code | La clé `licence` est lue et exigée. Nom et lien au pied de `/mots` et de chaque fiche ; ce qu'elle couvre, ce qu'elle ne couvre pas et comment citer, sur `/mots` |
 | Service worker bloqué dans le garde-fou des mots | Voir « Vérifications » |
 | Fusion de `main` (lot L0) | Un seul conflit, dans `CLAUDE.md` : les deux lignes du tableau des lots sont gardées |
+| Le plan et les tests, puis l'entrée de menu | Voir « Place au menu » |
 | Rapport | Ce fichier, `CLAUDE.md`, les captures |
 
 **Fichier mal formé.** Le serveur refuse tout le fichier : autre format, forme hors NFC, mot sans sens, source, chose ou mot inconnu, `original` sans `original_extrait`, licence absente ou incomplète. Il écrit la raison au journal et démarre ; `/mots` et les fiches disent « indisponible ».
@@ -46,9 +47,21 @@ Nombres relevés : 69 mots, 120 sens, 43 liens, 14 passages, 30 sources, 13 chos
 
 Sur les captures de page entière en téléphone, la barre du bas paraît au milieu : c'est un effet de la capture, elle est fixée à l'écran.
 
-## Place de menu proposée
+## Place au menu
 
-Dans **Traditions et patrimoine**, juste après « Traditions olfactives », sous le titre « Les mots de l'odeur ». Le corpus parle d'usages et de langues plus que de plantes, et la rubrique relie déjà aux pratiques. **Le menu n'est pas touché dans ce lot : Ted décidera de la place.** Pour l'instant, on arrive à `/mots` par la page de la rubrique et par le bloc d'une fiche plante. Pour l'ajouter : passer la ligne `/mots` du plan de « rubrique » à « menu », puis écrire l'entrée dans `navigationConfig.ts`.
+**Décision de Ted (29.12)** : « Les mots de l'odeur » entre dans **Traditions et patrimoine**, section « Découvrir », juste après « Traditions olfactives ».
+
+**Modification du tableur** (`docs/plan-du-site.tsv`), une seule ligne :
+
+| Ligne | Colonne | Avant | Après |
+|---|---|---|---|
+| `/mots` | sort | rubrique | menu |
+| `/mots` | niveau | approfondissement | découverte |
+| `/mots` | remarque | lot M1 (29.12) ; place au menu à décider | lot M1 (29.12) |
+
+La ligne `/mots/:cle` ne change pas. L'entrée est écrite dans `navigationConfig.ts`, avec le titre du plan. `rubriques.json` est refait par `pnpm rubriques` ; `pnpm fil-ariane` et `pnpm redirections --verifier` ne trouvent rien à changer. Quatre fichiers de test citaient 66 entrées de menu : ils en disent 67.
+
+**La rubrique est pleine** : elle a dix entrées, le maximum que le plan admet. La prochaine demandera d'en retirer une.
 
 ## Anomalies vues dans le corpus (rien n'est corrigé dans le code)
 
@@ -70,7 +83,18 @@ Dans **Traditions et patrimoine**, juste après « Traditions olfactives », sou
 
 ## Vérifications
 
-Toutes rejouées sur `e521319`, le dernier commit de code, avec le troisième dépôt du corpus et `main` à jour. Le commit suivant n'ajoute que ce rapport et les captures.
+**Après l'entrée au menu** (`24ad61c`, le dernier commit de code ; le suivant n'ajoute que ce rapport) :
+
+| Vérification | Résultat |
+|---|---|
+| `navigationConfig`, `plan-du-site`, `liens-internes`, puis `pnpm test` entier | 2 809 réussis, 1 ignoré |
+| `pnpm check`, `pnpm build:standalone` | réussis |
+| `server/lexique-garde-fou.test.ts` | 15 réussis, dont un nouveau : le menu du téléphone à 380 px, ouvert et déplié, ne déborde pas, et l'entrée mène à `/mots` |
+| `server/standalone-garde-fou.test.ts`, dont l'en-tête à 1024 et 1280 px et ses panneaux | 175 réussis |
+
+Le test de fumée et les cinq autres garde-fous n'ont pas été rejoués ici après cette entrée ; GitHub les rejoue à la poussée.
+
+**Avant elle**, tout avait été rejoué sur `e521319`, avec le troisième dépôt du corpus et `main` à jour :
 
 | Vérification | Résultat |
 |---|---|
