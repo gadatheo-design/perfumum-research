@@ -1,6 +1,6 @@
 # Rapport du lot M1 — les mots, en public (29.12)
 
-Branche `claude/funny-wright-rbod1s`, partie de `research/multilingual-navigation`, `main` fusionnée (`86cb3e1`). Pull request en brouillon « Lot M1 — les mots, en public ».
+Branche `claude/funny-wright-rbod1s`, partie de `research/multilingual-navigation`, `main` fusionnée (`46c9235`, lot L0 compris). Pull request en brouillon « Lot M1 — les mots, en public ».
 
 **Aucune migration, aucune table, aucune écriture en base.** Tout vient de `research/mots/mots.json`. Ni fusion, ni déploiement.
 
@@ -13,7 +13,7 @@ Branche `claude/funny-wright-rbod1s`, partie de `research/multilingual-navigatio
 
 ## Le corpus employé
 
-Le premier dépôt (`53b8923`) contenait des citations et des graphies fausses. Ted l'a remplacé ; le second (`84c7935`) est fusionné, et aucun ancien fichier n'est gardé. `git hash-object research/mots/mots.json` rend `c2e50d49b7bbcc6c62bcd0327feb8545c7c90452`, l'empreinte annoncée.
+Ted a remplacé deux fois les cinq fichiers. Les dépôts `53b8923` et `84c7935` sont périmés ; le troisième (`fd6bada`) est fusionné, et aucun ancien fichier n'est gardé. `git hash-object research/mots/mots.json` rend `ab49da26f13f9f513e2854b87dc457e2e79c571f`, l'empreinte annoncée.
 
 Nombres relevés : 69 mots, 120 sens, 43 liens, 14 passages, 30 sources, 13 choses désignées, dont 10 avec un identifiant du site ; 24 langues, 9 écritures. `index.html` porte les mêmes données que `mots.json`. `mots.tsv` et `mots.ttl` ont 120 sens.
 
@@ -25,9 +25,12 @@ Nombres relevés : 69 mots, 120 sens, 43 liens, 14 passages, 30 sources, 13 chos
 | `/mots`, `/mots/:cle` et les noms d'une plante | Deux pages chargées à la demande, le bloc de la fiche plante, deux lignes au plan du site (498) |
 | Tests ; inventaires refaits | `server/lexique.test.ts` (sans base), `server/lexique-garde-fou.test.ts` (Chromium, dans `pnpm test:standalone`) |
 | Second dépôt du corpus | 120 sens ; « extrait » à côté des huit définitions d'origine partielles |
+| Licence : les tests, puis le code | La clé `licence` est lue et exigée. Nom et lien au pied de `/mots` et de chaque fiche ; ce qu'elle couvre, ce qu'elle ne couvre pas et comment citer, sur `/mots` |
+| Service worker bloqué dans le garde-fou des mots | Voir « Vérifications » |
+| Fusion de `main` (lot L0) | Un seul conflit, dans `CLAUDE.md` : les deux lignes du tableau des lots sont gardées |
 | Rapport | Ce fichier, `CLAUDE.md`, les captures |
 
-**Fichier mal formé.** Le serveur refuse tout le fichier : autre format, forme hors NFC, mot sans sens, source, chose ou mot inconnu, `original` sans `original_extrait`. Il écrit la raison au journal et démarre ; `/mots` et les fiches disent « indisponible ».
+**Fichier mal formé.** Le serveur refuse tout le fichier : autre format, forme hors NFC, mot sans sens, source, chose ou mot inconnu, `original` sans `original_extrait`, licence absente ou incomplète. Il écrit la raison au journal et démarre ; `/mots` et les fiches disent « indisponible ».
 
 **Fiches masquées.** Un mot ne mène pas à une plante masquée du site public. Si la base ne répond pas, la fiche du mot s'affiche sans lien vers le site.
 
@@ -45,19 +48,20 @@ Sur les captures de page entière en téléphone, la barre du bas paraît au mil
 
 ## Place de menu proposée
 
-Dans **Traditions et patrimoine**, juste après « Traditions olfactives », sous le titre « Les mots de l'odeur ». Le corpus parle d'usages et de langues plus que de plantes, et la rubrique relie déjà aux pratiques. Le menu n'a pas été touché : pour l'instant, on arrive à `/mots` par la page de la rubrique et par le bloc d'une fiche plante. Pour l'ajouter : passer la ligne `/mots` du plan de « rubrique » à « menu », puis écrire l'entrée dans `navigationConfig.ts`.
+Dans **Traditions et patrimoine**, juste après « Traditions olfactives », sous le titre « Les mots de l'odeur ». Le corpus parle d'usages et de langues plus que de plantes, et la rubrique relie déjà aux pratiques. **Le menu n'est pas touché dans ce lot : Ted décidera de la place.** Pour l'instant, on arrive à `/mots` par la page de la rubrique et par le bloc d'une fiche plante. Pour l'ajouter : passer la ligne `/mots` du plan de « rubrique » à « menu », puis écrire l'entrée dans `navigationConfig.ts`.
 
-## Anomalies vues dans le corpus (rien n'est corrigé)
+## Anomalies vues dans le corpus (rien n'est corrigé dans le code)
 
-1. **沉香** (`chenxiang`) est déclaré en écriture simplifiée (`Hans`), alors que ses définitions viennent du dictionnaire taïwanais et que ses autres graphies sont en `Hant`.
-2. **`ahhuiac`** : la clé et la translittération (ahhuiāc) ont deux h, la forme affichée (ahuiac) un seul.
-3. **`boswellia`** (plante 3030020) n'est désignée par aucun mot : cette fiche n'a donc pas de bloc. Les mots de l'oliban désignent la résine (150008).
-4. **Deux traductions nahuatl** (`ahhuiac`, `copalli`) sont dites « proposée », les autres « proposée, à relire ». La page écrit « traduction proposée, à relire » partout.
-5. **Trois passages sans traduction** : les deux de Rabelais, en français, et celui de Suzuki, qui est lui-même une traduction ; la page le dit « traduction de D. T. Suzuki, 1900 ».
-6. **حَرْمَل et *Rhazya stricta*** : l'un des deux sens repose sur une source lue par son seul titre. Le second dépôt en ajoute un autre, d'après Wiktionary.
-7. **À contrôler, d'après les notes du corpus** : `plʔɛŋ` (graphie altérée), `Эгэл өмхий-өвс` (glose), `kritsanaa` (sans écriture thaïe), 薰 (« lysimaque »), les graphies sanskrites restituées.
-8. **Dans `index.html` seulement** : les noms des sept groupes, ceux des facettes et la table des variantes de caractères. Le code les a repris. Les mettre dans `mots.json` éviterait deux versions.
-9. **Licence des textes de PERFUMUM** : encore « à préciser » dans `LISEZ-MOI.md`.
+**Corrigées par Ted dans le troisième dépôt** : 沉香 est en `Hant` ; les graphies de Karttunen (ahhuiāc) et āhuiya sont dans `formes`, plus dans `translitteration` ; toutes les traductions proposées disent « proposée, à relire » ; la licence des textes de PERFUMUM est écrite (CC BY-SA 4.0).
+
+**Restent, voulues ou à relire par un spécialiste :**
+
+1. **`boswellia`** (plante 3030020) n'est désignée par aucun mot : cette fiche n'a donc pas de bloc. Les mots de l'oliban désignent la résine (150008).
+2. **Trois passages sans traduction** : les deux de Rabelais, en français, et celui de Suzuki, qui est lui-même une traduction ; la page le dit « traduction de D. T. Suzuki, 1900 ».
+3. **حَرْمَل et *Rhazya stricta*** : l'un des deux sens repose sur une source lue par son seul titre, l'autre sur Wiktionary.
+4. **À contrôler, d'après les notes du corpus** : `plʔɛŋ` (graphie altérée), `Эгэл өмхий-өвс` (glose), `kritsanaa` (sans écriture thaïe), 薰 (« lysimaque »), les graphies sanskrites restituées.
+
+**Attendra** : les noms des sept groupes, ceux des facettes et la table des variantes de caractères ne sont que dans `index.html`. Le code les a repris. Les mettre dans `mots.json` éviterait deux versions.
 
 ## Ce qui n'est pas affiché
 
@@ -66,38 +70,44 @@ Dans **Traditions et patrimoine**, juste après « Traditions olfactives », sou
 
 ## Vérifications
 
-Toutes rejouées sur `83d79c7`, le dernier commit de code, avec le second dépôt du corpus. Le commit suivant n'ajoute que ce rapport, `CLAUDE.md` et les captures ; rien n'a été rejoué en local après lui.
+Toutes rejouées sur `e521319`, le dernier commit de code, avec le troisième dépôt du corpus et `main` à jour. Le commit suivant n'ajoute que ce rapport et les captures.
 
 | Vérification | Résultat |
 |---|---|
-| `pnpm test` | 2 766 réussis, 1 ignoré (il l'était avant) |
-| `pnpm check` | aucun type en erreur (joué juste avant ce commit, sur les mêmes fichiers) |
-| `pnpm build:standalone` | réussi (idem) |
-| `pnpm test:smoke`, dont champs sensibles et plantes masquées | 154 réussis |
+| `pnpm test`, dont l'accès réservé et le plan du site | 2 809 réussis, 1 ignoré (il l'était avant) |
+| `pnpm check` | aucun type en erreur |
+| `pnpm build:standalone` | réussi |
+| `pnpm test:smoke`, dont champs sensibles et plantes masquées | 161 réussis |
 | `server/standalone-garde-fou.test.ts` | 175 réussis |
-| Les six autres fichiers de `pnpm test:standalone`, dont la garde de l'administration et les mots | 50 réussis |
-| `pnpm redirections`, `rubriques`, `fil-ariane`, `carte-des-references`, `tables-lues` avec `--verifier` | à jour |
-| `pnpm inventaire:procedures` | refait : quatre lignes `lexique.*`, publiques, en lecture |
+| `server/garde-admin.test.ts` | 10 réussis |
+| Les cinq autres fichiers de `pnpm test:standalone`, dont les mots | 40 réussis |
 
-`server/acces-reserve.test.ts` est dans `pnpm test`. Les sept fichiers de `pnpm test:standalone` ont été lancés en deux groupes, sur deux bases.
+`pnpm inventaire:procedures` a été refait plus tôt : quatre lignes `lexique.*`, publiques, en lecture ; aucune procédure n'a changé depuis dans ce lot. Les sept fichiers de `pnpm test:standalone` ont été lancés en trois groupes, sur trois bases.
 
-**Un échec, expliqué.** Le premier passage du test de fumée signalait une lecture de la table des comptes par trois procédures étrangères au lot. Il tournait en même temps que d'autres suites sur le même serveur MySQL, dont il lit le journal général. Seul sur son serveur, il passe.
+**Deux échecs, expliqués.**
+- Un premier test de fumée signalait une lecture de la table des comptes par trois procédures étrangères au lot. Il tournait en même temps que d'autres suites sur le même serveur MySQL, dont il lit le journal général. Seul sur son serveur, il passe.
+- Le test de `/mots` à 380 px a expiré une fois. À la première visite, le service worker du site recharge la page : un clic déjà fait était perdu. Le garde-fou des mots bloque maintenant le service worker.
 
-**Dans Chromium** (`server/lexique-garde-fou.test.ts`) : `/mots` et `/mots/xun` à 380, 768 et 1440 px, sans défilement de côté ni erreur ; recherche et ouverture d'un résultat au clavier ; l'arabe isolé dans la phrase, la page toujours de gauche à droite ; la fiche 2280002 avec ses dix noms, une plante sans mot sans bloc ; le site lancé sans le corpus. Le fichier mal formé est essayé dans les tests unitaires.
+**Dans Chromium** (`server/lexique-garde-fou.test.ts`) : `/mots` et `/mots/xun` à 380, 768 et 1440 px, sans défilement de côté ni erreur, licence comprise ; recherche et ouverture d'un résultat au clavier ; l'arabe isolé dans la phrase, la page toujours de gauche à droite ; la fiche 2280002 avec ses dix noms, une plante sans mot sans bloc ; le site lancé sans le corpus. Le fichier mal formé est essayé dans les tests unitaires.
 
-**Poids.** `Mots` et `MotPage` font 12 Ko chacun, à la demande. Aucun morceau du client ne porte le corpus. La liste pèse 11 Ko, la plus grosse fiche 5 Ko. `pnpm test:poids` n'a pas été lancé.
+**Poids.** Les deux pages, d'environ 12 Ko chacune, se chargent à la demande. Aucun morceau du client ne porte le corpus. La liste pèse environ 11 Ko, la plus grosse fiche 5 Ko. `pnpm test:poids` n'a pas été lancé ici ; le workflow du poids passait sur la tête précédente (`cc121c1`).
 
-## Ce qui n'a pas été vérifié
+## Vu en passant, hors du lot
 
-- **Les dix identifiants du site**, faute d'accès à la vraie base. Un identifiant faux donnerait un lien vers une page absente ou une autre fiche. À rejouer sur une copie :
+**À la première visite, le site recharge la page une fois.** Le service worker s'installe, prend la main, et `client/src/main.tsx` recharge (`controllerchange`). C'est antérieur au lot et vaut pour toutes les pages : ce qu'un visiteur a ouvert ou cliqué dans la première seconde est perdu. Non corrigé.
+
+## Déjà vérifié par Ted
+
+Les dix identifiants du site existent sur une copie de la base du 20.12, avec le nom attendu, et aucun n'est masqué : plantes 150008, 540015, 2280002, 3000007, 3000017, 3030011, 3030020, 3030080 et 3030115 ; matière 120183. La session n'a pas accès à cette copie. Pour rejouer :
 
 ```sql
 SELECT id, name, latin_name FROM plants
-WHERE id IN (2280002, 3030011, 3030020, 150008, 3000007, 3030115, 3030080, 3000017, 540015) ORDER BY id;
+WHERE id IN (150008, 540015, 2280002, 3000007, 3000017, 3030011, 3030020, 3030080, 3030115) ORDER BY id;
 SELECT id, name FROM raw_materials WHERE id = 120183;
 ```
 
-  Attendu, dans l'ordre : Oliban (150008), Copal (540015), Peganum harmala (2280002), Mastic (3000007), Costus (3000017), Aquilaria (3030011), Boswellia (3030020), Liquidambar (3030080), Romarin (3030115) ; puis le bois d'agar.
+## Ce qui n'a pas été vérifié
+
 - **Les mots eux-mêmes** : formes, gloses et traductions n'ont été relues par personne ici.
 - **L'image Docker entière** n'a pas été construite ici ; seul un contexte réduit l'a été, avec le vrai `.dockerignore`, pour vérifier que `mots.json` y entre. Le workflow « Image Docker » la construit.
 - **Les polices** : le site n'en télécharge aucune. Les captures montrent celles de cet environnement ; un appareil sans police pour une écriture affichera des carrés.
