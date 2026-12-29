@@ -28,7 +28,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { chromium, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from "playwright-core";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { isAdminAddress } from "@shared/adminAddress";
 import { COOKIE_NAME } from "@shared/const";
 import { allProcedures } from "./test-support/appel-procedures";
@@ -101,8 +101,8 @@ let admin: BrowserContext;
 let visitCount = 0;
 const report: Record<string, unknown> = {};
 
-async function newContext(cookie?: string, options: BrowserContextOptions = {}): Promise<BrowserContext> {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR", ...options });
+async function newContext(cookie?: string): Promise<BrowserContext> {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
   if (cookie) {
     await context.addCookies([{ name: COOKIE_NAME, value: cookie.slice(COOKIE_NAME.length + 1), url: site.baseUrl }]);
   }
@@ -325,7 +325,7 @@ describe("garde des pages d'administration", () => {
         await page.goto(`${site.baseUrl}/admin/wikidata-sync`, { waitUntil: "domcontentloaded" });
         await page.locator(VERIFICATION).waitFor({ timeout: 30_000 });
         await page.waitForTimeout(1_500);
-        // À la première visite, le service worker recharge la page : l'écran peut être vide un instant.
+        // Lu jusqu'à ce qu'il soit monté : l'écran peut être vide un instant.
         await expect.poll(() => ecranDe(page).catch(() => ""), { timeout: 10_000 }).toBe("[Vérification de l'accès]");
         expect(await page.locator(ACCES_RESERVE).count()).toBe(0);
         expect([...new Set(demandes)]).toEqual([SESSION_READ]);
@@ -369,8 +369,8 @@ describe("page de connexion", () => {
    * `depuis` : l'adresse ouverte, pour passer par l'ancienne (`/login?next=…`).
    */
   async function loginThrough(next: string, depuis: string = CONNEXION): Promise<URL> {
-    // À la première visite, le service worker recharge la page (client/src/main.tsx) : une saisie en cours serait perdue.
-    const context = await newContext(undefined, { serviceWorkers: "block" });
+    // Le service worker reste actif : à la première visite, il ne recharge plus la page (server/premiere-visite-garde-fou.test.ts).
+    const context = await newContext();
     const page = await context.newPage();
     try {
       const n = ++visitCount;

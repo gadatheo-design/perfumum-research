@@ -32,7 +32,7 @@ async function ouvrir(adresse: string, { largeur = 1440, s = site, attendre = "[
   const contexte: BrowserContext = await navigateur.newContext({
     viewport: { width: largeur, height: 900 },
     locale: "fr-FR",
-    // À la première visite, le service worker recharge la page (client/src/main.tsx) : un clic déjà fait serait perdu.
+    // Le service worker n'est pas l'objet de ces essais ; la première visite a les siens (premiere-visite-garde-fou).
     serviceWorkers: "block",
     // La page défile en douceur (index.css) : une case visée bouge encore, le clic recommence, parfois sans fin.
     reducedMotion: "reduce",

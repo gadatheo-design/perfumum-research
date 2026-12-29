@@ -75,6 +75,8 @@ createRoot(document.getElementById("root")!).render(
 
 // Service Worker avec stratégie Network First
 if ('serviceWorker' in navigator) {
+  // Lue avant l'inscription : à la première visite, aucun service worker ne tient encore la page.
+  let dejaTenue = navigator.serviceWorker.controller !== null;
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('/sw.js')
@@ -108,9 +110,14 @@ if ('serviceWorker' in navigator) {
         console.error('[PWA] Service Worker registration failed:', error);
       });
     
-    // Écouter les messages du Service Worker
+    // Un service worker qui en remplace un autre recharge la page ; le premier installé, non : ce qui est
+    // déjà tapé serait perdu, et la page vient d'arriver du réseau.
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!dejaTenue) {
+        dejaTenue = true;
+        return;
+      }
       if (!refreshing) {
         refreshing = true;
         window.location.reload();
