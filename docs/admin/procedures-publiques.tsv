@@ -1058,6 +1058,10 @@ visualizations.getMolecularPropertyDistribution	publique	aucune					réponse lue
 visualizations.getMolecularWeightVsBoilingPoint	publique	publiques	/visualisations-correlation				réponse lue	publique
 visualizations.getPropertyCorrelation	publique	publiques	/visualisations-correlation				réponse lue	publique
 visualizations.getStatsByChemicalClass	publique	publiques	/visualisations-correlation				réponse lue	publique
+vocabulaires.chercher	publique	publiques	/articles/:id /enonces/:id /explorer /molecules/:id /plantes/:id				ligne introuvable	publique
+vocabulaires.concept	publique	publiques	/articles/:id /enonces/:id /explorer /molecules/:id /plantes/:id				aucun argument valide trouvé	publique
+vocabulaires.etat	publique	aucune					réponse lue	publique
+vocabulaires.molecule	publique	publiques	/articles/:id /enonces/:id /explorer /molecules/:id /plantes/:id				ligne introuvable	publique
 volcanique.list	publique	aucune					réponse lue	publique
 wikidata.exportMoleculeJsonLd	publique	aucune					réponse lue	publique
 wikidata.exportPlantJsonLd	publique	aucune					réponse lue	publique
