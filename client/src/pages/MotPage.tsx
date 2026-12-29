@@ -5,16 +5,24 @@
  * sens, les autres graphies, les passages, les liens, ce que le nom ouvre, les sources. Un mot peut ne
  * désigner aucune fiche du site. Un champ vide du corpus ne s'affiche pas. L'en-tête, le pied de page
  * et le fil d'Ariane sont ceux du site (WithLayout). La page ne fait que lire.
+ *
+ * Lot X1, parcours 3 : elle est une étape du fil d'enquête, s'épingle, et ouvre le dossier de chaque fiche
+ * plante que le mot peut désigner. Ouverte seule, elle ne démarre pas un fil.
  */
-import type { ReactNode } from "react";
-import { Link, useParams } from "wouter";
-import { Languages, TriangleAlert } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useLocation, useParams, useSearch } from "wouter";
+import { Languages, Pin, PinOff, TriangleAlert } from "lucide-react";
+import { BoutonDuFil } from "@/components/FilDEnquete";
+import { MaQuestion } from "@/components/MaQuestion";
 import { DefinitionDOrigine, Graphie, LicenceDuCorpus, LienDuMot } from "@/components/MotDOrigine";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useBreadcrumbSegments } from "@/contexts/BreadcrumbContext";
 import { isSourceUnavailableError } from "@/hooks/useServices";
+import { changerLEnquete, lireLEnquete, useEnquete } from "@/lib/enquete";
 import { trpc } from "@/lib/trpc";
+import { desepingler, empiler, epingler, estEpingle, memeObjet, suivre, type ObjetDeLEnquete } from "@shared/enquete";
+import { adresseDUnMot, adresseDeLaSelection, lireQuestion, selectionParDefaut } from "@shared/exploration";
 import { NON_RELU, STATUTS_DE_LIEN, direLaLecture, direLaTraduction, nomDeLaFacette, nomDuGroupe, type ChoseDesignee, type FicheDuMot, type MesureDuMot } from "@shared/lexique";
 
 const jour = (iso: string) => iso.split("-").reverse().join(".");
@@ -90,6 +98,52 @@ function direLesTravaux(m: MesureDuMot): string {
   return `${morceaux.join(", ")}. `;
 }
 
+/** Le fil, l'épingle, et le dossier de chaque chose qui a une fiche plante. */
+function DansLExplorateur({ mot }: { mot: FicheDuMot }) {
+  useSearch();
+  const [, naviguer] = useLocation();
+  const enquete = useEnquete();
+  const question = lireQuestion(new URLSearchParams(window.location.search).get("question"));
+  const ici: ObjetDeLEnquete = { type: "mot", id: mot.cle, nom: mot.forme, adresse: adresseDUnMot(mot.cle, question) };
+  // Le champ paraît si le lecteur arrive avec sa question, ou par le fil ; ouverte seule, la page n'en demande pas.
+  const [avecQuestion] = useState(() => question !== null || lireLEnquete().etapes.slice(-1).some(e => memeObjet(e, ici)));
+  useEffect(() => changerLEnquete(e => suivre(e, ici, [])), [ici.adresse]); // eslint-disable-line react-hooks/exhaustive-deps
+  const epingle = estEpingle(enquete, ici);
+  const dossiers = [...new Map(mot.sens.flatMap(s => (s.designe?.plante ? [[s.designe.plante, s.designe.nom] as const] : [])))];
+  const vers = (id: number) => adresseDeLaSelection({ ...selectionParDefaut({ type: "plante", id }), rendu: "dossier", question }, true);
+  const ouvrirLeDossier = (e: React.MouseEvent, id: number, nom: string) => {
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const heure = new Date().toISOString();
+    changerLEnquete(x => empiler(x, { ...ici, heure, sigles: [] }, { type: "plante", id, nom, adresse: vers(id), heure, sigles: [] }));
+    naviguer(vers(id));
+  };
+  return (
+    <div className="space-y-2" data-dans-l-explorateur>
+      <div className="flex flex-wrap items-center gap-2">
+        <BoutonDuFil />
+        <Button type="button" size="sm" variant="ghost" className="h-8" aria-pressed={epingle} data-epingler={`mot:${mot.cle}`} onClick={() => changerLEnquete(e => (epingle ? desepingler(e, ici) : epingler(e, ici)))}>
+          {epingle ? <PinOff className="mr-1 h-3.5 w-3.5" aria-hidden="true" /> : <Pin className="mr-1 h-3.5 w-3.5" aria-hidden="true" />}
+          {epingle ? "retirer l'épingle" : "épingler ce mot"}
+        </Button>
+      </div>
+      {dossiers.length > 0 && (
+        <ul className="space-y-1 text-sm">
+          {dossiers.map(([id, nom]) => (
+            <li key={id}>
+              Peut désigner {nom} :{" "}
+              <Link href={vers(id)} onClick={(e: React.MouseEvent) => ouvrirLeDossier(e, id, nom)} className="text-primary underline underline-offset-2" aria-label={`Ouvrir le dossier de la fiche : ${nom}`} data-ouvrir-le-dossier={id}>
+                ouvrir son dossier
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {avecQuestion && <MaQuestion question={question} changer={q => naviguer(adresseDUnMot(mot.cle, q), { replace: true })} />}
+    </div>
+  );
+}
+
 function Fiche({ mot }: { mot: FicheDuMot }) {
   const { relecture } = mot;
   return (
@@ -113,6 +167,7 @@ function Fiche({ mot }: { mot: FicheDuMot }) {
           {nomDuGroupe(mot.groupe)} · {mot.facettes.length > 1 ? "réunit " : ""}
           {mot.facettes.map(nomDeLaFacette).join(", ")}
         </p>
+        <DansLExplorateur mot={mot} />
         {mot.note && <p>{mot.note}</p>}
         {mot.prudence && (
           <p className="flex gap-2 rounded-md border border-red-700/50 bg-red-500/10 p-3" role="note" data-prudence>

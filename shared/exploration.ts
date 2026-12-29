@@ -22,7 +22,8 @@
 import type { EtatDeLecture } from "./dessin/etat";
 import type { SpecRelations, TypeDeCentre } from "./dessin/spec";
 import { MARQUES_DE_RELATION_MAX } from "./dessin/relations";
-import { OBJETS, adresseOuvrable } from "./objets";
+import { rogner } from "./formes";
+import { OBJETS, adresseDUnObjet, adresseOuvrable } from "./objets";
 import { PROVENANCES, type Provenance } from "./provenance";
 
 export const TYPES_DE_CENTRE = ["plante", "molécule", "article", "énoncé", "lieu-période"] as const satisfies readonly TypeDeCentre[];
@@ -244,14 +245,17 @@ export function adresseDeLaSelection(s: Selection, pleinEcran = false, lecteur: 
   return `${page}${q ? `${page.includes("?") ? "&" : "?"}${q}` : ""}`;
 }
 
-/** L'adresse d'une recherche par une graphie : la graphie et la question, telles quelles. */
-export const adresseDeLaRecherche = (q: string, question: string | null = null): string => `/explorer?q=${ecrire(q)}${question ? `&question=${ecrire(question)}` : ""}`;
+/** L'adresse d'une recherche par une graphie, sans ses espaces de bord ; la question, telle quelle. */
+export const adresseDeLaRecherche = (q: string, question: string | null = null): string => `/explorer?q=${ecrire(rogner(q))}${question ? `&question=${ecrire(question)}` : ""}`;
 
-/** La graphie cherchée et la question, lues dans l'adresse ; `q` n'est ni rognée ni corrigée. */
+/** La fiche d'un mot du corpus ; la question du lecteur l'y suit. */
+export const adresseDUnMot = (cle: string, question: string | null = null): string => `${adresseDUnObjet("mot", cle)}${question ? `?question=${ecrire(question)}` : ""}`;
+
+/** La graphie cherchée et la question, lues dans l'adresse ; `q` perd ses espaces de bord, et rien d'autre. */
 export function lireRecherche(requete: string): { q: string | null; question: string | null } {
   const p = new URLSearchParams(requete);
   const q = p.get("q");
-  return { q: q && q.trim() ? q : null, question: lireQuestion(p.get("question")) };
+  return { q: (q && rogner(q)) || null, question: lireQuestion(p.get("question")) };
 }
 
 const liste = (t: string | null) => uniques((t ?? "").split(",").map(x => x.trim()).filter(Boolean));

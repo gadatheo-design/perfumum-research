@@ -61,6 +61,7 @@ import {
   RELATIONS_A_SUIVRE,
   SIGLES_DE_L_ADMINISTRATION,
   SIGLES_PAR_DEFAUT,
+  adresseDUnMot,
   adresseDeLaRecherche,
   adresseDeLaSelection,
   basculerCategorie,
@@ -81,6 +82,7 @@ import {
   type Rendu,
   type Selection,
 } from "@shared/exploration";
+import { rogner } from "@shared/formes";
 import { adresseDUnObjet, adresseOuvrable, libelleDUnObjet, niveauDUnePlante } from "@shared/objets";
 import { PHRASE_DES_CATEGORIES_VIDES } from "@shared/phrases";
 import { STATUT_DE_PROVENANCE, type Provenance } from "@shared/provenance";
@@ -344,19 +346,25 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
       retour,
     });
   }
-  /** Chercher une graphie : la vue quittée, puis la recherche, dans le fil. La question suit. */
-  function chercherLaGraphie(graphie: string) {
+  /** Vers ce qui n'est pas un centre : la vue quittée, puis l'arrivée, dans le fil. */
+  function quitterVers(o: ObjetDeLEnquete) {
     const heure = new Date().toISOString();
-    const adresse = adresseDeLaRecherche(graphie, selection.question);
     const depart = etapeIci(heure);
-    changerLEnquete(e => empiler(e, depart, { type: "recherche", id: graphie, nom: graphie, adresse, heure, sigles: [] }));
+    changerLEnquete(e => empiler(e, depart, { ...o, heure, sigles: [] }));
     fermerLesVolets();
-    naviguer(adresse);
+    naviguer(o.adresse);
+  }
+  /** Chercher une graphie, sans ses espaces de bord. La question suit. */
+  function chercherLaGraphie(graphie: string) {
+    const q = rogner(graphie);
+    quitterVers({ type: "recherche", id: q, nom: q, adresse: adresseDeLaRecherche(q, selection.question) });
   }
   const noms: ActionsDesNoms = {
     voirLePassage: (o, retour) => (o.type === "énoncé" ? ouvrirLEnonce(o, retour) : o.type === spec.centre.type && o.id === spec.centre.id && o.adresse ? naviguer(o.adresse) : ouvrir(o)),
     surCettePage: o => !pleinEcran && o.type === spec.centre.type && o.id === spec.centre.id,
     chercher: chercherLaGraphie,
+    ouvrirLeMot: m => quitterVers({ type: "mot", id: m.cle, nom: m.forme, adresse: adresseDUnMot(m.cle, selection.question) }),
+    adresseDuMot: cle => adresseDUnMot(cle, selection.question),
   };
   function basculerEpingle(o: Ouvrable) {
     const garde = o.type === ici.type && o.id === ici.id ? ici : etapeVers(o);
@@ -728,7 +736,7 @@ function ListeDesRelations(p: ProprietesDeLaListe) {
             {groupe.libelle} : {groupe.liste!.phrase}
           </summary>
           {groupe.cle === GROUPE_DES_NOMS ? (
-            <LesNoms formes={groupe.formes ?? []} total={groupe.liste!.total} {...p.noms} />
+            <LesNoms formes={groupe.formes ?? []} total={groupe.liste!.total} mots={groupe.mots} {...p.noms} />
           ) : (
             <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
               {groupe.liste!.elements.map(e => (

@@ -10,6 +10,7 @@
 import { STATUT_DE_PROVENANCE, estEtabli, type Provenance } from "../provenance";
 import { comparerNaturel } from "../ordreNaturel";
 import type { Forme } from "../formes";
+import type { MotsDUneVoie } from "../lexique";
 import { plusFort } from "./etat";
 import { cleDeMarque, type Couronne, type DetailDeMarque, type Groupe, type LigneDessinee, type ListeDuGroupe, type MarqueDeRelation, type SpecPortrait, type TemoinDuPortrait, type Voie } from "./spec";
 import type { Echelle } from "./teintes";
@@ -55,6 +56,7 @@ export interface GroupeBrut {
   mention?: (total: number) => string;
   liste?: ListeDuGroupe;
   formes?: Forme[];
+  mots?: MotsDUneVoie[];
 }
 
 export interface CouronneBrute {
@@ -138,6 +140,7 @@ export function assemblerGroupe(gb: GroupeBrut, articles: ArticlesConnus, lignes
   }
   if (gb.liste) g.liste = gb.liste;
   if (gb.formes) g.formes = gb.formes;
+  if (gb.mots?.length) g.mots = gb.mots;
   return g;
 }
 

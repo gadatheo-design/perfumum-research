@@ -5,6 +5,7 @@
  */
 import type { Provenance } from "../provenance";
 import type { Forme, FormePrivee } from "../formes";
+import type { MotsDUneVoie } from "../lexique";
 import type { Echelle } from "./teintes";
 
 /** Un détail de marque, lu par liste blanche et déjà présenté (texte coupé à 300 caractères). */
@@ -106,6 +107,8 @@ export interface Groupe {
   liste?: ListeDuGroupe;
   /** Parcours 2, groupe « noms » : une ligne par forme relevée. */
   formes?: Forme[];
+  /** Parcours 3, groupe « noms » d'une plante : les mots du corpus, par la voie qui y mène ; hors du total. */
+  mots?: MotsDUneVoie[];
 }
 
 export interface Couronne {

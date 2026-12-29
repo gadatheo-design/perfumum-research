@@ -10,7 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
-import { AUCUNE_FICHE, TITRE_DU_JEU_LOCAL } from "../shared/formes";
+import { AUCUN_MOT_NI_FICHE, TITRE_DU_JEU_LOCAL } from "../shared/formes";
 import { startStandaloneSite, type StandaloneSite } from "./test-support/site-autonome";
 import { ARABE, GENRE, HAN, HAN_ABSENT, HAN_PRIVE, P2, RAISON, SECRET, ecrireLeJeuLocal, formesPrivees, installerLesNoms, nomP2, retirerLesNoms } from "./test-support/x1-noms";
 
@@ -205,7 +205,7 @@ describe("lot X1, parcours 2", () => {
       await capture(page, "[data-chercher-une-graphie]", "4-arabe");
 
       await chercher(page, HAN_ABSENT);
-      expect(await page.locator("[data-aucune-fiche]").innerText()).toBe(AUCUNE_FICHE);
+      expect(await page.locator("[data-aucune-fiche]").innerText()).toBe(AUCUN_MOT_NI_FICHE);
       expect(await page.locator("[data-resultat], [data-jeu-local-prive]").count()).toBe(0);
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.locator("[data-aucune-fiche]").waitFor({ timeout: 20_000 });
@@ -226,7 +226,7 @@ describe("lot X1, parcours 2", () => {
       const bloc = page.locator("[data-jeu-local-prive]");
       await bloc.waitFor({ timeout: 20_000 });
       expect(await page.locator("[data-bandeau-lecture-seule]").innerText()).toContain("jeu local privé");
-      expect(await page.locator("[data-aucune-fiche]").innerText()).toBe(AUCUNE_FICHE);
+      expect(await page.locator("[data-aucune-fiche]").innerText()).toBe(AUCUN_MOT_NI_FICHE);
       expect(await page.locator("[data-resultat]").count()).toBe(0);
       expect(await bloc.locator("h4").innerText()).toBe(TITRE_DU_JEU_LOCAL);
       expect(await bloc.locator("[data-forme-privee] [data-langue]").allInnerTexts()).toEqual(["chinois classique", "japonais"]);

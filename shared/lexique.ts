@@ -61,6 +61,8 @@ export const RAISONS = [
   "mot de la définition",
 ] as const;
 export type Raison = (typeof RAISONS)[number];
+/** Les six premières : l'écriture du mot le fait trouver. Les autres passent par une chose, un lien, une définition. */
+export const RAISONS_PAR_L_ECRITURE: readonly Raison[] = RAISONS.slice(0, 6);
 
 export const TYPES_D_OBJET_DES_MOTS = ["plante", "matière"] as const;
 export type TypeDObjetDesMots = (typeof TYPES_D_OBJET_DES_MOTS)[number];
@@ -108,6 +110,8 @@ export interface ChoseDesignee {
   classe: string;
   /** La fiche du site, ou null : pas de fiche, ou une fiche masquée. */
   adresse: string | null;
+  /** Sa fiche plante, dont l'explorateur ouvre le dossier ; null si la fiche est une préparation, ou absente. */
+  plante: number | null;
   gbif: string | null;
   qid: string | null;
 }
@@ -179,4 +183,57 @@ export interface GroupeDeResultats {
 export interface NomDUneFiche extends MotCourt {
   /** Ce que ce mot désigne aussi, hors de cette fiche. */
   designeAussi: string[];
+  /** Les sources, en court, des sens où il désigne cette fiche. */
+  sources: string[];
+  /** « non relu », ou l'état de sa relecture. */
+  relecture: string;
 }
+
+// ——— Lot X1, parcours 3 : les mots dans l'explorateur. Un mot n'est pas une plante. ———
+
+/** Une fiche du site où un mot mène, nommée telle que la base la nomme. */
+export interface FicheOuverteParUnMot {
+  type: TypeDObjetDesMots;
+  id: number;
+  nom: string;
+  /** « espèce », « matière », « préparation »… : pas toujours le niveau de la chose désignée. */
+  nature: string;
+  adresse: string;
+}
+export interface ChoseQuUnMotDesigne {
+  nom: string;
+  classe: string;
+  /** Null : pas de fiche sur le site, ou une fiche masquée. */
+  fiche: FicheOuverteParUnMot | null;
+  /** La fiche est une préparation : la fiche plante dont elle est issue. */
+  issueDe: FicheOuverteParUnMot | null;
+}
+export interface MotTrouve extends MotCourt {
+  raison: Raison;
+  precision: string | null;
+  /** Ce qu'il peut désigner ; vide pour un geste, un objet, une odeur. */
+  designe: ChoseQuUnMotDesigne[];
+}
+export interface MotsTrouves {
+  /** Ceux que leur écriture fait trouver. */
+  mots: MotTrouve[];
+  /** Le nombre des autres : /mots?q=… les donne, avec leur raison. */
+  autres: number;
+}
+
+/** Par où un mot touche une fiche plante, dans l'ordre où l'écran le dit. */
+export type VoieDesMots = "fiche" | "préparation" | "rattachement";
+export interface MotsDUneVoie {
+  voie: VoieDesMots;
+  /** Une fiche par chemin, avec ses mots ; les comptes ne s'additionnent pas. */
+  parts: Array<{ par: FicheOuverteParUnMot; mots: NomDUneFiche[] }>;
+}
+const direLeNombre = (n: number) => `${n} mot${n > 1 ? "s" : ""}`;
+/** « sur la matière Oliban (Encens) : 10 mots » ; le chemin se dit toujours. */
+export function direLaVoieDesMots({ voie, parts }: MotsDUneVoie): string {
+  if (voie === "fiche") return `Les mots qui peuvent désigner cette fiche : ${direLeNombre(parts[0].mots.length)}`;
+  const chemin = ({ par, mots }: MotsDUneVoie["parts"][number]) =>
+    voie === "préparation" ? `par sa préparation ${par.nom} : ${direLeNombre(mots.length)}` : `sur ${ARTICLES[par.nature] ?? "la fiche"} ${par.nom} : ${direLeNombre(mots.length)}`;
+  return parts.map(chemin).join(" ; ");
+}
+const ARTICLES: Readonly<Record<string, string>> = { matière: "la matière", espèce: "l'espèce", variété: "la variété" };

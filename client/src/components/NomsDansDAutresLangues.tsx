@@ -1,5 +1,6 @@
 /**
- * Lot M1 : sur une fiche plante, les mots du corpus qui la désignent (lexique.deLObjet). Sans mot,
+ * Lot M1 : sur une fiche plante, les mots du corpus qui la désignent (lexique.deLObjet) ; depuis le parcours 3
+ * du lot X1, aussi sur la page d'une préparation. Sans mot,
  * rien ne s'affiche. Un mot qui désigne aussi autre chose le dit : un nom ne garantit pas une plante.
  */
 import { Languages, TriangleAlert } from "lucide-react";
@@ -7,9 +8,10 @@ import { Link } from "wouter";
 import { LienDuMot } from "@/components/MotDOrigine";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
+import type { TypeDObjetDesMots } from "@shared/lexique";
 
-export function NomsDansDAutresLangues({ plantId }: { plantId: number }) {
-  const { data } = trpc.lexique.deLObjet.useQuery({ type: "plante", id: plantId }, { enabled: plantId > 0, retry: false, staleTime: 5 * 60_000 });
+export function NomsDansDAutresLangues({ type = "plante", id }: { type?: TypeDObjetDesMots; id: number }) {
+  const { data } = trpc.lexique.deLObjet.useQuery({ type, id }, { enabled: id > 0, retry: false, staleTime: 5 * 60_000 });
   if (!data?.length) return null;
   return (
     <Card className="mb-6" data-section="noms-dans-d-autres-langues">
