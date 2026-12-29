@@ -113,7 +113,7 @@ describe("avec des concepts publiés", () => {
       const texte = await page.locator("[data-concept]").innerText();
       for (const attendu of ["Zorbalage", "Action de zorbaler.", "Se dit des mirvanes seules.", "ambrillon", "langue non renseignée", "Mirvane", "Odeuropa", "CC BY 4.0"]) expect(texte).toContain(attendu);
       expect(texte).not.toContain("Tolque");
-      expect(await page.locator("a[href='https://vocab.odeuropa.eu/olfactory-objects/en/page/267']").count()).toBe(1);
+      expect(await page.locator("a[href='https://vocab.odeuropa.eu/olfactory_objects/en/page/267']").count()).toBe(1);
       expect(await page.locator("a[href='/exports/vocabulaire.ttl']").count()).toBe(1);
       expect(await page.locator("h1").count()).toBe(1);
       expect(await debordement(page)).toBeLessThanOrEqual(0);

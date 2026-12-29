@@ -25,7 +25,7 @@ describe("l'index d'Odeuropa", () => {
     expect(conceptsOdeuropaDuQid(null)).toEqual([]);
   });
   it("la page d'un concept, dans leur Skosmos ; une adresse d'ailleurs n'en a pas", () => {
-    expect(adresseDansOdeuropa("http://data.odeuropa.eu/vocabulary/olfactory-objects/267")).toBe("https://vocab.odeuropa.eu/olfactory-objects/en/page/267");
+    expect(adresseDansOdeuropa("http://data.odeuropa.eu/vocabulary/olfactory-objects/267")).toBe("https://vocab.odeuropa.eu/olfactory_objects/en/page/267");
     expect(adresseDansOdeuropa("https://exemple.test/267")).toBeNull();
   });
 });

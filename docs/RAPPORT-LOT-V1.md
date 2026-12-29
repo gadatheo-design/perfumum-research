@@ -18,7 +18,8 @@ Branche `claude/project-thread-0z6we1`, partie de `main` (`af1d2be`, lots L0 et 
 2. **L'objet 396 (« Oud ») est hors de l'index.** Sa définition parle d'un bois, son lien Wikidata d'un instrument de musique. S'il est proposé à Ted, il porte cet avertissement.
 3. **« Poudré » ne propose pas « poudre ».** Un rapprochement demande les mêmes mots entiers, dans la même langue, accents compris.
 4. **`definition_en` de `perfumum_glossary` n'est pas reprise.** Un concept a une définition, en français. La colonne reste dans sa table.
-5. **Les liens entre concepts ne sont pas dans la vue `relations`.** Un concept n'est pas une fiche du site, et ses liens ne vont qu'à d'autres concepts ou à une adresse externe. La provenance, elle, est écrite comme ailleurs.
+5. **Un brouillon ne s'affiche nulle part, pas même pour l'administration.** Le brief le voulait visible d'elle ; il se lit pour l'instant dans le fichier des décisions.
+6. **Les liens entre concepts ne sont pas dans la vue `relations`.** Un concept n'est pas une fiche du site, et ses liens ne vont qu'à d'autres concepts ou à une adresse externe. La provenance, elle, est écrite comme ailleurs.
 
 ## Commit par commit
 
@@ -74,11 +75,12 @@ Base de test MySQL 8.0.46, données synthétiques, termes inventés. Tout est ve
 | `pnpm test:poids`, base à l'échelle | 66 passés, 1 ignoré. Le passage à cinq fois les couples LOTUS est laissé à l'intégration continue |
 | Image Docker | non construite ici, laissée à l'intégration continue |
 
+**Les liens vers Odeuropa, corrigés.** L'accès à leur site, ouvert par Ted en fin de lot, a montré que les liens vers les objets olfactifs menaient à une page d'erreur : leur site écrit `olfactory_objects`, l'adresse du concept `olfactory-objects`. Corrigé, puis 63 pages tirées de l'index, une sur neuf, ont été ouvertes : toutes répondent.
+
 **Un échec, corrigé.** Le garde-fou du lot retirait ses lignes après l'arrêt du site, qui ferme les connexions. Il les retire maintenant avant.
 
 ## Ce qui n'a pas pu être vérifié
 
-- **Les liens vers Odeuropa.** `vocab.odeuropa.eu` est fermé à cet environnement. La forme des adresses suit l'exemple donné par Ted (`/flavornet-odors/en/page/aromatic_smoke`) ; aucun lien n'a été ouvert.
 - **TiDB.** La migration a été jouée sur MySQL 8.0.46 seulement. Elle n'emploie que `CREATE TABLE IF NOT EXISTS`.
 - **Le vrai contenu des glossaires.** Doublons, nombre de lignes à trier et recouvrement avec Odeuropa se verront à l'étape 3.
 - **La qualité des autres liens Wikidata d'Odeuropa.** Un seul conflit est connu ; les 560 autres ne sont pas relus. Les fiches les disent « calculé (D), à vérifier ».

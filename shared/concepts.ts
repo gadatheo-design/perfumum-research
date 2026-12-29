@@ -64,5 +64,6 @@ export function lireAdresseOdeuropa(uri: string): { vocabulaire: string; nom: st
 /** La page du concept dans le Skosmos d'Odeuropa. */
 export function adresseDansOdeuropa(uri: string): string | null {
   const a = lireAdresseOdeuropa(uri);
-  return a && `https://vocab.odeuropa.eu/${a.vocabulaire}/en/page/${a.numero}`;
+  // Leur site écrit « olfactory_objects », alors que l'adresse du concept écrit « olfactory-objects » (vérifié le 29.12).
+  return a && `https://vocab.odeuropa.eu/${a.vocabulaire === "olfactory-objects" ? "olfactory_objects" : a.vocabulaire}/en/page/${a.numero}`;
 }
