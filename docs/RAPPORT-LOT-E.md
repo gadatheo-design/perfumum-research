@@ -680,7 +680,7 @@ Demandée par Ted le 29.12. Pull request à part, en brouillon : « Lot E — re
 | `fddc70c` | Le garde-fou appuie sur une rubrique pendant que le panneau glisse, et attend qu'il arrive à sa place. Échoue avant la correction (décalage relevé : 164 px). Un cas de plus, vert avant comme après : tiré un peu, le panneau revient ; tiré loin, il se ferme. |
 | `ad1cb92` | `dragSnapToOrigin` sur le panneau (`MobileMenu.tsx`) : l'appui met le glissement en pause, le doigt levé le relance. |
 
-**Vérifié ici.** Types et construction sans erreur. Les trois cas nouveaux : 2 échecs sur 3 avant la correction, 3 sur 3 après, deux fois de suite. Suites complètes : en cours au moment de ce commit.
+**Vérifié ici.** Types et construction sans erreur. Les trois cas nouveaux : 2 échecs sur 3 avant la correction, 3 sur 3 après, deux fois de suite. Sur le code final (`ad1cb92`) : `pnpm test`, 2 809 réussis, 1 ignoré ; `pnpm test:standalone`, 229 sur 229, lancé en trois files. Suites sur base sans navigateur (fumée, poids, lots) non rejouées : aucun code du serveur ne change.
 
 **Non vérifié :** sur un vrai téléphone ; les appuis du test sont simulés dans Chromium.
 
