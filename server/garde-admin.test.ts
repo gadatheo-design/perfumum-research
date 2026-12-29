@@ -28,7 +28,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
+import { chromium, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from "playwright-core";
 import { isAdminAddress } from "@shared/adminAddress";
 import { COOKIE_NAME } from "@shared/const";
 import { allProcedures } from "./test-support/appel-procedures";
@@ -101,8 +101,8 @@ let admin: BrowserContext;
 let visitCount = 0;
 const report: Record<string, unknown> = {};
 
-async function newContext(cookie?: string): Promise<BrowserContext> {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR" });
+async function newContext(cookie?: string, options: BrowserContextOptions = {}): Promise<BrowserContext> {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "fr-FR", ...options });
   if (cookie) {
     await context.addCookies([{ name: COOKIE_NAME, value: cookie.slice(COOKIE_NAME.length + 1), url: site.baseUrl }]);
   }
@@ -369,7 +369,8 @@ describe("page de connexion", () => {
    * `depuis` : l'adresse ouverte, pour passer par l'ancienne (`/login?next=…`).
    */
   async function loginThrough(next: string, depuis: string = CONNEXION): Promise<URL> {
-    const context = await newContext();
+    // À la première visite, le service worker recharge la page (client/src/main.tsx) : une saisie en cours serait perdue.
+    const context = await newContext(undefined, { serviceWorkers: "block" });
     const page = await context.newPage();
     try {
       const n = ++visitCount;
@@ -378,6 +379,15 @@ describe("page de connexion", () => {
       // Quelle que soit l'adresse ouverte, le formulaire est celui de /connexion, et next y est intact.
       await page.waitForURL(url => url.pathname === CONNEXION, { timeout: 10_000 });
       expect(new URL(page.url()).searchParams.get("next"), `next à ${CONNEXION}, ouvert par ${depuis}`).toBe(next);
+      // Après une redirection, la transition entre pages (PageTransition.tsx, sortie de 0,2 s) remonte le formulaire
+      // vide : n'écrire que dans un formulaire en place depuis une demi-seconde et trente images.
+      await page.waitForFunction(() => {
+        const suivi = window as unknown as { champ?: Element | null; depuis: number; images: number };
+        const champ = document.querySelector("#email");
+        if (suivi.champ !== champ) Object.assign(suivi, { champ, depuis: performance.now(), images: 0 });
+        suivi.images += 1;
+        return champ !== null && suivi.images >= 30 && performance.now() - suivi.depuis >= 500;
+      });
       await page.fill("#email", site.adminEmail);
       await page.fill("#password", site.adminPassword);
       await page.click('button[type="submit"]');

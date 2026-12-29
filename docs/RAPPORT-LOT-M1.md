@@ -118,7 +118,11 @@ Le test de fumée et les cinq autres garde-fous n'ont pas été rejoués ici apr
 
 ## Vu en passant, hors du lot
 
-**À la première visite, le site recharge la page une fois.** Le service worker s'installe, prend la main, et `client/src/main.tsx` recharge (`controllerchange`). C'est antérieur au lot et vaut pour toutes les pages : ce qu'un visiteur a ouvert ou cliqué dans la première seconde est perdu. Non corrigé.
+**À la première visite, le site recharge la page une fois.** Le service worker s'installe, prend la main, et `client/src/main.tsx` recharge (`controllerchange`). C'est antérieur au lot et vaut pour toutes les pages : ce qu'un visiteur a tapé ou cliqué dans la première seconde est perdu. Non corrigé.
+
+**Une redirection remonte la page 0,2 s après l'avoir affichée.** La transition entre pages (`PageTransition.tsx`) montre la page d'arrivée, la fait sortir, puis la monte une seconde fois. Une saisie commencée entre-temps est perdue. Antérieur au lot, non corrigé.
+
+**Le test de connexion en souffrait.** Sur `f4b0513`, l'un des deux passages du garde-fou de GitHub a échoué : `server/garde-admin.test.ts`, « après la connexion, next ramène à la page demandée ». Rien à voir avec les mots ni le menu. En local, retarder de 0,15 s l'arrivée du service worker reproduit l'échec : le rechargement efface le formulaire au moment de l'envoi. Le test bloque maintenant le service worker et n'écrit que dans un formulaire en place. Ce qu'il vérifie ne change pas. Rejoué ensuite : le fichier entier (10 réussis), puis les deux essais de connexion quatre fois.
 
 ## Déjà vérifié par Ted
 
