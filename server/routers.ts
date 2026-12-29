@@ -161,6 +161,7 @@ import { litteratureRouter } from "./routers/litterature";
 import { relationsRouter } from "./routers/relations";
 import { explorationRouter } from "./routers/exploration";
 import { enoncesRouter } from "./routers/enonces";
+import { lexiqueRouter } from "./routers/lexique";
 import { figuresRouter } from "./routers/figures";
 import { articlesRouter } from "./routers/articles";
 import { bibliographyPilotRouter } from "./routers/bibliography-pilot";
@@ -814,6 +815,8 @@ export const appRouter = router({
   exploration: explorationRouter,
   // Lot S1 : les énoncés publics, en lecture seule.
   enonces: enoncesRouter,
+  // Lot M1 : les mots de l'odeur, lus dans research/mots/mots.json.
+  lexique: lexiqueRouter,
   // Lot R1 : la page d'un article (/articles/:id), en lecture.
   articles: articlesRouter,
   // Lot R4 : les figures (portrait aux cinq échelles des fiches plante), en lecture.

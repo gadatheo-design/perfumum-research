@@ -94,6 +94,10 @@ COPY --from=builder /app/dist ./dist
 # l'environnement. Vient du contexte de construction, pas de l'étape builder.
 COPY deploy ./deploy
 
+# Corpus des mots (lot M1), lu au démarrage par server/lexique/corpus.ts. Le
+# reste de research/ est hors du contexte (.dockerignore).
+COPY research/mots/mots.json ./research/mots/mots.json
+
 # Répertoire du stockage local (STORAGE_PROVIDER=local). Créé ici pour que
 # l'utilisateur `node` puisse y écrire, y compris quand un volume neuf y est
 # monté par Docker.

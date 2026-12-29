@@ -44,6 +44,8 @@ deploy/test-db/
 scripts/
 scripts-remediation/
 research/
+# Sauf le corpus des mots, lu par le serveur au démarrage (lot M1).
+!research/mots/mots.json
 research-notes/
 notes/
 patches/
