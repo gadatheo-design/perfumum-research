@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 // @ts-ignore : n3, dépendance de développement, sans types.
 import { Parser } from "n3";
 import { COLONNES_ODEUROPA, VOCABULAIRES_ODEUROPA, ecrireTsv, lireTsv } from "../deploy/glossaire/commun.mjs";
+import { adresseDansOdeuropa } from "../shared/concepts";
 
 const SKOS = "http://www.w3.org/2004/02/skos/core#";
 const WIKIDATA = /^https?:\/\/www\.wikidata\.org\/entity\/(Q\d+)$/;
@@ -98,7 +99,9 @@ function principal(argv: string[]): number {
   // Une décision dont la proposition a disparu reste dans le fichier : elle est à Ted.
   const vues = new Set(lignes.map(l => `${l.cle} ${l.uri}`));
   const gardees = [...deja].filter(([k, l]) => !vues.has(k) && l.decision).map(([, l]) => l);
-  writeFileSync(fichier, ecrireTsv([...lignes, ...gardees], COLONNES_ODEUROPA));
+  // La page du concept chez Odeuropa, pour décider : leurs libellés ne sont pas copiés ici.
+  const avecPage = [...lignes, ...gardees].map(l => ({ ...l, page: adresseDansOdeuropa(l.uri) }));
+  writeFileSync(fichier, ecrireTsv(avecPage, [...COLONNES_ODEUROPA, "page"]));
   console.log(`${termes.length} termes, ${lignes.length} propositions.`);
   return 0;
 }
