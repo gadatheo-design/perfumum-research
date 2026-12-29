@@ -260,7 +260,7 @@ describe("l'administration", () => {
   it("un visiteur n'écrit rien", async () => {
     for (const f of [
       () => appel(false).sourcesTed.enonces.publier({ id: E(1), publique: false }),
-      () => appel(false).sourcesTed.enonces.appliquerRegle({ attendu: 0 }),
+      () => appel(false).sourcesTed.enonces.appliquerRegle({ importId: 7, attendu: 0 }),
       () => appel(false).sourcesTed.enonces.relier({ enonceId: E(1), type: "Axe", cibleId: AXE, champ: "contexte" }),
       () => appel(false).sourcesTed.enonces.delier({ enonceId: E(1), articleId: F(1) }),
       () => appel(false).sourcesTed.enonces.bilan(),
@@ -292,14 +292,15 @@ describe("l'administration", () => {
   });
 
   it("appliquer la règle : le compte d'abord, refusé s'il a changé ; rejetés et masqués à la main laissés", async () => {
-    const apercu = await enonces().apercuRegle();
-    expect(apercu.parStatut.find((s: any) => s.valeur === "Canonique").n).toBeGreaterThanOrEqual(1);
-    await expect(enonces().appliquerRegle({ attendu: apercu.total + 1 })).rejects.toMatchObject({ code: "CONFLICT" });
-    expect((await enonces().appliquerRegle({ attendu: apercu.total })).publies).toBe(apercu.total);
+    // Lot I1 : la règle ne vise plus qu'un import (ici le n° 7, celui de tous les énoncés d'essai).
+    const apercu = (await enonces().apercuRegle({ importId: 7 })).choisi;
+    expect(apercu.enonces.map((e: any) => e.id)).toContain(E(6));
+    await expect(enonces().appliquerRegle({ importId: 7, attendu: apercu.total + 1 })).rejects.toMatchObject({ code: "CONFLICT" });
+    expect((await enonces().appliquerRegle({ importId: 7, attendu: apercu.total })).publies).toBe(apercu.total);
     expect((await enBase(6)).publique).toBe(1);
     expect((await enBase(5)).publique).toBe(0);
     expect((await enBase(4)).publique).toBe(0);
-    expect((await enonces().apercuRegle()).total).toBe(0);
+    expect((await enonces().apercuRegle({ importId: 7 })).choisi.total).toBe(0);
   });
 
   it("chercher une cible, par type", async () => {
@@ -458,14 +459,14 @@ describe("les scripts", () => {
 
   it("s1-publier-enonces : la même règle, publie_par = 0 ; la relancer est sans effet", async () => {
     await sql("UPDATE enonces SET publique = 0, publie_par = NULL, publie_le = NULL WHERE id IN (?)", [[E(1), E(2)]]);
-    const liste = await conn(c => publierParLeScript(c, { appliquer: false }));
+    const liste = await conn(c => publierParLeScript(c, { importId: 7 }));
     expect(liste.total).toBe(2);
     expect((await enBase(1)).publique).toBe(0);
-    expect((await conn(c => publierParLeScript(c, { appliquer: true }))).ecrits).toBe(2);
+    expect((await conn(c => publierParLeScript(c, { appliquer: true, importId: 7 }))).ecrits).toBe(2);
     expect(await enBase(1)).toMatchObject({ publique: 1, publie_par: 0 });
     expect((await enBase(1)).publie_le).not.toBeNull();
     expect((await enBase(5)).publique).toBe(0);
-    expect((await conn(c => publierParLeScript(c, { appliquer: true }))).ecrits).toBe(0);
+    expect((await conn(c => publierParLeScript(c, { appliquer: true, importId: 7 }))).ecrits).toBe(0);
   });
 });
 

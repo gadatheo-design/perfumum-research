@@ -173,6 +173,11 @@ export const enonces = mysqlTable("enonces", {
   publique: boolean("publique").notNull().default(false),
   publieLe: datetime("publie_le"),
   publiePar: int("publie_par"),
+  // Lot I1 (migration 2026-12-28-lot-i1-import.sql) : ce que le paquet en dit.
+  /** attesté | déduit | co-mention | calculé | proposé ; une autre valeur est gardée et signalée. */
+  natureDuLien: varchar("nature_du_lien", { length: 100 }),
+  portee: text("portee"),
+  referenceVerifiee: text("reference_verifiee"),
 }, table => ({
   cleUq: uniqueIndex("enonces_cle_uq").on(table.cle),
   statutIdx: index("enonces_statut_idx").on(table.statut),

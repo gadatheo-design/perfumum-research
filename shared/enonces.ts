@@ -82,9 +82,12 @@ export const CHAMPS_DE_LA_CARTE = [
   { champ: "sujet", libelle: "Sujet" },
   { champ: "predicat", libelle: "Prédicat" },
   { champ: "objet", libelle: "Objet" },
+  { champ: "natureDuLien", libelle: "Nature du lien" },
+  { champ: "portee", libelle: "Portée" },
   { champ: "statut", libelle: "Statut" },
   { champ: "niveauPreuve", libelle: "Niveau de preuve" },
   { champ: "confiance", libelle: "Confiance" },
+  { champ: "referenceVerifiee", libelle: "Référence vérifiée" },
   { champ: "dateVerification", libelle: "Date de vérification" },
   { champ: "justification", libelle: "Justification" },
   { champ: "conditions", libelle: "Conditions" },
@@ -137,6 +140,12 @@ export function comparerCartes(a: Record<string, unknown>, b: Record<string, unk
   });
 }
 
+/**
+ * Lot I1 : la nature du lien, telle que la base de Ted l'écrit. Une autre valeur est gardée telle
+ * quelle, et signalée dans l'aperçu de l'import. « co-mention » s'affiche, rien de plus.
+ */
+export const NATURES_DU_LIEN = ["attesté", "déduit", "co-mention", "calculé", "proposé"] as const;
+
 /* ---- Lot S1 : ce qui est public ---- */
 
 /** Les colonnes d'enonces qu'aucune réponse publique ne rend (la clé entière, elle, y devient la clé courte). */
@@ -144,7 +153,7 @@ export const CHAMPS_JAMAIS_PUBLICS = ["cle", "sources_texte", "import_id", "suje
 
 type EtatDePublication = { publique: boolean | number; publiePar: number | null | undefined };
 
-/** Masqué par une personne : la règle n'y touche plus, un changement de statut non plus. */
+/** Masqué par une personne, ou par un paquet qu'elle a appliqué (lot I1) : la règle n'y touche plus, un changement de statut non plus. */
 export function estMasqueALaMain({ publique, publiePar }: EtatDePublication): boolean {
   return !publique && publiePar !== null && publiePar !== undefined;
 }
@@ -214,6 +223,10 @@ export interface LigneDEnonce {
   echelle: string | null;
   niveauPreuve: string | null;
   confiance: string | null;
+  /** Lot I1 ; portée et référence, coupées à AFFIRMATION_MAX, sans lien vers l'espace de notes. */
+  natureDuLien: string | null;
+  portee: string | null;
+  referenceVerifiee: string | null;
   cibles: CibleDEnonce[];
   axes: AxeDEnonce[];
   themes: ThemeDEnonce[];

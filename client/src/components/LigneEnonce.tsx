@@ -1,7 +1,7 @@
 /**
  * Lot S1 : un énoncé public dans une liste (/enonces, page d'un article, page d'un axe).
  *
- * La clé courte et le statut, l'affirmation (elle mène à la fiche, /enonces/:id), puis ce à quoi il
+ * La clé courte, le statut et la nature du lien, l'affirmation (elle mène à la fiche, /enonces/:id), puis ce à quoi il
  * est relié : les fiches de ses ponts acceptés, ses axes et ses thèmes, le nombre de ses notices.
  */
 import { Link } from "wouter";
@@ -16,12 +16,35 @@ export function LigneEnonce({ enonce: e }: { enonce: LigneDEnonce }) {
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span className="font-mono">{e.cleCourte}</span>
         <BadgeStatutEnonce statut={e.statut} />
+        {e.natureDuLien && (
+          <Badge variant="outline" title="Nature du lien" data-nature-du-lien>
+            {e.natureDuLien}
+          </Badge>
+        )}
         <span>{e.echelle ?? "échelle non renseignée"}</span>
         {mention && <span>{mention}</span>}
       </div>
       <Link href={`/enonces/${e.id}`} className="block text-sm leading-snug text-primary hover:underline break-words">
         {e.assertion}
       </Link>
+      {(e.portee || e.referenceVerifiee) && (
+        <dl className="space-y-1 text-xs">
+          {(
+            [
+              ["Portée", e.portee],
+              ["Référence vérifiée", e.referenceVerifiee],
+            ] as const
+          ).map(
+            ([libelle, valeur]) =>
+              valeur && (
+                <div key={libelle}>
+                  <dt className="inline text-muted-foreground">{libelle} : </dt>
+                  <dd className="inline break-words">{valeur}</dd>
+                </div>
+              )
+          )}
+        </dl>
+      )}
       {(e.cibles.length > 0 || e.axes.length > 0 || e.themes.length > 0 || e.notices > 0) && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
           {e.cibles.map((c, i) => (

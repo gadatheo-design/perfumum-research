@@ -271,7 +271,15 @@ export function ContenuDeLaCarte({ id, surBranche }: { id: number; surBranche?: 
         {autres.map(c => (
           <div key={c.champ} className="contents">
             <dt className="text-muted-foreground">{c.libelle}</dt>
-            <dd className="break-words whitespace-pre-line">{valeurDuChamp(carte, c.champ) ?? <span className="text-muted-foreground">non renseigné</span>}</dd>
+            <dd className="break-words whitespace-pre-line">
+              {c.champ === "natureDuLien" ? (
+                <Badge variant="outline" data-nature-du-lien>
+                  {valeurDuChamp(carte, c.champ)}
+                </Badge>
+              ) : (
+                valeurDuChamp(carte, c.champ) ?? <span className="text-muted-foreground">non renseigné</span>
+              )}
+            </dd>
           </div>
         ))}
       </dl>
