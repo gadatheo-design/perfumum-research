@@ -10,12 +10,14 @@ import { Loader2, Search } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { AutresVocabulairesDUnMot } from "@/components/AutresVocabulaires";
 import { BoutonDuFil } from "@/components/FilDEnquete";
 import { Graphie, JeuLocalPrive } from "@/components/LesNoms";
 import { MaQuestion } from "@/components/MaQuestion";
 import { changerLEnquete } from "@/lib/enquete";
 import { empiler, suivre, type ObjetDeLEnquete } from "@shared/enquete";
 import { adresseDeLaRecherche, adresseDeLaSelection, estUnCentre, selectionParDefaut } from "@shared/exploration";
+import { ecrireChemin, lireChemin } from "@shared/vocabulaires";
 import { AUCUNE_FICHE, RECHERCHE_MAX, direLesEcritures, estCherchable, type ResultatDeRecherche } from "@shared/formes";
 
 export function ChercherUneGraphie({ q, question }: { q: string | null; question: string | null }) {
@@ -25,12 +27,15 @@ export function ChercherUneGraphie({ q, question }: { q: string | null; question
   const cherchable = q !== null && estCherchable(q);
   const { data, isLoading, error } = trpc.exploration.chercher.useQuery({ q: q ?? "" }, { enabled: cherchable, retry: false, staleTime: 5 * 60_000, refetchOnWindowFocus: false });
 
-  const ici: ObjetDeLEnquete | null = q === null ? null : { type: "recherche", id: q, nom: q, adresse: adresseDeLaRecherche(q, question) };
+  // Essai SKOS : le chemin suivi dans les vocabulaires externes vit dans l'adresse, comme la graphie.
+  const chemin = lireChemin(new URLSearchParams(window.location.search).get("voc"));
+  const avecChemin = (adresse: string, voc: readonly string[]) => (voc.length ? `${adresse}&voc=${ecrireChemin(voc)}` : adresse);
+  const ici: ObjetDeLEnquete | null = q === null ? null : { type: "recherche", id: q, nom: q, adresse: avecChemin(adresseDeLaRecherche(q, question), chemin) };
   useEffect(() => {
     if (ici) changerLEnquete(e => suivre(e, ici, []));
   }, [ici?.adresse]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const changerLaQuestion = (nouvelle: string | null) => naviguer(q === null ? `/explorer${nouvelle ? `?question=${encodeURIComponent(nouvelle)}` : ""}` : adresseDeLaRecherche(q, nouvelle), { replace: true });
+  const changerLaQuestion = (nouvelle: string | null) => naviguer(q === null ? `/explorer${nouvelle ? `?question=${encodeURIComponent(nouvelle)}` : ""}` : avecChemin(adresseDeLaRecherche(q, nouvelle), chemin), { replace: true });
   const chercher = (e: React.FormEvent) => {
     e.preventDefault();
     if (estCherchable(texte) && texte !== q) naviguer(adresseDeLaRecherche(texte, question));
@@ -41,6 +46,14 @@ export function ChercherUneGraphie({ q, question }: { q: string | null; question
     if (!adresse || !ici) return;
     const heure = new Date().toISOString();
     changerLEnquete(e => empiler(e, { ...ici, heure, sigles: [] }, { type: r.type, id: r.id, nom: r.nom, adresse, heure, sigles: [] }));
+    naviguer(adresse);
+  }
+  /** Une molécule atteinte par un vocabulaire externe : la recherche, puis la fiche, dans le fil. */
+  function ouvrirUneMolecule(o: { id: number; nom: string }, voc: string[]) {
+    if (!ici) return;
+    const heure = new Date().toISOString();
+    const adresse = adresseDeLaSelection({ ...selectionParDefaut({ type: "molécule", id: o.id }), question, voc }, true);
+    changerLEnquete(e => empiler(e, { ...ici, heure, sigles: [] }, { type: "molécule", id: o.id, nom: o.nom, adresse, heure, sigles: [] }));
     naviguer(adresse);
   }
 
@@ -127,6 +140,7 @@ export function ChercherUneGraphie({ q, question }: { q: string | null; question
           <JeuLocalPrive formes={data.jeuLocal} />
         </div>
       )}
+      {q !== null && cherchable && <AutresVocabulairesDUnMot q={q} chemin={chemin} changer={voc => naviguer(avecChemin(adresseDeLaRecherche(q, question), voc))} ouvrir={ouvrirUneMolecule} />}
     </section>
   );
 }

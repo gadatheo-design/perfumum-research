@@ -12,6 +12,7 @@ import { serveStatic } from "./static";
 import { initWebSocket } from "./websocket";
 import { jeuLocal } from "./jeuLocal";
 import { corpusDesMots } from "../lexique/corpus";
+import { essaiDesVocabulaires } from "../vocabulaires";
 import { siteEnLectureSeule } from "./lectureSeule";
 import { trpcRateLimiter } from "./rateLimiter";
 import { bridgeConsoleToLogger, logger, shouldBridgeConsole } from "./logger";
@@ -191,6 +192,9 @@ async function startServer() {
   // Lot M1 : le corpus des mots, lu et vérifié une fois.
   const mots = corpusDesMots();
   logger[mots.corpus ? "info" : "warn"](mots.message);
+
+  // Essai SKOS : les vocabulaires externes, muets sans leur variable.
+  for (const m of essaiDesVocabulaires().messages) logger.info(m);
 
   if (siteEnLectureSeule()) logger.info("site d'essai en lecture seule : aucune mutation, aucune écriture au démarrage");
 

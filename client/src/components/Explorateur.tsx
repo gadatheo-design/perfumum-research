@@ -19,6 +19,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DessinSvg, pluriel, telecharger, useLargeur, variablesResolues } from "@/components/DessinSvg";
+import { AutresVocabulaires } from "@/components/AutresVocabulaires";
 import { BoutonDuFil } from "@/components/FilDEnquete";
 import { DossierDeLaPlante } from "@/components/DossierDeLaPlante";
 import { JeuLocalPrive, LesNoms, type ActionsDesNoms } from "@/components/LesNoms";
@@ -321,10 +322,10 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
     return { ...ici, heure: deja?.heure ?? heure, sigles, ...(deja?.empreinte && deja.adresse === ici.adresse ? { empreinte: deja.empreinte } : empreinte ? { empreinte } : {}) };
   };
   /** Ouvre un objet, en passant au besoin par un autre (une branche passe par son énoncé) : chacun est une étape. */
-  function ouvrir(o: Ouvrable, par?: Ouvrable) {
+  function ouvrir(o: Ouvrable, par?: Ouvrable, depuis = selection) {
     const heure = new Date().toISOString();
     const passage = par ? etapeVers(par) : null;
-    const but = etapeVers(o, (par && arrivee(par)) ?? selection);
+    const but = etapeVers(o, (par && arrivee(par)) ?? depuis);
     if (!but) return;
     const depart = etapeIci(heure);
     changerLEnquete(e => {
@@ -499,6 +500,17 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
           </summary>
           {enListe && <div className="mt-3">{laListe}</div>}
         </details>
+      )}
+
+      {spec.centre.type === "molécule" && (
+        <AutresVocabulaires
+          fiche={{ id: Number(spec.centre.id), nom: spec.centre.nom }}
+          chemin={selection.voc ?? []}
+          changer={voc => changer({ ...selection, voc }, true)}
+          ouvrir={(o, voc) => ouvrir(o, undefined, { ...selection, voc })}
+          enonces={spec.groupes.find(g => g.cle === "porte_sur:entrant:énoncé") ?? null}
+          ouvrirLEnonce={ouvrirLEnonce}
+        />
       )}
 
       {selection.rendu !== "portrait" && (
