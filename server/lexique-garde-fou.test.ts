@@ -34,6 +34,8 @@ async function ouvrir(adresse: string, { largeur = 1440, s = site, attendre = "[
     locale: "fr-FR",
     // À la première visite, le service worker recharge la page (client/src/main.tsx) : un clic déjà fait serait perdu.
     serviceWorkers: "block",
+    // La page défile en douceur (index.css) : une case visée bouge encore, le clic recommence, parfois sans fin.
+    reducedMotion: "reduce",
     ...(CAPTURES ? { deviceScaleFactor: 2 } : {}),
     extraHTTPHeaders: { "x-forwarded-for": `198.51.100.${++adresses}` },
   });

@@ -108,9 +108,9 @@ Le test de fumée et les cinq autres garde-fous n'ont pas été rejoués ici apr
 
 `pnpm inventaire:procedures` a été refait plus tôt : quatre lignes `lexique.*`, publiques, en lecture ; aucune procédure n'a changé depuis dans ce lot. Les sept fichiers de `pnpm test:standalone` ont été lancés en trois groupes, sur trois bases.
 
-**Deux échecs, expliqués.**
+**Des échecs, expliqués.**
 - Un premier test de fumée signalait une lecture de la table des comptes par trois procédures étrangères au lot. Il tournait en même temps que d'autres suites sur le même serveur MySQL, dont il lit le journal général. Seul sur son serveur, il passe.
-- Le test de `/mots` à 380 px a expiré une fois. À la première visite, le service worker du site recharge la page : un clic déjà fait était perdu. Le garde-fou des mots bloque maintenant le service worker.
+- Le test de `/mots` à 380 px a expiré une fois en local, puis une fois sur GitHub (`3df5d01`). La première explication, le rechargement du service worker, ne suffisait pas : il était déjà bloqué la seconde fois. La cause : le site défile en douceur (`scroll-behavior: smooth`). Le test clique dans la grille une case qui bouge encore, recommence, relance un défilement, et ne finit pas toujours. Reproduit en local : 33 clics recommencés en six essais ; aucun en douze essais avec « réduire les animations », que le site respecte. Le garde-fou des mots demande maintenant ce réglage. La page elle-même n'a rien.
 
 **Dans Chromium** (`server/lexique-garde-fou.test.ts`) : `/mots` et `/mots/xun` à 380, 768 et 1440 px, sans défilement de côté ni erreur, licence comprise ; recherche et ouverture d'un résultat au clavier ; l'arabe isolé dans la phrase, la page toujours de gauche à droite ; la fiche 2280002 avec ses dix noms, une plante sans mot sans bloc ; le site lancé sans le corpus. Le fichier mal formé est essayé dans les tests unitaires.
 
