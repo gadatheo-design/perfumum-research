@@ -24,6 +24,7 @@ import { registerCompression } from "./compression";
 import { closeAllPools } from "../db/mysqlPool";
 import { demarrerFileAutomatique } from "../litterature/file";
 import { registerExportsRoute } from "../exports/bibliographieBib";
+import { registerVocabulaireRoute } from "../exports/vocabulaireTtl";
 import {
   registerErrorHandler,
   registerHttpLogging,
@@ -119,6 +120,7 @@ async function startServer() {
   // L'export BibTeX complet, un fichier daté gardé en cache (finitions L3, 15.12).
   // Avant le repli SPA, comme les fichiers.
   registerExportsRoute(app);
+  registerVocabulaireRoute(app);
 
   // Lot 2 — Rate limiting sur toute l'API tRPC (voir ./rateLimiter.ts)
   app.use("/api/trpc", trpcRateLimiter);

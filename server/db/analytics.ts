@@ -7,6 +7,7 @@
 import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
 import { classeur, plier, REQUETE_MAX, type Classement } from "../../shared/comparerLesMots";
 import { meilleuresLignes } from "./meilleuresLignes";
+import { chercherDesConcepts } from "../concepts/lecture";
 import { horsPlantesMasquees } from "./plantesMasquees";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
@@ -410,7 +411,8 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
     await meilleuresLignes(db, terpProfiles, [terpProfiles.name, terpProfiles.profileId, terpProfiles.function], classer, perCategoryLimit),
     await meilleuresLignes(db, finalRecipes, [finalRecipes.name, finalRecipes.recipeId, finalRecipes.function], classer, perCategoryLimit),
     await meilleuresLignes(db, civilisations, [civilisations.name, civilisations.region, civilisations.longDescription], classer, perCategoryLimit),
-    await meilleuresLignes(db, glossary, [glossary.term, glossary.definition], classer, perCategoryLimit),
+    // Lot V1 : le vocabulaire, dès qu'un concept est publié ; sinon le glossaire d'avant.
+    (await chercherDesConcepts(classer, perCategoryLimit)) ?? (await meilleuresLignes(db, glossary, [glossary.term, glossary.definition], classer, perCategoryLimit)),
     await meilleuresLignes(db, rawMaterials, [rawMaterials.name, rawMaterials.olfactiveFamily, rawMaterials.originCountry], classer, perCategoryLimit),
     await meilleuresLignes(db, terroirs, [terroirs.name, terroirs.country, terroirs.region], classer, perCategoryLimit),
   ] as const;
@@ -550,7 +552,7 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
       id: g.id,
       name: g.term,
       description: g.definition,
-      metadata: { category: g.category },
+      metadata: { category: g.category, ...('cle' in g ? { cle: g.cle } : {}) },
       relevanceScore: relevance.score,
       matchType: relevance.matchType,
       matchedTerm: relevance.matchedTerm,
