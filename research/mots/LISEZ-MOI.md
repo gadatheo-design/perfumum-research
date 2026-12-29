@@ -20,7 +20,7 @@ Un mot n'est pas l'étiquette d'une chose odorante. Il coupe dans un enchaîneme
 ## Lire une entrée
 
 - **forme** : ce qui s'écrit, dans l'écriture d'origine. La translittération l'accompagne, elle ne la remplace pas.
-- **sens** : un par source, avec la page. `definition_originale` cite la source telle quelle.
+- **sens** : un par source, avec la page. Dans `mots.tsv`, `definition_originale` cite la source telle quelle ; la colonne `extrait` dit quand ce n'est qu'une partie de la définition (`original` et `original_extrait` dans `mots.json`).
 - **facettes** : ce que ce sens attrape (plante, matière, geste, fumée, odeur, trace…). C'est un classement proposé, à discuter.
 - **désigne** : la chose visée. Un mot peut en désigner deux, ou aucune.
 - **statut d'un lien** : constaté, rapporté, contesté, fautif, ou rapprochement. Un rapprochement est proposé ici et n'affirme aucune parenté.
@@ -31,6 +31,7 @@ Un mot n'est pas l'étiquette d'une chose odorante. Il coupe dans un enchaîneme
 
 - Les mots ont été choisis parce qu'ils réunissent plusieurs choses. Ce n'est pas une statistique des langues.
 - Une case vide veut dire « pas trouvé dans les sources lues ».
+- Les graphies sanskrites sont restituées : le dictionnaire donne une clé de translittération, pas l'écriture devanagari. Le mot le dit dans sa note.
 - Les comptes de travaux viennent d'OpenAlex, le 29.12.2026. Ce sont des ordres de grandeur.
 
 ## Sécurité

@@ -1,118 +1,121 @@
-cle	langue	ecriture	forme	translitteration	sens	definition_originale	facettes	designe	source	lieu	lecture	relecture
-chenxiang	zh	Hans	沉香	chénxiāng	arbre à bois d'agar	植物名。瑞香科沉香屬。常綠喬木	plante	aquilaria	Dictionnaire révisé du mandarin (Taïwan)	沉香	entier	non relu
-chenxiang	zh	Hans	沉香	chénxiāng	bois résineux odorant	其木材色白，輕軟，但具內涵韌皮部，與真菌共生後變黑色，為著名香料。因置於水中會下沉，所以稱為「沉香」。	matiere	bois-agar	Dictionnaire révisé du mandarin (Taïwan)	沉香	entier	non relu
-chenxiang	zh	Hans	沉香	chénxiāng	nom de lieu (Temiang)		lieu		Wiktionary, par kaikki.org	沉香	passage	non relu
-jinko	ja	Jpan	沈香	jinkō	bois d'agar		matiere	bois-agar	Wiktionary, par kaikki.org	沉香	passage	non relu
-chimhyang	ko	Kore	침향	chimhyang	bois d'agar		matiere	bois-agar	Wiktionary, par kaikki.org	沉香	passage	non relu
-tramhuong	vi	Latn	trầm hương		bois d'agar		matiere	bois-agar	Wiktionary, par kaikki.org	沉香	passage	non relu
-ud	ar	Arab	عُود	ʕūd	bois, bâton, branche		matiere		Wiktionary, par kaikki.org	عود	passage	non relu
-ud	ar	Arab	عُود	ʕūd	tige, roseau		plante		Wiktionary, par kaikki.org	عود	passage	non relu
-ud	ar	Arab	عُود	ʕūd	bois d'agar		matiere	bois-agar	Wiktionary, par kaikki.org	عود	passage	non relu
-ud	ar	Arab	عُود	ʕūd	luth		objet		Wiktionary, par kaikki.org	عود	passage	non relu
-ud	ar	Arab	عُود	ʕūd	constitution du corps ; force		corps		Wiktionary, par kaikki.org	عود	passage	non relu
-ud	ar	Arab	عُود	ʕūd	encens (Golfe)		matiere		Wiktionary, par kaikki.org	عود, Gulf Arabic	passage	non relu
-ud-fa	fa	Arab	عود	'ud	encens		matiere	bois-agar	Wiktionary, par kaikki.org	عود, Persian	passage	non relu
-ud-fa	fa	Arab	عود	'ud	luth		objet		Wiktionary, par kaikki.org	عود, Persian	passage	non relu
-aguru	sa	Deva	अगुरु	aguru	« not heavy, light » : non lourd		autre		Monier-Williams 1899	p. 4,3	entier	non relu
-aguru	sa	Deva	अगुरु	aguru	bois et arbre d'agar, Aquilaria agallocha		plante,matiere	aquilaria	Monier-Williams 1899	p. 5,1	entier	non relu
-eaglewood	en	Latn	eaglewood		bois d'agar		matiere	bois-agar	GBIF, Aquilaria malaccensis		entier	non relu
-adlerholz	de	Latn	Adlerholz		bois d'agar		matiere	bois-agar	GBIF, Aquilaria malaccensis		entier	non relu
-orntrad	sv	Latn	örnträd		arbre à bois d'agar		plante	aquilaria	GBIF, Aquilaria malaccensis		entier	non relu
-arendshout	nl	Latn	Arendshout		bois d'agar		matiere	bois-agar	Odeuropa, vocabulaires	olf:426	passage	non relu
-gaharu	ms	Latn	gaharu		bois d'agar		matiere	bois-agar	GBIF, Aquilaria malaccensis		entier	non relu
-kritsanaa	th	Latn	kritsanaa		arbre à bois d'agar		plante	aquilaria	GBIF, Aquilaria malaccensis		entier	non relu
-ruxiang	zh	Hant	乳香	rǔxiāng	résine du lentisque : mastic	漆樹科黃連木屬，常綠小喬木。	matiere	mastic	Dictionnaire révisé du mandarin (Taïwan)	乳香	entier	non relu
-ruxiang	zh	Hant	乳香	rǔxiāng	résine de Boswellia : oliban	橄欖科乳香樹屬，阿拉伯乳香之簡稱，其樹脂也稱為「乳香」，可供藥用。	matiere	oliban	Dictionnaire révisé du mandarin (Taïwan)	乳香	entier	non relu
-xunluxiang	zh	Hant	薰陸香	xūnlù xiāng	oliban, premier nom chinois (milieu du IIIe siècle)		matiere	oliban	Romaskiewicz 2024		entier	non relu
-xunluxiang	zh	Hant	薰陸香	xūnlù xiāng	même chose que 乳香, selon Shen Kuo		matiere	oliban	Shen Kuo, 夢溪筆談	livre 26	recherche	non relu
-luban	ar	Arab	لُبان	lubān	oliban ; « laiteux, blanc »		matiere	oliban	Romaskiewicz 2024		entier	non relu
-hasaluban	ar	Arab	حصى لبان	ḥaṣā lubān	oliban, selon AGROVOC		matiere	oliban	AGROVOC (FAO)		entier	non relu
-hasaluban	ar	Arab	حصى لبان	ḥaṣā lubān	romarin, en Égypte		plante	romarin	Autorité égyptienne du médicament 2023		recherche	non relu
-oliban-fr	fr	Latn	oliban		résine de Boswellia		matiere	oliban	AGROVOC (FAO)		entier	non relu
-encens	fr	Latn	encens		« toute matière brûlée en sacrifice » (latin incensum)		matiere,geste		Trésor de la langue française	étymologie	entier	non relu
-encens	fr	Latn	encens		oliban, selon AGROVOC		matiere	oliban	AGROVOC (FAO)		entier	non relu
-frankincense	en	Latn	frankincense		résine de Boswellia		matiere	oliban	AGROVOC (FAO)		entier	non relu
-weihrauch	de	Latn	Weihrauch		oliban		matiere	oliban	AGROVOC (FAO)		entier	non relu
-weihrauch	de	Latn	Weihrauch		« fumée sainte » (wîh + rouh)		fumee		Wahrig ; Kluge/Seebold	étymologie	recherche	non relu
-ladan	ru	Cyrl	ладан	ladan	oliban, selon AGROVOC		matiere	oliban	AGROVOC (FAO)		entier	non relu
-buhur	tr	Latn	buhur		oliban, selon le libellé d'AGROVOC		matiere	oliban	AGROVOC (FAO)		entier	non relu
-buhur	tr	Latn	buhur		écorce pressée de Liquidambar brûlée comme encens, selon la définition turque du même concept		matiere	liquidambar	AGROVOC (FAO)	définition tr	entier	non relu
-isiriq	uz	Latn	isiriq		Peganum harmala, graines en extrait contre la grippe (Gelon)		plante,matiere	peganum	Niyozov et al. 2025	Table 2, p. 5	entier	non relu
-isiriq	uz	Latn	isiriq		nom ouzbek de la plante		plante	peganum	Akhmetova et Daniyar 2026	p. 47	entier	non relu
-tutatish	uz	Latn	isiriq tutatish		faire fumer l'isiriq ; on chante alors « Adirasman »		geste,fumee	fumigation	Allambergenov 2026	résumé	resume	non relu
-adyraspan	kk	Cyrl	адыраспан	adyraspan	Peganum harmala		plante	peganum	Akhmetova et Daniyar 2026	p. 47	entier	non relu
-adyraspan	kk	Cyrl	адыраспан	adyraspan	herbe qu'on fait fumer pour chasser le mal		geste,fumee,effet	fumigation	Akhmetova et Daniyar 2026	p. 47–48	entier	non relu
-alastau	kk	Cyrl	аластау	alastau	chasser le mal par le feu ou la fumée		geste,effet		Akhmetova et Daniyar 2026	p. 48	entier	non relu
-alastau	kk	Cyrl	аластау	alastau	bannir, couvrir de honte un coupable		geste,jugement		Akhmetova et Daniyar 2026	p. 48, d'après Akhmet’yanov 1978	entier	non relu
-esfand	fa	Arab	اسپند	esfand	Peganum harmala, graines brûlées contre le mauvais œil		plante,matiere,fumee	peganum	Encyclopaedia Iranica, « Esfand »	p. 583–584	entier	non relu
-esfand	fa	Arab	اسپند	esfand	motif de poésie : grain de beauté, pupille		corps		« مطرب آتش », revue Dehkhoda 2017	résumé	resume	non relu
-esfand	fa	Arab	اسپند	esfand	encre invisible tirée des graines, que la chaleur révèle		matiere,objet		Encyclopaedia Iranica, « Esfand »	p. 583–584	entier	non relu
-harmal	ar	Arab	حَرْمَل	ḥarmal	Peganum harmala		plante	peganum	Encyclopaedia Iranica, « Esfand »	p. 583–584	entier	non relu
-harmal	ar	Arab	حَرْمَل	ḥarmal	Rhazya stricta, autre plante, autre famille		plante	rhazya	Genetic Variation of Harmal 2017	titre	titre	non relu
-uzerlik	tr	Latn	üzerlik		Peganum harmala		plante	peganum	GBIF, Peganum harmala		entier	non relu
-spand-hy	hy	Armn	Սպանդ սովորական		Peganum harmala		plante	peganum	GBIF, Peganum harmala		entier	non relu
-umkhii	mn	Cyrl	Эгэл өмхий-өвс		Peganum harmala		plante,odeur	peganum	GBIF, Peganum harmala		entier	non relu
-luotuopeng	zh	Hans	骆驼蓬	luòtuópéng	Peganum harmala		plante	peganum	GBIF, Peganum harmala		entier	non relu
-harmala-ru	ru	Cyrl	Гармала обыкновенная		Peganum harmala		plante	peganum	GBIF, Peganum harmala		entier	non relu
-ruesyrie	fr	Latn	rue de Syrie		Peganum harmala		plante	peganum	GBIF, Peganum harmala		entier	non relu
-xun	zh	Hant	薰	xūn	herbe odorante, une lysimaque (佩蘭, 薰草)	植物名。報春科珍珠茉屬，「佩蘭」、「薰草」之古稱。	plante		Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
-xun	zh	Hant	薰	xūn	parfum, odeur agréable	香氣。	odeur		Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
-xun	zh	Hant	薰	xūn	fumée, vapeur	煙氣。	fumee		Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
-xun	zh	Hant	薰	xūn	brûler, enfumer	以火灼炙、燒灼。	geste	fumigation	Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
-xun	zh	Hant	薰	xūn	influencer peu à peu (薰陶)	感染、感化。	effet		Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
-xun	zh	Hant	薰	xūn	tiède (薰風)	溫暖的、和煦的。	chaleur		Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
-xun	zh	Hant	薰	xūn	réprimander	教訓。	jugement		Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
-xun	zh	Hant	薰	xūn	cigarette (min)		objet		Wiktionary, par kaikki.org	薰	passage	non relu
-xunlong	zh	Hant	薰籠	xūnlóng	cage posée sur un réchaud : parfumer, sécher, chauffer	一種覆罩於爐子上，供薰香、烘物和取暖的器物。	objet,geste	panier	Dictionnaire révisé du mandarin (Taïwan)	薰籠	entier	non relu
-hunui	ko	Kore	훈의		vêtir d'odeur par la fumée d'un encens brûlé		geste,fumee	fumigation	Korean J. of Cultural Heritage Studies 2020	résumé	resume	non relu
-hunrong	ko	Kore	훈롱		panier à parfumer ; au Japon, pièce du trousseau		objet	panier	Korean J. of Cultural Heritage Studies 2020	résumé	resume	non relu
-bakhur	ar	Arab	بَخُور	baḵūr	encens		matiere		Wiktionary, par kaikki.org	بخور	passage	non relu
-bakhur	ar	Arab	بَخُور	baḵūr	de la racine b-ḵ-r, la vapeur		fumee		Wiktionary, par kaikki.org	بخور, étymologie	passage	non relu
-buhurlamak	ota	Arab	بخورلامق	buhurlamak	fumiger à l'encens		geste,fumee	fumigation	Wiktionary, par kaikki.org	بخور, Ottoman Turkish	passage	non relu
-buhurdan	ota	Arab	بخوردان	buhurdan	brûle-parfum, boîte à encens		objet		Wiktionary, par kaikki.org	بخور, Ottoman Turkish	passage	non relu
-buhurcu	ota	Arab	بخورجی	buhurcu	marchand d'encens		personne		Wiktionary, par kaikki.org	بخور, Ottoman Turkish	passage	non relu
-parfumer	fr	Latn	parfumer		fumiger (XIVe siècle)		geste,fumee	fumigation	Trésor de la langue française	étymologie, 1	entier	non relu
-parfumer	fr	Latn	parfumer		imprégner d'un parfum : des gants (1528)		geste,odeur		Trésor de la langue française	étymologie, 2	entier	non relu
-parfum	fr	Latn	parfum		odeur agréable (1528)		odeur		Trésor de la langue française	étymologie, 1	entier	non relu
-parfum	fr	Latn	parfum		fumée de canon (Rabelais, 1546)		fumee		Trésor de la langue française	étymologie, 1	entier	non relu
-copalli	nci	Latn	copalli		encens, copal		matiere	copal	Online Nahuatl Dictionary	copalli ; Molina f. 24v	entier	non relu
-copalxiquipilli	nci	Latn	copalxiquipilli		sac à encens		objet		Online Nahuatl Dictionary	copalli ; Codex de Florence, livre 9	entier	non relu
-tlemaitlcopalli	nci	Latn	in tlemaitl in copalli		« la louche à encens, le copal » : l'offrande, ou le prêtre		geste,personne		Online Nahuatl Dictionary	copalli ; Mikulska 2016, p. 86	entier	non relu
-vasayoga	sa	Deva	वासयोग	vāsayoga	poudre odorante, dont la poudre rouge jetée sur les vêtements à Holi		matiere		Monier-Williams 1899	p. 947,2	entier	non relu
-empyreumatique	fr	Latn	empyreumatique		qui tient de l'empyreume ; odeur ou goût (1728, un chimiste)		odeur,gout		Trésor de la langue française	définition	entier	non relu
-xiang	zh	Hant	香	xiāng	odeur agréable	芬芳美好的氣味。	odeur		Dictionnaire révisé du mandarin (Taïwan)	香	entier	non relu
-xiang	zh	Hant	香	xiāng	encens façonné : bâton, fil, boule, galette	用香料製成棒、線、球、餅的東西，可供拜祭鬼神或驅除蚊蟲。	objet,matiere		Dictionnaire révisé du mandarin (Taïwan)	香	entier	non relu
-xiang	zh	Hant	香	xiāng	figure de la femme	比喻女子。	personne		Dictionnaire révisé du mandarin (Taïwan)	香	entier	non relu
-xiang	zh	Hant	香	xiāng	donner un baiser	親吻。	geste		Dictionnaire révisé du mandarin (Taïwan)	香	entier	non relu
-xiang	zh	Hant	香	xiāng	avec délice : bien manger, bien dormir	酣暢。	effet		Dictionnaire révisé du mandarin (Taïwan)	香	entier	non relu
-jiao	zh	Hant	焦	jiāo	brûlé, noirci	物體經過火燒後，變黃黑脆硬的樣子。	chaleur		Dictionnaire révisé du mandarin (Taïwan)	焦	entier	non relu
-jiao	zh	Hant	焦	jiāo	sec	乾燥、乾枯。	autre		Dictionnaire révisé du mandarin (Taïwan)	焦	entier	non relu
-jiao	zh	Hant	焦	jiāo	brûler	物體經火燒而致枯黑、脆硬。	geste		Dictionnaire révisé du mandarin (Taïwan)	焦	entier	non relu
-jiao	zh	Hant	焦	jiāo	inquiet	煩惱、著急。	jugement		Dictionnaire révisé du mandarin (Taïwan)	焦	entier	non relu
-xing	zh	Hant	腥	xīng	viande crue	生肉。	matiere		Dictionnaire révisé du mandarin (Taïwan)	腥	entier	non relu
-xing	zh	Hant	腥	xīng	odeur âcre du poisson et de la viande	魚、肉所發出的刺鼻氣味。	odeur		Dictionnaire révisé du mandarin (Taïwan)	腥	entier	non relu
-xing	zh	Hant	腥	xīng	sale, mauvais	汙穢、醜惡。	jugement		Dictionnaire révisé du mandarin (Taïwan)	腥	entier	non relu
-shan	zh	Hant	羶	shān	odeur du mouton	羊身上的臊味。	odeur		Dictionnaire révisé du mandarin (Taïwan)	羶	entier	non relu
-chou	zh	Hant	臭	chòu / xiù	puanteur	難聞的氣味。與「香」相對。	odeur,jugement		Dictionnaire révisé du mandarin (Taïwan)	臭, chòu	entier	non relu
-chou	zh	Hant	臭	chòu / xiù	odeur, bonne ou mauvaise	氣味。	odeur		Dictionnaire révisé du mandarin (Taïwan)	臭, xiù	entier	non relu
-chou	zh	Hant	臭	chòu / xiù	sentir	聞。	geste		Dictionnaire révisé du mandarin (Taïwan)	臭, xiù	entier	non relu
-cnges	jhi	Latn	cŋɛs		piquant : essence, fumée, certains insectes et plantes		odeur		Majid et al. 2018	§ 1	passage	non relu
-pleng	jhi	Latn	plʔɛŋ		sang, poisson, viande		odeur		Majid et al. 2018	§ 1	passage	non relu
-cnges2	jhi	Latn	cŋəs		parfumé, bon à manger		odeur,gout		Majid et al. 2018	résultats	passage	non relu
-ahhuiac	nci	Latn	ahuiac	ahhuiāc	odorant et agréable ; « suaue y olorosa, o cosa gustosa »		odeur,gout		Online Nahuatl Dictionary	Molina f. 9v ; Karttunen p. 6	entier	non relu
-ahuiya	nci	Latn	ahuiya	āhuiya	être content		effet		Online Nahuatl Dictionary	Karttunen p. 8	entier	non relu
-vas	sa	Deva	वास्	vās-	parfumer, fumiger, imprégner		geste,fumee,odeur	fumigation	Monier-Williams 1899	p. 947,2	entier	non relu
-vasa1	sa	Deva	वास	vāsa (1)	parfum, action de parfumer		odeur,geste		Monier-Williams 1899	p. 947,2	entier	non relu
-vasa1	sa	Deva	वास	vāsa (1)	plante, Justicia (Gendarussa) ou Adhatoda		plante		Monier-Williams 1899	p. 947,2	entier	non relu
-vasa2	sa	Deva	वास	vāsa (2)	vêtement		objet		Monier-Williams 1899	p. 947,2	entier	non relu
-vasa3	sa	Deva	वास	vāsa (3)	rester, demeurer, passer la nuit		temps,lieu		Monier-Williams 1899	p. 947,2	entier	non relu
-vasita	sa	Deva	वासित	vāsita	parfumé, imprégné		odeur		Monier-Williams 1899	p. 947,2	entier	non relu
-vasita	sa	Deva	वासित	vāsita	touché, influencé par		effet		Monier-Williams 1899	p. 947,2	entier	non relu
-vasita	sa	Deva	वासित	vāsita	assaisonné		gout		Monier-Williams 1899	p. 947,2	entier	non relu
-vasana	sa	Deva	वासना	vāsanā	trace restée dans l'esprit ; connaissance tirée de la mémoire		effet		Monier-Williams 1899	p. 947,3	entier	non relu
-xunxi	lzh	Hant	熏習	xūnxí	parfumer peu à peu : la trace, comme l'encens dans un vêtement		effet,geste,odeur		大乘起信論, Taishō 1666	578a17–18	passage	non relu
-muxiang	zh	Hant	木香	mùxiāng	aristoloche	馬兜鈴科馬兜鈴屬，蔓性多年生草本。	plante		Dictionnaire révisé du mandarin (Taïwan)	木香 (1)	entier	non relu
-muxiang	zh	Hant	木香	mùxiāng	rosier à fleurs blanches ou jaunes	薔薇科薔薇屬。蔓性灌木。	plante		Dictionnaire révisé du mandarin (Taïwan)	木香 (2)	entier	non relu
-muxiang	zh	Hant	木香	mùxiāng	racine de costus, la drogue officinale		matiere	costus	Chen et al. 2008	résumé	resume	non relu
-muxiang	zh	Hant	木香	mùxiāng	nom de commerce d'autres racines, dont Aristolochia debilis		matiere		Chen et al. 2008	résumé	resume	non relu
-traanbok	nl	Latn	traanbok		ouvrier de l'huile de baleine, qui pue		personne		Odeuropa, vocabulaires	noses:8	passage	non relu
+cle	langue	ecriture	forme	translitteration	sens	definition_originale	extrait	facettes	designe	source	lieu	lecture	relecture
+chenxiang	zh	Hans	沉香	chénxiāng	arbre à bois d'agar	植物名。瑞香科沉香屬。常綠喬木	oui	plante	aquilaria	Dictionnaire révisé du mandarin (Taïwan)	沉香	entier	non relu
+chenxiang	zh	Hans	沉香	chénxiāng	bois résineux odorant	其木材色白，輕軟，但具內涵韌皮部，與真菌共生後變黑色，為著名香料。因置於水中會下沉，所以稱為「沉香」。	oui	matiere	bois-agar	Dictionnaire révisé du mandarin (Taïwan)	沉香	entier	non relu
+chenxiang	zh	Hans	沉香	chénxiāng	nom de lieu (Temiang)			lieu		Wiktionary, par kaikki.org	沉香	passage	non relu
+jinko	ja	Jpan	沈香	jinkō	bois d'agar			matiere	bois-agar	Wiktionary, par kaikki.org	沉香	passage	non relu
+chimhyang	ko	Kore	침향	chimhyang	bois d'agar			matiere	bois-agar	Wiktionary, par kaikki.org	沉香	passage	non relu
+tramhuong	vi	Latn	trầm hương		bois d'agar			matiere	bois-agar	Wiktionary, par kaikki.org	沉香	passage	non relu
+ud	ar	Arab	عُود	ʕūd	bois, bâton, branche			matiere		Wiktionary, par kaikki.org	عود	passage	non relu
+ud	ar	Arab	عُود	ʕūd	tige, roseau			plante		Wiktionary, par kaikki.org	عود	passage	non relu
+ud	ar	Arab	عُود	ʕūd	bois d'agar			matiere	bois-agar	Wiktionary, par kaikki.org	عود	passage	non relu
+ud	ar	Arab	عُود	ʕūd	luth			objet		Wiktionary, par kaikki.org	عود	passage	non relu
+ud	ar	Arab	عُود	ʕūd	constitution du corps ; force			corps		Wiktionary, par kaikki.org	عود	passage	non relu
+ud	ar	Arab	عُود	ʕūd	encens (Golfe)			matiere		Wiktionary, par kaikki.org	عود, Gulf Arabic	passage	non relu
+ud-fa	fa	Arab	عود	'ud	encens			matiere	bois-agar	Wiktionary, par kaikki.org	عود, Persian	passage	non relu
+ud-fa	fa	Arab	عود	'ud	luth			objet		Wiktionary, par kaikki.org	عود, Persian	passage	non relu
+aguru	sa	Deva	अगुरु	aguru	« not heavy, light » : non lourd			autre		Monier-Williams 1899	p. 4,3	entier	non relu
+aguru	sa	Deva	अगुरु	aguru	bois et arbre d'agar, Aquilaria agallocha			plante,matiere	aquilaria	Monier-Williams 1899	p. 5,1	entier	non relu
+eaglewood	en	Latn	eaglewood		bois d'agar			matiere	bois-agar	GBIF, Aquilaria malaccensis		entier	non relu
+adlerholz	de	Latn	Adlerholz		bois d'agar			matiere	bois-agar	GBIF, Aquilaria malaccensis		entier	non relu
+orntrad	sv	Latn	örnträd		arbre à bois d'agar			plante	aquilaria	GBIF, Aquilaria malaccensis		entier	non relu
+arendshout	nl	Latn	Arendshout		bois d'agar			matiere	bois-agar	Odeuropa, vocabulaires	olf:426	passage	non relu
+gaharu	ms	Latn	gaharu		bois d'agar			matiere	bois-agar	GBIF, Aquilaria malaccensis		entier	non relu
+kritsanaa	th	Latn	kritsanaa		arbre à bois d'agar			plante	aquilaria	GBIF, Aquilaria malaccensis		entier	non relu
+ruxiang	zh	Hant	乳香	rǔxiāng	résine du lentisque : mastic	漆樹科黃連木屬，常綠小喬木。	oui	matiere	mastic	Dictionnaire révisé du mandarin (Taïwan)	乳香	entier	non relu
+ruxiang	zh	Hant	乳香	rǔxiāng	résine de Boswellia : oliban	橄欖科乳香樹屬，阿拉伯乳香之簡稱，其樹脂也稱為「乳香」，可供藥用。	oui	matiere	oliban	Dictionnaire révisé du mandarin (Taïwan)	乳香	entier	non relu
+xunluxiang	zh	Hant	薰陸香	xūnlù xiāng	oliban, premier nom chinois (milieu du IIIe siècle)			matiere	oliban	Romaskiewicz 2024		entier	non relu
+xunluxiang	zh	Hant	薰陸香	xūnlù xiāng	même chose que 乳香, selon Shen Kuo			matiere	oliban	Shen Kuo, 夢溪筆談	livre 26	recherche	non relu
+luban	ar	Arab	لُبَان	lubān	oliban ; « laiteux, blanc »			matiere	oliban	Romaskiewicz 2024		entier	non relu
+luban	ar	Arab	لُبَان	lubān	oliban ; toute gomme ou résine			matiere	oliban	Wiktionary, par kaikki.org	لبان	passage	non relu
+luban	ar	Arab	لُبَان	lubān	gomme à mâcher			objet		Wiktionary, par kaikki.org	لبان	passage	non relu
+hasaluban	ar	Arab	حصى لبان	ḥaṣā lubān	oliban, selon AGROVOC			matiere	oliban	AGROVOC (FAO)		entier	non relu
+hasaluban	ar	Arab	حصى لبان	ḥaṣā lubān	romarin, en Égypte			plante	romarin	Autorité égyptienne du médicament 2023		recherche	non relu
+oliban-fr	fr	Latn	oliban		résine de Boswellia			matiere	oliban	AGROVOC (FAO)		entier	non relu
+encens	fr	Latn	encens		« toute matière brûlée en sacrifice » (latin incensum)			matiere,geste		Trésor de la langue française	étymologie	entier	non relu
+encens	fr	Latn	encens		oliban, selon AGROVOC			matiere	oliban	AGROVOC (FAO)		entier	non relu
+frankincense	en	Latn	frankincense		résine de Boswellia			matiere	oliban	AGROVOC (FAO)		entier	non relu
+weihrauch	de	Latn	Weihrauch		oliban			matiere	oliban	AGROVOC (FAO)		entier	non relu
+weihrauch	de	Latn	Weihrauch		« fumée sainte » (wîh + rouh)			fumee		Wahrig ; Kluge/Seebold	étymologie	recherche	non relu
+ladan	ru	Cyrl	ладан	ladan	oliban, selon AGROVOC			matiere	oliban	AGROVOC (FAO)		entier	non relu
+buhur	tr	Latn	buhur		oliban, selon le libellé d'AGROVOC			matiere	oliban	AGROVOC (FAO)		entier	non relu
+buhur	tr	Latn	buhur		écorce pressée de Liquidambar brûlée comme encens, selon la définition turque du même concept			matiere	liquidambar	AGROVOC (FAO)	définition tr	entier	non relu
+isiriq	uz	Latn	isiriq		Peganum harmala, graines en extrait contre la grippe (Gelon)			plante,matiere	peganum	Niyozov et al. 2025	Table 2, p. 5	entier	non relu
+isiriq	uz	Latn	isiriq		nom ouzbek de la plante			plante	peganum	Akhmetova et Daniyar 2026	p. 47	entier	non relu
+tutatish	uz	Latn	isiriq tutatish		faire fumer l'isiriq ; on chante alors « Adirasman »			geste,fumee	fumigation	Allambergenov 2026	résumé	resume	non relu
+adyraspan	kk	Cyrl	адыраспан	adyraspan	Peganum harmala			plante	peganum	Akhmetova et Daniyar 2026	p. 47	entier	non relu
+adyraspan	kk	Cyrl	адыраспан	adyraspan	herbe qu'on fait fumer pour chasser le mal			geste,fumee,effet	fumigation	Akhmetova et Daniyar 2026	p. 47–48	entier	non relu
+alastau	kk	Cyrl	аластау	alastau	chasser le mal par le feu ou la fumée			geste,effet		Akhmetova et Daniyar 2026	p. 48	entier	non relu
+alastau	kk	Cyrl	аластау	alastau	punir, couvrir de honte un coupable			geste,jugement		Akhmetova et Daniyar 2026	p. 48, d'après Akhmet’yanov 1978	entier	non relu
+esfand	fa	Arab	اسپند	esfand	Peganum harmala, graines brûlées contre le mauvais œil			plante,matiere,fumee	peganum	Encyclopaedia Iranica, « Esfand »	p. 583–584	entier	non relu
+esfand	fa	Arab	اسپند	esfand	motif de poésie : grain de beauté, pupille			corps		« مطرب آتش », revue Dehkhoda 2017	résumé	resume	non relu
+esfand	fa	Arab	اسپند	esfand	encre invisible tirée des graines, que la chaleur révèle			matiere,objet		Encyclopaedia Iranica, « Esfand »	p. 583–584	entier	non relu
+harmal	ar	Arab	حَرْمَل	ḥarmal	Peganum harmala			plante	peganum	Encyclopaedia Iranica, « Esfand »	p. 583–584	entier	non relu
+harmal	ar	Arab	حَرْمَل	ḥarmal	Rhazya stricta, autre plante, autre famille			plante	rhazya	Genetic Variation of Harmal 2017	titre	titre	non relu
+harmal	ar	Arab	حَرْمَل	ḥarmal	Rhazya stricta seulement, dans l'est de l'Arabie saoudite			plante	rhazya	Wiktionary, par kaikki.org	حرمل	passage	non relu
+uzerlik	tr	Latn	üzerlik		Peganum harmala			plante	peganum	GBIF, Peganum harmala		entier	non relu
+spand-hy	hy	Armn	Սպանդ սովորական		Peganum harmala			plante	peganum	GBIF, Peganum harmala		entier	non relu
+umkhii	mn	Cyrl	Эгэл өмхий-өвс		Peganum harmala			plante,odeur	peganum	GBIF, Peganum harmala		entier	non relu
+luotuopeng	zh	Hans	骆驼蓬	luòtuópéng	Peganum harmala			plante	peganum	GBIF, Peganum harmala		entier	non relu
+harmala-ru	ru	Cyrl	Гармала обыкновенная		Peganum harmala			plante	peganum	GBIF, Peganum harmala		entier	non relu
+ruesyrie	fr	Latn	rue de Syrie		Peganum harmala			plante	peganum	GBIF, Peganum harmala		entier	non relu
+xun	zh	Hant	薰	xūn	herbe odorante, une lysimaque (佩蘭, 薰草)	植物名。報春科珍珠茉屬，「佩蘭」、「薰草」之古稱。	oui	plante		Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
+xun	zh	Hant	薰	xūn	parfum, odeur agréable	香氣。		odeur		Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
+xun	zh	Hant	薰	xūn	fumée, vapeur	煙氣。		fumee		Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
+xun	zh	Hant	薰	xūn	brûler, enfumer	以火灼炙、燒灼。		geste	fumigation	Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
+xun	zh	Hant	薰	xūn	influencer peu à peu (薰陶)	感染、感化。		effet		Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
+xun	zh	Hant	薰	xūn	tiède (薰風)	溫暖的、和煦的。		chaleur		Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
+xun	zh	Hant	薰	xūn	réprimander	教訓。		jugement		Dictionnaire révisé du mandarin (Taïwan)	薰	entier	non relu
+xun	zh	Hant	薰	xūn	cigarette (min)			objet		Wiktionary, par kaikki.org	薰	passage	non relu
+xunlong	zh	Hant	薰籠	xūnlóng	cage posée sur un réchaud : parfumer, sécher, chauffer	一種覆罩於爐子上，供薰香、烘物和取暖的器物。	oui	objet,geste	panier	Dictionnaire révisé du mandarin (Taïwan)	薰籠	entier	non relu
+hunui	ko	Kore	훈의		vêtir d'odeur par la fumée d'un encens brûlé			geste,fumee	fumigation	Korean J. of Cultural Heritage Studies 2020	résumé	resume	non relu
+hunrong	ko	Kore	훈롱		panier à parfumer ; au Japon, pièce du trousseau			objet	panier	Korean J. of Cultural Heritage Studies 2020	résumé	resume	non relu
+bakhur	ar	Arab	بَخُور	baḵūr	encens			matiere		Wiktionary, par kaikki.org	بخور	passage	non relu
+bakhur	ar	Arab	بَخُور	baḵūr	de la racine b-ḵ-r, la vapeur			fumee		Wiktionary, par kaikki.org	بخور, étymologie	passage	non relu
+buhurlamak	ota	Arab	بخورلامق	buhurlamak	fumiger à l'encens			geste,fumee	fumigation	Wiktionary, par kaikki.org	بخور, Ottoman Turkish	passage	non relu
+buhurdan	ota	Arab	بخوردان	buhurdan	brûle-parfum, boîte à encens			objet		Wiktionary, par kaikki.org	بخور, Ottoman Turkish	passage	non relu
+buhurcu	ota	Arab	بخورجی	buhurcu	marchand d'encens			personne		Wiktionary, par kaikki.org	بخور, Ottoman Turkish	passage	non relu
+parfumer	fr	Latn	parfumer		fumiger (XIVe siècle)			geste,fumee	fumigation	Trésor de la langue française	étymologie, 1	entier	non relu
+parfumer	fr	Latn	parfumer		imprégner d'un parfum : des gants (1528)			geste,odeur		Trésor de la langue française	étymologie, 2	entier	non relu
+parfum	fr	Latn	parfum		odeur agréable (1528)			odeur		Trésor de la langue française	étymologie, 1	entier	non relu
+parfum	fr	Latn	parfum		odeur, exhalaison : celle des canons, chez Rabelais (1546)			odeur		Trésor de la langue française	étymologie, 1	entier	non relu
+copalli	nci	Latn	copalli		encens, copal			matiere	copal	Online Nahuatl Dictionary	copalli ; Molina f. 24v	entier	non relu
+copalxiquipilli	nci	Latn	copalxiquipilli		sac à encens			objet		Online Nahuatl Dictionary	copalli ; Codex de Florence, livre 9	entier	non relu
+tlemaitlcopalli	nci	Latn	in tlemaitl in copalli		« l'encensoir, le copal » : l'offrande, ou le prêtre			geste,personne		Online Nahuatl Dictionary	copalli ; Mikulska 2016, p. 86	entier	non relu
+vasayoga	sa	Deva	वासयोग	vāsayoga	poudre odorante, dont la poudre rouge jetée sur les vêtements à Holi			matiere		Monier-Williams 1899	p. 947,2	entier	non relu
+empyreumatique	fr	Latn	empyreumatique		qui tient de l'empyreume ; odeur ou goût (1728, un chimiste)			odeur,gout		Trésor de la langue française	définition	entier	non relu
+xiang	zh	Hant	香	xiāng	odeur agréable	芬芳美好的氣味。		odeur		Dictionnaire révisé du mandarin (Taïwan)	香	entier	non relu
+xiang	zh	Hant	香	xiāng	encens façonné : bâton, fil, boule, galette	用香料製成棒、線、球、餅的東西，可供拜祭鬼神或驅除蚊蟲。		objet,matiere		Dictionnaire révisé du mandarin (Taïwan)	香	entier	non relu
+xiang	zh	Hant	香	xiāng	figure de la femme	比喻女子。		personne		Dictionnaire révisé du mandarin (Taïwan)	香	entier	non relu
+xiang	zh	Hant	香	xiāng	donner un baiser	親吻。		geste		Dictionnaire révisé du mandarin (Taïwan)	香	entier	non relu
+xiang	zh	Hant	香	xiāng	avec délice : bien manger, bien dormir	酣暢。		effet		Dictionnaire révisé du mandarin (Taïwan)	香	entier	non relu
+jiao	zh	Hant	焦	jiāo	brûlé, noirci	物體經過火燒後，變黃黑脆硬的樣子。		chaleur		Dictionnaire révisé du mandarin (Taïwan)	焦	entier	non relu
+jiao	zh	Hant	焦	jiāo	sec	乾燥、乾枯。		autre		Dictionnaire révisé du mandarin (Taïwan)	焦	entier	non relu
+jiao	zh	Hant	焦	jiāo	brûler	物體經火燒而致枯黑、脆硬。		geste		Dictionnaire révisé du mandarin (Taïwan)	焦	entier	non relu
+jiao	zh	Hant	焦	jiāo	inquiet	煩惱、著急。		jugement		Dictionnaire révisé du mandarin (Taïwan)	焦	entier	non relu
+xing	zh	Hant	腥	xīng	viande crue	生肉。		matiere		Dictionnaire révisé du mandarin (Taïwan)	腥	entier	non relu
+xing	zh	Hant	腥	xīng	odeur âcre du poisson et de la viande	魚、肉所發出的刺鼻氣味。		odeur		Dictionnaire révisé du mandarin (Taïwan)	腥	entier	non relu
+xing	zh	Hant	腥	xīng	sale, mauvais	汙穢、醜惡。		jugement		Dictionnaire révisé du mandarin (Taïwan)	腥	entier	non relu
+shan	zh	Hant	羶	shān	odeur du mouton	羊身上的臊味。		odeur		Dictionnaire révisé du mandarin (Taïwan)	羶	entier	non relu
+chou	zh	Hant	臭	chòu / xiù	puanteur	難聞的氣味。與「香」相對。		odeur,jugement		Dictionnaire révisé du mandarin (Taïwan)	臭, chòu	entier	non relu
+chou	zh	Hant	臭	chòu / xiù	odeur, bonne ou mauvaise	氣味。		odeur		Dictionnaire révisé du mandarin (Taïwan)	臭, xiù	entier	non relu
+chou	zh	Hant	臭	chòu / xiù	sentir	聞。		geste		Dictionnaire révisé du mandarin (Taïwan)	臭, xiù	entier	non relu
+cnges	jhi	Latn	cŋɛs		piquant : essence, fumée, certains insectes et plantes			odeur		Majid et al. 2018	§ 1	passage	non relu
+pleng	jhi	Latn	plʔɛŋ		sang, poisson, viande			odeur		Majid et al. 2018	§ 1	passage	non relu
+cnges2	jhi	Latn	cŋəs		parfumé, bon à manger			odeur,gout		Majid et al. 2018	résultats	passage	non relu
+ahhuiac	nci	Latn	ahuiac	ahhuiāc	odorant et agréable ; « suaue y olorosa, o cosa gustosa »			odeur,gout		Online Nahuatl Dictionary	Molina f. 9v ; Karttunen p. 6	entier	non relu
+ahuiya	nci	Latn	ahuiya	āhuiya	être content			effet		Online Nahuatl Dictionary	Karttunen p. 8	entier	non relu
+vas	sa	Deva	वास्	vās-	parfumer, fumiger, imprégner			geste,fumee,odeur	fumigation	Monier-Williams 1899	p. 947,2	entier	non relu
+vasa1	sa	Deva	वास	vāsa (1)	parfum, action de parfumer			odeur,geste		Monier-Williams 1899	p. 947,2	entier	non relu
+vasa1	sa	Deva	वास	vāsa (1)	une plante, Gendarussa vulgaris			plante		Monier-Williams 1899	p. 947,2	entier	non relu
+vasa2	sa	Deva	वास	vāsa (2)	vêtement			objet		Monier-Williams 1899	p. 947,2	entier	non relu
+vasa3	sa	Deva	वास	vāsa (3)	rester, demeurer, passer la nuit			temps,lieu		Monier-Williams 1899	p. 947,2	entier	non relu
+vasita	sa	Deva	वासित	vāsita	parfumé, imprégné			odeur		Monier-Williams 1899	p. 947,2	entier	non relu
+vasita	sa	Deva	वासित	vāsita	touché, influencé par			effet		Monier-Williams 1899	p. 947,2	entier	non relu
+vasita	sa	Deva	वासित	vāsita	assaisonné			gout		Monier-Williams 1899	p. 947,2	entier	non relu
+vasana	sa	Deva	वासना	vāsanā	trace restée dans l'esprit ; connaissance tirée de la mémoire			effet		Monier-Williams 1899	p. 947,3	entier	non relu
+xunxi	lzh	Hant	熏習	xūnxí	parfumer peu à peu : la trace, comme l'encens dans un vêtement			effet,geste,odeur		大乘起信論, Taishō 1666	578a17–18	passage	non relu
+muxiang	zh	Hant	木香	mùxiāng	aristoloche	馬兜鈴科馬兜鈴屬，蔓性多年生草本。	oui	plante		Dictionnaire révisé du mandarin (Taïwan)	木香 (1)	entier	non relu
+muxiang	zh	Hant	木香	mùxiāng	rosier à fleurs blanches ou jaunes	薔薇科薔薇屬。蔓性灌木。	oui	plante		Dictionnaire révisé du mandarin (Taïwan)	木香 (2)	entier	non relu
+muxiang	zh	Hant	木香	mùxiāng	racine de costus, la drogue officinale			matiere	costus	Chen et al. 2008	résumé	resume	non relu
+muxiang	zh	Hant	木香	mùxiāng	nom de commerce d'autres racines, dont Aristolochia debilis			matiere		Chen et al. 2008	résumé	resume	non relu
+traanbok	nl	Latn	traanbok		ouvrier de l'huile de baleine, qui pue			personne		Odeuropa, vocabulaires	noses:8	passage	non relu
