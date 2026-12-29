@@ -108,6 +108,8 @@ export interface SensDuMot {
   definition: string;
   /** La définition de la source, telle quelle : sa licence interdit de la modifier. */
   original: string | null;
+  /** `original` n'est qu'une partie de la définition de la source : la page écrit « extrait ». */
+  originalExtrait: boolean;
   facettes: string[];
   source: string;
   lieu: string | null;

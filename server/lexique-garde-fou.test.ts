@@ -157,6 +157,8 @@ describe("/mots/:cle", () => {
       expect(await page.locator("[data-relecture]").innerText()).toBe("Non relu par un spécialiste");
       expect(await page.locator("[data-section-du-mot='sens'] > ul > li").count()).toBe(8);
       expect(await page.locator("[data-definition-originale]").count()).toBe(7);
+      // Une seule des sept n'est qu'un extrait : la première.
+      expect((await page.locator("[data-definition-originale]").allInnerTexts()).map(t => t.endsWith(" extrait"))).toEqual([true, false, false, false, false, false, false]);
       const rapprochements = await page.locator("[data-statut='rapprochement']").allInnerTexts();
       expect(rapprochements).toHaveLength(2);
       for (const r of rapprochements) expect(r).toContain("rapprochement : proposé ici, aucune parenté affirmée");

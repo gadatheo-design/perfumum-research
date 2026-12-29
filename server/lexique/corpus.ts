@@ -45,7 +45,11 @@ const schema = z.object({
         translitteration: ouNul,
         cas: z.number().int().positive(),
         sens: z
-          .array(z.object({ definition: texte, facettes: z.array(texte).min(1), source: texte, lieu: ouNul, designe: ouNul, original: texte.nullish() }))
+          .array(
+            z
+              .object({ definition: texte, facettes: z.array(texte).min(1), source: texte, lieu: ouNul, designe: ouNul, original: texte.nullish(), original_extrait: z.boolean().optional() })
+              .refine(s => !s.original || s.original_extrait !== undefined, { path: ["original_extrait"], message: "à dire (vrai ou faux) quand le sens a une définition d'origine" })
+          )
           .min(1),
         formes: z.array(z.object({ graphie: texte, ecriture: texte, type: texte, source: texte })),
         note: ouNul,

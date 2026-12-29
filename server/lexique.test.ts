@@ -38,7 +38,7 @@ describe("le fichier du corpus", () => {
       sources: c.sources.length,
       choses: c.entites.length,
       chosesDuSite: c.entites.filter(e => e.identifiants.site).length,
-    }).toEqual({ mots: 69, sens: 117, liens: 43, passages: 14, sources: 30, choses: 13, chosesDuSite: 10 });
+    }).toEqual({ mots: 69, sens: 120, liens: 43, passages: 14, sources: 30, choses: 13, chosesDuSite: 10 });
     expect(listeDesMots(c).nombres).toEqual({ mots: 69, langues: 24, ecritures: 9, sources: 30 });
   });
 
@@ -58,6 +58,7 @@ describe("le fichier du corpus", () => {
     expect(abime(x => (x.termes[3].forme = x.termes[3].forme.normalize("NFD")))).toThrow(/NFC/);
     expect(abime(x => (x.termes[0].sens[0].source = "absente"))).toThrow("mot « chenxiang » : source inconnue « absente »");
     expect(abime(x => (x.termes[0].sens[0].designe = "licorne"))).toThrow(/chose inconnue « licorne »/);
+    expect(abime(x => delete x.termes[0].sens[0].original_extrait)).toThrow(/original_extrait/);
     expect(abime(x => (x.termes[1].cle = "chenxiang"))).toThrow(/« chenxiang » écrit deux fois/);
     expect(abime(x => (x.relations[0].de = "inconnu"))).toThrow(/lien 1 : part d'un mot inconnu/);
     expect(abime(x => (x.relations[0].vers = "inconnu"))).toThrow(/lien 1 : mène à un mot inconnu/);
@@ -151,6 +152,10 @@ describe("la fiche d'un mot", () => {
       ["entrant", "constaté", "xunxi"],
     ]);
   });
+  it("huit définitions d'origine ne sont que des extraits, et le disent", () => {
+    const extraits = c.termes.flatMap(t => lireUnMot(c, t.cle)!.sens.filter(s => s.originalExtrait).map(s => [t.cle, !!s.original]));
+    expect(extraits).toEqual(["chenxiang", "chenxiang", "ruxiang", "ruxiang", "xun", "xunlong", "muxiang", "muxiang"].map(cle => [cle, true]));
+  });
   it("chaque mot se lit, et chaque source citée est donnée une fois", () => {
     for (const t of c.termes) {
       const f = lireUnMot(c, t.cle)!;
@@ -171,13 +176,13 @@ describe("la fiche d'un mot", () => {
     expect(plantesDuMot(c, "harmal")).toEqual([2280002]);
     const adresses = async () => (await appel.lire({ cle: "harmal" })).sens.map(s => s.designe?.adresse);
     masquees = () => new Set();
-    expect(await adresses()).toEqual(["/plantes/2280002", null]);
+    expect(await adresses()).toEqual(["/plantes/2280002", null, null]);
     masquees = () => new Set([2280002]);
-    expect(await adresses()).toEqual([null, null]);
+    expect(await adresses()).toEqual([null, null, null]);
     masquees = () => {
       throw new Error("base injoignable");
     };
-    expect(await adresses()).toEqual([null, null]);
+    expect(await adresses()).toEqual([null, null, null]);
     masquees = () => new Set();
     expect(lireUnMot(c, "ud")!.sens.find(s => s.designe)!.designe!.adresse).toBe("/matieres-premieres/120183");
   });

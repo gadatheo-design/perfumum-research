@@ -99,7 +99,7 @@ export function lireUnMot(c: Corpus, cle: string, sansPage: ReadonlySet<number> 
     note: t.note,
     prudence: t.prudence,
     relecture: t.relecture,
-    sens: t.sens.map(s => ({ definition: s.definition, original: s.original ?? null, facettes: s.facettes, source: s.source, lieu: s.lieu, designe: s.designe ? chose(s.designe) : null })),
+    sens: t.sens.map(s => ({ definition: s.definition, original: s.original ?? null, originalExtrait: s.original_extrait === true, facettes: s.facettes, source: s.source, lieu: s.lieu, designe: s.designe ? chose(s.designe) : null })),
     formes: t.formes,
     passages: passages.map(a => ({ texte: a.texte, langue: a.langue, traduction: a.traduction || null, traductionPar: a.traduction_par || null, reference: a.reference, source: a.source })),
     liens,

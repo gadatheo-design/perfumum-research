@@ -131,6 +131,7 @@ function Fiche({ mot }: { mot: FicheDuMot }) {
             {s.original && (
               <p data-definition-originale>
                 <DefinitionDOrigine texte={s.original} />
+                {s.originalExtrait && <span className="text-sm text-muted-foreground"> extrait</span>}
               </p>
             )}
             <p className="flex flex-wrap gap-1">
