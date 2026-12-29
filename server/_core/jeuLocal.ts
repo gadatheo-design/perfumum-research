@@ -6,12 +6,16 @@
  * Format « perfumum-formes/1 » : une liste d'objets (ou { format, formes: [liste] }). Tout champ est rendu
  * tel qu'écrit ; une ligne sans graphie est laissée de côté et comptée. Un fichier absent ou illisible se
  * dit au journal, sans une ligne de son contenu, et le site sert quand même.
+ *
+ * Le jeu ne se charge que sur un site d'essai : en lecture seule ET derrière la porte d'accès
+ * (`marquesManquantes`, ./lectureSeule.ts). Sinon il est « ignoré » : le fichier n'est pas ouvert.
  */
 import { readFileSync } from "node:fs";
 import { FORMAT_DES_FORMES, contient, ecrituresDe, direLesEcritures, type FormePrivee } from "../../shared/formes";
+import { marquesManquantes } from "./lectureSeule";
 
 export interface JeuLocal {
-  etat: "sans variable" | "lu" | "absent" | "illisible";
+  etat: "sans variable" | "ignoré" | "lu" | "absent" | "illisible";
   formes: FormePrivee[];
   /** Ce que le journal dit : jamais une ligne du fichier. */
   message: string | null;
@@ -43,6 +47,8 @@ function lireForme(v: unknown): FormePrivee | null {
 
 export function lireJeuLocal(chemin: string | undefined): JeuLocal {
   if (!chemin?.trim()) return { etat: "sans variable", formes: [], message: null };
+  const manquantes = marquesManquantes();
+  if (manquantes.length) return { etat: "ignoré", formes: [], message: `jeu local privé : ignoré, le fichier n'est pas ouvert ; il manque ${manquantes.join(" et ")} ; le site sert sans lui` };
   let brut: string;
   try {
     brut = readFileSync(chemin, "utf8");

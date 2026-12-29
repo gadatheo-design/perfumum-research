@@ -1,7 +1,7 @@
 /**
  * Lot X1, parcours 2 : les quatre étapes de la consigne du 27.12, dans Chromium, sur le site construit et
- * le jeu inventé de server/test-support/x1-noms.ts. Deux sites : l'un sans la variable, l'autre en lecture
- * seule avec un jeu local écrit dans un dossier temporaire.
+ * le jeu inventé de server/test-support/x1-noms.ts. Quatre sites : l'un sans la variable ; les autres avec un
+ * jeu local écrit dans un dossier temporaire, chargé seulement en lecture seule et derrière la porte d'accès.
  *
  * Préalables : `pnpm test:db:load`, `pnpm build:standalone`, Chromium. Lancé par `pnpm test:standalone`.
  * `X1_CAPTURES=<dossier>` garde des captures d'écran.
@@ -18,6 +18,9 @@ const QUESTION = "D'où vient ce nom, & quand ?";
 const jeu = ecrireLeJeuLocal();
 let site: StandaloneSite;
 let essai: StandaloneSite;
+/** La variable est posée, mais il manque la lecture seule, ou la porte d'accès. */
+let sansLectureSeule: StandaloneSite;
+let sansPorte: StandaloneSite;
 let navigateur: Browser | undefined;
 let adresses = 0;
 
@@ -29,8 +32,9 @@ async function contexte(s: StandaloneSite, cookie: string | null, largeur = 1280
     ...(process.env.X1_CAPTURES ? { deviceScaleFactor: 2 } : {}),
     extraHTTPHeaders: { "x-forwarded-for": `198.51.100.${++adresses}` },
   });
-  if (cookie) {
-    const [name, ...value] = cookie.split("=");
+  for (const paire of [cookie, s.accesCookie]) {
+    if (!paire) continue;
+    const [name, ...value] = paire.split("=");
     await c.addCookies([{ name, value: value.join("="), url: s.baseUrl }]);
   }
   await c.route("**/*", route => (new URL(route.request().url()).origin === s.baseUrl || /^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort("blockedbyclient")));
@@ -64,13 +68,14 @@ const sens = (page: Page, graphie: string) =>
 beforeAll(async () => {
   await installerLesNoms();
   if (process.env.X1_CAPTURES) fs.mkdirSync(process.env.X1_CAPTURES, { recursive: true });
-  [site, essai] = await Promise.all([startStandaloneSite(), startStandaloneSite({ SITE_LECTURE_SEULE: "1", JEU_LOCAL_PRIVE: jeu.chemin })]);
+  const [variable, seule, porte] = [{ JEU_LOCAL_PRIVE: jeu.chemin }, { SITE_LECTURE_SEULE: "1" }, { SITE_ACCESS_PASSWORD: "mot-de-passe-invente" }];
+  [site, essai, sansLectureSeule, sansPorte] = await Promise.all([{}, { ...variable, ...seule, ...porte }, { ...variable, ...porte }, { ...variable, ...seule }].map(v => startStandaloneSite(v as Record<string, string>)));
   navigateur = await chromium.launch();
 }, 120_000);
 afterAll(async () => {
   await navigateur?.close();
   await retirerLesNoms();
-  await essai?.stop();
+  for (const s of [essai, sansLectureSeule, sansPorte]) await s?.stop();
   await site?.stop();
   jeu.retirer();
 }, 60_000);
@@ -238,6 +243,31 @@ describe("lot X1, parcours 2", () => {
       expect(erreurs).toEqual([]);
     } finally {
       await c.close();
+    }
+  }, 120_000);
+
+  it("la variable sans les deux marques du site d'essai : aucun bloc privé, aucune mention au bandeau, une ligne au journal", async () => {
+    for (const [s, manque, bandeaux] of [[sansLectureSeule, "SITE_LECTURE_SEULE=1", 0], [sansPorte, "SITE_ACCESS_PASSWORD", 1]] as const) {
+      const c = await contexte(s, null);
+      const page = await c.newPage();
+      const erreurs = erreursDe(page);
+      try {
+        await page.goto(`${s.baseUrl}/explorer?q=${encodeURIComponent(HAN_PRIVE)}`, { waitUntil: "domcontentloaded" });
+        await page.locator("[data-aucune-fiche]").waitFor({ timeout: 20_000 });
+        expect(await page.locator("[data-jeu-local-prive]").count(), manque).toBe(0);
+        await page.goto(`${s.baseUrl}/explorer?centre=plante:${P2.A}&rendu=dossier`, { waitUntil: "domcontentloaded" });
+        await page.locator('[data-niveau="noms"] [data-forme]').first().waitFor({ timeout: 20_000 });
+        expect(await page.locator("[data-jeu-local-prive]").count(), manque).toBe(0);
+        const bandeau = page.locator("[data-bandeau-lecture-seule]");
+        expect(await bandeau.count(), manque).toBe(bandeaux);
+        if (bandeaux) expect(await bandeau.innerText()).not.toContain("jeu local");
+        const journal = s.output().split("\n").filter(l => l.includes("jeu local privé"));
+        expect(journal, manque).toHaveLength(1);
+        expect(journal[0]).toContain(`il manque ${manque} ;`);
+        expect(erreurs).toEqual([]);
+      } finally {
+        await c.close();
+      }
     }
   }, 120_000);
 

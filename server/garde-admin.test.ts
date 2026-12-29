@@ -28,7 +28,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { chromium, type Browser, type BrowserContext } from "playwright-core";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { isAdminAddress } from "@shared/adminAddress";
 import { COOKIE_NAME } from "@shared/const";
 import { allProcedures } from "./test-support/appel-procedures";
@@ -38,6 +38,11 @@ import { startStandaloneSite, type StandaloneSite } from "./test-support/site-au
 const root = path.resolve(import.meta.dirname, "..");
 const artefacts = process.env.GARDE_FOU_ARTEFACTS ? path.resolve(process.env.GARDE_FOU_ARTEFACTS) : null;
 const CONCURRENCY = 4;
+const ACCES_RESERVE = '[data-testid="acces-reserve"]';
+/** Ce que la garde montre tant que la session n'est pas lue (client/src/components/AdminGate.tsx). */
+const VERIFICATION = '[role="status"][aria-label="Vérification de l\'accès"]';
+/** L'écran « Accès réservé » est attendu au plus ce temps, avant d'être cherché. */
+const ATTENTE_ACCES_RESERVE_MS = 15_000;
 /** La garde lit la session : `auth.me` rend le compte du visiteur, ou rien. */
 const SESSION_READ = "auth.me";
 /** La page de connexion du mode autonome (lot E, étape 5 : `/login` jusque-là). */
@@ -65,7 +70,14 @@ type Visit = {
   reserved: boolean;
   /** Procédure appelée → code de la réponse (« ok » ou le code d'erreur). */
   calls: Record<string, string>;
+  /** Procédures demandées, qu'une réponse soit venue ou non. */
+  demandes: string[];
+  /** Ce que la page affiche à la fin de la visite, pour un message d'échec. */
+  ecran: string;
 };
+
+/** L'écran que la garde doit montrer, attendu avant d'être lu. */
+type EcranAttendu = "connexion" | "réservé";
 
 type TrpcEnvelope = { error?: { json?: { data?: { code?: string } } } };
 
@@ -113,18 +125,31 @@ function within<T>(ms: number, work: Promise<T>): Promise<T> {
   ]).finally(() => clearTimeout(timer));
 }
 
-async function visit(context: BrowserContext, route: string, expectLogin = false): Promise<Visit> {
+const proceduresDe = (url: string): string[] => {
+  const { pathname } = new URL(url);
+  return pathname.startsWith("/api/trpc/") ? decodeURIComponent(pathname.slice("/api/trpc/".length)).split(",") : [];
+};
+
+/** Le texte visible, et le nom des indicateurs d'attente, qui n'ont pas de texte. */
+const ecranDe = (page: Page): Promise<string> =>
+  page.evaluate(() => {
+    const attentes = [...document.querySelectorAll('[role="status"][aria-label]')].map(e => `[${e.getAttribute("aria-label")}]`);
+    return [...attentes, document.body.innerText.replace(/\s+/g, " ").trim()].filter(Boolean).join(" ").slice(0, 400) || "(page vide)";
+  });
+
+async function visit(context: BrowserContext, route: string, attendu?: EcranAttendu): Promise<Visit> {
   const address = exampleAddress(route);
   const page = await context.newPage();
   // Une adresse de visiteur par page : la limite de débit compte par adresse.
   const n = ++visitCount;
   await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${(n >> 16) & 255}.${(n >> 8) & 255}.${n & 255}` });
   const calls: Record<string, string> = {};
+  const demandes = new Set<string>();
   const pending: Promise<void>[] = [];
+  page.on("request", request => proceduresDe(request.url()).forEach(nom => demandes.add(nom)));
   page.on("response", response => {
-    const url = new URL(response.url());
-    if (!url.pathname.startsWith("/api/trpc/")) return;
-    const names = decodeURIComponent(url.pathname.slice("/api/trpc/".length)).split(",");
+    const names = proceduresDe(response.url());
+    if (!names.length) return;
     pending.push(
       (async () => {
         let envelopes: TrpcEnvelope[] = [];
@@ -144,19 +169,27 @@ async function visit(context: BrowserContext, route: string, expectLogin = false
   });
   try {
     await page.goto(`${site.baseUrl}${address}`, { waitUntil: "domcontentloaded", timeout: 30_000 });
-    if (expectLogin) await page.waitForURL(url => url.pathname === CONNEXION, { timeout: 8_000 }).catch(() => undefined);
+    if (attendu === "connexion") await page.waitForURL(url => url.pathname === CONNEXION, { timeout: 8_000 }).catch(() => undefined);
     await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined);
     await page.waitForTimeout(300);
+    if (attendu === "réservé") {
+      // Le réseau peut sembler calme avant que la page soit montée, ou pendant « Vérification de l'accès » : la
+      // lecture de la session, relayée par le service worker, ne se voit pas tant qu'elle n'a pas répondu. Une
+      // page ouverte à tort ne montre jamais cet écran : l'attente expire, et il manque plus bas.
+      await page.locator(ACCES_RESERVE).waitFor({ timeout: ATTENTE_ACCES_RESERVE_MS }).catch(() => undefined);
+      await page.waitForTimeout(300);
+    }
     await Promise.all(pending);
     const final = new URL(page.url());
-    const reserved = (await within(10_000, page.locator('[data-testid="acces-reserve"]').count())) > 0;
-    return { route, address, finalAddress: `${final.pathname}${final.search}`, reserved, calls };
+    const reserved = (await within(10_000, page.locator(ACCES_RESERVE).count())) > 0;
+    const ecran = await within(5_000, ecranDe(page)).catch(() => "(illisible)");
+    return { route, address, finalAddress: `${final.pathname}${final.search}`, reserved, calls, demandes: [...demandes], ecran };
   } finally {
     await within(5_000, page.close()).catch(() => undefined);
   }
 }
 
-async function visitAll(context: BrowserContext, routes: string[], expectLogin = false): Promise<Visit[]> {
+async function visitAll(context: BrowserContext, routes: string[], attendu?: EcranAttendu): Promise<Visit[]> {
   const results: Visit[] = new Array(routes.length);
   let next = 0;
   await Promise.all(
@@ -164,7 +197,7 @@ async function visitAll(context: BrowserContext, routes: string[], expectLogin =
       for (;;) {
         const index = next++;
         if (index >= routes.length) return;
-        results[index] = await visit(context, routes[index], expectLogin);
+        results[index] = await visit(context, routes[index], attendu);
       }
     })
   );
@@ -221,7 +254,7 @@ describe("garde des pages d'administration", () => {
       // Seuls appels permis : la lecture de la session par la garde, et ce
       // que la page de connexion appelle elle-même.
       const baseline = new Set([SESSION_READ, ...Object.keys((await visit(anonymous, CONNEXION)).calls)]);
-      const visits = await visitAll(anonymous, adminRoutes, true);
+      const visits = await visitAll(anonymous, adminRoutes, "connexion");
       const notRedirected: string[] = [];
       const withData: string[] = [];
       for (const result of visits) {
@@ -253,12 +286,13 @@ describe("garde des pages d'administration", () => {
     "avec une session sans rôle administrateur, chaque page /admin affiche « Accès réservé »",
     async () => {
       const baseline = new Set([SESSION_READ, ...Object.keys((await visit(ordinary, CONNEXION)).calls)]);
-      const visits = await visitAll(ordinary, adminRoutes);
+      const visits = await visitAll(ordinary, adminRoutes, "réservé");
       const open: string[] = [];
       const withData: string[] = [];
       for (const result of visits) {
         if (!result.reserved || new URL(result.finalAddress, site.baseUrl).pathname !== result.address) {
-          open.push(`${result.address} → ${result.finalAddress}${result.reserved ? "" : " (pas d'écran « Accès réservé »)"}`);
+          const appels = result.demandes.map(nom => `${nom} (${result.calls[nom] ?? "sans réponse"})`).join(", ") || "aucun vu (un appel relayé par le service worker ne se voit qu'une fois servi)";
+          open.push(`${result.address} → ${result.finalAddress}${result.reserved ? "" : " (pas d'écran « Accès réservé »)"} ; affiché : ${result.ecran} ; appels : ${appels}`);
         }
         const extra = Object.entries(result.calls).filter(([name]) => !baseline.has(name));
         if (extra.length) withData.push(`${result.address} : ${extra.map(([name, code]) => `${name} (${code})`).join(", ")}`);
@@ -269,6 +303,44 @@ describe("garde des pages d'administration", () => {
       expect(withData, `appels au serveur depuis une page /admin, compte ordinaire :${listing(withData)}`).toEqual([]);
     },
     20 * 60_000
+  );
+
+  it(
+    "tant que la session n'est pas lue, un compte ordinaire ne voit que l'attente ; puis « Accès réservé »",
+    async () => {
+      // Tout se regarde au niveau du contexte : le service worker du site relaie les requêtes, et une requête
+      // relayée échappe à la page (et à son « réseau calme ») tant que la réponse n'est pas venue.
+      const context = await newContext(site.ordinaryCookie);
+      const page = await context.newPage();
+      const demandes: string[] = [];
+      context.on("request", request => demandes.push(...proceduresDe(request.url())));
+      let lireLaSession = () => {};
+      const session = new Promise<void>(resolve => (lireLaSession = resolve));
+      try {
+        // auth.me est retenue jusqu'à ce que l'attente ait été regardée.
+        await context.route(url => proceduresDe(url.href).includes(SESSION_READ), async route => {
+          await session;
+          await route.continue().catch(() => undefined);
+        });
+        await page.goto(`${site.baseUrl}/admin/wikidata-sync`, { waitUntil: "domcontentloaded" });
+        await page.locator(VERIFICATION).waitFor({ timeout: 30_000 });
+        await page.waitForTimeout(1_500);
+        // À la première visite, le service worker recharge la page : l'écran peut être vide un instant.
+        await expect.poll(() => ecranDe(page).catch(() => ""), { timeout: 10_000 }).toBe("[Vérification de l'accès]");
+        expect(await page.locator(ACCES_RESERVE).count()).toBe(0);
+        expect([...new Set(demandes)]).toEqual([SESSION_READ]);
+
+        lireLaSession();
+        await page.locator(ACCES_RESERVE).waitFor({ timeout: ATTENTE_ACCES_RESERVE_MS });
+        await page.waitForLoadState("networkidle", { timeout: 15_000 });
+        expect(await page.locator(VERIFICATION).count()).toBe(0);
+        expect([...new Set(demandes)]).toEqual([SESSION_READ]);
+      } finally {
+        lireLaSession();
+        await context.close();
+      }
+    },
+    90_000
   );
 
   it(

@@ -25,7 +25,7 @@ Avec le jeu local chargé, ses formes viennent dans leur bloc « jeu local priv�
 
 Pas à pas dans `docs/DEPLOIEMENT.md`, « Un site d'essai en lecture seule ». Le second service prend l'image `claude-lot-x1-parcours-2`, le compte TiDB qui n'a que `SELECT`, `SITE_LECTURE_SEULE=1`, `SITE_ACCESS_PASSWORD`, et `JEU_LOCAL_PRIVE=/etc/secrets/formes.json` pour le fichier que Ted dépose lui-même en fichier secret.
 
-**Toute personne qui entre sur ce site voit le jeu local** : garder le mot de passe d'accès, et ne jamais poser `JEU_LOCAL_PRIVE` sur le site public. Le journal du démarrage dit combien de formes sont lues, ou que le fichier est absent ou illisible.
+**Toute personne qui entre sur ce site voit le jeu local** : le code ne le charge qu'en lecture seule et derrière la porte d'accès (« Complément du 29.12 »). `JEU_LOCAL_PRIVE` ne se pose pas pour autant sur le site public. Le journal du démarrage dit combien de formes sont lues, que le fichier est absent ou illisible, ou que le jeu est ignoré et pourquoi.
 
 ## Ce qui était déjà posé, et réutilisé
 
@@ -184,3 +184,66 @@ Les tests sont poussés avec le code : ce sont des ajouts, pas des correctifs.
 | `59aae77a` | Déploiement : JEU_LOCAL_PRIVE sur le site d'essai, en fichier secret |
 | `cef9e626` | Recherche : un taxon dit s'il est espèce ou variété |
 | ce commit | Rapport et consignes |
+
+## Complément du 29.12
+
+Branche `claude/lot-x1-garde-jeu-local`, partie de `main` (`600e6fb`). Ni migration, ni import, ni publication.
+
+### Le jeu local ne se charge que sur un site d'essai
+
+**Construit** (`c59024d`). Le jeu n'est lu que si le site est en lecture seule **et** derrière la porte d'accès. Les deux conditions ont déjà une lecture commune dans le serveur, employée telle quelle : `siteEnLectureSeule()` (`server/_core/lectureSeule.ts`) et `isAccessGateEnabled()` (`server/_core/accessGate.ts`). Sinon le jeu est « ignoré » : fichier pas ouvert, pas de clé `jeuLocal`, pas de bloc, pas de mention au bandeau, une ligne au journal avec ce qui manque.
+
+La porte est « active » dès que `SITE_ACCESS_PASSWORD` n'est pas vide : c'est la définition existante, un mot de passe fait d'espaces compte donc comme renseigné.
+
+### Le test de la garde `/admin`
+
+**Cause.** Elle est dans le test, pas dans la garde. `visit()` lisait l'écran une fois, 0,3 s après le « calme du réseau ». Or ce calme peut venir trop tôt, de deux façons reproduites ici :
+
+- **`auth.me` lente** : le service worker du site (`/sw.js`) relaie la requête, et Playwright ne la voit pas tant qu'elle n'a pas répondu. Retardée de 3 s, le calme est annoncé après 1 s environ et le test lit « Vérification de l'accès » : même échec, sur les deux mêmes pages.
+- **Processeur lent** (ralenti quinze fois) : le calme est annoncé avant que la page soit montée ; l'écran est vide.
+
+Dans les deux cas, « Accès réservé » vient ensuite. Le journal de l'exécution en échec ne dit pas laquelle des deux s'est produite.
+
+**Construit** (`09a5117`). L'écran est attendu 15 s au plus avant d'être lu. Aucune page retirée, aucune relance. Un échec dit ce que la page affichait et les appels vus, avec leur réponse. Un cas nouveau retient `auth.me` : pendant l'attente, rien d'autre que l'attente et aucun autre appel ; ensuite, « Accès réservé ».
+
+**Contre-épreuves** (hors dépôt) : `auth.me` retardée de 3 s, le test échoue sans l'attente et passe avec elle ; avec une session administrateur à la place du compte ordinaire, donc des pages réellement ouvertes, il échoue toujours.
+
+**Relevé, non corrigé** : le test « avec une session administrateur, la garde laisse passer » lit lui aussi l'écran sans attendre. Sur une page encore en attente, il pourrait passer à tort.
+
+La pull request #47 corrigeait déjà ce test, sans le message ni le cas demandés ici. Ce complément la remplace.
+
+### Deux questions
+
+**1. Une espace au début ou à la fin est-elle gardée ?** Oui, partout : elle est cherchée telle quelle. Ni le champ (`ChercherUneGraphie.tsx`), ni l'adresse (`adresseDeLaRecherche`, `lireRecherche`), ni la procédure (`estCherchable` ne regarde que si la graphie est vide), ni la comparaison (`motifContient`, `contient`) ne la retirent. Essayé dans Chromium, sur le jeu inventé :
+
+| Saisie | Adresse | Réponse |
+|---|---|---|
+| `Lignaria` | `?q=Lignaria` | 4 résultats |
+| `Lignaria` et une espace à la fin | `?q=Lignaria%20` | 4 résultats : dans chacun, une espace suit le mot |
+| une espace, puis `Lignaria` | `?q=%20Lignaria` | 1 résultat |
+| `Lignaria ficta` | `?q=Lignaria%20ficta` | 2 résultats |
+| `Lignaria ficta` et une espace à la fin | `?q=Lignaria%20ficta%20` | aucun |
+
+- **Ce que lit le visiteur quand rien ne la porte** : sa graphie, puis « Aucune fiche, aucune préparation, aucune molécule, aucun énoncé public ne porte cette graphie. » Rien ne lui dit qu'une espace est en cause, et elle ne se voit guère à l'écran. Un copier-coller avec une espace de trop donne donc une fausse absence.
+- **Deux exceptions.** Une espace tapée telle quelle au bout de l'adresse est ôtée par le navigateur, avant le site ; écrite `%20` ou `+`, elle est gardée. Une graphie faite seulement d'espaces n'est pas cherchée : le bouton est inactif, l'adresse est lue comme sans graphie.
+
+**2. Un plafond de débit s'applique-t-il à `exploration.chercher` ?** Oui, le plafond général de l'API : 300 appels par quart d'heure et par adresse IP (`RATE_LIMITS.generale`, `server/_core/rateLimiter.ts`), posé sur `/api/trpc` dans `server/_core/index.ts`, avant tRPC. Mesuré : le 301e appel reçoit 429, avec `Retry-After`.
+
+- Ce compte est partagé avec toutes les lectures ordinaires du visiteur. Aucun plafond n'est propre à cette recherche.
+- Un appel groupé compte pour un, quel que soit le nombre de procédures qu'il porte.
+- Le compteur vit en mémoire, par processus : il repart à zéro au redémarrage. Derrière un proxy, il ne distingue les visiteurs que si `TRUST_PROXY` est renseignée.
+
+### Vérifications
+
+Rejoué après le dernier commit de code (`09a5117`) ; seul ce commit de documents vient ensuite.
+
+| Vérification | Résultat |
+|---|---|
+| `pnpm test` | 2 741 réussis, 1 ignoré, dont `jeu-local-garde` (nouveau) |
+| `pnpm check`, `pnpm build:standalone` | sans erreur |
+| `lot-x1-noms`, `lot-x1-base`, `lot-x1-parcours`, `lot-x1-suite`, `lot-r4-base`, MySQL 8 | 70 sur 70 |
+| Chromium : `explorateur-noms-garde-fou` | 6 sur 6, dont la variable sans la lecture seule, puis sans la porte d'accès |
+| Chromium : `explorateur-garde-fou`, `explorateur-suite-garde-fou`, `lot-i1-garde-fou` | 20 sur 20 |
+| Chromium : `garde-admin` | 10 sur 10 : 141 pages `/admin`, 270 pages publiques |
+
+**Pas vérifié** : le site d'essai réel sur Render ; TiDB (aucune requête n'a changé) ; ici, `standalone-garde-fou`, `test:smoke` et `test:poids`, que la CI joue.
