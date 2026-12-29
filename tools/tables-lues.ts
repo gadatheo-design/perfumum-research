@@ -5,7 +5,7 @@
  *   pnpm exec tsx tools/tables-lues.ts           réécrit docs/donnees/tables-lues-par-main.tsv
  *   pnpm exec tsx tools/tables-lues.ts --verifier n'écrit rien ; échoue s'il diffère
  *
- * Lecture : SQL écrit (FROM, JOIN) ou Drizzle (.from(x), …Join(x), db.query.x).
+ * Lecture : SQL écrit (FROM, JOIN) ou Drizzle (.from(x), …Join(x), db.query.x, meilleuresLignes(db, x)).
  * Écriture : INSERT, UPDATE, DELETE, REPLACE (SQL ou Drizzle).
  * « Nommée » : le nom entre guillemets ailleurs (liste de tables, nom passé à
  * une fonction) : un nom de table calculé (`FROM \`${table}\``) n'est vu que là.
@@ -93,7 +93,7 @@ export function fabriquer(): string {
           const [local, orig] = x.split("\u0000");
           if (drizzle.get(orig) !== t) continue;
           const id = echapper(local);
-          if (new RegExp(`(\\.from|Join)\\(\\s*${id}\\b|\\.query\\.${id}\\b`).test(texte)) l = true;
+          if (new RegExp(`(\\.from|Join)\\(\\s*${id}\\b|\\bmeilleuresLignes\\(\\w+,\\s*${id}\\b|\\.query\\.${id}\\b`).test(texte)) l = true;
           if (new RegExp(`\\.(insert|update|delete)\\(\\s*${id}\\b`).test(texte)) e = true;
         }
         const nommee = new RegExp(`["'\`]${n}["'\`]`).test(texte);
