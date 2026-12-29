@@ -56,7 +56,7 @@ const ORDRE_DU_BRIEF: Record<(typeof RUBRIQUES_PUBLIQUES)[number], string[]> = {
     "/gammes", "/prototypes", "/recettes-finales", "/outils", "/ifra",
   ],
   "Traditions et patrimoine": [
-    "/traditions-olfactives", "/odeurs-situees", "/archives-olfactives", "/osmotheque", "/molecules-disparues",
+    "/traditions-olfactives", "/mots", "/odeurs-situees", "/archives-olfactives", "/osmotheque", "/molecules-disparues",
     "/cigarettes-historiques", "/archives-terrain", "/carte-europeana", "/patrimoine-et-conservation",
   ],
   "Relations": [
@@ -83,8 +83,8 @@ const PHRASES_DU_BRIEF: Record<(typeof RUBRIQUES_PUBLIQUES)[number], string> = {
 const entreesDe = (groupe: Groupe) => groupe.sections.flatMap(section => section.items ?? []);
 
 describe("le brief et le plan disent la même chose", () => {
-  it("le tableau du brief reprend les 66 lignes « menu » du plan, rubrique par rubrique", () => {
-    expect(auMenu).toHaveLength(66);
+  it("le tableau du brief reprend les 67 lignes « menu » du plan, rubrique par rubrique", () => {
+    expect(auMenu).toHaveLength(67);
     for (const rubrique of RUBRIQUES_PUBLIQUES) {
       const duPlan = auMenu.filter(ligne => ligne.rubrique === rubrique).map(ligne => ligne.adresseCanonique);
       expect([...ORDRE_DU_BRIEF[rubrique]].sort(), rubrique).toEqual(duPlan.sort());

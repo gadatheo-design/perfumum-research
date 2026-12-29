@@ -306,7 +306,7 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /molecules-hub	Molécules	/hub-molecules	hors-menu		Molécules (page à onglets)	découverte	oui	recoupe /molecules, /familles et /familles-chimiques ; base possible de la page de rubrique
 /molecules/:id	Molécules	/molecules/:id	hors-menu		Fiche molécule	approfondissement	non	écritures intégrées, à réserver à l'admin
 /mon-dashboard	Découvrir	/mon-tableau-de-bord	hors-menu		Mon tableau de bord	découverte	oui	des comptes visiteurs sont-ils prévus ? ; aucun lien entrant
-/mots	Traditions et patrimoine	/mots	rubrique		Les mots de l'odeur	approfondissement	non	lot M1 (29.12) ; place au menu à décider
+/mots	Traditions et patrimoine	/mots	menu		Les mots de l'odeur	découverte	non	lot M1 (29.12)
 /mots/:cle	Traditions et patrimoine	/mots/:cle	hors-menu		Fiche d'un mot	approfondissement	non	lot M1 (29.12)
 /ms-spectra	Molécules	/spectres-masse	rediriger	/spectres-masse	Spectres de masse	données	non	au menu aujourd'hui
 /muscs	Molécules	/muscs	menu		Muscs, guide comparatif	approfondissement	non	

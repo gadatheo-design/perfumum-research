@@ -118,6 +118,29 @@ describe("/mots", () => {
     }
   });
 
+  it("au menu du téléphone (380 px) : « Les mots de l'odeur » suit « Traditions olfactives », sans déborder, et mène à la page", async () => {
+    const { page, erreurs, fermer } = await ouvrir("/glossaire", { largeur: 380, attendre: "[data-onglet='menu']" });
+    try {
+      await page.locator("[data-onglet='menu']").click();
+      const menu = page.getByRole("dialog", { name: "Menu de navigation" });
+      await menu.getByRole("button", { name: "Déplier Traditions et patrimoine" }).click();
+      const entree = menu.getByRole("link", { name: "Les mots de l'odeur", exact: true });
+      await entree.waitFor();
+      const adressesDuMenu = await menu.locator("a").evaluateAll(liens => liens.map(lien => lien.getAttribute("href")));
+      expect(adressesDuMenu[adressesDuMenu.indexOf("/traditions-olfactives") + 1]).toBe("/mots");
+      // Le panneau entre en glissant : sa place se lit une fois arrêté.
+      const horsDeLEcran = () => menu.evaluate(panneau => [panneau, ...panneau.querySelectorAll("nav a, nav button")].filter(e => e.getBoundingClientRect().left < 0 || e.getBoundingClientRect().right > window.innerWidth + 1).length);
+      await expect.poll(horsDeLEcran, { timeout: 5_000 }).toBe(0);
+      expect(await debordement(page)).toBeLessThanOrEqual(0);
+      await entree.click();
+      await page.locator("[data-paquet]").first().waitFor();
+      expect(new URL(page.url()).pathname).toBe("/mots");
+      expect(erreurs).toEqual([]);
+    } finally {
+      await fermer();
+    }
+  });
+
   it("au clavier : chercher, ouvrir le résultat, revenir à la recherche", async () => {
     const { page, erreurs, fermer } = await ouvrir("/mots", { attendre: "#mots-q" });
     try {
