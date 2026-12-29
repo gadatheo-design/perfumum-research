@@ -59,6 +59,8 @@ SELECT p.id, p.latin_name, p.wikidata_qid,
 | `pnpm test:poids`, base à l'échelle | 66 sur 66, 1 ignoré |
 | Carte des références, tables lues | à jour |
 
+**Le 29.12, `main` fusionné** (`6ac9b41`, lot I1, #45) ; tête du code : `aba69556612bf871e540186f4c9269acf6e998eb`. Rejoué : `pnpm check` et la construction sans erreur ; `pnpm test`, 2 734 sur 2 734, 1 ignoré ; lots X1, R1, I1 et S1 sur base, 123 sur 123 (MySQL 8 et TiDB v8.5.0) ; `pnpm test:smoke`, 154 sur 154, test des colonnes publiques d'un énoncé compris ; Chromium, explorateur et lot I1, 25 sur 25. La carte publique d'un énoncé rend la nature du lien, la portée et la référence vérifiée. Le garde-fou complet et le poids n'ont pas été rejoués ici : la CI les joue.
+
 Non vérifié : les chiffres du brief sur une copie de la vraie base ; la durée de la recherche des équivalences sur TiDB Cloud (elle balaie `plants.synonyms`, à chaque lecture d'une fiche plante).
 
 ## Relevé, sans corriger
