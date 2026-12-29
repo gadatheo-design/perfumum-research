@@ -254,7 +254,13 @@ Pour essayer une branche sur les vraies données sans toucher au site (lot X1), 
 3. **Les variables.** Celles du site, sauf `DATABASE_URL` (le compte en lecture), `PUBLIC_BASE_URL` (l'adresse du second service), `JWT_SECRET` (une valeur nouvelle), et en plus `SITE_LECTURE_SEULE` à `1`. Ne copiez pas `LITTERATURE_FILE_AUTO`.
 4. **Contrôle.** Un bandeau « Site d'essai — données réelles en lecture seule » est en haut de chaque page. Enregistrer quoi que ce soit répond « Site d'essai en lecture seule ».
 
-5. **Un jeu de formes privé (facultatif, lot X1, parcours 2).** Dans le service d'essai, « Environment » puis « Secret Files » : ajoutez un fichier, par exemple `formes.json`, au format `perfumum-formes/1` (une liste d'objets). Render le sert sous `/etc/secrets/formes.json` ; donnez ce chemin à `JEU_LOCAL_PRIVE`. Le bandeau dit alors « + jeu local privé ». Au démarrage, le journal dit combien de formes sont lues, ou que le fichier est absent ou illisible ; le site démarre dans tous les cas. **Toute personne qui ouvre le site d'essai voit ces formes** : gardez `SITE_ACCESS_PASSWORD`. Ne posez jamais cette variable sur le site public, et ne versionnez pas le fichier.
+5. **Un jeu de formes privé (facultatif, lot X1, parcours 2).** Dans le service d'essai, « Environment » puis « Secret Files » : ajoutez un fichier, par exemple `formes.json`, au format `perfumum-formes/1` (une liste d'objets). Render le sert sous `/etc/secrets/formes.json` ; donnez ce chemin à `JEU_LOCAL_PRIVE`. Le bandeau dit alors « + jeu local privé ». Au démarrage, le journal dit combien de formes sont lues, ou que le fichier est absent ou illisible ; le site démarre dans tous les cas. **Toute personne qui ouvre le site d'essai voit ces formes.** Ne posez jamais cette variable sur le site public, et ne versionnez pas le fichier.
+
+   **La règle.** Le jeu n'est chargé que si `SITE_LECTURE_SEULE` vaut `1` **et** si `SITE_ACCESS_PASSWORD` est renseignée. S'il manque l'une des deux, le fichier n'est pas ouvert, aucune forme n'est montrée, le bandeau n'en parle pas, et le journal le dit en une ligne (avertissement), par exemple :
+
+   ```
+   jeu local privé : ignoré, le fichier n'est pas ouvert ; il manque SITE_ACCESS_PASSWORD ; le site sert sans lui
+   ```
 
    Un objet, valeurs inventées ; seule `graphie` est obligatoire, `cible.type` vaut `plante`, `molécule` ou `énoncé` :
 
