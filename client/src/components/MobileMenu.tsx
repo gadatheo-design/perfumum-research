@@ -295,6 +295,9 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             dragControls={dragControls}
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={{ left: 0, right: 0.5 }}
+            // Sans elle, un appui pendant que le panneau glisse l'arrête en route, une partie hors de l'écran ;
+            // avec elle, il attend le doigt levé et finit sa course.
+            dragSnapToOrigin
             onDragEnd={handleDragEnd}
             className="fixed top-0 right-0 bottom-0 w-[85vw] max-w-[400px] bg-background z-50 shadow-2xl flex flex-col"
             role="dialog"
