@@ -9,7 +9,7 @@
 import type { ReactNode } from "react";
 import { Link, useParams } from "wouter";
 import { Languages, TriangleAlert } from "lucide-react";
-import { DefinitionDOrigine, Graphie, LienDuMot } from "@/components/MotDOrigine";
+import { DefinitionDOrigine, Graphie, LicenceDuCorpus, LienDuMot } from "@/components/MotDOrigine";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useBreadcrumbSegments } from "@/contexts/BreadcrumbContext";
@@ -269,6 +269,7 @@ function Fiche({ mot }: { mot: FicheDuMot }) {
           Tous les mots
         </Link>
       </p>
+      <LicenceDuCorpus licence={mot.licence} />
     </article>
   );
 }

@@ -22,6 +22,8 @@ const schema = z.object({
   format: z.literal(FORMAT_DU_CORPUS),
   consulte_le: texte,
   avertissement: texte,
+  /** Celle des textes de PERFUMUM ; ce qui est cité garde la licence de sa source. */
+  licence: z.object({ nom: texte, url: z.string().regex(/^https?:\/\//), auteur: texte, depuis: texte, couvre: texte, ne_couvre_pas: texte, citer: texte }),
   langues: z.record(z.string(), texte),
   facettes: z.array(texte).min(1),
   sources: z.array(

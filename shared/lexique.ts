@@ -77,6 +77,12 @@ export interface MotDeLaListe extends MotCourt {
   facettes: string[];
   groupe: number;
 }
+/** La licence des textes de PERFUMUM ; ce qui est cité garde celle de sa source. */
+export interface LicenceDesMots {
+  nom: string;
+  url: string;
+  auteur: string;
+}
 export interface ListeDesMots {
   mots: MotDeLaListe[];
   /** L'ordre des colonnes de la grille. */
@@ -84,6 +90,7 @@ export interface ListeDesMots {
   nombres: { mots: number; langues: number; ecritures: number; sources: number };
   consulteLe: string;
   avertissement: string;
+  licence: LicenceDesMots & { couvre: string; neCouvrePas: string; citer: string };
 }
 
 export interface SourceDuMot {
@@ -144,6 +151,7 @@ export interface MesureDuMot {
   date: string;
 }
 export interface FicheDuMot extends MotDeLaListe {
+  licence: LicenceDesMots;
   note: string | null;
   prudence: string | null;
   relecture: { etat: string; par: string | null; le: string | null };

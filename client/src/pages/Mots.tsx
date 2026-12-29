@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { Languages } from "lucide-react";
-import { LienDuMot } from "@/components/MotDOrigine";
+import { LicenceDuCorpus, LienDuMot } from "@/components/MotDOrigine";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -257,6 +257,18 @@ export default function Mots() {
               <Grille liste={liste.data} />
             </TabsContent>
           </Tabs>
+
+          <LicenceDuCorpus licence={liste.data.licence}>
+            <p>
+              <strong>Ce qu'elle couvre.</strong> {liste.data.licence.couvre}
+            </p>
+            <p>
+              <strong>Ce qu'elle ne couvre pas.</strong> {liste.data.licence.neCouvrePas}
+            </p>
+            <p>
+              <strong>Pour citer.</strong> {liste.data.licence.citer}
+            </p>
+          </LicenceDuCorpus>
         </>
       )}
     </div>

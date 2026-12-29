@@ -6,7 +6,7 @@
 import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
-import type { MotCourt } from "@shared/lexique";
+import type { LicenceDesMots, MotCourt } from "@shared/lexique";
 
 const CHINOIS_TRADITIONNEL = '"Songti TC", "PMingLiU", "Noto Serif CJK TC", "Noto Serif TC", "Noto Sans CJK TC", serif';
 const POLICES: Readonly<Record<string, string>> = {
@@ -52,5 +52,21 @@ export function LienDuMot({ mot, children }: { mot: MotCourt; children?: ReactNo
       </span>
       {children}
     </span>
+  );
+}
+
+/** La licence des textes de PERFUMUM, au pied des deux pages ; chaque source garde la sienne. */
+export function LicenceDuCorpus({ licence, children }: { licence: LicenceDesMots; children?: ReactNode }) {
+  return (
+    <footer className="space-y-1 border-t pt-4 text-sm text-muted-foreground break-words" data-licence>
+      <p>
+        Textes de {licence.auteur} sous licence{" "}
+        <a href={licence.url} target="_blank" rel="noopener noreferrer license" className="underline underline-offset-2">
+          {licence.nom}
+        </a>
+        . Ce qui est cité garde la licence de sa source.
+      </p>
+      {children}
+    </footer>
   );
 }

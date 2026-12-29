@@ -5,6 +5,7 @@
 import {
   type ChoseDesignee,
   type FicheDuMot,
+  type LicenceDesMots,
   type LienDuMot,
   type ListeDesMots,
   type MotCourt,
@@ -28,6 +29,8 @@ export const motCourt = (c: Corpus, t: Terme): MotCourt => ({
 const motDeLaListe = (c: Corpus, t: Terme): MotDeLaListe => ({ ...motCourt(c, t), facettes: uniques(t.sens.flatMap(s => s.facettes)), groupe: t.cas });
 const designees = (t: Terme): string[] => uniques(t.sens.flatMap(s => (s.designe ? [s.designe] : [])));
 
+const licenceCourte = ({ licence: { nom, url, auteur } }: Corpus): LicenceDesMots => ({ nom, url, auteur });
+
 export const listeDesMots = (c: Corpus): ListeDesMots => ({
   mots: c.termes.map(t => motDeLaListe(c, t)),
   facettes: c.facettes,
@@ -39,6 +42,7 @@ export const listeDesMots = (c: Corpus): ListeDesMots => ({
   },
   consulteLe: c.consulte_le,
   avertissement: c.avertissement,
+  licence: { ...licenceCourte(c), couvre: c.licence.couvre, neCouvrePas: c.licence.ne_couvre_pas, citer: c.licence.citer },
 });
 
 /** La fiche du site que porte un identifiant « plants:12 », ou null. */
@@ -96,6 +100,7 @@ export function lireUnMot(c: Corpus, cle: string, sansPage: ReadonlySet<number> 
   const citees = uniques([...t.sens, ...t.formes, ...passages, ...liens, ...mesures].map(x => x.source));
   return {
     ...motDeLaListe(c, t),
+    licence: licenceCourte(c),
     note: t.note,
     prudence: t.prudence,
     relecture: t.relecture,
