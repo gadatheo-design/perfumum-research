@@ -113,9 +113,10 @@ function within<T>(ms: number, work: Promise<T>): Promise<T> {
   ]).finally(() => clearTimeout(timer));
 }
 
-async function visit(context: BrowserContext, route: string, expectLogin = false): Promise<Visit> {
+async function visit(context: BrowserContext, route: string, expectLogin = false, ralenti = 1): Promise<Visit> {
   const address = exampleAddress(route);
   const page = await context.newPage();
+  if (ralenti > 1) await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: ralenti });
   // Une adresse de visiteur par page : la limite de débit compte par adresse.
   const n = ++visitCount;
   await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${(n >> 16) & 255}.${(n >> 8) & 255}.${n & 255}` });
@@ -269,6 +270,17 @@ describe("garde des pages d'administration", () => {
       expect(withData, `appels au serveur depuis une page /admin, compte ordinaire :${listing(withData)}`).toEqual([]);
     },
     20 * 60_000
+  );
+
+  it(
+    "sur une machine lente, l'écran « Accès réservé » est attendu avant d'être compté",
+    async () => {
+      // Processeur ralenti vingt fois : le réseau est calme avant même la lecture de la session.
+      const result = await visit(ordinary, "/admin/wikidata-sync", false, 20);
+      expect(result.reserved).toBe(true);
+      expect(Object.keys(result.calls)).toEqual([SESSION_READ]);
+    },
+    60_000
   );
 
   it(
