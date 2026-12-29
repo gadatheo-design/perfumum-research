@@ -13,6 +13,9 @@
  * plante d'où l'on vient quand le centre est une molécule :
  *   &cmp=plante:4|plante:5&rel=molécule&suivi=molécule:12 — &fiche=plante:4
  *
+ * L'essai SKOS (29.12) y ajoute, pour une molécule, le chemin suivi dans les vocabulaires externes :
+ *   &voc=odorants:38>flavornet:aromatic_smoke
+ *
  * Le parcours 2 (27.12) y ajoute le rendu « dossier » d'une plante et « ma question », un texte libre que
  * rien n'interprète (&question=…) ; et, sans centre, la graphie cherchée : /explorer?q=…&question=…
  *
@@ -24,6 +27,7 @@ import type { SpecRelations, TypeDeCentre } from "./dessin/spec";
 import { MARQUES_DE_RELATION_MAX } from "./dessin/relations";
 import { OBJETS, adresseOuvrable } from "./objets";
 import { PROVENANCES, type Provenance } from "./provenance";
+import { ecrireChemin, lireChemin } from "./vocabulaires";
 
 export const TYPES_DE_CENTRE = ["plante", "molécule", "article", "énoncé", "lieu-période"] as const satisfies readonly TypeDeCentre[];
 export const RENDUS = ["liste", "dossier", "graphe", "frise", "portrait"] as const;
@@ -92,6 +96,8 @@ export interface Selection {
   fiche: number | null;
   /** « Ma question » : le texte du lecteur, tel quel ; il le suit d'une vue à l'autre. */
   question: string | null;
+  /** Essai SKOS : le chemin suivi dans les vocabulaires externes (shared/vocabulaires.ts) ; absent sans lui. */
+  voc?: string[];
 }
 
 export const QUESTION_MAX = 200;
@@ -171,7 +177,7 @@ export function secondSautPermis(dev: ASuivre, type: string): boolean {
 
 // ——— Le codec ———
 
-const CLES_DE_L_ADRESSE = ["cat", "sig", "prof", "dev", "rendu", "ex", "al", "masq", "ep", "depuis", "cmp", "rel", "suivi", "fiche", "question"] as const;
+const CLES_DE_L_ADRESSE = ["cat", "sig", "prof", "dev", "rendu", "ex", "al", "masq", "ep", "depuis", "cmp", "rel", "suivi", "fiche", "question", "voc"] as const;
 const CLE_DE_GROUPE = /^[\p{L}\d_ :.-]{1,80}$/u;
 const estCleDeGroupe = (t: string) => CLE_DE_GROUPE.test(t);
 const ID = /^[1-9]\d{0,9}$/;
@@ -225,6 +231,7 @@ function parametres(s: Selection, lecteur: Lecteur): Array<[string, string]> {
   }
   if (s.question) r.push(["question", s.question]);
   if (s.fiche != null && permis({ type: "plante", id: s.fiche })) r.push(["fiche", `plante:${s.fiche}`]);
+  if (s.voc?.length) r.push(["voc", ecrireChemin(s.voc)]);
   return r;
 }
 
@@ -293,6 +300,8 @@ export function lireSelection(requete: string, centre: Selection["centre"]): Sel
   s.comparaison = lireComparaison(p);
   const fiche = lireReference(p.get("fiche"));
   if (centre.type === "molécule" && fiche?.type === "plante") s.fiche = fiche.id;
+  const voc = centre.type === "molécule" ? lireChemin(p.get("voc")) : [];
+  if (voc.length) s.voc = voc;
   return s;
 }
 
@@ -358,6 +367,8 @@ export function selectionDArrivee(s: Selection, centre: Selection["centre"], cat
     question: s.question,
     epingles: s.epingles.map(e => ({ ...e })),
     depuis: s.depuis,
+    // Le chemin dit comment on est arrivé ; il ne suit que d'une molécule à une autre.
+    ...(centre.type === "molécule" && s.voc?.length ? { voc: [...s.voc] } : {}),
     comparaison: s.comparaison && (["plante", "molécule", "article"].includes(centre.type) || (s.comparaison.relation === "énoncé" && centre.type === "énoncé")) ? { ...s.comparaison } : null,
     fiche: centre.type !== "molécule" ? null : s.centre.type === "plante" ? s.centre.id : (s.fiche ?? (s.comparaison?.a.type === "plante" ? s.comparaison.a.id : null)),
   };

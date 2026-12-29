@@ -162,6 +162,7 @@ import { relationsRouter } from "./routers/relations";
 import { explorationRouter } from "./routers/exploration";
 import { enoncesRouter } from "./routers/enonces";
 import { lexiqueRouter } from "./routers/lexique";
+import { vocabulairesRouter } from "./routers/vocabulaires";
 import { figuresRouter } from "./routers/figures";
 import { articlesRouter } from "./routers/articles";
 import { bibliographyPilotRouter } from "./routers/bibliography-pilot";
@@ -817,6 +818,8 @@ export const appRouter = router({
   enonces: enoncesRouter,
   // Lot M1 : les mots de l'odeur, lus dans research/mots/mots.json.
   lexique: lexiqueRouter,
+  // Essai SKOS : les vocabulaires externes, sur un site d'essai seulement (VOCABULAIRES_EXTERNES).
+  vocabulaires: vocabulairesRouter,
   // Lot R1 : la page d'un article (/articles/:id), en lecture.
   articles: articlesRouter,
   // Lot R4 : les figures (portrait aux cinq échelles des fiches plante), en lecture.
