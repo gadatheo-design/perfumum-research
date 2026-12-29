@@ -70,8 +70,10 @@ describe('Search Enrichment - Olfactive Synonyms', () => {
     });
 
     it('should skip short terms (< 3 chars)', () => {
-      const expanded = expandSearchQuery('la');
+      // Lot L0 : un mot court est ignoré dans une requête ; la requête entière, elle, est toujours cherchée.
+      const expanded = expandSearchQuery('la rose');
       expect(expanded).not.toContain('la');
+      expect(expandSearchQuery('la')).toEqual(['la']);
     });
   });
 

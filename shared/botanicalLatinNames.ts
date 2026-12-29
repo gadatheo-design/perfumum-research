@@ -8,6 +8,8 @@
  * Utilisé pour enrichir les requêtes de recherche avec la nomenclature scientifique.
  */
 
+import { forme, plier } from "./comparerLesMots";
+
 // ============================================================================
 // NOMS LATINS DES PLANTES AROMATIQUES
 // ============================================================================
@@ -387,18 +389,24 @@ export function getPlantSynonyms(plantName: string): string[] {
   return botanicalLatinNames[normalized] || [];
 }
 
+/** Le genre d'un nom latin (« Cedrus atlantica ») ; null pour un nom courant, écrit sans majuscule (« safran des indes »). */
+const genreDe = (nom: string): string | null => /^(\p{Lu}\p{Ll}+)\s/u.exec(nom)?.[1] ?? null;
+
+/** Les plantes dont un nom latin est ce nom entier, ou de ce genre à partir de cinq lettres. */
+function plantesDuNomLatin(latinName: string): string[] {
+  const cherche = forme(latinName);
+  if (!cherche) return [];
+  const genre = plier(latinName).length >= 5 ? plier(latinName) : null;
+  return Object.entries(botanicalLatinNames)
+    .filter(([, noms]) => noms.some(nom => forme(nom) === cherche || (genre !== null && plier(genreDe(nom)) === genre)))
+    .map(([nomCourant]) => nomCourant);
+}
+
 /**
- * Recherche une plante par son nom latin
+ * Recherche une plante par son nom latin : le nom entier, ou le genre à partir de cinq lettres
  */
 export function findPlantByLatinName(latinName: string): string | null {
-  const normalizedLatin = latinName.toLowerCase().trim();
-  
-  for (const [commonName, latinNames] of Object.entries(botanicalLatinNames)) {
-    if (latinNames.some(ln => ln.toLowerCase().includes(normalizedLatin))) {
-      return commonName;
-    }
-  }
-  return null;
+  return plantesDuNomLatin(latinName)[0] ?? null;
 }
 
 /**
@@ -434,8 +442,7 @@ export function expandWithScientificNames(term: string): string[] {
   casSynonyms.forEach(syn => expanded.add(syn));
   
   // Recherche inverse par nom latin
-  const commonFromLatin = findPlantByLatinName(normalized);
-  if (commonFromLatin) {
+  for (const commonFromLatin of plantesDuNomLatin(normalized)) {
     expanded.add(commonFromLatin);
     getPlantSynonyms(commonFromLatin).forEach(syn => expanded.add(syn));
   }
