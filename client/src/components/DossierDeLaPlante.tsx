@@ -68,6 +68,12 @@ export function DossierDeLaPlante({ spec, groupes, ligne, chargerLaSuite, noms, 
         </Titre>
         {d.noms ? <LesNoms formes={d.noms.groupe.formes ?? []} total={d.noms.groupe.liste?.total ?? 0} jeuLocal={spec.jeuLocal} {...noms} /> : <p className="text-sm text-muted-foreground">Hors de la sélection.</p>}
       </section>
+      {d.equivalentes && (
+        <section className="space-y-2" data-niveau="équivalentes">
+          <Titre>Fiches peut-être équivalentes (calculé, non établi)</Titre>
+          {d.equivalentes.total ? <Groupe g={d.equivalentes} ligne={ligne} chargerLaSuite={chargerLaSuite} /> : <p className="text-sm text-muted-foreground">{d.equivalentes.absence}</p>}
+        </section>
+      )}
       {d.ailleurs.length > 0 && (
         <p className="text-xs text-muted-foreground" data-ailleurs>
           Cette fiche a aussi : {d.ailleurs.map(a => `${a.libelle.toLowerCase()} (${a.total})`).join(", ")}.{" "}

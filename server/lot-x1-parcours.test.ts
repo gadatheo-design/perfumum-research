@@ -31,7 +31,7 @@ describe("comparer deux fiches", () => {
     expect([c.a.total, c.b.total, c.union, c.rapport]).toEqual([4, 3, 5, "2 sur 5 distincts (4 + 3 − 2)"]);
     expect(c.a).toMatchObject({ fiche: { id: P1.A, nature: "matière" }, parSigle: { L: 4 }, parSource: [{ source: "LOTUS", n: 4 }] });
     expect(c.unite).toBe("identifiants de molécules");
-    expect(c.perimetre).toBe("lignes V, L, B, H, sans les couches calculées");
+    expect(c.perimetre).toBe("lignes V, L, B, H, sources LOTUS comprises, sans les couches calculées");
     expect(c.communs.map(o => o.id)).toEqual([P1.COMMUNE, P1.SUIVIE]);
     expect(c.communs[1]).toMatchObject({ a: { present: true, sigle: "L", sources: [{ texte: "LOTUS" }] }, b: { present: true, sigle: "B", sources: [{ texte: "Analyse inventée, 3,2 %" }] } });
     expect(c.difference).toBeNull();
@@ -56,7 +56,7 @@ describe("comparer deux fiches", () => {
 
   it("un visiteur n'obtient ni P, ni énoncé non public, ni fiche masquée, même en les demandant", async () => {
     const v = await comparer(false, P1.A, P1.B1, { sigles: TOUS });
-    expect(v.perimetre).toBe("lignes V, L, B, H, sans les couches calculées");
+    expect(v.perimetre).toBe("lignes V, L, B, H, sources LOTUS comprises, sans les couches calculées");
     expect(v.a.total).toBe(4);
     const a = await comparer(true, P1.A, P1.B1, { sigles: TOUS });
     expect([a.a.total, a.communs.length]).toEqual([5, 3]);

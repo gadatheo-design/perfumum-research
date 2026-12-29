@@ -77,6 +77,11 @@ const plante: Categorie[] = [
       ...(temoins ? { temoins: true as const } : {}),
     };
   }),
+  categorieDe("fiches_equivalentes", "Fiches peut-être équivalentes", null, {
+    calculee: true,
+    regle: "Calculé, jamais enregistré : même nom latin, synonyme déclaré ou même QID, les noms comparés sans leur auteur ; une proposition de lecture, ni fusion ni redirection.",
+    absence: "aucune fiche peut-être équivalente",
+  }),
   enonces,
   noms(`Le nom, le nom latin et les synonymes de la fiche, le nom de ses préparations, et ${DES_ENONCES}.`),
 ].sort((a, b) => rangDeLaRelation(a.cle) - rangDeLaRelation(b.cle));
@@ -114,7 +119,11 @@ const article: Categorie[] = [
   deLaVue("cite:sortant:article", "aucun article cité"),
   deLaVue("cite:entrant:article", "aucun article ne le cite"),
   deLaVue("s_appuie_sur:entrant:énoncé", "aucun énoncé", { regle: "Un énoncé qui s'appuie sur cet article, noté par l'auteur (N) ; la catégorie suit sa pastille, pas les sigles." }),
-  categorieDe("axes_de_l_article", "Thèmes et axes de recherche", null, { regle: "Un thème de recherche sous lequel l'article est rangé.", absence: "aucun axe" }),
+  categorieDe("axes_de_l_article", "Axes de recherche", null, {
+    regle: "Un axe compte une fois, avec tous ses chemins : un lien direct (« direct »), ou un thème de l'article ou de sa référence au même DOI (« thème »).",
+    absence: "aucun axe",
+  }),
+  categorieDe("themes_de_l_article", "Thèmes de recherche", null, { regle: "Les thèmes sous lesquels l'article est rangé, ou sa référence au même DOI.", absence: "aucun thème" }),
   categorieDe("autres_articles", "Autres articles qui rapportent les mêmes couples", null, {
     calculee: true,
     regle: "Calculé, jamais enregistré : les articles qui rapportent au moins un même couple plante–molécule.",
@@ -127,7 +136,10 @@ const pont = (type: string, libelle: string, absence: string) => categorieDe(`po
 const enonce: Categorie[] = [
   pont("plante", "Plantes sur lesquelles il porte", "aucune plante"),
   pont("molécule", "Molécules sur lesquelles il porte", "aucune molécule"),
-  pont("axe", "Axes auxquels il est relié", "aucun axe"),
+  categorieDe("porte_sur:sortant:axe", "Axes auxquels il est relié", echelleDuType("axe"), {
+    regle: "Un axe compte une fois, avec tous ses chemins : un pont vers l'axe (« direct »), ou un pont vers un thème de cet axe (« thème ») ; le sigle est celui du pont.",
+    absence: "aucun axe",
+  }),
   pont("thème", "Thèmes auxquels il est relié", "aucun thème"),
   pont("lieu-période", "Lieux et périodes", "aucun lieu-période"),
   deLaVue("s_appuie_sur:sortant:article", "aucun article à l'appui", {
@@ -139,7 +151,6 @@ const enonce: Categorie[] = [
     regle: "Un document des notes, à l'appui de l'énoncé : administration seulement.",
     administration: true,
   }),
-  categorieDe("axes_par_theme", "Axes emportés par ses thèmes", null, { regle: "Un énoncé relié à un thème compte pour l'axe de ce thème ; le sigle est celui du pont vers le thème.", absence: "aucun axe par un thème" }),
   categorieDe("meme_sujet_ecrit", "Énoncés au même sujet écrit", null, { calculee: true, regle: "Calculé, jamais enregistré : le même sujet, une fois la casse et les espaces mis de côté.", absence: "aucun autre énoncé" }),
   categorieDe("meme_objet_relie", "Énoncés au même objet relié", null, { calculee: true, regle: "Calculé, jamais enregistré : l'objet relié à la même fiche.", absence: "aucun autre énoncé" }),
   noms("Le sujet et l'objet écrits de l'énoncé, s'il est public."),

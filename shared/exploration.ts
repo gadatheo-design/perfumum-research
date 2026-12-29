@@ -52,10 +52,20 @@ export interface Reference {
 }
 
 /** Ce que l'on compare de deux fiches : la relation est le type des objets reliés. */
-export const RELATIONS_A_COMPARER = ["molécule", "article", "énoncé"] as const;
+export const RELATIONS_A_COMPARER = ["molécule", "plante", "article", "énoncé", "axe"] as const;
 export type RelationAComparer = (typeof RELATIONS_A_COMPARER)[number];
 /** Les fiches qui se comparent. */
-export const TYPES_COMPARABLES = ["plante"] as const;
+export const TYPES_COMPARABLES = ["plante", "molécule", "article", "énoncé"] as const;
+export type TypeComparable = (typeof TYPES_COMPARABLES)[number];
+const RELATIONS_PAR_TYPE: Record<TypeComparable, readonly RelationAComparer[]> = {
+  plante: ["molécule", "article", "énoncé"],
+  "molécule": ["plante", "article", "énoncé"],
+  article: ["plante", "molécule", "énoncé", "axe"],
+  "énoncé": ["plante", "molécule", "article", "axe"],
+};
+/** Les relations que deux types ont en commun, dans l'ordre : deux fiches ne se comparent que par elles. */
+export const relationsComparables = (a: string, b: string): RelationAComparer[] =>
+  RELATIONS_A_COMPARER.filter(r => RELATIONS_PAR_TYPE[a as TypeComparable]?.includes(r) && RELATIONS_PAR_TYPE[b as TypeComparable]?.includes(r));
 
 export interface Comparaison {
   a: Reference;
@@ -106,7 +116,7 @@ export function sEcritDansLAdresse(o: { type: string; id: number | string }, lec
 
 /** Les couches calculées (D) de chaque centre : éteintes à l'ouverture. */
 export const COUCHES_CALCULEES: Record<TypeDeCentre, readonly string[]> = {
-  plante: ["recettes_nommant", "traditions_nommant"],
+  plante: ["fiches_equivalentes", "recettes_nommant", "traditions_nommant"],
   "molécule": [],
   article: ["autres_articles"],
   "énoncé": ["meme_objet_relie", "meme_sujet_ecrit"],
@@ -246,11 +256,14 @@ export function lireRecherche(requete: string): { q: string | null; question: st
 
 const liste = (t: string | null) => uniques((t ?? "").split(",").map(x => x.trim()).filter(Boolean));
 
+/** Une clé d'une adresse d'avant : les axes emportés par un thème sont dans le groupe des axes. */
+const cleActuelle = (cle: string) => (cle === "axes_par_theme" ? "porte_sur:sortant:axe" : cle);
+
 /** Lit la sélection d'une requête d'adresse ; ce qui n'est pas reconnu est ignoré. */
 export function lireSelection(requete: string, centre: Selection["centre"]): Selection {
   const p = new URLSearchParams(requete);
   const s = selectionParDefaut(centre);
-  s.categories = liste(p.get("cat")).filter(estCleDeGroupe).slice(0, 40);
+  s.categories = uniques(liste(p.get("cat")).filter(estCleDeGroupe).map(cleActuelle)).slice(0, 40);
   if (p.has("sig")) {
     const lus = liste(p.get("sig")).filter((x): x is Provenance => (PROVENANCES as readonly string[]).includes(x) && x !== "D");
     if (lus.length || p.get("sig") === "aucun") s.sigles = PROVENANCES.filter(x => lus.includes(x));
@@ -293,10 +306,12 @@ function lireComparaison(p: URLSearchParams): Comparaison | null {
   const [ta, tb, reste] = (p.get("cmp") ?? "").split("|");
   const [a, b] = [lireReference(ta), lireReference(tb)];
   const comparable = (o: Reference | null): o is Reference => o !== null && (TYPES_COMPARABLES as readonly string[]).includes(o.type);
-  if (reste !== undefined || !comparable(a) || !comparable(b) || a.id === b.id) return null;
+  if (reste !== undefined || !comparable(a) || !comparable(b) || (a.type === b.type && a.id === b.id)) return null;
+  const relations = relationsComparables(a.type, b.type);
+  if (!relations.length) return null;
   const lue = p.get("rel") as RelationAComparer;
   const suivi = lireReference(p.get("suivi"));
-  return { a, b, relation: RELATIONS_A_COMPARER.includes(lue) ? lue : "molécule", suivi: suivi && (RELATIONS_A_COMPARER as readonly string[]).includes(suivi.type) ? suivi : null };
+  return { a, b, relation: relations.includes(lue) ? lue : relations[0], suivi: suivi && (relations as string[]).includes(suivi.type) ? suivi : null };
 }
 
 /** « plante:4 » : un type déclaré (shared/objets.ts) et un identifiant. */
@@ -344,7 +359,7 @@ export function selectionDArrivee(s: Selection, centre: Selection["centre"], cat
     epingles: s.epingles.map(e => ({ ...e })),
     depuis: s.depuis,
     comparaison: s.comparaison && (["plante", "molécule", "article"].includes(centre.type) || (s.comparaison.relation === "énoncé" && centre.type === "énoncé")) ? { ...s.comparaison } : null,
-    fiche: centre.type !== "molécule" ? null : s.centre.type === "plante" ? s.centre.id : (s.fiche ?? s.comparaison?.a.id ?? null),
+    fiche: centre.type !== "molécule" ? null : s.centre.type === "plante" ? s.centre.id : (s.fiche ?? (s.comparaison?.a.type === "plante" ? s.comparaison.a.id : null)),
   };
 }
 

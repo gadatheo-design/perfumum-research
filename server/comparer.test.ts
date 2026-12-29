@@ -1,5 +1,8 @@
 /** Lot X1, parcours 1 : la comparaison en données (shared/comparer.ts) et la phrase de lecture (shared/phrases.ts). */
 import { describe, expect, it } from "vitest";
+import { listeDeTextes, nomLatinSansAuteur } from "../shared/nomsLatins";
+// @ts-expect-error — module JavaScript, sans types
+import { nomSansAuteur } from "../deploy/nettoyage/n3b-commun.mjs";
 import { CATEGORIES } from "../shared/categories";
 import { comparer, type CoteLu, type EntreeDeComparaison } from "../shared/comparer";
 import { ABSENCE_D_UN_COUPLE, phraseDeLecture, verbeDeLaCategorie } from "../shared/phrases";
@@ -49,4 +52,13 @@ describe("la phrase de lecture", () => {
     // L'odeur décrite et les noms sont des listes, pas des marques.
     expect([...new Set(sansVerbe)]).toEqual(["odeur_decrite", "noms"]);
   });
+});
+
+it("le nom latin sans auteur se lit comme au nettoyage, et ne corrige aucune orthographe", () => {
+  for (const n of ["Zorbalia fictiva (L.) Aut.", "Zorbalia fictiva", "Zorbalia fictiva subsp. minor (Aut. ex B.) C.", "Zorbalia fictiva Aut. & Bot."]) expect(nomLatinSansAuteur(n), n).toBe(nomSansAuteur(n));
+  expect(nomLatinSansAuteur("Zorbalia x fictiva")).toBe("Zorbalia × fictiva");
+  for (const n of ["Zorbalia", "Zorbalia sp.", "Zorbalia Aut.", "", null, "résine de zorbalia"]) expect(nomLatinSansAuteur(n), String(n)).toBeNull();
+  expect(nomLatinSansAuteur("Zorbalia carterii")).not.toBe(nomLatinSansAuteur("Zorbalia carteri"));
+  expect(listeDeTextes('["a","a"," b "]')).toEqual(["a", "b"]);
+  expect(listeDeTextes(null)).toEqual([]);
 });

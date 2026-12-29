@@ -1,5 +1,5 @@
 /**
- * Lot X1, parcours 1 : comparer deux fiches plante par une relation (molécules, notices, énoncés). Lecture
+ * Lot X1 : comparer deux fiches (plante, molécule, article, énoncé) par une relation qu'elles ont en commun. Lecture
  * publique : la visibilité s'applique avant tout compte (server/db/comparer.ts) ; une fiche masquée répond
  * NOT_FOUND à un visiteur, comme une fiche absente ; ses sigles P et N sont ignorés. Aucun plafond.
  *
@@ -14,7 +14,7 @@ import { comparerDeuxFiches } from "../db/comparer";
 import { chercherUneGraphie } from "../db/formes";
 import { fichesMasquees } from "../db/fichesMasquees";
 import { masquerPour, plantesMasquees } from "../db/plantesMasquees";
-import { RELATIONS_A_COMPARER, SIGLES_DE_L_ADMINISTRATION, SIGLES_PAR_DEFAUT, TYPES_COMPARABLES } from "../../shared/exploration";
+import { RELATIONS_A_COMPARER, SIGLES_DE_L_ADMINISTRATION, SIGLES_PAR_DEFAUT, TYPES_COMPARABLES, relationsComparables } from "../../shared/exploration";
 import { RECHERCHE_MAX, estCherchable } from "../../shared/formes";
 import { PROVENANCES } from "../../shared/provenance";
 
@@ -22,6 +22,8 @@ const FICHES_PROPOSEES_MAX = 20;
 const FICHE = z.object({ type: z.enum(TYPES_COMPARABLES), id: z.number().int().positive() });
 const SIGLES = z.array(z.enum(PROVENANCES)).max(7).default([...SIGLES_PAR_DEFAUT]);
 const RELATION = z.enum(RELATIONS_A_COMPARER);
+const RELATION_COMMUNE = "Ces deux fiches n'ont pas cette relation en commun.";
+const commune = (d: { a: { type: string }; b: { type: string }; relation: z.infer<typeof RELATION> }) => relationsComparables(d.a.type, d.b.type).includes(d.relation);
 
 export const explorationRouter = router({
   // Les fiches plante à comparer, par leur nom : vingt au plus, jamais une fiche masquée, même pour l'administration.
@@ -42,8 +44,8 @@ export const explorationRouter = router({
         relation: RELATION,
         suivi: z.object({ type: RELATION, id: z.number().int().positive() }).nullable().default(null),
         sigles: SIGLES,
-        avant: z.object({ a: FICHE, b: FICHE, relation: RELATION, sigles: SIGLES }).nullable().default(null),
-      })
+        avant: z.object({ a: FICHE, b: FICHE, relation: RELATION, sigles: SIGLES }).refine(commune, RELATION_COMMUNE).nullable().default(null),
+      }).refine(commune, RELATION_COMMUNE)
     )
     .query(async ({ ctx, input }) => {
       const admin = !masquerPour(ctx.user);

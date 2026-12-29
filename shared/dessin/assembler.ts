@@ -11,7 +11,7 @@ import { STATUT_DE_PROVENANCE, estEtabli, type Provenance } from "../provenance"
 import { comparerNaturel } from "../ordreNaturel";
 import type { Forme } from "../formes";
 import { plusFort } from "./etat";
-import { cleDeMarque, type Couronne, type DetailDeMarque, type Groupe, type LigneDessinee, type ListeDuGroupe, type MarqueDeRelation, type SpecPortrait, type TemoinDuPortrait } from "./spec";
+import { cleDeMarque, type Couronne, type DetailDeMarque, type Groupe, type LigneDessinee, type ListeDuGroupe, type MarqueDeRelation, type SpecPortrait, type TemoinDuPortrait, type Voie } from "./spec";
 import type { Echelle } from "./teintes";
 
 export const MARQUES_PAR_PAGE = 1000;
@@ -38,6 +38,8 @@ export interface MarqueBrute {
   rang?: number;
   /** Lot X1 : l'objet de la phrase de lecture, quand ce n'est pas la fiche ouverte (un couple). */
   objetDeLaPhrase?: string;
+  voie?: Voie;
+  chemins?: string[];
   aussiSurLeTaxon?: true;
 }
 
@@ -106,6 +108,8 @@ export function assemblerGroupe(gb: GroupeBrut, articles: ArticlesConnus, lignes
         dansLaVue: mb.dansLaVue,
       };
       if (mb.echelle !== undefined) marque.echelle = mb.echelle;
+      if (mb.voie) marque.voie = mb.voie;
+      if (mb.chemins) marque.chemins = mb.chemins;
       if (mb.aussiSurLeTaxon) marque.aussiSurLeTaxon = true;
       return { marque, brute: mb };
     });

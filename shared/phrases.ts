@@ -58,7 +58,9 @@ const HORS_DE_LA_VUE: Readonly<Record<string, Verbe>> = {
   autres_articles: sujet("rapporte un même couple que"),
   notices_du_couple: inverse("rapporte le couple"),
   notices_d_un_autre_couple: inverse("rapporte le couple"),
-  axes_par_theme: sujet("compte, par son thème, pour"),
+  "porte_sur:sortant:axe": sujet("est relié à l'axe"),
+  themes_de_l_article: sujet("est rangé sous le thème"),
+  fiches_equivalentes: sujet("désigne peut-être la même plante que"),
   meme_sujet_ecrit: sujet("a le même sujet écrit que"),
   meme_objet_relie: sujet("a le même objet relié que"),
 };

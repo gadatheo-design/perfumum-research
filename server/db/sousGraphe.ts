@@ -20,6 +20,8 @@ import { withMysqlConnection } from "./mysqlPool";
 import { carteDUnEnoncePublic, type CentreDesEnonces, datesDesLiensPublics, enoncesPourLExplorateur, idsDesEnoncesPublics, lireAxesEtThemes, nomPublicDuLieuPeriode, ouRien } from "./enoncesPublics";
 import { FORMES_MAX, formesDUnObjet, phraseDesFormes } from "./formes";
 import { formesPriveesDe } from "../_core/jeuLocal";
+import { axesDUnArticle } from "./axesDUnArticle";
+import { fichesEquivalentes } from "./fichesEquivalentes";
 import { autresArticlesDesCouples } from "./pageArticle";
 import { lirePortraitAvec } from "./portrait";
 import { phraser } from "./sourcesDesLignes";
@@ -141,6 +143,10 @@ export async function lirePlante(conn: PoolConnection, o: OptionsSousGraphe): Pr
     if (g?.calculee) base.mention = () => g.mention ?? g.libelle;
     return base;
   });
+  const equivalentes = groupes.find(g => g.cle === "fiches_equivalentes")!;
+  const [fiche] = await lignes(conn, "SELECT id, name, latin_name, synonyms, wikidata_qid FROM plants WHERE id = ?", [o.centre.id]);
+  if (fiche) equivalentes.marques = await fichesEquivalentes(conn, fiche, { admin: o.admin, plantesHors: o.admin ? new Set() : o.plantesMasquees, fichesHors: o.admin ? new Set() : o.fichesMasquees });
+  equivalentes.mention = k => `${k} fiche${k > 1 ? "s désignent" : " désigne"} peut-être la même plante (calculé, aucune décision)`;
   return { centre: { ...p.centre }, groupes, articles };
 }
 
@@ -362,17 +368,12 @@ async function lireArticle(conn: PoolConnection, o: OptionsSousGraphe): Promise<
     vue.groupes.set(cle, marques);
   }
 
+  const ranges = await axesDUnArticle(conn, id);
+  const enLignes = (l: Array<{ table: string; ligne: string }>) => l.map(x => ({ ...x, provenance: "B" as const, temoin: null }));
+  vue.groupes.set("axes_de_l_article", ranges.axes.map(a => ({ type: "axe", id: a.id, nom: a.nom, adresse: adresseDUnObjet("axe", a.code), details: [], dansLaVue: false, voie: a.voie, chemins: a.chemins, lignes: enLignes(a.lignes) })));
   vue.groupes.set(
-    "axes_de_l_article",
-    (await lignes(conn, "SELECT l.id AS lien, a.id, a.axis_code, a.name FROM bibliography_axis_links l JOIN thematic_axes a ON a.id = l.axis_id WHERE l.bibliography_id = ? ORDER BY l.id", [id])).map(r => ({
-      type: "thème",
-      id: Number(r.id),
-      nom: texte(r.name),
-      adresse: adresseDUnObjet("axe", texte(r.axis_code)),
-      details: [],
-      dansLaVue: false,
-      lignes: [{ table: "bibliography_axis_links", ligne: String(r.lien), provenance: "B" as const, temoin: null }],
-    }))
+    "themes_de_l_article",
+    ranges.themes.map(x => ({ type: "thème", id: x.id, nom: x.nom, adresse: null, details: x.reference ? [{ cle: "reference", libelle: "par la référence", valeur: x.reference }] : [], dansLaVue: false, voie: x.voie, lignes: enLignes(x.lignes) }))
   );
   const autres = await autresArticlesDesCouples(conn, id, plantesHors, fichesHors, 1000);
   vue.groupes.set(
@@ -389,6 +390,7 @@ async function lireArticle(conn: PoolConnection, o: OptionsSousGraphe): Promise<
   );
   const groupes = ranger(o, vue.groupes);
   const d = groupes.find(g => g.cle === "autres_articles")!;
+  d.plafonne = autres.total > autres.articles.length;
   d.mention = k => `${k} autre${k > 1 ? "s" : ""} article${k > 1 ? "s rapportent" : " rapporte"} les mêmes couples (calculé)`;
   return {
     centre: {
@@ -433,6 +435,8 @@ async function lireEnonce(conn: PoolConnection, o: OptionsSousGraphe): Promise<L
     const connue = liste.find(x => x.type === m.type && x.id === m.id);
     if (!connue) return void liste.push(m);
     connue.lignes.push(...m.lignes);
+    if (m.voie === "direct") connue.voie = "direct";
+    for (const c of m.chemins ?? []) if (!connue.chemins!.includes(c)) connue.chemins!.push(c);
     for (const d of m.details) if (!connue.details.some(x => x.cle === d.cle && x.valeur === d.valeur)) connue.details.push(d);
   };
 
@@ -457,19 +461,22 @@ async function lireEnonce(conn: PoolConnection, o: OptionsSousGraphe): Promise<L
       details: [{ cle: "champ", libelle: "côté de l'énoncé", valeur: p.champ }],
       // Le nom d'un lieu-période se dit ; la vue ne l'ouvre pas à un visiteur.
       dansLaVue: p.cibleId !== null && (o.admin || p.type !== "lieu-période"),
+      ...(p.type === "axe" || p.type === "thème" ? { voie: "direct" as const, chemins: [`pont vers ${p.type === "axe" ? "l'axe" : "le thème"}`] } : {}),
       lignes: [{ table: "rapprochements_proposes", ligne: String(p.id), provenance: p.sigle, temoin: null }],
     });
     // Un thème emporte son axe.
     const theme = p.type === "thème" ? themes.find(t => t.id === p.cibleId) : undefined;
     const porte = theme ? axes.find(a => a.id === theme.axeId) : undefined;
     if (theme && porte)
-      poser("axes_par_theme", {
+      poser("porte_sur:sortant:axe", {
         type: "axe",
         id: porte.id,
         nom: porte.nom,
         adresse: adresseDUnObjet("axe", porte.code),
-        details: [{ cle: "theme", libelle: "par le thème", valeur: theme.nom }],
+        details: [],
         dansLaVue: false,
+        voie: "thème",
+        chemins: [`par le thème ${theme.code} « ${theme.nom} »`],
         lignes: [{ table: "rapprochements_proposes", ligne: String(p.id), provenance: p.sigle, temoin: null }],
       });
   }
@@ -515,8 +522,11 @@ async function lireEnonce(conn: PoolConnection, o: OptionsSousGraphe): Promise<L
   for (const [cle, total, quoi] of [
     ["meme_sujet_ecrit", carte.voisins.memeSujet.total, "le même sujet écrit"],
     ["meme_objet_relie", carte.voisins.memeObjet.total, "le même objet relié"],
-  ] as const)
-    groupes.find(g => g.cle === cle)!.mention = k => `${total} autre${total > 1 ? "s" : ""} énoncé${total > 1 ? "s ont" : " a"} ${quoi} (calculé)${total > k ? ` ; les ${k} premiers sont lus` : ""}`;
+  ] as const) {
+    const g = groupes.find(x => x.cle === cle)!;
+    g.plafonne = total > g.marques.length;
+    g.mention = k => `${total} autre${total > 1 ? "s" : ""} énoncé${total > 1 ? "s ont" : " a"} ${quoi} (calculé)${total > k ? ` ; les ${k} premiers sont lus` : ""}`;
+  }
   const e = carte.enonce as { cle: string; statut: string };
   return { centre: { type: "énoncé", id, nom: String(e.cle), nomLatin: null, nature: String(e.statut), adresse: adresseDUnObjet("énoncé", id)! }, groupes, articles };
 }
@@ -676,8 +686,13 @@ export async function lireSousGraphe(o: OptionsSousGraphe): Promise<SpecRelation
   return withMysqlConnection(conn => lireSousGrapheAvec(conn, o));
 }
 
+/** Lit un centre, toutes catégories, sans plafond : ce que l'explorateur montre et ce que la comparaison compte. */
+export function lireLeCentre(conn: PoolConnection, o: OptionsSousGraphe): Promise<Lu | null> {
+  return { plante: lirePlante, "molécule": lireMolecule, article: lireArticle, "énoncé": lireEnonce, "lieu-période": lireLieuPeriode }[o.centre.type](conn, o);
+}
+
 export async function lireSousGrapheAvec(conn: PoolConnection, o: OptionsSousGraphe): Promise<SpecRelations | null> {
-  const lu = await { plante: lirePlante, "molécule": lireMolecule, article: lireArticle, "énoncé": lireEnonce, "lieu-période": lireLieuPeriode }[o.centre.type](conn, o);
+  const lu = await lireLeCentre(conn, o);
   if (!lu) return null;
   const noms = lu.groupes.find(g => g.cle === GROUPE_DES_NOMS);
   if (noms) {
