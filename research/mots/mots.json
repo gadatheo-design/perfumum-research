@@ -458,7 +458,8 @@
      "source": "moedict",
      "lieu": "沉香",
      "designe": "aquilaria",
-     "original": "植物名。瑞香科沉香屬。常綠喬木"
+     "original": "植物名。瑞香科沉香屬。常綠喬木",
+     "original_extrait": true
     },
     {
      "definition": "bois résineux odorant",
@@ -468,7 +469,8 @@
      "source": "moedict",
      "lieu": "沉香",
      "designe": "bois-agar",
-     "original": "其木材色白，輕軟，但具內涵韌皮部，與真菌共生後變黑色，為著名香料。因置於水中會下沉，所以稱為「沉香」。"
+     "original": "其木材色白，輕軟，但具內涵韌皮部，與真菌共生後變黑色，為著名香料。因置於水中會下沉，所以稱為「沉香」。",
+     "original_extrait": true
     },
     {
      "definition": "nom de lieu (Temiang)",
@@ -751,7 +753,7 @@
     }
    ],
    "formes": [],
-   "note": "Merriam-Webster : probablement emprunté au dravidien ; « non lourd » serait alors une relecture du mot.",
+   "note": "Merriam-Webster : probablement emprunté au dravidien ; « non lourd » serait alors une relecture du mot. Devanagari restituée d'après la clé SLP1.",
    "prudence": null,
    "relecture": {
     "etat": "non relu",
@@ -956,7 +958,8 @@
      "source": "moedict",
      "lieu": "乳香",
      "designe": "mastic",
-     "original": "漆樹科黃連木屬，常綠小喬木。"
+     "original": "漆樹科黃連木屬，常綠小喬木。",
+     "original_extrait": true
     },
     {
      "definition": "résine de Boswellia : oliban",
@@ -966,7 +969,8 @@
      "source": "moedict",
      "lieu": "乳香",
      "designe": "oliban",
-     "original": "橄欖科乳香樹屬，阿拉伯乳香之簡稱，其樹脂也稱為「乳香」，可供藥用。"
+     "original": "橄欖科乳香樹屬，阿拉伯乳香之簡稱，其樹脂也稱為「乳香」，可供藥用。",
+     "original_extrait": true
     }
    ],
    "formes": [],
@@ -1031,7 +1035,7 @@
    "cle": "luban",
    "langue": "ar",
    "ecriture": "Arab",
-   "forme": "لُبان",
+   "forme": "لُبَان",
    "translitteration": "lubān",
    "cas": 2,
    "sens": [
@@ -1043,6 +1047,24 @@
      "source": "romaskiewicz",
      "lieu": null,
      "designe": "oliban"
+    },
+    {
+     "definition": "oliban ; toute gomme ou résine",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "wikt",
+     "lieu": "لبان",
+     "designe": "oliban"
+    },
+    {
+     "definition": "gomme à mâcher",
+     "facettes": [
+      "objet"
+     ],
+     "source": "wikt",
+     "lieu": "لبان",
+     "designe": null
     }
    ],
    "formes": [
@@ -1050,7 +1072,7 @@
      "graphie": "لبان",
      "ecriture": "Arab",
      "type": "sans voyelles",
-     "source": "romaskiewicz"
+     "source": "wikt"
     }
    ],
    "note": null,
@@ -1442,7 +1464,7 @@
      "designe": null
     },
     {
-     "definition": "bannir, couvrir de honte un coupable",
+     "definition": "punir, couvrir de honte un coupable",
      "facettes": [
       "geste",
       "jugement"
@@ -1504,13 +1526,19 @@
     {
      "graphie": "سپند",
      "ecriture": "Arab",
-     "type": "variante",
+     "type": "variante sepand, graphie persane restituée",
      "source": "iranica"
     },
     {
-     "graphie": "espand",
+     "graphie": "sepand",
      "ecriture": "Latn",
-     "type": "romanisation courante",
+     "type": "variante, telle que la source l'écrit",
+     "source": "iranica"
+    },
+    {
+     "graphie": "aspand",
+     "ecriture": "Latn",
+     "type": "variante, telle que la source l'écrit",
      "source": "iranica"
     }
    ],
@@ -1547,6 +1575,15 @@
      "source": "nbe2017",
      "lieu": "titre",
      "designe": "rhazya"
+    },
+    {
+     "definition": "Rhazya stricta seulement, dans l'est de l'Arabie saoudite",
+     "facettes": [
+      "plante"
+     ],
+     "source": "wikt",
+     "lieu": "حرمل",
+     "designe": "rhazya"
     }
    ],
    "formes": [
@@ -1563,7 +1600,7 @@
      "source": "gbif-ph"
     }
    ],
-   "note": null,
+   "note": "Par le syriaque, de l'akkadien anamiru, « herbe médicinale et rituelle », selon Wiktionary.",
    "prudence": "Ce nom désigne aussi Rhazya stricta, autre plante, autre famille. Il ne suffit pas à identifier ce qu'on achète ou ce qu'on brûle. Graines à alcaloïdes actifs ; des intoxications sont publiées (doi 10.48305/jims.v43.i848.2054). Ne pas avaler, ne pas chercher à inhaler la fumée.",
    "relecture": {
     "etat": "non relu",
@@ -1777,7 +1814,8 @@
      "source": "moedict",
      "lieu": "薰",
      "designe": null,
-     "original": "植物名。報春科珍珠茉屬，「佩蘭」、「薰草」之古稱。"
+     "original": "植物名。報春科珍珠茉屬，「佩蘭」、「薰草」之古稱。",
+     "original_extrait": true
     },
     {
      "definition": "parfum, odeur agréable",
@@ -1787,7 +1825,8 @@
      "source": "moedict",
      "lieu": "薰",
      "designe": null,
-     "original": "香氣。"
+     "original": "香氣。",
+     "original_extrait": false
     },
     {
      "definition": "fumée, vapeur",
@@ -1797,7 +1836,8 @@
      "source": "moedict",
      "lieu": "薰",
      "designe": null,
-     "original": "煙氣。"
+     "original": "煙氣。",
+     "original_extrait": false
     },
     {
      "definition": "brûler, enfumer",
@@ -1807,7 +1847,8 @@
      "source": "moedict",
      "lieu": "薰",
      "designe": "fumigation",
-     "original": "以火灼炙、燒灼。"
+     "original": "以火灼炙、燒灼。",
+     "original_extrait": false
     },
     {
      "definition": "influencer peu à peu (薰陶)",
@@ -1817,7 +1858,8 @@
      "source": "moedict",
      "lieu": "薰",
      "designe": null,
-     "original": "感染、感化。"
+     "original": "感染、感化。",
+     "original_extrait": false
     },
     {
      "definition": "tiède (薰風)",
@@ -1827,7 +1869,8 @@
      "source": "moedict",
      "lieu": "薰",
      "designe": null,
-     "original": "溫暖的、和煦的。"
+     "original": "溫暖的、和煦的。",
+     "original_extrait": false
     },
     {
      "definition": "réprimander",
@@ -1837,7 +1880,8 @@
      "source": "moedict",
      "lieu": "薰",
      "designe": null,
-     "original": "教訓。"
+     "original": "教訓。",
+     "original_extrait": false
     },
     {
      "definition": "cigarette (min)",
@@ -1857,7 +1901,7 @@
      "source": "moedict"
     }
    ],
-   "note": null,
+   "note": "« Lysimaque » : le dictionnaire écrit 珍珠茉屬. Nous lisons 珍珠菜屬, le genre Lysimachia ; à confirmer.",
    "prudence": null,
    "relecture": {
     "etat": "non relu",
@@ -1882,7 +1926,8 @@
      "source": "moedict",
      "lieu": "薰籠",
      "designe": "panier",
-     "original": "一種覆罩於爐子上，供薰香、烘物和取暖的器物。"
+     "original": "一種覆罩於爐子上，供薰香、烘物和取暖的器物。",
+     "original_extrait": true
     }
    ],
    "formes": [
@@ -2011,9 +2056,9 @@
      "source": "wikt"
     },
     {
-     "graphie": "bakhour",
-     "ecriture": "Latn",
-     "type": "romanisation courante",
+     "graphie": "بُخُور",
+     "ecriture": "Arab",
+     "type": "autre voyelle : buḵūr",
      "source": "wikt"
     }
    ],
@@ -2163,9 +2208,9 @@
      "designe": null
     },
     {
-     "definition": "fumée de canon (Rabelais, 1546)",
+     "definition": "odeur, exhalaison : celle des canons, chez Rabelais (1546)",
      "facettes": [
-      "fumee"
+      "odeur"
      ],
      "source": "tlfi",
      "lieu": "étymologie, 1",
@@ -2244,7 +2289,7 @@
    "cas": 4,
    "sens": [
     {
-     "definition": "« la louche à encens, le copal » : l'offrande, ou le prêtre",
+     "definition": "« l'encensoir, le copal » : l'offrande, ou le prêtre",
      "facettes": [
       "geste",
       "personne"
@@ -2334,7 +2379,8 @@
      "source": "moedict",
      "lieu": "香",
      "designe": null,
-     "original": "芬芳美好的氣味。"
+     "original": "芬芳美好的氣味。",
+     "original_extrait": false
     },
     {
      "definition": "encens façonné : bâton, fil, boule, galette",
@@ -2345,7 +2391,8 @@
      "source": "moedict",
      "lieu": "香",
      "designe": null,
-     "original": "用香料製成棒、線、球、餅的東西，可供拜祭鬼神或驅除蚊蟲。"
+     "original": "用香料製成棒、線、球、餅的東西，可供拜祭鬼神或驅除蚊蟲。",
+     "original_extrait": false
     },
     {
      "definition": "figure de la femme",
@@ -2355,7 +2402,8 @@
      "source": "moedict",
      "lieu": "香",
      "designe": null,
-     "original": "比喻女子。"
+     "original": "比喻女子。",
+     "original_extrait": false
     },
     {
      "definition": "donner un baiser",
@@ -2365,7 +2413,8 @@
      "source": "moedict",
      "lieu": "香",
      "designe": null,
-     "original": "親吻。"
+     "original": "親吻。",
+     "original_extrait": false
     },
     {
      "definition": "avec délice : bien manger, bien dormir",
@@ -2375,7 +2424,8 @@
      "source": "moedict",
      "lieu": "香",
      "designe": null,
-     "original": "酣暢。"
+     "original": "酣暢。",
+     "original_extrait": false
     }
    ],
    "formes": [],
@@ -2403,7 +2453,8 @@
      "source": "moedict",
      "lieu": "焦",
      "designe": null,
-     "original": "物體經過火燒後，變黃黑脆硬的樣子。"
+     "original": "物體經過火燒後，變黃黑脆硬的樣子。",
+     "original_extrait": false
     },
     {
      "definition": "sec",
@@ -2413,7 +2464,8 @@
      "source": "moedict",
      "lieu": "焦",
      "designe": null,
-     "original": "乾燥、乾枯。"
+     "original": "乾燥、乾枯。",
+     "original_extrait": false
     },
     {
      "definition": "brûler",
@@ -2423,7 +2475,8 @@
      "source": "moedict",
      "lieu": "焦",
      "designe": null,
-     "original": "物體經火燒而致枯黑、脆硬。"
+     "original": "物體經火燒而致枯黑、脆硬。",
+     "original_extrait": false
     },
     {
      "definition": "inquiet",
@@ -2433,7 +2486,8 @@
      "source": "moedict",
      "lieu": "焦",
      "designe": null,
-     "original": "煩惱、著急。"
+     "original": "煩惱、著急。",
+     "original_extrait": false
     }
    ],
    "formes": [],
@@ -2461,7 +2515,8 @@
      "source": "moedict",
      "lieu": "腥",
      "designe": null,
-     "original": "生肉。"
+     "original": "生肉。",
+     "original_extrait": false
     },
     {
      "definition": "odeur âcre du poisson et de la viande",
@@ -2471,7 +2526,8 @@
      "source": "moedict",
      "lieu": "腥",
      "designe": null,
-     "original": "魚、肉所發出的刺鼻氣味。"
+     "original": "魚、肉所發出的刺鼻氣味。",
+     "original_extrait": false
     },
     {
      "definition": "sale, mauvais",
@@ -2481,7 +2537,8 @@
      "source": "moedict",
      "lieu": "腥",
      "designe": null,
-     "original": "汙穢、醜惡。"
+     "original": "汙穢、醜惡。",
+     "original_extrait": false
     }
    ],
    "formes": [],
@@ -2509,7 +2566,8 @@
      "source": "moedict",
      "lieu": "羶",
      "designe": null,
-     "original": "羊身上的臊味。"
+     "original": "羊身上的臊味。",
+     "original_extrait": false
     }
    ],
    "formes": [],
@@ -2538,7 +2596,8 @@
      "source": "moedict",
      "lieu": "臭, chòu",
      "designe": null,
-     "original": "難聞的氣味。與「香」相對。"
+     "original": "難聞的氣味。與「香」相對。",
+     "original_extrait": false
     },
     {
      "definition": "odeur, bonne ou mauvaise",
@@ -2548,7 +2607,8 @@
      "source": "moedict",
      "lieu": "臭, xiù",
      "designe": null,
-     "original": "氣味。"
+     "original": "氣味。",
+     "original_extrait": false
     },
     {
      "definition": "sentir",
@@ -2558,7 +2618,8 @@
      "source": "moedict",
      "lieu": "臭, xiù",
      "designe": null,
-     "original": "聞。"
+     "original": "聞。",
+     "original_extrait": false
     }
    ],
    "formes": [],
@@ -2762,7 +2823,7 @@
      "designe": null
     },
     {
-     "definition": "plante, Justicia (Gendarussa) ou Adhatoda",
+     "definition": "une plante, Gendarussa vulgaris",
      "facettes": [
       "plante"
      ],
@@ -2772,7 +2833,7 @@
     }
    ],
    "formes": [],
-   "note": null,
+   "note": "Devanagari restituée d'après la clé SLP1.",
    "prudence": null,
    "relecture": {
     "etat": "non relu",
@@ -2799,7 +2860,7 @@
     }
    ],
    "formes": [],
-   "note": "Autre racine : vas « se vêtir ».",
+   "note": "Autre racine : vas « se vêtir ». Devanagari restituée d'après la clé SLP1.",
    "prudence": null,
    "relecture": {
     "etat": "non relu",
@@ -2827,7 +2888,7 @@
     }
    ],
    "formes": [],
-   "note": "Autre racine : vas « demeurer ».",
+   "note": "Autre racine : vas « demeurer ». Devanagari restituée d'après la clé SLP1.",
    "prudence": null,
    "relecture": {
     "etat": "non relu",
@@ -2872,7 +2933,7 @@
     }
    ],
    "formes": [],
-   "note": null,
+   "note": "Devanagari restituée d'après la clé SLP1.",
    "prudence": null,
    "relecture": {
     "etat": "non relu",
@@ -2899,7 +2960,7 @@
     }
    ],
    "formes": [],
-   "note": null,
+   "note": "Devanagari restituée d'après la clé SLP1.",
    "prudence": null,
    "relecture": {
     "etat": "non relu",
@@ -2927,15 +2988,8 @@
      "designe": null
     }
    ],
-   "formes": [
-    {
-     "graphie": "薰習",
-     "ecriture": "Hant",
-     "type": "variante graphique, absente de la partie lue de T1666",
-     "source": "t1666"
-    }
-   ],
-   "note": null,
+   "formes": [],
+   "note": "La graphie 薰習 n'est dans aucune des sources lues.",
    "prudence": null,
    "relecture": {
     "etat": "non relu",
@@ -2959,7 +3013,8 @@
      "source": "moedict",
      "lieu": "木香 (1)",
      "designe": null,
-     "original": "馬兜鈴科馬兜鈴屬，蔓性多年生草本。"
+     "original": "馬兜鈴科馬兜鈴屬，蔓性多年生草本。",
+     "original_extrait": true
     },
     {
      "definition": "rosier à fleurs blanches ou jaunes",
@@ -2969,7 +3024,8 @@
      "source": "moedict",
      "lieu": "木香 (2)",
      "designe": null,
-     "original": "薔薇科薔薇屬。蔓性灌木。"
+     "original": "薔薇科薔薇屬。蔓性灌木。",
+     "original_extrait": true
     },
     {
      "definition": "racine de costus, la drogue officinale",
@@ -3086,11 +3142,11 @@
   },
   {
    "de": "eaglewood",
-   "type": "a donné, par le latin,",
+   "type": "même origine que",
    "vers": "(nom scientifique) Aquilaria Lam. 1783",
    "statut": "rapporté",
    "source": "wikt",
-   "note": "le pivot scientifique garde la confusion ; le rôle exact de Lamarck n'est pas vérifié"
+   "note": "le portugais pao d'aquila, « bois d'aigle », et le latin arbor aquilae : le nom savant garde la confusion ; ce qu'en dit Lamarck n'est pas vérifié"
   },
   {
    "de": "chenxiang",
@@ -3385,20 +3441,20 @@
   },
   {
    "terme": "xunxi",
-   "texte": "By “perfuming” we mean that while our worldly clothes have no odor of their own, neither offensive nor agreeable, they acquire one or the other according to the nature of the substance with which they are perfumed.",
+   "texte": "By \"perfuming\" we mean that while our worldly clothes [viz., those which we wear] have no odor of their own, neither offensive nor agreeable, they acquire one or the other according to the nature of the substance with which they are perfumed.",
    "langue": "en",
    "traduction": "",
    "traduction_par": "D. T. Suzuki, 1900",
-   "reference": "p. 84 (incise omise)",
+   "reference": "p. 84",
    "source": "suzuki"
   },
   {
    "terme": "xunxi",
-   "texte": "所熏、能熏各具四義，令種生長，故名熏習。",
+   "texte": "所熏, 能熏各具四義, 令種生長, 故名熏習.",
    "langue": "lzh",
    "traduction": "Ce qui est parfumé et ce qui parfume ont chacun quatre caractères ; ils font naître et croître des semences : de là le nom xūnxí.",
    "traduction_par": "proposée, à relire",
-   "reference": "qui cite le 成唯識論, p. 127–128",
+   "reference": "qui cite le 成唯識論, p. 127–128 ; ponctuation de l'article",
    "source": "ro"
   },
   {
@@ -3466,11 +3522,11 @@
   },
   {
    "terme": "tutatish",
-   "texte": "isiriq tutatish jarayonida ijro etiluvchi “Adirasman” xalq qo‘shig‘i",
+   "texte": "isiriq tutatish jarayonida ijro etiluvchi “Adirasman” xalq qo‘shig‘ining",
    "langue": "uz",
-   "traduction": "la chanson populaire « Adirasman », chantée pendant qu'on fait fumer l'isiriq",
+   "traduction": "de la chanson populaire « Adirasman », chantée pendant qu'on fait fumer l'isiriq",
    "traduction_par": "proposée, à relire",
-   "reference": "résumé",
+   "reference": "résumé, extrait",
    "source": "allambergenov"
   },
   {
