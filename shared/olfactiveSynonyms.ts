@@ -8,6 +8,8 @@
  * des résultats en élargissant le champ lexical des termes recherchés.
  */
 
+import { compte, forme } from "./comparerLesMots";
+
 // ============================================================================
 // FAMILLES OLFACTIVES — Synonymes et termes associés
 // ============================================================================
@@ -48,7 +50,7 @@ export const familyOlfactiveSynonyms: Record<string, string[]> = {
   'cèdre': ['cedar', 'cedrus', 'cédré', 'cédrène', 'bois de cèdre'],
   'vétiver': ['vetiver', 'vétivert', 'vétivérol', 'khus'],
   'patchouli': ['pogostemon', 'patchoulol', 'patchoulène'],
-  'oud': ['agarwood', 'bois d\'agar', 'bois d\'aigle', 'aquilaria', 'oudh'],
+  'oud': ['agarwood', 'bois d\'agar', 'bois d\'aigle', 'aquilaria', 'oudh', 'agar'],
   'gaïac': ['guaiac', 'guaiacol', 'bois de gaïac', 'guaiacum'],
   'cyprès': ['cypress', 'cupressus', 'cypriol'],
   'pin': ['pine', 'pinus', 'pinène', 'résineux', 'conifère'],
@@ -214,8 +216,8 @@ export const technicalTermsSynonyms: Record<string, string[]> = {
   'crémeux': ['creamy', 'lacté', 'onctueux', 'velouté'],
   'métallique': ['metallic', 'minéral', 'acier', 'fer'],
   'terreux': ['earthy', 'terre', 'humus', 'géosmine', 'pétrichor'],
-  'fumé': ['smoky', 'enfumé', 'brûlé', 'torréfié', 'pyrogéné'],
-  'salé': ['salty', 'salin', 'marin', 'iodé'],
+  'fumé': ['fumée', 'smoky', 'enfumé', 'brûlé', 'torréfié', 'pyrogéné'],
+  'salé': ['salée', 'salty', 'salin', 'marin', 'iodé'],
   
   // Classes chimiques
   'aldéhyde': ['aldehyde', 'aldéhydé', 'aldéhydique', 'savonneux'],
@@ -328,16 +330,36 @@ export const emotionalAssociationsSynonyms: Record<string, string[]> = {
 // FONCTION D'EXPANSION DES REQUÊTES
 // ============================================================================
 
+/** Réunit les dictionnaires ; une clé présente dans deux d'entre eux garde les valeurs des deux. */
+function reunir(...dictionnaires: Record<string, string[]>[]): Record<string, string[]> {
+  const tout: Record<string, string[]> = {};
+  for (const dictionnaire of dictionnaires) {
+    for (const [cle, valeurs] of Object.entries(dictionnaire)) tout[cle] = [...new Set([...(tout[cle] ?? []), ...valeurs])];
+  }
+  return tout;
+}
+
 /**
  * Combine tous les dictionnaires de synonymes
  */
-export const allSynonyms: Record<string, string[]> = {
-  ...familyOlfactiveSynonyms,
-  ...noteStructureSynonyms,
-  ...technicalTermsSynonyms,
-  ...sensoryDescriptorsSynonyms,
-  ...emotionalAssociationsSynonyms,
-};
+export const allSynonyms: Record<string, string[]> = reunir(
+  familyOlfactiveSynonyms,
+  noteStructureSynonyms,
+  technicalTermsSynonyms,
+  sensoryDescriptorsSynonyms,
+  emotionalAssociationsSynonyms,
+);
+
+/** Forme d'une clé ou d'une valeur (`forme`) → les entrées qui la portent, dans l'ordre du dictionnaire. */
+const ENTREES_PAR_FORME = new Map<string, Set<string>>();
+for (const [cle, valeurs] of Object.entries(allSynonyms)) {
+  for (const terme of [cle, ...valeurs]) {
+    const f = forme(terme);
+    if (!ENTREES_PAR_FORME.has(f)) ENTREES_PAR_FORME.set(f, new Set());
+    ENTREES_PAR_FORME.get(f)!.add(cle);
+  }
+}
+const MOTS_PAR_EXPRESSION = Math.max(...[...ENTREES_PAR_FORME.keys()].map(f => f.split(" ").length));
 
 /**
  * Normalise un terme pour la recherche (minuscules, sans accents)
@@ -351,61 +373,54 @@ export function normalizeSearchTerm(term: string): string {
 }
 
 /**
- * Trouve tous les synonymes d'un terme donné
+ * Trouve tous les synonymes d'un terme donné : les entrées dont la clé ou une valeur a la même forme
+ * (au pluriel et au féminin en -ée près). Jamais par inclusion de lettres : « oud » n'est pas « goudron ».
  */
 export function getSynonyms(term: string): string[] {
-  const normalized = normalizeSearchTerm(term);
   const synonyms = new Set<string>();
-  
-  // Chercher le terme dans les clés
-  for (const [key, values] of Object.entries(allSynonyms)) {
-    const normalizedKey = normalizeSearchTerm(key);
-    
-    if (normalizedKey === normalized || normalizedKey.includes(normalized) || normalized.includes(normalizedKey)) {
-      synonyms.add(key);
-      values.forEach(v => synonyms.add(v));
-    }
-    
-    // Chercher aussi dans les valeurs
-    for (const value of values) {
-      const normalizedValue = normalizeSearchTerm(value);
-      if (normalizedValue === normalized || normalizedValue.includes(normalized) || normalized.includes(normalizedValue)) {
-        synonyms.add(key);
-        values.forEach(v => synonyms.add(v));
-        break;
-      }
-    }
+  for (const cle of ENTREES_PAR_FORME.get(forme(term)) ?? []) {
+    synonyms.add(cle);
+    allSynonyms[cle].forEach(v => synonyms.add(v));
   }
-  
-  // Retirer le terme original
-  synonyms.delete(term);
-  synonyms.delete(normalized);
-  
-  return Array.from(synonyms);
+  const original = term.trim().toLowerCase();
+  return Array.from(synonyms).filter(s => s.toLowerCase() !== original);
 }
 
 /**
  * Étend une requête de recherche avec ses synonymes
  * Retourne un tableau de termes à rechercher
+ *
+ * La plus longue expression connue d'abord, sans recouvrement : « bois de santal » n'ouvre pas « bois ».
+ * La requête elle-même est toujours dans la liste, même courte, même dans une autre écriture.
  */
 export function expandSearchQuery(query: string): string[] {
-  const terms = query.split(/\s+/).filter(t => t.length > 2);
-  const expandedTerms = new Set<string>();
-  
-  // Ajouter les termes originaux
-  terms.forEach(term => expandedTerms.add(term));
-  
-  // Ajouter les synonymes pour chaque terme
-  for (const term of terms) {
-    const synonyms = getSynonyms(term);
-    synonyms.forEach(syn => expandedTerms.add(syn));
+  const requete = query.trim();
+  if (!requete) return [];
+  // La ponctuation qui entoure un mot n'en fait pas partie : « rose, santal ».
+  const mots = requete.replace(/’/g, "'").split(/\s+/).map(m => m.replace(/^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, "")).filter(Boolean);
+  const pris = mots.map(() => false);
+  const termes = new Set<string>();
+  const ajouter = (terme: string) => {
+    termes.add(terme);
+    getSynonyms(terme).forEach(s => termes.add(s));
+  };
+
+  for (let n = Math.min(MOTS_PAR_EXPRESSION, mots.length); n >= 1; n--) {
+    for (let i = 0; i + n <= mots.length; i++) {
+      if (pris.slice(i, i + n).some(Boolean)) continue;
+      let expression = mots.slice(i, i + n).join(" ");
+      if (!ENTREES_PAR_FORME.has(forme(expression))) {
+        if (n > 1) continue;
+        // « l'oud » : le mot sans son élision.
+        expression = expression.replace(/^(?:[cdjlmnst]|qu)'(?=\p{L})/iu, "");
+        if (!compte(expression)) continue;
+      }
+      pris.fill(true, i, i + n);
+      ajouter(expression);
+    }
   }
-  
-  // Chercher aussi la requête complète comme expression
-  const fullQuerySynonyms = getSynonyms(query);
-  fullQuerySynonyms.forEach(syn => expandedTerms.add(syn));
-  
-  return Array.from(expandedTerms);
+  termes.add(requete);
+  return Array.from(termes);
 }
 
 /**

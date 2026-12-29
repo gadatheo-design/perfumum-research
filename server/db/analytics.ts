@@ -4,7 +4,9 @@
  * Sections: ADMIN FUNCTIONS, GLOBAL SEARCH, DASHBOARD STATISTICS (+3 autres)
  */
 
-import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL, type AnyColumn } from "drizzle-orm";
+import { eq, and, or, isNull, isNotNull, not, desc, asc, sql, like, gte, lte, inArray, notInArray, count, type SQL } from "drizzle-orm";
+import { classeur, plier, REQUETE_MAX, type Classement } from "../../shared/comparerLesMots";
+import { meilleuresLignes } from "./meilleuresLignes";
 import { horsPlantesMasquees } from "./plantesMasquees";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
@@ -317,13 +319,16 @@ export interface GlobalSearchResult {
   name: string;
   description?: string | null;
   metadata?: Record<string, any>;
-  /** Score de pertinence (100 = correspondance exacte, 80 = synonyme, 60 = partiel) */
+  /** Score de pertinence, d'après le rang (`SCORES`) : 98 et plus, un mot du nom ; 85 à 90, la requête ailleurs ou en début de mot ; 80 et moins, un terme ajouté */
   relevanceScore?: number;
   /** Type de correspondance qui a déclenché le résultat */
   matchType?: 'exact' | 'synonym' | 'latin' | 'cas' | 'partial';
   /** Terme qui a matché (pour l'affichage) */
   matchedTerm?: string;
 }
+
+/** Rang (shared/comparerLesMots.ts) → score affiché : dans le même ordre, pour qu'un tri par score ne défasse rien. */
+const SCORES: Record<number, number> = { 1: 100, 2: 98, 3: 90, 4: 88, 5: 85, 6: 80, 7: 75, 8: 65, 9: 60 };
 
 export async function globalSearch(query: string, limit: number = 50, masquer = false): Promise<{
   molecules: GlobalSearchResult[];
@@ -337,7 +342,10 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
   glossary: GlobalSearchResult[];
   rawMaterials: GlobalSearchResult[];
   terroirs: GlobalSearchResult[];
+  /** Les lignes rendues, tous types ensemble. */
   total: number;
+  /** Toutes les lignes qui portent un mot cherché, avant la coupe (lot L0). */
+  correspondances: number;
   searchEnrichment?: {
     originalQuery: string;
     expandedTerms: string[];
@@ -365,9 +373,12 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
       glossary: [],
       rawMaterials: [],
       terroirs: [],
-      total: 0
+      total: 0,
+      correspondances: 0,
     };
   }
+
+  query = query.trim().slice(0, REQUETE_MAX);
 
   // Enrichissement de la requête avec synonymes olfactifs ET scientifiques (noms latins, CAS)
   const olfactiveTerms = expandSearchQuery(query);
@@ -385,157 +396,43 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
     !synonymTerms.map(s => s.toLowerCase()).includes(t.toLowerCase())
   );
   
-  const searchPatterns = expandedTerms.map(term => `%${term}%`);
-  const primarySearchTerm = `%${query}%`;
   const perCategoryLimit = Math.ceil(limit / 9);
 
-  // Fonction helper pour construire les conditions de recherche enrichies
-  const buildEnrichedSearchCondition = (columns: AnyColumn[]) => {
-    const conditions: ReturnType<typeof sql>[] = [];
-    
-    // Recherche principale (terme original) - priorité haute
-    for (const col of columns) {
-      conditions.push(sql`${col} LIKE ${primarySearchTerm}`);
-    }
-    
-    // Recherche avec synonymes (termes enrichis) - priorité normale
-    for (const pattern of searchPatterns) {
-      if (pattern !== primarySearchTerm) {
-        for (const col of columns) {
-          conditions.push(sql`${col} LIKE ${pattern}`);
-        }
-      }
-    }
-    
-    return sql.join(conditions, sql` OR `);
-  };
+  // Ramasser, trier, couper (lot L0) : voir meilleuresLignes.ts.
+  const classer = classeur(query, expandedTerms);
+  const [prototypeResults, moleculeResults, recipeResults, plantResults, accordResults, terpProfileResults, finalRecipeResults, civilisationResults, glossaryResults, rawMaterialResults, terroirResults] = [
+    await meilleuresLignes(db, prototypes, [prototypes.name, prototypes.code, prototypes.conceptualAxis], classer, perCategoryLimit),
+    await meilleuresLignes(db, molecules, [molecules.name, molecules.family, molecules.olfactiveProfile, molecules.casNumber], classer, perCategoryLimit),
+    await meilleuresLignes(db, recettes, [recettes.name, recettes.category, recettes.formula], classer, perCategoryLimit),
+    // Lot N3d, C10 : sans les plantes masquées.
+    await meilleuresLignes(db, plants, [plants.name, plants.latinName, plants.family], classer, perCategoryLimit, masquer ? await horsPlantesMasquees(plants.id) : undefined),
+    await meilleuresLignes(db, accords, [accords.name, accords.olfactiveProfile, accords.notes], classer, perCategoryLimit),
+    await meilleuresLignes(db, terpProfiles, [terpProfiles.name, terpProfiles.profileId, terpProfiles.function], classer, perCategoryLimit),
+    await meilleuresLignes(db, finalRecipes, [finalRecipes.name, finalRecipes.recipeId, finalRecipes.function], classer, perCategoryLimit),
+    await meilleuresLignes(db, civilisations, [civilisations.name, civilisations.region, civilisations.longDescription], classer, perCategoryLimit),
+    await meilleuresLignes(db, glossary, [glossary.term, glossary.definition], classer, perCategoryLimit),
+    await meilleuresLignes(db, rawMaterials, [rawMaterials.name, rawMaterials.olfactiveFamily, rawMaterials.originCountry], classer, perCategoryLimit),
+    await meilleuresLignes(db, terroirs, [terroirs.name, terroirs.country, terroirs.region], classer, perCategoryLimit),
+  ] as const;
 
-  // Search in prototypes
-  const prototypeResults = await db
-    .select()
-    .from(prototypes)
-    .where(buildEnrichedSearchCondition([prototypes.name, prototypes.code, prototypes.conceptualAxis]))
-    .limit(perCategoryLimit);
-
-  // Search in molecules (enrichi avec famille et profil olfactif)
-  const moleculeResults = await db
-    .select()
-    .from(molecules)
-    .where(buildEnrichedSearchCondition([molecules.name, molecules.family, molecules.olfactiveProfile, molecules.casNumber]))
-    .limit(perCategoryLimit);
-
-  // Search in recipes
-  const recipeResults = await db
-    .select()
-    .from(recettes)
-    .where(buildEnrichedSearchCondition([recettes.name, recettes.category, recettes.formula]))
-    .limit(perCategoryLimit);
-
-  // Search in plants
-  const plantResults = await db
-    .select()
-    .from(plants)
-    .where(and(
-      // Entre parenthèses : la condition est une suite de OR.
-      sql`(${buildEnrichedSearchCondition([plants.name, plants.latinName, plants.family])})`,
-      // Lot N3d, C10 : sans les plantes masquées.
-      masquer ? await horsPlantesMasquees(plants.id) : undefined
-    ))
-    .limit(perCategoryLimit);
-
-  // Search in accords (enrichi avec profil olfactif et notes)
-  const accordResults = await db
-    .select()
-    .from(accords)
-    .where(buildEnrichedSearchCondition([accords.name, accords.olfactiveProfile, accords.notes]))
-    .limit(perCategoryLimit);
-
-  // Search in terp profiles
-  const terpProfileResults = await db
-    .select()
-    .from(terpProfiles)
-    .where(buildEnrichedSearchCondition([terpProfiles.name, terpProfiles.profileId, terpProfiles.function]))
-    .limit(perCategoryLimit);
-
-  // Search in final recipes
-  const finalRecipeResults = await db
-    .select()
-    .from(finalRecipes)
-    .where(buildEnrichedSearchCondition([finalRecipes.name, finalRecipes.recipeId, finalRecipes.function]))
-    .limit(perCategoryLimit);
-
-  // Search in civilisations
-  const civilisationResults = await db
-    .select()
-    .from(civilisations)
-    .where(buildEnrichedSearchCondition([civilisations.name, civilisations.region, civilisations.longDescription]))
-    .limit(perCategoryLimit);
-
-  // Search in glossary
-  const glossaryResults = await db
-    .select()
-    .from(glossary)
-    .where(buildEnrichedSearchCondition([glossary.term, glossary.definition]))
-    .limit(perCategoryLimit);
-  // Search in raw materials
-  const rawMaterialResults = await db
-    .select()
-    .from(rawMaterials)
-    .where(buildEnrichedSearchCondition([rawMaterials.name, rawMaterials.olfactiveFamily, rawMaterials.originCountry]))
-    .limit(perCategoryLimit);
-  // Search in terroirs
-  const terroirResults = await db
-    .select()
-    .from(terroirs)
-    .where(buildEnrichedSearchCondition([terroirs.name, terroirs.country, terroirs.region]))
-    .limit(perCategoryLimit);
-  // Fonction pour calculer le score de pertinencee et le type de correspondance
-  const calculateRelevance = (itemName: string, itemDescription?: string | null, additionalFields?: string[]): {
+  // Le score et le type de correspondance d'une ligne, d'après son rang et le terme qui l'a donné.
+  // « exact » : le mot cherché est un mot du nom.
+  const motsDeLaRequete = new Set(query.split(/\s+/).map(plier));
+  const calculateRelevance = ({ rang, terme }: Classement): {
     score: number;
     matchType: 'exact' | 'synonym' | 'latin' | 'cas' | 'partial';
     matchedTerm: string;
   } => {
-    const nameLower = itemName.toLowerCase();
-    const descLower = (itemDescription || '').toLowerCase();
-    const allFieldsLower = [nameLower, descLower, ...(additionalFields || []).map(f => (f || '').toLowerCase())];
-    
-    // Correspondance exacte avec le terme original (score 100)
-    if (nameLower.includes(originalTermLower) || originalTermLower.includes(nameLower)) {
-      return { score: 100, matchType: 'exact', matchedTerm: query };
-    }
-    
-    // Correspondance dans la description avec terme original (score 95)
-    if (descLower.includes(originalTermLower)) {
-      return { score: 95, matchType: 'exact', matchedTerm: query };
-    }
-    
-    // Correspondance avec synonyme olfactif (score 80)
-    for (const syn of synonymTerms) {
-      const synLower = syn.toLowerCase();
-      if (allFieldsLower.some(f => f.includes(synLower))) {
-        return { score: 80, matchType: 'synonym', matchedTerm: syn };
-      }
-    }
-    
-    // Correspondance avec nom latin (score 75)
-    for (const latin of latinTerms) {
-      const latinLower = latin.toLowerCase();
-      if (allFieldsLower.some(f => f.includes(latinLower))) {
-        // Vérifier si c'est un numéro CAS
-        if (/^\d+-\d+-\d+$/.test(latin)) {
-          return { score: 70, matchType: 'cas', matchedTerm: latin };
-        }
-        return { score: 75, matchType: 'latin', matchedTerm: latin };
-      }
-    }
-    
-    // Correspondance partielle (score 60)
-    return { score: 60, matchType: 'partial', matchedTerm: query };
+    const score = SCORES[rang];
+    if (rang <= 2) return { score, matchType: 'exact', matchedTerm: query };
+    if (/^\d+-\d+-\d+$/.test(terme)) return { score, matchType: 'cas', matchedTerm: terme };
+    if (rang <= 5 || motsDeLaRequete.has(plier(terme))) return { score, matchType: 'partial', matchedTerm: terme };
+    return { score, matchType: latinTerms.includes(terme) ? 'latin' : 'synonym', matchedTerm: terme };
   };
 
   // Transform results avec scores de pertinence
-  const transformedPrototypes: GlobalSearchResult[] = prototypeResults.map(p => {
-    const relevance = calculateRelevance(p.name, p.conceptualAxis, [p.code || '']);
+  const transformedPrototypes: GlobalSearchResult[] = prototypeResults.lignes.map(({ ligne: p, classement }) => {
+    const relevance = calculateRelevance(classement);
     return {
       type: 'prototype' as const,
       id: p.id,
@@ -548,8 +445,8 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
     };
   });
 
-  const transformedMolecules: GlobalSearchResult[] = moleculeResults.map(m => {
-    const relevance = calculateRelevance(m.name, m.olfactiveProfile, [m.family || '', m.casNumber || '']);
+  const transformedMolecules: GlobalSearchResult[] = moleculeResults.lignes.map(({ ligne: m, classement }) => {
+    const relevance = calculateRelevance(classement);
     return {
       type: 'molecule' as const,
       id: m.id,
@@ -562,8 +459,8 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
     };
   });
 
-  const transformedRecettes: GlobalSearchResult[] = recipeResults.map(r => {
-    const relevance = calculateRelevance(r.name, r.description, [r.category || '']);
+  const transformedRecettes: GlobalSearchResult[] = recipeResults.lignes.map(({ ligne: r, classement }) => {
+    const relevance = calculateRelevance(classement);
     return {
       type: 'recette' as const,
       id: r.id,
@@ -576,8 +473,8 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
     };
   });
 
-  const transformedPlants: GlobalSearchResult[] = plantResults.map(p => {
-    const relevance = calculateRelevance(p.name, p.olfactiveSignature, [p.latinName || '', p.family || '']);
+  const transformedPlants: GlobalSearchResult[] = plantResults.lignes.map(({ ligne: p, classement }) => {
+    const relevance = calculateRelevance(classement);
     return {
       type: 'plant' as const,
       id: p.id,
@@ -590,8 +487,8 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
     };
   });
 
-  const transformedAccords: GlobalSearchResult[] = accordResults.map(a => {
-    const relevance = calculateRelevance(a.name, a.olfactiveProfile, [a.texture || '']);
+  const transformedAccords: GlobalSearchResult[] = accordResults.lignes.map(({ ligne: a, classement }) => {
+    const relevance = calculateRelevance(classement);
     return {
       type: 'accord' as const,
       id: a.id,
@@ -604,8 +501,8 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
     };
   });
 
-  const transformedTerpProfiles: GlobalSearchResult[] = terpProfileResults.map(t => {
-    const relevance = calculateRelevance(t.name, t.function, [t.profileId || '']);
+  const transformedTerpProfiles: GlobalSearchResult[] = terpProfileResults.lignes.map(({ ligne: t, classement }) => {
+    const relevance = calculateRelevance(classement);
     return {
       type: 'terpProfile' as const,
       id: t.id,
@@ -618,8 +515,8 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
     };
   });
 
-  const transformedFinalRecipes: GlobalSearchResult[] = finalRecipeResults.map(f => {
-    const relevance = calculateRelevance(f.name, f.function, [f.recipeId || '']);
+  const transformedFinalRecipes: GlobalSearchResult[] = finalRecipeResults.lignes.map(({ ligne: f, classement }) => {
+    const relevance = calculateRelevance(classement);
     return {
       type: 'finalRecipe' as const,
       id: f.id,
@@ -632,8 +529,8 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
     };
   });
 
-  const transformedCivilisations: GlobalSearchResult[] = civilisationResults.map(c => {
-    const relevance = calculateRelevance(c.name, c.longDescription, [c.region || '']);
+  const transformedCivilisations: GlobalSearchResult[] = civilisationResults.lignes.map(({ ligne: c, classement }) => {
+    const relevance = calculateRelevance(classement);
     return {
       type: 'civilisation' as const,
       id: c.id,
@@ -646,8 +543,8 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
     };
   });
 
-  const transformedGlossary: GlobalSearchResult[] = glossaryResults.map(g => {
-    const relevance = calculateRelevance(g.term, g.definition);
+  const transformedGlossary: GlobalSearchResult[] = glossaryResults.lignes.map(({ ligne: g, classement }) => {
+    const relevance = calculateRelevance(classement);
     return {
       type: 'glossary' as const,
       id: g.id,
@@ -660,8 +557,8 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
     };
   });
 
-  const transformedRawMaterials: GlobalSearchResult[] = rawMaterialResults.map(r => {
-    const relevance = calculateRelevance(r.name, r.olfactiveFamily, [r.originCountry || '', r.category || '']);
+  const transformedRawMaterials: GlobalSearchResult[] = rawMaterialResults.lignes.map(({ ligne: r, classement }) => {
+    const relevance = calculateRelevance(classement);
     return {
       type: 'rawMaterial' as const,
       id: r.id,
@@ -673,8 +570,8 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
       matchedTerm: relevance.matchedTerm,
     };
   });
-  const transformedTerroirs: GlobalSearchResult[] = terroirResults.map(t => {
-    const relevance = calculateRelevance(t.name, t.country, [t.region || '', t.reputation || '']);
+  const transformedTerroirs: GlobalSearchResult[] = terroirResults.lignes.map(({ ligne: t, classement }) => {
+    const relevance = calculateRelevance(classement);
     return {
       type: 'terroir' as const,
       id: t.id,
@@ -699,23 +596,25 @@ export async function globalSearch(query: string, limit: number = 50, masquer = 
     transformedRawMaterials.length +
     transformedTerroirs.length;
 
-  // Trier chaque catégorie par score de pertinence (décroissant)
-  const sortByRelevance = (a: GlobalSearchResult, b: GlobalSearchResult) => 
-    (b.relevanceScore || 0) - (a.relevanceScore || 0);
+  const correspondances = [
+    prototypeResults, moleculeResults, recipeResults, plantResults, accordResults, terpProfileResults,
+    finalRecipeResults, civilisationResults, glossaryResults, rawMaterialResults, terroirResults,
+  ].reduce((n, r) => n + r.trouvees, 0);
 
   return {
-    prototypes: transformedPrototypes.sort(sortByRelevance),
-    molecules: transformedMolecules.sort(sortByRelevance),
-    recettes: transformedRecettes.sort(sortByRelevance),
-    plants: transformedPlants.sort(sortByRelevance),
-    accords: transformedAccords.sort(sortByRelevance),
-    terpProfiles: transformedTerpProfiles.sort(sortByRelevance),
-    finalRecipes: transformedFinalRecipes.sort(sortByRelevance),
-    civilisations: transformedCivilisations.sort(sortByRelevance),
-    glossary: transformedGlossary.sort(sortByRelevance),
-    rawMaterials: transformedRawMaterials.sort(sortByRelevance),
-    terroirs: transformedTerroirs.sort(sortByRelevance),
+    prototypes: transformedPrototypes,
+    molecules: transformedMolecules,
+    recettes: transformedRecettes,
+    plants: transformedPlants,
+    accords: transformedAccords,
+    terpProfiles: transformedTerpProfiles,
+    finalRecipes: transformedFinalRecipes,
+    civilisations: transformedCivilisations,
+    glossary: transformedGlossary,
+    rawMaterials: transformedRawMaterials,
+    terroirs: transformedTerroirs,
     total,
+    correspondances,
     // Métadonnées d'enrichissement de la recherche
     searchEnrichment: {
       originalQuery: query,

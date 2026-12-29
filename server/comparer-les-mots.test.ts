@@ -89,6 +89,10 @@ describe("dictionnaire", () => {
     for (const faux of ["bouleau", "poudré", "sec", "iris", "violette"]) expect(s).not.toContain(faux);
     for (const vrai of ["agar", "agarwood", "bois d'agar", "aquilaria"]) expect(s).toContain(vrai);
   });
+  it("« fumée » et « salée » gardent leur entrée (cinq lettres : la règle du féminin ne les couvre pas)", () => {
+    expect(getSynonyms("fumée")).toContain("smoky");
+    expect(getSynonyms("salée")).toContain("salty");
+  });
   it("« oliban » n'amène pas alcool, et garde encens", () => {
     expect(getSynonyms("oliban")).not.toContain("alcool");
     expect(getSynonyms("oliban")).toContain("encens");
@@ -118,7 +122,7 @@ describe("noms savants", () => {
   it("par nom entier, ou par genre à partir de cinq lettres", () => {
     expect(findPlantByLatinName("Rosa damascena")).toBe("rose");
     expect(findPlantByLatinName("aquilaria")).toBe("oud");
-    for (const bout of ["osa", "oud", "or", "damascena", "aquil"]) expect(findPlantByLatinName(bout), bout).toBeNull();
+    for (const bout of ["osa", "indes", "or", "damascena", "aquil"]) expect(findPlantByLatinName(bout), bout).toBeNull();
   });
   it("un genre est un nom latin : « safran des indes » n'est pas du safran", () => {
     expect(expandWithScientificNames("safran")).not.toContain("curcuma");

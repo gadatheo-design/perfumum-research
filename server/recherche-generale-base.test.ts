@@ -31,6 +31,9 @@ const TABLES = {
   rawMaterials: ["raw_materials", "name"],
   terroirs: ["terroirs", "name"],
 } as const;
+/** Codes uniques trop courts pour le jeton de `cloner`. */
+const CODES: Record<string, string> = { terp_profiles: "profile_id", final_recipes: "recipe_id", prototypes: "code" };
+const code = (table: string, n: number) => (CODES[table] ? { [CODES[table]]: `L0-${n}` } : {});
 const TYPES = Object.keys(TABLES) as Array<keyof typeof TABLES>;
 
 const contexte = (user?: TrpcContext["user"]) => ({ ...createPublicContext(), ...(user ? { user } : {}) });
@@ -51,8 +54,8 @@ beforeAll(async () => {
   await withMysqlConnection(async conn => {
     for (const [table, colonne] of Object.values(TABLES)) {
       // Du plus grand numéro au plus petit : l'ordre de création n'est pas l'ordre alphabétique.
-      for (let n = 1; n <= 11; n++) await cloner(conn, table, { id: BASE + n, [colonne]: `Goudron poudré ${12 - n}` });
-      await cloner(conn, table, { id: BASE + 12, [colonne]: "Oud de Papouasie" });
+      for (let n = 1; n <= 11; n++) await cloner(conn, table, { id: BASE + n, ...code(table, n), [colonne]: `Goudron poudré ${12 - n}` });
+      await cloner(conn, table, { id: BASE + 12, ...code(table, 12), [colonne]: "Oud de Papouasie" });
     }
     await cloner(conn, "plants", { id: HAN, name: "海南沉香" });
   });
@@ -91,7 +94,7 @@ describe("search.global : ramasser, trier, couper", () => {
 
   it("une plante masquée ne sort pas pour un visiteur, et sort pour l'administration", async () => {
     expect((await visiteur.search.global({ query: "Papouasie" })).plants).toHaveLength(1);
-    await withMysqlConnection(conn => conn.query("INSERT INTO plantes_masquees (plant_id, raison) VALUES (?, 'essai L0')", [BASE + 12]));
+    await withMysqlConnection(conn => conn.query("INSERT INTO plantes_masquees (plant_id, raison, origine) VALUES (?, 'essai L0', 'essai')", [BASE + 12]));
     const vue = await visiteur.search.global({ query: "Papouasie" });
     expect(vue.plants).toEqual([]);
     expect(vue.correspondances).toBe(10);
