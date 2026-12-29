@@ -3,6 +3,15 @@
  "consulte_le": "2026-12-29",
  "bati_le": "2026-12-29",
  "avertissement": "Recherche en cours. Aucun spécialiste n'a encore relu. Gloses et traductions de PERFUMUM. Un nom ne garantit pas une plante : ne rien acheter, brûler ni avaler sur la foi d'un nom.",
+ "licence": {
+  "nom": "CC BY-SA 4.0",
+  "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "auteur": "PERFUMUM",
+  "depuis": "2026-12-29",
+  "couvre": "Les gloses françaises (sens, notes, mises en garde), les traductions des passages, le classement par facettes et les liens entre les mots.",
+  "ne_couvre_pas": "Les définitions et les passages cités, les données reprises d'une source : chacun garde la licence de sa source, écrite avec elle. Le code de la page.",
+  "citer": "PERFUMUM, Naviguer par les mots, 2026, https://github.com/gadatheo-design/perfumum-research, CC BY-SA 4.0"
+ },
  "langues": {
   "zh": "chinois",
   "lzh": "chinois classique",
@@ -445,7 +454,7 @@
   {
    "cle": "chenxiang",
    "langue": "zh",
-   "ecriture": "Hans",
+   "ecriture": "Hant",
    "forme": "沉香",
    "translitteration": "chénxiāng",
    "cas": 1,
@@ -2718,7 +2727,7 @@
    "langue": "nci",
    "ecriture": "Latn",
    "forme": "ahuiac",
-   "translitteration": "ahhuiāc",
+   "translitteration": null,
    "cas": 5,
    "sens": [
     {
@@ -2738,6 +2747,12 @@
      "ecriture": "Latn",
      "type": "graphie de Molina",
      "source": "whp"
+    },
+    {
+     "graphie": "ahhuiāc",
+     "ecriture": "Latn",
+     "type": "graphie de Karttunen",
+     "source": "whp"
     }
    ],
    "note": null,
@@ -2753,7 +2768,7 @@
    "langue": "nci",
    "ecriture": "Latn",
    "forme": "ahuiya",
-   "translitteration": "āhuiya",
+   "translitteration": null,
    "cas": 5,
    "sens": [
     {
@@ -2766,7 +2781,14 @@
      "designe": null
     }
    ],
-   "formes": [],
+   "formes": [
+    {
+     "graphie": "āhuiya",
+     "ecriture": "Latn",
+     "type": "graphie avec la voyelle longue",
+     "source": "whp"
+    }
+   ],
    "note": null,
    "prudence": null,
    "relecture": {
@@ -3498,7 +3520,7 @@
    "texte": "auiac. cosa suaue y olorosa, o cosa gustosa.",
    "langue": "es",
    "traduction": "Chose douce et odorante, ou chose savoureuse.",
-   "traduction_par": "proposée",
+   "traduction_par": "proposée, à relire",
    "reference": "Molina 1571, f. 9v",
    "source": "whp"
   },
@@ -3507,7 +3529,7 @@
    "texte": "copalli. incienso.",
    "langue": "es",
    "traduction": "Encens.",
-   "traduction_par": "proposée",
+   "traduction_par": "proposée, à relire",
    "reference": "Molina 1571, f. 24v",
    "source": "whp"
   },

@@ -1,3 +1,4 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix dct: <http://purl.org/dc/terms/> .
 @prefix frac: <http://www.w3.org/ns/lemon/frac#> .
 @prefix lime: <http://www.w3.org/ns/lemon/lime#> .
@@ -9,6 +10,13 @@
 <urn:perfumum:chose:boswellia> skos:closeMatch <http://www.wikidata.org/entity/Q133964>,
         <https://www.gbif.org/species/8330171> ;
     skos:prefLabel "Boswellia (arbres à encens)"@fr .
+
+<urn:perfumum:corpus:mots> a dcat:Dataset ;
+    dct:bibliographicCitation "PERFUMUM, Naviguer par les mots, 2026, https://github.com/gadatheo-design/perfumum-research, CC BY-SA 4.0" ;
+    dct:creator "PERFUMUM" ;
+    dct:license <https://creativecommons.org/licenses/by-sa/4.0/> ;
+    dct:rights "Sous cette licence : Les gloses françaises (sens, notes, mises en garde), les traductions des passages, le classement par facettes et les liens entre les mots. Hors de cette licence : Les définitions et les passages cités, les données reprises d'une source : chacun garde la licence de sa source, écrite avec elle. Le code de la page."@fr ;
+    dct:title "Naviguer par les mots"@fr .
 
 <urn:perfumum:lien:1> a vartrans:LexicalRelation ;
     dct:source <urn:perfumum:source:wikt> ;
@@ -543,17 +551,25 @@
         "aguru"@sa-Latn .
 
 <urn:perfumum:forme:ahhuiac> a ontolex:Form ;
-    ontolex:writtenRep "ahhuiāc"@nci-Latn,
-        "ahuiac"@nci-Latn .
+    ontolex:writtenRep "ahuiac"@nci-Latn .
 
 <urn:perfumum:forme:ahhuiac-1> a ontolex:Form ;
     dct:source <urn:perfumum:source:whp> ;
     skos:note "graphie de Molina"@fr ;
     ontolex:writtenRep "auiac"@nci-Latn .
 
+<urn:perfumum:forme:ahhuiac-2> a ontolex:Form ;
+    dct:source <urn:perfumum:source:whp> ;
+    skos:note "graphie de Karttunen"@fr ;
+    ontolex:writtenRep "ahhuiāc"@nci-Latn .
+
 <urn:perfumum:forme:ahuiya> a ontolex:Form ;
-    ontolex:writtenRep "ahuiya"@nci-Latn,
-        "āhuiya"@nci-Latn .
+    ontolex:writtenRep "ahuiya"@nci-Latn .
+
+<urn:perfumum:forme:ahuiya-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:whp> ;
+    skos:note "graphie avec la voyelle longue"@fr ;
+    ontolex:writtenRep "āhuiya"@nci-Latn .
 
 <urn:perfumum:forme:alastau> a ontolex:Form ;
     ontolex:writtenRep "аластау"@kk-Cyrl,
@@ -602,7 +618,7 @@
         "buhurlamak"@ota-Latn .
 
 <urn:perfumum:forme:chenxiang> a ontolex:Form ;
-    ontolex:writtenRep "沉香"@zh-Hans,
+    ontolex:writtenRep "沉香"@zh-Hant,
         "chénxiāng"@zh-Latn .
 
 <urn:perfumum:forme:chenxiang-1> a ontolex:Form ;
@@ -953,13 +969,15 @@
     frac:attestation <urn:perfumum:passage:8> ;
     lime:language "nci" ;
     ontolex:canonicalForm <urn:perfumum:forme:ahhuiac> ;
-    ontolex:otherForm <urn:perfumum:forme:ahhuiac-1> ;
+    ontolex:otherForm <urn:perfumum:forme:ahhuiac-1>,
+        <urn:perfumum:forme:ahhuiac-2> ;
     ontolex:sense <urn:perfumum:sens:ahhuiac-1> .
 
 <urn:perfumum:mot:ahuiya> a ontolex:LexicalEntry ;
     skos:editorialNote "non relu par un spécialiste"@fr ;
     lime:language "nci" ;
     ontolex:canonicalForm <urn:perfumum:forme:ahuiya> ;
+    ontolex:otherForm <urn:perfumum:forme:ahuiya-1> ;
     ontolex:sense <urn:perfumum:sens:ahuiya-1> .
 
 <urn:perfumum:mot:alastau> a ontolex:LexicalEntry ;
@@ -1237,13 +1255,13 @@
 <urn:perfumum:passage:8> a frac:Attestation ;
     dct:bibliographicCitation "Molina 1571, f. 9v" ;
     dct:source <urn:perfumum:source:whp> ;
-    skos:note "Chose douce et odorante, ou chose savoureuse. (traduction proposée)"@fr ;
+    skos:note "Chose douce et odorante, ou chose savoureuse. (traduction proposée, à relire)"@fr ;
     frac:quotation "auiac. cosa suaue y olorosa, o cosa gustosa."@es .
 
 <urn:perfumum:passage:9> a frac:Attestation ;
     dct:bibliographicCitation "Molina 1571, f. 24v" ;
     dct:source <urn:perfumum:source:whp> ;
-    skos:note "Encens. (traduction proposée)"@fr ;
+    skos:note "Encens. (traduction proposée, à relire)"@fr ;
     frac:quotation "copalli. incienso."@es .
 
 <urn:perfumum:sens:adlerholz-1> a ontolex:LexicalSense ;
@@ -2274,11 +2292,11 @@
     dct:rights "CC BY-NC"@fr ;
     rdfs:seeAlso <https://doi.org/10.32523/2616-678X-2026-156-3-45-56> .
 
+<urn:perfumum:chose:oliban> skos:prefLabel "Oliban, résine de Boswellia"@fr .
+
 <urn:perfumum:source:whp> dct:bibliographicCitation "Online Nahuatl Dictionary, S. Wood dir., Wired Humanities, qui cite Molina 1571 et Karttunen 1992" ;
     dct:rights "© Wired Humanities, courtes citations"@fr ;
     rdfs:seeAlso <https://nahuatl.wired-humanities.org/content/ahuiac> .
-
-<urn:perfumum:chose:oliban> skos:prefLabel "Oliban, résine de Boswellia"@fr .
 
 <urn:perfumum:source:gbif-ph> dct:bibliographicCitation "GBIF, noms vernaculaires de Peganum harmala (clé 3189912)" ;
     dct:rights "par jeu de données (CC0, CC BY)"@fr ;

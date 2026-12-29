@@ -1,7 +1,7 @@
 cle	langue	ecriture	forme	translitteration	sens	definition_originale	extrait	facettes	designe	source	lieu	lecture	relecture
-chenxiang	zh	Hans	沉香	chénxiāng	arbre à bois d'agar	植物名。瑞香科沉香屬。常綠喬木	oui	plante	aquilaria	Dictionnaire révisé du mandarin (Taïwan)	沉香	entier	non relu
-chenxiang	zh	Hans	沉香	chénxiāng	bois résineux odorant	其木材色白，輕軟，但具內涵韌皮部，與真菌共生後變黑色，為著名香料。因置於水中會下沉，所以稱為「沉香」。	oui	matiere	bois-agar	Dictionnaire révisé du mandarin (Taïwan)	沉香	entier	non relu
-chenxiang	zh	Hans	沉香	chénxiāng	nom de lieu (Temiang)			lieu		Wiktionary, par kaikki.org	沉香	passage	non relu
+chenxiang	zh	Hant	沉香	chénxiāng	arbre à bois d'agar	植物名。瑞香科沉香屬。常綠喬木	oui	plante	aquilaria	Dictionnaire révisé du mandarin (Taïwan)	沉香	entier	non relu
+chenxiang	zh	Hant	沉香	chénxiāng	bois résineux odorant	其木材色白，輕軟，但具內涵韌皮部，與真菌共生後變黑色，為著名香料。因置於水中會下沉，所以稱為「沉香」。	oui	matiere	bois-agar	Dictionnaire révisé du mandarin (Taïwan)	沉香	entier	non relu
+chenxiang	zh	Hant	沉香	chénxiāng	nom de lieu (Temiang)			lieu		Wiktionary, par kaikki.org	沉香	passage	non relu
 jinko	ja	Jpan	沈香	jinkō	bois d'agar			matiere	bois-agar	Wiktionary, par kaikki.org	沉香	passage	non relu
 chimhyang	ko	Kore	침향	chimhyang	bois d'agar			matiere	bois-agar	Wiktionary, par kaikki.org	沉香	passage	non relu
 tramhuong	vi	Latn	trầm hương		bois d'agar			matiere	bois-agar	Wiktionary, par kaikki.org	沉香	passage	non relu
@@ -102,8 +102,8 @@ chou	zh	Hant	臭	chòu / xiù	sentir	聞。		geste		Dictionnaire révisé du man
 cnges	jhi	Latn	cŋɛs		piquant : essence, fumée, certains insectes et plantes			odeur		Majid et al. 2018	§ 1	passage	non relu
 pleng	jhi	Latn	plʔɛŋ		sang, poisson, viande			odeur		Majid et al. 2018	§ 1	passage	non relu
 cnges2	jhi	Latn	cŋəs		parfumé, bon à manger			odeur,gout		Majid et al. 2018	résultats	passage	non relu
-ahhuiac	nci	Latn	ahuiac	ahhuiāc	odorant et agréable ; « suaue y olorosa, o cosa gustosa »			odeur,gout		Online Nahuatl Dictionary	Molina f. 9v ; Karttunen p. 6	entier	non relu
-ahuiya	nci	Latn	ahuiya	āhuiya	être content			effet		Online Nahuatl Dictionary	Karttunen p. 8	entier	non relu
+ahhuiac	nci	Latn	ahuiac		odorant et agréable ; « suaue y olorosa, o cosa gustosa »			odeur,gout		Online Nahuatl Dictionary	Molina f. 9v ; Karttunen p. 6	entier	non relu
+ahuiya	nci	Latn	ahuiya		être content			effet		Online Nahuatl Dictionary	Karttunen p. 8	entier	non relu
 vas	sa	Deva	वास्	vās-	parfumer, fumiger, imprégner			geste,fumee,odeur	fumigation	Monier-Williams 1899	p. 947,2	entier	non relu
 vasa1	sa	Deva	वास	vāsa (1)	parfum, action de parfumer			odeur,geste		Monier-Williams 1899	p. 947,2	entier	non relu
 vasa1	sa	Deva	वास	vāsa (1)	une plante, Gendarussa vulgaris			plante		Monier-Williams 1899	p. 947,2	entier	non relu
