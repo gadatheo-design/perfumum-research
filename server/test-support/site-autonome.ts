@@ -26,6 +26,7 @@ import os from "node:os";
 import path from "node:path";
 import { SignJWT } from "jose";
 import { COOKIE_NAME } from "../../shared/const";
+import { ACCESS_COOKIE_NAME, ACCESS_PATH } from "../_core/accessGate";
 import { hashPassword } from "../_core/localAuth";
 import { closeAllPools, withMysqlConnection } from "../db/mysqlPool";
 
@@ -46,6 +47,8 @@ export type StandaloneSite = {
   adminPassword: string;
   /** `nom=valeur` du cookie d'une session valide sans rôle administrateur. */
   ordinaryCookie: string;
+  /** `nom=valeur` du laissez-passer de la porte d'accès, quand `SITE_ACCESS_PASSWORD` est donnée ; null sinon. */
+  accesCookie: string | null;
   /** Fin de la sortie du serveur, pour un message d'échec. */
   output(): string;
   stop(): Promise<void>;
@@ -146,9 +149,15 @@ export async function startStandaloneSite(enPlus: Record<string, string> = {}): 
       await new Promise(resolve => setTimeout(resolve, 300));
     }
 
+    let accesCookie: string | null = null;
+    if (enPlus.SITE_ACCESS_PASSWORD) {
+      const entree = await fetch(`${baseUrl}${ACCESS_PATH}`, { method: "POST", body: new URLSearchParams({ password: enPlus.SITE_ACCESS_PASSWORD }), redirect: "manual", signal: AbortSignal.timeout(15_000) });
+      accesCookie = entree.headers.getSetCookie().map(value => value.split(";")[0]).find(pair => pair.startsWith(`${ACCESS_COOKIE_NAME}=`)) ?? null;
+      if (!accesCookie) throw new Error(`La porte d'accès n'a pas rendu de laissez-passer (${entree.status}).`);
+    }
     const login = await fetch(`${baseUrl}/api/auth/login`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...(accesCookie ? { cookie: accesCookie } : {}) },
       body: JSON.stringify({ email: adminEmail, password: adminPassword }),
       signal: AbortSignal.timeout(15_000),
     });
@@ -171,7 +180,7 @@ export async function startStandaloneSite(enPlus: Record<string, string> = {}): 
       .setExpirationTime(Math.floor(Date.now() / 1000) + 3600)
       .sign(new TextEncoder().encode(jwtSecret));
 
-    return { baseUrl, adminCookie, adminEmail, adminPassword, ordinaryCookie: `${COOKIE_NAME}=${token}`, output: () => output.slice(-4000), stop };
+    return { baseUrl, adminCookie, adminEmail, adminPassword, accesCookie, ordinaryCookie: `${COOKIE_NAME}=${token}`, output: () => output.slice(-4000), stop };
   } catch (error) {
     await stop();
     throw error;

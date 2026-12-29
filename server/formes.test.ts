@@ -1,6 +1,6 @@
 /** Lot X1, parcours 2 : les formes, le jeu local, la question et le dossier, sans base ni navigateur. */
 import { execFileSync } from "node:child_process";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CATEGORIES } from "../shared/categories";
 import { etatInitial, lireRelations } from "../shared/dessin/etat";
 import { assemblerRelations } from "../shared/dessin/relations";
@@ -90,10 +90,15 @@ describe("l'adresse", () => {
   });
 });
 
-describe("le jeu local privé", () => {
+describe("le jeu local privé, sur un site d'essai", () => {
+  beforeEach(() => {
+    process.env.SITE_LECTURE_SEULE = "1";
+    process.env.SITE_ACCESS_PASSWORD = "mot de passe inventé";
+  });
   afterEach(() => {
     delete process.env.JEU_LOCAL_PRIVE;
     delete process.env.SITE_LECTURE_SEULE;
+    delete process.env.SITE_ACCESS_PASSWORD;
     oublierLeJeuLocal();
   });
   it("sans la variable : rien, et rien à dire", () => {
@@ -121,7 +126,6 @@ describe("le jeu local privé", () => {
     expect(formesPriveesQuiPortent(HAN_PRIVE)!.map(x => x.langue)).toEqual(["chinois classique", "japonais"]);
     expect(formesPriveesDe("plante", P2.A)).toHaveLength(2);
     expect(formesPriveesDe("molécule", P2.A)).toEqual([]);
-    process.env.SITE_LECTURE_SEULE = "1";
     expect(pageAvecBandeau("<head></head>")).toContain("+ jeu local privé");
     f.retirer();
   });
