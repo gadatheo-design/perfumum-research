@@ -39,7 +39,10 @@ async function ouvrir(adresse: string, attendre: string, largeur = 1440) {
 }
 const debordement = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const capture = async (page: Page, nom: string) => {
-  if (CAPTURES) await page.screenshot({ path: path.join(CAPTURES, `${nom}.png`), fullPage: true });
+  if (!CAPTURES) return;
+  // La page entre en fondu.
+  await page.waitForTimeout(1000);
+  await page.screenshot({ path: path.join(CAPTURES, `${nom}.png`), fullPage: true });
 };
 
 beforeAll(async () => {
@@ -49,8 +52,9 @@ beforeAll(async () => {
 }, 120_000);
 afterAll(async () => {
   await navigateur?.close();
-  await site?.stop();
+  // Avant l'arrêt du site, qui ferme les connexions.
   await vider();
+  await site?.stop();
 }, 60_000);
 
 describe("sans concept publié", () => {
