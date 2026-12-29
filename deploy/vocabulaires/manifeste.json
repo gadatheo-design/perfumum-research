@@ -1,0 +1,86 @@
+{
+  "format": "perfumum-vocabulaires/1",
+  "depot": "https://github.com/Odeuropa/vocabularies",
+  "revision": "aa586b1e74864c8befbf614c21bf0ffa6e8b4608",
+  "dossier": "vocabularies",
+  "vocabulaires": [
+    {
+      "cle": "objets",
+      "fichier": "olfactory-objects.ttl",
+      "titre": "Objets odorants (Odeuropa)",
+      "nature": "objet ou matière",
+      "base": "http://data.odeuropa.eu/vocabulary/olfactory-objects/",
+      "concepts": 685,
+      "libelles": 4194,
+      "sha256": "5b356368a4c52f672553f894a41c97a2752d1e70e2be0db8ac5623cf44bf6a2d",
+      "droits": "Aucune licence écrite dans le dépôt pour les données. Publications voisines d'Odeuropa sur Zenodo en CC BY 4.0 (10709703, 10599918). À confirmer avant toute redistribution."
+    },
+    {
+      "cle": "gestes",
+      "fichier": "olfactory-gestures.ttl",
+      "titre": "Gestes olfactifs (Odeuropa)",
+      "nature": "geste",
+      "base": "http://data.odeuropa.eu/vocabulary/olfactory-gestures/",
+      "concepts": 36,
+      "libelles": 193,
+      "sha256": "6e42a0575e60e7f1cda26f27441fdf949c0081aacfa60590f641bce3cbf02681",
+      "droits": "Aucune licence écrite dans le dépôt pour les données. Publications voisines d'Odeuropa sur Zenodo en CC BY 4.0 (10709703, 10599918). À confirmer avant toute redistribution."
+    },
+    {
+      "cle": "lieux",
+      "fichier": "fragrant-spaces.ttl",
+      "titre": "Lieux odorants (Odeuropa)",
+      "nature": "lieu",
+      "base": "http://data.odeuropa.eu/vocabulary/fragrant-spaces/",
+      "concepts": 138,
+      "libelles": 928,
+      "sha256": "dd18da2cd5b80342d00c1e69475f8b7cdc0c118850b02a36b0e1dbcc9101a57a",
+      "droits": "Aucune licence écrite dans le dépôt pour les données. Publications voisines d'Odeuropa sur Zenodo en CC BY 4.0 (10709703, 10599918). À confirmer avant toute redistribution."
+    },
+    {
+      "cle": "dravnieks",
+      "fichier": "dravnieks-descriptors.ttl",
+      "titre": "Descripteurs de Dravnieks (1985)",
+      "nature": "descripteur d'odeur",
+      "base": "http://data.odeuropa.eu/vocabulary/dravnieks/descriptors/",
+      "concepts": 146,
+      "libelles": 181,
+      "sha256": "b0d421c62e91e45126dc7e1785632bfd9a746dbc7cea46b6e315bbeec5d975ab",
+      "droits": "Atlas ASTM DS61 (1985), toujours vendu par l'ASTM : aucune licence de réemploi trouvée. Ne pas redistribuer sans accord."
+    },
+    {
+      "cle": "flavornet",
+      "fichier": "flavornet-odors.ttl",
+      "titre": "Flavornet, descripteurs",
+      "nature": "descripteur d'odeur",
+      "base": "http://data.odeuropa.eu/vocabulary/flavornet/odors/",
+      "concepts": 495,
+      "libelles": 495,
+      "sha256": "c5ac66a7a8c0651fa83c416fa578d5f20cd73f2fcd92787a4684efea438ee2b4",
+      "droits": "Flavornet (Acree et Arn) : aucune licence de réemploi trouvée. Ne pas redistribuer sans accord."
+    },
+    {
+      "cle": "livre",
+      "fichier": "historic-book.ttl",
+      "titre": "Roue des odeurs du livre ancien",
+      "nature": "catégorie d'une roue des odeurs",
+      "base": "http://data.odeuropa.eu/vocabulary/historic-book/",
+      "concepts": 43,
+      "libelles": 43,
+      "sha256": "118d5c081737980abc85578da6a50441cf7bdd61c46dd16093ea603b663f0c5a",
+      "droits": "Roue publiée dans un article en CC BY (doi 10.1186/s40494-016-0114-1) ; le fichier d'Odeuropa n'a pas de licence écrite."
+    },
+    {
+      "cle": "odorants",
+      "fichier": "flavornet-odorants.ttl",
+      "titre": "Flavornet, odorants",
+      "nature": "odorant",
+      "base": "http://data.odeuropa.eu/vocabulary/flavornet/odorants/",
+      "concepts": 738,
+      "libelles": 1534,
+      "sha256": "7b22c5647a03681f9709923f856c7f8ec4c4bb64457882d36f3e37848ea5b955",
+      "droits": "Flavornet (Acree et Arn) : aucune licence de réemploi trouvée. Ne pas redistribuer sans accord.",
+      "renvoisSeulement": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "format": "perfumum-liens-suspendus/1",
+  "liens": [
+    {
+      "sujet": "http://data.odeuropa.eu/vocabulary/olfactory-objects/396",
+      "verbe": "owl:sameAs",
+      "cible": "http://www.wikidata.org/entity/Q191000",
+      "auteur": "Ted (brief du 29.12.2026)",
+      "date": "2026-12-29",
+      "motif": "La définition du concept parle d'un bois odorant ; Q191000 est un instrument à cordes. La référence est gardée, le rattachement est suspendu. Ce conflit ne dit rien du reste du vocabulaire.",
+      "revision": "aa586b1e74864c8befbf614c21bf0ffa6e8b4608"
+    }
+  ]
+}

@@ -6,6 +6,7 @@
  * C'est un garde-fou, pas la protection : celle-ci est le compte de base en lecture seule du site
  * d'essai (docs/DEPLOIEMENT.md).
  */
+import { MARQUE_DES_VOCABULAIRES } from "../../shared/vocabulaires";
 import { isAccessGateEnabled } from "./accessGate";
 
 export const MESSAGE_LECTURE_SEULE = "Site d'essai en lecture seule";
@@ -20,8 +21,8 @@ export const siteEnLectureSeule = (): boolean => process.env.SITE_LECTURE_SEULE 
  */
 export const marquesManquantes = (): string[] => [...(siteEnLectureSeule() ? [] : ["SITE_LECTURE_SEULE=1"]), ...(isAccessGateEnabled() ? [] : ["SITE_ACCESS_PASSWORD"])];
 
-/** Le bandeau dit aussi qu'un jeu local privé est demandé et permis (lot X1, parcours 2). */
-export const texteDuBandeau = (): string => `${BANDEAU_LECTURE_SEULE}${process.env.JEU_LOCAL_PRIVE?.trim() && !marquesManquantes().length ? " + jeu local privé" : ""}`;
+/** Le bandeau dit aussi ce qu'un site d'essai ouvre en plus : le jeu local privé, les vocabulaires externes. */
+export const texteDuBandeau = (): string => `${BANDEAU_LECTURE_SEULE}${marquesManquantes().length ? "" : `${process.env.JEU_LOCAL_PRIVE?.trim() ? " + jeu local privé" : ""}${process.env.VOCABULAIRES_EXTERNES?.trim() ? ` + ${MARQUE_DES_VOCABULAIRES}` : ""}`}`;
 
 /** La page HTML du site, avec la balise que le bandeau lit ; inchangée sans la variable. */
 export function pageAvecBandeau(html: string): string {
