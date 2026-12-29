@@ -267,6 +267,8 @@
     {"adresse":"/hub-molecules","titre":"Molécules (page à onglets)","parent":"/rubriques/molecules"},
     {"adresse":"/molecules/:id","titre":"Fiche molécule","parent":"/rubriques/molecules"},
     {"adresse":"/mon-tableau-de-bord","titre":"Mon tableau de bord","parent":"/rubriques/decouvrir"},
+    {"adresse":"/mots","titre":"Les mots de l'odeur","parent":"/rubriques/traditions-et-patrimoine"},
+    {"adresse":"/mots/:cle","titre":"Fiche d'un mot","parent":"/rubriques/traditions-et-patrimoine"},
     {"adresse":"/muscs","titre":"Muscs, guide comparatif","parent":"/rubriques/molecules"},
     {"adresse":"/nicotiana","titre":"Explorateur Nicotiana","parent":"/rubriques/plantes-et-terroirs"},
     {"adresse":"/nicotiana/phylogenie","titre":"Phylogénie du genre Nicotiana","parent":"/rubriques/plantes-et-terroirs"},

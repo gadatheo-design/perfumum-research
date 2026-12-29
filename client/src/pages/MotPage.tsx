@@ -1,0 +1,301 @@
+/**
+ * Lot M1 : la fiche d'un mot (/mots/:cle).
+ *
+ * La forme d'origine, seule ; puis sa translittération et sa langue, la prudence s'il y en a une, les
+ * sens, les autres graphies, les passages, les liens, ce que le nom ouvre, les sources. Un mot peut ne
+ * désigner aucune fiche du site. Un champ vide du corpus ne s'affiche pas. L'en-tête, le pied de page
+ * et le fil d'Ariane sont ceux du site (WithLayout). La page ne fait que lire.
+ */
+import type { ReactNode } from "react";
+import { Link, useParams } from "wouter";
+import { Languages, TriangleAlert } from "lucide-react";
+import { DefinitionDOrigine, Graphie, LienDuMot } from "@/components/MotDOrigine";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useBreadcrumbSegments } from "@/contexts/BreadcrumbContext";
+import { isSourceUnavailableError } from "@/hooks/useServices";
+import { trpc } from "@/lib/trpc";
+import { NON_RELU, STATUTS_DE_LIEN, direLaLecture, direLaTraduction, nomDeLaFacette, nomDuGroupe, type ChoseDesignee, type FicheDuMot, type MesureDuMot } from "@shared/lexique";
+
+const jour = (iso: string) => iso.split("-").reverse().join(".");
+const nombre = (n: number) => n.toLocaleString("fr-FR");
+
+function Section({ nom, titre, children }: { nom: string; titre: string; children: ReactNode }) {
+  return (
+    <section className="space-y-3" data-section-du-mot={nom}>
+      <h2 className="mt-0 mb-0 text-xl md:text-2xl font-bold">{titre}</h2>
+      <ul className="space-y-3">{children}</ul>
+    </section>
+  );
+}
+const Ligne = ({ children, ...reste }: { children: ReactNode } & Record<`data-${string}`, string>) => (
+  <li className="space-y-1 rounded-md border p-3 break-words" {...reste}>
+    {children}
+  </li>
+);
+
+/** Le nom court d'une source, l'endroit, comment elle a été lue ; il mène à la référence, plus bas. */
+function Citation({ mot, id, lieu }: { mot: FicheDuMot; id: string; lieu?: string | null }) {
+  const s = mot.sources.find(x => x.id === id);
+  if (!s) return null;
+  return (
+    <p className="text-sm text-muted-foreground" dir="ltr">
+      <a href={`#source-${id}`} className="underline underline-offset-2">
+        {s.court}
+      </a>
+      {lieu && <>, {lieu}</>} · {direLaLecture(s.lecture)}
+    </p>
+  );
+}
+
+function Designe({ chose }: { chose: ChoseDesignee }) {
+  return (
+    <p className="text-sm">
+      Désigne :{" "}
+      {chose.adresse ? (
+        <Link href={chose.adresse} className="text-primary underline underline-offset-2">
+          {chose.nom}
+        </Link>
+      ) : (
+        chose.nom
+      )}{" "}
+      <span className="text-muted-foreground">({chose.classe})</span>
+      {chose.gbif && (
+        <>
+          {" · "}
+          <a href={`https://www.gbif.org/species/${chose.gbif}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+            GBIF
+          </a>
+        </>
+      )}
+      {chose.qid && (
+        <>
+          {" · "}
+          <a href={`https://www.wikidata.org/wiki/${chose.qid}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+            Wikidata
+          </a>
+        </>
+      )}
+    </p>
+  );
+}
+
+/** Le nombre de travaux trouvés sous ce nom ; un compte absent du corpus ne se dit pas. */
+function direLesTravaux(m: MesureDuMot): string {
+  const total = m.travaux ?? m.sansNomLatin;
+  if (total === null) return "";
+  const morceaux = [`${nombre(total)} travaux${m.travaux === null ? " sans le nom latin" : ""}`];
+  if (m.travaux !== null && m.sansNomLatin !== null) morceaux.push(`dont ${nombre(m.sansNomLatin)} sans le nom latin`);
+  if (m.humaines !== null) morceaux.push(`${nombre(m.humaines)} en lettres et sciences sociales`);
+  return `${morceaux.join(", ")}. `;
+}
+
+function Fiche({ mot }: { mot: FicheDuMot }) {
+  const { relecture } = mot;
+  return (
+    <article className="container max-w-4xl space-y-8 py-8" data-page="mot" data-cle={mot.cle}>
+      <header className="space-y-4">
+        <p className="inline-block rounded-md border border-amber-600/50 bg-amber-500/10 px-3 py-1 text-sm font-medium" data-relecture>
+          {relecture.etat === NON_RELU ? "Non relu par un spécialiste" : [relecture.etat, relecture.par, relecture.le && jour(relecture.le)].filter(Boolean).join(" · ")}
+        </p>
+        <h1 className="mt-0 mb-0 text-5xl md:text-7xl font-normal leading-tight tracking-normal break-words">
+          <Graphie texte={mot.forme} langue={mot.langue.code} ecriture={mot.ecriture} />
+        </h1>
+        <p className="text-lg">
+          {mot.translitteration && (
+            <>
+              <strong>{mot.translitteration}</strong> ·{" "}
+            </>
+          )}
+          {mot.langue.nom}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {nomDuGroupe(mot.groupe)} · {mot.facettes.length > 1 ? "réunit " : ""}
+          {mot.facettes.map(nomDeLaFacette).join(", ")}
+        </p>
+        {mot.note && <p>{mot.note}</p>}
+        {mot.prudence && (
+          <p className="flex gap-2 rounded-md border border-red-700/50 bg-red-500/10 p-3" role="note" data-prudence>
+            <TriangleAlert className="mt-1 h-5 w-5 shrink-0 text-red-700 dark:text-red-400" aria-hidden="true" />
+            <span className="min-w-0 break-words">
+              <strong>Prudence.</strong> {mot.prudence}
+            </span>
+          </p>
+        )}
+      </header>
+
+      <Section nom="sens" titre="Sens">
+        {mot.sens.map((s, i) => (
+          <Ligne key={i}>
+            <p>{s.definition}</p>
+            {s.original && (
+              <p data-definition-originale>
+                <DefinitionDOrigine texte={s.original} />
+              </p>
+            )}
+            <p className="flex flex-wrap gap-1">
+              {s.facettes.map(f => (
+                <Badge key={f} variant="secondary">
+                  {nomDeLaFacette(f)}
+                </Badge>
+              ))}
+            </p>
+            {s.designe && <Designe chose={s.designe} />}
+            <Citation mot={mot} id={s.source} lieu={s.lieu} />
+          </Ligne>
+        ))}
+      </Section>
+
+      {mot.formes.length > 0 && (
+        <Section nom="graphies" titre="Autres graphies et autres noms">
+          {mot.formes.map((f, i) => (
+            <Ligne key={i}>
+              <p>
+                <Graphie texte={f.graphie} langue={mot.langue.code} ecriture={f.ecriture} className="text-xl" /> <span className="text-sm text-muted-foreground">{f.type}</span>
+              </p>
+              <Citation mot={mot} id={f.source} />
+            </Ligne>
+          ))}
+        </Section>
+      )}
+
+      {mot.passages.length > 0 && (
+        <Section nom="passages" titre="Passages">
+          {mot.passages.map((p, i) => (
+            <Ligne key={i}>
+              <blockquote className="border-l-2 pl-3 text-lg">
+                <Graphie texte={p.texte} langue={p.langue} />
+              </blockquote>
+              {p.traduction && <p>{p.traduction}</p>}
+              {(p.traduction || p.traductionPar) && (
+                <p className="text-sm text-muted-foreground" data-traduction>
+                  {direLaTraduction(p.traductionPar ?? "")}
+                </p>
+              )}
+              <Citation mot={mot} id={p.source} lieu={p.reference} />
+            </Ligne>
+          ))}
+        </Section>
+      )}
+
+      {mot.liens.length > 0 && (
+        <Section nom="liens" titre="Liens">
+          {mot.liens.map((l, i) => {
+            const autre =
+              "mot" in l.autre ? (
+                <LienDuMot mot={l.autre.mot} />
+              ) : (
+                <span>
+                  <bdi className="text-lg">{l.autre.forme}</bdi>
+                  {l.autre.precision && <span className="text-sm text-muted-foreground"> {l.autre.precision}</span>}
+                </span>
+              );
+            return (
+              <Ligne key={i} data-lien={l.sens} data-statut={l.statut}>
+                <p>
+                  {l.sens === "sortant" ? (
+                    <>
+                      {l.type} {autre}
+                    </>
+                  ) : (
+                    <>
+                      {autre} : {l.type} ce mot
+                    </>
+                  )}
+                </p>
+                <p className="text-sm">
+                  <strong>{l.statut}</strong> : {STATUTS_DE_LIEN[l.statut]}
+                </p>
+                {l.note && <p className="text-sm">{l.note}</p>}
+                <Citation mot={mot} id={l.source} />
+              </Ligne>
+            );
+          })}
+        </Section>
+      )}
+
+      {mot.memesChoses.length > 0 && (
+        <section className="space-y-3" data-section-du-mot="memes-choses">
+          <h2 className="mt-0 mb-0 text-xl md:text-2xl font-bold">Mots qui désignent la même chose, au moins une fois</h2>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            {mot.memesChoses.map(m => (
+              <li key={m.cle}>
+                <LienDuMot mot={m} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {mot.mesures.length > 0 && (
+        <Section nom="mesures" titre="Ce que ce nom ouvre">
+          {mot.mesures.map((m, i) => (
+            <Ligne key={i}>
+              <p>
+                {direLesTravaux(m)}On y trouve : {m.contenu}.
+              </p>
+              {m.homonymes && <p className="text-sm">Attention, même nom pour autre chose : {m.homonymes}.</p>}
+              <p className="text-sm text-muted-foreground">
+                Recherche <bdi className="font-mono">{m.recherche}</bdi>, relevée le {jour(m.date)}. Un ordre de grandeur.
+              </p>
+              <Citation mot={mot} id={m.source} />
+            </Ligne>
+          ))}
+        </Section>
+      )}
+
+      <Section nom="sources" titre="Sources">
+        {mot.sources.map(s => (
+          <li key={s.id} id={`source-${s.id}`} className="scroll-mt-24 space-y-1 break-words text-sm" data-source={s.id} dir="ltr">
+            <p>
+              {s.url ? (
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
+                  {s.reference}
+                </a>
+              ) : (
+                s.reference
+              )}
+            </p>
+            <p className="text-muted-foreground">
+              {s.genre} · {direLaLecture(s.lecture)} · Licence : {s.licence}
+            </p>
+          </li>
+        ))}
+      </Section>
+
+      <p>
+        <Link href="/mots" className="text-primary underline underline-offset-2">
+          Tous les mots
+        </Link>
+      </p>
+    </article>
+  );
+}
+
+export default function MotPage() {
+  const { cle } = useParams<{ cle: string }>();
+  const { data: mot, error, isLoading } = trpc.lexique.lire.useQuery({ cle }, { retry: false, staleTime: 5 * 60_000 });
+  useBreadcrumbSegments(
+    mot
+      ? [
+          { label: "Traditions et patrimoine", path: "/rubriques/traditions-et-patrimoine" },
+          { label: "Les mots de l'odeur", path: "/mots" },
+          { label: mot.translitteration ?? mot.forme, path: `/mots/${mot.cle}` },
+        ]
+      : null,
+    [mot?.cle]
+  );
+  if (mot) return <Fiche key={mot.cle} mot={mot} />;
+  if (isLoading) return <div className="container py-12 text-muted-foreground">Chargement…</div>;
+  const indisponible = isSourceUnavailableError(error);
+  return (
+    <div className="container py-12 text-center" data-mot-absent>
+      <Languages className="mx-auto mb-4 h-12 w-12 text-muted-foreground" aria-hidden="true" />
+      <h1 className="mt-0 mb-2 text-xl md:text-2xl font-semibold">{indisponible ? "Le corpus des mots est indisponible" : error?.data?.code === "NOT_FOUND" ? "Mot introuvable" : "Ce mot ne peut pas être lu pour le moment"}</h1>
+      <p className="mb-4 text-muted-foreground">{indisponible ? "Le reste du site fonctionne." : "Il n'est peut-être pas dans le corpus."}</p>
+      <Link href="/mots">
+        <Button variant="outline">Tous les mots</Button>
+      </Link>
+    </div>
+  );
+}

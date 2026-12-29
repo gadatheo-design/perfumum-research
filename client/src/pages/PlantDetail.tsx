@@ -63,6 +63,7 @@ import { TaxonomyTree } from "@/components/TaxonomyTree";
 import { LitteratureSection } from "@/components/LitteratureSection";
 import { LiensEtProvenance } from "@/components/LiensEtProvenance";
 import { Explorateur } from "@/components/Explorateur";
+import { NomsDansDAutresLangues } from "@/components/NomsDansDAutresLangues";
 import { PortraitCinqEchelles } from "@/components/PortraitCinqEchelles";
 import { pageSuivante, SuiteDeLaListe } from "@/components/SuiteDeLaListe";
 
@@ -366,6 +367,9 @@ export default function PlantDetail() {
       
       {/* Lot R4 : le portrait aux cinq échelles, première section, avant les sections existantes. */}
       <PortraitCinqEchelles plantId={plantId} />
+
+      {/* Lot M1 : les mots qui désignent cette plante ; rien si le corpus n'en a pas. */}
+      <NomsDansDAutresLangues plantId={plantId} />
 
       {/* Lot X1 : l'explorateur relationnel. */}
       <Explorateur type="plante" id={plantId} />

@@ -20,6 +20,8 @@ const VALEURS: Record<string, string> = {
   slug: "slug-1",
   name: "name-1",
   genus: "genus-1",
+  // Lot M1 : un mot du corpus (research/mots/mots.json), pas une ligne de la base.
+  cle: "xun",
 };
 
 /** `/plantes/:id` → `/plantes/1`, `/storyline/:slug` → `/storyline/slug-1`. */
