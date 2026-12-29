@@ -41,8 +41,8 @@ const CONCURRENCY = 4;
 const ACCES_RESERVE = '[data-testid="acces-reserve"]';
 /** Ce que la garde montre tant que la session n'est pas lue (client/src/components/AdminGate.tsx). */
 const VERIFICATION = '[role="status"][aria-label="Vérification de l\'accès"]';
-/** L'écran « Accès réservé » est attendu au plus ce temps, avant d'être cherché. */
-const ATTENTE_ACCES_RESERVE_MS = 15_000;
+/** L'écran « Accès réservé », ou la fin de « Vérification de l'accès », est attendu au plus ce temps. */
+const ATTENTE_DE_LA_GARDE_MS = 15_000;
 /** La garde lit la session : `auth.me` rend le compte du visiteur, ou rien. */
 const SESSION_READ = "auth.me";
 /** La page de connexion du mode autonome (lot E, étape 5 : `/login` jusque-là). */
@@ -72,12 +72,14 @@ type Visit = {
   calls: Record<string, string>;
   /** Procédures demandées, qu'une réponse soit venue ou non. */
   demandes: string[];
+  /** Attendue ouverte, la page en est restée à « Vérification de l'accès », ou vide. */
+  enAttente: boolean;
   /** Ce que la page affiche à la fin de la visite, pour un message d'échec. */
   ecran: string;
 };
 
 /** L'écran que la garde doit montrer, attendu avant d'être lu. */
-type EcranAttendu = "connexion" | "réservé";
+type EcranAttendu = "connexion" | "réservé" | "ouvert";
 
 type TrpcEnvelope = { error?: { json?: { data?: { code?: string } } } };
 
@@ -176,14 +178,23 @@ async function visit(context: BrowserContext, route: string, attendu?: EcranAtte
       // Le réseau peut sembler calme avant que la page soit montée, ou pendant « Vérification de l'accès » : la
       // lecture de la session, relayée par le service worker, ne se voit pas tant qu'elle n'a pas répondu. Une
       // page ouverte à tort ne montre jamais cet écran : l'attente expire, et il manque plus bas.
-      await page.locator(ACCES_RESERVE).waitFor({ timeout: ATTENTE_ACCES_RESERVE_MS }).catch(() => undefined);
+      await page.locator(ACCES_RESERVE).waitFor({ timeout: ATTENTE_DE_LA_GARDE_MS }).catch(() => undefined);
+      await page.waitForTimeout(300);
+    }
+    let enAttente = false;
+    if (attendu === "ouvert") {
+      // La session est lue, la page montée, et la garde a fini : avant cela, l'écran ne dit rien d'un refus.
+      const passee = async () =>
+        SESSION_READ in calls && (await page.evaluate(sel => !!document.querySelector("#root")?.childElementCount && !document.querySelector(sel), VERIFICATION).catch(() => false));
+      const fin = Date.now() + ATTENTE_DE_LA_GARDE_MS;
+      while ((enAttente = !(await passee())) && Date.now() < fin) await page.waitForTimeout(100);
       await page.waitForTimeout(300);
     }
     await Promise.all(pending);
     const final = new URL(page.url());
     const reserved = (await within(10_000, page.locator(ACCES_RESERVE).count())) > 0;
     const ecran = await within(5_000, ecranDe(page)).catch(() => "(illisible)");
-    return { route, address, finalAddress: `${final.pathname}${final.search}`, reserved, calls, demandes: [...demandes], ecran };
+    return { route, address, finalAddress: `${final.pathname}${final.search}`, reserved, calls, demandes: [...demandes], enAttente, ecran };
   } finally {
     await within(5_000, page.close()).catch(() => undefined);
   }
@@ -331,7 +342,7 @@ describe("garde des pages d'administration", () => {
         expect([...new Set(demandes)]).toEqual([SESSION_READ]);
 
         lireLaSession();
-        await page.locator(ACCES_RESERVE).waitFor({ timeout: ATTENTE_ACCES_RESERVE_MS });
+        await page.locator(ACCES_RESERVE).waitFor({ timeout: ATTENTE_DE_LA_GARDE_MS });
         await page.waitForLoadState("networkidle", { timeout: 15_000 });
         expect(await page.locator(VERIFICATION).count()).toBe(0);
         expect([...new Set(demandes)]).toEqual([SESSION_READ]);
@@ -346,7 +357,7 @@ describe("garde des pages d'administration", () => {
   it(
     "avec une session administrateur, la garde laisse passer",
     async () => {
-      const visits = await visitAll(admin, adminRoutes);
+      const visits = await visitAll(admin, adminRoutes, "ouvert");
       const blocked = visits
         .filter(result => result.reserved || new URL(result.finalAddress, site.baseUrl).pathname === CONNEXION)
         .map(result => `${result.address} → ${result.finalAddress}`);
@@ -355,7 +366,9 @@ describe("garde des pages d'administration", () => {
           .filter(([, code]) => code === "UNAUTHORIZED" || code === "FORBIDDEN")
           .map(([name, code]) => `${result.address} : ${name} (${code})`)
       );
-      report.administrateur = { pages: visits.length, bloquees: blocked.length, refus: refused.length };
+      const waiting = visits.filter(result => result.enAttente).map(result => `${result.address} : ${result.ecran}`);
+      report.administrateur = { pages: visits.length, enAttente: waiting.length, bloquees: blocked.length, refus: refused.length };
+      expect(waiting, `pages /admin restées en attente après ${ATTENTE_DE_LA_GARDE_MS / 1000} s :${listing(waiting)}`).toEqual([]);
       expect(blocked, `pages /admin fermées à l'administrateur :${listing(blocked)}`).toEqual([]);
       expect(refused, `procédures refusées à l'administrateur :${listing(refused)}`).toEqual([]);
     },
