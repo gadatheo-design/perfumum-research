@@ -95,13 +95,15 @@ describe.each([["visiteur", false], ["administrateur", true]] as const)("%s", (_
 
 describe("avec le jeu local", () => {
   const f = ecrireLeJeuLocal();
-  beforeAll(() => {
-    process.env.JEU_LOCAL_PRIVE = f.chemin;
+  const poser = (enPlus: Record<string, string>) => {
+    for (const nom of ["JEU_LOCAL_PRIVE", "SITE_LECTURE_SEULE", "SITE_ACCESS_PASSWORD"]) delete process.env[nom];
+    Object.assign(process.env, enPlus);
     oublierLeJeuLocal();
-  });
+  };
+  const PORTE = { SITE_ACCESS_PASSWORD: "mot de passe inventé" };
+  beforeAll(() => poser({ JEU_LOCAL_PRIVE: f.chemin, SITE_LECTURE_SEULE: "1", ...PORTE }));
   afterAll(() => {
-    delete process.env.JEU_LOCAL_PRIVE;
-    oublierLeJeuLocal();
+    poser({});
     f.retirer();
   });
   it("ses formes sont à part, jamais comptées, et l'empreinte ne change pas", async () => {
@@ -112,8 +114,14 @@ describe("avec le jeu local", () => {
     const r = await chercher(false, HAN_PRIVE);
     expect(r).toMatchObject({ total: 0, groupes: [] });
     expect(r.jeuLocal).toHaveLength(2);
-    delete process.env.JEU_LOCAL_PRIVE;
-    oublierLeJeuLocal();
+    poser({});
     expect((await lire(false, "plante", P2.A)).empreinte).toBe(avec.empreinte);
+  });
+  it.each([["la lecture seule", PORTE], ["la porte d'accès", { SITE_LECTURE_SEULE: "1" }], ["les deux", {}]])("ignoré quand il manque %s : aucune réponse ne porte la clé, visiteur ou administrateur", async (_nom, marques) => {
+    poser({ JEU_LOCAL_PRIVE: f.chemin, ...marques });
+    for (const admin of [false, true]) {
+      expect(await lire(admin, "plante", P2.A)).not.toHaveProperty("jeuLocal");
+      expect(await chercher(admin, HAN_PRIVE)).not.toHaveProperty("jeuLocal");
+    }
   });
 });
