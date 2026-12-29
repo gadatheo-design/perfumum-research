@@ -10,6 +10,7 @@
 import type { PoolConnection } from "mysql2/promise";
 import { sqlInt } from "../db/sqlInt";
 import { archiverLigne } from "./import";
+import { CONDITION_DE_LA_REGLE } from "./publicationEnonces";
 
 export const STATUTS_DOCUMENT = ["a_classer", "integre", "exclu"] as const;
 export const ORIGINES_DOCUMENT = ["ted", "ia", "mixte", "inconnue"] as const;
@@ -193,13 +194,18 @@ export async function modifierDocument(
 
 // ── Énoncés ──────────────────────────────────────────────────────────────────
 
+/** Lot I1 : trois états qui se partagent les énoncés ; « masques » : ni publics, ni en attente (masqués ou rejetés). */
+export const ETATS_DE_PUBLICATION = ["publics", "masques", "en_attente"] as const;
+
 export type FiltresEnonces = {
   statut?: string;
   typeRelation?: string;
   documentId?: number;
   entreeId?: number;
-  /** Lot S1 : ce que voit un visiteur, ou ce qu'il ne voit pas. */
-  publication?: "publics" | "masques";
+  publication?: (typeof ETATS_DE_PUBLICATION)[number];
+  /** Lot I1 : le dernier import qui a écrit l'énoncé (enonces.import_id). */
+  importId?: number | "aucun";
+  natureDuLien?: string;
   q?: string;
   limite?: number;
   decalage?: number;
@@ -209,12 +215,23 @@ export async function filtresEnonces(conn: PoolConnection) {
   return {
     statuts: await valeursComptees(conn, "enonces", "statut"),
     typesRelation: await valeursComptees(conn, "enonces", "type_relation"),
+    // Lot I1.
+    naturesDuLien: await valeursComptees(conn, "enonces", "nature_du_lien"),
+    imports: (
+      await lignes(
+        conn,
+        `SELECT e.import_id, COUNT(*) AS n, MAX(COALESCE(i.paquet_origine, i.nom_fichier)) AS origine
+           FROM enonces e LEFT JOIN sources_imports i ON i.id = e.import_id
+          GROUP BY e.import_id ORDER BY e.import_id IS NULL, e.import_id DESC`
+      )
+    ).map(r => ({ importId: r.import_id == null ? null : Number(r.import_id), origine: (r.origine ?? null) as string | null, n: Number(r.n) })),
   };
 }
 
 const ENONCE_COLONNES = `e.id, e.cle, e.assertion, e.sujet, e.predicat, e.objet, e.type_relation, e.statut, e.niveau_preuve,
   e.confiance, DATE_FORMAT(e.date_verification, '%Y-%m-%d') AS date_verification, e.methode, e.sujet_type, e.sujet_ref_id,
-  e.objet_type, e.objet_ref_id, e.statut_modifie_le, e.echelle, e.publique, e.publie_le, e.publie_par`;
+  e.objet_type, e.objet_ref_id, e.statut_modifie_le, e.echelle, e.publique, e.publie_le, e.publie_par,
+  e.import_id, e.nature_du_lien`;
 
 function enonceResume(r: Ligne) {
   return {
@@ -240,6 +257,9 @@ function enonceResume(r: Ligne) {
     publique: Number(r.publique) === 1,
     publieLe: (r.publie_le ?? null) as Date | null,
     publiePar: r.publie_par == null ? null : Number(r.publie_par),
+    // Lot I1.
+    importId: r.import_id == null ? null : Number(r.import_id),
+    natureDuLien: (r.nature_du_lien || null) as string | null,
   };
 }
 
@@ -263,7 +283,19 @@ export async function listeEnonces(conn: PoolConnection, f: FiltresEnonces) {
     conditions.push("EXISTS (SELECT 1 FROM enonce_entree_liens l WHERE l.enonce_id = e.id AND l.bibliography_entry_id = ?)");
     params.push(f.entreeId);
   }
-  if (f.publication) conditions.push(`e.publique = ${f.publication === "publics" ? 1 : 0}`);
+  if (f.publication === "publics") conditions.push("e.publique = 1");
+  else if (f.publication === "en_attente") conditions.push(`(${CONDITION_DE_LA_REGLE})`);
+  else if (f.publication === "masques") conditions.push(`e.publique = 0 AND NOT (${CONDITION_DE_LA_REGLE})`);
+  if (f.importId === "aucun") conditions.push("e.import_id IS NULL");
+  else if (f.importId) {
+    conditions.push("e.import_id = ?");
+    params.push(f.importId);
+  }
+  if (f.natureDuLien === "aucune") conditions.push("(e.nature_du_lien IS NULL OR e.nature_du_lien = '')");
+  else if (f.natureDuLien) {
+    conditions.push("e.nature_du_lien = ?");
+    params.push(f.natureDuLien);
+  }
   if (f.q) {
     conditions.push("(e.cle LIKE ? OR e.assertion LIKE ? OR e.sujet LIKE ? OR e.objet LIKE ?)");
     params.push(`%${f.q}%`, `%${f.q}%`, `%${f.q}%`, `%${f.q}%`);
@@ -312,6 +344,8 @@ export async function lireEnonce(conn: PoolConnection, id: number) {
     reversibilite: e.reversibilite as string | null,
     processusCentral: e.processus_central as string | null,
     etiquettes: (Array.isArray(e.etiquettes) ? e.etiquettes : []) as string[],
+    portee: (e.portee ?? null) as string | null,
+    referenceVerifiee: (e.reference_verifiee ?? null) as string | null,
     sourcesTexte: e.sources_texte as string | null,
     sujetSurLeSite: e.sujet_sur_le_site as string | null,
     objetSurLeSite: e.objet_sur_le_site as string | null,

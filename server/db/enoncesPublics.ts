@@ -71,9 +71,12 @@ export const COLONNES_DE_LA_CARTE_PUBLIQUE = [
   "predicat",
   "objet",
   "type_relation",
+  "nature_du_lien",
+  "portee",
   "statut",
   "niveau_preuve",
   "confiance",
+  "reference_verifiee",
   "date_verification",
   "date_verification_texte",
   "justification",
@@ -255,7 +258,8 @@ async function composerLignes(conn: PoolConnection, ids: number[], noticesLues?:
     (
       await lignes(
         conn,
-        `SELECT e.id, e.cle, e.assertion, e.sujet, e.predicat, e.objet, e.type_relation, e.statut, e.echelle, e.niveau_preuve, e.confiance
+        `SELECT e.id, e.cle, e.assertion, e.sujet, e.predicat, e.objet, e.type_relation, e.statut, e.echelle, e.niveau_preuve, e.confiance,
+                e.nature_du_lien, e.portee, e.reference_verifiee
            FROM enonces e WHERE ${ENONCE_PUBLIC} AND e.id IN (?)`,
         [ids]
       )
@@ -282,6 +286,9 @@ async function composerLignes(conn: PoolConnection, ids: number[], noticesLues?:
         echelle: r.echelle || null,
         niveauPreuve: r.niveau_preuve ?? null,
         confiance: r.confiance ?? null,
+        natureDuLien: court(r.nature_du_lien) || null,
+        portee: court(r.portee) || null,
+        referenceVerifiee: court(r.reference_verifiee) || null,
         cibles,
         axes,
         themes,

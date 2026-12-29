@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { estMasqueALaMain } from "@shared/enonces";
+import { estMasqueALaMain, estPublieParLaRegle } from "@shared/enonces";
 
 const TYPES = [
   { type: "Taxon", libelle: "une plante", aide: "nom, nom latin ou identifiant" },
@@ -26,8 +26,8 @@ const TYPES = [
 ] as const;
 type TypeARelier = (typeof TYPES)[number]["type"];
 
-/** L'état public d'un énoncé, en badge. */
-export function BadgePublicationEnonce({ publique, publiePar }: { publique: boolean; publiePar: number | null }) {
+/** L'état public d'un énoncé, en badge : public, en attente (la règle le publierait), masqué par quelqu'un, ou rejeté. */
+export function BadgePublicationEnonce({ publique, publiePar, statut }: { publique: boolean; publiePar: number | null; statut: string }) {
   if (publique)
     return (
       <Badge variant="outline" className="border-emerald-400 text-emerald-800" data-publication="public">
@@ -35,10 +35,17 @@ export function BadgePublicationEnonce({ publique, publiePar }: { publique: bool
         public
       </Badge>
     );
+  if (estPublieParLaRegle({ publique, publiePar, statut }))
+    return (
+      <Badge variant="outline" data-publication="en_attente">
+        <EyeOff className="mr-1 h-3 w-3" aria-hidden="true" />
+        en attente
+      </Badge>
+    );
   return (
     <Badge variant="outline" className="border-amber-400 bg-amber-50 text-amber-900" data-publication="masque">
       <EyeOff className="mr-1 h-3 w-3" aria-hidden="true" />
-      {estMasqueALaMain({ publique, publiePar }) ? "masqué à la main" : "masqué"}
+      {estMasqueALaMain({ publique, publiePar }) ? "masqué par décision" : "masqué (rejeté)"}
     </Badge>
   );
 }
@@ -79,7 +86,7 @@ export function AdministrerEnonce({ id }: { id: number }) {
     <section className="space-y-4 rounded-md border border-dashed p-3 text-sm" data-administrer-enonce={id}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="mb-0 text-base md:text-base font-medium">Administrer cet énoncé</h3>
-        <BadgePublicationEnonce publique={publique} publiePar={publiePar} />
+        <BadgePublicationEnonce publique={publique} publiePar={publiePar} statut={String(carte.enonce.statut)} />
         <Button
           size="sm"
           variant="outline"

@@ -5,18 +5,26 @@
  * disent : publique ; publie_le et publie_par, la date et le compte du dernier geste (0 : la règle).
  * Un énoncé masqué à la main (publique = 0, publie_par renseigné) le reste : ni la règle, ni un
  * changement de statut ne le republient. Chaque écriture archive d'abord la ligne.
+ *
+ * Lot I1 (décision de Ted, 28.12) : la règle ne s'applique plus qu'à un import choisi, après
+ * affichage de sa liste. Un énoncé « en attente » est ce qu'elle publierait : non rejeté, non public,
+ * jamais décidé.
  */
 import type { PoolConnection } from "mysql2/promise";
+import { couperAffirmation } from "../../shared/enonces";
 import { archiverLigne } from "./import";
 
 export const ORIGINE_PUBLICATION = "administration : publication des énoncés";
 /**
- * Les énoncés que la règle publie. Le script deploy/sources/s1-publier-enonces.mjs porte la même
+ * Les énoncés « en attente » ; la règle publie ceux d'un import. Le script deploy/sources/s1-publier-enonces.mjs porte la même
  * condition (server/lot-s1.test.ts compare les deux) ; estPublieParLaRegle (shared/enonces.ts) la redit.
  */
 export const CONDITION_DE_LA_REGLE = "statut <> 'Rejetée' AND publique = 0 AND publie_par IS NULL";
 /** publie_par d'un énoncé publié par la règle, et non par une personne. */
 export const PUBLIE_PAR_LA_REGLE = 0;
+
+/** Le début d'une affirmation, dans la liste à relire. */
+const DEBUT_MAX = 160;
 
 export class ConflitDePublication extends Error {}
 
@@ -45,23 +53,79 @@ export async function publierEnonce(conn: PoolConnection, id: number, publique: 
   }
 }
 
-/** Ce que la règle publierait maintenant, par statut. N'écrit rien. */
-export async function apercuDeLaRegle(conn: PoolConnection) {
-  const parStatut = (
-    await lignes(conn, `SELECT statut AS valeur, COUNT(*) AS n FROM enonces WHERE ${CONDITION_DE_LA_REGLE} GROUP BY statut ORDER BY n DESC, valeur`)
-  ).map(r => ({ valeur: String(r.valeur), n: Number(r.n) }));
-  return { total: parStatut.reduce((s, x) => s + x.n, 0), parStatut };
+const estUnImport = (importId: unknown): importId is number => Number.isInteger(importId) && Number(importId) > 0;
+
+/** Un import et ses énoncés ; importId null : les énoncés qu'aucun import n'a écrits (la règle ne les publie pas). */
+export interface ImportDeLaRegle {
+  importId: number | null;
+  date: Date | null;
+  /** L'origine que dit le paquet, sinon le nom du fichier. */
+  origine: string | null;
+  enonces: number;
+  publics: number;
+  enAttente: number;
 }
 
-/** Applique la règle, si le nombre d'énoncés est encore celui que l'aperçu a montré. */
-export async function appliquerLaRegle(conn: PoolConnection, attendu: number, userId: number): Promise<{ publies: number }> {
+/**
+ * Lot I1 : ce que la règle publierait, import par import (l'import d'un énoncé est le dernier qui l'a
+ * écrit). Avec un import : la liste entière de ses énoncés en attente, et le compte par statut. N'écrit rien.
+ */
+export async function apercuDeLaRegle(conn: PoolConnection, importId: number | null = null) {
+  const imports: ImportDeLaRegle[] = (
+    await lignes(
+      conn,
+      `SELECT c.import_id, c.enonces, c.publics, c.en_attente, i.debut, COALESCE(i.paquet_origine, i.nom_fichier) AS origine
+         FROM (SELECT import_id, COUNT(*) AS enonces, SUM(publique = 1) AS publics, SUM(${CONDITION_DE_LA_REGLE}) AS en_attente
+                 FROM enonces GROUP BY import_id) c
+         LEFT JOIN sources_imports i ON i.id = c.import_id
+        ORDER BY c.import_id IS NULL, c.import_id DESC`
+    )
+  ).map(r => ({
+    importId: r.import_id == null ? null : Number(r.import_id),
+    date: (r.debut ?? null) as Date | null,
+    origine: (r.origine ?? null) as string | null,
+    enonces: Number(r.enonces),
+    publics: Number(r.publics ?? 0),
+    enAttente: Number(r.en_attente ?? 0),
+  }));
+  if (importId === null) return { imports, choisi: null };
+  const enonces = (
+    await lignes(conn, `SELECT id, cle, statut, assertion FROM enonces WHERE ${CONDITION_DE_LA_REGLE} AND import_id = ? ORDER BY cle, id`, [importId])
+  ).map(r => ({ id: Number(r.id), cle: String(r.cle), statut: String(r.statut), affirmation: couperAffirmation(r.assertion, DEBUT_MAX) ?? "" }));
+  const parStatut = new Map<string, number>();
+  for (const e of enonces) parStatut.set(e.statut, (parStatut.get(e.statut) ?? 0) + 1);
+  return {
+    imports,
+    choisi: {
+      importId,
+      total: enonces.length,
+      parStatut: [...parStatut].map(([valeur, n]) => ({ valeur, n })).sort((x, y) => y.n - x.n || x.valeur.localeCompare(y.valeur, "fr")),
+      enonces,
+    },
+  };
+}
+
+/**
+ * Applique la règle aux énoncés en attente d'un seul import, si leur nombre est encore celui que
+ * l'aperçu a montré. Sans import, rien : la règle ne s'applique plus à toute la base (lot I1).
+ */
+export async function appliquerLaRegle(
+  conn: PoolConnection,
+  { importId, attendu }: { importId: number; attendu: number },
+  userId: number
+): Promise<{ publies: number }> {
+  if (!estUnImport(importId)) throw new ConflitDePublication("La règle s'applique à un import : en choisir un, après avoir lu sa liste.");
   await conn.beginTransaction();
   try {
-    const ids = (await lignes(conn, `SELECT id FROM enonces WHERE ${CONDITION_DE_LA_REGLE} ORDER BY id FOR UPDATE`)).map(r => Number(r.id));
+    const ids = (await lignes(conn, `SELECT id FROM enonces WHERE ${CONDITION_DE_LA_REGLE} AND import_id = ? ORDER BY id FOR UPDATE`, [importId])).map(r =>
+      Number(r.id)
+    );
     if (ids.length !== attendu) {
-      throw new ConflitDePublication(`La règle viserait maintenant ${ids.length} énoncé(s), et non ${attendu} : relire l'aperçu.`);
+      throw new ConflitDePublication(`La règle viserait maintenant ${ids.length} énoncé(s) de l'import n° ${importId}, et non ${attendu} : relire l'aperçu.`);
     }
-    for (const id of ids) await archiverLigne(conn, "enonces", id, `règle du 24.12 : publié (compte ${userId})`, ORIGINE_PUBLICATION, null);
+    for (const id of ids) {
+      await archiverLigne(conn, "enonces", id, `règle du 24.12, import n° ${importId} : publié (compte ${userId})`, ORIGINE_PUBLICATION, null);
+    }
     if (ids.length) {
       await conn.query("UPDATE enonces SET publique = 1, publie_le = CURRENT_TIMESTAMP, publie_par = ? WHERE id IN (?)", [PUBLIE_PAR_LA_REGLE, ids]);
     }

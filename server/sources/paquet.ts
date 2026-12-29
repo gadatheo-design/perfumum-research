@@ -22,6 +22,8 @@ const SECTIONS_FORMAT_2 = ["raretes", "mentions_raretes"] as const;
 
 export const STATUTS_ENONCE = ["Candidate", "Canonique", "À vérifier", "Rejetée"] as const;
 export const NIVEAUX_PREUVE = ["Primaire", "Secondaire", "Tertiaire"] as const;
+/** Lot I1 : la seule valeur admise de `publication`. */
+export const PUBLICATION_MASQUE = "masqué";
 export const CONFIANCES = ["Haute", "Moyenne", "Basse"] as const;
 
 export function empreinteDuTexte(texte: string): string {
@@ -110,6 +112,18 @@ const texte = z
     return t.trim() === "" ? null : t;
   });
 
+/**
+ * Lot I1 : comme `texte`, mais une clé absente (undefined : la valeur du site est gardée) ne vaut pas
+ * une clé présente et vide (null : la colonne est vidée).
+ */
+const texteOuAbsent = z.unknown().transform((v, ctx) => {
+  if (v === undefined) return undefined;
+  const lu = texte.safeParse(v);
+  if (lu.success) return lu.data;
+  ctx.addIssue({ code: "custom", message: "texte attendu" });
+  return z.NEVER;
+});
+
 /** Liste de textes : une chaîne se découpe aux virgules, points-virgules, retours. */
 const liste = z
   .union([z.array(z.union([scalaire, z.null()])), scalaire, z.null()])
@@ -189,6 +203,12 @@ const enonceSchema = z.object({
   entrees: liste,
   sujet_sur_le_site: texte,
   objet_sur_le_site: texte,
+  // Lot I1, facultatives, dans les deux formats : absente, la valeur du site est gardée ; vide, elle est vidée.
+  nature_du_lien: texteOuAbsent.optional(),
+  portee: texteOuAbsent.optional(),
+  reference_verifiee: texteOuAbsent.optional(),
+  /** Une seule valeur admise, « masqué » (PUBLICATION_MASQUE) : un paquet ne publie jamais. */
+  publication: texteOuAbsent.optional(),
 });
 
 const termeSchema = z

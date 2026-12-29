@@ -26,6 +26,12 @@
  *   ou remplacée après archive, comme un énoncé ; reliée à la molécule que donne
  *   « molecules:<id> » si elle existe, sinon « à relier » ; ignorée si sa fiche RAR n'existe
  *   pas et n'est pas créée par le même paquet.
+ *
+ * Lot I1 : la nature du lien, la portée et la référence vérifiée d'un énoncé. Absentes du paquet,
+ * celles du site sont gardées ; présentes et vides, elles sont vidées. `publication: "masqué"` masque
+ * un énoncé nouveau, jamais décidé ou publié par la règle, au nom du compte qui applique (publie_par) :
+ * la règle n'y touche plus, seul un geste à la main le rend visible. Un énoncé réglé à la main n'est
+ * jamais touché. Un paquet ne publie jamais.
  */
 import { createHash } from "node:crypto";
 import type { PoolConnection, ResultSetHeader } from "mysql2/promise";
@@ -41,9 +47,12 @@ import {
   normaliserDoi,
   normaliserRarityId,
   normaliserTitre,
+  PUBLICATION_MASQUE,
   STATUTS_ENONCE,
+  type EnoncePaquet,
   type Paquet,
 } from "./paquet";
+import { NATURES_DU_LIEN } from "../../shared/enonces";
 
 export const METHODE_NOTION = "Notion (Ted)";
 
@@ -72,6 +81,8 @@ export type EtatBase = {
   moleculesConnues: number[];
   /** Lot N4d : faux sans les tables rarete_molecules et raretes_masquees (migration pas jouée). */
   tablesN4d: boolean;
+  /** Lot I1 : faux sans les trois colonnes d'enonces (migration pas jouée). */
+  colonnesI1: boolean;
 };
 
 export const etatVide = (): EtatBase => ({
@@ -88,6 +99,7 @@ export const etatVide = (): EtatBase => ({
   mentionsRaretes: [],
   moleculesConnues: [],
   tablesN4d: true,
+  colonnesI1: true,
 });
 
 export type Conflit = { objet: string; cle: string; message: string };
@@ -122,6 +134,11 @@ export type PlanLigne = {
   valeurs: Ligne;
 };
 
+/** Lot I1 : l'état, sur le site, d'un énoncé que le paquet marque « masqué ». Seul « regle_a_la_main » n'est pas touché. */
+export type EtatDuMasque = "nouveau" | "jamais_decide" | "public_par_la_regle" | "regle_a_la_main";
+
+export type PlanEnonce = PlanLigne & { documents: string[]; entrees: string[]; masque: EtatDuMasque | null };
+
 /** Lot N4d : une fiche RAR du paquet. « deja_la » : la fiche existe, elle n'est jamais réécrite. */
 export type PlanRarete = {
   rarityId: string;
@@ -147,7 +164,7 @@ export type PlanImport = {
   entreesPresentes: PlanEntree[];
   entreesNouvelles: PlanEntree[];
   documents: (PlanLigne & { entrees: string[] })[];
-  enonces: (PlanLigne & { documents: string[]; entrees: string[] })[];
+  enonces: PlanEnonce[];
   termes: PlanLigne[];
   lieux: PlanLigne[];
   raretes: PlanRarete[];
@@ -173,6 +190,10 @@ export type PlanImport = {
     };
     documents: Comptes;
     enonces: Comptes;
+    /** Lot I1 : les énoncés du paquet qui portent chacun des trois champs. */
+    champsDesEnonces: { natureDuLien: number; portee: number; referenceVerifiee: number };
+    /** Lot I1 : les énoncés que le paquet marque « masqué », selon leur état sur le site. */
+    masques: { total: number; nouveaux: number; jamaisDecides: number; publicsParLaRegle: number; reglesALaMain: number };
     termes: Comptes;
     lieux: Comptes;
     raretes: { total: number; nouvelles: number; dejaLa: number; ignorees: number };
@@ -405,12 +426,38 @@ export function lireMoleculeSurLeSite(valeur: string | null | undefined): number
 /** Le paquet porte-t-il des fiches RAR ou des mentions ? */
 const porteDesRaretes = (paquet: Paquet) => paquet.raretes.length > 0 || paquet.mentions_raretes.length > 0;
 
-/** Ce qui, dans la base, empêche d'importer ce paquet : les tables du lot N4d absentes. */
-export function erreursDeLaBase(paquet: Paquet, etat: EtatBase): string[] {
+/** Lot I1 : les trois champs d'un énoncé, sous le même nom dans le paquet et dans la base, et la longueur de leur colonne. */
+const CHAMPS_I1 = [
+  ["nature_du_lien", 100],
+  ["portee", null],
+  ["reference_verifiee", null],
+] as const;
+
+const estMarqueMasque = (e: EnoncePaquet) => e.publication?.normalize("NFC").trim() === PUBLICATION_MASQUE;
+
+/**
+ * Ce qui empêche d'importer ce paquet : les tables du lot N4d ou les colonnes du lot I1 absentes ; des
+ * marques « masqué » sans compte pour les porter (un masque sans publie_par ne tiendrait pas).
+ */
+export function erreursDeLaBase(paquet: Paquet, etat: EtatBase, userId?: number | null): string[] {
+  const erreurs: string[] = [];
   if (porteDesRaretes(paquet) && !etat.tablesN4d) {
-    return ["tables rarete_molecules et raretes_masquees absentes : jouer d'abord la migration 2026-12-21-lot-n4d-raretes.sql"];
+    erreurs.push("tables rarete_molecules et raretes_masquees absentes : jouer d'abord la migration 2026-12-21-lot-n4d-raretes.sql");
   }
-  return [];
+  if (!etat.colonnesI1 && paquet.enonces.some(e => CHAMPS_I1.some(([c]) => e[c] !== undefined))) {
+    erreurs.push("colonnes nature_du_lien, portee et reference_verifiee absentes d'enonces : jouer d'abord la migration 2026-12-28-lot-i1-import.sql");
+  }
+  if (!(Number.isInteger(userId) && userId! > 0) && paquet.enonces.some(estMarqueMasque)) {
+    erreurs.push("le paquet marque des énoncés « masqué » et le compte qui applique est inconnu : le masque ne tiendrait pas");
+  }
+  return erreurs;
+}
+
+/** L'état, sur le site, d'un énoncé que le paquet marque « masqué ». publie_par vaut 0 quand la règle a publié. */
+function etatDuMasque(avant: Ligne | undefined): EtatDuMasque {
+  if (!avant) return "nouveau";
+  if (Number(avant.publie_par ?? 0) !== 0) return "regle_a_la_main";
+  return Number(avant.publique) === 1 ? "public_par_la_regle" : "jamais_decide";
 }
 
 function planifierRaretes(paquet: Paquet, etat: EtatBase, conflits: Conflit[]) {
@@ -572,6 +619,17 @@ export function planifierImport(paquet: Paquet, etat: EtatBase, options: Options
       objet_sur_le_site: b(e.objet_sur_le_site, 500, "objet_sur_le_site"),
       methode: "notion",
     };
+    // Lot I1 : absent du paquet, un champ n'entre pas dans le plan (la valeur du site est gardée).
+    for (const [champ, longueur] of CHAMPS_I1) {
+      const valeur = e[champ];
+      if (valeur !== undefined) valeurs[champ] = longueur === null ? valeur : b(valeur, longueur, champ);
+    }
+    if (e.nature_du_lien && !(NATURES_DU_LIEN as readonly string[]).includes(e.nature_du_lien)) {
+      conflitEnonce(`nature du lien « ${e.nature_du_lien} » hors des cinq valeurs (${NATURES_DU_LIEN.join(", ")}) : gardée telle quelle`);
+    }
+    if (e.publication && !estMarqueMasque(e)) {
+      conflitEnonce(`publication « ${e.publication} » : ignorée ; seule « ${PUBLICATION_MASQUE} » est admise, un paquet ne publie jamais`);
+    }
     const avant = enoncesBase.get(e.cle);
     const ignorer = ["methode"];
     // Une validation faite sur le site par Ted (statut, date, justification)
@@ -587,9 +645,20 @@ export function planifierImport(paquet: Paquet, etat: EtatBase, options: Options
       for (const c of reglage) valeurs[c] = avant[c] ?? null;
     }
     const plan = comparer(e.cle, (e.assertion ?? "").slice(0, 200), avant, valeurs, ignorer);
+    let masque: EtatDuMasque | null = null;
     if (!e.assertion) {
       conflitEnonce("sans assertion : non importé");
       plan.action = "ignore";
+    } else if (estMarqueMasque(e)) {
+      masque = etatDuMasque(avant);
+      if (masque === "regle_a_la_main") {
+        if (Number(avant!.publique) === 1) conflitEnonce("marqué « masqué » par le paquet, publié à la main sur le site : laissé public");
+      } else if (avant) {
+        plan.champs = [...plan.champs, "publication"];
+        plan.action = "remplace";
+      }
+    } else if (e.publication === null && avant && Number(avant.publique) !== 1 && avant.publie_par != null) {
+      conflitEnonce("publication vide : l'énoncé reste masqué ; seul un geste à la main le rend visible");
     }
     for (const notionId of e.documents_sources) {
       if (!notionIdsDuPaquet.has(notionId) && !docsBase.has(notionId)) {
@@ -597,8 +666,10 @@ export function planifierImport(paquet: Paquet, etat: EtatBase, options: Options
       }
     }
     for (const cle of e.entrees) if (!entreeParCle.has(cle)) conflitEnonce(`Entrée « ${cle} » absente du paquet`);
-    return { ...plan, documents: e.documents_sources, entrees: e.entrees };
+    return { ...plan, masque, documents: e.documents_sources, entrees: e.entrees };
   });
+  const masques = (etatDeLEnonce: EtatDuMasque) => enonces.filter(e => e.masque === etatDeLEnonce).length;
+  const portent = (champ: (typeof CHAMPS_I1)[number][0]) => paquet.enonces.filter(e => e[champ]).length;
 
   // Termes et lieux-périodes
   const termesBase = new Map(etat.termes.map(t => [String(t.cle), t]));
@@ -718,6 +789,14 @@ export function planifierImport(paquet: Paquet, etat: EtatBase, options: Options
       },
       documents: compter(documents),
       enonces: compter(enonces),
+      champsDesEnonces: { natureDuLien: portent("nature_du_lien"), portee: portent("portee"), referenceVerifiee: portent("reference_verifiee") },
+      masques: {
+        total: enonces.filter(e => e.masque).length,
+        nouveaux: masques("nouveau"),
+        jamaisDecides: masques("jamais_decide"),
+        publicsParLaRegle: masques("public_par_la_regle"),
+        reglesALaMain: masques("regle_a_la_main"),
+      },
       termes: compter(termes),
       lieux: compter(lieux),
       raretes: {
@@ -780,8 +859,11 @@ async function lireEtatRaretes(conn: PoolConnection, paquet: Paquet): Promise<Pi
 /** L'état de la base que lit le plan ; les tables du lot N4d seulement si le paquet porte ses sections. */
 export async function lireEtatBase(conn: PoolConnection, paquet?: Paquet): Promise<EtatBase> {
   const raretes = paquet && porteDesRaretes(paquet) ? await lireEtatRaretes(conn, paquet) : { raretes: [], mentionsRaretes: [], moleculesConnues: [], tablesN4d: true };
+  const [colonnes] = await conn.query("SHOW COLUMNS FROM enonces");
+  const noms = new Set((colonnes as Ligne[]).map(c => String(c.Field)));
   return {
     ...raretes,
+    colonnesI1: CHAMPS_I1.every(([c]) => noms.has(c)),
     fiches: (await lignes(conn, "SELECT id, doi, title FROM bibliography_entries")) as Fiche[],
     entreesNotion: await lignes(conn, "SELECT * FROM entrees_notion"),
     documents: await lignes(conn, "SELECT * FROM documents_travail"),
@@ -841,6 +923,8 @@ function resumerPlan(plan: PlanImport) {
       action: e.action,
       champs: e.champs,
     })),
+    /** Lot I1 : publics par la règle, ils ne le seront plus après cet import. */
+    publicsMasques: plan.enonces.filter(e => e.masque === "public_par_la_regle").map(e => ({ cle: e.cle, assertion: e.libelle })),
     termes: plan.termes.map(t => ({ cle: t.cle, titre: t.libelle, action: t.action, champs: t.champs })),
     lieux: plan.lieux.map(l => ({ cle: l.cle, nom: l.libelle, action: l.action, champs: l.champs })),
     raretes: plan.raretes.map(r => ({ rarityId: r.rarityId, nom: r.nom, action: r.action, ficheId: r.ficheId })),
@@ -875,12 +959,19 @@ export async function apercuImport(conn: PoolConnection, texte: string, options:
     format: paquet.format,
     creeLe: paquet.cree_le,
     origine: paquet.origine,
-    erreurs: [...erreurs, ...erreursDeLaBase(paquet, etat)],
+    erreurs: [...erreurs, ...erreursDeLaBase(paquet, etat, options.userId)],
     avertissements,
   };
 }
 
 // ── Application ──────────────────────────────────────────────────────────────
+
+const LIBELLE_DU_MASQUE: Record<EtatDuMasque, string> = {
+  nouveau: "nouvel énoncé",
+  jamais_decide: "jamais décidé",
+  public_par_la_regle: "public par la règle",
+  regle_a_la_main: "réglé à la main",
+};
 
 type LigneJournal = { action: string; objet: string; cle: string | null; detail: string | null };
 
@@ -953,7 +1044,7 @@ export async function appliquerImport(
   await conn.beginTransaction();
   try {
     const etat = await lireEtatBase(conn, paquet);
-    const erreursBase = erreursDeLaBase(paquet, etat);
+    const erreursBase = erreursDeLaBase(paquet, etat, options.userId);
     if (erreursBase.length) throw new PaquetIllisible(`Paquet refusé : ${erreursBase.join(" ; ")}`);
     const plan = planifierImport(paquet, etat, { userId: options.userId });
     const importId = await inserer(conn, "sources_imports", {
@@ -1042,16 +1133,28 @@ export async function appliquerImport(
     const enonceParCle = new Map<string, number>();
     const [enoncesExistants] = await conn.query("SELECT id, cle FROM enonces");
     for (const e of enoncesExistants as Ligne[]) enonceParCle.set(String(e.cle), Number(e.id));
+    /** Lot I1 : non public, au nom du compte qui applique. La condition redit l'état lu : un geste à la main fait entre-temps l'emporte. */
+    const masquer = async (id: number, e: PlanEnonce) => {
+      const [r] = await conn.query<ResultSetHeader>(
+        "UPDATE enonces SET publique = 0, publie_le = CURRENT_TIMESTAMP, publie_par = ? WHERE id = ? AND (publie_par IS NULL OR publie_par = 0)",
+        [options.userId, id]
+      );
+      if (r.affectedRows) noter("masque", "enonce", e.cle, `masqué par le paquet (compte ${options.userId}) ; avant : ${LIBELLE_DU_MASQUE[e.masque!]}`);
+      else noter("conflit", "enonce", e.cle, "réglé à la main pendant l'import : non masqué");
+    };
     for (const e of plan.enonces) {
       if (e.action === "cree") {
-        enonceParCle.set(e.cle, await inserer(conn, "enonces", { ...e.valeurs, cle: e.cle, import_id: importId }));
+        const id = await inserer(conn, "enonces", { ...e.valeurs, cle: e.cle, import_id: importId });
+        enonceParCle.set(e.cle, id);
         noter("cree", "enonce", e.cle, e.libelle);
+        if (e.masque) await masquer(id, e);
       } else if (e.action === "remplace" && e.avant) {
         const id = Number(e.avant.id);
         await archiverLigne(conn, "enonces", id, `import : ${e.champs.join(", ")}`, origine, importId, e.cle);
         const { methode: _methode, ...valeurs } = e.valeurs;
         await mettreAJour(conn, "enonces", id, { ...valeurs, import_id: importId });
         noter("remplace", "enonce", e.cle, e.champs.join(", "));
+        if (e.masque && e.masque !== "regle_a_la_main") await masquer(id, e);
       } else if (e.action === "ignore") {
         noter("ignore", "enonce", e.cle, "sans assertion");
       }
