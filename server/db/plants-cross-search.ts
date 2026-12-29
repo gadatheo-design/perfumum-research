@@ -279,6 +279,7 @@ import { getMoleculeById, getMoleculeRawMaterials, getMoleculeOrigins, getMolecu
 import { getMoleculeIfraRestrictions } from './ifra';
 
 import { ENV } from '../_core/env';
+import { porteUnDe, REQUETE_MAX } from '../../shared/comparerLesMots';
 import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiveTerm, getDictionaryStats } from '../../shared/olfactiveSynonyms';
 
 /** `masquees` : plantes à retirer, avec leurs relations (lot N3d, C10), pour une lecture publique. */
@@ -357,16 +358,8 @@ export async function crossSearch(filters: CrossSearchFilters, masquees: Set<num
 
   // Recherche textuelle enrichie avec synonymes olfactifs
   if (filters.searchQuery) {
-    const originalQuery = filters.searchQuery.toLowerCase();
-    // Expansion de la requête avec synonymes olfactifs
-    const expandedTerms = expandSearchQuery(filters.searchQuery).map(t => t.toLowerCase());
-    
-    // Fonction helper pour vérifier si un texte contient l'un des termes enrichis
-    const matchesEnrichedQuery = (text: string | null | undefined): boolean => {
-      if (!text) return false;
-      const lowerText = text.toLowerCase();
-      return expandedTerms.some(term => lowerText.includes(term));
-    };
+    // Expansion de la requête avec synonymes olfactifs ; des mots, pas des suites de lettres (lot L0)
+    const matchesEnrichedQuery = porteUnDe(expandSearchQuery(filters.searchQuery.trim().slice(0, REQUETE_MAX)));
     
     filteredTerroirs = filteredTerroirs.filter(t => 
       matchesEnrichedQuery(t.name) ||
