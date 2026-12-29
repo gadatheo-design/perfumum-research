@@ -667,6 +667,25 @@ Défilement de côté à 390 px, avant l'étape 7 → après le point e → apr�
 
 **Deux mesures en hausse sur téléphone, que je signale.** Les boutons dont le texte dépasse : 178 sur 69 pages, contre 146 sur 59 après le point e et 171 sur 64 avant l'étape 7 ; ce sont pour l'essentiel des onglets en grille serrée, dont le libellé est plus large que la case (sur `/plantes/1`, des cases de 50 px pour « États botaniques »), et ils se voient maintenant qu'ils ne sont plus cachés. Les boutons de moins de 44 px : 87 contre 83, quatre de plus sur `/reseau-molecules-plantes` ; je n'ai pas cherché lesquels.
 
+### Retouche du 29.12 : le menu du téléphone s'arrêtait en route
+
+Demandée par Ted le 29.12. Pull request à part, en brouillon : « Lot E — retouche : le menu du téléphone finit sa course ». Aucune migration, aucune donnée touchée.
+
+**Le défaut.** Le panneau du menu entre en glissant depuis la droite. Un appui dessus avant la fin du glissement l'arrêtait pour de bon : il restait décalé, une partie hors de l'écran, jusqu'à sa fermeture. Trouvé en cherchant pourquoi `server/lexique-garde-fou.test.ts` (« au menu du téléphone (380 px) ») échouait une fois sur deux sur un même commit de la pull request #53 : ce test appuyait parfois avant la fin.
+
+**La cause.** Le panneau est à la fois animé et déplaçable au doigt. À chaque appui, framer-motion arrête l'animation en cours pour laisser prendre l'élément, et ne la relance pas s'il n'est pas tiré.
+
+| Commit | Ce qu'il fait |
+|---|---|
+| `fddc70c` | Le garde-fou appuie sur une rubrique pendant que le panneau glisse, et attend qu'il arrive à sa place. Échoue avant la correction (décalage relevé : 164 px). Un cas de plus, vert avant comme après : tiré un peu, le panneau revient ; tiré loin, il se ferme. |
+| `ad1cb92` | `dragSnapToOrigin` sur le panneau (`MobileMenu.tsx`) : l'appui met le glissement en pause, le doigt levé le relance. |
+
+**Vérifié ici.** Types et construction sans erreur. Les trois cas nouveaux : 2 échecs sur 3 avant la correction, 3 sur 3 après, deux fois de suite. Suites complètes : en cours au moment de ce commit.
+
+**Non vérifié :** sur un vrai téléphone ; les appuis du test sont simulés dans Chromium.
+
+**Relevé, non corrigé.** `client/src/components/GuidedNavigation.tsx` (la barre des visites guidées) est construite de la même façon, animée et déplaçable : le même arrêt y est probable. Non essayé.
+
 ## Les six composants qu'aucune adresse n'atteint
 
 Le brief en compte sept. `GenerateurFormules` est de nouveau servi depuis le lot E0 (`/outils/generateur-formules`). Les fichiers des six autres restent en place.
