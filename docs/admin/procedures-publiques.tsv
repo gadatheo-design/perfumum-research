@@ -423,6 +423,10 @@ leafEconomies.list	publique	les deux	/san-andres	/admin/liaisons/h2-plantes-mena
 leafEconomies.search	publique	aucune					réponse lue	publique
 leafEconomies.withAnalysis	publique	aucune					réponse lue	publique
 leafEconomies.withoutAnalysis	publique	aucune					réponse lue	publique
+lexique.chercher	publique	publiques	/mots				réponse lue	publique
+lexique.deLObjet	publique	publiques	/plantes/:id				réponse lue	publique
+lexique.lire	publique	publiques	/mots /mots/:cle				ligne introuvable	publique
+lexique.liste	publique	publiques	/mots				réponse lue	publique
 linkingCoverage.getPlantMoleculeAuditStats	publique	les deux	/graphe-plante-molecule /graphe-terroir-plante-molecule /vue-connexions	/admin/audits/plantes-molecules /admin/liaisons/objectif-couverture			réponse lue	publique
 linkingCoverage.getStats	admin	admin		/admin/liaisons /admin/liaisons/objectif-couverture			non mesurée (réservée)	réservée
 linkingCoverage.previewAutoLink	admin	admin		/admin/liaisons			non mesurée (réservée)	réservée
@@ -935,7 +939,7 @@ system.health	publique	aucune					réponse lue	publique
 system.metrics	admin	aucune					non mesurée (réservée)	réservée
 system.metricsDetailed	admin	aucune					non mesurée (réservée)	réservée
 system.openAlex	admin	admin		/admin/services			non mesurée (réservée)	réservée
-system.services	publique	les deux	/bibliographie /matieres-premieres/:id/dossier /molecules/:id /plantes/:id	/admin/ai-batch-enrich /admin/ai-batch-enrich-molecules /admin/ai-classification /admin/ai-classification-batch /admin/bibliographic-enrichment /admin/bibliographie/pilote /admin/contributions/ajouter /admin/services /admin/terroirs-geocode /admin/variety-images			réponse lue	publique
+system.services	publique	les deux	/bibliographie /matieres-premieres/:id/dossier /molecules/:id /mots /mots/:cle /plantes/:id	/admin/ai-batch-enrich /admin/ai-batch-enrich-molecules /admin/ai-classification /admin/ai-classification-batch /admin/bibliographic-enrichment /admin/bibliographie/pilote /admin/contributions/ajouter /admin/services /admin/terroirs-geocode /admin/variety-images			réponse lue	publique
 tabacs.getById	publique	publiques	/tabac/:id		internal_notes		réponse lue	exception listée
 tabacs.getSuggestions	publique	publiques	/laboratoire/recettes		internal_notes		réponse lue	exception listée
 tabacs.getWithMolecules	publique	publiques	/tabac/:id				réponse lue	publique

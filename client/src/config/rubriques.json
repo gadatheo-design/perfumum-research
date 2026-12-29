@@ -140,6 +140,7 @@
         {"adresse":"/patrimoine-et-conservation","titre":"Patrimoine et conservation","niveau":"sources","sort":"menu"},
         {"adresse":"/cigarettes-historiques","titre":"Cigarettes historiques","niveau":"approfondissement","sort":"menu"},
         {"adresse":"/molecules-disparues","titre":"Molécules disparues et interdites","niveau":"approfondissement","sort":"menu"},
+        {"adresse":"/mots","titre":"Les mots de l'odeur","niveau":"découverte","sort":"menu"},
         {"adresse":"/odeurs-situees","titre":"Odeurs situées","niveau":"découverte","sort":"menu"},
         {"adresse":"/osmotheque","titre":"Osmothèque","niveau":"approfondissement","sort":"menu"}
       ]

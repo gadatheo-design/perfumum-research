@@ -1,0 +1,2328 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix frac: <http://www.w3.org/ns/lemon/frac#> .
+@prefix lime: <http://www.w3.org/ns/lemon/lime#> .
+@prefix ontolex: <http://www.w3.org/ns/lemon/ontolex#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix vartrans: <http://www.w3.org/ns/lemon/vartrans#> .
+
+<urn:perfumum:chose:boswellia> skos:closeMatch <http://www.wikidata.org/entity/Q133964>,
+        <https://www.gbif.org/species/8330171> ;
+    skos:prefLabel "Boswellia (arbres à encens)"@fr .
+
+<urn:perfumum:corpus:mots> a dcat:Dataset ;
+    dct:bibliographicCitation "PERFUMUM, Naviguer par les mots, 2026, https://github.com/gadatheo-design/perfumum-research, CC BY-SA 4.0" ;
+    dct:creator "PERFUMUM" ;
+    dct:license <https://creativecommons.org/licenses/by-sa/4.0/> ;
+    dct:rights "Sous cette licence : Les gloses françaises (sens, notes, mises en garde), les traductions des passages, le classement par facettes et les liens entre les mots. Hors de cette licence : Les définitions et les passages cités, les données reprises d'une source : chacun garde la licence de sa source, écrite avec elle. Le code de la page."@fr ;
+    dct:title "Naviguer par les mots"@fr .
+
+<urn:perfumum:lien:1> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:wikt> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:prefLabel "même graphie, autre langue"@fr ;
+    vartrans:source <urn:perfumum:mot:chenxiang> ;
+    vartrans:target <urn:perfumum:mot:jinko> .
+
+<urn:perfumum:lien:10> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:romaskiewicz> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:note "le lait ; VIIIe siècle"@fr ;
+    skos:prefLabel "reflète"@fr ;
+    vartrans:source <urn:perfumum:mot:ruxiang> ;
+    vartrans:target <urn:perfumum:mot:luban> .
+
+<urn:perfumum:lien:11> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:shenkuo> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:note "autre explication du même caractère"@fr ;
+    skos:prefLabel "s'explique aussi par"@fr ;
+    skos:scopeNote "(forme) mamelon 乳頭"@fr ;
+    vartrans:source <urn:perfumum:mot:ruxiang> .
+
+<urn:perfumum:lien:12> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:romaskiewicz> ;
+    skos:editorialNote "contesté"@fr ;
+    skos:prefLabel "transcription de"@fr ;
+    skos:scopeNote "(sanskrit) kundurūka"@fr ;
+    vartrans:source <urn:perfumum:mot:xunluxiang> .
+
+<urn:perfumum:lien:13> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:shenkuo> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:prefLabel "même matière que"@fr ;
+    vartrans:source <urn:perfumum:mot:xunluxiang> ;
+    vartrans:target <urn:perfumum:mot:ruxiang> .
+
+<urn:perfumum:lien:14> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:eda> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:note "AGROVOC : oliban ; Égypte : romarin"@fr ;
+    skos:prefLabel "libellé en conflit avec"@fr ;
+    vartrans:source <urn:perfumum:mot:hasaluban> ;
+    vartrans:target <urn:perfumum:mot:luban> .
+
+<urn:perfumum:lien:15> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:wikt> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:prefLabel "emprunté à"@fr ;
+    vartrans:source <urn:perfumum:mot:buhur> ;
+    vartrans:target <urn:perfumum:mot:bakhur> .
+
+<urn:perfumum:lien:16> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:wikt> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:prefLabel "dérive de"@fr ;
+    vartrans:source <urn:perfumum:mot:buhurlamak> ;
+    vartrans:target <urn:perfumum:mot:bakhur> .
+
+<urn:perfumum:lien:17> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:wikt> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:prefLabel "dérive de"@fr ;
+    vartrans:source <urn:perfumum:mot:buhurdan> ;
+    vartrans:target <urn:perfumum:mot:bakhur> .
+
+<urn:perfumum:lien:18> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:wikt> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:prefLabel "dérive de"@fr ;
+    vartrans:source <urn:perfumum:mot:buhurcu> ;
+    vartrans:target <urn:perfumum:mot:bakhur> .
+
+<urn:perfumum:lien:19> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:tlfi> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:prefLabel "dérive de"@fr ;
+    vartrans:source <urn:perfumum:mot:parfum> ;
+    vartrans:target <urn:perfumum:mot:parfumer> .
+
+<urn:perfumum:lien:2> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:munhwajae> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:note "熏籠 lu hunrong en coréen"@fr ;
+    skos:prefLabel "même graphie, autre langue"@fr ;
+    vartrans:source <urn:perfumum:mot:xunlong> ;
+    vartrans:target <urn:perfumum:mot:hunrong> .
+
+<urn:perfumum:lien:20> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:iranica> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:prefLabel "même plante que"@fr ;
+    vartrans:source <urn:perfumum:mot:esfand> ;
+    vartrans:target <urn:perfumum:mot:harmal> .
+
+<urn:perfumum:lien:21> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:akhmetova> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:note "p. 47"@fr ;
+    skos:prefLabel "même plante que"@fr ;
+    vartrans:source <urn:perfumum:mot:adyraspan> ;
+    vartrans:target <urn:perfumum:mot:isiriq> .
+
+<urn:perfumum:lien:22> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:akhmetova> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:note "p. 47"@fr ;
+    skos:prefLabel "même plante que"@fr ;
+    vartrans:source <urn:perfumum:mot:adyraspan> ;
+    vartrans:target <urn:perfumum:mot:uzerlik> .
+
+<urn:perfumum:lien:23> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:allambergenov> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:prefLabel "employé avec"@fr ;
+    vartrans:source <urn:perfumum:mot:tutatish> ;
+    vartrans:target <urn:perfumum:mot:isiriq> .
+
+<urn:perfumum:lien:24> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:akhmetova> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:note "p. 48 : адыраспанмен аластау"@fr ;
+    skos:prefLabel "employé avec"@fr ;
+    vartrans:source <urn:perfumum:mot:adyraspan> ;
+    vartrans:target <urn:perfumum:mot:alastau> .
+
+<urn:perfumum:lien:25> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:akhmetova> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:note "p. 51 : réponses « concert », « théâtre »"@fr ;
+    skos:prefLabel "confondu, par le son, avec"@fr ;
+    skos:scopeNote "(théâtre comique) Алдараспан"@fr ;
+    vartrans:source <urn:perfumum:mot:adyraspan> .
+
+<urn:perfumum:lien:26> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:ro> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:note "traduction historique : Xuanzang, VIIe siècle"@fr ;
+    skos:prefLabel "traduit par"@fr ;
+    vartrans:source <urn:perfumum:mot:vasana> ;
+    vartrans:target <urn:perfumum:mot:xunxi> .
+
+<urn:perfumum:lien:27> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:mw> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:note "trois racines selon Monier-Williams"@fr ;
+    skos:prefLabel "même forme, autre mot"@fr ;
+    vartrans:source <urn:perfumum:mot:vasa1> ;
+    vartrans:target <urn:perfumum:mot:vasa2> .
+
+<urn:perfumum:lien:28> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:mw> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:note "trois racines selon Monier-Williams"@fr ;
+    skos:prefLabel "même forme, autre mot"@fr ;
+    vartrans:source <urn:perfumum:mot:vasa1> ;
+    vartrans:target <urn:perfumum:mot:vasa3> .
+
+<urn:perfumum:lien:29> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:mw> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:prefLabel "dérive de"@fr ;
+    vartrans:source <urn:perfumum:mot:vasita> ;
+    vartrans:target <urn:perfumum:mot:vas> .
+
+<urn:perfumum:lien:3> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:mwebster> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:note "probable, selon Merriam-Webster"@fr ;
+    skos:prefLabel "emprunté à"@fr ;
+    skos:scopeNote "(tamoul) akil"@fr ;
+    vartrans:source <urn:perfumum:mot:aguru> .
+
+<urn:perfumum:lien:30> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:mw> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:prefLabel "dérive de"@fr ;
+    vartrans:source <urn:perfumum:mot:vasa1> ;
+    vartrans:target <urn:perfumum:mot:vas> .
+
+<urn:perfumum:lien:31> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:mw> ;
+    skos:editorialNote "rapprochement"@fr ;
+    skos:note "parfumé ; influencé. Deux dictionnaires, aucune parenté affirmée"@fr ;
+    skos:prefLabel "mêmes deux sens que"@fr ;
+    vartrans:source <urn:perfumum:mot:xun> ;
+    vartrans:target <urn:perfumum:mot:vasita> .
+
+<urn:perfumum:lien:32> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:tlfi> ;
+    skos:editorialNote "rapprochement"@fr ;
+    skos:note "fumer, puis parfumer, puis l'odeur. Aucune parenté affirmée"@fr ;
+    skos:prefLabel "même chemin que"@fr ;
+    vartrans:source <urn:perfumum:mot:xun> ;
+    vartrans:target <urn:perfumum:mot:parfumer> .
+
+<urn:perfumum:lien:33> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:t1666> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:prefLabel "composé avec"@fr ;
+    vartrans:source <urn:perfumum:mot:xunxi> ;
+    vartrans:target <urn:perfumum:mot:xun> .
+
+<urn:perfumum:lien:34> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:majid> ;
+    skos:editorialNote "rapprochement"@fr ;
+    skos:note "poisson et viande ; aucune parenté affirmée"@fr ;
+    skos:prefLabel "emplois voisins de"@fr ;
+    vartrans:source <urn:perfumum:mot:xing> ;
+    vartrans:target <urn:perfumum:mot:pleng> .
+
+<urn:perfumum:lien:35> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:clics> ;
+    skos:editorialNote "rapprochement"@fr ;
+    skos:note "sentir et embrasser ; aucune parenté affirmée"@fr ;
+    skos:prefLabel "réunit, comme"@fr ;
+    skos:scopeNote "(hawaïen) honi"@fr ;
+    vartrans:source <urn:perfumum:mot:xiang> .
+
+<urn:perfumum:lien:36> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:moedict> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:prefLabel "composé avec"@fr ;
+    vartrans:source <urn:perfumum:mot:ruxiang> ;
+    vartrans:target <urn:perfumum:mot:xiang> .
+
+<urn:perfumum:lien:37> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:moedict> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:prefLabel "composé avec"@fr ;
+    vartrans:source <urn:perfumum:mot:chenxiang> ;
+    vartrans:target <urn:perfumum:mot:xiang> .
+
+<urn:perfumum:lien:38> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:majid> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:note "piquant ; bon à manger"@fr ;
+    skos:prefLabel "à une voyelle près de"@fr ;
+    vartrans:source <urn:perfumum:mot:cnges> ;
+    vartrans:target <urn:perfumum:mot:cnges2> .
+
+<urn:perfumum:lien:39> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:whp> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:note "deux entrées chez Karttunen, p. 6 et p. 8 ; la graphie coloniale les rapproche"@fr ;
+    skos:prefLabel "à ne pas confondre avec"@fr ;
+    vartrans:source <urn:perfumum:mot:ahhuiac> ;
+    vartrans:target <urn:perfumum:mot:ahuiya> .
+
+<urn:perfumum:lien:4> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:collins> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:note "aguila (malayalam agil) pris pour águia, l'aigle ; 1510–1520"@fr ;
+    skos:prefLabel "traduit, par confusion, de"@fr ;
+    skos:scopeNote "(portugais) pão d'aguila"@fr ;
+    vartrans:source <urn:perfumum:mot:eaglewood> .
+
+<urn:perfumum:lien:40> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:han2019> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:note "vendue sous le même nom (Chen et al. 2008) ; toxique pour les reins, cancérogène"@fr ;
+    skos:prefLabel "danger de confusion avec"@fr ;
+    skos:scopeNote "(aristoloche) Aristolochia debilis"@fr ;
+    vartrans:source <urn:perfumum:mot:muxiang> .
+
+<urn:perfumum:lien:41> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:odeuropa> ;
+    skos:editorialNote "fautif"@fr ;
+    skos:note "puis « Fabricant de larmes », « Fabbricante di lacrime »"@fr ;
+    skos:prefLabel "traduit à tort par"@fr ;
+    skos:scopeNote "(anglais) Tear maker"@fr ;
+    vartrans:source <urn:perfumum:mot:traanbok> .
+
+<urn:perfumum:lien:42> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:whp> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:prefLabel "composé avec"@fr ;
+    vartrans:source <urn:perfumum:mot:tlemaitlcopalli> ;
+    vartrans:target <urn:perfumum:mot:copalli> .
+
+<urn:perfumum:lien:43> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:whp> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:prefLabel "composé avec"@fr ;
+    vartrans:source <urn:perfumum:mot:copalxiquipilli> ;
+    vartrans:target <urn:perfumum:mot:copalli> .
+
+<urn:perfumum:lien:5> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:gbif-am> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:note "l'aigle"@fr ;
+    skos:prefLabel "même image que"@fr ;
+    vartrans:source <urn:perfumum:mot:adlerholz> ;
+    vartrans:target <urn:perfumum:mot:eaglewood> .
+
+<urn:perfumum:lien:6> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:gbif-am> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:note "l'aigle"@fr ;
+    skos:prefLabel "même image que"@fr ;
+    vartrans:source <urn:perfumum:mot:orntrad> ;
+    vartrans:target <urn:perfumum:mot:eaglewood> .
+
+<urn:perfumum:lien:7> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:odeuropa> ;
+    skos:editorialNote "constaté"@fr ;
+    skos:note "l'aigle"@fr ;
+    skos:prefLabel "même image que"@fr ;
+    vartrans:source <urn:perfumum:mot:arendshout> ;
+    vartrans:target <urn:perfumum:mot:eaglewood> .
+
+<urn:perfumum:lien:8> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:wikt> ;
+    skos:editorialNote "rapporté"@fr ;
+    skos:note "le portugais pao d'aquila, « bois d'aigle », et le latin arbor aquilae : le nom savant garde la confusion ; ce qu'en dit Lamarck n'est pas vérifié"@fr ;
+    skos:prefLabel "même origine que"@fr ;
+    skos:scopeNote "(nom scientifique) Aquilaria Lam. 1783"@fr ;
+    vartrans:source <urn:perfumum:mot:eaglewood> .
+
+<urn:perfumum:lien:9> a vartrans:LexicalRelation ;
+    dct:source <urn:perfumum:source:mw> ;
+    skos:editorialNote "rapprochement"@fr ;
+    skos:note "« qui coule » et « non lourd » pour le même arbre. Les deux peuvent être vrais : le bois sain est léger, le bois résineux coule (hypothèse)"@fr ;
+    skos:prefLabel "image contraire de"@fr ;
+    vartrans:source <urn:perfumum:mot:chenxiang> ;
+    vartrans:target <urn:perfumum:mot:aguru> .
+
+<urn:perfumum:mot:chimhyang> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Translittération : règle, non donnée par la source."@fr ;
+    lime:language "ko" ;
+    ontolex:canonicalForm <urn:perfumum:forme:chimhyang> ;
+    ontolex:sense <urn:perfumum:sens:chimhyang-1> .
+
+<urn:perfumum:mot:chou> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    frac:attestation <urn:perfumum:passage:5> ;
+    lime:language "zh" ;
+    ontolex:canonicalForm <urn:perfumum:forme:chou> ;
+    ontolex:sense <urn:perfumum:sens:chou-1>,
+        <urn:perfumum:sens:chou-2>,
+        <urn:perfumum:sens:chou-3> .
+
+<urn:perfumum:mot:empyreumatique> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "fr" ;
+    ontolex:canonicalForm <urn:perfumum:forme:empyreumatique> ;
+    ontolex:sense <urn:perfumum:sens:empyreumatique-1> .
+
+<urn:perfumum:mot:encens> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "La matière porte le nom de ce qu'on lui a fait : brûlée."@fr ;
+    lime:language "fr" ;
+    ontolex:canonicalForm <urn:perfumum:forme:encens> ;
+    ontolex:sense <urn:perfumum:sens:encens-1>,
+        <urn:perfumum:sens:encens-2> .
+
+<urn:perfumum:mot:frankincense> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "en" ;
+    ontolex:canonicalForm <urn:perfumum:forme:frankincense> ;
+    ontolex:sense <urn:perfumum:sens:frankincense-1> .
+
+<urn:perfumum:mot:gaharu> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Langue absente dans GBIF ; malais et indonésien."@fr ;
+    lime:language "ms" ;
+    ontolex:canonicalForm <urn:perfumum:forme:gaharu> ;
+    ontolex:sense <urn:perfumum:sens:gaharu-1> .
+
+<urn:perfumum:mot:harmala-ru> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "ru" ;
+    ontolex:canonicalForm <urn:perfumum:forme:harmala-ru> ;
+    ontolex:sense <urn:perfumum:sens:harmala-ru-1> .
+
+<urn:perfumum:mot:hunui> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    frac:attestation <urn:perfumum:passage:12> ;
+    lime:language "ko" ;
+    ontolex:canonicalForm <urn:perfumum:forme:hunui> ;
+    ontolex:otherForm <urn:perfumum:forme:hunui-1> ;
+    ontolex:sense <urn:perfumum:sens:hunui-1> .
+
+<urn:perfumum:mot:jiao> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "zh" ;
+    ontolex:canonicalForm <urn:perfumum:forme:jiao> ;
+    ontolex:sense <urn:perfumum:sens:jiao-1>,
+        <urn:perfumum:sens:jiao-2>,
+        <urn:perfumum:sens:jiao-3>,
+        <urn:perfumum:sens:jiao-4> .
+
+<urn:perfumum:mot:kritsanaa> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Romanisation seule : l'écriture thaïe manque à la source."@fr ;
+    lime:language "th" ;
+    ontolex:canonicalForm <urn:perfumum:forme:kritsanaa> ;
+    ontolex:sense <urn:perfumum:sens:kritsanaa-1> .
+
+<urn:perfumum:mot:ladan> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "ru" ;
+    ontolex:canonicalForm <urn:perfumum:forme:ladan> ;
+    ontolex:sense <urn:perfumum:sens:ladan-1> .
+
+<urn:perfumum:mot:luotuopeng> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "zh" ;
+    ontolex:canonicalForm <urn:perfumum:forme:luotuopeng> ;
+    ontolex:otherForm <urn:perfumum:forme:luotuopeng-1> ;
+    ontolex:sense <urn:perfumum:sens:luotuopeng-1> .
+
+<urn:perfumum:mot:oliban-fr> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "fr" ;
+    ontolex:canonicalForm <urn:perfumum:forme:oliban-fr> ;
+    ontolex:sense <urn:perfumum:sens:oliban-fr-1> .
+
+<urn:perfumum:mot:ruesyrie> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "fr" ;
+    ontolex:canonicalForm <urn:perfumum:forme:ruesyrie> ;
+    ontolex:otherForm <urn:perfumum:forme:ruesyrie-1>,
+        <urn:perfumum:forme:ruesyrie-2> ;
+    ontolex:sense <urn:perfumum:sens:ruesyrie-1> .
+
+<urn:perfumum:mot:shan> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    frac:attestation <urn:perfumum:passage:7> ;
+    lime:language "zh" ;
+    ontolex:canonicalForm <urn:perfumum:forme:shan> ;
+    ontolex:sense <urn:perfumum:sens:shan-1> .
+
+<urn:perfumum:mot:spand-hy> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "hy" ;
+    ontolex:canonicalForm <urn:perfumum:forme:spand-hy> ;
+    ontolex:sense <urn:perfumum:sens:spand-hy-1> .
+
+<urn:perfumum:mot:tramhuong> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "vi" ;
+    ontolex:canonicalForm <urn:perfumum:forme:tramhuong> ;
+    ontolex:sense <urn:perfumum:sens:tramhuong-1> .
+
+<urn:perfumum:mot:ud> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Sans voyelles, la même graphie se lit aussi ʕawd : retour, chameau de selle ; cheval à Alger et au Maroc."@fr ;
+    lime:language "ar" ;
+    ontolex:canonicalForm <urn:perfumum:forme:ud> ;
+    ontolex:otherForm <urn:perfumum:forme:ud-1>,
+        <urn:perfumum:forme:ud-2> ;
+    ontolex:sense <urn:perfumum:sens:ud-1>,
+        <urn:perfumum:sens:ud-2>,
+        <urn:perfumum:sens:ud-3>,
+        <urn:perfumum:sens:ud-4>,
+        <urn:perfumum:sens:ud-5>,
+        <urn:perfumum:sens:ud-6> .
+
+<urn:perfumum:mot:ud-fa> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "fa" ;
+    ontolex:canonicalForm <urn:perfumum:forme:ud-fa> ;
+    ontolex:sense <urn:perfumum:sens:ud-fa-1>,
+        <urn:perfumum:sens:ud-fa-2> .
+
+<urn:perfumum:mot:umkhii> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "« Herbe puante commune » : glose à vérifier par un locuteur."@fr ;
+    lime:language "mn" ;
+    ontolex:canonicalForm <urn:perfumum:forme:umkhii> ;
+    ontolex:sense <urn:perfumum:sens:umkhii-1> .
+
+<urn:perfumum:mot:vasayoga> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Devanagari restituée d'après la clé SLP1."@fr ;
+    lime:language "sa" ;
+    ontolex:canonicalForm <urn:perfumum:forme:vasayoga> ;
+    ontolex:sense <urn:perfumum:sens:vasayoga-1> .
+
+<urn:perfumum:mot:weihrauch> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "de" ;
+    ontolex:canonicalForm <urn:perfumum:forme:weihrauch> ;
+    ontolex:sense <urn:perfumum:sens:weihrauch-1>,
+        <urn:perfumum:sens:weihrauch-2> .
+
+<urn:perfumum:chose:copal> skos:closeMatch <http://www.wikidata.org/entity/Q8253732>,
+        <https://www.gbif.org/species/7286788> ;
+    skos:prefLabel "Copal, résines de Bursera et de Protium"@fr .
+
+<urn:perfumum:chose:costus> skos:closeMatch <http://www.wikidata.org/entity/Q1661525>,
+        <https://www.gbif.org/species/5404129> ;
+    skos:prefLabel "Costus, racine de Saussurea costus"@fr .
+
+<urn:perfumum:chose:liquidambar> skos:closeMatch <http://www.wikidata.org/entity/Q2093169>,
+        <https://www.gbif.org/species/3152825> ;
+    skos:prefLabel "Écorce pressée de Liquidambar"@fr .
+
+<urn:perfumum:chose:mastic> skos:closeMatch <http://www.wikidata.org/entity/Q159812>,
+        <https://www.gbif.org/species/3190583> ;
+    skos:prefLabel "Mastic, résine de Pistacia lentiscus"@fr .
+
+<urn:perfumum:chose:romarin> skos:closeMatch <http://www.wikidata.org/entity/Q122679>,
+        <https://www.gbif.org/species/2926634> ;
+    skos:prefLabel "Romarin"@fr .
+
+<urn:perfumum:facette:temps> a skos:Concept ;
+    skos:prefLabel "temps"@fr .
+
+<urn:perfumum:forme:adlerholz> a ontolex:Form ;
+    ontolex:writtenRep "Adlerholz"@de-Latn .
+
+<urn:perfumum:forme:adyraspan> a ontolex:Form ;
+    ontolex:writtenRep "адыраспан"@kk-Cyrl,
+        "adyraspan"@kk-Latn .
+
+<urn:perfumum:forme:adyraspan-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    skos:note "nom complet"@fr ;
+    ontolex:writtenRep "Кәдімгі адыраспан"@kk-Cyrl .
+
+<urn:perfumum:forme:adyraspan-2> a ontolex:Form ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    skos:note "forme donnée comme russe"@fr ;
+    ontolex:writtenRep "адраспан"@kk-Cyrl .
+
+<urn:perfumum:forme:aguru> a ontolex:Form ;
+    ontolex:writtenRep "अगुरु"@sa-Deva,
+        "aguru"@sa-Latn .
+
+<urn:perfumum:forme:ahhuiac> a ontolex:Form ;
+    ontolex:writtenRep "ahuiac"@nci-Latn .
+
+<urn:perfumum:forme:ahhuiac-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:whp> ;
+    skos:note "graphie de Molina"@fr ;
+    ontolex:writtenRep "auiac"@nci-Latn .
+
+<urn:perfumum:forme:ahhuiac-2> a ontolex:Form ;
+    dct:source <urn:perfumum:source:whp> ;
+    skos:note "graphie de Karttunen"@fr ;
+    ontolex:writtenRep "ahhuiāc"@nci-Latn .
+
+<urn:perfumum:forme:ahuiya> a ontolex:Form ;
+    ontolex:writtenRep "ahuiya"@nci-Latn .
+
+<urn:perfumum:forme:ahuiya-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:whp> ;
+    skos:note "graphie avec la voyelle longue"@fr ;
+    ontolex:writtenRep "āhuiya"@nci-Latn .
+
+<urn:perfumum:forme:alastau> a ontolex:Form ;
+    ontolex:writtenRep "аластау"@kk-Cyrl,
+        "alastau"@kk-Latn .
+
+<urn:perfumum:forme:arendshout> a ontolex:Form ;
+    ontolex:writtenRep "Arendshout"@nl-Latn .
+
+<urn:perfumum:forme:bakhur> a ontolex:Form ;
+    ontolex:writtenRep "بَخُور"@ar-Arab,
+        "baḵūr"@ar-Latn .
+
+<urn:perfumum:forme:bakhur-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:wikt> ;
+    skos:note "sans voyelles"@fr ;
+    ontolex:writtenRep "بخور"@ar-Arab .
+
+<urn:perfumum:forme:bakhur-2> a ontolex:Form ;
+    dct:source <urn:perfumum:source:wikt> ;
+    skos:note "autre voyelle : buḵūr"@fr ;
+    ontolex:writtenRep "بُخُور"@ar-Arab .
+
+<urn:perfumum:forme:buhur> a ontolex:Form ;
+    ontolex:writtenRep "buhur"@tr-Latn .
+
+<urn:perfumum:forme:buhur-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:agrovoc> ;
+    skos:note "autre nom"@fr ;
+    ontolex:writtenRep "tütsü"@tr-Latn .
+
+<urn:perfumum:forme:buhur-2> a ontolex:Form ;
+    dct:source <urn:perfumum:source:agrovoc> ;
+    skos:note "autre nom"@fr ;
+    ontolex:writtenRep "günlük reçinesi"@tr-Latn .
+
+<urn:perfumum:forme:buhurcu> a ontolex:Form ;
+    ontolex:writtenRep "بخورجی"@ota-Arab,
+        "buhurcu"@ota-Latn .
+
+<urn:perfumum:forme:buhurdan> a ontolex:Form ;
+    ontolex:writtenRep "بخوردان"@ota-Arab,
+        "buhurdan"@ota-Latn .
+
+<urn:perfumum:forme:buhurlamak> a ontolex:Form ;
+    ontolex:writtenRep "بخورلامق"@ota-Arab,
+        "buhurlamak"@ota-Latn .
+
+<urn:perfumum:forme:chenxiang> a ontolex:Form ;
+    ontolex:writtenRep "沉香"@zh-Hant,
+        "chénxiāng"@zh-Latn .
+
+<urn:perfumum:forme:chenxiang-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:wikt> ;
+    skos:note "variante graphique"@fr ;
+    ontolex:writtenRep "沈香"@zh-Hant .
+
+<urn:perfumum:forme:chenxiang-2> a ontolex:Form ;
+    dct:source <urn:perfumum:source:moedict> ;
+    skos:note "autre nom"@fr ;
+    ontolex:writtenRep "伽南香"@zh-Hant .
+
+<urn:perfumum:forme:chenxiang-3> a ontolex:Form ;
+    dct:source <urn:perfumum:source:moedict> ;
+    skos:note "autre nom"@fr ;
+    ontolex:writtenRep "奇南香"@zh-Hant .
+
+<urn:perfumum:forme:chenxiang-4> a ontolex:Form ;
+    dct:source <urn:perfumum:source:moedict> ;
+    skos:note "autre nom"@fr ;
+    ontolex:writtenRep "蜜香"@zh-Hant .
+
+<urn:perfumum:forme:chenxiang-5> a ontolex:Form ;
+    dct:source <urn:perfumum:source:moedict> ;
+    skos:note "autre nom"@fr ;
+    ontolex:writtenRep "沉水香"@zh-Hant .
+
+<urn:perfumum:forme:chimhyang> a ontolex:Form ;
+    ontolex:writtenRep "침향"@ko-Kore,
+        "chimhyang"@ko-Latn .
+
+<urn:perfumum:forme:chou> a ontolex:Form ;
+    ontolex:writtenRep "臭"@zh-Hant,
+        "chòu / xiù"@zh-Latn .
+
+<urn:perfumum:forme:cnges> a ontolex:Form ;
+    ontolex:writtenRep "cŋɛs"@jhi-Latn .
+
+<urn:perfumum:forme:cnges2> a ontolex:Form ;
+    ontolex:writtenRep "cŋəs"@jhi-Latn .
+
+<urn:perfumum:forme:copalli> a ontolex:Form ;
+    ontolex:writtenRep "copalli"@nci-Latn .
+
+<urn:perfumum:forme:copalxiquipilli> a ontolex:Form ;
+    ontolex:writtenRep "copalxiquipilli"@nci-Latn .
+
+<urn:perfumum:forme:eaglewood> a ontolex:Form ;
+    ontolex:writtenRep "eaglewood"@en-Latn .
+
+<urn:perfumum:forme:eaglewood-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:gbif-am> ;
+    skos:note "autre nom"@fr ;
+    ontolex:writtenRep "agarwood"@en-Latn .
+
+<urn:perfumum:forme:eaglewood-2> a ontolex:Form ;
+    dct:source <urn:perfumum:source:gbif-am> ;
+    skos:note "autre nom"@fr ;
+    ontolex:writtenRep "aloeswood"@en-Latn .
+
+<urn:perfumum:forme:eaglewood-3> a ontolex:Form ;
+    dct:source <urn:perfumum:source:gbif-am> ;
+    skos:note "autre nom"@fr ;
+    ontolex:writtenRep "lign-aloes"@en-Latn .
+
+<urn:perfumum:forme:empyreumatique> a ontolex:Form ;
+    ontolex:writtenRep "empyreumatique"@fr-Latn .
+
+<urn:perfumum:forme:encens> a ontolex:Form ;
+    ontolex:writtenRep "encens"@fr-Latn .
+
+<urn:perfumum:forme:esfand> a ontolex:Form ;
+    ontolex:writtenRep "اسپند"@fa-Arab,
+        "esfand"@fa-Latn .
+
+<urn:perfumum:forme:esfand-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:iranica> ;
+    skos:note "variante sepand, graphie persane restituée"@fr ;
+    ontolex:writtenRep "سپند"@fa-Arab .
+
+<urn:perfumum:forme:esfand-2> a ontolex:Form ;
+    dct:source <urn:perfumum:source:iranica> ;
+    skos:note "variante, telle que la source l'écrit"@fr ;
+    ontolex:writtenRep "sepand"@fa-Latn .
+
+<urn:perfumum:forme:esfand-3> a ontolex:Form ;
+    dct:source <urn:perfumum:source:iranica> ;
+    skos:note "variante, telle que la source l'écrit"@fr ;
+    ontolex:writtenRep "aspand"@fa-Latn .
+
+<urn:perfumum:forme:frankincense> a ontolex:Form ;
+    ontolex:writtenRep "frankincense"@en-Latn .
+
+<urn:perfumum:forme:gaharu> a ontolex:Form ;
+    ontolex:writtenRep "gaharu"@ms-Latn .
+
+<urn:perfumum:forme:harmal> a ontolex:Form ;
+    ontolex:writtenRep "حَرْمَل"@ar-Arab,
+        "ḥarmal"@ar-Latn .
+
+<urn:perfumum:forme:harmal-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    skos:note "sans voyelles"@fr ;
+    ontolex:writtenRep "حرمل"@ar-Arab .
+
+<urn:perfumum:forme:harmal-2> a ontolex:Form ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    skos:note "romanisation courante"@fr ;
+    ontolex:writtenRep "harmal"@ar-Latn .
+
+<urn:perfumum:forme:harmala-ru> a ontolex:Form ;
+    ontolex:writtenRep "Гармала обыкновенная"@ru-Cyrl .
+
+<urn:perfumum:forme:hasaluban> a ontolex:Form ;
+    ontolex:writtenRep "حصى لبان"@ar-Arab,
+        "ḥaṣā lubān"@ar-Latn .
+
+<urn:perfumum:forme:hunrong> a ontolex:Form ;
+    ontolex:writtenRep "훈롱"@ko-Kore .
+
+<urn:perfumum:forme:hunrong-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:munhwajae> ;
+    skos:note "graphie en sinogrammes"@fr ;
+    ontolex:writtenRep "熏籠"@ko-Hant .
+
+<urn:perfumum:forme:hunui> a ontolex:Form ;
+    ontolex:writtenRep "훈의"@ko-Kore .
+
+<urn:perfumum:forme:hunui-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:munhwajae> ;
+    skos:note "graphie en sinogrammes"@fr ;
+    ontolex:writtenRep "熏衣"@ko-Hant .
+
+<urn:perfumum:forme:isiriq> a ontolex:Form ;
+    ontolex:writtenRep "isiriq"@uz-Latn .
+
+<urn:perfumum:forme:isiriq-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:akhmetova> ;
+    skos:note "graphie kazakhe du mot ouzbek"@fr ;
+    ontolex:writtenRep "ысырық"@uz-Cyrl .
+
+<urn:perfumum:forme:jiao> a ontolex:Form ;
+    ontolex:writtenRep "焦"@zh-Hant,
+        "jiāo"@zh-Latn .
+
+<urn:perfumum:forme:jinko> a ontolex:Form ;
+    ontolex:writtenRep "沈香"@ja-Jpan,
+        "jinkō"@ja-Latn .
+
+<urn:perfumum:forme:kritsanaa> a ontolex:Form ;
+    ontolex:writtenRep "kritsanaa"@th-Latn .
+
+<urn:perfumum:forme:ladan> a ontolex:Form ;
+    ontolex:writtenRep "ладан"@ru-Cyrl,
+        "ladan"@ru-Latn .
+
+<urn:perfumum:forme:luban> a ontolex:Form ;
+    ontolex:writtenRep "لُبَان"@ar-Arab,
+        "lubān"@ar-Latn .
+
+<urn:perfumum:forme:luban-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:wikt> ;
+    skos:note "sans voyelles"@fr ;
+    ontolex:writtenRep "لبان"@ar-Arab .
+
+<urn:perfumum:forme:luotuopeng> a ontolex:Form ;
+    ontolex:writtenRep "骆驼蓬"@zh-Hans,
+        "luòtuópéng"@zh-Latn .
+
+<urn:perfumum:forme:luotuopeng-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    skos:note "forme traditionnelle"@fr ;
+    ontolex:writtenRep "駱駝蓬"@zh-Hant .
+
+<urn:perfumum:forme:muxiang> a ontolex:Form ;
+    ontolex:writtenRep "木香"@zh-Hant,
+        "mùxiāng"@zh-Latn .
+
+<urn:perfumum:forme:oliban-fr> a ontolex:Form ;
+    ontolex:writtenRep "oliban"@fr-Latn .
+
+<urn:perfumum:forme:orntrad> a ontolex:Form ;
+    ontolex:writtenRep "örnträd"@sv-Latn .
+
+<urn:perfumum:forme:parfum> a ontolex:Form ;
+    ontolex:writtenRep "parfum"@fr-Latn .
+
+<urn:perfumum:forme:parfumer> a ontolex:Form ;
+    ontolex:writtenRep "parfumer"@fr-Latn .
+
+<urn:perfumum:forme:pleng> a ontolex:Form ;
+    ontolex:writtenRep "plʔɛŋ"@jhi-Latn .
+
+<urn:perfumum:forme:ruesyrie> a ontolex:Form ;
+    ontolex:writtenRep "rue de Syrie"@fr-Latn .
+
+<urn:perfumum:forme:ruesyrie-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    skos:note "autre nom"@fr ;
+    ontolex:writtenRep "harmal"@fr-Latn .
+
+<urn:perfumum:forme:ruesyrie-2> a ontolex:Form ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    skos:note "autre nom"@fr ;
+    ontolex:writtenRep "rue sauvage"@fr-Latn .
+
+<urn:perfumum:forme:ruxiang> a ontolex:Form ;
+    ontolex:writtenRep "乳香"@zh-Hant,
+        "rǔxiāng"@zh-Latn .
+
+<urn:perfumum:forme:shan> a ontolex:Form ;
+    ontolex:writtenRep "羶"@zh-Hant,
+        "shān"@zh-Latn .
+
+<urn:perfumum:forme:spand-hy> a ontolex:Form ;
+    ontolex:writtenRep "Սպանդ սովորական"@hy-Armn .
+
+<urn:perfumum:forme:tlemaitlcopalli> a ontolex:Form ;
+    ontolex:writtenRep "in tlemaitl in copalli"@nci-Latn .
+
+<urn:perfumum:forme:traanbok> a ontolex:Form ;
+    ontolex:writtenRep "traanbok"@nl-Latn .
+
+<urn:perfumum:forme:tramhuong> a ontolex:Form ;
+    ontolex:writtenRep "trầm hương"@vi-Latn .
+
+<urn:perfumum:forme:tutatish> a ontolex:Form ;
+    ontolex:writtenRep "isiriq tutatish"@uz-Latn .
+
+<urn:perfumum:forme:ud> a ontolex:Form ;
+    ontolex:writtenRep "عُود"@ar-Arab,
+        "ʕūd"@ar-Latn .
+
+<urn:perfumum:forme:ud-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:wikt> ;
+    skos:note "sans voyelles"@fr ;
+    ontolex:writtenRep "عود"@ar-Arab .
+
+<urn:perfumum:forme:ud-2> a ontolex:Form ;
+    dct:source <urn:perfumum:source:wikt> ;
+    skos:note "romanisation courante"@fr ;
+    ontolex:writtenRep "oud"@ar-Latn .
+
+<urn:perfumum:forme:ud-fa> a ontolex:Form ;
+    ontolex:writtenRep "عود"@fa-Arab,
+        "'ud"@fa-Latn .
+
+<urn:perfumum:forme:umkhii> a ontolex:Form ;
+    ontolex:writtenRep "Эгэл өмхий-өвс"@mn-Cyrl .
+
+<urn:perfumum:forme:uzerlik> a ontolex:Form ;
+    ontolex:writtenRep "üzerlik"@tr-Latn .
+
+<urn:perfumum:forme:uzerlik-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    skos:note "forme déformée, donnée comme anglaise"@fr ;
+    ontolex:writtenRep "ozallaik"@tr-Latn .
+
+<urn:perfumum:forme:vas> a ontolex:Form ;
+    ontolex:writtenRep "वास्"@sa-Deva,
+        "vās-"@sa-Latn .
+
+<urn:perfumum:forme:vasa1> a ontolex:Form ;
+    ontolex:writtenRep "वास"@sa-Deva,
+        "vāsa (1)"@sa-Latn .
+
+<urn:perfumum:forme:vasa2> a ontolex:Form ;
+    ontolex:writtenRep "वास"@sa-Deva,
+        "vāsa (2)"@sa-Latn .
+
+<urn:perfumum:forme:vasa3> a ontolex:Form ;
+    ontolex:writtenRep "वास"@sa-Deva,
+        "vāsa (3)"@sa-Latn .
+
+<urn:perfumum:forme:vasana> a ontolex:Form ;
+    ontolex:writtenRep "वासना"@sa-Deva,
+        "vāsanā"@sa-Latn .
+
+<urn:perfumum:forme:vasayoga> a ontolex:Form ;
+    ontolex:writtenRep "वासयोग"@sa-Deva,
+        "vāsayoga"@sa-Latn .
+
+<urn:perfumum:forme:vasita> a ontolex:Form ;
+    ontolex:writtenRep "वासित"@sa-Deva,
+        "vāsita"@sa-Latn .
+
+<urn:perfumum:forme:weihrauch> a ontolex:Form ;
+    ontolex:writtenRep "Weihrauch"@de-Latn .
+
+<urn:perfumum:forme:xiang> a ontolex:Form ;
+    ontolex:writtenRep "香"@zh-Hant,
+        "xiāng"@zh-Latn .
+
+<urn:perfumum:forme:xing> a ontolex:Form ;
+    ontolex:writtenRep "腥"@zh-Hant,
+        "xīng"@zh-Latn .
+
+<urn:perfumum:forme:xun> a ontolex:Form ;
+    ontolex:writtenRep "薰"@zh-Hant,
+        "xūn"@zh-Latn .
+
+<urn:perfumum:forme:xun-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:moedict> ;
+    skos:note "variante graphique, « 通熏 »"@fr ;
+    ontolex:writtenRep "熏"@zh-Hant .
+
+<urn:perfumum:forme:xunlong> a ontolex:Form ;
+    ontolex:writtenRep "薰籠"@zh-Hant,
+        "xūnlóng"@zh-Latn .
+
+<urn:perfumum:forme:xunlong-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:moedict> ;
+    skos:note "variante graphique, « 也作 »"@fr ;
+    ontolex:writtenRep "熏籠"@zh-Hant .
+
+<urn:perfumum:forme:xunlong-2> a ontolex:Form ;
+    dct:source <urn:perfumum:source:openalex> ;
+    skos:note "forme simplifiée"@fr ;
+    ontolex:writtenRep "熏笼"@zh-Hans .
+
+<urn:perfumum:forme:xunluxiang> a ontolex:Form ;
+    ontolex:writtenRep "薰陸香"@zh-Hant,
+        "xūnlù xiāng"@zh-Latn .
+
+<urn:perfumum:forme:xunluxiang-1> a ontolex:Form ;
+    dct:source <urn:perfumum:source:romaskiewicz> ;
+    skos:note "variante graphique"@fr ;
+    ontolex:writtenRep "薫陸香"@zh-Jpan .
+
+<urn:perfumum:forme:xunluxiang-2> a ontolex:Form ;
+    dct:source <urn:perfumum:source:openalex> ;
+    skos:note "forme simplifiée"@fr ;
+    ontolex:writtenRep "熏陆香"@zh-Hans .
+
+<urn:perfumum:forme:xunxi> a ontolex:Form ;
+    ontolex:writtenRep "熏習"@lzh-Hant,
+        "xūnxí"@lzh-Latn .
+
+<urn:perfumum:mot:adlerholz> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "« Bois d'aigle »."@fr ;
+    lime:language "de" ;
+    ontolex:canonicalForm <urn:perfumum:forme:adlerholz> ;
+    ontolex:sense <urn:perfumum:sens:adlerholz-1> .
+
+<urn:perfumum:mot:ahhuiac> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    frac:attestation <urn:perfumum:passage:8> ;
+    lime:language "nci" ;
+    ontolex:canonicalForm <urn:perfumum:forme:ahhuiac> ;
+    ontolex:otherForm <urn:perfumum:forme:ahhuiac-1>,
+        <urn:perfumum:forme:ahhuiac-2> ;
+    ontolex:sense <urn:perfumum:sens:ahhuiac-1> .
+
+<urn:perfumum:mot:ahuiya> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "nci" ;
+    ontolex:canonicalForm <urn:perfumum:forme:ahuiya> ;
+    ontolex:otherForm <urn:perfumum:forme:ahuiya-1> ;
+    ontolex:sense <urn:perfumum:sens:ahuiya-1> .
+
+<urn:perfumum:mot:alastau> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "kk" ;
+    ontolex:canonicalForm <urn:perfumum:forme:alastau> ;
+    ontolex:sense <urn:perfumum:sens:alastau-1>,
+        <urn:perfumum:sens:alastau-2> .
+
+<urn:perfumum:mot:arendshout> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Citation de 1743 dans Odeuropa."@fr ;
+    lime:language "nl" ;
+    ontolex:canonicalForm <urn:perfumum:forme:arendshout> ;
+    ontolex:sense <urn:perfumum:sens:arendshout-1> .
+
+<urn:perfumum:mot:buhur> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "tr" ;
+    ontolex:canonicalForm <urn:perfumum:forme:buhur> ;
+    ontolex:otherForm <urn:perfumum:forme:buhur-1>,
+        <urn:perfumum:forme:buhur-2> ;
+    ontolex:sense <urn:perfumum:sens:buhur-1>,
+        <urn:perfumum:sens:buhur-2> .
+
+<urn:perfumum:mot:buhurcu> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "ota" ;
+    ontolex:canonicalForm <urn:perfumum:forme:buhurcu> ;
+    ontolex:sense <urn:perfumum:sens:buhurcu-1> .
+
+<urn:perfumum:mot:buhurdan> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "ota" ;
+    ontolex:canonicalForm <urn:perfumum:forme:buhurdan> ;
+    ontolex:sense <urn:perfumum:sens:buhurdan-1> .
+
+<urn:perfumum:mot:buhurlamak> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "ota" ;
+    ontolex:canonicalForm <urn:perfumum:forme:buhurlamak> ;
+    ontolex:sense <urn:perfumum:sens:buhurlamak-1> .
+
+<urn:perfumum:mot:cnges> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "jhi" ;
+    ontolex:canonicalForm <urn:perfumum:forme:cnges> ;
+    ontolex:sense <urn:perfumum:sens:cnges-1> .
+
+<urn:perfumum:mot:cnges2> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "jhi" ;
+    ontolex:canonicalForm <urn:perfumum:forme:cnges2> ;
+    ontolex:sense <urn:perfumum:sens:cnges2-1> .
+
+<urn:perfumum:mot:copalxiquipilli> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "nci" ;
+    ontolex:canonicalForm <urn:perfumum:forme:copalxiquipilli> ;
+    ontolex:sense <urn:perfumum:sens:copalxiquipilli-1> .
+
+<urn:perfumum:mot:esfand> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Du proto-iranien *svanta (Iranica)."@fr ;
+    lime:language "fa" ;
+    ontolex:canonicalForm <urn:perfumum:forme:esfand> ;
+    ontolex:otherForm <urn:perfumum:forme:esfand-1>,
+        <urn:perfumum:forme:esfand-2>,
+        <urn:perfumum:forme:esfand-3> ;
+    ontolex:sense <urn:perfumum:sens:esfand-1>,
+        <urn:perfumum:sens:esfand-2>,
+        <urn:perfumum:sens:esfand-3> .
+
+<urn:perfumum:mot:harmal> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Par le syriaque, de l'akkadien anamiru, « herbe médicinale et rituelle », selon Wiktionary."@fr ;
+    lime:language "ar" ;
+    ontolex:canonicalForm <urn:perfumum:forme:harmal> ;
+    ontolex:otherForm <urn:perfumum:forme:harmal-1>,
+        <urn:perfumum:forme:harmal-2> ;
+    ontolex:sense <urn:perfumum:sens:harmal-1>,
+        <urn:perfumum:sens:harmal-2>,
+        <urn:perfumum:sens:harmal-3> .
+
+<urn:perfumum:mot:hasaluban> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Le même libellé mène à deux plantes."@fr ;
+    lime:language "ar" ;
+    ontolex:canonicalForm <urn:perfumum:forme:hasaluban> ;
+    ontolex:sense <urn:perfumum:sens:hasaluban-1>,
+        <urn:perfumum:sens:hasaluban-2> .
+
+<urn:perfumum:mot:hunrong> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "ko" ;
+    ontolex:canonicalForm <urn:perfumum:forme:hunrong> ;
+    ontolex:otherForm <urn:perfumum:forme:hunrong-1> ;
+    ontolex:sense <urn:perfumum:sens:hunrong-1> .
+
+<urn:perfumum:mot:jinko> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "ja" ;
+    ontolex:canonicalForm <urn:perfumum:forme:jinko> ;
+    ontolex:sense <urn:perfumum:sens:jinko-1> .
+
+<urn:perfumum:mot:muxiang> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Un nom de commerce pour sept plantes au moins. L'aristoloche abîme les reins et provoque des cancers (Han et al. 2019) : ne jamais acheter ni brûler sur la foi du nom."@fr ;
+    lime:language "zh" ;
+    ontolex:canonicalForm <urn:perfumum:forme:muxiang> ;
+    ontolex:sense <urn:perfumum:sens:muxiang-1>,
+        <urn:perfumum:sens:muxiang-2>,
+        <urn:perfumum:sens:muxiang-3>,
+        <urn:perfumum:sens:muxiang-4> .
+
+<urn:perfumum:mot:orntrad> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "« Arbre de l'aigle »."@fr ;
+    lime:language "sv" ;
+    ontolex:canonicalForm <urn:perfumum:forme:orntrad> ;
+    ontolex:sense <urn:perfumum:sens:orntrad-1> .
+
+<urn:perfumum:mot:parfum> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Nom tiré du verbe parfumer : le geste est attesté avant l'odeur."@fr ;
+    frac:attestation <urn:perfumum:passage:13> ;
+    lime:language "fr" ;
+    ontolex:canonicalForm <urn:perfumum:forme:parfum> ;
+    ontolex:sense <urn:perfumum:sens:parfum-1>,
+        <urn:perfumum:sens:parfum-2> .
+
+<urn:perfumum:mot:pleng> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Graphie altérée dans la version lue ; à contrôler sur le PDF."@fr ;
+    lime:language "jhi" ;
+    ontolex:canonicalForm <urn:perfumum:forme:pleng> ;
+    ontolex:sense <urn:perfumum:sens:pleng-1> .
+
+<urn:perfumum:mot:tlemaitlcopalli> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Deux mots pour un troisième sens (difrasismo)."@fr ;
+    lime:language "nci" ;
+    ontolex:canonicalForm <urn:perfumum:forme:tlemaitlcopalli> ;
+    ontolex:sense <urn:perfumum:sens:tlemaitlcopalli-1> .
+
+<urn:perfumum:mot:traanbok> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "traan : larme, et huile de poisson. Odeuropa traduit « Tear maker », puis « Fabricant de larmes »."@fr ;
+    lime:language "nl" ;
+    ontolex:canonicalForm <urn:perfumum:forme:traanbok> ;
+    ontolex:sense <urn:perfumum:sens:traanbok-1> .
+
+<urn:perfumum:mot:tutatish> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    frac:attestation <urn:perfumum:passage:11> ;
+    lime:language "uz" ;
+    ontolex:canonicalForm <urn:perfumum:forme:tutatish> ;
+    ontolex:sense <urn:perfumum:sens:tutatish-1> .
+
+<urn:perfumum:mot:uzerlik> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "tr" ;
+    ontolex:canonicalForm <urn:perfumum:forme:uzerlik> ;
+    ontolex:otherForm <urn:perfumum:forme:uzerlik-1> ;
+    ontolex:sense <urn:perfumum:sens:uzerlik-1> .
+
+<urn:perfumum:mot:vasa2> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Autre racine : vas « se vêtir ». Devanagari restituée d'après la clé SLP1."@fr ;
+    lime:language "sa" ;
+    ontolex:canonicalForm <urn:perfumum:forme:vasa2> ;
+    ontolex:sense <urn:perfumum:sens:vasa2-1> .
+
+<urn:perfumum:mot:vasa3> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Autre racine : vas « demeurer ». Devanagari restituée d'après la clé SLP1."@fr ;
+    lime:language "sa" ;
+    ontolex:canonicalForm <urn:perfumum:forme:vasa3> ;
+    ontolex:sense <urn:perfumum:sens:vasa3-1> .
+
+<urn:perfumum:mot:vasana> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Devanagari restituée d'après la clé SLP1."@fr ;
+    lime:language "sa" ;
+    ontolex:canonicalForm <urn:perfumum:forme:vasana> ;
+    ontolex:sense <urn:perfumum:sens:vasana-1> .
+
+<urn:perfumum:mot:xing> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    frac:attestation <urn:perfumum:passage:6> ;
+    lime:language "zh" ;
+    ontolex:canonicalForm <urn:perfumum:forme:xing> ;
+    ontolex:sense <urn:perfumum:sens:xing-1>,
+        <urn:perfumum:sens:xing-2>,
+        <urn:perfumum:sens:xing-3> .
+
+<urn:perfumum:mot:xunlong> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    frac:attestation <urn:perfumum:passage:4> ;
+    lime:language "zh" ;
+    ontolex:canonicalForm <urn:perfumum:forme:xunlong> ;
+    ontolex:otherForm <urn:perfumum:forme:xunlong-1>,
+        <urn:perfumum:forme:xunlong-2> ;
+    ontolex:sense <urn:perfumum:sens:xunlong-1> .
+
+<urn:perfumum:passage:1> a frac:Attestation ;
+    dct:bibliographicCitation "p. 578a17–18" ;
+    dct:source <urn:perfumum:source:t1666> ;
+    skos:note "Le sens de xūnxí : comme les vêtements du monde, qui n'ont pas d'odeur par eux-mêmes ; si quelqu'un les parfume à l'encens, ils prennent une odeur. (traduction proposée, à relire)"@fr ;
+    frac:quotation "熏習義者，如世間衣服實無於香，若人以香而熏習故則有香氣。"@lzh .
+
+<urn:perfumum:passage:10> a frac:Attestation ;
+    dct:bibliographicCitation "p. 47" ;
+    dct:source <urn:perfumum:source:akhmetova> ;
+    skos:note "Les Kazakhs appellent cette plante adyraspan, les Ouzbeks isiriq, les Turcs üzerlik otu. (traduction proposée, à relire)"@fr ;
+    frac:quotation "Қазақтар бұл өсімдікті адыраспан, өзбектер ысырық, ал түріктер үзерлик оты (üzerlik otu) деп атайды."@kk .
+
+<urn:perfumum:passage:11> a frac:Attestation ;
+    dct:bibliographicCitation "résumé, extrait" ;
+    dct:source <urn:perfumum:source:allambergenov> ;
+    skos:note "de la chanson populaire « Adirasman », chantée pendant qu'on fait fumer l'isiriq (traduction proposée, à relire)"@fr ;
+    frac:quotation "isiriq tutatish jarayonida ijro etiluvchi “Adirasman” xalq qo‘shig‘ining"@uz .
+
+<urn:perfumum:passage:12> a frac:Attestation ;
+    dct:bibliographicCitation "résumé" ;
+    dct:source <urn:perfumum:source:munhwajae> ;
+    skos:note "Hunui : vêtir d'odeur par la fumée d'un encens brûlé. (traduction proposée, à relire)"@fr ;
+    frac:quotation "훈의(熏衣)는 향을 태운 연기로 향을 입히는 용법이다."@ko .
+
+<urn:perfumum:passage:13> a frac:Attestation ;
+    dct:bibliographicCitation "Rabelais, La Sciomachie, 1546" ;
+    dct:source <urn:perfumum:source:tlfi> ;
+    frac:quotation "fumees et perfums de la canonnerie"@fr .
+
+<urn:perfumum:passage:14> a frac:Attestation ;
+    dct:bibliographicCitation "Rabelais, Pantagruel, 1532" ;
+    dct:source <urn:perfumum:source:tlfi> ;
+    frac:quotation "une paire de gants, parfumez à la chandelle de noix"@fr .
+
+<urn:perfumum:passage:2> a frac:Attestation ;
+    dct:bibliographicCitation "p. 84" ;
+    dct:source <urn:perfumum:source:suzuki> ;
+    frac:quotation "By \"perfuming\" we mean that while our worldly clothes [viz., those which we wear] have no odor of their own, neither offensive nor agreeable, they acquire one or the other according to the nature of the substance with which they are perfumed."@en .
+
+<urn:perfumum:passage:3> a frac:Attestation ;
+    dct:bibliographicCitation "qui cite le 成唯識論, p. 127–128 ; ponctuation de l'article" ;
+    dct:source <urn:perfumum:source:ro> ;
+    skos:note "Ce qui est parfumé et ce qui parfume ont chacun quatre caractères ; ils font naître et croître des semences : de là le nom xūnxí. (traduction proposée, à relire)"@fr ;
+    frac:quotation "所熏, 能熏各具四義, 令種生長, 故名熏習."@lzh .
+
+<urn:perfumum:passage:4> a frac:Attestation ;
+    dct:bibliographicCitation "Bai Juyi, cité par le dictionnaire" ;
+    dct:source <urn:perfumum:source:moedict> ;
+    skos:note "Appuyée au panier à parfumer, assise jusqu'à l'aube. (traduction proposée, à relire)"@fr ;
+    frac:quotation "斜倚熏籠坐到明"@lzh .
+
+<urn:perfumum:passage:5> a frac:Attestation ;
+    dct:bibliographicCitation "cité par le dictionnaire" ;
+    dct:source <urn:perfumum:source:moedict> ;
+    skos:note "Son odeur est comme celle de l'orchidée. (traduction proposée, à relire)"@fr ;
+    frac:quotation "其臭如蘭"@lzh .
+
+<urn:perfumum:passage:6> a frac:Attestation ;
+    dct:bibliographicCitation "國語, 周語上, cité par le dictionnaire" ;
+    dct:source <urn:perfumum:source:moedict> ;
+    skos:note "Son gouvernement sent la viande crue ; aucun parfum ne monte. (traduction proposée, à relire)"@fr ;
+    frac:quotation "其政腥臊，馨香不登。"@lzh .
+
+<urn:perfumum:passage:7> a frac:Attestation ;
+    dct:bibliographicCitation "廣韻, cité par le dictionnaire" ;
+    dct:source <urn:perfumum:source:moedict> ;
+    skos:note "Shān : l'odeur du mouton. (traduction proposée, à relire)"@fr ;
+    frac:quotation "羶，羊臭也。"@lzh .
+
+<urn:perfumum:passage:8> a frac:Attestation ;
+    dct:bibliographicCitation "Molina 1571, f. 9v" ;
+    dct:source <urn:perfumum:source:whp> ;
+    skos:note "Chose douce et odorante, ou chose savoureuse. (traduction proposée, à relire)"@fr ;
+    frac:quotation "auiac. cosa suaue y olorosa, o cosa gustosa."@es .
+
+<urn:perfumum:passage:9> a frac:Attestation ;
+    dct:bibliographicCitation "Molina 1571, f. 24v" ;
+    dct:source <urn:perfumum:source:whp> ;
+    skos:note "Encens. (traduction proposée, à relire)"@fr ;
+    frac:quotation "copalli. incienso."@es .
+
+<urn:perfumum:sens:adlerholz-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:gbif-am> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "bois d'agar"@fr ;
+    ontolex:reference <urn:perfumum:chose:bois-agar> .
+
+<urn:perfumum:sens:adyraspan-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:akhmetova> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "Peganum harmala"@fr ;
+    ontolex:reference <urn:perfumum:chose:peganum> .
+
+<urn:perfumum:sens:adyraspan-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:akhmetova> ;
+    dct:subject <urn:perfumum:facette:effet>,
+        <urn:perfumum:facette:fumee>,
+        <urn:perfumum:facette:geste> ;
+    skos:definition "herbe qu'on fait fumer pour chasser le mal"@fr ;
+    ontolex:reference <urn:perfumum:chose:fumigation> .
+
+<urn:perfumum:sens:aguru-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:mw> ;
+    dct:subject <urn:perfumum:facette:autre> ;
+    skos:definition "« not heavy, light » : non lourd"@fr .
+
+<urn:perfumum:sens:aguru-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:mw> ;
+    dct:subject <urn:perfumum:facette:matiere>,
+        <urn:perfumum:facette:plante> ;
+    skos:definition "bois et arbre d'agar, Aquilaria agallocha"@fr ;
+    ontolex:reference <urn:perfumum:chose:aquilaria> .
+
+<urn:perfumum:sens:ahhuiac-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:whp> ;
+    dct:subject <urn:perfumum:facette:gout>,
+        <urn:perfumum:facette:odeur> ;
+    skos:definition "odorant et agréable ; « suaue y olorosa, o cosa gustosa »"@fr .
+
+<urn:perfumum:sens:ahuiya-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:whp> ;
+    dct:subject <urn:perfumum:facette:effet> ;
+    skos:definition "être content"@fr .
+
+<urn:perfumum:sens:alastau-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:akhmetova> ;
+    dct:subject <urn:perfumum:facette:effet>,
+        <urn:perfumum:facette:geste> ;
+    skos:definition "chasser le mal par le feu ou la fumée"@fr .
+
+<urn:perfumum:sens:alastau-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:akhmetova> ;
+    dct:subject <urn:perfumum:facette:geste>,
+        <urn:perfumum:facette:jugement> ;
+    skos:definition "punir, couvrir de honte un coupable"@fr .
+
+<urn:perfumum:sens:arendshout-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:odeuropa> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "bois d'agar"@fr ;
+    ontolex:reference <urn:perfumum:chose:bois-agar> .
+
+<urn:perfumum:sens:bakhur-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "encens"@fr .
+
+<urn:perfumum:sens:bakhur-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:fumee> ;
+    skos:definition "de la racine b-ḵ-r, la vapeur"@fr .
+
+<urn:perfumum:sens:buhur-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:agrovoc> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "oliban, selon le libellé d'AGROVOC"@fr ;
+    ontolex:reference <urn:perfumum:chose:oliban> .
+
+<urn:perfumum:sens:buhur-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:agrovoc> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "écorce pressée de Liquidambar brûlée comme encens, selon la définition turque du même concept"@fr ;
+    ontolex:reference <urn:perfumum:chose:liquidambar> .
+
+<urn:perfumum:sens:buhurcu-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:personne> ;
+    skos:definition "marchand d'encens"@fr .
+
+<urn:perfumum:sens:buhurdan-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:objet> ;
+    skos:definition "brûle-parfum, boîte à encens"@fr .
+
+<urn:perfumum:sens:buhurlamak-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:fumee>,
+        <urn:perfumum:facette:geste> ;
+    skos:definition "fumiger à l'encens"@fr ;
+    ontolex:reference <urn:perfumum:chose:fumigation> .
+
+<urn:perfumum:sens:chenxiang-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "arbre à bois d'agar"@fr,
+        "植物名。瑞香科沉香屬。常綠喬木"@zh-Hant ;
+    skos:editorialNote "définition d'origine : extrait"@fr ;
+    ontolex:reference <urn:perfumum:chose:aquilaria> .
+
+<urn:perfumum:sens:chenxiang-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "bois résineux odorant"@fr,
+        "其木材色白，輕軟，但具內涵韌皮部，與真菌共生後變黑色，為著名香料。因置於水中會下沉，所以稱為「沉香」。"@zh-Hant ;
+    skos:editorialNote "définition d'origine : extrait"@fr ;
+    ontolex:reference <urn:perfumum:chose:bois-agar> .
+
+<urn:perfumum:sens:chenxiang-3> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:lieu> ;
+    skos:definition "nom de lieu (Temiang)"@fr .
+
+<urn:perfumum:sens:chimhyang-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "bois d'agar"@fr ;
+    ontolex:reference <urn:perfumum:chose:bois-agar> .
+
+<urn:perfumum:sens:chou-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:jugement>,
+        <urn:perfumum:facette:odeur> ;
+    skos:definition "puanteur"@fr,
+        "難聞的氣味。與「香」相對。"@zh-Hant .
+
+<urn:perfumum:sens:chou-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:odeur> ;
+    skos:definition "odeur, bonne ou mauvaise"@fr,
+        "氣味。"@zh-Hant .
+
+<urn:perfumum:sens:chou-3> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:geste> ;
+    skos:definition "sentir"@fr,
+        "聞。"@zh-Hant .
+
+<urn:perfumum:sens:cnges-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:majid> ;
+    dct:subject <urn:perfumum:facette:odeur> ;
+    skos:definition "piquant : essence, fumée, certains insectes et plantes"@fr .
+
+<urn:perfumum:sens:cnges2-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:majid> ;
+    dct:subject <urn:perfumum:facette:gout>,
+        <urn:perfumum:facette:odeur> ;
+    skos:definition "parfumé, bon à manger"@fr .
+
+<urn:perfumum:sens:copalli-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:whp> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "encens, copal"@fr ;
+    ontolex:reference <urn:perfumum:chose:copal> .
+
+<urn:perfumum:sens:copalxiquipilli-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:whp> ;
+    dct:subject <urn:perfumum:facette:objet> ;
+    skos:definition "sac à encens"@fr .
+
+<urn:perfumum:sens:eaglewood-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:gbif-am> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "bois d'agar"@fr ;
+    ontolex:reference <urn:perfumum:chose:bois-agar> .
+
+<urn:perfumum:sens:empyreumatique-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:tlfi> ;
+    dct:subject <urn:perfumum:facette:gout>,
+        <urn:perfumum:facette:odeur> ;
+    skos:definition "qui tient de l'empyreume ; odeur ou goût (1728, un chimiste)"@fr .
+
+<urn:perfumum:sens:encens-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:tlfi> ;
+    dct:subject <urn:perfumum:facette:geste>,
+        <urn:perfumum:facette:matiere> ;
+    skos:definition "« toute matière brûlée en sacrifice » (latin incensum)"@fr .
+
+<urn:perfumum:sens:encens-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:agrovoc> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "oliban, selon AGROVOC"@fr ;
+    ontolex:reference <urn:perfumum:chose:oliban> .
+
+<urn:perfumum:sens:esfand-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:iranica> ;
+    dct:subject <urn:perfumum:facette:fumee>,
+        <urn:perfumum:facette:matiere>,
+        <urn:perfumum:facette:plante> ;
+    skos:definition "Peganum harmala, graines brûlées contre le mauvais œil"@fr ;
+    ontolex:reference <urn:perfumum:chose:peganum> .
+
+<urn:perfumum:sens:esfand-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:motreb> ;
+    dct:subject <urn:perfumum:facette:corps> ;
+    skos:definition "motif de poésie : grain de beauté, pupille"@fr .
+
+<urn:perfumum:sens:esfand-3> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:iranica> ;
+    dct:subject <urn:perfumum:facette:matiere>,
+        <urn:perfumum:facette:objet> ;
+    skos:definition "encre invisible tirée des graines, que la chaleur révèle"@fr .
+
+<urn:perfumum:sens:frankincense-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:agrovoc> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "résine de Boswellia"@fr ;
+    ontolex:reference <urn:perfumum:chose:oliban> .
+
+<urn:perfumum:sens:gaharu-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:gbif-am> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "bois d'agar"@fr ;
+    ontolex:reference <urn:perfumum:chose:bois-agar> .
+
+<urn:perfumum:sens:harmal-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:iranica> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "Peganum harmala"@fr ;
+    ontolex:reference <urn:perfumum:chose:peganum> .
+
+<urn:perfumum:sens:harmal-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:nbe2017> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "Rhazya stricta, autre plante, autre famille"@fr ;
+    ontolex:reference <urn:perfumum:chose:rhazya> .
+
+<urn:perfumum:sens:harmal-3> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "Rhazya stricta seulement, dans l'est de l'Arabie saoudite"@fr ;
+    ontolex:reference <urn:perfumum:chose:rhazya> .
+
+<urn:perfumum:sens:harmala-ru-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "Peganum harmala"@fr ;
+    ontolex:reference <urn:perfumum:chose:peganum> .
+
+<urn:perfumum:sens:hasaluban-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:agrovoc> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "oliban, selon AGROVOC"@fr ;
+    ontolex:reference <urn:perfumum:chose:oliban> .
+
+<urn:perfumum:sens:hasaluban-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:eda> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "romarin, en Égypte"@fr ;
+    ontolex:reference <urn:perfumum:chose:romarin> .
+
+<urn:perfumum:sens:hunrong-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:munhwajae> ;
+    dct:subject <urn:perfumum:facette:objet> ;
+    skos:definition "panier à parfumer ; au Japon, pièce du trousseau"@fr ;
+    ontolex:reference <urn:perfumum:chose:panier> .
+
+<urn:perfumum:sens:hunui-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:munhwajae> ;
+    dct:subject <urn:perfumum:facette:fumee>,
+        <urn:perfumum:facette:geste> ;
+    skos:definition "vêtir d'odeur par la fumée d'un encens brûlé"@fr ;
+    ontolex:reference <urn:perfumum:chose:fumigation> .
+
+<urn:perfumum:sens:isiriq-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:niyozov> ;
+    dct:subject <urn:perfumum:facette:matiere>,
+        <urn:perfumum:facette:plante> ;
+    skos:definition "Peganum harmala, graines en extrait contre la grippe (Gelon)"@fr ;
+    ontolex:reference <urn:perfumum:chose:peganum> .
+
+<urn:perfumum:sens:isiriq-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:akhmetova> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "nom ouzbek de la plante"@fr ;
+    ontolex:reference <urn:perfumum:chose:peganum> .
+
+<urn:perfumum:sens:jiao-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:chaleur> ;
+    skos:definition "brûlé, noirci"@fr,
+        "物體經過火燒後，變黃黑脆硬的樣子。"@zh-Hant .
+
+<urn:perfumum:sens:jiao-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:autre> ;
+    skos:definition "sec"@fr,
+        "乾燥、乾枯。"@zh-Hant .
+
+<urn:perfumum:sens:jiao-3> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:geste> ;
+    skos:definition "brûler"@fr,
+        "物體經火燒而致枯黑、脆硬。"@zh-Hant .
+
+<urn:perfumum:sens:jiao-4> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:jugement> ;
+    skos:definition "inquiet"@fr,
+        "煩惱、著急。"@zh-Hant .
+
+<urn:perfumum:sens:jinko-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "bois d'agar"@fr ;
+    ontolex:reference <urn:perfumum:chose:bois-agar> .
+
+<urn:perfumum:sens:kritsanaa-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:gbif-am> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "arbre à bois d'agar"@fr ;
+    ontolex:reference <urn:perfumum:chose:aquilaria> .
+
+<urn:perfumum:sens:ladan-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:agrovoc> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "oliban, selon AGROVOC"@fr ;
+    ontolex:reference <urn:perfumum:chose:oliban> .
+
+<urn:perfumum:sens:luban-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:romaskiewicz> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "oliban ; « laiteux, blanc »"@fr ;
+    ontolex:reference <urn:perfumum:chose:oliban> .
+
+<urn:perfumum:sens:luban-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "oliban ; toute gomme ou résine"@fr ;
+    ontolex:reference <urn:perfumum:chose:oliban> .
+
+<urn:perfumum:sens:luban-3> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:objet> ;
+    skos:definition "gomme à mâcher"@fr .
+
+<urn:perfumum:sens:luotuopeng-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "Peganum harmala"@fr ;
+    ontolex:reference <urn:perfumum:chose:peganum> .
+
+<urn:perfumum:sens:muxiang-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "aristoloche"@fr,
+        "馬兜鈴科馬兜鈴屬，蔓性多年生草本。"@zh-Hant ;
+    skos:editorialNote "définition d'origine : extrait"@fr .
+
+<urn:perfumum:sens:muxiang-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "rosier à fleurs blanches ou jaunes"@fr,
+        "薔薇科薔薇屬。蔓性灌木。"@zh-Hant ;
+    skos:editorialNote "définition d'origine : extrait"@fr .
+
+<urn:perfumum:sens:muxiang-3> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:chen2008> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "racine de costus, la drogue officinale"@fr ;
+    ontolex:reference <urn:perfumum:chose:costus> .
+
+<urn:perfumum:sens:muxiang-4> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:chen2008> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "nom de commerce d'autres racines, dont Aristolochia debilis"@fr .
+
+<urn:perfumum:sens:oliban-fr-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:agrovoc> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "résine de Boswellia"@fr ;
+    ontolex:reference <urn:perfumum:chose:oliban> .
+
+<urn:perfumum:sens:orntrad-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:gbif-am> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "arbre à bois d'agar"@fr ;
+    ontolex:reference <urn:perfumum:chose:aquilaria> .
+
+<urn:perfumum:sens:parfum-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:tlfi> ;
+    dct:subject <urn:perfumum:facette:odeur> ;
+    skos:definition "odeur agréable (1528)"@fr .
+
+<urn:perfumum:sens:parfum-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:tlfi> ;
+    dct:subject <urn:perfumum:facette:odeur> ;
+    skos:definition "odeur, exhalaison : celle des canons, chez Rabelais (1546)"@fr .
+
+<urn:perfumum:sens:parfumer-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:tlfi> ;
+    dct:subject <urn:perfumum:facette:fumee>,
+        <urn:perfumum:facette:geste> ;
+    skos:definition "fumiger (XIVe siècle)"@fr ;
+    ontolex:reference <urn:perfumum:chose:fumigation> .
+
+<urn:perfumum:sens:parfumer-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:tlfi> ;
+    dct:subject <urn:perfumum:facette:geste>,
+        <urn:perfumum:facette:odeur> ;
+    skos:definition "imprégner d'un parfum : des gants (1528)"@fr .
+
+<urn:perfumum:sens:pleng-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:majid> ;
+    dct:subject <urn:perfumum:facette:odeur> ;
+    skos:definition "sang, poisson, viande"@fr .
+
+<urn:perfumum:sens:ruesyrie-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "Peganum harmala"@fr ;
+    ontolex:reference <urn:perfumum:chose:peganum> .
+
+<urn:perfumum:sens:ruxiang-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "résine du lentisque : mastic"@fr,
+        "漆樹科黃連木屬，常綠小喬木。"@zh-Hant ;
+    skos:editorialNote "définition d'origine : extrait"@fr ;
+    ontolex:reference <urn:perfumum:chose:mastic> .
+
+<urn:perfumum:sens:ruxiang-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "résine de Boswellia : oliban"@fr,
+        "橄欖科乳香樹屬，阿拉伯乳香之簡稱，其樹脂也稱為「乳香」，可供藥用。"@zh-Hant ;
+    skos:editorialNote "définition d'origine : extrait"@fr ;
+    ontolex:reference <urn:perfumum:chose:oliban> .
+
+<urn:perfumum:sens:shan-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:odeur> ;
+    skos:definition "odeur du mouton"@fr,
+        "羊身上的臊味。"@zh-Hant .
+
+<urn:perfumum:sens:spand-hy-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "Peganum harmala"@fr ;
+    ontolex:reference <urn:perfumum:chose:peganum> .
+
+<urn:perfumum:sens:tlemaitlcopalli-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:whp> ;
+    dct:subject <urn:perfumum:facette:geste>,
+        <urn:perfumum:facette:personne> ;
+    skos:definition "« l'encensoir, le copal » : l'offrande, ou le prêtre"@fr .
+
+<urn:perfumum:sens:traanbok-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:odeuropa> ;
+    dct:subject <urn:perfumum:facette:personne> ;
+    skos:definition "ouvrier de l'huile de baleine, qui pue"@fr .
+
+<urn:perfumum:sens:tramhuong-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "bois d'agar"@fr ;
+    ontolex:reference <urn:perfumum:chose:bois-agar> .
+
+<urn:perfumum:sens:tutatish-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:allambergenov> ;
+    dct:subject <urn:perfumum:facette:fumee>,
+        <urn:perfumum:facette:geste> ;
+    skos:definition "faire fumer l'isiriq ; on chante alors « Adirasman »"@fr ;
+    ontolex:reference <urn:perfumum:chose:fumigation> .
+
+<urn:perfumum:sens:ud-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "bois, bâton, branche"@fr .
+
+<urn:perfumum:sens:ud-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "tige, roseau"@fr .
+
+<urn:perfumum:sens:ud-3> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "bois d'agar"@fr ;
+    ontolex:reference <urn:perfumum:chose:bois-agar> .
+
+<urn:perfumum:sens:ud-4> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:objet> ;
+    skos:definition "luth"@fr .
+
+<urn:perfumum:sens:ud-5> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:corps> ;
+    skos:definition "constitution du corps ; force"@fr .
+
+<urn:perfumum:sens:ud-6> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "encens (Golfe)"@fr .
+
+<urn:perfumum:sens:ud-fa-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "encens"@fr ;
+    ontolex:reference <urn:perfumum:chose:bois-agar> .
+
+<urn:perfumum:sens:ud-fa-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:objet> ;
+    skos:definition "luth"@fr .
+
+<urn:perfumum:sens:umkhii-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    dct:subject <urn:perfumum:facette:odeur>,
+        <urn:perfumum:facette:plante> ;
+    skos:definition "Peganum harmala"@fr ;
+    ontolex:reference <urn:perfumum:chose:peganum> .
+
+<urn:perfumum:sens:uzerlik-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:gbif-ph> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "Peganum harmala"@fr ;
+    ontolex:reference <urn:perfumum:chose:peganum> .
+
+<urn:perfumum:sens:vas-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:mw> ;
+    dct:subject <urn:perfumum:facette:fumee>,
+        <urn:perfumum:facette:geste>,
+        <urn:perfumum:facette:odeur> ;
+    skos:definition "parfumer, fumiger, imprégner"@fr ;
+    ontolex:reference <urn:perfumum:chose:fumigation> .
+
+<urn:perfumum:sens:vasa1-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:mw> ;
+    dct:subject <urn:perfumum:facette:geste>,
+        <urn:perfumum:facette:odeur> ;
+    skos:definition "parfum, action de parfumer"@fr .
+
+<urn:perfumum:sens:vasa1-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:mw> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "une plante, Gendarussa vulgaris"@fr .
+
+<urn:perfumum:sens:vasa2-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:mw> ;
+    dct:subject <urn:perfumum:facette:objet> ;
+    skos:definition "vêtement"@fr .
+
+<urn:perfumum:sens:vasa3-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:mw> ;
+    dct:subject <urn:perfumum:facette:lieu>,
+        <urn:perfumum:facette:temps> ;
+    skos:definition "rester, demeurer, passer la nuit"@fr .
+
+<urn:perfumum:sens:vasana-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:mw> ;
+    dct:subject <urn:perfumum:facette:effet> ;
+    skos:definition "trace restée dans l'esprit ; connaissance tirée de la mémoire"@fr .
+
+<urn:perfumum:sens:vasayoga-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:mw> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "poudre odorante, dont la poudre rouge jetée sur les vêtements à Holi"@fr .
+
+<urn:perfumum:sens:vasita-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:mw> ;
+    dct:subject <urn:perfumum:facette:odeur> ;
+    skos:definition "parfumé, imprégné"@fr .
+
+<urn:perfumum:sens:vasita-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:mw> ;
+    dct:subject <urn:perfumum:facette:effet> ;
+    skos:definition "touché, influencé par"@fr .
+
+<urn:perfumum:sens:vasita-3> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:mw> ;
+    dct:subject <urn:perfumum:facette:gout> ;
+    skos:definition "assaisonné"@fr .
+
+<urn:perfumum:sens:weihrauch-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:agrovoc> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "oliban"@fr ;
+    ontolex:reference <urn:perfumum:chose:oliban> .
+
+<urn:perfumum:sens:weihrauch-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wahrig> ;
+    dct:subject <urn:perfumum:facette:fumee> ;
+    skos:definition "« fumée sainte » (wîh + rouh)"@fr .
+
+<urn:perfumum:sens:xiang-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:odeur> ;
+    skos:definition "odeur agréable"@fr,
+        "芬芳美好的氣味。"@zh-Hant .
+
+<urn:perfumum:sens:xiang-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:matiere>,
+        <urn:perfumum:facette:objet> ;
+    skos:definition "encens façonné : bâton, fil, boule, galette"@fr,
+        "用香料製成棒、線、球、餅的東西，可供拜祭鬼神或驅除蚊蟲。"@zh-Hant .
+
+<urn:perfumum:sens:xiang-3> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:personne> ;
+    skos:definition "figure de la femme"@fr,
+        "比喻女子。"@zh-Hant .
+
+<urn:perfumum:sens:xiang-4> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:geste> ;
+    skos:definition "donner un baiser"@fr,
+        "親吻。"@zh-Hant .
+
+<urn:perfumum:sens:xiang-5> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:effet> ;
+    skos:definition "avec délice : bien manger, bien dormir"@fr,
+        "酣暢。"@zh-Hant .
+
+<urn:perfumum:sens:xing-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "viande crue"@fr,
+        "生肉。"@zh-Hant .
+
+<urn:perfumum:sens:xing-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:odeur> ;
+    skos:definition "odeur âcre du poisson et de la viande"@fr,
+        "魚、肉所發出的刺鼻氣味。"@zh-Hant .
+
+<urn:perfumum:sens:xing-3> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:jugement> ;
+    skos:definition "sale, mauvais"@fr,
+        "汙穢、醜惡。"@zh-Hant .
+
+<urn:perfumum:sens:xun-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:plante> ;
+    skos:definition "herbe odorante, une lysimaque (佩蘭, 薰草)"@fr,
+        "植物名。報春科珍珠茉屬，「佩蘭」、「薰草」之古稱。"@zh-Hant ;
+    skos:editorialNote "définition d'origine : extrait"@fr .
+
+<urn:perfumum:sens:xun-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:odeur> ;
+    skos:definition "parfum, odeur agréable"@fr,
+        "香氣。"@zh-Hant .
+
+<urn:perfumum:sens:xun-3> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:fumee> ;
+    skos:definition "fumée, vapeur"@fr,
+        "煙氣。"@zh-Hant .
+
+<urn:perfumum:sens:xun-4> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:geste> ;
+    skos:definition "brûler, enfumer"@fr,
+        "以火灼炙、燒灼。"@zh-Hant ;
+    ontolex:reference <urn:perfumum:chose:fumigation> .
+
+<urn:perfumum:sens:xun-5> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:effet> ;
+    skos:definition "influencer peu à peu (薰陶)"@fr,
+        "感染、感化。"@zh-Hant .
+
+<urn:perfumum:sens:xun-6> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:chaleur> ;
+    skos:definition "tiède (薰風)"@fr,
+        "溫暖的、和煦的。"@zh-Hant .
+
+<urn:perfumum:sens:xun-7> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:jugement> ;
+    skos:definition "réprimander"@fr,
+        "教訓。"@zh-Hant .
+
+<urn:perfumum:sens:xun-8> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:wikt> ;
+    dct:subject <urn:perfumum:facette:objet> ;
+    skos:definition "cigarette (min)"@fr .
+
+<urn:perfumum:sens:xunlong-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:moedict> ;
+    dct:subject <urn:perfumum:facette:geste>,
+        <urn:perfumum:facette:objet> ;
+    skos:definition "cage posée sur un réchaud : parfumer, sécher, chauffer"@fr,
+        "一種覆罩於爐子上，供薰香、烘物和取暖的器物。"@zh-Hant ;
+    skos:editorialNote "définition d'origine : extrait"@fr ;
+    ontolex:reference <urn:perfumum:chose:panier> .
+
+<urn:perfumum:sens:xunluxiang-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:romaskiewicz> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "oliban, premier nom chinois (milieu du IIIe siècle)"@fr ;
+    ontolex:reference <urn:perfumum:chose:oliban> .
+
+<urn:perfumum:sens:xunluxiang-2> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:shenkuo> ;
+    dct:subject <urn:perfumum:facette:matiere> ;
+    skos:definition "même chose que 乳香, selon Shen Kuo"@fr ;
+    ontolex:reference <urn:perfumum:chose:oliban> .
+
+<urn:perfumum:sens:xunxi-1> a ontolex:LexicalSense ;
+    dct:source <urn:perfumum:source:t1666> ;
+    dct:subject <urn:perfumum:facette:effet>,
+        <urn:perfumum:facette:geste>,
+        <urn:perfumum:facette:odeur> ;
+    skos:definition "parfumer peu à peu : la trace, comme l'encens dans un vêtement"@fr .
+
+<urn:perfumum:source:clics> dct:bibliographicCitation "CLICS⁴, concept 1586 SMELL (PERCEIVE)" ;
+    dct:rights "CC BY 4.0"@fr ;
+    rdfs:seeAlso <https://clics.clld.org/parameters/1586> .
+
+<urn:perfumum:source:collins> dct:bibliographicCitation "Dictionary.com / Collins, eaglewood" ;
+    dct:rights "©"@fr ;
+    rdfs:seeAlso <https://www.dictionary.com/browse/eaglewood> .
+
+<urn:perfumum:source:han2019> dct:bibliographicCitation "J. Han et al., Systematic Overview of Aristolochic Acids, Frontiers in Pharmacology 10, 648, 2019 (PubMed 31244661)" ;
+    dct:rights "CC BY"@fr ;
+    rdfs:seeAlso <https://doi.org/10.3389/fphar.2019.00648> .
+
+<urn:perfumum:source:motreb> dct:bibliographicCitation "« مطرب آتش » : l'esfand dans la poésie persane, revue Dehkhoda 9(31), 2017, p. 189–212" ;
+    dct:rights "voir revue"@fr ;
+    rdfs:seeAlso <http://journals.iau.ir/article_531633.html> .
+
+<urn:perfumum:source:mwebster> dct:bibliographicCitation "Merriam-Webster, agarwood, agilawood" ;
+    dct:rights "©"@fr ;
+    rdfs:seeAlso <https://www.merriam-webster.com/dictionary/agarwoods> .
+
+<urn:perfumum:source:nbe2017> dct:bibliographicCitation "Genetic Variation of Harmal (Peganum Harmala L. and Rhazya Stricta Decne)…, 2017" ;
+    dct:rights "voir revue"@fr ;
+    rdfs:seeAlso <https://doi.org/10.5101/nbe.v9i2.p162-168> .
+
+<urn:perfumum:source:niyozov> dct:bibliographicCitation "Niyozov et al., Plant Science Today 12(4), 2025, Table 2, p. 5" ;
+    dct:rights "CC BY"@fr ;
+    rdfs:seeAlso <https://doi.org/10.14719/pst.9800> .
+
+<urn:perfumum:source:suzuki> dct:bibliographicCitation "D. T. Suzuki, Açvaghosha's Discourse on the Awakening of Faith, 1900, p. 84" ;
+    dct:rights "domaine public"@fr ;
+    rdfs:seeAlso <https://sacred-texts.com/book/acvaghosha-s-discourse-on-the-awakening-of-faith-in-the-mahayana/b-the-soul-as-birth-and-death> .
+
+<urn:perfumum:source:wahrig> dct:bibliographicCitation "Wahrig (wissen.de) et Kluge/Seebold cité par de.wiktionary, Weihrauch" ;
+    dct:rights "©"@fr ;
+    rdfs:seeAlso <https://www.wissen.de/rechtschreibung/weihrauch> .
+
+<urn:perfumum:chose:panier> skos:prefLabel "Panier à parfumer les vêtements"@fr .
+
+<urn:perfumum:chose:rhazya> skos:closeMatch <https://www.gbif.org/species/3615532> ;
+    skos:prefLabel "Rhazya stricta"@fr .
+
+<urn:perfumum:facette:autre> a skos:Concept ;
+    skos:prefLabel "autre"@fr .
+
+<urn:perfumum:facette:chaleur> a skos:Concept ;
+    skos:prefLabel "chaleur"@fr .
+
+<urn:perfumum:facette:corps> a skos:Concept ;
+    skos:prefLabel "corps"@fr .
+
+<urn:perfumum:facette:lieu> a skos:Concept ;
+    skos:prefLabel "lieu"@fr .
+
+<urn:perfumum:mot:aguru> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Merriam-Webster : probablement emprunté au dravidien ; « non lourd » serait alors une relecture du mot. Devanagari restituée d'après la clé SLP1."@fr ;
+    lime:language "sa" ;
+    ontolex:canonicalForm <urn:perfumum:forme:aguru> ;
+    ontolex:sense <urn:perfumum:sens:aguru-1>,
+        <urn:perfumum:sens:aguru-2> .
+
+<urn:perfumum:mot:copalli> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    frac:attestation <urn:perfumum:passage:9> ;
+    lime:language "nci" ;
+    ontolex:canonicalForm <urn:perfumum:forme:copalli> ;
+    ontolex:sense <urn:perfumum:sens:copalli-1> .
+
+<urn:perfumum:mot:isiriq> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "uz" ;
+    ontolex:canonicalForm <urn:perfumum:forme:isiriq> ;
+    ontolex:otherForm <urn:perfumum:forme:isiriq-1> ;
+    ontolex:sense <urn:perfumum:sens:isiriq-1>,
+        <urn:perfumum:sens:isiriq-2> .
+
+<urn:perfumum:mot:luban> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "ar" ;
+    ontolex:canonicalForm <urn:perfumum:forme:luban> ;
+    ontolex:otherForm <urn:perfumum:forme:luban-1> ;
+    ontolex:sense <urn:perfumum:sens:luban-1>,
+        <urn:perfumum:sens:luban-2>,
+        <urn:perfumum:sens:luban-3> .
+
+<urn:perfumum:mot:parfumer> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "De per « à travers » et fumare."@fr ;
+    frac:attestation <urn:perfumum:passage:14> ;
+    lime:language "fr" ;
+    ontolex:canonicalForm <urn:perfumum:forme:parfumer> ;
+    ontolex:sense <urn:perfumum:sens:parfumer-1>,
+        <urn:perfumum:sens:parfumer-2> .
+
+<urn:perfumum:mot:vas> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Devanagari restituée d'après la clé SLP1."@fr ;
+    lime:language "sa" ;
+    ontolex:canonicalForm <urn:perfumum:forme:vas> ;
+    ontolex:sense <urn:perfumum:sens:vas-1> .
+
+<urn:perfumum:mot:vasita> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Devanagari restituée d'après la clé SLP1."@fr ;
+    lime:language "sa" ;
+    ontolex:canonicalForm <urn:perfumum:forme:vasita> ;
+    ontolex:sense <urn:perfumum:sens:vasita-1>,
+        <urn:perfumum:sens:vasita-2>,
+        <urn:perfumum:sens:vasita-3> .
+
+<urn:perfumum:mot:xunluxiang> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Origine disputée : transcription du sanskrit kundurūka, nom hybride ou nom chinois."@fr ;
+    lime:language "zh" ;
+    ontolex:canonicalForm <urn:perfumum:forme:xunluxiang> ;
+    ontolex:otherForm <urn:perfumum:forme:xunluxiang-1>,
+        <urn:perfumum:forme:xunluxiang-2> ;
+    ontolex:sense <urn:perfumum:sens:xunluxiang-1>,
+        <urn:perfumum:sens:xunluxiang-2> .
+
+<urn:perfumum:mot:xunxi> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "La graphie 薰習 n'est dans aucune des sources lues."@fr ;
+    frac:attestation <urn:perfumum:passage:1>,
+        <urn:perfumum:passage:2>,
+        <urn:perfumum:passage:3> ;
+    lime:language "lzh" ;
+    ontolex:canonicalForm <urn:perfumum:forme:xunxi> ;
+    ontolex:sense <urn:perfumum:sens:xunxi-1> .
+
+<urn:perfumum:source:chen2008> dct:bibliographicCitation "F. Chen et al., Authentication of Saussurea lappa…, Planta Medica 74(8), 2008, p. 889–892 (PubMed 18537077)" ;
+    dct:rights "© éditeur, citer"@fr ;
+    rdfs:seeAlso <https://doi.org/10.1055/s-2008-1074551> .
+
+<urn:perfumum:source:eda> dct:bibliographicCitation "Egyptian Drug Authority, monographie Salvia rosmarinus, 2023" ;
+    dct:rights "publication officielle"@fr ;
+    rdfs:seeAlso <https://www.edaegypt.gov.eg/media/ml4kzqsw/salvia-rosmarinus-spenn-_1.pdf> .
+
+<urn:perfumum:source:openalex> dct:bibliographicCitation "OpenAlex, comptes de travaux, 29.12.2026" ;
+    dct:rights "CC0"@fr ;
+    rdfs:seeAlso <https://api.openalex.org/works?search=isiriq> .
+
+<urn:perfumum:source:ro> dct:bibliographicCitation "Ro Sang-ho, Perfuming and Divine Scents in the Soteriology of Medieval Buddhism and Daoism, Religions 16(4), 517, 2025" ;
+    dct:rights "CC BY 4.0"@fr ;
+    rdfs:seeAlso <https://doi.org/10.3390/rel16040517> .
+
+<urn:perfumum:mot:chenxiang> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Le nom dit ce que fait le bois : il coule dans l'eau, écrit le dictionnaire."@fr ;
+    lime:language "zh" ;
+    ontolex:canonicalForm <urn:perfumum:forme:chenxiang> ;
+    ontolex:otherForm <urn:perfumum:forme:chenxiang-1>,
+        <urn:perfumum:forme:chenxiang-2>,
+        <urn:perfumum:forme:chenxiang-3>,
+        <urn:perfumum:forme:chenxiang-4>,
+        <urn:perfumum:forme:chenxiang-5> ;
+    ontolex:sense <urn:perfumum:sens:chenxiang-1>,
+        <urn:perfumum:sens:chenxiang-2>,
+        <urn:perfumum:sens:chenxiang-3> .
+
+<urn:perfumum:mot:vasa1> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Devanagari restituée d'après la clé SLP1."@fr ;
+    lime:language "sa" ;
+    ontolex:canonicalForm <urn:perfumum:forme:vasa1> ;
+    ontolex:sense <urn:perfumum:sens:vasa1-1>,
+        <urn:perfumum:sens:vasa1-2> .
+
+<urn:perfumum:mot:xiang> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "zh" ;
+    ontolex:canonicalForm <urn:perfumum:forme:xiang> ;
+    ontolex:sense <urn:perfumum:sens:xiang-1>,
+        <urn:perfumum:sens:xiang-2>,
+        <urn:perfumum:sens:xiang-3>,
+        <urn:perfumum:sens:xiang-4>,
+        <urn:perfumum:sens:xiang-5> .
+
+<urn:perfumum:mot:xun> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "« Lysimaque » : le dictionnaire écrit 珍珠茉屬. Nous lisons 珍珠菜屬, le genre Lysimachia ; à confirmer."@fr ;
+    lime:language "zh" ;
+    ontolex:canonicalForm <urn:perfumum:forme:xun> ;
+    ontolex:otherForm <urn:perfumum:forme:xun-1> ;
+    ontolex:sense <urn:perfumum:sens:xun-1>,
+        <urn:perfumum:sens:xun-2>,
+        <urn:perfumum:sens:xun-3>,
+        <urn:perfumum:sens:xun-4>,
+        <urn:perfumum:sens:xun-5>,
+        <urn:perfumum:sens:xun-6>,
+        <urn:perfumum:sens:xun-7>,
+        <urn:perfumum:sens:xun-8> .
+
+<urn:perfumum:source:allambergenov> dct:bibliographicCitation "H. Allambergenov, Turkiy folklorda “Adirasman” qo‘shig‘i, 2026" ;
+    dct:rights "voir Zenodo"@fr ;
+    rdfs:seeAlso <https://doi.org/10.5281/zenodo.20251569> .
+
+<urn:perfumum:source:shenkuo> dct:bibliographicCitation "沈括, 夢溪筆談, livre 26 (藥議)" ;
+    dct:rights "domaine public"@fr ;
+    rdfs:seeAlso <https://zh.wikisource.org/zh/%E5%A4%A2%E6%BA%AA%E7%AD%86%E8%AB%87/%E5%8D%B726> .
+
+<urn:perfumum:source:t1666> dct:bibliographicCitation "大乘起信論, Taishō T32, n° 1666, texte CBETA" ;
+    dct:rights "texte ancien ; édition numérique CBETA, usage non commercial"@fr ;
+    rdfs:seeAlso <https://raw.githubusercontent.com/cbeta-org/xml-p5/master/T/T32/T32n1666.xml> .
+
+<urn:perfumum:chose:aquilaria> skos:closeMatch <http://www.wikidata.org/entity/Q2249742>,
+        <https://www.gbif.org/species/5524063> ;
+    skos:prefLabel "Aquilaria (arbres à bois d'agar)"@fr .
+
+<urn:perfumum:facette:gout> a skos:Concept ;
+    skos:prefLabel "gout"@fr .
+
+<urn:perfumum:facette:personne> a skos:Concept ;
+    skos:prefLabel "personne"@fr .
+
+<urn:perfumum:mot:adyraspan> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    frac:attestation <urn:perfumum:passage:10> ;
+    lime:language "kk" ;
+    ontolex:canonicalForm <urn:perfumum:forme:adyraspan> ;
+    ontolex:otherForm <urn:perfumum:forme:adyraspan-1>,
+        <urn:perfumum:forme:adyraspan-2> ;
+    ontolex:sense <urn:perfumum:sens:adyraspan-1>,
+        <urn:perfumum:sens:adyraspan-2> .
+
+<urn:perfumum:mot:bakhur> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    lime:language "ar" ;
+    ontolex:canonicalForm <urn:perfumum:forme:bakhur> ;
+    ontolex:otherForm <urn:perfumum:forme:bakhur-1>,
+        <urn:perfumum:forme:bakhur-2> ;
+    ontolex:sense <urn:perfumum:sens:bakhur-1>,
+        <urn:perfumum:sens:bakhur-2> .
+
+<urn:perfumum:mot:ruxiang> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "Deux arbres sous un nom. Pour 乳 : le lait, reflet de l'arabe lubān (Romaskiewicz), ou le mamelon, d'après la forme des gouttes (Shen Kuo)."@fr ;
+    lime:language "zh" ;
+    ontolex:canonicalForm <urn:perfumum:forme:ruxiang> ;
+    ontolex:sense <urn:perfumum:sens:ruxiang-1>,
+        <urn:perfumum:sens:ruxiang-2> .
+
+<urn:perfumum:source:odeuropa> dct:bibliographicCitation "Odeuropa, vocabulaires SKOS (gestures v0.1, noses v0.1, objects)" ;
+    dct:rights "licence non trouvée ; quelques libellés cités"@fr ;
+    rdfs:seeAlso <https://github.com/Odeuropa/vocabularies> .
+
+<urn:perfumum:facette:jugement> a skos:Concept ;
+    skos:prefLabel "jugement"@fr .
+
+<urn:perfumum:mot:eaglewood> a ontolex:LexicalEntry ;
+    skos:editorialNote "non relu par un spécialiste"@fr ;
+    skos:note "« Bois d'aigle » : traduction du portugais pão d'aguila, où aguila n'est pas l'aigle."@fr ;
+    lime:language "en" ;
+    ontolex:canonicalForm <urn:perfumum:forme:eaglewood> ;
+    ontolex:otherForm <urn:perfumum:forme:eaglewood-1>,
+        <urn:perfumum:forme:eaglewood-2>,
+        <urn:perfumum:forme:eaglewood-3> ;
+    ontolex:sense <urn:perfumum:sens:eaglewood-1> .
+
+<urn:perfumum:source:majid> dct:bibliographicCitation "A. Majid et al., Olfactory language and abstraction across cultures, Phil. Trans. R. Soc. B 373, 20170139, 2018" ;
+    dct:rights "voir l'éditeur"@fr ;
+    rdfs:seeAlso <https://doi.org/10.1098/rstb.2017.0139> .
+
+<urn:perfumum:source:romaskiewicz> dct:bibliographicCitation "P. Romaskiewicz, Frankincense (ru xiang 乳香) in Medieval China, 2024, mis à jour en 2026" ;
+    dct:rights "© auteur, faits résumés"@fr ;
+    rdfs:seeAlso <https://peterromaskiewicz.com/2024/09/26/frankincense-ru-xiang-%e4%b9%b3%e9%a6%99-in-medieval-china/> .
+
+<urn:perfumum:source:munhwajae> dct:bibliographicCitation "A Study on Perfuming Clothes and the Incense Trade of East Asia in Goryeo Dynasty, Korean J. of Cultural Heritage Studies 53(2), 2020, p. 204–221" ;
+    dct:rights "voir revue"@fr ;
+    rdfs:seeAlso <https://doi.org/10.22755/kjchs.2020.53.2.204> .
+
+<urn:perfumum:chose:fumigation> skos:prefLabel "Fumigation"@fr .
+
+<urn:perfumum:source:iranica> dct:bibliographicCitation "M. Omidsalar, « Esfand », Encyclopaedia Iranica VIII/6, 1998, p. 583–584" ;
+    dct:rights "© Encyclopaedia Iranica, faits résumés"@fr ;
+    rdfs:seeAlso <https://doi.org/10.1163/2330-4804_EIRO_COM_9223> .
+
+<urn:perfumum:facette:effet> a skos:Concept ;
+    skos:prefLabel "effet"@fr .
+
+<urn:perfumum:chose:bois-agar> skos:prefLabel "Bois d'agar, bois résineux"@fr .
+
+<urn:perfumum:facette:fumee> a skos:Concept ;
+    skos:prefLabel "fumee"@fr .
+
+<urn:perfumum:source:agrovoc> dct:bibliographicCitation "AGROVOC (FAO), concept c_1369212493186" ;
+    dct:rights "CC BY 4.0 pour les langues de la FAO ; les autres, dont le turc, relèvent de l'institution qui les fournit"@fr ;
+    rdfs:seeAlso <http://aims.fao.org/aos/agrovoc/c_1369212493186> .
+
+<urn:perfumum:source:gbif-am> dct:bibliographicCitation "GBIF, Aquilaria malaccensis (clé 5524063)" ;
+    dct:rights "par jeu de données (CC0, CC BY)"@fr ;
+    rdfs:seeAlso <https://www.gbif.org/species/5524063> .
+
+<urn:perfumum:source:tlfi> dct:bibliographicCitation "Trésor de la langue française informatisé (CNRTL/ATILF)" ;
+    dct:rights "© ATILF, courtes citations"@fr ;
+    rdfs:seeAlso <https://www.cnrtl.fr/etymologie/parfumer> .
+
+<urn:perfumum:chose:peganum> skos:closeMatch <http://www.wikidata.org/entity/Q94857>,
+        <https://www.gbif.org/species/3189912> ;
+    skos:prefLabel "Peganum harmala"@fr .
+
+<urn:perfumum:facette:objet> a skos:Concept ;
+    skos:prefLabel "objet"@fr .
+
+<urn:perfumum:source:akhmetova> dct:bibliographicCitation "M. K. Akhmetova et A. A. Daniyar, Associative field of lexeme “Adyraspan”…, Bulletin ENU, Philologie 3 (156), 2026, p. 45–56" ;
+    dct:rights "CC BY-NC"@fr ;
+    rdfs:seeAlso <https://doi.org/10.32523/2616-678X-2026-156-3-45-56> .
+
+<urn:perfumum:chose:oliban> skos:prefLabel "Oliban, résine de Boswellia"@fr .
+
+<urn:perfumum:source:whp> dct:bibliographicCitation "Online Nahuatl Dictionary, S. Wood dir., Wired Humanities, qui cite Molina 1571 et Karttunen 1992" ;
+    dct:rights "© Wired Humanities, courtes citations"@fr ;
+    rdfs:seeAlso <https://nahuatl.wired-humanities.org/content/ahuiac> .
+
+<urn:perfumum:source:gbif-ph> dct:bibliographicCitation "GBIF, noms vernaculaires de Peganum harmala (clé 3189912)" ;
+    dct:rights "par jeu de données (CC0, CC BY)"@fr ;
+    rdfs:seeAlso <https://api.gbif.org/v1/species/3189912/vernacularNames?limit=100> .
+
+<urn:perfumum:facette:geste> a skos:Concept ;
+    skos:prefLabel "geste"@fr .
+
+<urn:perfumum:source:mw> dct:bibliographicCitation "Monier-Williams, A Sanskrit-English Dictionary, 1899, par l'API C-SALT (Cologne)" ;
+    dct:rights "texte de 1899, domaine public"@fr ;
+    rdfs:seeAlso <https://api.c-salt.uni-koeln.de/dicts/mw/restful/entries?field=headword_slp1&query=vAs&query_type=term&size=5> .
+
+<urn:perfumum:facette:odeur> a skos:Concept ;
+    skos:prefLabel "odeur"@fr .
+
+<urn:perfumum:facette:plante> a skos:Concept ;
+    skos:prefLabel "plante"@fr .
+
+<urn:perfumum:source:wikt> dct:bibliographicCitation "Wiktionary en anglais, extraction Wiktextract du 30.10.2026 (kaikki.org) ; Ylonen 2022" ;
+    dct:rights "CC BY-SA 4.0 / GFDL"@fr ;
+    rdfs:seeAlso <https://kaikki.org/dictionary/> .
+
+<urn:perfumum:facette:matiere> a skos:Concept ;
+    skos:prefLabel "matiere"@fr .
+
+<urn:perfumum:source:moedict> dct:bibliographicCitation "重編國語辭典修訂本 (Dictionnaire révisé du mandarin, ministère de l'Éducation, Taïwan), par moedict.tw" ;
+    dct:rights "CC BY-ND 3.0 TW : définitions citées telles quelles, gloses à part"@fr ;
+    rdfs:seeAlso <https://www.moedict.tw/uni/%E8%96%B0> .
+

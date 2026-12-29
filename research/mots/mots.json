@@ -1,0 +1,3910 @@
+{
+ "format": "perfumum-mots/1",
+ "consulte_le": "2026-12-29",
+ "bati_le": "2026-12-29",
+ "avertissement": "Recherche en cours. Aucun spécialiste n'a encore relu. Gloses et traductions de PERFUMUM. Un nom ne garantit pas une plante : ne rien acheter, brûler ni avaler sur la foi d'un nom.",
+ "licence": {
+  "nom": "CC BY-SA 4.0",
+  "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.fr",
+  "auteur": "PERFUMUM",
+  "depuis": "2026-12-29",
+  "couvre": "Les gloses françaises (sens, notes, mises en garde), les traductions des passages, le classement par facettes et les liens entre les mots.",
+  "ne_couvre_pas": "Les définitions et les passages cités, les données reprises d'une source : chacun garde la licence de sa source, écrite avec elle. Le code de la page.",
+  "citer": "PERFUMUM, Naviguer par les mots, 2026, https://github.com/gadatheo-design/perfumum-research, CC BY-SA 4.0"
+ },
+ "langues": {
+  "zh": "chinois",
+  "lzh": "chinois classique",
+  "ja": "japonais",
+  "ko": "coréen",
+  "vi": "vietnamien",
+  "ar": "arabe",
+  "fa": "persan",
+  "sa": "sanskrit",
+  "en": "anglais",
+  "de": "allemand",
+  "sv": "suédois",
+  "nl": "néerlandais",
+  "ms": "malais",
+  "th": "thaï",
+  "fr": "français",
+  "ru": "russe",
+  "tr": "turc",
+  "ota": "turc ottoman",
+  "uz": "ouzbek",
+  "kk": "kazakh",
+  "hy": "arménien",
+  "mn": "mongol",
+  "nci": "nahuatl classique",
+  "jhi": "jahai"
+ },
+ "facettes": [
+  "plante",
+  "matiere",
+  "objet",
+  "geste",
+  "fumee",
+  "odeur",
+  "gout",
+  "chaleur",
+  "effet",
+  "jugement",
+  "personne",
+  "corps",
+  "lieu",
+  "temps",
+  "autre"
+ ],
+ "sources": [
+  {
+   "id": "moedict",
+   "court": "Dictionnaire révisé du mandarin (Taïwan)",
+   "reference": "重編國語辭典修訂本 (Dictionnaire révisé du mandarin, ministère de l'Éducation, Taïwan), par moedict.tw",
+   "url": "https://www.moedict.tw/uni/薰",
+   "licence": "CC BY-ND 3.0 TW : définitions citées telles quelles, gloses à part",
+   "lecture": "entier",
+   "genre": "dictionnaire"
+  },
+  {
+   "id": "wikt",
+   "court": "Wiktionary, par kaikki.org",
+   "reference": "Wiktionary en anglais, extraction Wiktextract du 30.10.2026 (kaikki.org) ; Ylonen 2022",
+   "url": "https://kaikki.org/dictionary/",
+   "licence": "CC BY-SA 4.0 / GFDL",
+   "lecture": "passage",
+   "genre": "dictionnaire collaboratif"
+  },
+  {
+   "id": "gbif-ph",
+   "court": "GBIF, Peganum harmala",
+   "reference": "GBIF, noms vernaculaires de Peganum harmala (clé 3189912)",
+   "url": "https://api.gbif.org/v1/species/3189912/vernacularNames?limit=100",
+   "licence": "par jeu de données (CC0, CC BY)",
+   "lecture": "entier",
+   "genre": "base taxonomique"
+  },
+  {
+   "id": "gbif-am",
+   "court": "GBIF, Aquilaria malaccensis",
+   "reference": "GBIF, Aquilaria malaccensis (clé 5524063)",
+   "url": "https://www.gbif.org/species/5524063",
+   "licence": "par jeu de données (CC0, CC BY)",
+   "lecture": "entier",
+   "genre": "base taxonomique"
+  },
+  {
+   "id": "mw",
+   "court": "Monier-Williams 1899",
+   "reference": "Monier-Williams, A Sanskrit-English Dictionary, 1899, par l'API C-SALT (Cologne)",
+   "url": "https://api.c-salt.uni-koeln.de/dicts/mw/restful/entries?field=headword_slp1&query=vAs&query_type=term&size=5",
+   "licence": "texte de 1899, domaine public",
+   "lecture": "entier",
+   "genre": "dictionnaire"
+  },
+  {
+   "id": "tlfi",
+   "court": "Trésor de la langue française",
+   "reference": "Trésor de la langue française informatisé (CNRTL/ATILF)",
+   "url": "https://www.cnrtl.fr/etymologie/parfumer",
+   "licence": "© ATILF, courtes citations",
+   "lecture": "entier",
+   "genre": "dictionnaire"
+  },
+  {
+   "id": "whp",
+   "court": "Online Nahuatl Dictionary",
+   "reference": "Online Nahuatl Dictionary, S. Wood dir., Wired Humanities, qui cite Molina 1571 et Karttunen 1992",
+   "url": "https://nahuatl.wired-humanities.org/content/ahuiac",
+   "licence": "© Wired Humanities, courtes citations",
+   "lecture": "entier",
+   "genre": "dictionnaire"
+  },
+  {
+   "id": "iranica",
+   "court": "Encyclopaedia Iranica, « Esfand »",
+   "reference": "M. Omidsalar, « Esfand », Encyclopaedia Iranica VIII/6, 1998, p. 583–584",
+   "url": "https://doi.org/10.1163/2330-4804_EIRO_COM_9223",
+   "licence": "© Encyclopaedia Iranica, faits résumés",
+   "lecture": "entier",
+   "genre": "encyclopédie"
+  },
+  {
+   "id": "akhmetova",
+   "court": "Akhmetova et Daniyar 2026",
+   "reference": "M. K. Akhmetova et A. A. Daniyar, Associative field of lexeme “Adyraspan”…, Bulletin ENU, Philologie 3 (156), 2026, p. 45–56",
+   "url": "https://doi.org/10.32523/2616-678X-2026-156-3-45-56",
+   "licence": "CC BY-NC",
+   "lecture": "entier",
+   "genre": "article"
+  },
+  {
+   "id": "t1666",
+   "court": "大乘起信論, Taishō 1666",
+   "reference": "大乘起信論, Taishō T32, n° 1666, texte CBETA",
+   "url": "https://raw.githubusercontent.com/cbeta-org/xml-p5/master/T/T32/T32n1666.xml",
+   "licence": "texte ancien ; édition numérique CBETA, usage non commercial",
+   "lecture": "passage",
+   "genre": "texte ancien"
+  },
+  {
+   "id": "suzuki",
+   "court": "Suzuki 1900",
+   "reference": "D. T. Suzuki, Açvaghosha's Discourse on the Awakening of Faith, 1900, p. 84",
+   "url": "https://sacred-texts.com/book/acvaghosha-s-discourse-on-the-awakening-of-faith-in-the-mahayana/b-the-soul-as-birth-and-death",
+   "licence": "domaine public",
+   "lecture": "passage",
+   "genre": "traduction"
+  },
+  {
+   "id": "ro",
+   "court": "Ro 2025",
+   "reference": "Ro Sang-ho, Perfuming and Divine Scents in the Soteriology of Medieval Buddhism and Daoism, Religions 16(4), 517, 2025",
+   "url": "https://doi.org/10.3390/rel16040517",
+   "licence": "CC BY 4.0",
+   "lecture": "passage",
+   "genre": "article"
+  },
+  {
+   "id": "majid",
+   "court": "Majid et al. 2018",
+   "reference": "A. Majid et al., Olfactory language and abstraction across cultures, Phil. Trans. R. Soc. B 373, 20170139, 2018",
+   "url": "https://doi.org/10.1098/rstb.2017.0139",
+   "licence": "voir l'éditeur",
+   "lecture": "passage",
+   "genre": "article"
+  },
+  {
+   "id": "agrovoc",
+   "court": "AGROVOC (FAO)",
+   "reference": "AGROVOC (FAO), concept c_1369212493186",
+   "url": "http://aims.fao.org/aos/agrovoc/c_1369212493186",
+   "licence": "CC BY 4.0 pour les langues de la FAO ; les autres, dont le turc, relèvent de l'institution qui les fournit",
+   "lecture": "entier",
+   "genre": "thésaurus"
+  },
+  {
+   "id": "romaskiewicz",
+   "court": "Romaskiewicz 2024",
+   "reference": "P. Romaskiewicz, Frankincense (ru xiang 乳香) in Medieval China, 2024, mis à jour en 2026",
+   "url": "https://peterromaskiewicz.com/2024/09/26/frankincense-ru-xiang-%e4%b9%b3%e9%a6%99-in-medieval-china/",
+   "licence": "© auteur, faits résumés",
+   "lecture": "entier",
+   "genre": "page d'auteur"
+  },
+  {
+   "id": "shenkuo",
+   "court": "Shen Kuo, 夢溪筆談",
+   "reference": "沈括, 夢溪筆談, livre 26 (藥議)",
+   "url": "https://zh.wikisource.org/zh/%E5%A4%A2%E6%BA%AA%E7%AD%86%E8%AB%87/%E5%8D%B726",
+   "licence": "domaine public",
+   "lecture": "recherche",
+   "genre": "texte ancien"
+  },
+  {
+   "id": "allambergenov",
+   "court": "Allambergenov 2026",
+   "reference": "H. Allambergenov, Turkiy folklorda “Adirasman” qo‘shig‘i, 2026",
+   "url": "https://doi.org/10.5281/zenodo.20251569",
+   "licence": "voir Zenodo",
+   "lecture": "resume",
+   "genre": "article"
+  },
+  {
+   "id": "munhwajae",
+   "court": "Korean J. of Cultural Heritage Studies 2020",
+   "reference": "A Study on Perfuming Clothes and the Incense Trade of East Asia in Goryeo Dynasty, Korean J. of Cultural Heritage Studies 53(2), 2020, p. 204–221",
+   "url": "https://doi.org/10.22755/kjchs.2020.53.2.204",
+   "licence": "voir revue",
+   "lecture": "resume",
+   "genre": "article"
+  },
+  {
+   "id": "motreb",
+   "court": "« مطرب آتش », revue Dehkhoda 2017",
+   "reference": "« مطرب آتش » : l'esfand dans la poésie persane, revue Dehkhoda 9(31), 2017, p. 189–212",
+   "url": "http://journals.iau.ir/article_531633.html",
+   "licence": "voir revue",
+   "lecture": "resume",
+   "genre": "article"
+  },
+  {
+   "id": "odeuropa",
+   "court": "Odeuropa, vocabulaires",
+   "reference": "Odeuropa, vocabulaires SKOS (gestures v0.1, noses v0.1, objects)",
+   "url": "https://github.com/Odeuropa/vocabularies",
+   "licence": "licence non trouvée ; quelques libellés cités",
+   "lecture": "passage",
+   "genre": "thésaurus"
+  },
+  {
+   "id": "eda",
+   "court": "Autorité égyptienne du médicament 2023",
+   "reference": "Egyptian Drug Authority, monographie Salvia rosmarinus, 2023",
+   "url": "https://www.edaegypt.gov.eg/media/ml4kzqsw/salvia-rosmarinus-spenn-_1.pdf",
+   "licence": "publication officielle",
+   "lecture": "recherche",
+   "genre": "pharmacopée"
+  },
+  {
+   "id": "collins",
+   "court": "Collins, eaglewood",
+   "reference": "Dictionary.com / Collins, eaglewood",
+   "url": "https://www.dictionary.com/browse/eaglewood",
+   "licence": "©",
+   "lecture": "recherche",
+   "genre": "dictionnaire"
+  },
+  {
+   "id": "mwebster",
+   "court": "Merriam-Webster",
+   "reference": "Merriam-Webster, agarwood, agilawood",
+   "url": "https://www.merriam-webster.com/dictionary/agarwoods",
+   "licence": "©",
+   "lecture": "recherche",
+   "genre": "dictionnaire"
+  },
+  {
+   "id": "nbe2017",
+   "court": "Genetic Variation of Harmal 2017",
+   "reference": "Genetic Variation of Harmal (Peganum Harmala L. and Rhazya Stricta Decne)…, 2017",
+   "url": "https://doi.org/10.5101/nbe.v9i2.p162-168",
+   "licence": "voir revue",
+   "lecture": "titre",
+   "genre": "article"
+  },
+  {
+   "id": "niyozov",
+   "court": "Niyozov et al. 2025",
+   "reference": "Niyozov et al., Plant Science Today 12(4), 2025, Table 2, p. 5",
+   "url": "https://doi.org/10.14719/pst.9800",
+   "licence": "CC BY",
+   "lecture": "entier",
+   "genre": "article"
+  },
+  {
+   "id": "wahrig",
+   "court": "Wahrig ; Kluge/Seebold",
+   "reference": "Wahrig (wissen.de) et Kluge/Seebold cité par de.wiktionary, Weihrauch",
+   "url": "https://www.wissen.de/rechtschreibung/weihrauch",
+   "licence": "©",
+   "lecture": "recherche",
+   "genre": "dictionnaire"
+  },
+  {
+   "id": "clics",
+   "court": "CLICS⁴",
+   "reference": "CLICS⁴, concept 1586 SMELL (PERCEIVE)",
+   "url": "https://clics.clld.org/parameters/1586",
+   "licence": "CC BY 4.0",
+   "lecture": "passage",
+   "genre": "base typologique"
+  },
+  {
+   "id": "openalex",
+   "court": "OpenAlex",
+   "reference": "OpenAlex, comptes de travaux, 29.12.2026",
+   "url": "https://api.openalex.org/works?search=isiriq",
+   "licence": "CC0",
+   "lecture": "entier",
+   "genre": "index bibliographique"
+  },
+  {
+   "id": "chen2008",
+   "court": "Chen et al. 2008",
+   "reference": "F. Chen et al., Authentication of Saussurea lappa…, Planta Medica 74(8), 2008, p. 889–892 (PubMed 18537077)",
+   "url": "https://doi.org/10.1055/s-2008-1074551",
+   "licence": "© éditeur, citer",
+   "lecture": "resume",
+   "genre": "article"
+  },
+  {
+   "id": "han2019",
+   "court": "Han et al. 2019",
+   "reference": "J. Han et al., Systematic Overview of Aristolochic Acids, Frontiers in Pharmacology 10, 648, 2019 (PubMed 31244661)",
+   "url": "https://doi.org/10.3389/fphar.2019.00648",
+   "licence": "CC BY",
+   "lecture": "resume",
+   "genre": "article"
+  }
+ ],
+ "entites": [
+  {
+   "id": "peganum",
+   "nom": "Peganum harmala",
+   "classe": "plante",
+   "identifiants": {
+    "site": "plants:2280002",
+    "qid": "Q94857",
+    "gbif": "3189912"
+   }
+  },
+  {
+   "id": "rhazya",
+   "nom": "Rhazya stricta",
+   "classe": "plante",
+   "identifiants": {
+    "site": null,
+    "gbif": "3615532"
+   }
+  },
+  {
+   "id": "aquilaria",
+   "nom": "Aquilaria (arbres à bois d'agar)",
+   "classe": "plante",
+   "identifiants": {
+    "site": "plants:3030011",
+    "qid": "Q2249742",
+    "gbif": "5524063"
+   }
+  },
+  {
+   "id": "bois-agar",
+   "nom": "Bois d'agar, bois résineux",
+   "classe": "matière",
+   "identifiants": {
+    "site": "raw_materials:120183"
+   }
+  },
+  {
+   "id": "boswellia",
+   "nom": "Boswellia (arbres à encens)",
+   "classe": "plante",
+   "identifiants": {
+    "site": "plants:3030020",
+    "qid": "Q133964",
+    "gbif": "8330171"
+   }
+  },
+  {
+   "id": "oliban",
+   "nom": "Oliban, résine de Boswellia",
+   "classe": "matière",
+   "identifiants": {
+    "site": "plants:150008"
+   }
+  },
+  {
+   "id": "mastic",
+   "nom": "Mastic, résine de Pistacia lentiscus",
+   "classe": "matière",
+   "identifiants": {
+    "site": "plants:3000007",
+    "qid": "Q159812",
+    "gbif": "3190583"
+   }
+  },
+  {
+   "id": "romarin",
+   "nom": "Romarin",
+   "classe": "plante",
+   "identifiants": {
+    "site": "plants:3030115",
+    "qid": "Q122679",
+    "gbif": "2926634"
+   }
+  },
+  {
+   "id": "liquidambar",
+   "nom": "Écorce pressée de Liquidambar",
+   "classe": "matière",
+   "identifiants": {
+    "site": "plants:3030080",
+    "qid": "Q2093169",
+    "gbif": "3152825"
+   }
+  },
+  {
+   "id": "costus",
+   "nom": "Costus, racine de Saussurea costus",
+   "classe": "matière",
+   "identifiants": {
+    "site": "plants:3000017",
+    "qid": "Q1661525",
+    "gbif": "5404129"
+   }
+  },
+  {
+   "id": "copal",
+   "nom": "Copal, résines de Bursera et de Protium",
+   "classe": "matière",
+   "identifiants": {
+    "site": "plants:540015",
+    "qid": "Q8253732",
+    "gbif": "7286788"
+   }
+  },
+  {
+   "id": "panier",
+   "nom": "Panier à parfumer les vêtements",
+   "classe": "objet",
+   "identifiants": {
+    "site": null
+   }
+  },
+  {
+   "id": "fumigation",
+   "nom": "Fumigation",
+   "classe": "geste",
+   "identifiants": {
+    "site": null
+   }
+  }
+ ],
+ "termes": [
+  {
+   "cle": "chenxiang",
+   "langue": "zh",
+   "ecriture": "Hant",
+   "forme": "沉香",
+   "translitteration": "chénxiāng",
+   "cas": 1,
+   "sens": [
+    {
+     "definition": "arbre à bois d'agar",
+     "facettes": [
+      "plante"
+     ],
+     "source": "moedict",
+     "lieu": "沉香",
+     "designe": "aquilaria",
+     "original": "植物名。瑞香科沉香屬。常綠喬木",
+     "original_extrait": true
+    },
+    {
+     "definition": "bois résineux odorant",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "moedict",
+     "lieu": "沉香",
+     "designe": "bois-agar",
+     "original": "其木材色白，輕軟，但具內涵韌皮部，與真菌共生後變黑色，為著名香料。因置於水中會下沉，所以稱為「沉香」。",
+     "original_extrait": true
+    },
+    {
+     "definition": "nom de lieu (Temiang)",
+     "facettes": [
+      "lieu"
+     ],
+     "source": "wikt",
+     "lieu": "沉香",
+     "designe": null
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "沈香",
+     "ecriture": "Hant",
+     "type": "variante graphique",
+     "source": "wikt"
+    },
+    {
+     "graphie": "伽南香",
+     "ecriture": "Hant",
+     "type": "autre nom",
+     "source": "moedict"
+    },
+    {
+     "graphie": "奇南香",
+     "ecriture": "Hant",
+     "type": "autre nom",
+     "source": "moedict"
+    },
+    {
+     "graphie": "蜜香",
+     "ecriture": "Hant",
+     "type": "autre nom",
+     "source": "moedict"
+    },
+    {
+     "graphie": "沉水香",
+     "ecriture": "Hant",
+     "type": "autre nom",
+     "source": "moedict"
+    }
+   ],
+   "note": "Le nom dit ce que fait le bois : il coule dans l'eau, écrit le dictionnaire.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "jinko",
+   "langue": "ja",
+   "ecriture": "Jpan",
+   "forme": "沈香",
+   "translitteration": "jinkō",
+   "cas": 1,
+   "sens": [
+    {
+     "definition": "bois d'agar",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "wikt",
+     "lieu": "沉香",
+     "designe": "bois-agar"
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "chimhyang",
+   "langue": "ko",
+   "ecriture": "Kore",
+   "forme": "침향",
+   "translitteration": "chimhyang",
+   "cas": 1,
+   "sens": [
+    {
+     "definition": "bois d'agar",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "wikt",
+     "lieu": "沉香",
+     "designe": "bois-agar"
+    }
+   ],
+   "formes": [],
+   "note": "Translittération : règle, non donnée par la source.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "tramhuong",
+   "langue": "vi",
+   "ecriture": "Latn",
+   "forme": "trầm hương",
+   "translitteration": null,
+   "cas": 1,
+   "sens": [
+    {
+     "definition": "bois d'agar",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "wikt",
+     "lieu": "沉香",
+     "designe": "bois-agar"
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "ud",
+   "langue": "ar",
+   "ecriture": "Arab",
+   "forme": "عُود",
+   "translitteration": "ʕūd",
+   "cas": 1,
+   "sens": [
+    {
+     "definition": "bois, bâton, branche",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "wikt",
+     "lieu": "عود",
+     "designe": null
+    },
+    {
+     "definition": "tige, roseau",
+     "facettes": [
+      "plante"
+     ],
+     "source": "wikt",
+     "lieu": "عود",
+     "designe": null
+    },
+    {
+     "definition": "bois d'agar",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "wikt",
+     "lieu": "عود",
+     "designe": "bois-agar"
+    },
+    {
+     "definition": "luth",
+     "facettes": [
+      "objet"
+     ],
+     "source": "wikt",
+     "lieu": "عود",
+     "designe": null
+    },
+    {
+     "definition": "constitution du corps ; force",
+     "facettes": [
+      "corps"
+     ],
+     "source": "wikt",
+     "lieu": "عود",
+     "designe": null
+    },
+    {
+     "definition": "encens (Golfe)",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "wikt",
+     "lieu": "عود, Gulf Arabic",
+     "designe": null
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "عود",
+     "ecriture": "Arab",
+     "type": "sans voyelles",
+     "source": "wikt"
+    },
+    {
+     "graphie": "oud",
+     "ecriture": "Latn",
+     "type": "romanisation courante",
+     "source": "wikt"
+    }
+   ],
+   "note": "Sans voyelles, la même graphie se lit aussi ʕawd : retour, chameau de selle ; cheval à Alger et au Maroc.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "ud-fa",
+   "langue": "fa",
+   "ecriture": "Arab",
+   "forme": "عود",
+   "translitteration": "'ud",
+   "cas": 1,
+   "sens": [
+    {
+     "definition": "encens",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "wikt",
+     "lieu": "عود, Persian",
+     "designe": "bois-agar"
+    },
+    {
+     "definition": "luth",
+     "facettes": [
+      "objet"
+     ],
+     "source": "wikt",
+     "lieu": "عود, Persian",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "aguru",
+   "langue": "sa",
+   "ecriture": "Deva",
+   "forme": "अगुरु",
+   "translitteration": "aguru",
+   "cas": 1,
+   "sens": [
+    {
+     "definition": "« not heavy, light » : non lourd",
+     "facettes": [
+      "autre"
+     ],
+     "source": "mw",
+     "lieu": "p. 4,3",
+     "designe": null
+    },
+    {
+     "definition": "bois et arbre d'agar, Aquilaria agallocha",
+     "facettes": [
+      "plante",
+      "matiere"
+     ],
+     "source": "mw",
+     "lieu": "p. 5,1",
+     "designe": "aquilaria"
+    }
+   ],
+   "formes": [],
+   "note": "Merriam-Webster : probablement emprunté au dravidien ; « non lourd » serait alors une relecture du mot. Devanagari restituée d'après la clé SLP1.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "eaglewood",
+   "langue": "en",
+   "ecriture": "Latn",
+   "forme": "eaglewood",
+   "translitteration": null,
+   "cas": 1,
+   "sens": [
+    {
+     "definition": "bois d'agar",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "gbif-am",
+     "lieu": null,
+     "designe": "bois-agar"
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "agarwood",
+     "ecriture": "Latn",
+     "type": "autre nom",
+     "source": "gbif-am"
+    },
+    {
+     "graphie": "aloeswood",
+     "ecriture": "Latn",
+     "type": "autre nom",
+     "source": "gbif-am"
+    },
+    {
+     "graphie": "lign-aloes",
+     "ecriture": "Latn",
+     "type": "autre nom",
+     "source": "gbif-am"
+    }
+   ],
+   "note": "« Bois d'aigle » : traduction du portugais pão d'aguila, où aguila n'est pas l'aigle.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "adlerholz",
+   "langue": "de",
+   "ecriture": "Latn",
+   "forme": "Adlerholz",
+   "translitteration": null,
+   "cas": 1,
+   "sens": [
+    {
+     "definition": "bois d'agar",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "gbif-am",
+     "lieu": null,
+     "designe": "bois-agar"
+    }
+   ],
+   "formes": [],
+   "note": "« Bois d'aigle ».",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "orntrad",
+   "langue": "sv",
+   "ecriture": "Latn",
+   "forme": "örnträd",
+   "translitteration": null,
+   "cas": 1,
+   "sens": [
+    {
+     "definition": "arbre à bois d'agar",
+     "facettes": [
+      "plante"
+     ],
+     "source": "gbif-am",
+     "lieu": null,
+     "designe": "aquilaria"
+    }
+   ],
+   "formes": [],
+   "note": "« Arbre de l'aigle ».",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "arendshout",
+   "langue": "nl",
+   "ecriture": "Latn",
+   "forme": "Arendshout",
+   "translitteration": null,
+   "cas": 1,
+   "sens": [
+    {
+     "definition": "bois d'agar",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "odeuropa",
+     "lieu": "olf:426",
+     "designe": "bois-agar"
+    }
+   ],
+   "formes": [],
+   "note": "Citation de 1743 dans Odeuropa.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "gaharu",
+   "langue": "ms",
+   "ecriture": "Latn",
+   "forme": "gaharu",
+   "translitteration": null,
+   "cas": 1,
+   "sens": [
+    {
+     "definition": "bois d'agar",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "gbif-am",
+     "lieu": null,
+     "designe": "bois-agar"
+    }
+   ],
+   "formes": [],
+   "note": "Langue absente dans GBIF ; malais et indonésien.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "kritsanaa",
+   "langue": "th",
+   "ecriture": "Latn",
+   "forme": "kritsanaa",
+   "translitteration": null,
+   "cas": 1,
+   "sens": [
+    {
+     "definition": "arbre à bois d'agar",
+     "facettes": [
+      "plante"
+     ],
+     "source": "gbif-am",
+     "lieu": null,
+     "designe": "aquilaria"
+    }
+   ],
+   "formes": [],
+   "note": "Romanisation seule : l'écriture thaïe manque à la source.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "ruxiang",
+   "langue": "zh",
+   "ecriture": "Hant",
+   "forme": "乳香",
+   "translitteration": "rǔxiāng",
+   "cas": 2,
+   "sens": [
+    {
+     "definition": "résine du lentisque : mastic",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "moedict",
+     "lieu": "乳香",
+     "designe": "mastic",
+     "original": "漆樹科黃連木屬，常綠小喬木。",
+     "original_extrait": true
+    },
+    {
+     "definition": "résine de Boswellia : oliban",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "moedict",
+     "lieu": "乳香",
+     "designe": "oliban",
+     "original": "橄欖科乳香樹屬，阿拉伯乳香之簡稱，其樹脂也稱為「乳香」，可供藥用。",
+     "original_extrait": true
+    }
+   ],
+   "formes": [],
+   "note": "Deux arbres sous un nom. Pour 乳 : le lait, reflet de l'arabe lubān (Romaskiewicz), ou le mamelon, d'après la forme des gouttes (Shen Kuo).",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "xunluxiang",
+   "langue": "zh",
+   "ecriture": "Hant",
+   "forme": "薰陸香",
+   "translitteration": "xūnlù xiāng",
+   "cas": 2,
+   "sens": [
+    {
+     "definition": "oliban, premier nom chinois (milieu du IIIe siècle)",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "romaskiewicz",
+     "lieu": null,
+     "designe": "oliban"
+    },
+    {
+     "definition": "même chose que 乳香, selon Shen Kuo",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "shenkuo",
+     "lieu": "livre 26",
+     "designe": "oliban"
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "薫陸香",
+     "ecriture": "Jpan",
+     "type": "variante graphique",
+     "source": "romaskiewicz"
+    },
+    {
+     "graphie": "熏陆香",
+     "ecriture": "Hans",
+     "type": "forme simplifiée",
+     "source": "openalex"
+    }
+   ],
+   "note": "Origine disputée : transcription du sanskrit kundurūka, nom hybride ou nom chinois.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "luban",
+   "langue": "ar",
+   "ecriture": "Arab",
+   "forme": "لُبَان",
+   "translitteration": "lubān",
+   "cas": 2,
+   "sens": [
+    {
+     "definition": "oliban ; « laiteux, blanc »",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "romaskiewicz",
+     "lieu": null,
+     "designe": "oliban"
+    },
+    {
+     "definition": "oliban ; toute gomme ou résine",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "wikt",
+     "lieu": "لبان",
+     "designe": "oliban"
+    },
+    {
+     "definition": "gomme à mâcher",
+     "facettes": [
+      "objet"
+     ],
+     "source": "wikt",
+     "lieu": "لبان",
+     "designe": null
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "لبان",
+     "ecriture": "Arab",
+     "type": "sans voyelles",
+     "source": "wikt"
+    }
+   ],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "hasaluban",
+   "langue": "ar",
+   "ecriture": "Arab",
+   "forme": "حصى لبان",
+   "translitteration": "ḥaṣā lubān",
+   "cas": 2,
+   "sens": [
+    {
+     "definition": "oliban, selon AGROVOC",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "agrovoc",
+     "lieu": null,
+     "designe": "oliban"
+    },
+    {
+     "definition": "romarin, en Égypte",
+     "facettes": [
+      "plante"
+     ],
+     "source": "eda",
+     "lieu": null,
+     "designe": "romarin"
+    }
+   ],
+   "formes": [],
+   "note": "Le même libellé mène à deux plantes.",
+   "prudence": "Ce nom désigne deux plantes selon le pays et la source.",
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "oliban-fr",
+   "langue": "fr",
+   "ecriture": "Latn",
+   "forme": "oliban",
+   "translitteration": null,
+   "cas": 2,
+   "sens": [
+    {
+     "definition": "résine de Boswellia",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "agrovoc",
+     "lieu": null,
+     "designe": "oliban"
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "encens",
+   "langue": "fr",
+   "ecriture": "Latn",
+   "forme": "encens",
+   "translitteration": null,
+   "cas": 2,
+   "sens": [
+    {
+     "definition": "« toute matière brûlée en sacrifice » (latin incensum)",
+     "facettes": [
+      "matiere",
+      "geste"
+     ],
+     "source": "tlfi",
+     "lieu": "étymologie",
+     "designe": null
+    },
+    {
+     "definition": "oliban, selon AGROVOC",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "agrovoc",
+     "lieu": null,
+     "designe": "oliban"
+    }
+   ],
+   "formes": [],
+   "note": "La matière porte le nom de ce qu'on lui a fait : brûlée.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "frankincense",
+   "langue": "en",
+   "ecriture": "Latn",
+   "forme": "frankincense",
+   "translitteration": null,
+   "cas": 2,
+   "sens": [
+    {
+     "definition": "résine de Boswellia",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "agrovoc",
+     "lieu": null,
+     "designe": "oliban"
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "weihrauch",
+   "langue": "de",
+   "ecriture": "Latn",
+   "forme": "Weihrauch",
+   "translitteration": null,
+   "cas": 2,
+   "sens": [
+    {
+     "definition": "oliban",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "agrovoc",
+     "lieu": null,
+     "designe": "oliban"
+    },
+    {
+     "definition": "« fumée sainte » (wîh + rouh)",
+     "facettes": [
+      "fumee"
+     ],
+     "source": "wahrig",
+     "lieu": "étymologie",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "ladan",
+   "langue": "ru",
+   "ecriture": "Cyrl",
+   "forme": "ладан",
+   "translitteration": "ladan",
+   "cas": 2,
+   "sens": [
+    {
+     "definition": "oliban, selon AGROVOC",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "agrovoc",
+     "lieu": null,
+     "designe": "oliban"
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "buhur",
+   "langue": "tr",
+   "ecriture": "Latn",
+   "forme": "buhur",
+   "translitteration": null,
+   "cas": 2,
+   "sens": [
+    {
+     "definition": "oliban, selon le libellé d'AGROVOC",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "agrovoc",
+     "lieu": null,
+     "designe": "oliban"
+    },
+    {
+     "definition": "écorce pressée de Liquidambar brûlée comme encens, selon la définition turque du même concept",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "agrovoc",
+     "lieu": "définition tr",
+     "designe": "liquidambar"
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "tütsü",
+     "ecriture": "Latn",
+     "type": "autre nom",
+     "source": "agrovoc"
+    },
+    {
+     "graphie": "günlük reçinesi",
+     "ecriture": "Latn",
+     "type": "autre nom",
+     "source": "agrovoc"
+    }
+   ],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "isiriq",
+   "langue": "uz",
+   "ecriture": "Latn",
+   "forme": "isiriq",
+   "translitteration": null,
+   "cas": 3,
+   "sens": [
+    {
+     "definition": "Peganum harmala, graines en extrait contre la grippe (Gelon)",
+     "facettes": [
+      "plante",
+      "matiere"
+     ],
+     "source": "niyozov",
+     "lieu": "Table 2, p. 5",
+     "designe": "peganum"
+    },
+    {
+     "definition": "nom ouzbek de la plante",
+     "facettes": [
+      "plante"
+     ],
+     "source": "akhmetova",
+     "lieu": "p. 47",
+     "designe": "peganum"
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "ысырық",
+     "ecriture": "Cyrl",
+     "type": "graphie kazakhe du mot ouzbek",
+     "source": "akhmetova"
+    }
+   ],
+   "note": null,
+   "prudence": "Graines à alcaloïdes actifs ; des intoxications sont publiées (doi 10.48305/jims.v43.i848.2054). Ne pas avaler, ne pas chercher à inhaler la fumée.",
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "tutatish",
+   "langue": "uz",
+   "ecriture": "Latn",
+   "forme": "isiriq tutatish",
+   "translitteration": null,
+   "cas": 3,
+   "sens": [
+    {
+     "definition": "faire fumer l'isiriq ; on chante alors « Adirasman »",
+     "facettes": [
+      "geste",
+      "fumee"
+     ],
+     "source": "allambergenov",
+     "lieu": "résumé",
+     "designe": "fumigation"
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "adyraspan",
+   "langue": "kk",
+   "ecriture": "Cyrl",
+   "forme": "адыраспан",
+   "translitteration": "adyraspan",
+   "cas": 3,
+   "sens": [
+    {
+     "definition": "Peganum harmala",
+     "facettes": [
+      "plante"
+     ],
+     "source": "akhmetova",
+     "lieu": "p. 47",
+     "designe": "peganum"
+    },
+    {
+     "definition": "herbe qu'on fait fumer pour chasser le mal",
+     "facettes": [
+      "geste",
+      "fumee",
+      "effet"
+     ],
+     "source": "akhmetova",
+     "lieu": "p. 47–48",
+     "designe": "fumigation"
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "Кәдімгі адыраспан",
+     "ecriture": "Cyrl",
+     "type": "nom complet",
+     "source": "gbif-ph"
+    },
+    {
+     "graphie": "адраспан",
+     "ecriture": "Cyrl",
+     "type": "forme donnée comme russe",
+     "source": "gbif-ph"
+    }
+   ],
+   "note": null,
+   "prudence": "Graines à alcaloïdes actifs ; des intoxications sont publiées (doi 10.48305/jims.v43.i848.2054). Ne pas avaler, ne pas chercher à inhaler la fumée.",
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "alastau",
+   "langue": "kk",
+   "ecriture": "Cyrl",
+   "forme": "аластау",
+   "translitteration": "alastau",
+   "cas": 3,
+   "sens": [
+    {
+     "definition": "chasser le mal par le feu ou la fumée",
+     "facettes": [
+      "geste",
+      "effet"
+     ],
+     "source": "akhmetova",
+     "lieu": "p. 48",
+     "designe": null
+    },
+    {
+     "definition": "punir, couvrir de honte un coupable",
+     "facettes": [
+      "geste",
+      "jugement"
+     ],
+     "source": "akhmetova",
+     "lieu": "p. 48, d'après Akhmet’yanov 1978",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "esfand",
+   "langue": "fa",
+   "ecriture": "Arab",
+   "forme": "اسپند",
+   "translitteration": "esfand",
+   "cas": 3,
+   "sens": [
+    {
+     "definition": "Peganum harmala, graines brûlées contre le mauvais œil",
+     "facettes": [
+      "plante",
+      "matiere",
+      "fumee"
+     ],
+     "source": "iranica",
+     "lieu": "p. 583–584",
+     "designe": "peganum"
+    },
+    {
+     "definition": "motif de poésie : grain de beauté, pupille",
+     "facettes": [
+      "corps"
+     ],
+     "source": "motreb",
+     "lieu": "résumé",
+     "designe": null
+    },
+    {
+     "definition": "encre invisible tirée des graines, que la chaleur révèle",
+     "facettes": [
+      "matiere",
+      "objet"
+     ],
+     "source": "iranica",
+     "lieu": "p. 583–584",
+     "designe": null
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "سپند",
+     "ecriture": "Arab",
+     "type": "variante sepand, graphie persane restituée",
+     "source": "iranica"
+    },
+    {
+     "graphie": "sepand",
+     "ecriture": "Latn",
+     "type": "variante, telle que la source l'écrit",
+     "source": "iranica"
+    },
+    {
+     "graphie": "aspand",
+     "ecriture": "Latn",
+     "type": "variante, telle que la source l'écrit",
+     "source": "iranica"
+    }
+   ],
+   "note": "Du proto-iranien *svanta (Iranica).",
+   "prudence": "Graines à alcaloïdes actifs ; des intoxications sont publiées (doi 10.48305/jims.v43.i848.2054). Ne pas avaler, ne pas chercher à inhaler la fumée.",
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "harmal",
+   "langue": "ar",
+   "ecriture": "Arab",
+   "forme": "حَرْمَل",
+   "translitteration": "ḥarmal",
+   "cas": 3,
+   "sens": [
+    {
+     "definition": "Peganum harmala",
+     "facettes": [
+      "plante"
+     ],
+     "source": "iranica",
+     "lieu": "p. 583–584",
+     "designe": "peganum"
+    },
+    {
+     "definition": "Rhazya stricta, autre plante, autre famille",
+     "facettes": [
+      "plante"
+     ],
+     "source": "nbe2017",
+     "lieu": "titre",
+     "designe": "rhazya"
+    },
+    {
+     "definition": "Rhazya stricta seulement, dans l'est de l'Arabie saoudite",
+     "facettes": [
+      "plante"
+     ],
+     "source": "wikt",
+     "lieu": "حرمل",
+     "designe": "rhazya"
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "حرمل",
+     "ecriture": "Arab",
+     "type": "sans voyelles",
+     "source": "gbif-ph"
+    },
+    {
+     "graphie": "harmal",
+     "ecriture": "Latn",
+     "type": "romanisation courante",
+     "source": "gbif-ph"
+    }
+   ],
+   "note": "Par le syriaque, de l'akkadien anamiru, « herbe médicinale et rituelle », selon Wiktionary.",
+   "prudence": "Ce nom désigne aussi Rhazya stricta, autre plante, autre famille. Il ne suffit pas à identifier ce qu'on achète ou ce qu'on brûle. Graines à alcaloïdes actifs ; des intoxications sont publiées (doi 10.48305/jims.v43.i848.2054). Ne pas avaler, ne pas chercher à inhaler la fumée.",
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "uzerlik",
+   "langue": "tr",
+   "ecriture": "Latn",
+   "forme": "üzerlik",
+   "translitteration": null,
+   "cas": 3,
+   "sens": [
+    {
+     "definition": "Peganum harmala",
+     "facettes": [
+      "plante"
+     ],
+     "source": "gbif-ph",
+     "lieu": null,
+     "designe": "peganum"
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "ozallaik",
+     "ecriture": "Latn",
+     "type": "forme déformée, donnée comme anglaise",
+     "source": "gbif-ph"
+    }
+   ],
+   "note": null,
+   "prudence": "Graines à alcaloïdes actifs ; des intoxications sont publiées (doi 10.48305/jims.v43.i848.2054). Ne pas avaler, ne pas chercher à inhaler la fumée.",
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "spand-hy",
+   "langue": "hy",
+   "ecriture": "Armn",
+   "forme": "Սպանդ սովորական",
+   "translitteration": null,
+   "cas": 3,
+   "sens": [
+    {
+     "definition": "Peganum harmala",
+     "facettes": [
+      "plante"
+     ],
+     "source": "gbif-ph",
+     "lieu": null,
+     "designe": "peganum"
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": "Graines à alcaloïdes actifs ; des intoxications sont publiées (doi 10.48305/jims.v43.i848.2054). Ne pas avaler, ne pas chercher à inhaler la fumée.",
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "umkhii",
+   "langue": "mn",
+   "ecriture": "Cyrl",
+   "forme": "Эгэл өмхий-өвс",
+   "translitteration": null,
+   "cas": 3,
+   "sens": [
+    {
+     "definition": "Peganum harmala",
+     "facettes": [
+      "plante",
+      "odeur"
+     ],
+     "source": "gbif-ph",
+     "lieu": null,
+     "designe": "peganum"
+    }
+   ],
+   "formes": [],
+   "note": "« Herbe puante commune » : glose à vérifier par un locuteur.",
+   "prudence": "Graines à alcaloïdes actifs ; des intoxications sont publiées (doi 10.48305/jims.v43.i848.2054). Ne pas avaler, ne pas chercher à inhaler la fumée.",
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "luotuopeng",
+   "langue": "zh",
+   "ecriture": "Hans",
+   "forme": "骆驼蓬",
+   "translitteration": "luòtuópéng",
+   "cas": 3,
+   "sens": [
+    {
+     "definition": "Peganum harmala",
+     "facettes": [
+      "plante"
+     ],
+     "source": "gbif-ph",
+     "lieu": null,
+     "designe": "peganum"
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "駱駝蓬",
+     "ecriture": "Hant",
+     "type": "forme traditionnelle",
+     "source": "gbif-ph"
+    }
+   ],
+   "note": null,
+   "prudence": "Graines à alcaloïdes actifs ; des intoxications sont publiées (doi 10.48305/jims.v43.i848.2054). Ne pas avaler, ne pas chercher à inhaler la fumée.",
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "harmala-ru",
+   "langue": "ru",
+   "ecriture": "Cyrl",
+   "forme": "Гармала обыкновенная",
+   "translitteration": null,
+   "cas": 3,
+   "sens": [
+    {
+     "definition": "Peganum harmala",
+     "facettes": [
+      "plante"
+     ],
+     "source": "gbif-ph",
+     "lieu": null,
+     "designe": "peganum"
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": "Graines à alcaloïdes actifs ; des intoxications sont publiées (doi 10.48305/jims.v43.i848.2054). Ne pas avaler, ne pas chercher à inhaler la fumée.",
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "ruesyrie",
+   "langue": "fr",
+   "ecriture": "Latn",
+   "forme": "rue de Syrie",
+   "translitteration": null,
+   "cas": 3,
+   "sens": [
+    {
+     "definition": "Peganum harmala",
+     "facettes": [
+      "plante"
+     ],
+     "source": "gbif-ph",
+     "lieu": null,
+     "designe": "peganum"
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "harmal",
+     "ecriture": "Latn",
+     "type": "autre nom",
+     "source": "gbif-ph"
+    },
+    {
+     "graphie": "rue sauvage",
+     "ecriture": "Latn",
+     "type": "autre nom",
+     "source": "gbif-ph"
+    }
+   ],
+   "note": null,
+   "prudence": "Graines à alcaloïdes actifs ; des intoxications sont publiées (doi 10.48305/jims.v43.i848.2054). Ne pas avaler, ne pas chercher à inhaler la fumée.",
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "xun",
+   "langue": "zh",
+   "ecriture": "Hant",
+   "forme": "薰",
+   "translitteration": "xūn",
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "herbe odorante, une lysimaque (佩蘭, 薰草)",
+     "facettes": [
+      "plante"
+     ],
+     "source": "moedict",
+     "lieu": "薰",
+     "designe": null,
+     "original": "植物名。報春科珍珠茉屬，「佩蘭」、「薰草」之古稱。",
+     "original_extrait": true
+    },
+    {
+     "definition": "parfum, odeur agréable",
+     "facettes": [
+      "odeur"
+     ],
+     "source": "moedict",
+     "lieu": "薰",
+     "designe": null,
+     "original": "香氣。",
+     "original_extrait": false
+    },
+    {
+     "definition": "fumée, vapeur",
+     "facettes": [
+      "fumee"
+     ],
+     "source": "moedict",
+     "lieu": "薰",
+     "designe": null,
+     "original": "煙氣。",
+     "original_extrait": false
+    },
+    {
+     "definition": "brûler, enfumer",
+     "facettes": [
+      "geste"
+     ],
+     "source": "moedict",
+     "lieu": "薰",
+     "designe": "fumigation",
+     "original": "以火灼炙、燒灼。",
+     "original_extrait": false
+    },
+    {
+     "definition": "influencer peu à peu (薰陶)",
+     "facettes": [
+      "effet"
+     ],
+     "source": "moedict",
+     "lieu": "薰",
+     "designe": null,
+     "original": "感染、感化。",
+     "original_extrait": false
+    },
+    {
+     "definition": "tiède (薰風)",
+     "facettes": [
+      "chaleur"
+     ],
+     "source": "moedict",
+     "lieu": "薰",
+     "designe": null,
+     "original": "溫暖的、和煦的。",
+     "original_extrait": false
+    },
+    {
+     "definition": "réprimander",
+     "facettes": [
+      "jugement"
+     ],
+     "source": "moedict",
+     "lieu": "薰",
+     "designe": null,
+     "original": "教訓。",
+     "original_extrait": false
+    },
+    {
+     "definition": "cigarette (min)",
+     "facettes": [
+      "objet"
+     ],
+     "source": "wikt",
+     "lieu": "薰",
+     "designe": null
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "熏",
+     "ecriture": "Hant",
+     "type": "variante graphique, « 通熏 »",
+     "source": "moedict"
+    }
+   ],
+   "note": "« Lysimaque » : le dictionnaire écrit 珍珠茉屬. Nous lisons 珍珠菜屬, le genre Lysimachia ; à confirmer.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "xunlong",
+   "langue": "zh",
+   "ecriture": "Hant",
+   "forme": "薰籠",
+   "translitteration": "xūnlóng",
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "cage posée sur un réchaud : parfumer, sécher, chauffer",
+     "facettes": [
+      "objet",
+      "geste"
+     ],
+     "source": "moedict",
+     "lieu": "薰籠",
+     "designe": "panier",
+     "original": "一種覆罩於爐子上，供薰香、烘物和取暖的器物。",
+     "original_extrait": true
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "熏籠",
+     "ecriture": "Hant",
+     "type": "variante graphique, « 也作 »",
+     "source": "moedict"
+    },
+    {
+     "graphie": "熏笼",
+     "ecriture": "Hans",
+     "type": "forme simplifiée",
+     "source": "openalex"
+    }
+   ],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "hunui",
+   "langue": "ko",
+   "ecriture": "Kore",
+   "forme": "훈의",
+   "translitteration": null,
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "vêtir d'odeur par la fumée d'un encens brûlé",
+     "facettes": [
+      "geste",
+      "fumee"
+     ],
+     "source": "munhwajae",
+     "lieu": "résumé",
+     "designe": "fumigation"
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "熏衣",
+     "ecriture": "Hant",
+     "type": "graphie en sinogrammes",
+     "source": "munhwajae"
+    }
+   ],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "hunrong",
+   "langue": "ko",
+   "ecriture": "Kore",
+   "forme": "훈롱",
+   "translitteration": null,
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "panier à parfumer ; au Japon, pièce du trousseau",
+     "facettes": [
+      "objet"
+     ],
+     "source": "munhwajae",
+     "lieu": "résumé",
+     "designe": "panier"
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "熏籠",
+     "ecriture": "Hant",
+     "type": "graphie en sinogrammes",
+     "source": "munhwajae"
+    }
+   ],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "bakhur",
+   "langue": "ar",
+   "ecriture": "Arab",
+   "forme": "بَخُور",
+   "translitteration": "baḵūr",
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "encens",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "wikt",
+     "lieu": "بخور",
+     "designe": null
+    },
+    {
+     "definition": "de la racine b-ḵ-r, la vapeur",
+     "facettes": [
+      "fumee"
+     ],
+     "source": "wikt",
+     "lieu": "بخور, étymologie",
+     "designe": null
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "بخور",
+     "ecriture": "Arab",
+     "type": "sans voyelles",
+     "source": "wikt"
+    },
+    {
+     "graphie": "بُخُور",
+     "ecriture": "Arab",
+     "type": "autre voyelle : buḵūr",
+     "source": "wikt"
+    }
+   ],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "buhurlamak",
+   "langue": "ota",
+   "ecriture": "Arab",
+   "forme": "بخورلامق",
+   "translitteration": "buhurlamak",
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "fumiger à l'encens",
+     "facettes": [
+      "geste",
+      "fumee"
+     ],
+     "source": "wikt",
+     "lieu": "بخور, Ottoman Turkish",
+     "designe": "fumigation"
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "buhurdan",
+   "langue": "ota",
+   "ecriture": "Arab",
+   "forme": "بخوردان",
+   "translitteration": "buhurdan",
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "brûle-parfum, boîte à encens",
+     "facettes": [
+      "objet"
+     ],
+     "source": "wikt",
+     "lieu": "بخور, Ottoman Turkish",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "buhurcu",
+   "langue": "ota",
+   "ecriture": "Arab",
+   "forme": "بخورجی",
+   "translitteration": "buhurcu",
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "marchand d'encens",
+     "facettes": [
+      "personne"
+     ],
+     "source": "wikt",
+     "lieu": "بخور, Ottoman Turkish",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "parfumer",
+   "langue": "fr",
+   "ecriture": "Latn",
+   "forme": "parfumer",
+   "translitteration": null,
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "fumiger (XIVe siècle)",
+     "facettes": [
+      "geste",
+      "fumee"
+     ],
+     "source": "tlfi",
+     "lieu": "étymologie, 1",
+     "designe": "fumigation"
+    },
+    {
+     "definition": "imprégner d'un parfum : des gants (1528)",
+     "facettes": [
+      "geste",
+      "odeur"
+     ],
+     "source": "tlfi",
+     "lieu": "étymologie, 2",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": "De per « à travers » et fumare.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "parfum",
+   "langue": "fr",
+   "ecriture": "Latn",
+   "forme": "parfum",
+   "translitteration": null,
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "odeur agréable (1528)",
+     "facettes": [
+      "odeur"
+     ],
+     "source": "tlfi",
+     "lieu": "étymologie, 1",
+     "designe": null
+    },
+    {
+     "definition": "odeur, exhalaison : celle des canons, chez Rabelais (1546)",
+     "facettes": [
+      "odeur"
+     ],
+     "source": "tlfi",
+     "lieu": "étymologie, 1",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": "Nom tiré du verbe parfumer : le geste est attesté avant l'odeur.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "copalli",
+   "langue": "nci",
+   "ecriture": "Latn",
+   "forme": "copalli",
+   "translitteration": null,
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "encens, copal",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "whp",
+     "lieu": "copalli ; Molina f. 24v",
+     "designe": "copal"
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "copalxiquipilli",
+   "langue": "nci",
+   "ecriture": "Latn",
+   "forme": "copalxiquipilli",
+   "translitteration": null,
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "sac à encens",
+     "facettes": [
+      "objet"
+     ],
+     "source": "whp",
+     "lieu": "copalli ; Codex de Florence, livre 9",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "tlemaitlcopalli",
+   "langue": "nci",
+   "ecriture": "Latn",
+   "forme": "in tlemaitl in copalli",
+   "translitteration": null,
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "« l'encensoir, le copal » : l'offrande, ou le prêtre",
+     "facettes": [
+      "geste",
+      "personne"
+     ],
+     "source": "whp",
+     "lieu": "copalli ; Mikulska 2016, p. 86",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": "Deux mots pour un troisième sens (difrasismo).",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "vasayoga",
+   "langue": "sa",
+   "ecriture": "Deva",
+   "forme": "वासयोग",
+   "translitteration": "vāsayoga",
+   "cas": 4,
+   "sens": [
+    {
+     "definition": "poudre odorante, dont la poudre rouge jetée sur les vêtements à Holi",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "mw",
+     "lieu": "p. 947,2",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": "Devanagari restituée d'après la clé SLP1.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "empyreumatique",
+   "langue": "fr",
+   "ecriture": "Latn",
+   "forme": "empyreumatique",
+   "translitteration": null,
+   "cas": 5,
+   "sens": [
+    {
+     "definition": "qui tient de l'empyreume ; odeur ou goût (1728, un chimiste)",
+     "facettes": [
+      "odeur",
+      "gout"
+     ],
+     "source": "tlfi",
+     "lieu": "définition",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "xiang",
+   "langue": "zh",
+   "ecriture": "Hant",
+   "forme": "香",
+   "translitteration": "xiāng",
+   "cas": 5,
+   "sens": [
+    {
+     "definition": "odeur agréable",
+     "facettes": [
+      "odeur"
+     ],
+     "source": "moedict",
+     "lieu": "香",
+     "designe": null,
+     "original": "芬芳美好的氣味。",
+     "original_extrait": false
+    },
+    {
+     "definition": "encens façonné : bâton, fil, boule, galette",
+     "facettes": [
+      "objet",
+      "matiere"
+     ],
+     "source": "moedict",
+     "lieu": "香",
+     "designe": null,
+     "original": "用香料製成棒、線、球、餅的東西，可供拜祭鬼神或驅除蚊蟲。",
+     "original_extrait": false
+    },
+    {
+     "definition": "figure de la femme",
+     "facettes": [
+      "personne"
+     ],
+     "source": "moedict",
+     "lieu": "香",
+     "designe": null,
+     "original": "比喻女子。",
+     "original_extrait": false
+    },
+    {
+     "definition": "donner un baiser",
+     "facettes": [
+      "geste"
+     ],
+     "source": "moedict",
+     "lieu": "香",
+     "designe": null,
+     "original": "親吻。",
+     "original_extrait": false
+    },
+    {
+     "definition": "avec délice : bien manger, bien dormir",
+     "facettes": [
+      "effet"
+     ],
+     "source": "moedict",
+     "lieu": "香",
+     "designe": null,
+     "original": "酣暢。",
+     "original_extrait": false
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "jiao",
+   "langue": "zh",
+   "ecriture": "Hant",
+   "forme": "焦",
+   "translitteration": "jiāo",
+   "cas": 5,
+   "sens": [
+    {
+     "definition": "brûlé, noirci",
+     "facettes": [
+      "chaleur"
+     ],
+     "source": "moedict",
+     "lieu": "焦",
+     "designe": null,
+     "original": "物體經過火燒後，變黃黑脆硬的樣子。",
+     "original_extrait": false
+    },
+    {
+     "definition": "sec",
+     "facettes": [
+      "autre"
+     ],
+     "source": "moedict",
+     "lieu": "焦",
+     "designe": null,
+     "original": "乾燥、乾枯。",
+     "original_extrait": false
+    },
+    {
+     "definition": "brûler",
+     "facettes": [
+      "geste"
+     ],
+     "source": "moedict",
+     "lieu": "焦",
+     "designe": null,
+     "original": "物體經火燒而致枯黑、脆硬。",
+     "original_extrait": false
+    },
+    {
+     "definition": "inquiet",
+     "facettes": [
+      "jugement"
+     ],
+     "source": "moedict",
+     "lieu": "焦",
+     "designe": null,
+     "original": "煩惱、著急。",
+     "original_extrait": false
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "xing",
+   "langue": "zh",
+   "ecriture": "Hant",
+   "forme": "腥",
+   "translitteration": "xīng",
+   "cas": 5,
+   "sens": [
+    {
+     "definition": "viande crue",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "moedict",
+     "lieu": "腥",
+     "designe": null,
+     "original": "生肉。",
+     "original_extrait": false
+    },
+    {
+     "definition": "odeur âcre du poisson et de la viande",
+     "facettes": [
+      "odeur"
+     ],
+     "source": "moedict",
+     "lieu": "腥",
+     "designe": null,
+     "original": "魚、肉所發出的刺鼻氣味。",
+     "original_extrait": false
+    },
+    {
+     "definition": "sale, mauvais",
+     "facettes": [
+      "jugement"
+     ],
+     "source": "moedict",
+     "lieu": "腥",
+     "designe": null,
+     "original": "汙穢、醜惡。",
+     "original_extrait": false
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "shan",
+   "langue": "zh",
+   "ecriture": "Hant",
+   "forme": "羶",
+   "translitteration": "shān",
+   "cas": 5,
+   "sens": [
+    {
+     "definition": "odeur du mouton",
+     "facettes": [
+      "odeur"
+     ],
+     "source": "moedict",
+     "lieu": "羶",
+     "designe": null,
+     "original": "羊身上的臊味。",
+     "original_extrait": false
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "chou",
+   "langue": "zh",
+   "ecriture": "Hant",
+   "forme": "臭",
+   "translitteration": "chòu / xiù",
+   "cas": 5,
+   "sens": [
+    {
+     "definition": "puanteur",
+     "facettes": [
+      "odeur",
+      "jugement"
+     ],
+     "source": "moedict",
+     "lieu": "臭, chòu",
+     "designe": null,
+     "original": "難聞的氣味。與「香」相對。",
+     "original_extrait": false
+    },
+    {
+     "definition": "odeur, bonne ou mauvaise",
+     "facettes": [
+      "odeur"
+     ],
+     "source": "moedict",
+     "lieu": "臭, xiù",
+     "designe": null,
+     "original": "氣味。",
+     "original_extrait": false
+    },
+    {
+     "definition": "sentir",
+     "facettes": [
+      "geste"
+     ],
+     "source": "moedict",
+     "lieu": "臭, xiù",
+     "designe": null,
+     "original": "聞。",
+     "original_extrait": false
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "cnges",
+   "langue": "jhi",
+   "ecriture": "Latn",
+   "forme": "cŋɛs",
+   "translitteration": null,
+   "cas": 5,
+   "sens": [
+    {
+     "definition": "piquant : essence, fumée, certains insectes et plantes",
+     "facettes": [
+      "odeur"
+     ],
+     "source": "majid",
+     "lieu": "§ 1",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "pleng",
+   "langue": "jhi",
+   "ecriture": "Latn",
+   "forme": "plʔɛŋ",
+   "translitteration": null,
+   "cas": 5,
+   "sens": [
+    {
+     "definition": "sang, poisson, viande",
+     "facettes": [
+      "odeur"
+     ],
+     "source": "majid",
+     "lieu": "§ 1",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": "Graphie altérée dans la version lue ; à contrôler sur le PDF.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "cnges2",
+   "langue": "jhi",
+   "ecriture": "Latn",
+   "forme": "cŋəs",
+   "translitteration": null,
+   "cas": 5,
+   "sens": [
+    {
+     "definition": "parfumé, bon à manger",
+     "facettes": [
+      "odeur",
+      "gout"
+     ],
+     "source": "majid",
+     "lieu": "résultats",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "ahhuiac",
+   "langue": "nci",
+   "ecriture": "Latn",
+   "forme": "ahuiac",
+   "translitteration": null,
+   "cas": 5,
+   "sens": [
+    {
+     "definition": "odorant et agréable ; « suaue y olorosa, o cosa gustosa »",
+     "facettes": [
+      "odeur",
+      "gout"
+     ],
+     "source": "whp",
+     "lieu": "Molina f. 9v ; Karttunen p. 6",
+     "designe": null
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "auiac",
+     "ecriture": "Latn",
+     "type": "graphie de Molina",
+     "source": "whp"
+    },
+    {
+     "graphie": "ahhuiāc",
+     "ecriture": "Latn",
+     "type": "graphie de Karttunen",
+     "source": "whp"
+    }
+   ],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "ahuiya",
+   "langue": "nci",
+   "ecriture": "Latn",
+   "forme": "ahuiya",
+   "translitteration": null,
+   "cas": 5,
+   "sens": [
+    {
+     "definition": "être content",
+     "facettes": [
+      "effet"
+     ],
+     "source": "whp",
+     "lieu": "Karttunen p. 8",
+     "designe": null
+    }
+   ],
+   "formes": [
+    {
+     "graphie": "āhuiya",
+     "ecriture": "Latn",
+     "type": "graphie avec la voyelle longue",
+     "source": "whp"
+    }
+   ],
+   "note": null,
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "vas",
+   "langue": "sa",
+   "ecriture": "Deva",
+   "forme": "वास्",
+   "translitteration": "vās-",
+   "cas": 6,
+   "sens": [
+    {
+     "definition": "parfumer, fumiger, imprégner",
+     "facettes": [
+      "geste",
+      "fumee",
+      "odeur"
+     ],
+     "source": "mw",
+     "lieu": "p. 947,2",
+     "designe": "fumigation"
+    }
+   ],
+   "formes": [],
+   "note": "Devanagari restituée d'après la clé SLP1.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "vasa1",
+   "langue": "sa",
+   "ecriture": "Deva",
+   "forme": "वास",
+   "translitteration": "vāsa (1)",
+   "cas": 6,
+   "sens": [
+    {
+     "definition": "parfum, action de parfumer",
+     "facettes": [
+      "odeur",
+      "geste"
+     ],
+     "source": "mw",
+     "lieu": "p. 947,2",
+     "designe": null
+    },
+    {
+     "definition": "une plante, Gendarussa vulgaris",
+     "facettes": [
+      "plante"
+     ],
+     "source": "mw",
+     "lieu": "p. 947,2",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": "Devanagari restituée d'après la clé SLP1.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "vasa2",
+   "langue": "sa",
+   "ecriture": "Deva",
+   "forme": "वास",
+   "translitteration": "vāsa (2)",
+   "cas": 6,
+   "sens": [
+    {
+     "definition": "vêtement",
+     "facettes": [
+      "objet"
+     ],
+     "source": "mw",
+     "lieu": "p. 947,2",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": "Autre racine : vas « se vêtir ». Devanagari restituée d'après la clé SLP1.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "vasa3",
+   "langue": "sa",
+   "ecriture": "Deva",
+   "forme": "वास",
+   "translitteration": "vāsa (3)",
+   "cas": 6,
+   "sens": [
+    {
+     "definition": "rester, demeurer, passer la nuit",
+     "facettes": [
+      "temps",
+      "lieu"
+     ],
+     "source": "mw",
+     "lieu": "p. 947,2",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": "Autre racine : vas « demeurer ». Devanagari restituée d'après la clé SLP1.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "vasita",
+   "langue": "sa",
+   "ecriture": "Deva",
+   "forme": "वासित",
+   "translitteration": "vāsita",
+   "cas": 6,
+   "sens": [
+    {
+     "definition": "parfumé, imprégné",
+     "facettes": [
+      "odeur"
+     ],
+     "source": "mw",
+     "lieu": "p. 947,2",
+     "designe": null
+    },
+    {
+     "definition": "touché, influencé par",
+     "facettes": [
+      "effet"
+     ],
+     "source": "mw",
+     "lieu": "p. 947,2",
+     "designe": null
+    },
+    {
+     "definition": "assaisonné",
+     "facettes": [
+      "gout"
+     ],
+     "source": "mw",
+     "lieu": "p. 947,2",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": "Devanagari restituée d'après la clé SLP1.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "vasana",
+   "langue": "sa",
+   "ecriture": "Deva",
+   "forme": "वासना",
+   "translitteration": "vāsanā",
+   "cas": 6,
+   "sens": [
+    {
+     "definition": "trace restée dans l'esprit ; connaissance tirée de la mémoire",
+     "facettes": [
+      "effet"
+     ],
+     "source": "mw",
+     "lieu": "p. 947,3",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": "Devanagari restituée d'après la clé SLP1.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "xunxi",
+   "langue": "lzh",
+   "ecriture": "Hant",
+   "forme": "熏習",
+   "translitteration": "xūnxí",
+   "cas": 6,
+   "sens": [
+    {
+     "definition": "parfumer peu à peu : la trace, comme l'encens dans un vêtement",
+     "facettes": [
+      "effet",
+      "geste",
+      "odeur"
+     ],
+     "source": "t1666",
+     "lieu": "578a17–18",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": "La graphie 薰習 n'est dans aucune des sources lues.",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "muxiang",
+   "langue": "zh",
+   "ecriture": "Hant",
+   "forme": "木香",
+   "translitteration": "mùxiāng",
+   "cas": 7,
+   "sens": [
+    {
+     "definition": "aristoloche",
+     "facettes": [
+      "plante"
+     ],
+     "source": "moedict",
+     "lieu": "木香 (1)",
+     "designe": null,
+     "original": "馬兜鈴科馬兜鈴屬，蔓性多年生草本。",
+     "original_extrait": true
+    },
+    {
+     "definition": "rosier à fleurs blanches ou jaunes",
+     "facettes": [
+      "plante"
+     ],
+     "source": "moedict",
+     "lieu": "木香 (2)",
+     "designe": null,
+     "original": "薔薇科薔薇屬。蔓性灌木。",
+     "original_extrait": true
+    },
+    {
+     "definition": "racine de costus, la drogue officinale",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "chen2008",
+     "lieu": "résumé",
+     "designe": "costus"
+    },
+    {
+     "definition": "nom de commerce d'autres racines, dont Aristolochia debilis",
+     "facettes": [
+      "matiere"
+     ],
+     "source": "chen2008",
+     "lieu": "résumé",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": "Un nom de commerce pour sept plantes au moins. L'aristoloche abîme les reins et provoque des cancers (Han et al. 2019) : ne jamais acheter ni brûler sur la foi du nom.",
+   "prudence": "Vendue sous ce nom, l'aristoloche est toxique pour les reins et cancérogène (doi 10.3389/fphar.2019.00648). Ne rien acheter, brûler ni avaler sur la foi du nom.",
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  },
+  {
+   "cle": "traanbok",
+   "langue": "nl",
+   "ecriture": "Latn",
+   "forme": "traanbok",
+   "translitteration": null,
+   "cas": 7,
+   "sens": [
+    {
+     "definition": "ouvrier de l'huile de baleine, qui pue",
+     "facettes": [
+      "personne"
+     ],
+     "source": "odeuropa",
+     "lieu": "noses:8",
+     "designe": null
+    }
+   ],
+   "formes": [],
+   "note": "traan : larme, et huile de poisson. Odeuropa traduit « Tear maker », puis « Fabricant de larmes ».",
+   "prudence": null,
+   "relecture": {
+    "etat": "non relu",
+    "par": null,
+    "le": null
+   }
+  }
+ ],
+ "relations": [
+  {
+   "de": "chenxiang",
+   "type": "même graphie, autre langue",
+   "vers": "jinko",
+   "statut": "constaté",
+   "source": "wikt",
+   "note": null
+  },
+  {
+   "de": "xunlong",
+   "type": "même graphie, autre langue",
+   "vers": "hunrong",
+   "statut": "constaté",
+   "source": "munhwajae",
+   "note": "熏籠 lu hunrong en coréen"
+  },
+  {
+   "de": "aguru",
+   "type": "emprunté à",
+   "vers": "(tamoul) akil",
+   "statut": "rapporté",
+   "source": "mwebster",
+   "note": "probable, selon Merriam-Webster"
+  },
+  {
+   "de": "eaglewood",
+   "type": "traduit, par confusion, de",
+   "vers": "(portugais) pão d'aguila",
+   "statut": "rapporté",
+   "source": "collins",
+   "note": "aguila (malayalam agil) pris pour águia, l'aigle ; 1510–1520"
+  },
+  {
+   "de": "adlerholz",
+   "type": "même image que",
+   "vers": "eaglewood",
+   "statut": "constaté",
+   "source": "gbif-am",
+   "note": "l'aigle"
+  },
+  {
+   "de": "orntrad",
+   "type": "même image que",
+   "vers": "eaglewood",
+   "statut": "constaté",
+   "source": "gbif-am",
+   "note": "l'aigle"
+  },
+  {
+   "de": "arendshout",
+   "type": "même image que",
+   "vers": "eaglewood",
+   "statut": "constaté",
+   "source": "odeuropa",
+   "note": "l'aigle"
+  },
+  {
+   "de": "eaglewood",
+   "type": "même origine que",
+   "vers": "(nom scientifique) Aquilaria Lam. 1783",
+   "statut": "rapporté",
+   "source": "wikt",
+   "note": "le portugais pao d'aquila, « bois d'aigle », et le latin arbor aquilae : le nom savant garde la confusion ; ce qu'en dit Lamarck n'est pas vérifié"
+  },
+  {
+   "de": "chenxiang",
+   "type": "image contraire de",
+   "vers": "aguru",
+   "statut": "rapprochement",
+   "source": "mw",
+   "note": "« qui coule » et « non lourd » pour le même arbre. Les deux peuvent être vrais : le bois sain est léger, le bois résineux coule (hypothèse)"
+  },
+  {
+   "de": "ruxiang",
+   "type": "reflète",
+   "vers": "luban",
+   "statut": "rapporté",
+   "source": "romaskiewicz",
+   "note": "le lait ; VIIIe siècle"
+  },
+  {
+   "de": "ruxiang",
+   "type": "s'explique aussi par",
+   "vers": "(forme) mamelon 乳頭",
+   "statut": "rapporté",
+   "source": "shenkuo",
+   "note": "autre explication du même caractère"
+  },
+  {
+   "de": "xunluxiang",
+   "type": "transcription de",
+   "vers": "(sanskrit) kundurūka",
+   "statut": "contesté",
+   "source": "romaskiewicz",
+   "note": null
+  },
+  {
+   "de": "xunluxiang",
+   "type": "même matière que",
+   "vers": "ruxiang",
+   "statut": "rapporté",
+   "source": "shenkuo",
+   "note": null
+  },
+  {
+   "de": "hasaluban",
+   "type": "libellé en conflit avec",
+   "vers": "luban",
+   "statut": "constaté",
+   "source": "eda",
+   "note": "AGROVOC : oliban ; Égypte : romarin"
+  },
+  {
+   "de": "buhur",
+   "type": "emprunté à",
+   "vers": "bakhur",
+   "statut": "rapporté",
+   "source": "wikt",
+   "note": null
+  },
+  {
+   "de": "buhurlamak",
+   "type": "dérive de",
+   "vers": "bakhur",
+   "statut": "rapporté",
+   "source": "wikt",
+   "note": null
+  },
+  {
+   "de": "buhurdan",
+   "type": "dérive de",
+   "vers": "bakhur",
+   "statut": "rapporté",
+   "source": "wikt",
+   "note": null
+  },
+  {
+   "de": "buhurcu",
+   "type": "dérive de",
+   "vers": "bakhur",
+   "statut": "rapporté",
+   "source": "wikt",
+   "note": null
+  },
+  {
+   "de": "parfum",
+   "type": "dérive de",
+   "vers": "parfumer",
+   "statut": "rapporté",
+   "source": "tlfi",
+   "note": null
+  },
+  {
+   "de": "esfand",
+   "type": "même plante que",
+   "vers": "harmal",
+   "statut": "rapporté",
+   "source": "iranica",
+   "note": null
+  },
+  {
+   "de": "adyraspan",
+   "type": "même plante que",
+   "vers": "isiriq",
+   "statut": "rapporté",
+   "source": "akhmetova",
+   "note": "p. 47"
+  },
+  {
+   "de": "adyraspan",
+   "type": "même plante que",
+   "vers": "uzerlik",
+   "statut": "rapporté",
+   "source": "akhmetova",
+   "note": "p. 47"
+  },
+  {
+   "de": "tutatish",
+   "type": "employé avec",
+   "vers": "isiriq",
+   "statut": "rapporté",
+   "source": "allambergenov",
+   "note": null
+  },
+  {
+   "de": "adyraspan",
+   "type": "employé avec",
+   "vers": "alastau",
+   "statut": "rapporté",
+   "source": "akhmetova",
+   "note": "p. 48 : адыраспанмен аластау"
+  },
+  {
+   "de": "adyraspan",
+   "type": "confondu, par le son, avec",
+   "vers": "(théâtre comique) Алдараспан",
+   "statut": "constaté",
+   "source": "akhmetova",
+   "note": "p. 51 : réponses « concert », « théâtre »"
+  },
+  {
+   "de": "vasana",
+   "type": "traduit par",
+   "vers": "xunxi",
+   "statut": "rapporté",
+   "source": "ro",
+   "note": "traduction historique : Xuanzang, VIIe siècle"
+  },
+  {
+   "de": "vasa1",
+   "type": "même forme, autre mot",
+   "vers": "vasa2",
+   "statut": "constaté",
+   "source": "mw",
+   "note": "trois racines selon Monier-Williams"
+  },
+  {
+   "de": "vasa1",
+   "type": "même forme, autre mot",
+   "vers": "vasa3",
+   "statut": "constaté",
+   "source": "mw",
+   "note": "trois racines selon Monier-Williams"
+  },
+  {
+   "de": "vasita",
+   "type": "dérive de",
+   "vers": "vas",
+   "statut": "rapporté",
+   "source": "mw",
+   "note": null
+  },
+  {
+   "de": "vasa1",
+   "type": "dérive de",
+   "vers": "vas",
+   "statut": "rapporté",
+   "source": "mw",
+   "note": null
+  },
+  {
+   "de": "xun",
+   "type": "mêmes deux sens que",
+   "vers": "vasita",
+   "statut": "rapprochement",
+   "source": "mw",
+   "note": "parfumé ; influencé. Deux dictionnaires, aucune parenté affirmée"
+  },
+  {
+   "de": "xun",
+   "type": "même chemin que",
+   "vers": "parfumer",
+   "statut": "rapprochement",
+   "source": "tlfi",
+   "note": "fumer, puis parfumer, puis l'odeur. Aucune parenté affirmée"
+  },
+  {
+   "de": "xunxi",
+   "type": "composé avec",
+   "vers": "xun",
+   "statut": "constaté",
+   "source": "t1666",
+   "note": null
+  },
+  {
+   "de": "xing",
+   "type": "emplois voisins de",
+   "vers": "pleng",
+   "statut": "rapprochement",
+   "source": "majid",
+   "note": "poisson et viande ; aucune parenté affirmée"
+  },
+  {
+   "de": "xiang",
+   "type": "réunit, comme",
+   "vers": "(hawaïen) honi",
+   "statut": "rapprochement",
+   "source": "clics",
+   "note": "sentir et embrasser ; aucune parenté affirmée"
+  },
+  {
+   "de": "ruxiang",
+   "type": "composé avec",
+   "vers": "xiang",
+   "statut": "constaté",
+   "source": "moedict",
+   "note": null
+  },
+  {
+   "de": "chenxiang",
+   "type": "composé avec",
+   "vers": "xiang",
+   "statut": "constaté",
+   "source": "moedict",
+   "note": null
+  },
+  {
+   "de": "cnges",
+   "type": "à une voyelle près de",
+   "vers": "cnges2",
+   "statut": "constaté",
+   "source": "majid",
+   "note": "piquant ; bon à manger"
+  },
+  {
+   "de": "ahhuiac",
+   "type": "à ne pas confondre avec",
+   "vers": "ahuiya",
+   "statut": "constaté",
+   "source": "whp",
+   "note": "deux entrées chez Karttunen, p. 6 et p. 8 ; la graphie coloniale les rapproche"
+  },
+  {
+   "de": "muxiang",
+   "type": "danger de confusion avec",
+   "vers": "(aristoloche) Aristolochia debilis",
+   "statut": "constaté",
+   "source": "han2019",
+   "note": "vendue sous le même nom (Chen et al. 2008) ; toxique pour les reins, cancérogène"
+  },
+  {
+   "de": "traanbok",
+   "type": "traduit à tort par",
+   "vers": "(anglais) Tear maker",
+   "statut": "fautif",
+   "source": "odeuropa",
+   "note": "puis « Fabricant de larmes », « Fabbricante di lacrime »"
+  },
+  {
+   "de": "tlemaitlcopalli",
+   "type": "composé avec",
+   "vers": "copalli",
+   "statut": "constaté",
+   "source": "whp",
+   "note": null
+  },
+  {
+   "de": "copalxiquipilli",
+   "type": "composé avec",
+   "vers": "copalli",
+   "statut": "constaté",
+   "source": "whp",
+   "note": null
+  }
+ ],
+ "attestations": [
+  {
+   "terme": "xunxi",
+   "texte": "熏習義者，如世間衣服實無於香，若人以香而熏習故則有香氣。",
+   "langue": "lzh",
+   "traduction": "Le sens de xūnxí : comme les vêtements du monde, qui n'ont pas d'odeur par eux-mêmes ; si quelqu'un les parfume à l'encens, ils prennent une odeur.",
+   "traduction_par": "proposée, à relire",
+   "reference": "p. 578a17–18",
+   "source": "t1666"
+  },
+  {
+   "terme": "xunxi",
+   "texte": "By \"perfuming\" we mean that while our worldly clothes [viz., those which we wear] have no odor of their own, neither offensive nor agreeable, they acquire one or the other according to the nature of the substance with which they are perfumed.",
+   "langue": "en",
+   "traduction": "",
+   "traduction_par": "D. T. Suzuki, 1900",
+   "reference": "p. 84",
+   "source": "suzuki"
+  },
+  {
+   "terme": "xunxi",
+   "texte": "所熏, 能熏各具四義, 令種生長, 故名熏習.",
+   "langue": "lzh",
+   "traduction": "Ce qui est parfumé et ce qui parfume ont chacun quatre caractères ; ils font naître et croître des semences : de là le nom xūnxí.",
+   "traduction_par": "proposée, à relire",
+   "reference": "qui cite le 成唯識論, p. 127–128 ; ponctuation de l'article",
+   "source": "ro"
+  },
+  {
+   "terme": "xunlong",
+   "texte": "斜倚熏籠坐到明",
+   "langue": "lzh",
+   "traduction": "Appuyée au panier à parfumer, assise jusqu'à l'aube.",
+   "traduction_par": "proposée, à relire",
+   "reference": "Bai Juyi, cité par le dictionnaire",
+   "source": "moedict"
+  },
+  {
+   "terme": "chou",
+   "texte": "其臭如蘭",
+   "langue": "lzh",
+   "traduction": "Son odeur est comme celle de l'orchidée.",
+   "traduction_par": "proposée, à relire",
+   "reference": "cité par le dictionnaire",
+   "source": "moedict"
+  },
+  {
+   "terme": "xing",
+   "texte": "其政腥臊，馨香不登。",
+   "langue": "lzh",
+   "traduction": "Son gouvernement sent la viande crue ; aucun parfum ne monte.",
+   "traduction_par": "proposée, à relire",
+   "reference": "國語, 周語上, cité par le dictionnaire",
+   "source": "moedict"
+  },
+  {
+   "terme": "shan",
+   "texte": "羶，羊臭也。",
+   "langue": "lzh",
+   "traduction": "Shān : l'odeur du mouton.",
+   "traduction_par": "proposée, à relire",
+   "reference": "廣韻, cité par le dictionnaire",
+   "source": "moedict"
+  },
+  {
+   "terme": "ahhuiac",
+   "texte": "auiac. cosa suaue y olorosa, o cosa gustosa.",
+   "langue": "es",
+   "traduction": "Chose douce et odorante, ou chose savoureuse.",
+   "traduction_par": "proposée, à relire",
+   "reference": "Molina 1571, f. 9v",
+   "source": "whp"
+  },
+  {
+   "terme": "copalli",
+   "texte": "copalli. incienso.",
+   "langue": "es",
+   "traduction": "Encens.",
+   "traduction_par": "proposée, à relire",
+   "reference": "Molina 1571, f. 24v",
+   "source": "whp"
+  },
+  {
+   "terme": "adyraspan",
+   "texte": "Қазақтар бұл өсімдікті адыраспан, өзбектер ысырық, ал түріктер үзерлик оты (üzerlik otu) деп атайды.",
+   "langue": "kk",
+   "traduction": "Les Kazakhs appellent cette plante adyraspan, les Ouzbeks isiriq, les Turcs üzerlik otu.",
+   "traduction_par": "proposée, à relire",
+   "reference": "p. 47",
+   "source": "akhmetova"
+  },
+  {
+   "terme": "tutatish",
+   "texte": "isiriq tutatish jarayonida ijro etiluvchi “Adirasman” xalq qo‘shig‘ining",
+   "langue": "uz",
+   "traduction": "de la chanson populaire « Adirasman », chantée pendant qu'on fait fumer l'isiriq",
+   "traduction_par": "proposée, à relire",
+   "reference": "résumé, extrait",
+   "source": "allambergenov"
+  },
+  {
+   "terme": "hunui",
+   "texte": "훈의(熏衣)는 향을 태운 연기로 향을 입히는 용법이다.",
+   "langue": "ko",
+   "traduction": "Hunui : vêtir d'odeur par la fumée d'un encens brûlé.",
+   "traduction_par": "proposée, à relire",
+   "reference": "résumé",
+   "source": "munhwajae"
+  },
+  {
+   "terme": "parfum",
+   "texte": "fumees et perfums de la canonnerie",
+   "langue": "fr",
+   "traduction": "",
+   "traduction_par": "",
+   "reference": "Rabelais, La Sciomachie, 1546",
+   "source": "tlfi"
+  },
+  {
+   "terme": "parfumer",
+   "texte": "une paire de gants, parfumez à la chandelle de noix",
+   "langue": "fr",
+   "traduction": "",
+   "traduction_par": "",
+   "reference": "Rabelais, Pantagruel, 1532",
+   "source": "tlfi"
+  }
+ ],
+ "mesures": [
+  {
+   "cible": "peganum",
+   "nom": null,
+   "humaines": 349,
+   "recherche": "\"peganum harmala\"",
+   "travaux": 10864,
+   "sans_nom_latin": null,
+   "filtre": null,
+   "contenu": "45 langues ; biologie et agronomie pour près de la moitié, puis médecine et chimie",
+   "homonymes": null,
+   "source": "openalex",
+   "date": "2026-12-29"
+  },
+  {
+   "cible": "isiriq",
+   "nom": null,
+   "humaines": 262,
+   "recherche": "isiriq",
+   "travaux": 382,
+   "sans_nom_latin": 321,
+   "filtre": "NOT harmala",
+   "contenu": "folklore, rites, dialectes, littérature ouzbeke",
+   "homonymes": "ısırıq « morsure » en azéri et en turc : possible, 13 travaux",
+   "source": "openalex",
+   "date": "2026-12-29"
+  },
+  {
+   "cible": "tutatish",
+   "nom": null,
+   "humaines": null,
+   "recherche": "isiriq AND tutatish",
+   "travaux": 29,
+   "sans_nom_latin": null,
+   "filtre": null,
+   "contenu": "fêtes, culte, médecine populaire, « le concept hid (odeur) »",
+   "homonymes": null,
+   "source": "openalex",
+   "date": "2026-12-29"
+  },
+  {
+   "cible": "adyraspan",
+   "nom": null,
+   "humaines": 40,
+   "recherche": "адыраспан OR адраспан OR адырашман",
+   "travaux": 100,
+   "sans_nom_latin": null,
+   "filtre": null,
+   "contenu": "champ associatif du mot, code ethnoculturel des noms de plantes",
+   "homonymes": null,
+   "source": "openalex",
+   "date": "2026-12-29"
+  },
+  {
+   "cible": "esfand",
+   "nom": null,
+   "humaines": 35,
+   "recherche": "\"اسپند\"",
+   "travaux": 136,
+   "sans_nom_latin": null,
+   "filtre": null,
+   "contenu": "poésie persane, fumée d'esfand et accouchement, cas d'intoxication",
+   "homonymes": "mois d'Esfand",
+   "source": "openalex",
+   "date": "2026-12-29"
+  },
+  {
+   "cible": "harmal",
+   "nom": null,
+   "humaines": null,
+   "recherche": "\"حرمل\" OR \"الحرمل\"",
+   "travaux": 139,
+   "sans_nom_latin": null,
+   "filtre": null,
+   "contenu": "toxicologie, tablettes cunéiformes",
+   "homonymes": "Rhazya stricta (حرمل الرازي) ; Tell Harmal, site de Bagdad",
+   "source": "openalex",
+   "date": "2026-12-29"
+  },
+  {
+   "cible": "uzerlik",
+   "nom": null,
+   "humaines": 1056,
+   "recherche": "üzerlik",
+   "travaux": 1492,
+   "sans_nom_latin": 1130,
+   "filtre": "NOT harmala",
+   "contenu": "culture populaire, ornements muraux, poésie du Divan",
+   "homonymes": "village d'Üzerlik (Kayseri)",
+   "source": "openalex",
+   "date": "2026-12-29"
+  },
+  {
+   "cible": "harmala-ru",
+   "nom": "адрасман, исирик, испанд",
+   "humaines": null,
+   "recherche": "адрасман OR исирик OR испанд",
+   "travaux": 45,
+   "sans_nom_latin": null,
+   "filtre": null,
+   "contenu": "gisements, déchets d'uranium, pédiatrie populaire tadjike",
+   "homonymes": "Adrasman, ville minière du Tadjikistan",
+   "source": "openalex",
+   "date": "2026-12-29"
+  },
+  {
+   "cible": "eaglewood",
+   "nom": "agarwood",
+   "humaines": null,
+   "recherche": "agarwood",
+   "travaux": 7052,
+   "sans_nom_latin": null,
+   "filtre": null,
+   "contenu": "chimie du bois, génétique, commerce",
+   "homonymes": null,
+   "source": "openalex",
+   "date": "2026-12-29"
+  },
+  {
+   "cible": "chenxiang",
+   "nom": null,
+   "humaines": null,
+   "recherche": "\"沉香\"",
+   "travaux": 779,
+   "sans_nom_latin": 575,
+   "filtre": "NOT agarwood NOT aquilaria",
+   "contenu": "histoire des aromates, matière médicale, collection",
+   "homonymes": null,
+   "source": "openalex",
+   "date": "2026-12-29"
+  },
+  {
+   "cible": "gaharu",
+   "nom": null,
+   "humaines": null,
+   "recherche": "gaharu NOT agarwood NOT aquilaria",
+   "travaux": null,
+   "sans_nom_latin": 3158,
+   "filtre": "NOT agarwood NOT aquilaria",
+   "contenu": "sylviculture, huiles, manuscrits médicaux malais",
+   "homonymes": null,
+   "source": "openalex",
+   "date": "2026-12-29"
+  },
+  {
+   "cible": "xunluxiang",
+   "nom": null,
+   "humaines": null,
+   "recherche": "\"薰陸香\" et trois graphies",
+   "travaux": 47,
+   "sans_nom_latin": null,
+   "filtre": null,
+   "contenu": "histoire de l'encens, Corée, Japon, Chine",
+   "homonymes": null,
+   "source": "openalex",
+   "date": "2026-12-29"
+  },
+  {
+   "cible": "xunlong",
+   "nom": null,
+   "humaines": null,
+   "recherche": "\"薰籠\" et deux graphies",
+   "travaux": 13,
+   "sans_nom_latin": null,
+   "filtre": null,
+   "contenu": "vêtements parfumés de Goryeo, brûle-encens Tang, poèmes",
+   "homonymes": null,
+   "source": "openalex",
+   "date": "2026-12-29"
+  }
+ ],
+ "associations": {
+  "terme": "adyraspan",
+  "personnes": 634,
+  "sans_reponse": 5.6,
+  "source": "akhmetova",
+  "reponses": [
+   {
+    "mot": "аластау",
+    "glose": "chasser le mal par la fumée",
+    "part": 26.5,
+    "facette": "geste"
+   },
+   {
+    "mot": "шөп",
+    "glose": "herbe",
+    "part": 13.8,
+    "facette": "plante"
+   },
+   {
+    "mot": "түтін",
+    "glose": "fumée",
+    "part": 11.7,
+    "facette": "fumee"
+   },
+   {
+    "mot": "иіс",
+    "glose": "odeur",
+    "part": 2.4,
+    "facette": "odeur"
+   },
+   {
+    "mot": "от",
+    "glose": "feu",
+    "part": 2.1,
+    "facette": "chaleur"
+   },
+   {
+    "mot": "тазалау",
+    "glose": "nettoyer",
+    "part": 1.4,
+    "facette": "geste"
+   },
+   {
+    "mot": "әже",
+    "glose": "grand-mère",
+    "part": 1.4,
+    "facette": "personne"
+   },
+   {
+    "mot": "өсімдік",
+    "glose": "plante",
+    "part": 1.3,
+    "facette": "plante"
+   },
+   {
+    "mot": "емдік шөп",
+    "glose": "herbe qui soigne",
+    "part": 1.0,
+    "facette": "effet"
+   },
+   {
+    "mot": "тазарту",
+    "glose": "purifier",
+    "part": 0.6,
+    "facette": "geste"
+   },
+   {
+    "mot": "тылсым күш",
+    "glose": "force mystérieuse",
+    "part": 0.3,
+    "facette": "effet"
+   },
+   {
+    "mot": "ТВ-концерт",
+    "glose": "concert télévisé (confusion de son)",
+    "part": 0.2,
+    "facette": "autre"
+   },
+   {
+    "mot": "жамандықтан қорғау",
+    "glose": "protéger du mal",
+    "part": 0.2,
+    "facette": "effet"
+   }
+  ]
+ },
+ "colexifications": {
+  "concept": "SMELL (PERCEIVE)",
+  "source": "clics",
+  "liens": [
+   {
+    "concept": "puer",
+    "langues": 858,
+    "exemples": null
+   },
+   {
+    "concept": "renifler",
+    "langues": 93,
+    "exemples": null
+   },
+   {
+    "concept": "entendre",
+    "langues": 48,
+    "exemples": "hausa jí, hmong hnov, italien sentire, breton klevet, aïnou nú"
+   },
+   {
+    "concept": "savoir",
+    "langues": 19,
+    "exemples": null
+   },
+   {
+    "concept": "embrasser",
+    "langues": 14,
+    "exemples": "hawaïen honi, rapa nui hoŋi, guaraní, birman nam:"
+   },
+   {
+    "concept": "pourri",
+    "langues": 10,
+    "exemples": null
+   },
+   {
+    "concept": "toucher, ressentir",
+    "langues": 10,
+    "exemples": null
+   },
+   {
+    "concept": "respirer",
+    "langues": 9,
+    "exemples": null
+   },
+   {
+    "concept": "nez",
+    "langues": 7,
+    "exemples": null
+   },
+   {
+    "concept": "goûter",
+    "langues": 4,
+    "exemples": null
+   },
+   {
+    "concept": "odorant",
+    "langues": 4,
+    "exemples": null
+   },
+   {
+    "concept": "fumée",
+    "langues": 3,
+    "exemples": null
+   },
+   {
+    "concept": "brûler",
+    "langues": 3,
+    "exemples": null
+   }
+  ]
+ }
+}

@@ -65,7 +65,8 @@ function freePort(): Promise<number> {
   });
 }
 
-export async function startStandaloneSite(enPlus: Record<string, string> = {}): Promise<StandaloneSite> {
+/** `cwd` : le dossier d'où le serveur est lancé (lot M1 : un dossier sans research/mots/mots.json). */
+export async function startStandaloneSite(enPlus: Record<string, string> = {}, cwd = root): Promise<StandaloneSite> {
   const databaseUrl = process.env.DATABASE_URL ?? "";
   if (!databaseUrl) throw new Error("DATABASE_URL manquant : ce test demande la base de test (pnpm test:db:load).");
   const dbName = decodeURIComponent(new URL(databaseUrl).pathname.replace(/^\//, ""));
@@ -105,7 +106,7 @@ export async function startStandaloneSite(enPlus: Record<string, string> = {}): 
 
   let output = "";
   const server: ChildProcess = spawn(process.execPath, [path.join(dist, "index.js")], {
-    cwd: root,
+    cwd,
     env,
     stdio: ["ignore", "pipe", "pipe"],
   });

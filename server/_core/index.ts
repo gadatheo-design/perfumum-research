@@ -11,6 +11,7 @@ import { createContext } from "./context";
 import { serveStatic } from "./static";
 import { initWebSocket } from "./websocket";
 import { jeuLocal } from "./jeuLocal";
+import { corpusDesMots } from "../lexique/corpus";
 import { siteEnLectureSeule } from "./lectureSeule";
 import { trpcRateLimiter } from "./rateLimiter";
 import { bridgeConsoleToLogger, logger, shouldBridgeConsole } from "./logger";
@@ -186,6 +187,10 @@ async function startServer() {
 
   const { etat, message } = jeuLocal();
   if (message) logger[etat === "lu" ? "info" : "warn"](message);
+
+  // Lot M1 : le corpus des mots, lu et vérifié une fois.
+  const mots = corpusDesMots();
+  logger[mots.corpus ? "info" : "warn"](mots.message);
 
   if (siteEnLectureSeule()) logger.info("site d'essai en lecture seule : aucune mutation, aucune écriture au démarrage");
 

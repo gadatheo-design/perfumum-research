@@ -334,6 +334,8 @@ const Enonces = lazy(() => import("./pages/Enonces"));
 const EnoncePage = lazy(() => import("./pages/EnoncePage"));
 // Lot R4 (24.12) : la grammaire des figures, rendue depuis shared/dessin et shared/echelles.
 const ExplorerPage = lazy(() => import("./pages/ExplorerPage"));
+const Mots = lazy(() => import("./pages/Mots"));
+const MotPage = lazy(() => import("./pages/MotPage"));
 const LireUneFigure = lazy(() => import("./pages/LireUneFigure"));
 // Lazy-loaded: BibliographieGlobale (1129 lignes)
 const BibliographieGlobale = lazy(() => import("./pages/BibliographieGlobale"));
@@ -960,6 +962,9 @@ function Router() {
       <LazyRoute path="/lire-une-figure" component={LireUneFigure} />
       {/* Lot X1 (25.12) : l'explorateur de relations en plein écran. */}
       <LazyRoute path="/explorer" component={ExplorerPage} />
+      {/* Lot M1 (29.12) : les mots de l'odeur et la fiche d'un mot. */}
+      <LazyRoute path="/mots" component={Mots} />
+      <LazyRoute path="/mots/:cle" component={MotPage} />
       {/* Lot R1 (21.12) : la page d'un article ; en-tête, pied de page et fil d'Ariane du site, une fois (comme /plantes/:id). */}
       <Route path="/articles/:id">
         {() => (
