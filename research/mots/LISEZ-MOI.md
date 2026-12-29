@@ -40,13 +40,17 @@ Un nom ne garantit pas une plante. حرمل désigne deux plantes de familles di
 
 ## Licences
 
-Chaque source garde la sienne ; elle est indiquée dans `mots.json`, champ `licence`. En particulier :
+**Ce qui est de PERFUMUM est sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr)** : les gloses françaises (sens, notes, mises en garde), les traductions des passages, le classement par facettes et les liens entre les mots. Vous pouvez les reprendre et les modifier, y compris pour un usage commercial, si vous citez PERFUMUM, signalez vos changements et gardez la même licence.
+
+Pour citer : PERFUMUM, *Naviguer par les mots*, 2026, https://github.com/gadatheo-design/perfumum-research, CC BY-SA 4.0.
+
+**Ce qui est cité garde la licence de sa source**, écrite dans `mots.json`, champ `licence` de chaque source. En particulier :
 
 - les définitions chinoises viennent du Dictionnaire révisé du mandarin (ministère de l'Éducation, Taïwan), CC BY-ND 3.0 TW : elles sont citées sans modification ;
 - les entrées tirées de Wiktionary relèvent de CC BY-SA 4.0 (extraction Wiktextract ; Ylonen, LREC 2022) ;
-- le tableau d'association du mot адыраспан vient d'Akhmetova et Daniyar 2026, CC BY-NC.
+- le tableau d'association du mot адыраспан vient d'Akhmetova et Daniyar 2026, CC BY-NC : pas d'usage commercial.
 
-La licence des textes propres à PERFUMUM reste à préciser.
+Le code de la page et le reste du dépôt ne sont pas couverts.
 
 ## Corriger
 
