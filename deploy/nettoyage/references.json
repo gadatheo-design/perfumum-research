@@ -68,7 +68,11 @@
       "rapprochements_proposes",
       "plantes_masquees",
       "rarete_molecules",
-      "raretes_masquees"
+      "raretes_masquees",
+      "concepts",
+      "concept_libelles",
+      "concept_liens",
+      "concept_origines"
     ]
   },
   "codesInternes": [

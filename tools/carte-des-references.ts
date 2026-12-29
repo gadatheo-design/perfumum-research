@@ -66,6 +66,11 @@ const TRAVAIL_TABLES = [
   "plantes_masquees",
   "rarete_molecules",
   "raretes_masquees",
+  // Lot V1 : concept_origines désigne une ligne d'un glossaire, jamais une fiche.
+  "concepts",
+  "concept_libelles",
+  "concept_liens",
+  "concept_origines",
 ];
 
 /** Colonnes qui portent un code interne, pas un identifiant du site (brief). */
