@@ -89,6 +89,7 @@ Base de test MySQL 8.0.46, données synthétiques, termes inventés. Tout est ve
 
 - `glossary.search` ne trouve qu'un terme écrit à l'identique ; aucune page ne l'appelle.
 - `/glossaire` annonce « 448 molécules documentées », un nombre écrit à la main.
+- Menu du téléphone (`client/src/components/MobileMenu.tsx`, non touché par ce lot) : appuyé pendant qu'il glisse, le panneau s'arrête en route et reste décalé de quelques pixels hors de l'écran. framer-motion arrête l'animation d'un élément `drag` au premier appui et ne la reprend que si `dragSnapToOrigin` est posé. Reproduit sur `/glossaire`, `/mots` et `/traditions-olfactives`, avec un appui 200 ms après l'ouverture. Le test « au menu du téléphone (380 px) » de `server/lexique-garde-fou.test.ts` échoue quand son clic tombe dans cette fenêtre : une exécution sur deux de l'intégration continue pour le commit `d42bb784`. Piste, non essayée : `dragSnapToOrigin` sur le panneau.
 
 ## Requêtes à rejouer sur une copie de la vraie base
 
