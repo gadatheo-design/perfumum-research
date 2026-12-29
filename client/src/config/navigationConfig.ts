@@ -206,6 +206,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: NIVEAUX_DE_LECTURE["découverte"].icon,
         items: [
           { href: "/traditions-olfactives", label: "Traditions olfactives" },
+          { href: "/mots", label: "Les mots de l'odeur" },
           { href: "/odeurs-situees", label: "Odeurs situées" },
         ],
       },
