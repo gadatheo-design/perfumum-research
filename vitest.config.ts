@@ -99,6 +99,7 @@ export const DB_DEPENDENT_TESTS = [
   // Lot V1 : le vocabulaire (concepts), sur termes inventés.
   "server/lot-v1-base.test.ts",
   "server/lot-v1-garde-fou.test.ts",
+  "server/lot-d2a-garde-fou.test.ts",
   "server/axes-noms-garde-fou.test.ts",
   // Lot R4 : le portrait aux cinq échelles (figures.portrait), sur données synthétiques.
   "server/lot-r4-base.test.ts",

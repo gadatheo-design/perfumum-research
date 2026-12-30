@@ -312,7 +312,7 @@ export default function AdminMoleculesIndex() {
                 {" — "}
                 <span className="text-xs text-muted-foreground">
                   Cliquez sur <strong>Éditer</strong> pour modifier manuellement ou enrichir via PubChem/Wikidata.
-                  <strong className="text-destructive"> Supprimer</strong> efface la molécule et toutes ses liaisons.
+                  <strong className="text-destructive"> Supprimer</strong> retire une fiche que rien ne cite ; elle est archivée d'abord.
                 </span>
               </CardDescription>
             </CardHeader>
