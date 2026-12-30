@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from "react";
 import { couleurAxe } from "@shared/couleursAxes";
+import { comparerNaturel } from "@shared/ordreNaturel";
 import { ADRESSE_EXPORT_BIBTEX } from "@shared/exportBibtex";
 import { keepPreviousData } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -73,9 +74,6 @@ import {
   Atom,
   Leaf,
   FlaskConical,
-  Beaker,
-  Cpu,
-  Home as HomeIcon,
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -178,51 +176,6 @@ const entryTypeIcons: Record<EntryType, React.ReactNode> = {
   standard: <FileCode className="h-4 w-4" />,
   dataset: <BarChart3 className="h-4 w-4" />,
   software: <FileCode className="h-4 w-4" />,
-};
-
-// Configuration des axes de recherche
-const axisConfig: Record<string, { 
-  name: string; 
-  shortName: string;
-  color: string; 
-  icon: React.ReactNode;
-}> = {
-  'AX1': {
-    name: 'Génomique olfactive & conservation ex-situ',
-    shortName: 'Génomique',
-    color: couleurAxe('AX1'),
-    icon: <Atom className="h-4 w-4" />,
-  },
-  'AX2': {
-    name: 'Ethnobotanique computationnelle',
-    shortName: 'Ethnobotanique',
-    color: couleurAxe('AX2'),
-    icon: <Leaf className="h-4 w-4" />,
-  },
-  'AX3': {
-    name: 'Chimie analytique comparative trans-époques',
-    shortName: 'Chimie analytique',
-    color: couleurAxe('AX3'),
-    icon: <FlaskConical className="h-4 w-4" />,
-  },
-  'AX4': {
-    name: 'Biotechnologies de conservation & fermentation',
-    shortName: 'Biotechnologies',
-    color: couleurAxe('AX4'),
-    icon: <Beaker className="h-4 w-4" />,
-  },
-  'AX5': {
-    name: 'Technologies immersives & démocratisation',
-    shortName: 'Technologies VR',
-    color: couleurAxe('AX5'),
-    icon: <Cpu className="h-4 w-4" />,
-  },
-  'AX6': {
-    name: 'Chimie de l\'espace (indoor) & pratiques domestiques',
-    shortName: 'Chimie indoor',
-    color: couleurAxe('AX6'),
-    icon: <HomeIcon className="h-4 w-4" />,
-  },
 };
 
 // Composant Timeline des publications
@@ -498,7 +451,10 @@ export default function BibliographiePage() {
   const [tri, setTri] = useState<TriBibliographie>("recentes");
   
   // Récupérer les axes de recherche
-  const { data: axes = [] } = trpc.researchAxes.list.useQuery({});
+  const { data: axesLus } = trpc.researchAxes.list.useQuery({});
+  // Par numéro : AX2 avant AX10.
+  const axes = useMemo(() => [...(axesLus ?? [])].sort((a, b) => comparerNaturel(a.axisCode, b.axisCode)), [axesLus]);
+  const axeChoisi = axes.find((a: any) => a.axisCode === selectedAxis);
   
   // Trouver l'ID de l'axe sélectionné
   const selectedAxisId = useMemo(() => {
@@ -783,14 +739,14 @@ export default function BibliographiePage() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">Tous les axes</SelectItem>
-                        {Object.entries(axisConfig).map(([code, config]) => (
+                        {axes.map(({ axisCode: code, name }) => (
                           <SelectItem key={code} value={code}>
                             <div className="flex items-center gap-2">
                               <div 
                                 className="w-2 h-2 rounded-full"
-                                style={{ backgroundColor: config.color }}
+                                style={{ backgroundColor: couleurAxe(code) }}
                               />
-                              {code} - {config.shortName}
+                              {code} - {name}
                             </div>
                           </SelectItem>
                         ))}
@@ -864,16 +820,16 @@ export default function BibliographiePage() {
                   </div>
                   
                   {/* Indicateur d'axe sélectionné */}
-                  {selectedAxis !== "all" && axisConfig[selectedAxis] && (
-                    <div className="mt-4 p-3 rounded-lg bg-muted/50 flex items-center gap-3">
+                  {axeChoisi && (
+                    <div className="mt-4 p-3 rounded-lg bg-muted/50 flex items-center gap-3" data-axe-choisi={selectedAxis}>
                       <div 
                         className="p-2 rounded-lg text-white"
                         style={{ backgroundColor: couleurAxe(selectedAxis) }}
                       >
-                        {axisConfig[selectedAxis].icon}
+                        <Layers className="h-4 w-4" />
                       </div>
                       <div className="flex-1">
-                        <p className="font-medium text-sm">{selectedAxis}: {axisConfig[selectedAxis].name}</p>
+                        <p className="font-medium text-sm">{selectedAxis}: {axeChoisi.name}</p>
                         <p className="text-xs text-muted-foreground">
                           {totalTrouve} référence{totalTrouve > 1 ? 's' : ''} dans cet axe
                         </p>
