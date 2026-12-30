@@ -3,7 +3,6 @@
  * All functions have been extracted to thematic modules.
  */
 export * from "./chemical-families";
-export * from "./scientific-data";
 export * from "./modification-history";
 export * from "./research-studies";
 export * from "./leaf-economies-db";

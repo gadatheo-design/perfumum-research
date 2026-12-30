@@ -8,9 +8,6 @@ export const adminRouter = router({
   getStats: adminProcedure.query(async () => {
     return await db.getAdminStats();
   }),
-  enrichMoleculeData: adminProcedure.mutation(async () => {
-    return await db.enrichMoleculeData();
-  }),
   getBundleStats: adminProcedure.query(async () => {
     // Lit les fichiers JS du build de production et retourne leurs tailles
     const fs = await import('fs');

@@ -177,15 +177,6 @@ export const recettesInlineRouter = router({
       return result;
     }),
   
-  // Enrichir les associations molécules-recettes pour une gamme
-  enrichGamme: adminProcedure
-    .input(z.object({
-      gamme: z.enum(['volcanique', 'glaciaire', 'biolab', 'petrichor']),
-    }))
-    .mutation(async ({ input }) => {
-      return await db.enrichGammeAssociations(input.gamme);
-    }),
-  
   // Ajouter une association molécule-recette
   addMoleculeAssociation: adminProcedure
     .input(z.object({

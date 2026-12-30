@@ -279,7 +279,7 @@ import { expandWithScientificNames, getScientificDictionaryStats } from '../../s
  *   - text() contenant parfois du JSON : therapeuticProperties, olfactiveProfile
  */
 
-export { getAllMoleculeRecetteRelationships, insertMoleculeRecetteAssociation, batchInsertMoleculeRecetteAssociations, getRecettesWithoutMoleculesByGamme, getMoleculesForGamme, enrichGammeAssociations } from './molecules-recipes';
+export { getAllMoleculeRecetteRelationships, insertMoleculeRecetteAssociation, batchInsertMoleculeRecetteAssociations, getRecettesWithoutMoleculesByGamme } from './molecules-recipes';
 export { getAllMoleculeSynergies, getMoleculeSynergiesGraphData } from './molecules-synergies';
 export { getMoleculeOrigins, getOriginMolecules, addMoleculeOrigin, updateMoleculeOrigin, removeMoleculeOrigin, getAllGeographicOriginsWithMoleculeCount, getOriginMoleculesWithDetails, searchOriginsByMoleculeName } from './molecules-origins';
 export { getTerpProfileMolecules, addMoleculeToTerpProfile } from './molecules-terpene-profiles';
