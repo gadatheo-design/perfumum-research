@@ -1,22 +1,35 @@
 /**
- * Lot N3d, C9 : n3-defauts.mjs reconnaît un point d'ébullition généré en refaisant le calcul de
- * `estimatePropertiesFromProfile` (server/db/scientific-data.ts, bouton « Enrichir » de /admin) :
- * le dictionnaire, cherché par le nom, puis une base tirée du profil olfactif et un écart tiré du
- * nom. La copie du script doit rendre la même valeur que la fonction du serveur.
+ * Lots N3d (C9) et D2a : n3-defauts.mjs et d2-valeurs-calculees.mjs reconnaissent une valeur générée en
+ * refaisant le calcul de `estimatePropertiesFromProfile` (server/db/scientific-data.ts, bouton
+ * « Enrichir » de /admin) : le dictionnaire, cherché par le nom, puis une base tirée du profil
+ * olfactif et un écart tiré du nom.
+ *
+ * Ce code est retiré au lot D2a. La copie se compare donc à une table de valeurs, relevée en
+ * l'exécutant avant son retrait (server/test-support/estimation/releve-enrichir.json) : elle ne se
+ * refait pas, et ne se corrige pas à la main.
  */
 import { describe, expect, it } from "vitest";
-import { estimatePropertiesFromProfile } from "./db/scientific-data";
+import releve from "./test-support/estimation/releve-enrichir.json";
 // @ts-expect-error — script .mjs sans déclarations de types
 import { BASES_PROFIL, estimerPointEbullition, variationDuNom } from "../deploy/nettoyage/n3-defauts.mjs";
+// @ts-expect-error — script .mjs sans déclarations de types
+import { intensiteCalculee, volatiliteCalculee } from "../deploy/nettoyage/d2-valeurs-calculees.mjs";
 
 const NOMS = ["Linalyl acetate", "Iso E Super", "géosmine", "2-méthoxy-3-isobutylpyrazine", "Humulène", "Vétivérol", "α-Ionone", "Cis-3-hexénol", "Muscone", "Ambroxan", "x", "Ébène d'essai"];
-const PROFILS = [null, "", "boisé, sec", "floral rosé", "citron vert", "frais, mentholé", "vanillé sucré", "épicé clou", "terre humide, mousse", "musc poudré", "ambre", "cuir"];
 
 describe("lot N3d, C9 : le calcul du point d'ébullition généré", () => {
-  it("rend la valeur de estimatePropertiesFromProfile, nom et profil croisés", () => {
-    for (const nom of NOMS) for (const profil of PROFILS) {
-      expect({ nom, profil, v: estimerPointEbullition(nom, profil).valeur }).toEqual({ nom, profil, v: estimatePropertiesFromProfile(nom, profil).boilingPoint });
+  it("rend les cinq valeurs relevées, nom et profil croisés", () => {
+    expect(releve.lignes.length).toBeGreaterThan(200);
+    for (const [nom, profil, pe, masse, famille, volatilite, intensite] of releve.lignes) {
+      const e = estimerPointEbullition(nom, profil);
+      const etat = { nom, profil, famille: null, pe: null };
+      expect([nom, profil, e.valeur, e.masse, e.famille, volatiliteCalculee(etat), intensiteCalculee(etat)]).toEqual([nom, profil, pe, masse, famille, volatilite, intensite]);
     }
+  });
+
+  it("la famille et le point d'ébullition de la fiche passent avant l'estimation", () => {
+    for (const [nom, famille, intensite] of releve.intensites) expect([nom, famille, intensiteCalculee({ nom, profil: null, famille, pe: null })]).toEqual([nom, famille, intensite]);
+    for (const [pe, volatilite] of releve.volatilites) expect([pe, volatiliteCalculee({ nom: "x", profil: null, famille: null, pe })]).toEqual([pe, volatilite]);
   });
 
   it("dit d'où vient la valeur : le dictionnaire (et quelle clé) ou le profil", () => {

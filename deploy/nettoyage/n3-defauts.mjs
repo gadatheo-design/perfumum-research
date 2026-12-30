@@ -13,7 +13,7 @@
  * --liste (par défaut) est la mesure : ce que Ted lit pour confirmer avant d'écrire.
  *   - molecules.boilingPoint : la distribution exacte (valeurs les plus fréquentes), puis chaque
  *     valeur classée. Les points d'ébullition générés viennent du bouton « Enrichir » de /admin
- *     (`estimatePropertiesFromProfile`, server/db/scientific-data.ts) : une valeur du dictionnaire,
+ *     (`estimatePropertiesFromProfile`, retiré au lot D2a) : une valeur du dictionnaire,
  *     cherchée par une partie du nom, sinon une base tirée du profil olfactif (200 sans mot-clé)
  *     plus un écart de −20 à +19 tiré du nom. Classes :
  *       « générée » : la valeur que rend ce calcul pour le nom et le profil d'aujourd'hui, ou pour
@@ -38,58 +38,89 @@
  *
  * --entre=MIN-MAX borne les identifiants lus (essai sur une partie, tests).
  *
- * Attention : le bouton « Enrichir » de /admin (admin.enrichMoleculeData) regénère un point
- * d'ébullition pour toute molécule qui n'en a pas : ne pas le relancer après ce script.
+ * Le bouton « Enrichir » de /admin, qui regénérait ces points d'ébullition, est retiré (lot D2a).
+ * Les volatilités, intensités et masses qu'il a écrites : d2-valeurs-calculees.mjs.
  */
 import { lancer, ouvrir } from "./commun.mjs";
 import { lireOptionsN2 } from "./n2-commun.mjs";
 import { ORIGINE_N3, colonnesDe, ecrireChamps } from "./n3b-commun.mjs";
 
 /**
- * Le dictionnaire de `estimatePropertiesFromProfile` (server/db/scientific-data.ts), points
- * d'ébullition seulement, dans le même ordre (la première clé trouvée l'emporte). Copie vérifiée
- * par server/n3-defauts-estimation.test.ts.
+ * Le dictionnaire de `estimatePropertiesFromProfile` (server/db/scientific-data.ts, retirée au lot
+ * D2a), dans le même ordre (la première clé trouvée l'emporte) : une partie du nom, le point
+ * d'ébullition, la masse molaire, la famille. Copie vérifiée par server/n3-defauts-estimation.test.ts
+ * contre une table relevée sur ce code avant son retrait.
  */
 export const DICTIONNAIRE = [
-  ["limonène", 176], ["limonene", 176], ["α-pinène", 155], ["pinène", 155], ["β-pinène", 166], ["myrcène", 167],
-  ["linalol", 198], ["linalool", 198], ["géraniol", 230], ["terpinéol", 219], ["menthol", 212], ["eucalyptol", 176],
-  ["camphre", 204], ["caryophyllène", 262], ["β-caryophyllène", 262], ["humulène", 166], ["bisabolol", 153],
-  ["farnesol", 283], ["vétiver", 290], ["patchouli", 287], ["citral", 229], ["vanilline", 285], ["cinnamaldéhyde", 248],
-  ["eugénol", 254], ["thymol", 232], ["coumarine", 301], ["géosmine", 270], ["ambroxan", 320], ["indole", 254],
-  ["skatole", 265], ["acide hexanoïque", 205], ["acide butyrique", 164], ["pyrazine", 115], ["furfural", 162],
+  ["limonène", 176, 136, "Monoterpène"],
+  ["limonene", 176, 136, "Monoterpène"],
+  ["α-pinène", 155, 136, "Monoterpène"],
+  ["pinène", 155, 136, "Monoterpène"],
+  ["β-pinène", 166, 136, "Monoterpène"],
+  ["myrcène", 167, 136, "Monoterpène"],
+  ["linalol", 198, 154, "Monoterpénol"],
+  ["linalool", 198, 154, "Monoterpénol"],
+  ["géraniol", 230, 154, "Monoterpénol"],
+  ["terpinéol", 219, 154, "Monoterpénol"],
+  ["menthol", 212, 156, "Monoterpénol"],
+  ["eucalyptol", 176, 154, "Oxyde terpénique"],
+  ["camphre", 204, 152, "Cétone terpénique"],
+  ["caryophyllène", 262, 204, "Sesquiterpène"],
+  ["β-caryophyllène", 262, 204, "Sesquiterpène"],
+  ["humulène", 166, 204, "Sesquiterpène"],
+  ["bisabolol", 153, 222, "Sesquiterpénol"],
+  ["farnesol", 283, 222, "Sesquiterpénol"],
+  ["vétiver", 290, 218, "Sesquiterpène"],
+  ["patchouli", 287, 222, "Sesquiterpénol"],
+  ["citral", 229, 152, "Aldéhyde terpénique"],
+  ["vanilline", 285, 152, "Aldéhyde aromatique"],
+  ["cinnamaldéhyde", 248, 132, "Aldéhyde aromatique"],
+  ["eugénol", 254, 164, "Phénol"],
+  ["thymol", 232, 150, "Phénol"],
+  ["coumarine", 301, 146, "Lactone"],
+  ["géosmine", 270, 182, "Alcool bicyclique"],
+  ["ambroxan", 320, 236, "Ambre synthétique"],
+  ["indole", 254, 117, "Hétérocycle azoté"],
+  ["skatole", 265, 131, "Hétérocycle azoté"],
+  ["acide hexanoïque", 205, 116, "Acide gras"],
+  ["acide butyrique", 164, 88, "Acide gras"],
+  ["pyrazine", 115, 80, "Pyrazine"],
+  ["furfural", 162, 96, "Furane"],
 ];
 
-/** Les bases tirées du profil olfactif, dans l'ordre des tests de la fonction ; 200 sans mot-clé. */
+/** Les bases tirées du profil olfactif (point d'ébullition, masse, famille), dans l'ordre des tests de la fonction ; 200, 150 et « Non classé » sans mot-clé. */
 const PROFILS = [
-  [["citron", "agrume"], 176],
-  [["bois", "cèdre"], 260],
-  [["floral", "rose"], 220],
-  [["vanille", "sucré"], 250],
-  [["épic", "clou"], 245],
-  [["terre", "mousse"], 270],
-  [["musc", "ambre"], 310],
-  [["menthe", "frais"], 212],
+  [["citron", "agrume"], 176, 136, "Monoterpène"],
+  [["bois", "cèdre"], 260, 204, "Sesquiterpène"],
+  [["floral", "rose"], 220, 154, "Monoterpénol"],
+  [["vanille", "sucré"], 250, 152, "Aldéhyde"],
+  [["épic", "clou"], 245, 164, "Phénol"],
+  [["terre", "mousse"], 270, 182, "Alcool bicyclique"],
+  [["musc", "ambre"], 310, 250, "Musc synthétique"],
+  [["menthe", "frais"], 212, 156, "Monoterpénol"],
 ];
 export const BASES_PROFIL = [200, ...PROFILS.map(([, b]) => b)];
 
 /** L'écart tiré du nom : somme des codes de caractères, modulo 40, moins 20 (de −20 à +19). */
-export function variationDuNom(nom) {
-  // Comme `name.split('')` : unité UTF-16 par unité.
-  const s = String(nom);
+export const variationDuNom = nom => (sommeDuNom(nom) % 40) - 20;
+
+/** La somme des codes de caractères du nom, comme `name.split('')` : unité UTF-16 par unité. */
+export function sommeDuNom(nom) {
+  const s = String(nom ?? "");
   let hash = 0;
   for (let i = 0; i < s.length; i++) hash += s.charCodeAt(i);
-  return (hash % 40) - 20;
+  return hash;
 }
 
-/** Le point d'ébullition que `estimatePropertiesFromProfile` rend pour ce nom et ce profil. */
+/** Ce que `estimatePropertiesFromProfile` rendait pour ce nom et ce profil : `valeur` est le point d'ébullition. */
 export function estimerPointEbullition(nom, profil) {
   const n = String(nom ?? "").toLowerCase();
-  for (const [cle, valeur] of DICTIONNAIRE) {
-    if (n.includes(cle) || cle.includes(n)) return { voie: "dictionnaire", cle, valeur };
+  for (const [cle, valeur, masse, famille] of DICTIONNAIRE) {
+    if (n.includes(cle) || cle.includes(n)) return { voie: "dictionnaire", cle, valeur, masse, famille };
   }
   const p = String(profil ?? "").toLowerCase();
-  const base = PROFILS.find(([mots]) => mots.some(m => p.includes(m)))?.[1] ?? 200;
-  return { voie: "profil", base, valeur: base + variationDuNom(String(nom ?? "")) };
+  const [, base, masse, famille] = PROFILS.find(([mots]) => mots.some(m => p.includes(m))) ?? [[], 200, 150, "Non classé"];
+  return { voie: "profil", base, valeur: base + variationDuNom(nom), masse: masse + (sommeDuNom(nom) % 30) - 15, famille };
 }
 
 export const CLASSES = ["générée", "générée (dictionnaire)", "à examiner", "dictionnaire, nom exact", "gardée"];
@@ -314,8 +345,7 @@ export function decrire(r) {
     "Règles appliquées (fiches touchées par règle) :",
     ...Object.entries(r.regles).map(([k, n]) => `  ${k}\t${n}`),
     `Fiches : molécules ${r.fiches.molecules.aEcrire} à écrire, ${r.fiches.molecules.ecrites} écrites ; recettes ${r.fiches.recettes.aEcrire}, ${r.fiches.recettes.ecrites} ; plantes ${r.fiches.plantes.aEcrire}, ${r.fiches.plantes.ecrites}.`,
-    r.ecrit ? `Écrit : chaque fiche archivée d'abord, une ligne par fiche (archive_valeurs, origine « ${ORIGINE_N3} »).` : "Rien n'a été écrit.",
-    "Ne pas relancer « Enrichir » (/admin) ensuite : il regénère un point d'ébullition pour toute molécule qui n'en a pas."
+    r.ecrit ? `Écrit : chaque fiche archivée d'abord, une ligne par fiche (archive_valeurs, origine « ${ORIGINE_N3} »).` : "Rien n'a été écrit."
   );
   const absentes = Object.entries(me.colonnesAbsentes).filter(([, c]) => c.length);
   if (absentes.length) out.push(`Colonnes absentes (règle sautée) : ${absentes.map(([t, c]) => `${t}.${c.join(`, ${t}.`)}`).join(" ; ")}.`);
