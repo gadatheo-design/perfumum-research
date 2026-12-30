@@ -42,7 +42,7 @@ Branche `claude/project-thread-0z6we1`, partie de `main` (`af1d2be`, lots L0 et 
 | Une définition réécrite dans le fichier (tests) | Poussés en échec |
 | Les fichiers de Ted se donnent, et une définition peut se réécrire | `.gitignore` et `.dockerignore` portent les deux noms ; `--fichier=` obligatoire pour `v1-ecrire.mjs` et `v1-odeuropa.mjs` ; `tools/odeuropa.ts proposer` prend `--decisions=` et `--sortie=`, dans `data/` par défaut ; la colonne `definition` accepte un texte |
 
-**Un ajout que Ted n'avait pas demandé.** Réécrire une définition n'était pas possible : la colonne `definition` ne lisait que « oui » et ignorait tout autre texte sans le dire. Un texte y devient maintenant la définition du concept, sans ligne d'origine ; un mot seul autre que « oui » refuse le fichier. La ligne du glossaire n'est pas modifiée.
+**Un ajout que Ted n'avait pas demandé.** Réécrire une définition n'était pas possible : la colonne `definition` ne lisait que « oui » et ignorait tout autre texte sans le dire. Un texte y devient maintenant la définition du concept, sans ligne d'origine ; un mot seul autre que « oui » et « non » refuse le fichier. La ligne du glossaire n'est pas modifiée.
 
 **Un changement visible tout de suite.** Les filtres de `/glossaire` viennent maintenant des termes. Neuf catégories étaient écrites à la main ; sept n'existent pas dans la base et ne donnaient jamais rien. Le compteur « Concepts PERFUMUM », toujours à 0, laisse la place aux deux catégories les plus fournies.
 
@@ -69,7 +69,7 @@ Branche `claude/project-thread-0z6we1`, partie de `main` (`af1d2be`, lots L0 et 
 
 **Attention** : dès le premier concept publié, `/glossaire` ne montre plus que le vocabulaire. Un terme écarté n'y paraît plus ; sa ligne reste dans `glossary`.
 
-Une seule faute refuse le fichier entier, et toutes sont montrées : deux termes préférés dans une langue, une forme à la fois préférée et synonyme, une boucle de termes plus larges, un terme à la fois plus large et associé, une clé inconnue, un terme affiché sans décision, une ligne changée depuis la liste, une clé qui changerait, un mot seul autre que « oui » dans `definition`.
+Une seule faute refuse le fichier entier, et toutes sont montrées : deux termes préférés dans une langue, une forme à la fois préférée et synonyme, une boucle de termes plus larges, un terme à la fois plus large et associé, une clé inconnue, un terme affiché sans décision, une ligne changée depuis la liste, une clé qui changerait, un mot seul autre que « oui » et « non » dans `definition`.
 
 ## Vérifications
 
@@ -77,16 +77,19 @@ Base de test MySQL 8.0.46, données synthétiques, termes inventés. Tout est ve
 
 | Vérification | Résultat |
 |---|---|
-| `pnpm test` | 2 847 passés, 1 ignoré ; puis les 3 tests des propositions, ajoutés après, passés à part |
-| `pnpm check`, `pnpm build:standalone` | sans erreur |
-| `pnpm test:vocabulaire` | 13 passés : idempotence, archive, refus, brouillons et retirés absents, export relu par un lecteur de Turtle |
-| `pnpm test:standalone`, lancé en deux moitiés | 175 (garde-fou principal), et 56 dans les sept autres fichiers |
-| `pnpm test:smoke` | 161 passés |
-| `pnpm test:nettoyage` | 125 passés |
-| `pnpm test:poids`, base à l'échelle | 66 passés, 1 ignoré. Le passage à cinq fois les couples LOTUS est laissé à l'intégration continue |
+| `pnpm test` | 2 857 passés, 1 ignoré (30.12, `main` reprise) |
+| `pnpm check`, `pnpm build:standalone` | sans erreur (30.12) |
+| `pnpm test:vocabulaire` | 13 passés (30.12) : idempotence, archive, refus, brouillons et retirés absents, export relu par un lecteur de Turtle |
+| Garde-fou du lot, des mots et des noms d'axes | 23 passés (30.12) |
+| `pnpm test:standalone`, lancé en deux moitiés | 175 (garde-fou principal), et 56 dans les sept autres fichiers (29.12 ; laissé à l'intégration continue le 30.12) |
+| `pnpm test:smoke` | 161 passés (29.12) |
+| `pnpm test:nettoyage` | 125 passés (29.12) |
+| `pnpm test:poids`, base à l'échelle | 66 passés, 1 ignoré (29.12). Le passage à cinq fois les couples LOTUS est laissé à l'intégration continue |
 | Image Docker | non construite ici, laissée à l'intégration continue |
 
 **Les liens vers Odeuropa, corrigés.** L'accès à leur site, ouvert par Ted en fin de lot, a montré que les liens vers les objets olfactifs menaient à une page d'erreur : leur site écrit `olfactory_objects`, l'adresse du concept `olfactory-objects`. Corrigé, puis 63 pages tirées de l'index, une sur neuf, ont été ouvertes : toutes répondent.
+
+**Un échec du 30.12, corrigé.** `test:vocabulaire` a montré que « non » dans `definition` voulait déjà dire « pas celle-ci » ; ce sens est gardé.
 
 **Un échec, corrigé.** Le garde-fou du lot retirait ses lignes après l'arrêt du site, qui ferme les connexions. Il les retire maintenant avant.
 

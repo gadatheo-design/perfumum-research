@@ -144,8 +144,8 @@ describe("une définition réécrite par Ted", () => {
     expect(r.erreurs).toEqual([]);
     expect(r.concepts[0]).toMatchObject({ definition: "Une définition réécrite.", definitionSource: null });
   });
-  it("un mot seul autre que « oui » est refusé, jamais ignoré", () => {
-    refuse([garder("glossary:1", "Zorbalage", "zorbalage", { definition: "non" })], /definition/);
+  it("un mot seul autre que « oui » et « non » est refusé, jamais ignoré", () => {
+    refuse([garder("glossary:1", "Zorbalage", "zorbalage", { definition: "ouii" })], /definition/);
   });
 });
 

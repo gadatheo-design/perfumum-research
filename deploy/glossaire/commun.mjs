@@ -201,9 +201,9 @@ export function lireDecisions(lignes, { lignes: enBase, concepts: existants = []
     }
 
     const definitions = toutes.filter(m => enBase.get(m.origine).definition);
-    // « oui » : la définition de cette ligne. Un texte : celle que Ted a réécrite.
-    const choisies = toutes.filter(m => m.definition);
-    for (const m of choisies) if (m.definition !== "oui" && !m.definition.includes(" ")) erreurs.push(`${m.origine} : colonne definition « ${m.definition} » : écrire « oui », ou la définition réécrite`);
+    // « oui » : la définition de cette ligne ; « non » : pas elle. Un texte : celle que Ted a réécrite.
+    const choisies = toutes.filter(m => m.definition && m.definition !== "non");
+    for (const m of choisies) if (m.definition !== "oui" && !m.definition.includes(" ")) erreurs.push(`${m.origine} : colonne definition « ${m.definition} » : écrire « oui », « non », ou la définition réécrite`);
     const reecrite = choisies[0] && choisies[0].definition !== "oui" ? choisies[0].definition : null;
     const definition = choisies[0] ?? definitions[0];
     if (choisies.length > 1) erreurs.push(`« ${l.cle} » : plusieurs définitions choisies`);
