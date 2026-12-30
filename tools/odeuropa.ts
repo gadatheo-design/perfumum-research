@@ -3,8 +3,9 @@
  *
  *   pnpm exec tsx tools/odeuropa.ts index --dossier=<leur dossier vocabularies>
  *       → deploy/glossaire/odeuropa-wikidata.tsv : identifiant Wikidata, adresse du concept
- *   pnpm exec tsx tools/odeuropa.ts proposer --dossier=<…>
- *       → deploy/glossaire/v1-odeuropa.tsv : les rapprochements à décider par Ted, d'après v1-decisions.tsv
+ *   pnpm exec tsx tools/odeuropa.ts proposer --dossier=<…> [--decisions=<v1-decisions.tsv>] [--sortie=<v1-odeuropa.tsv>]
+ *       → les rapprochements à décider par Ted, d'après ses décisions. Par défaut, les deux fichiers sont
+ *         dans data/, que git ignore : ils ne vont jamais dans le dépôt, qui est public
  *
  * Le dossier est celui de https://github.com/Odeuropa/vocabularies, au commit aa586b1. Les fichiers
  * *-alignments.ttl (syntaxe RDF-star) et raw/iao.html (CC BY-NC) ne sont pas lus.
@@ -12,7 +13,7 @@
  * Un rapprochement demande les mêmes mots entiers, dans la même langue, accents compris : « poudré »
  * n'est pas « poudre ». Il n'est jamais proposé « exact ». Une décision déjà écrite est reprise.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 // @ts-ignore : n3, dépendance de développement, sans types.
@@ -74,10 +75,16 @@ export function proposer(termes: Array<{ cle: string; terme: string; formes: Arr
   );
 }
 
+/** Les deux fichiers de Ted : ceux des options, sinon dans data/, hors du dépôt. */
+export function cheminsDeProposer(argv: string[]) {
+  const option = (nom: string, defaut: string) => path.resolve(argv.find(a => a.startsWith(`--${nom}=`))?.slice(nom.length + 3) || path.join(import.meta.dirname, "..", "data", defaut));
+  return { decisions: option("decisions", "v1-decisions.tsv"), sortie: option("sortie", "v1-odeuropa.tsv") };
+}
+
 function principal(argv: string[]): number {
   const dossier = argv.find(a => a.startsWith("--dossier="))?.slice(10);
   if (!dossier || !["index", "proposer"].includes(argv[0])) {
-    console.error("Usage : tsx tools/odeuropa.ts index|proposer --dossier=<vocabularies>");
+    console.error("Usage : tsx tools/odeuropa.ts index|proposer --dossier=<vocabularies> [--decisions=<fichier>] [--sortie=<fichier>]");
     return 2;
   }
   const concepts = Object.entries(VOCABULAIRES_ODEUROPA).flatMap(([nom, debut]) => lireVocabulaire(readFileSync(path.join(dossier, `${nom}.ttl`), "utf8"), debut as string));
@@ -90,10 +97,14 @@ function principal(argv: string[]): number {
     console.log(`${concepts.length} concepts lus, ${lignes.split("\n").length} liens Wikidata.`);
     return 0;
   }
-  const decisions = lireTsv(readFileSync(path.join(SORTIE, "v1-decisions.tsv"), "utf8")) as Array<Record<string, string>>;
+  const { decisions: source, sortie: fichier } = cheminsDeProposer(argv);
+  if (!existsSync(source)) {
+    console.error(`Fichier des décisions absent : ${source} (--decisions=<fichier> pour un autre).`);
+    return 2;
+  }
+  const decisions = lireTsv(readFileSync(source, "utf8")) as Array<Record<string, string>>;
   const liste = (v: string) => v.split("|").map(x => x.trim()).filter(Boolean).map(x => ({ forme: x.replace(/@[^@]*$/, "").trim(), langue: /@([A-Za-z-]+|\?)$/.exec(x)?.[1] ?? "fr" }));
   const termes = decisions.filter(d => d.decision === "garder").map(d => ({ cle: d.cle, terme: d.terme, formes: [...liste(d.terme_prefere || d.terme), ...liste(d.synonymes)] }));
-  const fichier = path.join(SORTIE, "v1-odeuropa.tsv");
   const deja = new Map(existsSync(fichier) ? (lireTsv(readFileSync(fichier, "utf8"), COLONNES_ODEUROPA) as Array<Record<string, string>>).map(l => [`${l.cle} ${l.uri}`, l]) : []);
   const lignes = proposer(termes, concepts).map(p => ({ ...p, decision: deja.get(`${p.cle} ${p.uri}`)?.decision ?? "", type: deja.get(`${p.cle} ${p.uri}`)?.type ?? "" }));
   // Une décision dont la proposition a disparu reste dans le fichier : elle est à Ted.
@@ -101,6 +112,7 @@ function principal(argv: string[]): number {
   const gardees = [...deja].filter(([k, l]) => !vues.has(k) && l.decision).map(([, l]) => l);
   // La page du concept chez Odeuropa, pour décider : leurs libellés ne sont pas copiés ici.
   const avecPage = [...lignes, ...gardees].map(l => ({ ...l, page: adresseDansOdeuropa(l.uri) }));
+  mkdirSync(path.dirname(fichier), { recursive: true });
   writeFileSync(fichier, ecrireTsv(avecPage, [...COLONNES_ODEUROPA, "page"]));
   console.log(`${termes.length} termes, ${lignes.length} propositions.`);
   return 0;

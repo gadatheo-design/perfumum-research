@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Lot V1, étape 3 : pose les équivalences que Ted a acceptées vers les vocabulaires d'Odeuropa
- * (deploy/glossaire/v1-odeuropa.tsv, préparé par tools/odeuropa.ts).
+ * (v1-odeuropa.tsv, préparé par tools/odeuropa.ts ; jamais dans le dépôt, qui est public).
  *
- *   node deploy/glossaire/v1-odeuropa.mjs                → --liste, n'écrit rien
- *   node deploy/glossaire/v1-odeuropa.mjs --appliquer    → « oui » : posé (V) ; « non » : retiré s'il avait été posé
+ *   node deploy/glossaire/v1-odeuropa.mjs --fichier=/etc/secrets/v1-odeuropa.tsv    → --liste, n'écrit rien
+ *   … --appliquer    → « oui » : posé (V) ; « non » : retiré s'il avait été posé
  *
  * Seule l'adresse du concept d'Odeuropa est écrite, aucun de ses textes. Une ligne sans décision ne fait
  * rien. Une faute refuse le fichier entier. Ce qui est retiré est archivé d'abord.

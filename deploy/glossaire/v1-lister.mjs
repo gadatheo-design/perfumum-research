@@ -2,11 +2,11 @@
 /**
  * Lot V1, étape 1 : la liste des termes à décider. Lecture seule.
  *
- *   node deploy/glossaire/v1-lister.mjs > v1-decisions.tsv
+ *   node deploy/glossaire/v1-lister.mjs > /tmp/v1-decisions.tsv
  *   node deploy/glossaire/v1-lister.mjs --sans-definitions     → le même fichier, sans le début des définitions
  *
  * Une ligne par terme de glossary, glossary_terms et perfumum_glossary. `termes` (notes de Ted) n'y est
- * pas. Un tableur ouvre le fichier ; docs/RAPPORT-LOT-V1.md dit comment remplir chaque colonne.
+ * pas. Le fichier ne va jamais dans le dépôt, qui est public. Un tableur l'ouvre ; docs/RAPPORT-LOT-V1.md dit comment remplir chaque colonne.
  */
 import { lancer, ouvrir } from "../nettoyage/commun.mjs";
 import { COLONNES, ecrireTsv, empreinte, proposer } from "./commun.mjs";

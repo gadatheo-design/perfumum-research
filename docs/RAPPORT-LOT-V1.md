@@ -1,4 +1,4 @@
-# Rapport du lot V1 — un seul vocabulaire (29.12)
+# Rapport du lot V1 — un seul vocabulaire (29.12, mis à jour le 30.12)
 
 Branche `claude/project-thread-0z6we1`, partie de `main` (`af1d2be`, lots L0 et M1 compris). Le brief proposait `claude/lot-v1-vocabulaire` ; la branche est celle que l'environnement impose. Pull request en brouillon « Lot V1 — Vocabulaire ».
 
@@ -33,16 +33,27 @@ Branche `claude/project-thread-0z6we1`, partie de `main` (`af1d2be`, lots L0 et 
 | Le garde-fou vide ses lignes avant d'arrêter le site | Voir « Vérifications » |
 | Rapport | Ce fichier, `CLAUDE.md`, les captures, l'inventaire des procédures, les tests des propositions |
 
+**Suite du 30.12, demandée par Ted à la relecture : ses décisions restent hors du dépôt.** Le dépôt est public, et 75 des termes à décider (68 de `glossary_terms`, 7 de `perfumum_glossary`) ne paraissent nulle part aujourd'hui.
+
+| Commit | Contenu |
+|---|---|
+| Fusion de `main` | #52 et #56 ; deux conflits de listes de tests, les deux côtés gardés. La #53 n'est pas encore fusionnée |
+| Les décisions de Ted ne sont jamais dans le dépôt (tests) | Poussés en échec |
+| Une définition réécrite dans le fichier (tests) | Poussés en échec |
+| Les fichiers de Ted se donnent, et une définition peut se réécrire | `.gitignore` et `.dockerignore` portent les deux noms ; `--fichier=` obligatoire pour `v1-ecrire.mjs` et `v1-odeuropa.mjs` ; `tools/odeuropa.ts proposer` prend `--decisions=` et `--sortie=`, dans `data/` par défaut ; la colonne `definition` accepte un texte |
+
+**Un ajout que Ted n'avait pas demandé.** Réécrire une définition n'était pas possible : la colonne `definition` ne lisait que « oui » et ignorait tout autre texte sans le dire. Un texte y devient maintenant la définition du concept, sans ligne d'origine ; un mot seul autre que « oui » refuse le fichier. La ligne du glossaire n'est pas modifiée.
+
 **Un changement visible tout de suite.** Les filtres de `/glossaire` viennent maintenant des termes. Neuf catégories étaient écrites à la main ; sept n'existent pas dans la base et ne donnaient jamais rien. Le compteur « Concepts PERFUMUM », toujours à 0, laisse la place aux deux catégories les plus fournies.
 
 ## Les étapes de Ted
 
 1. **Avant la fusion** : jouer `deploy/schema/migrations/2026-12-30-lot-v1-vocabulaire.sql` sur TiDB. Sans elle, le site marche et montre le glossaire d'avant.
 2. Fusionner, laisser déployer.
-3. Dans le Shell de Render : `node deploy/glossaire/v1-lister.mjs > /tmp/v1-decisions.tsv`. Lecture seule. Au relevé du 23.10, cela fait 183 lignes.
-4. Remplir le fichier dans un tableur (colonnes ci-dessous), et le rendre dans le fil du projet. Il entrera dans le dépôt, sans le début des définitions, par une seconde pull request.
-5. Après ce déploiement : `node deploy/glossaire/v1-ecrire.mjs`, lire la liste, puis `--appliquer`.
-6. Ensuite seulement, décider les propositions d'Odeuropa (`v1-odeuropa.tsv`, préparé d'après les concepts gardés) : « oui » ou « non », puis `node deploy/glossaire/v1-odeuropa.mjs --appliquer`.
+3. Dans le Shell de Render : `node deploy/glossaire/v1-lister.mjs > /tmp/v1-decisions.tsv`. Lecture seule. Au relevé du 23.10, cela fait 183 lignes. Copier le fichier sur son poste avant tout redéploiement : `/tmp` ne survit pas. Un terminal peut changer les tabulations en espaces ; `base64 /tmp/v1-decisions.tsv` l'évite, à décoder sur le poste.
+4. Remplir le fichier dans un tableur (colonnes ci-dessous) et l'enregistrer en TSV. **Il n'entre jamais dans le dépôt.** L'export est sous CC BY 4.0 : une définition recopiée d'un ouvrage ne peut pas y entrer. La réécrire, dans la colonne `definition`, ou laisser le concept en brouillon.
+5. Dans Render, « Environment » puis « Secret Files », déposer le fichier sous le nom `v1-decisions.tsv`. Dans le Shell : `node deploy/glossaire/v1-ecrire.mjs --fichier=/etc/secrets/v1-decisions.tsv`, lire la liste, relancer avec `--appliquer`. Puis retirer le fichier des « Secret Files ».
+6. Ensuite seulement, les propositions d'Odeuropa. `v1-odeuropa.tsv` se prépare hors du dépôt, d'après les décisions : `pnpm exec tsx tools/odeuropa.ts proposer --dossier=<leur dossier vocabularies>` lit `data/v1-decisions.tsv` et écrit `data/v1-odeuropa.tsv`. Décider « oui » ou « non », déposer le fichier de la même façon, lancer `node deploy/glossaire/v1-odeuropa.mjs --fichier=/etc/secrets/v1-odeuropa.tsv`, puis avec `--appliquer`, et retirer le fichier.
 
 | Colonne | À écrire |
 |---|---|
@@ -50,7 +61,7 @@ Branche `claude/project-thread-0z6we1`, partie de `main` (`af1d2be`, lots L0 et 
 | `cle` | L'adresse du concept, **définitive** : minuscules sans accent et tirets. `propose_cle` en donne une. Pour `réunir`, la clé du concept gardé |
 | `terme_prefere` | Seulement s'il change. « Enfleurage \| Enfleurage@en » donne un terme par langue |
 | `synonymes`, `caches` | Séparés par « \| ». Une forme cachée aide la recherche sans s'afficher. `@?` : langue non renseignée |
-| `definition` | `oui` sur la ligne dont la définition est gardée, quand deux termes réunis en ont deux différentes |
+| `definition` | Vide le plus souvent. `oui` sur la ligne dont la définition est gardée, quand deux termes réunis en ont deux différentes. Ou la définition réécrite, en toutes lettres |
 | `note` | Précision d'emploi, facultative |
 | `plus_large`, `associes` | Des clés, séparées par « \| » |
 | `statut` | Vide : publié pour un terme de `glossary`, brouillon sinon. Ou `publié`, `brouillon`, `retiré` |
@@ -58,7 +69,7 @@ Branche `claude/project-thread-0z6we1`, partie de `main` (`af1d2be`, lots L0 et 
 
 **Attention** : dès le premier concept publié, `/glossaire` ne montre plus que le vocabulaire. Un terme écarté n'y paraît plus ; sa ligne reste dans `glossary`.
 
-Une seule faute refuse le fichier entier, et toutes sont montrées : deux termes préférés dans une langue, une forme à la fois préférée et synonyme, une boucle de termes plus larges, un terme à la fois plus large et associé, une clé inconnue, un terme affiché sans décision, une ligne changée depuis la liste, une clé qui changerait.
+Une seule faute refuse le fichier entier, et toutes sont montrées : deux termes préférés dans une langue, une forme à la fois préférée et synonyme, une boucle de termes plus larges, un terme à la fois plus large et associé, une clé inconnue, un terme affiché sans décision, une ligne changée depuis la liste, une clé qui changerait, un mot seul autre que « oui » dans `definition`.
 
 ## Vérifications
 
@@ -81,6 +92,7 @@ Base de test MySQL 8.0.46, données synthétiques, termes inventés. Tout est ve
 
 ## Ce qui n'a pas pu être vérifié
 
+- **Les « Secret Files » de Render.** Le chemin `/etc/secrets/<nom>` vient de `docs/DEPLOIEMENT.md` (site d'essai) ; il n'a pas été essayé avec ces scripts.
 - **TiDB.** La migration a été jouée sur MySQL 8.0.46 seulement. Elle n'emploie que `CREATE TABLE IF NOT EXISTS`.
 - **Le vrai contenu des glossaires.** Doublons, nombre de lignes à trier et recouvrement avec Odeuropa se verront à l'étape 3.
 - **La qualité des autres liens Wikidata d'Odeuropa.** Un seul conflit est connu ; les 560 autres ne sont pas relus. Les fiches les disent « calculé (D), à vérifier ».
@@ -89,7 +101,7 @@ Base de test MySQL 8.0.46, données synthétiques, termes inventés. Tout est ve
 
 - `glossary.search` ne trouve qu'un terme écrit à l'identique ; aucune page ne l'appelle.
 - `/glossaire` annonce « 448 molécules documentées », un nombre écrit à la main.
-- Menu du téléphone (`client/src/components/MobileMenu.tsx`, non touché par ce lot) : appuyé pendant qu'il glisse, le panneau s'arrête en route et reste décalé de quelques pixels hors de l'écran. framer-motion arrête l'animation d'un élément `drag` au premier appui et ne la reprend que si `dragSnapToOrigin` est posé. Reproduit sur `/glossaire`, `/mots` et `/traditions-olfactives`, avec un appui 200 ms après l'ouverture. Le test « au menu du téléphone (380 px) » de `server/lexique-garde-fou.test.ts` échoue quand son clic tombe dans cette fenêtre : une exécution sur deux de l'intégration continue pour le commit `d42bb784`. Piste, non essayée : `dragSnapToOrigin` sur le panneau.
+- Menu du téléphone : l'arrêt en route qui faisait échouer par moments `server/lexique-garde-fou.test.ts` est corrigé par la #56, reprise ici.
 
 ## Requêtes à rejouer sur une copie de la vraie base
 

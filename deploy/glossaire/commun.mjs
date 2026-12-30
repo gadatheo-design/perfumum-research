@@ -1,8 +1,8 @@
 /**
  * Lot V1 : ce que partagent les scripts du vocabulaire, sans base ni réseau.
  *
- * - le fichier des décisions (deploy/glossaire/v1-decisions.tsv) : une ligne par terme des trois
- *   glossaires. Les colonnes `propose_…` sont du code, les autres sont à Ted ;
+ * - le fichier des décisions (v1-decisions.tsv, jamais dans le dépôt, qui est public) : une ligne par terme
+ *   des trois glossaires. Les colonnes `propose_…` sont du code, les autres sont à Ted ;
  * - `lireDecisions` : ce que le fichier demande, ou la liste de toutes ses fautes. Une seule faute, et
  *   rien n'est rendu : une hiérarchie à moitié écrite se corrige plus mal qu'un fichier refusé.
  *
@@ -201,11 +201,14 @@ export function lireDecisions(lignes, { lignes: enBase, concepts: existants = []
     }
 
     const definitions = toutes.filter(m => enBase.get(m.origine).definition);
-    const choisies = toutes.filter(m => m.definition === "oui");
-    let definition = choisies[0] ?? definitions[0];
+    // « oui » : la définition de cette ligne. Un texte : celle que Ted a réécrite.
+    const choisies = toutes.filter(m => m.definition);
+    for (const m of choisies) if (m.definition !== "oui" && !m.definition.includes(" ")) erreurs.push(`${m.origine} : colonne definition « ${m.definition} » : écrire « oui », ou la définition réécrite`);
+    const reecrite = choisies[0] && choisies[0].definition !== "oui" ? choisies[0].definition : null;
+    const definition = choisies[0] ?? definitions[0];
     if (choisies.length > 1) erreurs.push(`« ${l.cle} » : plusieurs définitions choisies`);
     else if (!choisies.length && new Set(definitions.map(m => enBase.get(m.origine).definition)).size > 1) {
-      erreurs.push(`« ${l.cle} » : deux définitions différentes (${definitions.map(m => m.origine).join(", ")}) ; écrire « oui » dans la colonne definition de celle à garder`);
+      erreurs.push(`« ${l.cle} » : deux définitions différentes (${definitions.map(m => m.origine).join(", ")}) ; écrire « oui » dans la colonne definition de celle à garder, ou une définition réécrite`);
     }
     if (l.statut && !STATUTS.includes(l.statut)) erreurs.push(`${l.origine} : statut « ${l.statut} » inconnu (${STATUTS.join(", ")})`);
     const visees = { plus_large: [], associes: [] };
@@ -220,8 +223,8 @@ export function lireDecisions(lignes, { lignes: enBase, concepts: existants = []
     for (const cle of visees.associes) associes.add([l.cle, cle].sort().join(" "));
     return {
       cle: l.cle,
-      definition: definition ? enBase.get(definition.origine).definition ?? null : null,
-      definitionSource: definition ? definition.origine : null,
+      definition: reecrite ?? (definition ? enBase.get(definition.origine).definition ?? null : null),
+      definitionSource: definition && !reecrite ? definition.origine : null,
       note: l.note || null,
       categorie: enBase.get(l.origine).categorie || null,
       statut: l.statut || (toutes.some(m => m.origine.startsWith(`${GLOSSAIRE_AFFICHE}:`)) ? "publié" : "brouillon"),

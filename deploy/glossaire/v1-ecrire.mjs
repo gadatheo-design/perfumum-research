@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 /**
- * Lot V1, étape 2 : écrit les concepts d'après les décisions de Ted (deploy/glossaire/v1-decisions.tsv).
+ * Lot V1, étape 2 : écrit les concepts d'après les décisions de Ted.
  *
- *   node deploy/glossaire/v1-ecrire.mjs                → --liste : ce qui serait écrit, n'écrit rien
- *   node deploy/glossaire/v1-ecrire.mjs --appliquer    → écrit, en une transaction
- *   … --fichier=<chemin>                               → un autre fichier que celui du dépôt
+ *   node deploy/glossaire/v1-ecrire.mjs --fichier=/etc/secrets/v1-decisions.tsv
+ *       → --liste : ce qui serait écrit, n'écrit rien
+ *   … --appliquer    → écrit, en une transaction
+ *
+ * Le fichier porte des notes de Ted : il n'est jamais dans le dépôt, qui est public. Il se pose dans les
+ * « Secret Files » du service Render, le temps de l'écriture.
  *
  * Une seule faute refuse le fichier entier, et toutes sont montrées. Une valeur remplacée ou une ligne
  * retirée est d'abord copiée dans archive_valeurs (origine « vocabulaire-V1 »). Les trois glossaires ne
@@ -13,7 +16,6 @@
  * appartiennent à v1-odeuropa.mjs.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { archiverEtRetirer, enTransaction, lancer, lireOptions, ouvrir } from "../nettoyage/commun.mjs";
 import { lireDecisions, lireTsv } from "./commun.mjs";
 import { lireLesTermes } from "./v1-lister.mjs";
@@ -128,12 +130,15 @@ export async function executer(conn, { texte, appliquer = false }) {
   return appliquer ? enTransaction(conn, travail) : travail();
 }
 
-/** `--fichier=…` et les options communes ; le fichier du dépôt par défaut. */
+/** `--fichier=…`, obligatoire, et les options communes. */
 export function lireArguments(argv, nom) {
   const choix = argv.find(a => a.startsWith("--fichier="));
   const { appliquer, inconnues } = lireOptions(argv.filter(a => a !== choix), ["--liste", "--appliquer"]);
-  const fichier = choix ? choix.slice("--fichier=".length) : fileURLToPath(new URL(`./${nom}`, import.meta.url));
+  const fichier = choix?.slice("--fichier=".length);
   if (inconnues.length) throw new Error(`Options inconnues : ${inconnues.join(" ")}`);
+  if (!fichier) {
+    throw new Error(`Il manque le fichier, rien n'est lu. Posez ${nom} dans les « Secret Files » du service Render, puis relancez avec --fichier=/etc/secrets/${nom} (ailleurs : --fichier=<chemin>).`);
+  }
   if (!existsSync(fichier)) throw new Error(`Fichier absent : ${fichier}`);
   return { appliquer, texte: readFileSync(fichier, "utf8") };
 }
