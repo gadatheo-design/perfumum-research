@@ -3,6 +3,7 @@
  * Raccourcis : Cmd+K (Mac) / Ctrl+K (Windows/Linux)
  * Couvre : molécules, plantes, recettes, accords, matières premières, terroirs, glossaire, civilisations
  */
+import { adresseDuConcept } from "@shared/concepts";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Link, useLocation } from "wouter";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -223,7 +224,8 @@ export function GlobalSearchAdvanced() {
           subtitle: item.description
             ? item.description.substring(0, 80).replace(/\n/g, " ") + (item.description.length > 80 ? "…" : "")
             : undefined,
-          path: pathFn(item.id),
+          // Lot V1 : un concept du vocabulaire a sa page.
+          path: item.metadata?.cle ? adresseDuConcept(item.metadata.cle) : pathFn(item.id),
           icon: TYPE_ICONS[type],
         });
       });

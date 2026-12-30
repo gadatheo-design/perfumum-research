@@ -1,3 +1,4 @@
+import { DansOdeuropa } from "@/components/DansOdeuropa";
 import { useRoute, Link } from "wouter";
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
@@ -573,6 +574,9 @@ export default function MatierePremierePage() {
                 </CardContent>
               </Card>
             )}
+
+            {/* Lot V1 : la plante de cette matière, chez Odeuropa. */}
+            {material && <DansOdeuropa type="matière" id={material.id} />}
 
             {/* Liaisons directes recette <-> matière première */}
             <Card className="bg-[#16161a] border-zinc-800">

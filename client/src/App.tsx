@@ -336,6 +336,7 @@ const EnoncePage = lazy(() => import("./pages/EnoncePage"));
 const ExplorerPage = lazy(() => import("./pages/ExplorerPage"));
 const Mots = lazy(() => import("./pages/Mots"));
 const MotPage = lazy(() => import("./pages/MotPage"));
+const ConceptPage = lazy(() => import("./pages/ConceptPage"));
 const LireUneFigure = lazy(() => import("./pages/LireUneFigure"));
 // Lazy-loaded: BibliographieGlobale (1129 lignes)
 const BibliographieGlobale = lazy(() => import("./pages/BibliographieGlobale"));
@@ -1028,6 +1029,7 @@ function Router() {
       {/* Lot E, étape 6 : les sept pages de rubrique, alimentées par le plan du site (pnpm rubriques). */}
       <LazyRoute path="/rubriques/:nom" component={Rubrique} />
       <LazyRouteRaw path="/glossaire" component={Glossaire} />
+      <LazyRoute path="/glossaire/:cle" component={ConceptPage} />
       <LazyRouteRaw path="/glossaire-visuel-radar" component={GlossaireVisuelRadar} />
       <LazyRouteRaw path="/contribuer" component={Contribuer} />
       <LazyRouteRaw path="/admin/contributions/ajouter" component={ContributorInterface} />

@@ -64,6 +64,7 @@ import { LitteratureSection } from "@/components/LitteratureSection";
 import { LiensEtProvenance } from "@/components/LiensEtProvenance";
 import { Explorateur } from "@/components/Explorateur";
 import { NomsDansDAutresLangues } from "@/components/NomsDansDAutresLangues";
+import { DansOdeuropa } from "@/components/DansOdeuropa";
 import { PortraitCinqEchelles } from "@/components/PortraitCinqEchelles";
 import { pageSuivante, SuiteDeLaListe } from "@/components/SuiteDeLaListe";
 
@@ -370,6 +371,9 @@ export default function PlantDetail() {
 
       {/* Lot M1 : les mots qui désignent cette plante ; rien si le corpus n'en a pas. */}
       <NomsDansDAutresLangues id={plantId} />
+
+      {/* Lot V1 : la même chose chez Odeuropa, par l'identifiant Wikidata ; rien sans correspondance. */}
+      <DansOdeuropa type="plante" id={plantId} />
 
       {/* Lot X1 : l'explorateur relationnel. */}
       <Explorateur type="plante" id={plantId} />

@@ -208,6 +208,7 @@
     {"adresse":"/admin/herbier-des-disparus/:id/image","titre":"Image d'une variété disparue","parent":"/admin"},
     {"adresse":"/admin/herbier-des-disparus/nouvelle","titre":"Nouvelle variété disparue","parent":"/admin"},
     {"adresse":"/glossaire","titre":"Glossaire","parent":"/rubriques/decouvrir"},
+    {"adresse":"/glossaire/:cle","titre":"Fiche d'un concept","parent":"/rubriques/decouvrir"},
     {"adresse":"/glossaire-visuel-radar","titre":"Lire un profil radar","parent":"/rubriques/decouvrir"},
     {"adresse":"/graphe-axes-thematiques","titre":"Graphe des axes thématiques","parent":"/rubriques/relations"},
     {"adresse":"/graphe-familles-chimiques","titre":"Graphe des familles chimiques","parent":"/rubriques/molecules"},

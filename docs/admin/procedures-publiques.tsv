@@ -352,8 +352,11 @@ ghostVarietyLinks.getStats	publique	aucune					réponse lue	publique
 ghostVarietyLinks.images.getForVariety	publique	aucune					réponse lue	publique
 ghostVarietyLinks.moleculeLinks.getForVariety	publique	aucune					réponse lue	publique
 ghostVarietyLinks.plantLinks.getForVariety	publique	aucune					réponse lue	publique
+glossary.concept	publique	publiques	/glossaire/:cle				réponse lue	publique
+glossary.concepts	publique	publiques	/glossaire				réponse lue	publique
 glossary.getByCategory	publique	aucune					réponse lue	publique
 glossary.list	publique	publiques	/glossaire				réponse lue	publique
+glossary.odeuropa	publique	publiques	/glossaire/:cle /matieres-premieres/:id /plantes/:id				réponse lue	publique
 glossary.search	publique	aucune					réponse lue	publique
 goodscents.getCoverageStats	admin	admin		/admin/goodscents-import			non mesurée (réservée)	réservée
 goodscents.getDescriptorsForMolecule	publique	aucune					réponse lue	publique

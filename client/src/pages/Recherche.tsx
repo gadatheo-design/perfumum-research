@@ -1,3 +1,4 @@
+import { adresseDuConcept } from "@shared/concepts";
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -330,7 +331,15 @@ export default function Recherche() {
                   {filteredResults.glossary.map((term: GlobalSearchResult) => (
                     <Card key={term.id} className="h-full">
                       <CardHeader className="pb-2">
-                        <CardTitle className="text-base">{term.name}</CardTitle>
+                        <CardTitle className="text-base">
+                          {typeof term.metadata?.cle === "string" ? (
+                            <Link href={adresseDuConcept(term.metadata.cle)} className="hover:text-primary hover:underline">
+                              {term.name}
+                            </Link>
+                          ) : (
+                            term.name
+                          )}
+                        </CardTitle>
                         {typeof term.metadata?.category === 'string' && (
                           <Badge variant="secondary" className="w-fit text-xs">
                             {term.metadata.category}

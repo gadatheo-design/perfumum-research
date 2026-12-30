@@ -235,6 +235,7 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /ghost-variety/:id/upload-image	admin	/admin/herbier-des-disparus/:id/image	hors-menu		Image d'une variété disparue	outil	non	
 /ghost-variety/new	admin	/admin/herbier-des-disparus/nouvelle	rubrique		Nouvelle variété disparue	outil	non	
 /glossaire	Découvrir	/glossaire	menu		Glossaire	découverte	non	
+/glossaire/:cle	Découvrir	/glossaire/:cle	hors-menu		Fiche d'un concept	approfondissement	non	lot V1 (29.12)
 /glossaire-visuel-radar	Découvrir	/glossaire-visuel-radar	rubrique		Lire un profil radar	découverte	non	
 /graphe-axes-thematiques	Relations	/graphe-axes-thematiques	rubrique		Graphe des axes thématiques	données	non	
 /graphe-familles-chimiques	Molécules	/graphe-familles-chimiques	rubrique		Graphe des familles chimiques	données	non	erreur de procédure le 16.11, réparation en cours

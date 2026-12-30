@@ -34,6 +34,8 @@ export const TABLES_A_PROVENANCE = [
   "pyrolysis_transformations",
   "tabac_molecule_links",
   "rarete_molecules",
+  // Lot V1 : les liens du vocabulaire (migration 2026-12-30-lot-v1-vocabulaire.sql).
+  "concept_liens",
 ] as const;
 
 /** Les mêmes tables, sous leur nom Drizzle (bibliography_entity_links n'a pas de déclaration). */
@@ -47,11 +49,15 @@ export const DRIZZLE_A_PROVENANCE = [
   "pyrolysisTransformations",
   "tabacMoleculeLinks",
   "rareteMolecules",
+  "conceptLiens",
 ] as const;
 
 export type Ecriture = { ecrit: "insert" | "appel"; sigles: Provenance[]; raison: string };
 
 export const ECRITURES_DE_PROVENANCE: Record<string, Ecriture> = {
+  // ─── concept_liens (lot V1) ────────────────────────────────────────────────
+  "deploy/glossaire/v1-ecrire.mjs": { ecrit: "insert", sigles: ["V"], raison: "les liens entre concepts que Ted a écrits dans le fichier des décisions" },
+  "deploy/glossaire/v1-odeuropa.mjs": { ecrit: "insert", sigles: ["V"], raison: "les équivalences vers Odeuropa que Ted a acceptées une à une" },
   // ─── plant_molecules ───────────────────────────────────────────────────────
   "server/routers/moleculeManager.ts": { ecrit: "insert", sigles: ["V"], raison: "addPlantMoleculeRelation : formulaire d'administration" },
   "server/db/molecules-plant-sources.ts": {

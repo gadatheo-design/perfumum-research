@@ -1,3 +1,4 @@
+import { adresseDuConcept } from "@shared/concepts";
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
@@ -91,7 +92,7 @@ function ResultCard({ result }: { result: SearchResult }) {
   const icon = typeIcons[result.type] || <FileText className="w-4 h-4" />;
   const label = typeLabels[result.type] || result.type;
   const color = typeColors[result.type] || "bg-gray-500/20 text-gray-400";
-  const path = typePaths[result.type]?.(result.id) || "#";
+  const path = result.type === "glossary" && result.metadata?.cle ? adresseDuConcept(result.metadata.cle) : typePaths[result.type]?.(result.id) || "#";
 
   return (
     <Card className="group hover:shadow-md transition-all duration-200 border-border/50 hover:border-primary/30 bg-card/50">
@@ -115,7 +116,7 @@ function ResultCard({ result }: { result: SearchResult }) {
             {result.metadata && Object.keys(result.metadata).length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
                 {Object.entries(result.metadata)
-                  .filter(([_, v]) => v)
+                  .filter(([k, v]) => v && k !== "cle")
                   .slice(0, 3)
                   .map(([key, value]) => (
                     <span key={key} className="text-xs text-muted-foreground bg-muted/50 px-2 py-0.5 rounded">

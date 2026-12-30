@@ -40,6 +40,10 @@ coverage/
 # (verifier-tidb.mjs, migrate-media-urls.mjs, schema/…) part dans l'image.
 deploy/test-db/
 
+# Lot V1 : les décisions de Ted, si une copie traîne sur le poste qui construit.
+**/v1-decisions.tsv
+**/v1-odeuropa.tsv
+
 # Scripts and tools not needed at runtime
 scripts/
 scripts-remediation/
