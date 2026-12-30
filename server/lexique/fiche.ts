@@ -74,6 +74,7 @@ export function lireUnMot(c: Corpus, cle: string, sansPage: ReadonlySet<number> 
       nom: e.nom,
       classe: e.classe,
       adresse: f && !(f.type === "plante" && sansPage.has(f.id)) ? adresseDUnObjet(f.type, f.id) : null,
+      plante: f?.type === "plante" && !sansPage.has(f.id) ? f.id : null,
       gbif: e.identifiants.gbif ?? null,
       qid: e.identifiants.qid ?? null,
     };
@@ -131,7 +132,13 @@ export function motsDeLObjet(c: Corpus, type: TypeDObjetDesMots, id: number): No
   const ici = new Set(c.entites.filter(e => e.identifiants.site === `${TABLES[type]}:${id}`).map(e => e.id));
   if (!ici.size) return [];
   const nomDe = new Map(c.entites.map(e => [e.id, e.nom]));
+  const courtDe = new Map(c.sources.map(s => [s.id, s.court]));
   return c.termes
     .filter(t => designees(t).some(d => ici.has(d)))
-    .map(t => ({ ...motCourt(c, t), designeAussi: designees(t).filter(d => !ici.has(d)).map(d => nomDe.get(d)!) }));
+    .map(t => ({
+      ...motCourt(c, t),
+      designeAussi: designees(t).filter(d => !ici.has(d)).map(d => nomDe.get(d)!),
+      sources: uniques(t.sens.filter(s => s.designe && ici.has(s.designe)).map(s => courtDe.get(s.source)!)),
+      relecture: t.relecture.etat,
+    }));
 }

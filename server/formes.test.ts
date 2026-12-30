@@ -22,8 +22,15 @@ describe("l'écriture se détecte, la langue ne se devine pas", () => {
     [ARABE, ["arabe"]],
     ["कल्पित", ["devanagari"]],
     ["ξύλον", ["grecque"]],
-    ["дерево", ["autre"]],
-    ["ウッド", ["autre"]],
+    ["дерево", ["cyrillique"]],
+    ["ծառ", ["arménienne"]],
+    ["나무", ["hangul"]],
+    ["ウッド", ["kana"]],
+    ["こーひー", ["kana"]],
+    ["עץ", ["hébraïque"]],
+    ["ไม้", ["thaïe"]],
+    ["ხე", ["autre"]],
+    ["香り", ["han", "kana"]],
     ["80-56-8", ["autre"]],
     ["", ["autre"]],
     ["α-fictol", ["latine", "grecque"]],
@@ -59,13 +66,18 @@ describe("comparer une graphie", () => {
   });
   it("ni vide, ni que des espaces, 80 caractères au plus ; une liste JSON illisible est vide", () => {
     expect(["", "  ", "木".repeat(81)].map(estCherchable)).toEqual([false, false, false]);
-    expect(["木", " a ", "𠮷".repeat(80)].map(estCherchable)).toEqual([true, true, true]);
+    expect(["木", " a ", ` ${"𠮷".repeat(80)} `].map(estCherchable)).toEqual([true, true, true]);
     expect([null, "{", "du texte", '["a","",3]', ["b"]].map(listeDeNoms)).toEqual([[], [], [], ["a"], ["b"]]);
   });
 });
 
 describe("l'adresse", () => {
-  it.each([HAN, ARABE, "  Lígnum  ", "a+b & c#d %41", '<"x">'])("la graphie y reste intacte : %s", q => {
+  it.each([" a ", "\u00a0沉香\u3000", "\tعود\n"])("les espaces de bord tombent, dans l'adresse écrite comme dans l'adresse lue : %j", q => {
+    expect(adresseDeLaRecherche(q)).toBe(adresseDeLaRecherche(q.trim()));
+    expect(lireRecherche(`?q=${encodeURIComponent(q)}`).q).toBe(q.trim());
+    expect(lireRecherche("?q=%20%20").q).toBeNull();
+  });
+  it.each([HAN, ARABE, "Lígnum  fictum", "a+b & c#d %41", '<"x">'])("la graphie y reste intacte : %s", q => {
     const adresse = adresseDeLaRecherche(q, "où ? & quand");
     expect(lireRecherche(new URL(`http://x.test${adresse}`).search)).toEqual({ q, question: "où ? & quand" });
   });

@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, ArrowLeft, Leaf, MapPin, FlaskConical, BookOpen, AlertTriangle, ExternalLink, Pencil, Check, Plus, Trash2, Link2 } from "lucide-react";
 import { DynamicBreadcrumb } from "@/components/DynamicBreadcrumb";
+import { NomsDansDAutresLangues } from "@/components/NomsDansDAutresLangues";
 import { SeeAlsoSection } from "@/components/SeeAlsoSection";
 
 // ── Labels ──────────────────────────────────────────────────────────────────
@@ -448,6 +449,9 @@ export default function MatierePremierePage() {
             )}
           </div>
         </div>
+
+        {/* Les mots du corpus qui la désignent ; rien quand il n'en a pas. */}
+        <NomsDansDAutresLangues type="matière" id={id} />
 
         <Separator className="border-zinc-800" />
 

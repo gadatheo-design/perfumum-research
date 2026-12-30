@@ -370,7 +370,7 @@ export default function PlantDetail() {
       <PortraitCinqEchelles plantId={plantId} />
 
       {/* Lot M1 : les mots qui désignent cette plante ; rien si le corpus n'en a pas. */}
-      <NomsDansDAutresLangues plantId={plantId} />
+      <NomsDansDAutresLangues id={plantId} />
 
       {/* Lot V1 : la même chose chez Odeuropa, par l'identifiant Wikidata ; rien sans correspondance. */}
       <DansOdeuropa type="plante" id={plantId} />

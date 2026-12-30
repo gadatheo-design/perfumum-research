@@ -5,18 +5,22 @@
  * seule porte des énoncés, pour l'administration comme pour un visiteur).
  *
  * Le SQL présélectionne ; shared/formes.ts décide (`contient`). Une plante masquée n'est rendue à
- * personne par la recherche, comme dans exploration.fichesAComparer. Le tri met d'abord les objets que
- * leur nom principal porte, puis suit l'ordre alphabétique : aucun score, aucun voisin.
+ * personne par la recherche, comme dans exploration.fichesAComparer. Parcours 3 : toutes les lignes qui portent la
+ * graphie sont lues, rangées (`ranger`), puis coupées ; ce qu'est un mot vient de shared/comparerLesMots.ts. Rien
+ * n'est gardé en mémoire d'une recherche à l'autre : une fiche masquée à l'instant ne sort plus. Aucun score.
  */
 import type { PoolConnection } from "mysql2/promise";
 import { withMysqlConnection } from "./mysqlPool";
 import { chercherDansLesEnoncesPublics, formesDUnEnoncePublic, formesDesEnoncesPublics, ouRien } from "./enoncesPublics";
 import { COLLATION_NATURELLE, motifContient } from "./ordreNaturel";
+import { motsQuiPortent } from "./motsDesFiches";
 import { etHorsPlantesMasqueesTexte } from "./plantesMasquees";
 import { formesPriveesQuiPortent } from "../_core/jeuLocal";
+import { porteUnDe } from "../../shared/comparerLesMots";
 import type { ListeDuGroupe } from "../../shared/dessin/spec";
-import { COLONNES_DES_FORMES, RESULTATS_PAR_GROUPE, REGLE_DE_L_ECRITURE, aDesLettresLatines, contient, ecrituresDe, formeDe, type ColonneDeForme, type Forme, type FormeTrouvee, type GroupeDeResultats, type ObjetNomme, type Recherche, type ResultatDeRecherche } from "../../shared/formes";
+import { COLONNES_DES_FORMES, RESULTATS_PAR_GROUPE, REGLE_DE_L_ECRITURE, aDesLettresLatines, contient, ecrituresDe, formeDe, type ColonneDeForme, type Forme, type FormeTrouvee, type GroupeDeResultats, type ObjetNomme, type Recherche } from "../../shared/formes";
 import { adresseDUnObjet, libelleDUnObjet } from "../../shared/objets";
+import { comparerNaturel } from "../../shared/ordreNaturel";
 
 type Ligne = Record<string, any>;
 const lignes = async (conn: PoolConnection, sql: string, params: unknown[]): Promise<Ligne[]> => (await conn.query(sql, params))[0] as Ligne[];
@@ -65,8 +69,6 @@ export const phraseDesFormes = (formes: Forme[]): ListeDuGroupe => ({
 
 // ——— Chercher une graphie ———
 
-/** Lignes présélectionnées par groupe : au-delà, le groupe est dit plafonné. */
-const LUES_PAR_GROUPE = 3 * RESULTATS_PAR_GROUPE;
 const TROUVEES_PAR_RESULTAT = 5;
 
 /** Une colonne de texte, ou une liste JSON (`json`). */
@@ -101,66 +103,86 @@ const trouvee = (cle: ColonneDeForme, graphie: string): FormeTrouvee => ({ colon
 /** Les formes de cette ligne qui portent la graphie. */
 const formesQuiPortent = (r: Ligne, colonnes: Colonne[], q: string): FormeTrouvee[] => colonnes.flatMap(c => (c.json ? listeDeNoms(r[c.champ]) : noms(r[c.champ])).filter(g => contient(g, q)).map(g => trouvee(c.cle, g)));
 
-const resultat = (o: ObjetNomme, nature: string, trouvees: FormeTrouvee[]): ResultatDeRecherche => ({ ...o, nature, trouvees: trouvees.slice(0, TROUVEES_PAR_RESULTAT), autres: Math.max(0, trouvees.length - TROUVEES_PAR_RESULTAT) });
+/** Un résultat lu, avant tout classement : toutes ses formes trouvées. */
+interface Lu {
+  objet: ObjetNomme;
+  nature: string;
+  trouvees: FormeTrouvee[];
+}
 
-const groupe = (cle: string, libelle: string, lues: number, resultats: ResultatDeRecherche[]): GroupeDeResultats => {
-  const rendus = resultats.slice(0, RESULTATS_PAR_GROUPE);
-  return { cle, libelle, total: rendus.length, plafonne: resultats.length > rendus.length || lues >= LUES_PAR_GROUPE, resultats: rendus };
-};
+/**
+ * Ranger, puis couper (comme au lot L0). `porte` : cette forme porte la graphie comme mot ou comme début de mot ;
+ * null quand la question ne se pose pas (aucune lettre latine). Un objet n'est que d'un côté. Dans chacun : ceux
+ * que leur nom principal porte, puis l'alphabet, puis l'identifiant.
+ */
+export function ranger(cle: string, libelle: string, lus: Lu[], porte: ((graphie: string) => boolean) | null, principale: ColonneDeForme | null): { mots: GroupeDeResultats; longs: GroupeDeResultats } {
+  const classes = lus.map(x => {
+    const commeMot = x.trouvees.filter(t => !porte || porte(t.graphie));
+    const retenues = commeMot.length ? commeMot : x.trouvees;
+    // Les formes qui la portent comme mot d'abord : ce sont elles que l'écran montre.
+    const trouvees = commeMot.length && commeMot.length < x.trouvees.length ? [...commeMot, ...x.trouvees.filter(t => !commeMot.includes(t))] : x.trouvees;
+    return { ...x, trouvees, long: !commeMot.length, tete: retenues.some(t => t.colonne === principale) };
+  });
+  classes.sort((a, b) => Number(b.tete) - Number(a.tete) || comparerNaturel(a.objet.nom, b.objet.nom) || a.objet.id - b.objet.id);
+  const groupe = (long: boolean): GroupeDeResultats => {
+    const tous = classes.filter(x => x.long === long);
+    return {
+      cle,
+      libelle,
+      total: tous.length,
+      resultats: tous.slice(0, RESULTATS_PAR_GROUPE).map(x => ({ ...x.objet, nature: x.nature, trouvees: x.trouvees.slice(0, TROUVEES_PAR_RESULTAT), autres: Math.max(0, x.trouvees.length - TROUVEES_PAR_RESULTAT) })),
+    };
+  };
+  return { mots: groupe(false), longs: groupe(true) };
+}
 
 export async function chercherUneGraphie(q: string): Promise<Recherche> {
   return withMysqlConnection(conn => chercherUneGraphieAvec(conn, q));
 }
 
-export async function chercherUneGraphieAvec(conn: PoolConnection, q: string): Promise<Recherche> {
-  /** Le nom principal d'abord, puis l'alphabet ; le tri est refait en base sur la même présélection. */
+export async function chercherUneGraphieAvec(conn: PoolConnection, recue: string): Promise<Recherche> {
+  // Cherchée en NFC, rendue telle que reçue.
+  const q = recue.normalize("NFC");
+  const porte = aDesLettresLatines(q) ? porteUnDe([q]) : null;
+  /** Toutes les lignes qui portent la graphie : aucune coupe avant le classement. */
   const lire = (table: string, alias: string, champs: string, colonnes: Colonne[], filtre = "") => {
     const c = conditionDeRecherche(colonnes, q);
-    const tete = conditionDeRecherche([colonnes[0]], q);
-    return lignes(
-      conn,
-      `SELECT ${alias}.id, ${champs} FROM ${table} ${alias} WHERE ${c.sql}${filtre} ORDER BY ${tete.sql} DESC, ${alias}.name COLLATE ${COLLATION_NATURELLE}, ${alias}.id LIMIT ${LUES_PAR_GROUPE}`,
-      [...c.params, ...tete.params]
-    );
+    return lignes(conn, `SELECT ${alias}.id, ${champs} FROM ${table} ${alias} WHERE ${c.sql}${filtre}`, c.params);
   };
-  const horsMasquees = await etHorsPlantesMasqueesTexte("p.id");
-  const groupes: GroupeDeResultats[] = [];
-  for (const [cle, libelle, nature] of [
-    ["matières", "Matières (fiches plante)", "p.nature = 'matière'"],
-    ["taxons", "Taxons : espèces et variétés", "p.nature IN ('espèce', 'variété')"],
-    ["plantes", "Fiches plante de nature non précisée", "p.nature IS NULL"],
-  ] as const) {
-    const lues = await lire("plants", "p", "p.name, p.latin_name, p.synonyms, p.nature", PLANTE, ` AND ${nature}${horsMasquees}`);
-    groupes.push(
-      groupe(cle, libelle, lues.length, lues.flatMap(r => {
-        const f = formesQuiPortent(r, PLANTE, q);
-        return f.length ? [resultat(objetNomme("plante", Number(r.id), String(r.name)), r.nature === "matière" ? "matière (fiche plante)" : r.nature ?? "plante, nature non précisée", f)] : [];
-      }))
-    );
-  }
-  const preparations = await lire("raw_materials", "rm", "rm.name", PREPARATION);
-  groupes.push(groupe("préparations", "Préparations", preparations.length, preparations.flatMap(r => {
-    const f = formesQuiPortent(r, PREPARATION, q);
-    return f.length ? [resultat(objetNomme("matière", Number(r.id), String(r.name)), libelleDUnObjet("matière"), f)] : [];
-  })));
-  const molecules = await lire("molecules", "m", "m.name, m.name_en, m.pubchem_synonyms", MOLECULE);
-  groupes.push(groupe("molécules", "Molécules", molecules.length, molecules.flatMap(r => {
-    const f = formesQuiPortent(r, MOLECULE, q);
-    return f.length ? [resultat(objetNomme("molécule", Number(r.id), String(r.name)), "molécule", f)] : [];
-  })));
-  const enonces = await ouRien(() => chercherDansLesEnoncesPublics(conn, conditionDeRecherche([{ sql: "e.sujet" }, { sql: "e.objet" }, { sql: "e.assertion" }], q), LUES_PAR_GROUPE), []);
-  groupes.push(groupe("énoncés", "Énoncés publics", enonces.length, enonces.flatMap(e => {
-    const f = ([["enonces.sujet", e.sujet], ["enonces.objet", e.objet], ["enonces.assertion", e.assertion]] as const).flatMap(([cle, t]) => noms(t).filter(g => contient(g, q)).map(g => trouvee(cle, g)));
-    return f.length ? [resultat(objetNomme("énoncé", e.id, e.cle), "énoncé", f)] : [];
-  })));
+  const groupes: Array<ReturnType<typeof ranger>> = [];
+  const mettre = (cle: string, libelle: string, lus: Lu[], principale: ColonneDeForme | null) => groupes.push(ranger(cle, libelle, lus.filter(x => x.trouvees.length > 0), porte, principale));
+
+  const plantes = (await lire("plants", "p", "p.name, p.latin_name, p.synonyms, p.nature", PLANTE, await etHorsPlantesMasqueesTexte("p.id"))).map(r => ({
+    r,
+    lu: { objet: objetNomme("plante", Number(r.id), String(r.name)), nature: r.nature === "matière" ? "matière (fiche plante)" : r.nature ?? "plante, nature non précisée", trouvees: formesQuiPortent(r, PLANTE, q) },
+  }));
+  for (const [cle, libelle, est] of [
+    ["matières", "Matières (fiches plante)", (n: string | null) => n === "matière"],
+    ["taxons", "Taxons : espèces et variétés", (n: string | null) => n === "espèce" || n === "variété"],
+    ["plantes", "Fiches plante de nature non précisée", (n: string | null) => n === null],
+  ] as const)
+    mettre(cle, libelle, plantes.filter(p => est(p.r.nature)).map(p => p.lu), "plants.name");
+  const autres = async (cle: string, libelle: string, type: string, lues: Promise<Ligne[]>, colonnes: Colonne[]) =>
+    mettre(cle, libelle, (await lues).map(r => ({ objet: objetNomme(type, Number(r.id), String(r.name)), nature: libelleDUnObjet(type), trouvees: formesQuiPortent(r, colonnes, q) })), colonnes[0].cle);
+  await autres("préparations", "Préparations", "matière", lire("raw_materials", "rm", "rm.name", PREPARATION), PREPARATION);
+  await autres("molécules", "Molécules", "molécule", lire("molecules", "m", "m.name, m.name_en, m.pubchem_synonyms", MOLECULE), MOLECULE);
+  const enonces = await ouRien(() => chercherDansLesEnoncesPublics(conn, conditionDeRecherche([{ sql: "e.sujet" }, { sql: "e.objet" }, { sql: "e.assertion" }], q)), []);
+  mettre("énoncés", "Énoncés publics", enonces.map(e => ({
+    objet: objetNomme("énoncé", e.id, e.cle),
+    nature: "énoncé",
+    trouvees: ([["enonces.sujet", e.sujet], ["enonces.objet", e.objet], ["enonces.assertion", e.assertion]] as const).flatMap(([cle, t]) => noms(t).filter(g => contient(g, q)).map(g => trouvee(cle, g))),
+  })), null);
+
+  const somme = (l: GroupeDeResultats[]) => ({ total: l.reduce((t, g) => t + g.total, 0), groupes: l.filter(g => g.total > 0) });
+  const mots = await motsQuiPortent(conn, q);
   const prives = formesPriveesQuiPortent(q);
   return {
-    q,
+    q: recue,
     ecritures: ecrituresDe(q),
     regle: REGLE_DE_L_ECRITURE,
-    total: groupes.reduce((t, g) => t + g.total, 0),
-    auMoins: groupes.some(g => g.plafonne),
-    groupes: groupes.filter(g => g.total > 0),
+    ...somme(groupes.map(g => g.mots)),
+    dansUnMotPlusLong: somme(groupes.map(g => g.longs)),
+    ...(mots ? { mots } : {}),
     ...(prives ? { jeuLocal: prives } : {}),
   };
 }

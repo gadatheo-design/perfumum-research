@@ -5,8 +5,10 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { LienDuMot } from "@/components/MotDOrigine";
 import { SigleProvenance } from "@/components/SigleProvenance";
-import { LANGUE_NON_RENSEIGNEE, RECHERCHE_MAX, REGLE_DE_L_ECRITURE, TITRE_DU_JEU_LOCAL, direLesEcritures, estCherchable, type Forme, type FormePrivee, type ObjetNomme } from "@shared/formes";
+import { LANGUE_NON_RENSEIGNEE, RECHERCHE_MAX, REGLE_DE_L_ECRITURE, TITRE_DU_JEU_LOCAL, direLesEcritures, ecrituresDe, estCherchable, type Forme, type FormePrivee, type ObjetNomme } from "@shared/formes";
+import { direLaVoieDesMots, type MotCourt, type MotsDUneVoie } from "@shared/lexique";
 import { adresseDUnObjet, libelleDUnObjet } from "@shared/objets";
 
 const PREMIERES = 40;
@@ -24,13 +26,58 @@ export interface ActionsDesNoms {
   voirLePassage: (o: ObjetNomme, retour: HTMLElement) => void;
   surCettePage: (o: ObjetNomme) => boolean;
   chercher: (graphie: string) => void;
+  /** La fiche d'un mot du corpus : une étape du fil. */
+  ouvrirLeMot: (mot: MotCourt) => void;
+  adresseDuMot: (cle: string) => string;
 }
 
-export function LesNoms({ formes, total, jeuLocal, voirLePassage, surCettePage, chercher }: { formes: Forme[]; total: number; jeuLocal?: FormePrivee[] } & ActionsDesNoms) {
+/**
+ * Parcours 3 : les mots du corpus, avant les formes de la base et jamais comptés avec elles. Une ligne par
+ * voie ; celle qui ne passe pas par la fiche elle-même dit par où elle passe.
+ */
+function LesMots({ voies, chercher, ouvrirLeMot, adresseDuMot }: { voies: MotsDUneVoie[] } & Pick<ActionsDesNoms, "chercher" | "ouvrirLeMot" | "adresseDuMot">) {
+  if (!voies.length) return null;
+  return (
+    <div className="space-y-2 text-sm" data-mots-des-noms>
+      {voies.map(v => (
+        <details key={v.voie} open data-voie-des-mots={v.voie}>
+          <summary className="cursor-pointer font-medium">{direLaVoieDesMots(v)}</summary>
+          {v.parts.map(p => (
+            <ul key={p.par.id} className="divide-y pl-3" data-mots-de={`${p.par.type}:${p.par.id}`} aria-label={p.par.nom}>
+              {p.mots.map(m => (
+                <li key={m.cle} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1">
+                  <div className="min-w-0 flex-1 basis-60 break-words">
+                    <LienDuMot mot={m} href={adresseDuMot(m.cle)} surOuverture={() => ouvrirLeMot(m)}>
+                      <span className="block text-xs text-muted-foreground">
+                        écriture : {direLesEcritures(ecrituresDe(m.forme))} · source : {m.sources.join(", ")} · {m.relecture}
+                        {m.designeAussi.length > 0 && <strong data-designe-aussi> · désigne aussi {m.designeAussi.join(", ")}</strong>}
+                      </span>
+                    </LienDuMot>
+                  </div>
+                  <Button type="button" size="sm" variant="ghost" className="ml-auto h-7 text-xs" aria-label={`Chercher cette graphie : ${m.forme}`} data-chercher-ce-mot={m.cle} onClick={() => chercher(m.forme)}>
+                    chercher cette graphie
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </details>
+      ))}
+    </div>
+  );
+}
+
+export function LesNoms({ formes, total, mots = [], jeuLocal, voirLePassage, surCettePage, chercher, ouvrirLeMot, adresseDuMot }: { formes: Forme[]; total: number; mots?: MotsDUneVoie[]; jeuLocal?: FormePrivee[] } & ActionsDesNoms) {
   const [toutes, setToutes] = useState(false);
   const montrees = toutes ? formes : formes.slice(0, PREMIERES);
   return (
     <div className="space-y-2" data-les-noms>
+      <LesMots voies={mots} {...{ chercher, ouvrirLeMot, adresseDuMot }} />
+      {mots.length > 0 && formes.length > 0 && (
+        <p className="text-sm font-medium" data-formes-de-la-base>
+          Les formes relevées dans la base : {total}
+        </p>
+      )}
       {formes.length > 0 && <p className="text-xs text-muted-foreground">{REGLE_DE_L_ECRITURE}</p>}
       <ul className="divide-y text-sm">
         {montrees.map((f, i) => (

@@ -536,9 +536,9 @@ export async function formesDUnEnoncePublic(conn: PoolConnection, id: number): P
   return r ? formesEcrites(r, ["sujet", "objet"], null) : [];
 }
 
-/** Les énoncés publics dont un texte répond à la condition (alias « e »), par clé ; les liens des notes retirés. */
-export async function chercherDansLesEnoncesPublics(conn: PoolConnection, condition: { sql: string; params: unknown[] }, limite: number): Promise<Array<{ id: number; cle: string; sujet: string | null; objet: string | null; assertion: string }>> {
-  const lus = await lignes(conn, `SELECT e.id, e.cle, e.sujet, e.objet, e.assertion FROM enonces e WHERE ${ENONCE_PUBLIC} AND ${condition.sql} ORDER BY e.cle, e.id LIMIT ${sqlInt(limite, { min: 1, max: 500 })}`, condition.params);
+/** Tous les énoncés publics dont un texte répond à la condition (alias « e »), par clé ; les liens des notes retirés. L'appelant classe, puis coupe. */
+export async function chercherDansLesEnoncesPublics(conn: PoolConnection, condition: { sql: string; params: unknown[] }): Promise<Array<{ id: number; cle: string; sujet: string | null; objet: string | null; assertion: string }>> {
+  const lus = await lignes(conn, `SELECT e.id, e.cle, e.sujet, e.objet, e.assertion FROM enonces e WHERE ${ENONCE_PUBLIC} AND ${condition.sql} ORDER BY e.cle, e.id`, condition.params);
   return lus.map(r => ({ id: Number(r.id), cle: cleCourte(String(r.cle)), sujet: sansLienDesNotes(r.sujet as string | null), objet: sansLienDesNotes(r.objet as string | null), assertion: sansLienDesNotes(String(r.assertion)) }));
 }
 

@@ -3,8 +3,9 @@
  * publique : la visibilité s'applique avant tout compte (server/db/comparer.ts) ; une fiche masquée répond
  * NOT_FOUND à un visiteur, comme une fiche absente ; ses sigles P et N sont ignorés. Aucun plafond.
  *
- * Parcours 2 : chercher une graphie telle quelle (server/db/formes.ts). La réponse est la même pour tout le
- * monde : énoncés publics seulement, aucune plante masquée ; vingt résultats par groupe.
+ * Parcours 2 : chercher une graphie (server/db/formes.ts), sans ses espaces de bord. La réponse est la même pour
+ * tout le monde : énoncés publics seulement, aucune plante masquée ; vingt résultats par groupe. Parcours 3 : les
+ * mots du corpus que cette graphie écrit, à part (server/db/motsDesFiches.ts).
  */
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
@@ -15,7 +16,7 @@ import { chercherUneGraphie } from "../db/formes";
 import { fichesMasquees } from "../db/fichesMasquees";
 import { masquerPour, plantesMasquees } from "../db/plantesMasquees";
 import { RELATIONS_A_COMPARER, SIGLES_DE_L_ADMINISTRATION, SIGLES_PAR_DEFAUT, TYPES_COMPARABLES, relationsComparables } from "../../shared/exploration";
-import { RECHERCHE_MAX, estCherchable } from "../../shared/formes";
+import { RECHERCHE_MAX, estCherchable, rogner } from "../../shared/formes";
 import { PROVENANCES } from "../../shared/provenance";
 
 const FICHES_PROPOSEES_MAX = 20;
@@ -33,7 +34,7 @@ export const explorationRouter = router({
   }),
 
   chercher: publicProcedure
-    .input(z.object({ q: z.string().max(4 * RECHERCHE_MAX).refine(estCherchable, `Une graphie de 1 à ${RECHERCHE_MAX} caractères.`) }))
+    .input(z.object({ q: z.string().max(8 * RECHERCHE_MAX).transform(rogner).refine(estCherchable, `Une graphie de 1 à ${RECHERCHE_MAX} caractères.`) }))
     .query(({ input }) => chercherUneGraphie(input.q)),
 
   comparer: publicProcedure

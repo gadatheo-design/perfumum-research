@@ -427,7 +427,7 @@ leafEconomies.search	publique	aucune					réponse lue	publique
 leafEconomies.withAnalysis	publique	aucune					réponse lue	publique
 leafEconomies.withoutAnalysis	publique	aucune					réponse lue	publique
 lexique.chercher	publique	publiques	/mots				réponse lue	publique
-lexique.deLObjet	publique	publiques	/plantes/:id				réponse lue	publique
+lexique.deLObjet	publique	publiques	/matieres-premieres/:id /plantes/:id				réponse lue	publique
 lexique.lire	publique	publiques	/mots /mots/:cle				ligne introuvable	publique
 lexique.liste	publique	publiques	/mots				réponse lue	publique
 linkingCoverage.getPlantMoleculeAuditStats	publique	les deux	/graphe-plante-molecule /graphe-terroir-plante-molecule /vue-connexions	/admin/audits/plantes-molecules /admin/liaisons/objectif-couverture			réponse lue	publique

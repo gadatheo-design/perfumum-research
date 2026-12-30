@@ -19,6 +19,7 @@ import type { PoolConnection } from "mysql2/promise";
 import { withMysqlConnection } from "./mysqlPool";
 import { carteDUnEnoncePublic, type CentreDesEnonces, datesDesLiensPublics, enoncesPourLExplorateur, idsDesEnoncesPublics, lireAxesEtThemes, nomPublicDuLieuPeriode, ouRien } from "./enoncesPublics";
 import { FORMES_MAX, formesDUnObjet, phraseDesFormes } from "./formes";
+import { motsDUnePlante } from "./motsDesFiches";
 import { formesPriveesDe } from "../_core/jeuLocal";
 import { axesDUnArticle } from "./axesDUnArticle";
 import { fichesEquivalentes } from "./fichesEquivalentes";
@@ -698,7 +699,9 @@ export async function lireSousGrapheAvec(conn: PoolConnection, o: OptionsSousGra
   if (noms) {
     const formes = await formesDUnObjet(conn, lu.centre);
     noms.liste = phraseDesFormes(formes);
-    noms.formes = !o.categories.length || o.categories.includes(GROUPE_DES_NOMS) ? formes.slice(0, FORMES_MAX) : [];
+    const choisi = !o.categories.length || o.categories.includes(GROUPE_DES_NOMS);
+    noms.formes = choisi ? formes.slice(0, FORMES_MAX) : [];
+    if (choisi && lu.centre.type === "plante") noms.mots = await motsDUnePlante(conn, lu.centre);
   }
   const calculees = new Set(lu.groupes.filter(g => g.calculee).map(g => g.cle));
   const recentes = o.depuis
@@ -724,7 +727,7 @@ export async function lireSousGrapheAvec(conn: PoolConnection, o: OptionsSousGra
   const objets = new Map(lu.groupes.flatMap(g => g.marques.flatMap(m => (m.objetDeLaPhrase ? [[`${g.cle}\n${m.type}:${m.id}`, m.objetDeLaPhrase] as const] : []))));
   await phraser(conn, spec, lu.articles, objets);
   spec.empreinte = createHash("sha256")
-    .update(JSON.stringify([spec.centre, spec.groupes.map(g => [g.cle, g.total, g.liste?.total ?? 0, ...(g.formes ?? []).map(f => f.graphie)]), spec.lignes.map(l => [l.table, l.ligne, l.provenance, l.marque, l.temoin]).sort((a, b) => (a.join() < b.join() ? -1 : 1))]))
+    .update(JSON.stringify([spec.centre, spec.groupes.map(g => [g.cle, g.total, g.liste?.total ?? 0, ...(g.formes ?? []).map(f => f.graphie), ...(g.mots ?? []).flatMap(v => v.parts.flatMap(p => p.mots.map(m => `${v.voie}:${p.par.id}:${m.cle}`)))]), spec.lignes.map(l => [l.table, l.ligne, l.provenance, l.marque, l.temoin]).sort((a, b) => (a.join() < b.join() ? -1 : 1))]))
     .digest("hex")
     .slice(0, 12);
   // Après l'empreinte : le jeu local n'est pas une donnée du site.
