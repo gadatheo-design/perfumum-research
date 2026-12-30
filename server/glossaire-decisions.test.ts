@@ -2,8 +2,12 @@
  * Lot V1 : le fichier des décisions du vocabulaire (deploy/glossaire/), sans base. Termes inventés.
  * Une faute refuse le fichier entier : `lireDecisions` rend alors des erreurs et aucun concept.
  */
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { COLONNES, VOCABULAIRES_ODEUROPA, ecrireTsv, lireDecisions, lirePropositions, lireTsv, proposer } from "../deploy/glossaire/commun.mjs";
+import { lireArguments } from "../deploy/glossaire/v1-ecrire.mjs";
 
 type Ligne = Record<string, string>;
 const ligne = (origine: string, terme: string, reste: Ligne = {}): Ligne => ({ origine, terme, empreinte: `e-${origine}`, ...reste });
@@ -130,6 +134,23 @@ describe("les propositions d'Odeuropa", () => {
       const r = p(l);
       expect(r.erreurs.join()).toMatch(motif);
       expect(r.liens).toEqual([]);
+    }
+  });
+});
+
+describe("le fichier se donne, il n'est jamais cherché dans le dépôt", () => {
+  it.each(["v1-decisions.tsv", "v1-odeuropa.tsv"])("sans --fichier, ou vide : %s est refusé, et le message dit où le poser", nom => {
+    for (const argv of [[], ["--appliquer"], ["--fichier="]]) expect(() => lireArguments(argv, nom)).toThrow(`--fichier=/etc/secrets/${nom}`);
+  });
+  it("un fichier absent se dit ; un fichier donné est lu", () => {
+    const dossier = mkdtempSync(path.join(os.tmpdir(), "perfumum-v1-"));
+    try {
+      const fichier = path.join(dossier, "a.tsv");
+      expect(() => lireArguments([`--fichier=${fichier}`], "v1-decisions.tsv")).toThrow(/Fichier absent/);
+      writeFileSync(fichier, "zorbal");
+      expect(lireArguments([`--fichier=${fichier}`, "--appliquer"], "v1-decisions.tsv")).toEqual({ appliquer: true, texte: "zorbal" });
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
     }
   });
 });

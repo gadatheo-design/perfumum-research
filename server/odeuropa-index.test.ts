@@ -1,5 +1,6 @@
-/** Lot V1 : l'index des identifiants Wikidata d'Odeuropa, et le fichier des décisions déposé. Sans base. */
-import { existsSync, readFileSync } from "node:fs";
+/** Lot V1 : l'index des identifiants Wikidata d'Odeuropa, et les fichiers de Ted, jamais dans le dépôt. Sans base. */
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { conceptsOdeuropaDuQid } from "./concepts/odeuropa";
@@ -31,10 +32,9 @@ describe("l'index d'Odeuropa", () => {
 });
 
 describe("les fichiers déposés", () => {
-  it("les décisions ne portent pas le début des définitions : cette colonne ne sert qu'au tri", () => {
-    const f = path.join(DOSSIER, "v1-decisions.tsv");
-    if (!existsSync(f)) return;
-    const [entete, ...reste] = readFileSync(f, "utf8").trimEnd().split("\n").map(l => l.split("\t"));
-    expect(reste.filter(l => l[entete.indexOf("debut_definition")])).toEqual([]);
+  it.each(["v1-decisions.tsv", "v1-odeuropa.tsv"])("%s n'est pas dans le dépôt, et git l'ignore où qu'il soit", nom => {
+    const git = (...arguments_: string[]) => execFileSync("git", arguments_, { cwd: path.resolve(import.meta.dirname, ".."), encoding: "utf8" }).trim();
+    expect(git("ls-files", "--", `:(icase,glob)**/${nom}`)).toBe("");
+    expect(git("check-ignore", nom, `deploy/glossaire/${nom}`).split("\n")).toEqual([nom, `deploy/glossaire/${nom}`]);
   });
 });

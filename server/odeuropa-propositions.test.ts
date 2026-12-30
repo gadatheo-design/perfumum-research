@@ -1,6 +1,7 @@
 /** Lot V1 : ce que l'outil des propositions rapproche, et ce qu'il laisse. Vocabulaire inventé, sans réseau. */
+import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ECARTES, indexer, lireVocabulaire, proposer } from "../tools/odeuropa";
+import { ECARTES, cheminsDeProposer, indexer, lireVocabulaire, proposer } from "../tools/odeuropa";
 import { VOCABULAIRES_ODEUROPA } from "../deploy/glossaire/commun.mjs";
 
 const D = VOCABULAIRES_ODEUROPA["olfactory-objects"];
@@ -29,5 +30,13 @@ describe("les propositions", () => {
     const [p] = proposer([{ cle: "x", terme: "Tolque", formes: [{ forme: "Tolque", langue: "fr" }] }], concepts);
     expect(p).toMatchObject({ propose_type: "alignement_proche", avertissement: ECARTES[`${D}396`] });
     expect(indexer(concepts)).toBe(`Q9\t${D}1`);
+  });
+});
+
+describe("les fichiers de Ted", () => {
+  const racine = path.resolve(import.meta.dirname, "..");
+  it("par défaut, dans data/, que git ignore ; sinon, là où les options le disent", () => {
+    expect(cheminsDeProposer([])).toEqual({ decisions: path.join(racine, "data/v1-decisions.tsv"), sortie: path.join(racine, "data/v1-odeuropa.tsv") });
+    expect(cheminsDeProposer(["--decisions=/tmp/a.tsv", "--sortie=/tmp/b.tsv"])).toEqual({ decisions: "/tmp/a.tsv", sortie: "/tmp/b.tsv" });
   });
 });
