@@ -39,11 +39,16 @@ export function Graphie({ texte, langue, ecriture = ECRITURE_DE_LA_LANGUE[langue
 /** Une définition du Dictionnaire révisé du mandarin, telle quelle. */
 export const DefinitionDOrigine = ({ texte }: { texte: string }) => <Graphie texte={texte} langue="zh" ecriture="Hant" />;
 
-/** Le mot, puis sa translittération et sa langue ; il mène à sa fiche. */
-export function LienDuMot({ mot, children }: { mot: MotCourt; children?: ReactNode }) {
+/** Le mot, puis sa translittération et sa langue ; il mène à sa fiche. `surOuverture` : ce que fait un clic simple à la place (le fil d'enquête). */
+export function LienDuMot({ mot, children, href = `/mots/${mot.cle}`, surOuverture }: { mot: MotCourt; children?: ReactNode; href?: string; surOuverture?: () => void }) {
+  const clic = (e: React.MouseEvent) => {
+    if (!surOuverture || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    surOuverture();
+  };
   return (
     <span data-mot={mot.cle}>
-      <Link href={`/mots/${mot.cle}`} className="text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary">
+      <Link href={href} onClick={clic} className="text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary">
         <Graphie texte={mot.forme} langue={mot.langue.code} ecriture={mot.ecriture} className="text-lg" />
       </Link>{" "}
       <span className="text-sm text-muted-foreground">

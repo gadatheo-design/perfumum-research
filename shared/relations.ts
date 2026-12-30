@@ -78,10 +78,12 @@ const ADRESSES: Record<string, string> = {
   "fil narratif": "/fils-narratifs/",
   parcours: "/parcours-olfactif/",
   "recette de cigarillo": "/recettes-cigarillos/",
+  // Lot X1, parcours 3 : un mot du corpus, par sa clé.
+  mot: "/mots/",
 };
 
 /** Les types dont l'adresse se fait par un slug ou un code, pas par l'identifiant. */
-export const ADRESSES_PAR_SLUG = new Set(["fil narratif", "parcours", "recette de cigarillo"]);
+export const ADRESSES_PAR_SLUG = new Set(["fil narratif", "parcours", "recette de cigarillo", "mot"]);
 
 /**
  * L'adresse de la fiche d'un objet lié, ou null s'il n'a pas de fiche publique. Pour un fil narratif,

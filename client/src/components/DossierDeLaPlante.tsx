@@ -64,9 +64,9 @@ export function DossierDeLaPlante({ spec, groupes, ligne, chargerLaSuite, noms, 
       })}
       <section className="space-y-2" data-niveau="noms">
         <Titre>
-          Les noms{d.noms && <Total>{compte(d.noms.groupe.liste?.total ?? 0, false)}</Total>}
+          Les noms{d.noms && <Total>{pluriel(d.noms.groupe.liste?.total ?? 0, "forme relevée", "formes relevées")}</Total>}
         </Titre>
-        {d.noms ? <LesNoms formes={d.noms.groupe.formes ?? []} total={d.noms.groupe.liste?.total ?? 0} jeuLocal={spec.jeuLocal} {...noms} /> : <p className="text-sm text-muted-foreground">Hors de la sélection.</p>}
+        {d.noms ? <LesNoms formes={d.noms.groupe.formes ?? []} total={d.noms.groupe.liste?.total ?? 0} mots={d.noms.groupe.mots} jeuLocal={spec.jeuLocal} {...noms} /> : <p className="text-sm text-muted-foreground">Hors de la sélection.</p>}
       </section>
       {d.equivalentes && (
         <section className="space-y-2" data-niveau="équivalentes">

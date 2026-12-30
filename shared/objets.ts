@@ -30,6 +30,8 @@ export const OBJETS: Readonly<Record<string, TypeDObjetDuSite>> = Object.fromEnt
     type("molécule", "molécule", "molécules", "fiche publique", "moléculaire"),
     type("article", "article", "articles", "fiche publique", null),
     type("énoncé", "énoncé", "énoncés", "fiche publique", null),
+    // Lot X1, parcours 3 : un mot du corpus (/mots/<clé>). Ce n'est pas un centre, et ce n'est pas une plante.
+    type("mot", "mot", "mots", "fiche publique", null),
     // Les objets rencontrés.
     type("matière", "préparation", "préparations", "fiche publique", "matière"),
     type("recette", "recette", "recettes", "fiche publique", "objet"),
@@ -77,7 +79,7 @@ export const niveauDUnePlante = (nature: string | null | undefined): string => n
 
 /**
  * L'adresse d'un objet, ou null s'il n'a pas de page. `cle` : le slug d'un fil narratif ou d'une
- * recette de cigarillo, le code d'un parcours ou d'un axe, sinon l'identifiant.
+ * recette de cigarillo, le code d'un parcours ou d'un axe, la clé d'un mot, sinon l'identifiant.
  */
 export function adresseDUnObjet(type: string, cle: number | string): string | null {
   if (type === "axe") return cle === "" ? null : adresseDeLAxe(String(cle));

@@ -369,7 +369,7 @@ export default function PlantDetail() {
       <PortraitCinqEchelles plantId={plantId} />
 
       {/* Lot M1 : les mots qui désignent cette plante ; rien si le corpus n'en a pas. */}
-      <NomsDansDAutresLangues plantId={plantId} />
+      <NomsDansDAutresLangues id={plantId} />
 
       {/* Lot X1 : l'explorateur relationnel. */}
       <Explorateur type="plante" id={plantId} />

@@ -69,7 +69,7 @@ describe.each([["visiteur", false], ["administrateur", true]] as const)("%s", (_
     expect(trouves(r)).toEqual({ matières: [P2.A], taxons: [P2.SOLA, P2.ESPECE], préparations: [P2.TEINTURE] });
     expect(r.groupes[0].resultats[0].trouvees.map(t => [t.colonne, t.graphie])).toEqual([["plants.latin_name", `${GENRE} ficta`], ["plants.synonyms", `${GENRE} dubia`]]);
     expect(r.groupes.map(x => x.resultats[0].nature)).toEqual(["matière (fiche plante)", "espèce", "préparation"]);
-    expect([r.total, r.auMoins, r.q]).toEqual([4, false, "lígnaria"]);
+    expect([r.total, r.dansUnMotPlusLong.total, r.q]).toEqual([4, 0, "lígnaria"]);
     expect(trouves(await chercher(admin, `INVENTA "mill`))).toEqual({ taxons: [P2.ESPECE] });
     expect(trouves(await chercher(admin, "lignum fictum"))).toEqual({ taxons: [P2.ESPECE] });
     expect(trouves(await chercher(admin, "α-FICTOL"))).toEqual({ molécules: [P2.COMMUNE] });
@@ -83,12 +83,12 @@ describe.each([["visiteur", false], ["administrateur", true]] as const)("%s", (_
       expect(r.groupes[0].resultats[0].trouvees).toMatchObject([{ colonne, graphie: q }]);
       expect(JSON.stringify(r)).not.toContain(SECRET);
     }
-    for (const q of [HAN_ABSENT, SECRET]) expect(await chercher(admin, q)).toMatchObject({ q, total: 0, auMoins: false, groupes: [] });
+    for (const q of [HAN_ABSENT, SECRET]) expect(await chercher(admin, q)).toMatchObject({ q, total: 0, groupes: [], dansUnMotPlusLong: { total: 0, groupes: [] } });
   });
 
-  it("vingt par groupe, « au moins » au-delà ; une graphie vide ou trop longue est refusée", async () => {
+  it("vingt par groupe, le total exact ; une graphie vide ou trop longue est refusée", async () => {
     const r = await chercher(admin, "plafonnol");
-    expect([r.groupes[0].total, r.groupes[0].plafonne, r.groupes[0].resultats.length, r.total, r.auMoins]).toEqual([20, true, 20, 20, true]);
+    expect([r.groupes[0].total, r.groupes[0].resultats.length, r.total]).toEqual([22, 20, 22]);
     for (const q of ["", "  ", "a".repeat(81)]) await expect(chercher(admin, q)).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 });
