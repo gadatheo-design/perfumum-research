@@ -9,6 +9,7 @@
  * Lecture seule : les réglages se changent dans les variables
  * d'environnement de l'hébergeur (docs/DEPLOIEMENT.md), pas ici.
  */
+import { CacheStatsWidget } from "@/components/CacheStatsWidget";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -210,6 +211,11 @@ export default function ServicesStatus() {
         </Card>
 
         <OpenAlexCard />
+
+        {/* Lot D2a : le cache vient de l'ancienne page « Gestion du projet ». */}
+        <div className="mt-6" id="cache">
+          <CacheStatsWidget />
+        </div>
       </div>
     </div>
   );

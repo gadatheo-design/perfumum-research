@@ -14,6 +14,5 @@ export * from "./cross-links";
 export * from "./entity-linking";
 export * from "./olfactive-synonyms";
 export * from "./classification-snapshots";
-export * from "./classification-reviews";
 export * from "./ghost-variety-images";
 export * from "./research-data";

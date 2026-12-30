@@ -194,6 +194,7 @@
       "slug": "projet-et-sources",
       "pages": [
         {"adresse":"/a-propos","titre":"À propos","niveau":"découverte","sort":"menu"},
+        {"adresse":"/methodologie/echelle-absorbe-8-axes","titre":"Échelle ABSORBE","niveau":"approfondissement","sort":"rubrique"},
         {"adresse":"/absorbe-x","titre":"Absorbe X","niveau":"approfondissement","sort":"rubrique"},
         {"adresse":"/archives","titre":"Archives du projet","niveau":"sources","sort":"rubrique"},
         {"adresse":"/axes-recherche","titre":"Axes de recherche","niveau":"approfondissement","sort":"menu"},
@@ -214,7 +215,7 @@
         {"adresse":"/manifeste","titre":"Manifeste","niveau":"découverte","sort":"menu"},
         {"adresse":"/methodes-analytiques","titre":"Méthodes analytiques","niveau":"approfondissement","sort":"menu"},
         {"adresse":"/methodologie/absorbe","titre":"Méthode ABSORBE","niveau":"approfondissement","sort":"menu"},
-        {"adresse":"/methodologie/echelle-absorbe","titre":"Échelle ABSORBE","niveau":"approfondissement","sort":"rubrique"},
+        {"adresse":"/methodologie/sept-registres","titre":"Sept registres olfactifs","niveau":"approfondissement","sort":"rubrique"},
         {"adresse":"/methodologie/gc-ms","titre":"Chromatographie GC-MS","niveau":"approfondissement","sort":"rubrique"},
         {"adresse":"/methodologie/pyrolyse","titre":"Pyrolyse contrôlée","niveau":"approfondissement","sort":"rubrique"},
         {"adresse":"/methodologie/recherche","titre":"Méthodologie de recherche","niveau":"approfondissement","sort":"rubrique"},

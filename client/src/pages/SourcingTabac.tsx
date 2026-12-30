@@ -108,7 +108,7 @@ export default function SourcingTabac() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         <Breadcrumbs customItems={[
           { label: "Accueil", path: "/" },
-          { label: "Sourcing", path: "/admin/sourcing/reseau" },
+          { label: "Sourcing", path: "/admin/sourcing" },
           { label: "Tabac" },
         ]} />
 
@@ -332,7 +332,7 @@ export default function SourcingTabac() {
               </CardContent>
             </Card>
           </Link>
-          <Link href="/admin/sourcing/reseau">
+          <Link href="/admin/sourcing">
             <Card className="bg-zinc-900/50 border-zinc-800 hover:border-blue-500/30 transition-colors cursor-pointer">
               <CardContent className="p-4 flex items-center gap-3">
                 <div className="w-8 h-8 rounded bg-blue-500/20 flex items-center justify-center">

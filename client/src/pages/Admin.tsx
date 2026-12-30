@@ -251,22 +251,6 @@ export default function Admin() {
       bgColor: "bg-teal-50",
     },
     {
-      title: "Enrichissement IA — Lot Plantes & Matières",
-      description: "Enrichir en masse les plantes et matières premières sans description, profil olfactif ou propriétés thérapeutiques via l'IA.",
-      icon: Sparkles,
-      href: "/admin/ai-batch-enrich",
-      color: "text-amber-600",
-      bgColor: "bg-amber-50",
-    },
-    {
-      title: "Enrichissement IA — Lot Molécules",
-      description: "Enrichir en masse les molécules sans profil olfactif, propriétés thérapeutiques ou IUPAC via l'IA.",
-      icon: Sparkles,
-      href: "/admin/ai-batch-enrich-molecules",
-      color: "text-violet-600",
-      bgColor: "bg-violet-50",
-    },
-    {
       title: "Enrichissement GBIF — Batch Plantes",
       description: "Enrichir en masse les plantes via GBIF (taxonomie, UICN), Open-Meteo (climat, Köppen) et CITES — sans crédits IA.",
       icon: Globe,
@@ -557,11 +541,8 @@ export default function Admin() {
   ];
 
   const adminAdvancedTools = [
-    // Classification & Revue
-    { category: "Classification & Revue", title: "Classification IA — Manuelle", description: "Classer manuellement les molécules via l'IA : famille chimique, profil olfactif, propriétés thérapeutiques.", icon: Brain, href: "/admin/ai-classification", color: "text-purple-600", bgColor: "bg-purple-50" },
-    { category: "Classification & Revue", title: "Classification IA — Par lot", description: "Classer automatiquement en masse les molécules non classifiées via l'IA.", icon: Brain, href: "/admin/ai-classification-batch", color: "text-purple-700", bgColor: "bg-purple-50" },
-    { category: "Classification & Revue", title: "Revue des Classifications", description: "Valider, corriger ou rejeter les classifications IA en attente de revue humaine.", icon: CheckSquare, href: "/admin/classification-review", color: "text-indigo-600", bgColor: "bg-indigo-50" },
-    { category: "Classification & Revue", title: "Familles Chimiques — Liaison", description: "Lier manuellement les molécules à leurs familles chimiques (terpènes, phénols, esters…).", icon: Network, href: "/admin/chemical-family-linking", color: "text-blue-600", bgColor: "bg-blue-50" },
+    // Familles chimiques
+    { category: "Familles chimiques", title: "Familles Chimiques — Liaison", description: "Lier manuellement les molécules à leurs familles chimiques (terpènes, phénols, esters…).", icon: Network, href: "/admin/chemical-family-linking", color: "text-blue-600", bgColor: "bg-blue-50" },
     // Qualité & Doublons
     { category: "Qualité & Doublons", title: "Molécules Orphelines", description: "Identifier et traiter les molécules sans liaison plante, recette ou famille chimique.", icon: AlertTriangle, href: "/admin/orphan-molecules", color: "text-amber-600", bgColor: "bg-amber-50" },
     { category: "Qualité & Doublons", title: "Gestion des Doublons", description: "Détecter et fusionner les entrées dupliquées dans la base de données.", icon: CheckSquare, href: "/admin/duplicates", color: "text-orange-600", bgColor: "bg-orange-50" },
@@ -619,11 +600,11 @@ export default function Admin() {
           </div>
         </section>
 
-        {/* Menu d'administration (lot E, étape 4) : les dix entrées du plan du site, avant tout le reste. */}
+        {/* Menu d'administration (lot E, étape 4) : les neuf entrées du plan du site, avant tout le reste. */}
         <section className="py-8 border-y bg-background">
           <div className="container">
             <nav aria-label="Menu d'administration" data-testid="menu-administration" className="max-w-5xl mx-auto">
-              <ul className="grid grid-cols-2 md:grid-cols-5 gap-3">
+              <ul className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {ADMIN_MENU.map(entree => (
                   <li key={entree.href}>
                     <Link
@@ -792,7 +773,7 @@ export default function Admin() {
                 <h2 className="text-3xl font-bold">Outils avancés &amp; Enrichissement</h2>
               </div>
               <p className="text-muted-foreground mb-10">
-                Classification IA, qualité des données, imports, enrichissement bibliographique et patrimonial.
+                Familles chimiques, qualité des données, imports, enrichissement bibliographique et patrimonial.
               </p>
               {Object.entries(advancedCategories).map(([category, tools]) => (
                 <div key={category} className="mb-10">

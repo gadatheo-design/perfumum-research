@@ -32,7 +32,6 @@ const SOURCES = [
   { file: "config/navigationConfig.ts", atLeast: 70 }, // menu : 67 entrées, sept pages de rubrique, la porte de l'administration (étape 6)
   { file: "config/guidedTours.ts", atLeast: 20 }, // visites guidées
   { file: "contexts/GuidedNavigationContext.tsx", atLeast: 30 }, // visites guidées
-  { file: "pages/Sourcing.tsx", atLeast: 5 }, // régions de sourcing
   { file: "pages/MatierePremierePage.tsx", atLeast: 3 }, // lien « Terroir lié » du 29.11
   // Cartes du hub des outils (ajout du 06.12).
   { file: "components/content/OutilsOverviewContent.tsx", atLeast: 10 },

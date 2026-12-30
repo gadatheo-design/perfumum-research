@@ -140,7 +140,6 @@ import { laboratoireRouter } from "./routers/laboratoire";
 import { pubchemIupacRouter } from "./routers/pubchem-iupac";
 import { aiEnrichPlantRouter } from "./routers/ai-enrich-plant";
 import { aiEnrichRawMaterialRouter } from "./routers/ai-enrich-raw-material";
-import { aiEnrichMoleculeRouter } from "./routers/ai-enrich-molecule";
 import { pubchemBatchRouter } from "./routers/pubchem-batch";
 import { pubchemExtendedRouter } from "./routers/pubchem-extended";
 import { wikidataKgRouter } from "./routers/wikidata-kg";
@@ -186,7 +185,6 @@ import { chemotypesRouter } from "./routers/chemotypes";
 import { analyticsRouter } from "./routers/analytics";
 import { gcmsImportRouter } from "./routers/gcms-import";
 import { moleculeContributionsRouter } from "./routers/molecule-contributions";
-import { classificationReviewsRouter } from "./routers/classification-reviews";
 import { v3ReferencesRouter } from "./routers/v3-references";
 import { referenceCitationsRouter } from "./routers/reference-citations";
 import { formulationToolRouter } from "./routers/formulation-tool";
@@ -520,7 +518,6 @@ export const appRouter = router({
   // ============================================================
   aiEnrichRawMaterial: aiEnrichRawMaterialRouter,
 
-  aiEnrichMolecule: aiEnrichMoleculeRouter,
 
 
   plantSamples: plantSamplesRouter,
@@ -919,7 +916,6 @@ export const appRouter = router({
   // ============================================================================
   // CLASSIFICATION REVIEWS (Low Confidence Review Queue)
   // ============================================================================
-  classificationReviews: classificationReviewsRouter,
 
   // Ghost Varieties (Variétés fantômes - AX1)
   ghostVarieties: ghostVarietiesRouter,

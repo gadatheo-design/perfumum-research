@@ -174,47 +174,6 @@ export const rawMaterialsInlineRouter = router({
       return db.removeRecetteRawMaterial(input);
     }),
 
-  // ---- Enrichissement IA par lot ----
-  getBatchEnrichStats: adminProcedure.query(async () => {
-    const [rows] = await withMysqlConnection(conn => conn.query(
-      `SELECT COUNT(*) as total, SUM(CASE WHEN (notes IS NULL OR notes = '') THEN 1 ELSE 0 END) as missingDescription, SUM(CASE WHEN (olfactive_profile IS NULL OR olfactive_profile = '') THEN 1 ELSE 0 END) as missingOlfactiveNotes, SUM(CASE WHEN (usage_notes IS NULL OR usage_notes = '') THEN 1 ELSE 0 END) as missingUsages FROM raw_materials`
-    ));
-    const r = (rows as Record<string, unknown>[])[0];
-    return {
-      total: Number(r.total),
-      missingDescription: Number(r.missingDescription),
-      missingOlfactiveNotes: Number(r.missingOlfactiveNotes),
-      missingUsages: Number(r.missingUsages),
-    };
-  }),
-
-  getForBatchEnrich: adminProcedure
-    .input(z.object({
-      filter: z.enum(['all', 'missingDescription', 'missingOlfactiveNotes', 'missingUsages']).default('missingDescription'),
-      limit: z.number().default(50),
-      offset: z.number().default(0),
-    }))
-    .query(async ({ input }) => {
-      let where = '1=1';
-      if (input.filter === 'missingDescription') where = "(notes IS NULL OR notes = '')";
-      if (input.filter === 'missingOlfactiveNotes') where = "(olfactive_profile IS NULL OR olfactive_profile = '')";
-      if (input.filter === 'missingUsages') where = "(usage_notes IS NULL OR usage_notes = '')";
-      const conn = await getMysqlConnection();
-      try {
-        const limit = Number(input.limit);
-        const offset = Number(input.offset);
-        const [rows] = await conn.query(`SELECT id, name, category, olfactive_family FROM raw_materials WHERE ${where} ORDER BY name LIMIT ${limit} OFFSET ${offset}`);
-        const [countRows] = await conn.query(`SELECT COUNT(*) as total FROM raw_materials WHERE ${where}`);
-        await conn.end();
-        return {
-          materials: (rows as Record<string,unknown>[]),
-          total: Number((countRows as Record<string, unknown>[])[0]?.total ?? 0),
-        };
-      } finally {
-        // Rend la connexion au pool même en cas d'erreur (sans effet si déjà rendue).
-        await conn.end();
-      }
-    }),
   getThermalMatrix: adminProcedure.query(async () => {
     const [rows] = await withMysqlConnection(conn => conn.query(
       `SELECT id, name, material_id,

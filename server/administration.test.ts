@@ -11,7 +11,7 @@
  *   - le menu public ne mène à aucune d'elles, sauf au tableau de bord
  *     (/admin), seule porte de l'administration tant que le lot D n'en a pas
  *     construit d'autre ;
- *   - la page /admin affiche en tête les dix entrées du menu
+ *   - la page /admin affiche en tête les neuf entrées du menu
  *     d'administration (lignes « admin » de sort « menu ») ;
  *   - les pages pivots (ImportsHub, Admin, LinkingDashboard, SourcingHub) et,
  *     plus largement, tout le code du client, mènent à ces outils sans
@@ -50,7 +50,7 @@ function outilAffichePar(adresse: string) {
 describe("lot E, étape 4 : les outils de travail sont sous /admin", () => {
   it("le plan compte les outils attendus", () => {
     expect(outils.length).toBeGreaterThan(100);
-    expect(outils.filter(ligne => ligne.route !== ligne.adresseCanonique)).toHaveLength(51);
+    expect(outils.filter(ligne => ligne.route !== ligne.adresseCanonique)).toHaveLength(44); // 51 au lot E, sept pages retirées au lot D2a
   });
 
   it("chaque outil a son adresse sous /admin", () => {
@@ -97,11 +97,11 @@ describe("lot E, étape 4 : le menu d'administration, en tête de /admin", () =>
   const attendu = outils.filter(ligne => ligne.sort === "menu").map(ligne => ({ href: ligne.adresseCanonique, label: ligne.titre }));
   const fichier = path.join(client, "config", "adminMenu.ts");
 
-  it("le plan lui donne dix entrées", () => {
-    expect(attendu).toHaveLength(10);
+  it("le plan lui donne neuf entrées", () => {
+    expect(attendu).toHaveLength(9);
   });
 
-  it("client/src/config/adminMenu.ts porte ces dix entrées, adresse et titre du plan, dans l'ordre du plan", async () => {
+  it("client/src/config/adminMenu.ts porte ces neuf entrées, adresse et titre du plan, dans l'ordre du plan", async () => {
     expect(fs.existsSync(fichier), "client/src/config/adminMenu.ts n'existe pas").toBe(true);
     const { ADMIN_MENU } = (await import(/* @vite-ignore */ fichier)) as { ADMIN_MENU: { href: string; label: string }[] };
     expect(ADMIN_MENU).toEqual(attendu);
