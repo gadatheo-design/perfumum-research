@@ -1,3 +1,4 @@
+import { AXES_ABSORBE } from "@shared/absorbe";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/layout/Breadcrumb";
@@ -119,14 +120,9 @@ export default function MethodologieAbsorbe() {
               Notation immédiate sur échelle ABSORBE (8 axes, 0-10) par 2-3 évaluateurs formés :
             </p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-              <Badge variant="outline">Animalité</Badge>
-              <Badge variant="outline">Boisé</Badge>
-              <Badge variant="outline">Soufré</Badge>
-              <Badge variant="outline">Oxydé</Badge>
-              <Badge variant="outline">Résineux</Badge>
-              <Badge variant="outline">Balsamique</Badge>
-              <Badge variant="outline">Épicé</Badge>
-              <Badge variant="outline">Terreux</Badge>
+              {AXES_ABSORBE.map(axe => (
+                <Badge key={axe.cle} variant="outline">{axe.nom}</Badge>
+              ))}
             </div>
             <p className="text-sm text-gray-600 mt-3">
               <strong>Notes qualitatives</strong> : Descripteurs libres, comparaisons, variations temporelles, contexte émotionnel

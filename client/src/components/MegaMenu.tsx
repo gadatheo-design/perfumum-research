@@ -788,8 +788,8 @@ export function MegaMenu() {
           description: "Captation atmosphérique",
         },
         {
-          label: "Échelle de classification",
-          path: "/methodologie/echelle-absorbe",
+          label: "Sept registres olfactifs",
+          path: "/methodologie/sept-registres",
           icon: <Layers className="h-4 w-4" />,
           description: "Système de notation",
         },
