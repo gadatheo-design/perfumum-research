@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { trpc } from "@/lib/trpc";
 import { couleurAxe } from "@shared/couleursAxes";
+import { comparerNaturel } from "@shared/ordreNaturel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -42,14 +43,8 @@ import {
   User,
   FileText,
   Globe,
-  Atom,
-  Leaf,
-  FlaskConical,
   Sparkles,
   Microscope,
-  Home as HomeIcon,
-  Beaker,
-  Cpu,
   Wind,
   BookMarked,
   GraduationCap,
@@ -61,57 +56,7 @@ import {
   Share2,
 } from "lucide-react";
 
-// Configuration des axes de recherche
-const axisConfig: Record<string, { 
-  name: string; 
-  shortName: string;
-  color: string; 
-  icon: React.ReactNode;
-  description: string;
-}> = {
-  'AX1': {
-    name: 'Génomique olfactive & conservation ex-situ',
-    shortName: 'Génomique',
-    color: couleurAxe('AX1'),
-    icon: <Atom className="h-5 w-5" />,
-    description: 'Récepteurs olfactifs, cryobanques et archives génétiques'
-  },
-  'AX2': {
-    name: 'Ethnobotanique computationnelle',
-    shortName: 'Ethnobotanique',
-    color: couleurAxe('AX2'),
-    icon: <Leaf className="h-5 w-5" />,
-    description: 'Knowledge graphs et NLP pour les savoirs traditionnels'
-  },
-  'AX3': {
-    name: 'Chimie analytique comparative trans-époques',
-    shortName: 'Chimie analytique',
-    color: couleurAxe('AX3'),
-    icon: <FlaskConical className="h-5 w-5" />,
-    description: 'Bases de données moléculaires et prédiction olfactive'
-  },
-  'AX4': {
-    name: 'Biotechnologies de conservation & fermentation',
-    shortName: 'Biotechnologies',
-    color: couleurAxe('AX4'),
-    icon: <Beaker className="h-5 w-5" />,
-    description: 'Biosynthèse et production durable de molécules aromatiques'
-  },
-  'AX5': {
-    name: 'Technologies immersives & démocratisation',
-    shortName: 'Technologies VR',
-    color: couleurAxe('AX5'),
-    icon: <Cpu className="h-5 w-5" />,
-    description: 'VR olfactive et dispositifs de diffusion'
-  },
-  'AX6': {
-    name: 'Chimie de l\'espace (indoor) & pratiques domestiques',
-    shortName: 'Chimie indoor',
-    color: couleurAxe('AX6'),
-    icon: <HomeIcon className="h-5 w-5" />,
-    description: 'Émissions, réactions et oxydation dans les espaces intérieurs'
-  },
-};
+// Le nom et la description d'un axe viennent de research_axes (researchAxes.list), jamais d'une liste écrite ici.
 
 // Composant pour le graphe de réseau
 function NetworkGraph({ 
@@ -158,6 +103,8 @@ function NetworkGraph({
     });
   }, [axes, dimensions]);
   
+  const survole = axes?.find(a => a.axisCode === hoveredAxis);
+
   // Calculer l'épaisseur maximale des connexions
   const maxConnectionCount = Math.max(...connections.map(c => c.count), 1);
   
@@ -250,7 +197,6 @@ function NetworkGraph({
         
         {/* Nœuds (axes) */}
         {nodePositions.map((node) => {
-          const config = { shortName: node.name, ...axisConfig[node.axisCode], color: couleurAxe(node.axisCode) };
           const isSelected = selectedAxis === node.axisCode;
           const isHovered = hoveredAxis === node.axisCode;
           const nodeRadius = isSelected || isHovered ? 45 : 40;
@@ -258,6 +204,8 @@ function NetworkGraph({
           return (
             <g 
               key={node.axisCode}
+              data-axe={node.axisCode}
+              aria-label={`${node.axisCode} : ${node.name}`}
               className="cursor-pointer transition-all duration-300"
               onClick={() => onAxisClick(node.axisCode)}
               onMouseEnter={() => setHoveredAxis(node.axisCode)}
@@ -276,7 +224,7 @@ function NetworkGraph({
                 cx={node.x}
                 cy={node.y}
                 r={nodeRadius}
-                fill={config.color}
+                fill={couleurAxe(node.axisCode)}
                 opacity={isSelected || isHovered ? 1 : 0.85}
                 className="transition-all duration-300"
               />
@@ -307,18 +255,20 @@ function NetworkGraph({
       </div>
       
       {/* Info axe survolé */}
-      {hoveredAxis && axisConfig[hoveredAxis] && (
-        <div className="absolute top-4 right-4 bg-white/95 backdrop-blur rounded-lg p-3 shadow-lg max-w-xs">
+      {survole && (
+        <div className="absolute top-4 right-4 bg-white/95 backdrop-blur rounded-lg p-3 shadow-lg max-w-xs pointer-events-none" data-infobulle-de-l-axe={survole.axisCode}>
           <div className="flex items-center gap-2 mb-1">
-            <div className="p-1.5 rounded text-white" style={{ backgroundColor: couleurAxe(hoveredAxis) }}>
-              {axisConfig[hoveredAxis].icon}
+            <div className="p-1.5 rounded text-white" style={{ backgroundColor: couleurAxe(survole.axisCode) }}>
+              <Layers className="h-5 w-5" />
             </div>
-            <span className="font-semibold text-sm">{hoveredAxis}</span>
+            <span className="font-semibold text-sm">{survole.axisCode}</span>
           </div>
-          <p className="text-xs font-medium">{axisConfig[hoveredAxis].name}</p>
-          <p className="text-[10px] text-muted-foreground mt-1">
-            {axisConfig[hoveredAxis].description}
-          </p>
+          <p className="text-xs font-medium">{survole.name}</p>
+          {survole.description && (
+            <p className="text-[10px] text-muted-foreground mt-1 line-clamp-6">
+              {survole.description}
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -337,14 +287,6 @@ function AxisCard({
   isSelected: boolean;
   onClick: () => void;
 }) {
-  const config = axisConfig[axis.axisCode] || { 
-    color: couleurAxe(axis.axisCode),
-    icon: <Layers className="h-5 w-5" />,
-    name: axis.name,
-    shortName: axis.name,
-    description: ''
-  };
-  
   return (
     <Card 
       className={`cursor-pointer transition-all duration-300 hover:shadow-lg ${
@@ -354,8 +296,8 @@ function AxisCard({
     >
       <CardContent className="p-4">
         <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-lg text-white shrink-0" style={{ backgroundColor: config.color }}>
-            {config.icon}
+          <div className="p-2.5 rounded-lg text-white shrink-0" style={{ backgroundColor: couleurAxe(axis.axisCode) }}>
+            <Layers className="h-5 w-5" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
@@ -367,10 +309,10 @@ function AxisCard({
               </Badge>
             </div>
             <h3 className="font-semibold mt-1 line-clamp-2 text-sm">
-              {config.name}
+              {axis.name}
             </h3>
             <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-              {config.description}
+              {axis.description}
             </p>
           </div>
         </div>
@@ -386,7 +328,9 @@ export default function ReseauAxes() {
   const [activeTab, setActiveTab] = useState("network");
   
   // Requêtes tRPC
-  const { data: axes = [] } = trpc.researchAxes.list.useQuery({});
+  const { data: axesLus } = trpc.researchAxes.list.useQuery({});
+  // Par numéro : AX2 avant AX10.
+  const axes = useMemo(() => [...(axesLus ?? [])].sort((a, b) => comparerNaturel(a.axisCode, b.axisCode)), [axesLus]);
   // Lot P, suite 2 : la page montre vingt références et leur nombre ; elle
   // demande ces vingt-là et le total au serveur, pas toute la bibliographie.
   const { data: entriesData } = trpc.bibliography.list.useQuery({
@@ -403,6 +347,8 @@ export default function ReseauAxes() {
     return [];
   }, [entriesData]);
   
+  const axeChoisi = axes.find((a: any) => a.axisCode === selectedAxis);
+
   // Récupérer les liens axe-bibliographie pour chaque axe.
   // Un seul hook, quel que soit le nombre d'axes : jusqu'au lot E0 la page
   // appelait useQuery dans une boucle sur les axes. La liste est vide au
@@ -481,7 +427,7 @@ export default function ReseauAxes() {
               Réseau d'axes
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Visualisez les connexions entre les 6 axes de recherche PERFUMUM 
+              Visualisez les connexions entre les {axes.length > 0 && `${axes.length} `}axes de recherche PERFUMUM 
               à travers leurs références bibliographiques partagées.
             </p>
           </div>
@@ -550,9 +496,9 @@ export default function ReseauAxes() {
                       </CardTitle>
                       <CardDescription>
                         {nombreReferences} référence{nombreReferences > 1 ? 's' : ''}
-                        {selectedAxis && axisConfig[selectedAxis] && (
+                        {axeChoisi && (
                           <span className="ml-2">
-                            — {axisConfig[selectedAxis].name}
+                            — {axeChoisi.name}
                           </span>
                         )}
                       </CardDescription>
@@ -637,16 +583,16 @@ export default function ReseauAxes() {
               </div>
               
               {/* Détail de l'axe sélectionné */}
-              {selectedAxis && axisConfig[selectedAxis] && (
-                <Card className="border-2" style={{ borderColor: axisConfig[selectedAxis].color }}>
+              {selectedAxis && axeChoisi && (
+                <Card className="border-2" style={{ borderColor: couleurAxe(selectedAxis) }}>
                   <CardHeader>
                     <div className="flex items-center gap-3">
                       <div className="p-3 rounded-lg text-white" style={{ backgroundColor: couleurAxe(selectedAxis) }}>
-                        {axisConfig[selectedAxis].icon}
+                        <Layers className="h-5 w-5" />
                       </div>
                       <div>
-                        <CardTitle>{axisConfig[selectedAxis].name}</CardTitle>
-                        <CardDescription>{axisConfig[selectedAxis].description}</CardDescription>
+                        <CardTitle>{axeChoisi.name}</CardTitle>
+                        <CardDescription>{axeChoisi.description}</CardDescription>
                       </div>
                     </div>
                   </CardHeader>
@@ -736,11 +682,11 @@ export default function ReseauAxes() {
                       <thead>
                         <tr>
                           <th className="p-2"></th>
-                          {Object.keys(axisConfig).map(code => (
-                            <th key={code} className="p-2 text-center">
+                          {axes.map(({ axisCode: code, name }) => (
+                            <th key={code} className="p-2 text-center" title={name}>
                               <div 
                                 className="w-8 h-8 rounded-full mx-auto flex items-center justify-center text-white text-xs font-bold"
-                                style={{ backgroundColor: axisConfig[code].color }}
+                                style={{ backgroundColor: couleurAxe(code) }}
                               >
                                 {code.replace('AX', '')}
                               </div>
@@ -749,22 +695,22 @@ export default function ReseauAxes() {
                         </tr>
                       </thead>
                       <tbody>
-                        {Object.keys(axisConfig).map(rowCode => (
-                          <tr key={rowCode}>
+                        {axes.map(({ axisCode: rowCode, name }) => (
+                          <tr key={rowCode} data-ligne-de-l-axe={rowCode}>
                             <td className="p-2">
                               <div className="flex items-center gap-2">
                                 <div 
                                   className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold"
-                                  style={{ backgroundColor: axisConfig[rowCode].color }}
+                                  style={{ backgroundColor: couleurAxe(rowCode) }}
                                 >
                                   {rowCode.replace('AX', '')}
                                 </div>
                                 <span className="text-xs text-muted-foreground hidden md:inline">
-                                  {axisConfig[rowCode].shortName}
+                                  {name}
                                 </span>
                               </div>
                             </td>
-                            {Object.keys(axisConfig).map(colCode => {
+                            {axes.map(({ axisCode: colCode }) => {
                               if (rowCode === colCode) {
                                 const count = (referencesByAxis[rowCode] || []).length;
                                 return (
