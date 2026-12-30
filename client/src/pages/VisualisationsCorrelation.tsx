@@ -25,6 +25,7 @@ import {
   Grid3X3,
   Info
 } from "lucide-react";
+import { NON_RENSEIGNE, masseMolaire } from "@shared/valeursRenseignees";
 
 // Couleurs pour les classes chimiques
 const CHEMICAL_CLASS_COLORS: Record<string, string> = {
@@ -54,8 +55,6 @@ const PROPERTY_LABELS: Record<string, string> = {
   boilingPoint: "Point d'ébullition (°C)",
   logP: "LogP (×100)",
   complexity: "Complexité",
-  intensity: "Intensité olfactive",
-  volatility: "Volatilité",
 };
 
 export default function VisualisationsCorrelation() {
@@ -451,11 +450,11 @@ export default function VisualisationsCorrelation() {
                             </div>
                             <div>
                               <p className="text-muted-foreground">Masse moy.</p>
-                              <p className="font-medium">{stat.avgMolecularWeight || "N/A"} g/mol</p>
+                              <p className="font-medium">{masseMolaire(stat.avgMolecularWeight)}</p>
                             </div>
                             <div className="col-span-2">
                               <p className="text-muted-foreground">Ébullition moy.</p>
-                              <p className="font-medium">{stat.avgBoilingPoint || "N/A"}°C</p>
+                              <p className="font-medium">{stat.avgBoilingPoint === null ? NON_RENSEIGNE : `${stat.avgBoilingPoint}°C`}</p>
                             </div>
                           </div>
                         </CardContent>

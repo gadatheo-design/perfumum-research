@@ -8,6 +8,7 @@ import {
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
 import { normalizeOlfactiveProfile } from "@/lib/utils";
+import { valeurSansSource } from "@shared/valeursRenseignees";
 
 interface MoleculeLinkProps {
   /** Nom de la molécule à afficher et rechercher */
@@ -130,13 +131,9 @@ export function MoleculeLink({
             {normalizeOlfactiveProfile(molecule.olfactiveProfile) && (
               <p className="text-sm text-muted-foreground line-clamp-2">{normalizeOlfactiveProfile(molecule.olfactiveProfile)}</p>
             )}
-            <div className="flex gap-2 text-xs text-muted-foreground">
-              {molecule.volatility && (
-                <span>Volatilité: {molecule.volatility}</span>
-              )}
-              {molecule.intensity && (
-                <span>Intensité: {molecule.intensity}/10</span>
-              )}
+            <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+              <span>Volatilité : {valeurSansSource(molecule.volatility)}</span>
+              <span>Intensité : {valeurSansSource(molecule.intensity)}</span>
             </div>
             <p className="text-xs text-primary">Cliquer pour voir la fiche complète →</p>
           </div>

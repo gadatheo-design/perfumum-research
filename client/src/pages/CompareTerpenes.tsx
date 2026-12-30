@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { trpc } from "@/lib/trpc";
 import { Leaf, Beaker, Droplet, FlaskConical, BookOpen, X } from "lucide-react";
+import { valeurSansSource } from "@shared/valeursRenseignees";
 
 // Mapping terpène -> image botanique
 const TERPENE_IMAGES: Record<string, string> = {
@@ -210,7 +211,7 @@ export default function CompareTerpenes() {
                     <td className="p-4 font-medium">Intensité olfactive</td>
                     {selectedTerpenes.map((t) => (
                       <td key={t.id} className="p-4 text-sm">
-                        {t.intensity ? `${t.intensity}/100` : "—"}
+                        {valeurSansSource(t.intensity)}
                       </td>
                     ))}
                   </tr>

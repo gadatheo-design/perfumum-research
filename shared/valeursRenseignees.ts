@@ -29,3 +29,21 @@ export function plagesDesNotes(d: DureesDesNotes | null): { tete: string; coeur:
     fond: tete === null || coeur === null || d?.fond === null || d?.fond === undefined ? DUREE_ABSENTE : `${tete + coeur} min et plus`,
   };
 }
+
+/**
+ * Lot D2a : volatilité et intensité des molécules. Aucune n'a de source, et celles qui restent mêlent
+ * deux échelles (0–10 et 0–100) : le nombre s'affiche tel qu'il est enregistré, sans unité ni jauge.
+ */
+export const SANS_SOURCE = "sans source";
+export const valeurOuNull = nombre;
+
+export function valeurSansSource(v: unknown): string {
+  const n = nombre(v);
+  return n === null ? NON_RENSEIGNE : `${n} (${SANS_SOURCE})`;
+}
+
+/** Une masse molaire vidée, ou jamais renseignée : jamais 0. */
+export function masseMolaire(v: unknown): string {
+  const n = nombre(v);
+  return n === null || n <= 0 ? NON_RENSEIGNE : `${n} g/mol`;
+}

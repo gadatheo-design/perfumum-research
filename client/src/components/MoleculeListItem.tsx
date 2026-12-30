@@ -5,6 +5,7 @@ import { GammeBadge, type GammeType } from "@/components/GammeBadge";
 import { getGammeFromOlfactiveProfile } from "@/lib/gammeMapping";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { cn, normalizeOlfactiveProfile } from "@/lib/utils";
+import { masseMolaire, valeurSansSource } from "@shared/valeursRenseignees";
 
 interface MoleculeListItemProps {
   molecule: {
@@ -31,24 +32,6 @@ interface MoleculeListItemProps {
   isSelected: boolean;
   onToggleSelection: (id: number) => void;
   onTrackEvent?: () => void;
-}
-
-// Mini indicateur d'intensité
-function IntensityIndicator({ value }: { value: number }) {
-  const normalizedValue = value > 10 ? Math.round(value / 10) : value;
-  const percentage = normalizedValue * 10;
-  
-  return (
-    <div className="flex items-center gap-2 w-24">
-      <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-        <div 
-          className="h-full bg-gradient-to-r from-primary/60 to-primary rounded-full transition-all duration-300"
-          style={{ width: `${percentage}%` }}
-        />
-      </div>
-      <span className="text-xs font-medium tabular-nums w-6">{normalizedValue}</span>
-    </div>
-  );
 }
 
 export function MoleculeListItem({ 
@@ -139,30 +122,24 @@ export function MoleculeListItem({
         
         {/* Properties - hidden on mobile, visible on larger screens */}
         <div className="hidden md:flex items-center gap-6 text-xs text-muted-foreground shrink-0">
-          {molecule.molecularWeight && (
-            <div className="flex items-center gap-1.5 w-24 group/prop">
-              <Beaker className="h-3.5 w-3.5 group-hover/prop:text-primary transition-colors" />
-              <span className="tabular-nums">{molecule.molecularWeight} g/mol</span>
-            </div>
-          )}
+          <div className="flex items-center gap-1.5 w-28 group/prop" title="Masse molaire">
+            <Beaker className="h-3.5 w-3.5 shrink-0 group-hover/prop:text-primary transition-colors" />
+            <span className="tabular-nums">{masseMolaire(molecule.molecularWeight)}</span>
+          </div>
           {molecule.boilingPoint && (
             <div className="flex items-center gap-1.5 w-20 group/prop">
               <FlaskConical className="h-3.5 w-3.5 group-hover/prop:text-primary transition-colors" />
               <span className="tabular-nums">{molecule.boilingPoint}°C</span>
             </div>
           )}
-          {molecule.volatility && (
-            <div className="flex items-center gap-1.5 w-24 group/prop">
-              <Droplets className="h-3.5 w-3.5 group-hover/prop:text-primary transition-colors" />
-              <span className="truncate">{molecule.volatility}</span>
-            </div>
-          )}
-          {molecule.intensity !== null && molecule.intensity !== undefined && (
-            <div className="flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 text-amber-500" />
-              <IntensityIndicator value={molecule.intensity} />
-            </div>
-          )}
+          <div className="flex items-center gap-1.5 w-32 group/prop" title="Volatilité">
+            <Droplets className="h-3.5 w-3.5 shrink-0 group-hover/prop:text-primary transition-colors" />
+            <span className="truncate">{valeurSansSource(molecule.volatility)}</span>
+          </div>
+          <div className="flex items-center gap-1.5 w-32" title="Intensité">
+            <Zap className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{valeurSansSource(molecule.intensity)}</span>
+          </div>
         </div>
         
         {/* Olfactive profile - truncated */}

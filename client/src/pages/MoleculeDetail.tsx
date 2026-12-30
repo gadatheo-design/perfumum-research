@@ -38,6 +38,7 @@ import { useBreadcrumbSegments } from "@/contexts/BreadcrumbContext";
 import type { MoleculeExtended } from "@shared/domain-types";
 import { pageSuivante, SuiteDeLaListe } from "@/components/SuiteDeLaListe";
 import { PerfumesTab, Structure3DTab, SynergiesTab, RecetteSynergiesSection, PyrfumeSection, SimilarMolecules, MoleculeNomenclatureTab, MoleculeOverviewTab, MoleculeScientificTab, MoleculeTransformationsTab, MoleculeBiosynthesisTab, MoleculeKGTab } from '@/components/molecule';
+import { masseMolaire, valeurSansSource } from "@shared/valeursRenseignees";
 
 // Composant carte article PubMed avec bouton d'import dans PERFUMUM
 function PubMedArticleCard({ art, moleculeId, moleculeName }: {
@@ -804,7 +805,7 @@ export default function MoleculeDetail() {
     enabled: !!molecule,
   });
 
-  // Récupérer les molécules similaires
+  // Lot D2a : les molécules de la même classe chimique
   const { data: similarMolecules, isLoading: isLoadingSimilar } = trpc.crossLinks.getSimilarMolecules.useQuery(
     { moleculeId: id, limit: 5 },
     { enabled: !!molecule }
@@ -934,10 +935,10 @@ export default function MoleculeDetail() {
           
           <h2>📊 Propriétés Scientifiques</h2>
           <div class="grid">
-            ${molecule?.molecularWeight ? `<div class="card"><div class="card-title">Masse Moléculaire</div><div class="card-value">${molecule?.molecularWeight} <span class="card-unit">g/mol</span></div></div>` : ''}
+            <div class="card"><div class="card-title">Masse Moléculaire</div><div class="card-value">${masseMolaire(molecule?.molecularWeight)}</div></div>
             ${molecule?.boilingPoint ? `<div class="card"><div class="card-title">Point d'Ébullition</div><div class="card-value">${molecule?.boilingPoint} <span class="card-unit">°C</span></div></div>` : ''}
-            ${molecule?.intensity ? `<div class="card"><div class="card-title">Intensité Olfactive</div><div class="card-value">${molecule?.intensity}%</div></div>` : ''}
-            ${molecule?.volatility ? `<div class="card"><div class="card-title">Volatilité</div><div class="card-value">${molecule?.volatility}%</div></div>` : ''}
+            <div class="card"><div class="card-title">Intensité Olfactive</div><div class="card-value">${valeurSansSource(molecule?.intensity)}</div></div>
+            <div class="card"><div class="card-title">Volatilité</div><div class="card-value">${valeurSansSource(molecule?.volatility)}</div></div>
           </div>
           
           <h2>🎯 Profil Radar Olfactif</h2>
@@ -2163,7 +2164,7 @@ export default function MoleculeDetail() {
                 viewAllLabel: "Toutes les recettes",
               },
               {
-                label: "Molécules similaires",
+                label: "Même classe chimique",
                 type: "molecule",
                 items: (similarMolecules || []).map((m) => ({
                   id: m.id,

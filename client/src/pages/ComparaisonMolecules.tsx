@@ -10,6 +10,7 @@ import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend, 
 import { Beaker, X } from "lucide-react";
 import { useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NON_RENSEIGNE, masseMolaire, valeurOuNull, valeurSansSource } from "@shared/valeursRenseignees";
 
 const COLORS = ['oklch(0.60 0.15 270)', 'oklch(0.55 0.18 25)', 'oklch(0.55 0.12 160)', 'oklch(0.68 0.20 330)'];
 
@@ -46,6 +47,9 @@ export default function ComparaisonMolecules() {
       return false;
     }).length || 0;
 
+    // Lot D2a : une valeur absente reste absente ; l'axe n'est pas tracé pour cette molécule.
+    const axe = valeurOuNull;
+
     // Normalize values to 0-100 scale for radar
     const maxSynergies = 10; // Assumed max
     const maxRecettes = 20;   // Assumed max
@@ -53,9 +57,9 @@ export default function ComparaisonMolecules() {
     return [
       { characteristic: 'Synergies', value: Math.min((synergiesCount / maxSynergies) * 100, 100) },
       { characteristic: 'Recettes', value: Math.min((recettesCount / maxRecettes) * 100, 100) },
-      { characteristic: 'Intensité', value: molecule.intensity || 50 }, // Real data from DB
-      { characteristic: 'Volatilité', value: molecule.volatility || 50 }, // Real data from DB
-      { characteristic: 'Complexité', value: molecule.complexity || 50 }, // Real data from DB
+      { characteristic: 'Intensité', value: axe(molecule.intensity) },
+      { characteristic: 'Volatilité', value: axe(molecule.volatility) },
+      { characteristic: 'Complexité', value: axe(molecule.complexity) },
     ];
   };
 
@@ -66,11 +70,17 @@ export default function ComparaisonMolecules() {
         selectedMoleculesData.forEach((mol, index) => {
           const chars = getCharacteristics(mol.id);
           const charData = chars.find(c => c.characteristic === char);
-          dataPoint[`mol${index}`] = charData?.value || 0;
+          dataPoint[`mol${index}`] = charData?.value ?? null;
         });
         return dataPoint;
       })
     : [];
+
+  // Ce que le radar ne trace pas, dit en toutes lettres sous la figure.
+  const axesSansValeur = selectedMoleculesData
+    .map(m => ({ nom: m.name, axes: getCharacteristics(m.id).filter(c => c.value === null).map(c => c.characteristic.toLowerCase()) }))
+    .filter(m => m.axes.length > 0);
+  const valeursSansSource = selectedMoleculesData.some(m => valeurOuNull(m.volatility) !== null || valeurOuNull(m.intensity) !== null);
 
   if (isLoading) {
     return (
@@ -181,6 +191,14 @@ export default function ComparaisonMolecules() {
                       <Legend />
                     </RadarChart>
                   </ResponsiveContainer>
+                  <div className="mt-4 space-y-1 text-sm text-muted-foreground">
+                    {axesSansValeur.map(m => (
+                      <p key={m.nom} data-axes-absents={m.nom}>
+                        {m.nom} : {m.axes.join(", ")} non {m.axes.length > 1 ? "renseignées" : "renseignée"}, {m.axes.length > 1 ? "axes non tracés" : "axe non tracé"}.
+                      </p>
+                    ))}
+                    {valeursSansSource && <p>Les valeurs de volatilité et d'intensité tracées ici sont sans source.</p>}
+                  </div>
                 </CardContent>
               </Card>
 
@@ -282,7 +300,7 @@ export default function ComparaisonMolecules() {
                           <td className="py-3 px-4 font-medium">Poids Moléculaire</td>
                           {selectedMoleculesData.map(molecule => (
                             <td key={molecule.id} className="py-3 px-4">
-                              {molecule.molecularWeight ? `${molecule.molecularWeight} g/mol` : 'N/A'}
+                              {masseMolaire(molecule.molecularWeight)}
                             </td>
                           ))}
                         </tr>
@@ -290,7 +308,7 @@ export default function ComparaisonMolecules() {
                           <td className="py-3 px-4 font-medium">Point d'Ébullition</td>
                           {selectedMoleculesData.map(molecule => (
                             <td key={molecule.id} className="py-3 px-4">
-                              {molecule.boilingPoint ? `${molecule.boilingPoint}°C` : 'N/A'}
+                              {molecule.boilingPoint !== null && molecule.boilingPoint !== undefined ? `${molecule.boilingPoint}°C` : NON_RENSEIGNE}
                             </td>
                           ))}
                         </tr>
@@ -303,18 +321,18 @@ export default function ComparaisonMolecules() {
                           ))}
                         </tr>
                         <tr className="border-b border-border">
-                          <td className="py-3 px-4 font-medium">Volatilité (0-100)</td>
+                          <td className="py-3 px-4 font-medium">Volatilité</td>
                           {selectedMoleculesData.map(molecule => (
                             <td key={molecule.id} className="py-3 px-4">
-                              <Badge variant="secondary">{molecule.volatility || 'N/A'}</Badge>
+                              <Badge variant="secondary">{valeurSansSource(molecule.volatility)}</Badge>
                             </td>
                           ))}
                         </tr>
                         <tr className="border-b border-border">
-                          <td className="py-3 px-4 font-medium">Intensité Olfactive (0-100)</td>
+                          <td className="py-3 px-4 font-medium">Intensité Olfactive</td>
                           {selectedMoleculesData.map(molecule => (
                             <td key={molecule.id} className="py-3 px-4">
-                              <Badge variant="secondary">{molecule.intensity || 'N/A'}</Badge>
+                              <Badge variant="secondary">{valeurSansSource(molecule.intensity)}</Badge>
                             </td>
                           ))}
                         </tr>
@@ -322,7 +340,7 @@ export default function ComparaisonMolecules() {
                           <td className="py-3 px-4 font-medium">Complexité Moléculaire (0-100)</td>
                           {selectedMoleculesData.map(molecule => (
                             <td key={molecule.id} className="py-3 px-4">
-                              <Badge variant="secondary">{molecule.complexity || 'N/A'}</Badge>
+                              <Badge variant="secondary">{molecule.complexity ?? NON_RENSEIGNE}</Badge>
                             </td>
                           ))}
                         </tr>

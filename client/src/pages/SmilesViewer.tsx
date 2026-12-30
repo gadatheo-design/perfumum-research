@@ -10,6 +10,7 @@ import { Search, Atom, Download, ExternalLink, Loader2, Info, FlaskConical } fro
 import { Link } from "wouter";
 import SmilesDrawer from "smiles-drawer";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { masseMolaire } from "@shared/valeursRenseignees";
 
 interface MoleculeWithSmiles {
   id: number;
@@ -265,12 +266,10 @@ export default function SmilesViewer() {
                           <span className="font-mono">{mol.cas_number}</span>
                         </div>
                       )}
-                      {mol.molecularWeight && (
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">MW:</span>
-                          <span>{mol.molecularWeight} g/mol</span>
-                        </div>
-                      )}
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">MW:</span>
+                        <span>{masseMolaire(mol.molecularWeight)}</span>
+                      </div>
                       {mol.pubchem_cid && (
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">PubChem:</span>

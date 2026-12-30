@@ -14,6 +14,7 @@ import { useState } from "react";
 import type { MoleculeTabProps } from './molecule-tab-types';
 import { Download } from "lucide-react";
 import { CHEMICAL_CLASS_LABELS } from './molecule-constants';
+import { masseMolaire } from "@shared/valeursRenseignees";
 
 
 
@@ -128,12 +129,10 @@ export function MoleculeNomenclatureTab({
                         </div>
                       </div>
                     )}
-                    {molecule?.molecularWeight && (
-                      <div className="bg-muted/50 p-4 rounded-lg">
-                        <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Masse moléculaire</p>
-                        <p className="text-2xl font-bold">{molecule?.molecularWeight} <span className="text-sm font-normal text-muted-foreground">g/mol</span></p>
-                      </div>
-                    )}
+                    <div className="bg-muted/50 p-4 rounded-lg">
+                      <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Masse moléculaire</p>
+                      <p className={molecule?.molecularWeight ? "text-2xl font-bold" : "text-base text-muted-foreground"}>{masseMolaire(molecule?.molecularWeight)}</p>
+                    </div>
                   </div>
 
                   {/* Classe chimique + Famille */}
