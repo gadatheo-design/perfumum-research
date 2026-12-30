@@ -1860,6 +1860,86 @@ describe("lot E, étape 7 : la barre du bas, sur téléphone", () => {
   }, 120_000);
 });
 
+describe("lot E, retouche du 29.12 : le menu du téléphone arrive toujours à sa place", () => {
+  const PANNEAU = "[role='dialog'][aria-label='Menu de navigation']";
+  /** Un téléphone sur /glossaire, dans le site seulement. */
+  async function ouvrirUnTelephone() {
+    const telephone = await browser!.newContext({ viewport: { width: 380, height: 844 }, hasTouch: true, locale: "fr-FR" });
+    await telephone.route("**/*", route => {
+      const url = new URL(route.request().url());
+      return url.origin === baseUrl || url.protocol === "data:" || url.protocol === "blob:" ? route.continue() : route.abort("blockedbyclient");
+    });
+    const page = await telephone.newPage();
+    const errors = consoleErrorsOf(page);
+    await openAndSettle(page, "/glossaire");
+    return { page, errors, fermer: () => telephone.close() };
+  }
+  /** Ce qui dépasse à droite de l'écran, en pixels ; `null` : le panneau n'est plus là. */
+  const depassement = (page: Page) => page.evaluate(panneau => {
+    const p = document.querySelector(panneau);
+    return p ? Math.round(p.getBoundingClientRect().right - window.innerWidth) : null;
+  }, PANNEAU);
+
+  // Pressé pendant qu'il glissait, le panneau s'arrêtait là pour de bon, une partie hors de l'écran.
+  it.each([300, 200])("un appui sur une rubrique quand il reste au plus %i px à parcourir : la rubrique se déplie, le panneau finit sa course", async reste => {
+    const { page, errors, fermer } = await ouvrirUnTelephone();
+    try {
+      // L'appui part de la page, à l'image près : de l'extérieur, le glissement serait déjà fini.
+      await page.evaluate(({ panneau, reste }) => {
+        const guetter = () => {
+          const p = document.querySelector(panneau);
+          const ecart = p ? p.getBoundingClientRect().right - window.innerWidth : Infinity;
+          if (ecart > reste) return void requestAnimationFrame(guetter);
+          const chevron = p!.querySelector<HTMLElement>("[aria-label='Déplier Traditions et patrimoine']")!;
+          const cadre = chevron.getBoundingClientRect();
+          const appui = { bubbles: true, cancelable: true, isPrimary: true, pointerId: 1, pointerType: "touch", button: 0, clientX: cadre.left + 10, clientY: cadre.top + 10 };
+          chevron.dispatchEvent(new PointerEvent("pointerdown", { ...appui, buttons: 1 }));
+          chevron.dispatchEvent(new PointerEvent("pointerup", appui));
+          chevron.click();
+          document.documentElement.dataset.ecartALAppui = String(ecart);
+        };
+        requestAnimationFrame(guetter);
+      }, { panneau: PANNEAU, reste });
+      await page.locator("[data-onglet='menu']").click();
+      await page.locator(PANNEAU).getByRole("link", { name: "Les mots de l'odeur", exact: true }).waitFor({ timeout: 5_000 });
+      // Le test ne passe pas à vide : le panneau glissait encore.
+      expect(Number(await page.evaluate(() => document.documentElement.dataset.ecartALAppui))).toBeGreaterThan(10);
+      await expect.poll(() => depassement(page), { timeout: 5_000 }).toBe(0);
+      expect(errors).toEqual([]);
+    } finally {
+      await fermer();
+    }
+  }, 60_000);
+
+  it("tiré un peu vers la droite, il revient ; tiré loin, il se ferme", async () => {
+    const { page, errors, fermer } = await ouvrirUnTelephone();
+    const tirer = async (de: number) => {
+      await page.mouse.move(150, 28);
+      await page.mouse.down();
+      for (let pas = 1; pas <= 10; pas++) {
+        await page.mouse.move(150 + (de * pas) / 10, 28);
+        await page.waitForTimeout(40);
+      }
+      // Arrêté avant d'être lâché : c'est la distance qui compte, pas l'élan.
+      await page.waitForTimeout(200);
+    };
+    try {
+      await page.locator("[data-onglet='menu']").click();
+      await expect.poll(() => depassement(page), { timeout: 5_000 }).toBe(0);
+      await tirer(60);
+      expect(await depassement(page)).toBeGreaterThan(10);
+      await page.mouse.up();
+      await expect.poll(() => depassement(page), { timeout: 5_000 }).toBe(0);
+      await tirer(200);
+      await page.mouse.up();
+      await expect.poll(() => depassement(page), { timeout: 5_000 }).toBe(null);
+      expect(errors).toEqual([]);
+    } finally {
+      await fermer();
+    }
+  }, 60_000);
+});
+
 describe("lot E, retouches de l'étape 7 : sur téléphone", () => {
   /** Un téléphone de 390 px, tactile, qui ne sort pas du site. */
   const ouvrirUnTelephone = async ({ administrateur = false } = {}) => {
