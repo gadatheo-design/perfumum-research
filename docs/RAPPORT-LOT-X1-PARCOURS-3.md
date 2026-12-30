@@ -77,6 +77,8 @@ Toutes jouées sur le dernier état du code ; après elles, seuls ce rapport, le
 
 Non rejoués ici : `pnpm test:sources`, `test:litterature`, `test:nettoyage`, `test:integration` ; le lot n'y touche pas.
 
+**Après la fusion de `main` (30.12, `1e628eb`).** `main` (`7797d39`) porte les pull requests #52 (nom des axes) et #56 (menu du téléphone). Deux conflits, `package.json` (`test:standalone`) et `vitest.config.ts` (`DB_DEPENDENT_TESTS`) : les tests des deux côtés sont gardés. Rejoués sur cette fusion : `pnpm check` et `pnpm build:standalone`, sans erreur ; `pnpm test`, 2 842 réussis, 1 ignoré ; `pnpm test:standalone`, 242 sur 242, en trois files ; `pnpm test:smoke`, 161 sur 161 ; lots X1, R1, R4 et I1 sur base, 132 sur 132. Non rejoués : le poids et TiDB.
+
 ## Non vérifié
 
 - Les nombres du brief sur la vraie base (oud 8 et 15, thé 3 et 438, rose 51 et 9…) : à lire sur le site d'essai.
@@ -88,7 +90,7 @@ Non rejoués ici : `pnpm test:sources`, `test:litterature`, `test:nettoyage`, `t
 - Hors du lot, d'après le brief : le mot au centre d'un graphe, comparer deux mots, les mots dans la recherche générale, toute table, toute correction du corpus, la qualité des liens entre notices et axes.
 - Sur `/mots`, la précision d'une raison (« حرمل : sans voyelles ») peut s'afficher à l'envers quand elle commence par de l'arabe (`client/src/pages/Mots.tsx`). Le même texte est corrigé dans l'explorateur.
 - `CLAUDE.md` présente encore comme brouillons des lots fusionnés.
-- Le nom des axes (partie 8 du brief) est une pull request à part : [#52](https://github.com/gadatheo-design/perfumum-research/pull/52).
+- Le nom des axes (partie 8 du brief) est une pull request à part, fusionnée le 30.12 : [#52](https://github.com/gadatheo-design/perfumum-research/pull/52).
 
 ## Commits
 
