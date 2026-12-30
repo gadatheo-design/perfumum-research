@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { trpc } from "@/lib/trpc";
+import { CeQuiCiteLaFiche } from "@/components/CeQuiCiteLaFiche";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -121,7 +122,7 @@ export default function AdminMoleculesIndex() {
   );
 
   // Impact de suppression
-  const { data: deletionImpact } = trpc.moleculesAdmin?.getDeletionImpact.useQuery(
+  const { data: deletionImpact, error: deletionImpactError } = trpc.moleculesAdmin?.getDeletionImpact.useQuery(
     { id: selectedMolecule?.id ?? 0 },
     { enabled: !!selectedMolecule && deleteDialogOpen }
   );
@@ -709,30 +710,18 @@ export default function AdminMoleculesIndex() {
             </AlertDialogTitle>
             <AlertDialogDescription className="space-y-2">
               <p>
-                Vous êtes sur le point de supprimer définitivement{" "}
+                Vous êtes sur le point de supprimer{" "}
                 <strong>"{selectedMolecule?.name}"</strong> (ID #{selectedMolecule?.id}).
               </p>
-              {deletionImpact && (deletionImpact.recetteCount > 0 || deletionImpact.plantCount > 0) && (
-                <div className="bg-destructive/10 border border-destructive/30 rounded-md p-3 text-sm text-destructive">
-                  <p className="font-medium">⚠ Cette molécule est liée à :</p>
-                  {deletionImpact.recetteCount > 0 && (
-                    <p>• {deletionImpact.recetteCount} recette(s)</p>
-                  )}
-                  {deletionImpact.plantCount > 0 && (
-                    <p>• {deletionImpact.plantCount} plante(s)</p>
-                  )}
-                  <p className="mt-1">Ces liaisons seront également supprimées.</p>
-                </div>
-              )}
-              <p className="text-sm text-muted-foreground">Cette action est irréversible.</p>
             </AlertDialogDescription>
+            <CeQuiCiteLaFiche nom="molécule" citations={deletionImpact} erreur={deletionImpactError?.message} />
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              disabled={deleteMutation.isPending}
+              disabled={deleteMutation.isPending || !deletionImpact || deletionImpact.total > 0}
             >
               {deleteMutation.isPending ? (
                 <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Suppression...</>

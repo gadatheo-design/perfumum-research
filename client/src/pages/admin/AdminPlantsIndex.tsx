@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { trpc } from "@/lib/trpc";
+import { CeQuiCiteLaFiche } from "@/components/CeQuiCiteLaFiche";
 import { Button } from "@/components/ui/button";
 import {
   Card, CardContent, CardDescription, CardHeader, CardTitle,
@@ -94,7 +95,7 @@ export default function AdminPlantsIndex() {
   );
 
   // Impact suppression
-  const { data: deletionImpact } = trpc.plantsAdmin?.getDeletionImpact.useQuery(
+  const { data: deletionImpact, error: deletionImpactError } = trpc.plantsAdmin?.getDeletionImpact.useQuery(
     { id: (selectedPlant?.id as number) ?? 0 },
     { enabled: !!selectedPlant && deleteDialogOpen }
   );
@@ -748,32 +749,18 @@ export default function AdminPlantsIndex() {
             </AlertDialogTitle>
             <AlertDialogDescription className="space-y-2">
               <p>
-                Vous êtes sur le point de supprimer définitivement{" "}
+                Vous êtes sur le point de supprimer{" "}
                 <strong>"{selectedPlant?.name as string}"</strong> (ID #{selectedPlant?.id as number}).
               </p>
-              {deletionImpact && (
-                deletionImpact.moleculeCount > 0 || deletionImpact.varietyCount > 0 ||
-                deletionImpact.terroirCount > 0 || deletionImpact.analysisCount > 0 || deletionImpact.sampleCount > 0
-              ) && (
-                <div className="bg-destructive/10 border border-destructive/30 rounded-md p-3 text-sm text-destructive">
-                  <p className="font-medium">⚠ Cette plante est liée à :</p>
-                  {deletionImpact.moleculeCount > 0 && <p>• {deletionImpact.moleculeCount} molécule(s)</p>}
-                  {deletionImpact.varietyCount > 0 && <p>• {deletionImpact.varietyCount} variété(s)</p>}
-                  {deletionImpact.terroirCount > 0 && <p>• {deletionImpact.terroirCount} terroir(s)</p>}
-                  {deletionImpact.analysisCount > 0 && <p>• {deletionImpact.analysisCount} analyse(s)</p>}
-                  {deletionImpact.sampleCount > 0 && <p>• {deletionImpact.sampleCount} échantillon(s)</p>}
-                  <p className="mt-1">Ces liaisons seront également supprimées.</p>
-                </div>
-              )}
-              <p className="text-sm text-muted-foreground">Cette action est irréversible.</p>
             </AlertDialogDescription>
+            <CeQuiCiteLaFiche nom="plante" citations={deletionImpact} erreur={deletionImpactError?.message} />
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              disabled={deleteMutation.isPending}
+              disabled={deleteMutation.isPending || !deletionImpact || deletionImpact.total > 0}
             >
               {deleteMutation.isPending ? (
                 <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Suppression…</>

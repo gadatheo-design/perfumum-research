@@ -9,7 +9,8 @@ import { rattachementsDeLaPlante } from "../db/rattachements";
 import { TRPCError } from "@trpc/server";
 import * as db from "../db";
 import { sql } from "drizzle-orm";
-import { withCache, CACHE_KEYS, CACHE_TTL } from "../cache";
+import { withCache, CACHE_KEYS, CACHE_TTL, invalidatePlantCache } from "../cache";
+import { supprimerFiche } from "../db/citationsFiche";
 import { molecules, plants } from "../../drizzle/schema";
 import {
   getPlantCatalogueFacets,
@@ -274,8 +275,10 @@ export const plantsRouter = router({
       }),
     delete: adminProcedure
       .input(z.number())
-      .mutation(async ({ input }) => {
-        await db.deletePlant(input);
+      .mutation(async ({ input, ctx }) => {
+        // Lot D2a : la même règle que plantsAdmin.delete.
+        await supprimerFiche("plants", input, ctx.user?.id ?? null);
+        invalidatePlantCache(input);
         return { success: true };
       }),
     // Par pages, avec le total (lot L3, 14.12). L'ancienne forme, un identifiant seul,
