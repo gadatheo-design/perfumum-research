@@ -50,6 +50,7 @@ async function visiter(adresse: string, largeur: number, cookie: string | null, 
     page.on("pageerror", e => erreurs.push(e.message));
     await page.goto(`${site.baseUrl}${adresse}`, { waitUntil: "domcontentloaded" });
     await faire(page);
+    if (captures) await page.waitForTimeout(800);
     if (captures) await page.screenshot({ path: path.join(captures, `${etape}-${largeur}.png`) });
     expect(erreurs, adresse).toEqual([]);
   } finally {

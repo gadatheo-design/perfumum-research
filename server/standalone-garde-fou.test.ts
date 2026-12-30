@@ -1371,12 +1371,12 @@ describe("lot E, étape 3 : les redirections", () => {
  * lit sa propre adresse pour savoir s'il crée ou s'il modifie.
  */
 describe("lot E, étape 4 : les outils de travail sous /admin", () => {
-  it("/admin affiche en tête les dix entrées du menu d'administration", async () => {
+  it("/admin affiche en tête les neuf entrées du menu d'administration", async () => {
     const plan = lirePlan(fs.readFileSync(path.join(root, "docs", "plan-du-site.tsv"), "utf8"));
     const attendu = plan.lignes
       .filter(ligne => estGardee(ligne) && ligne.rubrique === RUBRIQUE_ADMIN && ligne.sort === "menu")
       .map(ligne => ({ adresse: ligne.adresseCanonique, titre: ligne.titre }));
-    expect(attendu).toHaveLength(10);
+    expect(attendu).toHaveLength(9);
 
     const page = await context!.newPage();
     const errors = consoleErrorsOf(page);
