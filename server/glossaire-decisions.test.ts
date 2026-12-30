@@ -138,6 +138,17 @@ describe("les propositions d'Odeuropa", () => {
   });
 });
 
+describe("une définition réécrite par Ted", () => {
+  it("un texte dans la colonne definition remplace celui du glossaire ; il n'a pas de ligne d'origine", () => {
+    const r = lire([garder("glossary:1", "Zorbalage", "zorbalage", { definition: "Une définition réécrite." }), ligne("glossary_terms:1", "Zorbalure", { decision: "réunir", cle: "zorbalage" })]);
+    expect(r.erreurs).toEqual([]);
+    expect(r.concepts[0]).toMatchObject({ definition: "Une définition réécrite.", definitionSource: null });
+  });
+  it("un mot seul autre que « oui » est refusé, jamais ignoré", () => {
+    refuse([garder("glossary:1", "Zorbalage", "zorbalage", { definition: "non" })], /definition/);
+  });
+});
+
 describe("le fichier se donne, il n'est jamais cherché dans le dépôt", () => {
   it.each(["v1-decisions.tsv", "v1-odeuropa.tsv"])("sans --fichier, ou vide : %s est refusé, et le message dit où le poser", nom => {
     for (const argv of [[], ["--appliquer"], ["--fichier="]]) expect(() => lireArguments(argv, nom)).toThrow(`--fichier=/etc/secrets/${nom}`);
