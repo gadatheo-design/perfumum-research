@@ -37,9 +37,10 @@ Branche `claude/project-thread-0z6we1`, partie de `main` (`af1d2be`, lots L0 et 
 
 | Commit | Contenu |
 |---|---|
-| Fusion de `main` | #52 et #56 ; deux conflits de listes de tests, les deux côtés gardés. La #53 n'est pas encore fusionnée |
+| Fusion de `main` | #52 et #56 ; deux conflits de listes de tests, les deux côtés gardés |
 | Les décisions de Ted ne sont jamais dans le dépôt (tests) | Poussés en échec |
 | Une définition réécrite dans le fichier (tests) | Poussés en échec |
+| Fusion de `main`, la seconde | #53 ; conflits dans `CLAUDE.md`, `package.json`, `vitest.config.ts` (les deux côtés gardés) et `tables-lues-par-main.tsv` (refait par sa commande) |
 | Les fichiers de Ted se donnent, et une définition peut se réécrire | `.gitignore` et `.dockerignore` portent les deux noms ; `--fichier=` obligatoire pour `v1-ecrire.mjs` et `v1-odeuropa.mjs` ; `tools/odeuropa.ts proposer` prend `--decisions=` et `--sortie=`, dans `data/` par défaut ; la colonne `definition` accepte un texte |
 
 **Un ajout que Ted n'avait pas demandé.** Réécrire une définition n'était pas possible : la colonne `definition` ne lisait que « oui » et ignorait tout autre texte sans le dire. Un texte y devient maintenant la définition du concept, sans ligne d'origine ; un mot seul autre que « oui » et « non » refuse le fichier. La ligne du glossaire n'est pas modifiée.
@@ -77,11 +78,10 @@ Base de test MySQL 8.0.46, données synthétiques, termes inventés. Tout est ve
 
 | Vérification | Résultat |
 |---|---|
-| `pnpm test` | 2 857 passés, 1 ignoré (30.12, `main` reprise) |
+| `pnpm test` | 2 890 passés, 1 ignoré (30.12, #53 reprise) |
 | `pnpm check`, `pnpm build:standalone` | sans erreur (30.12) |
 | `pnpm test:vocabulaire` | 13 passés (30.12) : idempotence, archive, refus, brouillons et retirés absents, export relu par un lecteur de Turtle |
-| Garde-fou du lot, des mots et des noms d'axes | 23 passés (30.12) |
-| `pnpm test:standalone`, lancé en deux moitiés | 175 (garde-fou principal), et 56 dans les sept autres fichiers (29.12 ; laissé à l'intégration continue le 30.12) |
+| `pnpm test:standalone`, lancé en deux moitiés, chacune sur sa base | 178 (garde-fou principal) et 69 (les dix autres fichiers), aucun échec (30.12, #53 reprise) |
 | `pnpm test:smoke` | 161 passés (29.12) |
 | `pnpm test:nettoyage` | 125 passés (29.12) |
 | `pnpm test:poids`, base à l'échelle | 66 passés, 1 ignoré (29.12). Le passage à cinq fois les couples LOTUS est laissé à l'intégration continue |
