@@ -143,7 +143,8 @@ function corpsDuGraphe(spec: SpecRelations, lecture: LectureDesRelations, cote: 
     const placees: Placee[] = gardees.map((ml, i) => ({ ml, angle: debut + (i + 0.5) * pas, longueur: rayon }));
     for (const p of placees) {
       const [x, y] = point(c.cx, c.cy, rm, p.angle);
-      const [x0, y0] = point(c.cx, c.cy, rc, p.angle);
+      // Lot X2 : le trait part du bord intérieur de son anneau, plus du cœur : il ne passe sous aucune marque d'une autre catégorie.
+      const [x0, y0] = point(c.cx, c.cy, Math.min(r1, rm - rayon), p.angle);
       const [xb, yb] = point(c.cx, c.cy, rm - rayon, p.angle);
       const t = teinteOuNeutre(p.ml.echelle);
       const trait = p.ml.appui && p.ml.sigle ? styleDuTrait(p.ml.sigle, t) : styleSansAppui();
