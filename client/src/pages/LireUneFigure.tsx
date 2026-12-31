@@ -6,17 +6,26 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  CERCLES,
+  CONTOURS,
   ECHELLES,
   LES_TROIS_COMMANDES,
+  LES_TROIS_MOUVEMENTS,
   ORDRE_DES_TRAITS,
+  PLEIN_ET_CREUX,
+  REGLES_DE_LA_COROLLE,
   REGLE_DE_DISPOSITION,
+  REGLE_DE_LA_COROLLE,
   REGLE_DE_LA_FRISE,
   REGLE_DE_LONGUEUR,
   REGLE_DES_NOMS,
   TRAITS,
   TRAIT_SANS_APPUI,
   VARIABLE_D_ECHELLE,
+  dessinerCorolle,
   dessinerFrise,
+  dessinerMarqueDeCorolle,
+  dessinerMarqueSansAppui,
   dessinerPortrait,
   dessinerTeinte,
   dessinerTrait,
@@ -25,7 +34,7 @@ import {
   nomDEchelle,
   sigleEnToutesLettres,
 } from "@shared/dessin";
-import { EXEMPLE_DE_PORTRAIT } from "@shared/dessin/exemple";
+import { EXEMPLE_DE_COROLLE, EXEMPLE_DE_PORTRAIT } from "@shared/dessin/exemple";
 import {
   CE_QU_UNE_MARQUE_COMPTE,
   CONVENTION,
@@ -79,6 +88,20 @@ function TableDeConvention({ lignes }: { lignes: LigneDeConvention[] }) {
 export default function LireUneFigure() {
   const zone = useRef<HTMLDivElement | null>(null);
   const [largeur, setLargeur] = useState(560);
+  // Lot X2 : la corolle prend la largeur de la page, jusqu'à 820 px : ses noms sont en marge à partir de 600 px.
+  const zoneDeLaCorolle = useRef<HTMLDivElement | null>(null);
+  const [largeurDeLaCorolle, setLargeurDeLaCorolle] = useState(820);
+  useEffect(() => {
+    const el = zoneDeLaCorolle.current;
+    if (!el) return;
+    const mesurer = () => setLargeurDeLaCorolle(Math.min(820, Math.round(el.clientWidth) || 820));
+    mesurer();
+    const obs = new ResizeObserver(mesurer);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  const corolle = useMemo(() => dessinerCorolle(EXEMPLE_DE_COROLLE, { nom: "figure", largeur: largeurDeLaCorolle }), [largeurDeLaCorolle]);
+  const vignetteDeLaCorolle = useMemo(() => dessinerCorolle(EXEMPLE_DE_COROLLE, "vignette"), []);
   useEffect(() => {
     const el = zone.current;
     if (!el) return;
@@ -155,6 +178,58 @@ export default function LireUneFigure() {
           <Dessin svg={exemple} className="block" />
           <Dessin svg={frise} className="block" />
         </div>
+      </section>
+
+      <section className="space-y-3" aria-labelledby="corolle" data-section="corolle">
+        <h2 id="corolle" className="text-xl font-semibold">
+          La corolle : le graphe d'une plante ou d'une molécule
+        </h2>
+        <p className="text-sm">{REGLE_DE_LA_COROLLE}</p>
+        <div ref={zoneDeLaCorolle} className="w-full max-w-[820px] space-y-3">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Dessin svg={vignetteDeLaCorolle} /> la vignette : une part teintée par catégorie, sans marque.
+          </div>
+          <Dessin svg={corolle} className="block [&_svg]:h-auto [&_svg]:max-w-full" />
+        </div>
+        <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground" data-regles-de-la-corolle>
+          {REGLES_DE_LA_COROLLE.map(r => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
+        <p className="text-sm text-muted-foreground">Les cercles, du bord vers le centre : {CERCLES.map(c => c.nom).join(", ")}.</p>
+        <h3 className="text-base font-semibold pt-2">Le plein et le creux</h3>
+        <p className="text-sm text-muted-foreground">{PLEIN_ET_CREUX} Le portrait et les anneaux gardent leur règle : plein veut dire établi.</p>
+        <ul className="space-y-2" data-plein-et-creux>
+          {ORDRE_DES_TRAITS.map(s => (
+            <li key={s} className="flex flex-wrap items-center gap-3 text-sm" data-contour={s}>
+              <Dessin svg={dessinerMarqueDeCorolle(s, "moléculaire")} className="shrink-0" />
+              <span className="font-medium">{sigleEnToutesLettres(s)}</span>
+              <span className="text-muted-foreground">{CONTOURS[s].dessin}</span>
+            </li>
+          ))}
+          <li className="flex flex-wrap items-center gap-3 text-sm" data-contour="sans-appui">
+            <Dessin svg={dessinerMarqueSansAppui()} className="shrink-0" />
+            <span className="text-muted-foreground">sans appui dans la lecture : au bord, plus petite, {TRAIT_SANS_APPUI.dessin}</span>
+          </li>
+        </ul>
+        <p className="text-sm text-muted-foreground">
+          Les anneaux restent le dessin du graphe d'un article, d'un énoncé ou d'un lieu-période, et dès qu'un second saut est dessiné : la corolle n'a pas encore de place pour lui, et un article n'a pas d'articles.
+        </p>
+      </section>
+
+      <section className="space-y-3" aria-labelledby="mouvement" data-section="mouvement">
+        <h2 id="mouvement" className="text-xl font-semibold">
+          Trois mouvements, trois règles
+        </h2>
+        <dl className="space-y-2 text-sm">
+          {LES_TROIS_MOUVEMENTS.map(m => (
+            <div key={m.nom}>
+              <dt className="font-medium italic">{m.nom}</dt>
+              <dd className="text-muted-foreground">{m.regle}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="text-sm text-muted-foreground">Le mouvement s'éteint : par le réglage du système qui demande de réduire les animations, ou par le bouton « Mouvement » près du dessin. Éteint, tout change d'un coup, et rien de ce qui se lit ne manque.</p>
       </section>
 
       <section className="space-y-3" aria-labelledby="compte">
