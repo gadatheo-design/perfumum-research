@@ -922,11 +922,25 @@ export function dessinerCorolle(spec: SpecRelations, taille: Taille = "figure", 
   const lecture = lectureJusquEn(spec, e, jusque);
   if (t.nom === "vignette") return vignette(spec, lecture, prefixe);
   const scene = sceneDUneLecture(spec, lecture, t.largeur, options.ouvert ?? null, jusque);
-  if (t.nom === "figure") {
-    const corps = corpsDeLaCorolle(spec, lecture, scene, prefixe);
-    return envelopper(t.largeur, corps.hauteur, "corolle figure", `Corolle des relations de ${spec.centre.nom} : ${descriptionDeLaCorolle(scene)}`, prefixe, STYLE_DE_LA_COROLLE + corps.contenu);
-  }
+  if (t.nom === "figure") return figure(spec, lecture, scene, prefixe);
   return planche(spec, lecture, scene, e, prefixe);
+}
+
+function figure(spec: SpecRelations, lecture: LectureDesRelations, scene: SceneDeLaCorolle, prefixe: string): string {
+  const corps = corpsDeLaCorolle(spec, lecture, scene, prefixe);
+  return envelopper(scene.geometrie.largeur, corps.hauteur, "corolle figure", `Corolle des relations de ${spec.centre.nom} : ${descriptionDeLaCorolle(scene)}`, prefixe, STYLE_DE_LA_COROLLE + corps.contenu);
+}
+
+/**
+ * La figure et sa scène, calculées une fois : la page a besoin des deux (le dessin à monter, les
+ * places pour viser et pour le mouvement). `svg` est la chaîne de `dessinerCorolle` à cette largeur.
+ */
+export function figureDeLaCorolle(spec: SpecRelations, largeur: number, etat?: EtatDeLecture, options: OptionsDeLaCorolle = {}): { svg: string; scene: SceneDeLaCorolle; lecture: LectureDesRelations } {
+  const t = largeurDeLaCorolle({ nom: "figure", largeur });
+  const jusque = options.jusque ?? null;
+  const lecture = lectureJusquEn(spec, etat ?? etatInitial(spec), jusque);
+  const scene = sceneDUneLecture(spec, lecture, t.largeur, options.ouvert ?? null, jusque);
+  return { svg: figure(spec, lecture, scene, `co${spec.centre.id}f`), scene, lecture };
 }
 
 /** Le dessin du rendu « Graphe » : la corolle pour une plante ou une molécule sans second saut, les anneaux sinon. */

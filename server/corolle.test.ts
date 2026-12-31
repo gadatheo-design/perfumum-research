@@ -17,6 +17,7 @@ import {
   dessinerCorolle,
   dessinerLeGraphe,
   distanceDe,
+  figureDeLaCorolle,
   marqueLaPlusProche,
   pointDUnePlace,
   regleDeDisposition,
@@ -53,6 +54,7 @@ import {
   type Passage,
 } from "../shared/dessin/corolleVue";
 import { appliquer, empreinteAfficheeDe, etatInitial, etendueDesAnnees, lectureJusquEn, lireRelations, type EtatDeLecture } from "../shared/dessin/etat";
+import { EXEMPLE_DE_COROLLE } from "../shared/dessin/exemple";
 import { exporterSvg } from "../shared/dessin/export";
 import { dessinerFrise } from "../shared/dessin/frise";
 import { REGLE_DES_ANNEAUX, REGLE_DU_GRAPHE, dessinerGraphe } from "../shared/dessin/graphe";
@@ -100,6 +102,35 @@ describe("1. même entrée, même chaîne", () => {
   it("la scène ne dépend que de la spécification, de l'état, de la largeur et des options", () => {
     expect(scene(casPetit(), 720)).toEqual(scene(casPetit(), 720));
     expect(scene(casPetit(), 720).decor).not.toBe(scene(casPetit(), 960).decor);
+  });
+});
+
+describe("la figure et sa scène, calculées une fois", () => {
+  it("figureDeLaCorolle rend la chaîne de dessinerCorolle et la scène de sceneDeLaCorolle", () => {
+    for (const cas of CAS)
+      for (const largeur of LARGEURS) {
+        const options = { ouvert: cas.spec().groupes.find(g => g.marques.length)?.cle ?? null, jusque: 1990 };
+        const f = figureDeLaCorolle(cas.spec(), largeur, undefined, options);
+        expect(f.svg).toBe(dessinerCorolle(cas.spec(), { nom: "figure", largeur }, undefined, options));
+        expect(f.scene).toEqual(sceneDeLaCorolle(cas.spec(), undefined, largeur, options));
+      }
+  });
+});
+
+describe("la corolle d'exemple de la page « Lire une figure »", () => {
+  it("se dessine, la même à chaque fois, sans recouvrement, avec ses noms en marge à 820 px", () => {
+    const taille = { nom: "figure" as const, largeur: 820 };
+    expect(dessinerCorolle(EXEMPLE_DE_COROLLE, taille)).toBe(dessinerCorolle(EXEMPLE_DE_COROLLE, taille));
+    const s = sceneDeLaCorolle(EXEMPLE_DE_COROLLE, undefined, 820);
+    expect(s.secteurs.map(x => x.cle)).toEqual(["contient:sortant:molécule", "issue_de:entrant:matière", "variete_de:entrant:plante", "porte_sur:entrant:énoncé", "terroirs"]);
+    expect(s.vides?.loges.map(l => l.cle)).toEqual(["experiences", "descripteurs"]);
+    expect(s.marques).toHaveLength(24);
+    expect(s.noms.filter(x => x.genre === "nom")).toHaveLength(24);
+    const pts = s.marques.map(p => ({ p, xy: pointDUnePlace(s.geometrie, p) }));
+    for (let i = 0; i < pts.length; i++)
+      for (let j = i + 1; j < pts.length; j++) expect(Math.hypot(pts[i].xy[0] - pts[j].xy[0], pts[i].xy[1] - pts[j].xy[1]) - pts[i].p.rayon - pts[j].p.rayon).toBeGreaterThanOrEqual(-1);
+    expect(dessinerCorolle(EXEMPLE_DE_COROLLE, "vignette")).toContain("<svg");
+    expect(exporterSvg(dessinerCorolle(EXEMPLE_DE_COROLLE, taille))).not.toContain("var(");
   });
 });
 
