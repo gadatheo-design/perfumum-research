@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { DessinSvg, pluriel, telecharger, useLargeur, variablesResolues } from "@/components/DessinSvg";
 import { BoutonDuFil } from "@/components/FilDEnquete";
 import { DossierDeLaPlante } from "@/components/DossierDeLaPlante";
+import { AttenteDeLaCorolle, GrapheEnCorolle, LARGEUR_DE_LA_COROLLE_DANS_LA_PAGE, type ActionsDeLaCorolle } from "@/components/GrapheEnCorolle";
 import { JeuLocalPrive, LesNoms, type ActionsDesNoms } from "@/components/LesNoms";
 import { ListeDesTemoins } from "@/components/ListeDesTemoins";
 import { MaQuestion } from "@/components/MaQuestion";
@@ -28,6 +29,7 @@ import { ChoisirUneEpingle, ChoisirUneFiche, PanneauComparer } from "@/component
 import { Portrait } from "@/components/PortraitCinqEchelles";
 import { SigleProvenance } from "@/components/SigleProvenance";
 import { changerLEnquete, ecouterLesEpingles, lireLEnquete, useEnquete } from "@/lib/enquete";
+import { oublierLePassage, passageVers } from "@/lib/passage";
 import { fermerLesVolets, ouvrirCarte, ouvrirOrigine, ouvrirPourquoi } from "@/lib/voletsDesLiens";
 import { CLES_DES_CATEGORIES, GROUPE_DES_NOMS } from "@shared/categories";
 import {
@@ -36,9 +38,11 @@ import {
   ajouterUnePage,
   appliquer,
   apresRetraitDesRelations,
+  corolleConvient,
   descriptionDuGraphe,
   dessinerFrise,
   dessinerGraphe,
+  dessinerLeGraphe,
   direLaVoie,
   empreinteAfficheeDe,
   estAtteintEtabli,
@@ -53,6 +57,7 @@ import {
   type EtatDeLecture,
   type GroupeDeRelationsLu,
   type MarqueLue,
+  type Passage,
   type SpecRelations,
   type TypeDeCentre,
 } from "@shared/dessin";
@@ -151,6 +156,10 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
   const admin = user?.role === "admin";
   const cadre = useRef<HTMLElement | null>(null);
   const centre = useMemo(() => ({ type, id }), [type, id]);
+  // Lot X2 : le passage qui a mené à ce centre, s'il y en a un ; il ne sert qu'une fois.
+  const [passage] = useState<Passage | null>(() => passageVers({ type, id }));
+  useEffect(() => oublierLePassage(), []);
+  const largeurDuCadre = useLargeur(cadre);
   // Ce qui n'est pas public, d'après la dernière lecture : le codec refuse de l'écrire dans une adresse.
   const [nonPublics, setNonPublics] = useState<ReadonlySet<string>>(() => new Set());
   const lecteur = useMemo<Lecteur>(() => ({ admin, nonPublics }), [admin, nonPublics]);
@@ -206,7 +215,9 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
       {lue.error ? (
         <p className="text-sm text-muted-foreground">Les relations ne peuvent pas être lues pour l'instant.</p>
       ) : spec ? (
-        <Vue spec={spec} selection={selection} changer={changer} lecteur={lecteur} pleinEcran={pleinEcran} attente={lue.isPlaceholderData} empreinte={lue.isPlaceholderData ? undefined : (lue.data as SpecRelations | undefined)?.empreinte} chargerLaSuite={chargerLaSuite} />
+        <Vue spec={spec} selection={selection} changer={changer} lecteur={lecteur} pleinEcran={pleinEcran} attente={lue.isPlaceholderData} empreinte={lue.isPlaceholderData ? undefined : (lue.data as SpecRelations | undefined)?.empreinte} chargerLaSuite={chargerLaSuite} passage={passage} />
+      ) : passage && selection.rendu === "graphe" ? (
+        <AttenteDeLaCorolle passage={passage} largeur={largeurDuCadre - 48} />
       ) : (
         <p className="text-sm text-muted-foreground flex items-center gap-2">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Lecture des relations…
@@ -226,9 +237,11 @@ interface ProprietesDeLaVue {
   /** L'empreinte des lignes servies pour cette demande ; absente tant qu'elle se lit. */
   empreinte: string | undefined;
   chargerLaSuite: (cle: string, offset: number) => Promise<void>;
+  /** Lot X2 : le passage qui a mené à ce centre. */
+  passage?: Passage | null;
 }
 
-function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte, chargerLaSuite }: ProprietesDeLaVue) {
+function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte, chargerLaSuite, passage = null }: ProprietesDeLaVue) {
   const { admin } = lecteur;
   const [, naviguer] = useLocation();
   const enquete = useEnquete();
@@ -246,11 +259,14 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
   const marques = useMemo(() => new Map(lecture.groupes.flatMap(g => g.marques.map(m => [m.marque.cle, { m, g }] as const))), [lecture]);
   const temoins = useMemo(() => new Map(spec.temoins.map(t => [t.id, t])), [spec]);
   const portrait = useMemo(() => (selection.rendu === "portrait" ? portraitDesRelations(spec) : null), [selection.rendu, spec]);
+  // Lot X2 : la corolle pour une plante ou une molécule sans second saut ; les anneaux sinon.
+  const enCorolle = selection.rendu === "graphe" && corolleConvient(spec);
   const dessin = useMemo(() => {
+    if (enCorolle) return null;
     if (selection.rendu === "graphe") return dessinerGraphe(spec, { nom: "figure", largeur: Math.min(largeur, pleinEcran ? 960 : 720) }, etat);
     if (selection.rendu === "frise") return dessinerFrise(spec, Math.min(largeur, 720), etat);
     return null;
-  }, [selection.rendu, spec, etat, largeur, pleinEcran]);
+  }, [selection.rendu, spec, etat, largeur, pleinEcran, enCorolle]);
 
   const sigles = useMemo(() => (Object.keys(lecture.parSigle) as Provenance[]).sort(), [lecture]);
   const ici: ObjetDeLEnquete = {
@@ -412,7 +428,7 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
     if (groupe) montrerLaListe(groupe);
   }
 
-  const exporterLaPlanche = () => telecharger(nomDuFichierDExploration(spec, "svg"), "image/svg+xml", exporterSvg(dessinerGraphe(spec, "planche", etat), variablesResolues()));
+  const exporterLaPlanche = () => telecharger(nomDuFichierDExploration(spec, "svg"), "image/svg+xml", exporterSvg(dessinerLeGraphe(spec, "planche", etat), variablesResolues()));
   const exporterLeJson = () => telecharger(nomDuFichierDExploration(spec, "json"), "application/json", exporterExploration(spec, selection));
 
   // ——— Comparer ———
@@ -442,7 +458,17 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
     </>
   );
   const laListe = <ListeDesRelations {...{ lecture: lecture.groupes, spec, depliees, setDepliees, commander, dOuVientElle, ouvrirLEnonce, chargerLaSuite, boutons, noms }} reference={liste} seule={cle => changer({ ...selection, categories: [cle] })} />;
-  const choisie = touchee ? marques.get(touchee) : undefined;
+  const choisie = touchee && !enCorolle ? marques.get(touchee) : undefined;
+  const corolle: ActionsDeLaCorolle = {
+    dOuVientElle,
+    lireLEnonce: ouvrirLEnonce,
+    mettreAuCentre: m => (arrivee(m) ? () => ouvrir(m) : null),
+    ouvrirLaFiche: m => (m.adresse ? () => quitterVers({ type: m.type, id: m.id, nom: m.nom, adresse: m.adresse!, ...(m.prive ? { prive: true } : {}) }) : null),
+    estEpingle: m => estEpingle(enquete, m),
+    epingler: basculerEpingle,
+    ouvrirLArticle: naviguer,
+    montrerLaListe,
+  };
   const masquees = lecture.masquees;
 
   return (
@@ -488,6 +514,7 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
             <DessinSvg svg={dessin} etiquette={`explorateur-${selection.rendu}`} />
           </div>
         )}
+        {enCorolle && <GrapheEnCorolle spec={spec} etat={etat} largeur={Math.min(largeur, LARGEUR_DE_LA_COROLLE_DANS_LA_PAGE)} description={descriptionDuGraphe(lecture)} passage={passage} actions={corolle} />}
         {portrait && <Portrait spec={portrait} admin={admin} lie={{ etat, changer: lire }} />}
       </div>
 

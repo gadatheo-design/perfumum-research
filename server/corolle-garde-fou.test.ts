@@ -1,0 +1,408 @@
+/**
+ * Lot X2 : la corolle dans Chromium, sur le site construit (server/test-support/site-autonome.ts,
+ * réseau sortant coupé). Données synthétiques, écrites dans la base de test le temps du fichier : une
+ * plante, six molécules, quatre articles de 1990 à 2020.
+ *
+ * Une fiche plante montre la corolle ; viser, garder, chercher, rejouer les années, le clavier, mettre
+ * au centre ; puis la même chose avec `prefers-reduced-motion`, et sur un téléphone.
+ *
+ * Préalables : `pnpm test:db:load`, `pnpm build:standalone`, Chromium. Lancé par `pnpm test:standalone`.
+ * `X2_CAPTURES=<dossier>` garde des captures d'écran.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
+import { withMysqlConnection } from "./db/mysqlPool";
+import { startStandaloneSite, type StandaloneSite } from "./test-support/site-autonome";
+import { REGLE_DE_LA_COROLLE } from "../shared/dessin/corolle";
+import { PHRASE_DES_MEMES_ARTICLES } from "../shared/dessin/corolleVue";
+
+const X2 = 9_819_000;
+const PLANTE = X2 + 1;
+const MOLECULES = [1, 2, 3, 4, 5, 6].map(i => X2 + 10 + i);
+const FICHES = [1, 2, 3, 4].map(i => X2 + 20 + i);
+const ANNEES = [1990, 2001, 2012, 2020];
+/** Les articles qui rapportent chaque molécule : la première en a quatre, la deuxième deux, la troisième un. */
+const ARTICLES_PAR_MOLECULE = [[0, 1, 2, 3], [1, 3], [2], [], [], []];
+const LOT = X2 + 30;
+const JETON = "x2gardefou";
+const CONTIENT = "contient:sortant:molécule";
+const cle = (n: number) => `${CONTIENT}|molécule:${MOLECULES[n]}`;
+
+let site: StandaloneSite | undefined;
+let navigateur: Browser | undefined;
+let adresses = 0;
+
+async function retirer() {
+  await withMysqlConnection(async c => {
+    await c.query("DELETE FROM litterature_liens WHERE lot_id = ?", [LOT]);
+    await c.query("DELETE FROM litterature_lots WHERE id = ?", [LOT]);
+    await c.query("DELETE FROM plant_molecules WHERE plant_id = ?", [PLANTE]);
+    await c.query("DELETE FROM bibliography_entries WHERE id IN (?)", [FICHES]);
+    await c.query("DELETE FROM molecules WHERE id IN (?)", [MOLECULES]);
+    await c.query("DELETE FROM plants WHERE id = ?", [PLANTE]);
+  });
+}
+
+/** Une ligne de la base de test recopiée sous un autre identifiant et un nom d'essai. */
+async function copier(table: "plants" | "molecules", id: number, reste: Record<string, string | null>) {
+  await withMysqlConnection(async c => {
+    await c.query(`CREATE TEMPORARY TABLE x2_copie AS SELECT * FROM ${table} ORDER BY id LIMIT 1`);
+    await c.query("UPDATE x2_copie SET ?", [{ id, ...reste }]);
+    await c.query(`INSERT INTO ${table} SELECT * FROM x2_copie`);
+    await c.query("DROP TEMPORARY TABLE x2_copie");
+  });
+}
+
+async function contexte(options: { largeur?: number; reduit?: boolean; tactile?: boolean } = {}): Promise<BrowserContext> {
+  const c = await navigateur!.newContext({
+    viewport: { width: options.largeur ?? 1280, height: 900 },
+    locale: "fr-FR",
+    reducedMotion: options.reduit ? "reduce" : "no-preference",
+    ...(options.tactile ? { hasTouch: true, isMobile: true } : {}),
+    ...(process.env.X2_CAPTURES ? { deviceScaleFactor: 2 } : {}),
+    extraHTTPHeaders: { "x-forwarded-for": `198.51.100.${100 + ++adresses}` },
+  });
+  await c.route("**/*", route => (new URL(route.request().url()).origin === site!.baseUrl || /^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort("blockedbyclient")));
+  return c;
+}
+
+// Le réseau du serveur est coupé : la fiche molécule dit que PubChem est injoignable (EXPECTED_ERRORS du garde-fou).
+const erreursDe = (page: Page) => {
+  const erreurs: string[] = [];
+  page.on("pageerror", e => erreurs.push(e.message));
+  page.on("console", m => m.type() === "error" && !/ERR_BLOCKED_BY_CLIENT|PubChem est injoignable/.test(m.text()) && erreurs.push(m.text()));
+  return erreurs;
+};
+const section = (page: Page) => page.locator("[data-explorateur]");
+const corolle = (page: Page) => section(page).locator('[data-dessin="explorateur-graphe"]');
+const vue = (page: Page) => section(page).locator("[data-graphe-en-corolle]");
+
+async function ouvrir(page: Page, adresse: string) {
+  await page.goto(`${site!.baseUrl}${adresse}`, { waitUntil: "domcontentloaded" });
+  await section(page).waitFor({ timeout: 20_000 });
+  await section(page).scrollIntoViewIfNeeded();
+  await section(page).locator("[data-comptes-de-l-explorateur]").waitFor({ timeout: 20_000 });
+  await corolle(page).locator("svg.corolle").waitFor({ timeout: 20_000 });
+}
+async function capture(page: Page, nom: string) {
+  if (!process.env.X2_CAPTURES) return;
+  await section(page).screenshot({ path: path.join(process.env.X2_CAPTURES, `${nom}.png`) });
+}
+/** Le document de la corolle au repos, sans la visée. */
+const documentAuRepos = (page: Page) => corolle(page).evaluate(el => el.innerHTML.replace(/<g data-visee="1">[\s\S]*?<\/g>(?=<g class="pied">)/, '<g data-visee="1"></g>'));
+
+beforeAll(async () => {
+  await retirer();
+  await copier("plants", PLANTE, { name: `AAA plante ${JETON}`, latin_name: `Aaa ${JETON}`, gbif_countries: null });
+  for (const [n, id] of MOLECULES.entries()) await copier("molecules", id, { name: `AAA molécule ${n + 1} ${JETON}` });
+  await withMysqlConnection(async c => {
+    for (const [n, id] of FICHES.entries())
+      await c.query("INSERT INTO bibliography_entries (id, entry_key, title, authors, year, journal) VALUES (?, ?, ?, 'Durand, A.', ?, 'Revue')", [id, `${JETON}-${n}`, `Article ${n + 1} ${JETON}`, ANNEES[n]]);
+    for (const m of MOLECULES) await c.query("INSERT INTO plant_molecules (plant_id, molecule_id, source, provenance) VALUES (?, ?, 'essai', 'B')", [PLANTE, m]);
+    await c.query("INSERT INTO litterature_lots (id, nature, etat) VALUES (?, 'garde-fou-x2', 'fini')", [LOT]);
+    for (const [n, articles] of ARTICLES_PAR_MOLECULE.entries())
+      for (const a of articles)
+        await c.query(
+          `INSERT INTO litterature_liens (entite_type, entite_id, entite_id2, bibliography_entry_id, methode, source, relation, statut, plant_id, molecule_id, lot_id)
+           VALUES ('couple', ?, ?, ?, 'A', 'LOTUS', 'rapporte la présence', 'automatique', ?, ?, ?)`,
+          [PLANTE, MOLECULES[n], FICHES[a], PLANTE, MOLECULES[n], LOT]
+        );
+  });
+  if (process.env.X2_CAPTURES) fs.mkdirSync(process.env.X2_CAPTURES, { recursive: true });
+  site = await startStandaloneSite();
+  navigateur = await chromium.launch();
+}, 120_000);
+
+afterAll(async () => {
+  await navigateur?.close();
+  await retirer();
+  await site?.stop();
+}, 60_000);
+
+/** Viser, garder, chercher, rejouer : le même chemin, mouvement allumé ou éteint. */
+async function leChemin(page: Page, mouvement: boolean) {
+  const v = vue(page);
+  expect(await v.getAttribute("data-mouvement")).toBe(mouvement ? "1" : "0");
+  expect(await corolle(page).locator("g[data-marque]").count()).toBe(6);
+  expect(await corolle(page).locator("svg").innerHTML()).toContain(REGLE_DE_LA_COROLLE.slice(0, 40));
+  const auRepos = await documentAuRepos(page);
+
+  // Viser : le bandeau, l'anneau, les articles allumés sur la ligne des années, les marques des mêmes articles.
+  await corolle(page).locator(`g[data-marque="${cle(0)}"]`).hover();
+  const bandeau = section(page).locator(`[data-marque-touchee="${cle(0)}"]`);
+  await bandeau.waitFor({ timeout: 10_000 });
+  expect(await bandeau.innerText()).toContain(`AAA molécule 1 ${JETON}`);
+  expect(await bandeau.locator("[data-articles-de-la-marque]").innerText()).toContain("4 articles, de 1990 à 2020");
+  expect(await bandeau.innerText()).toContain("Restés clairs : 2 autres objets rapportés par ces mêmes articles.");
+  expect(await bandeau.innerText()).toContain(PHRASE_DES_MEMES_ARTICLES);
+  expect(await bandeau.getAttribute("data-gardee")).toBeNull();
+  await expect.poll(() => corolle(page).locator(`g[data-visee] [data-marque-visee="${cle(0)}"]`).count()).toBe(1);
+  expect(await section(page).locator('[data-dessin="corolle-frise"] .temoin.allume').count()).toBe(4);
+  // Les marques sans article commun pâlissent ; celles des mêmes articles restent claires.
+  expect(await corolle(page).locator("g[data-marque].pale").count()).toBe(3);
+  expect(await corolle(page).locator(`g[data-marque="${cle(1)}"].pale`).count()).toBe(0);
+
+  // Garder : le clic n'ouvre plus le volet ; le bandeau reste, avec ses boutons.
+  await corolle(page).locator(`g[data-marque="${cle(0)}"]`).click();
+  await section(page).locator(`[data-marque-touchee="${cle(0)}"][data-gardee="1"]`).waitFor();
+  expect(await page.locator("[data-volet-des-liens]").count()).toBe(0);
+  await page.mouse.move(2, 2);
+  await section(page).locator(`[data-marque-touchee="${cle(0)}"][data-gardee="1"]`).waitFor();
+  expect(await bandeau.locator(`[data-mettre-au-centre="molécule:${MOLECULES[0]}"]`).count()).toBe(1);
+  expect(await bandeau.locator("[data-ouvrir-la-fiche]").count()).toBe(1);
+  expect(await bandeau.locator("[data-epingler-la-marque]").count()).toBe(1);
+  await expect.poll(() => corolle(page).locator(`g[data-visee] [data-marque-gardee="${cle(0)}"]`).count()).toBe(1);
+  await bandeau.locator("[data-d-ou-vient-ce-lien]").click();
+  const volet = page.locator('[data-volet-des-liens="pourquoi"]');
+  await volet.waitFor({ state: "visible", timeout: 15_000 });
+  await page.keyboard.press("Escape");
+  await expect.poll(() => volet.count()).toBe(0);
+  // Un second clic relâche.
+  await corolle(page).locator(`g[data-marque="${cle(0)}"]`).click();
+  await page.mouse.move(2, 2);
+  await expect.poll(() => section(page).locator("[data-marque-touchee]").count()).toBe(0);
+
+  // Un article, visé puis gardé sur la ligne des années : ses marques restent claires.
+  const article = section(page).locator(`[data-dessin="corolle-frise"] [data-temoin="${FICHES[2]}"]`);
+  await article.click();
+  await section(page).locator(`[data-article-touche="${FICHES[2]}"]`).waitFor();
+  expect(new URL(page.url()).pathname).toBe(`/plantes/${PLANTE}`);
+  expect(await section(page).locator(`[data-ouvrir-l-article="${FICHES[2]}"]`).count()).toBe(1);
+  await expect.poll(() => corolle(page).locator("g[data-visee] [data-reliee]").count()).toBe(2);
+  await article.click();
+  await page.mouse.move(2, 2);
+  await expect.poll(() => section(page).locator("[data-article-touche]").count()).toBe(0);
+
+  // Chercher : cerclées, comptées ; Entrée garde la plus attestée ; Échap vide le champ.
+  const champ = v.locator("[data-chercher-dans-la-figure]");
+  await champ.fill("MOLECULE 2");
+  await expect.poll(() => v.locator("[data-marques-trouvees]").getAttribute("data-marques-trouvees")).toBe("1");
+  await expect.poll(() => corolle(page).locator("g[data-visee] [data-cerclee]").count()).toBe(1);
+  expect(await corolle(page).locator("g[data-marque].pale").count()).toBe(5);
+  await champ.fill(JETON);
+  await expect.poll(() => v.locator("[data-marques-trouvees]").getAttribute("data-marques-trouvees")).toBe("6");
+  await champ.press("Enter");
+  await section(page).locator(`[data-marque-touchee="${cle(0)}"][data-gardee="1"]`).waitFor();
+  await champ.press("Escape");
+  expect(await champ.inputValue()).toBe("");
+  await section(page).locator("[data-relacher]").click();
+  await expect.poll(() => section(page).locator("[data-marque-touchee]").count()).toBe(0);
+  await expect.poll(() => documentAuRepos(page)).toBe(auRepos);
+
+  // Le curseur des années : avant le premier article, tout est au bord ; la phrase suit.
+  const curseur = v.locator("[data-curseur-des-annees]");
+  expect(await curseur.getAttribute("min")).toBe("1990");
+  expect(await curseur.getAttribute("max")).toBe("2021");
+  await curseur.fill("2001");
+  await expect.poll(() => v.locator("[data-ligne-des-annees]").getAttribute("data-ligne-des-annees")).toBe("2001");
+  expect(await v.locator("[data-phrase-des-annees]").innerText()).toContain("Jusqu'en 2001 : 2 articles, 2 objets rapportés sur 3.");
+  await expect.poll(() => corolle(page).locator("svg").innerHTML()).toContain("Lecture arrêtée à 2001");
+  await expect.poll(() => section(page).locator('[data-dessin="corolle-frise"] line.curseur-des-annees').count()).toBe(1);
+
+  // Rejouer les années : jamais tout seul ; à la fin, la lecture entière, et le document de la fonction pure.
+  expect(await v.getAttribute("data-rejoue")).toBe("0");
+  await curseur.fill("2021");
+  await expect.poll(() => documentAuRepos(page)).toBe(auRepos);
+  await v.locator("[data-rejouer-les-annees]").click();
+  expect(await v.getAttribute("data-rejoue")).toBe("1");
+  expect(await v.locator("[data-rejouer-les-annees]").innerText()).toContain("Pause");
+  await expect.poll(() => v.locator("[data-ligne-des-annees]").getAttribute("data-ligne-des-annees")).not.toBe("toutes");
+  await expect.poll(() => v.getAttribute("data-rejoue"), { timeout: 20_000 }).toBe("0");
+  expect(await v.locator("[data-ligne-des-annees]").getAttribute("data-ligne-des-annees")).toBe("toutes");
+  expect(await v.locator("[data-phrase-des-annees]").innerText()).toContain("Toutes les années : 4 articles, 3 objets rapportés.");
+  await expect.poll(() => documentAuRepos(page)).toBe(auRepos);
+}
+
+describe("lot X2 : la corolle sur une fiche plante", () => {
+  it("le rendu « Graphe » d'une plante est la corolle ; viser, garder, chercher, rejouer", async () => {
+    const c = await contexte();
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await ouvrir(page, `/plantes/${PLANTE}?rendu=graphe`);
+      await capture(page, "corolle");
+      // À 1 280 px, les noms sont en marge : le titre de la catégorie, puis ses six marques.
+      expect(await corolle(page).locator("text.nom-de-marge").count()).toBe(6);
+      expect(await corolle(page).locator("text.titre-de-secteur").first().textContent()).toMatch(/Molécules · 6/);
+      await leChemin(page, true);
+      // Le bouton « Mouvement » l'éteint, et le navigateur le retient.
+      await vue(page).locator("[data-mouvement-bouton]").click();
+      await expect.poll(() => vue(page).getAttribute("data-mouvement")).toBe("0");
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await corolle(page).locator("svg.corolle").waitFor({ timeout: 20_000 });
+      expect(await vue(page).getAttribute("data-mouvement")).toBe("0");
+      expect(await vue(page).locator("[data-mouvement-bouton]").getAttribute("aria-pressed")).toBe("false");
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 120_000);
+
+  it("la même chose avec prefers-reduced-motion : tout change d'un coup, rien de ce qui se lit ne manque", async () => {
+    const c = await contexte({ reduit: true });
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await ouvrir(page, `/plantes/${PLANTE}?rendu=graphe`);
+      expect(await vue(page).locator("[data-mouvement-bouton]").isDisabled()).toBe(true);
+      await leChemin(page, false);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 120_000);
+
+  it("un secteur s'ouvre et se referme ; exclure un sigle ne change l'angle d'aucune marque", async () => {
+    const c = await contexte();
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await ouvrir(page, `/plantes/${PLANTE}?rendu=graphe`);
+      const centre = async (n: number) => {
+        const [cx, cy] = await corolle(page).locator(`g[data-marque="${cle(n)}"] circle.marque`).evaluate(e => [Number(e.getAttribute("cx")), Number(e.getAttribute("cy"))]);
+        const [ox, oy] = await corolle(page).locator("g[data-centre] circle").evaluate(e => [Number(e.getAttribute("cx")), Number(e.getAttribute("cy"))]);
+        return { angle: Math.atan2(cx - ox, oy - cy), distance: Math.hypot(cx - ox, cy - oy) };
+      };
+      const avant = await centre(0);
+      // Le titre du secteur l'ouvre ; de nouveau, il se referme.
+      const titre = corolle(page).locator(`text.titre-de-secteur[data-secteur="${CONTIENT}"]`);
+      await titre.click();
+      await corolle(page).locator(`g[data-secteur="${CONTIENT}"][data-ouvert="1"]`).waitFor({ timeout: 10_000 });
+      // Pendant le mouvement, l'ancien décor s'efface encore : le titre d'arrivée est le dernier.
+      await titre.last().click();
+      await expect.poll(() => corolle(page).locator('g[data-secteur][data-ouvert="1"]').count()).toBe(0);
+      await expect.poll(async () => (await centre(0)).angle).toBeCloseTo(avant.angle, 3);
+      // Exclure les lignes L : la marque perd ses articles, recule au bord, et garde sa direction.
+      await section(page).locator("[data-commandes-de-l-explorateur] button", { hasText: "exclure du calcul les lignes L" }).click();
+      await expect.poll(async () => (await centre(0)).distance).toBeGreaterThan(avant.distance + 10);
+      expect((await centre(0)).angle).toBeCloseTo(avant.angle, 3);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 90_000);
+
+  it("au clavier seul : un seul arrêt, les flèches visent, Entrée garde, C met au centre ; le retour ramène à la corolle", async () => {
+    const c = await contexte();
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await ouvrir(page, `/plantes/${PLANTE}?rendu=graphe`);
+      const cadre = vue(page).locator("[data-cadre-de-la-corolle]");
+      expect(await cadre.getAttribute("role")).toBe("group");
+      expect(await cadre.getAttribute("tabindex")).toBe("0");
+      await cadre.focus();
+      await page.keyboard.press("ArrowRight");
+      // La plus attestée d'abord.
+      await section(page).locator(`[data-marque-touchee="${cle(0)}"]`).waitFor();
+      expect(await vue(page).locator("[data-annonce-de-la-corolle]").innerText()).toContain(`AAA molécule 1 ${JETON}`);
+      await page.keyboard.press("ArrowRight");
+      await section(page).locator(`[data-marque-touchee="${cle(1)}"]`).waitFor();
+      await page.keyboard.press("ArrowLeft");
+      await section(page).locator(`[data-marque-touchee="${cle(0)}"]`).waitFor();
+      await page.keyboard.press("Enter");
+      await section(page).locator(`[data-marque-touchee="${cle(0)}"][data-gardee="1"]`).waitFor();
+      await page.keyboard.press("Escape");
+      await expect.poll(() => section(page).locator('[data-gardee="1"]').count()).toBe(0);
+      await capture(page, "corolle-clavier");
+      // C : mettre au centre. Le départ se joue, puis la page est celle de la molécule.
+      await page.keyboard.press("c");
+      await page.waitForURL(`**/molecules/${MOLECULES[0]}**`, { timeout: 20_000 });
+      await section(page).locator("[data-comptes-de-l-explorateur]").waitFor({ timeout: 20_000 });
+      // La molécule a la plante pour marque, et la corolle pour dessin.
+      await corolle(page).locator("svg.corolle").waitFor({ timeout: 20_000 });
+      await expect.poll(() => corolle(page).locator(`g[data-marque$="plante:${PLANTE}"]`).count()).toBe(1);
+      await page.goBack();
+      await page.waitForURL(`**/plantes/${PLANTE}**`);
+      await corolle(page).locator("svg.corolle").waitFor({ timeout: 20_000 });
+      await expect.poll(() => corolle(page).locator("g[data-marque]").count()).toBe(6);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 120_000);
+
+  it("en plein écran, « Mettre au centre » joue le départ puis l'arrivée, et le document final est celui de la corolle", async () => {
+    const c = await contexte();
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await ouvrir(page, `/explorer?centre=plante:${PLANTE}&rendu=graphe`);
+      await corolle(page).locator(`g[data-marque="${cle(1)}"]`).click();
+      await section(page).locator(`[data-mettre-au-centre="molécule:${MOLECULES[1]}"]`).click();
+      // Le départ : les deux cœurs se croisent dans la couche de visée.
+      await corolle(page).locator('g[data-visee] [data-nouveau-coeur="1"]').waitFor({ timeout: 5_000 });
+      await page.waitForURL(`**/explorer?centre=mol%C3%A9cule:${MOLECULES[1]}**`, { timeout: 20_000 });
+      await expect.poll(() => page.locator(`[data-explorateur="molécule:${MOLECULES[1]}"]`).count()).toBe(1);
+      await corolle(page).locator(`g[data-marque$="plante:${PLANTE}"]`).waitFor({ timeout: 20_000 });
+      // Après l'arrivée, plus rien ne bouge : aucune marque à demi effacée, aucun fantôme.
+      await expect.poll(() => corolle(page).locator("svg g.marques g[data-marque][opacity]").count(), { timeout: 10_000 }).toBe(0);
+      expect(await corolle(page).locator(`g[data-centre="molécule:${MOLECULES[1]}"]`).count()).toBe(1);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 120_000);
+
+  it("sur un téléphone : pas de nom en marge, des boutons de catégorie, un toucher garde la marque la plus proche, la page ne défile pas de côté", async () => {
+    const c = await contexte({ largeur: 390, tactile: true });
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await ouvrir(page, `/plantes/${PLANTE}?rendu=graphe`);
+      await capture(page, "corolle-telephone");
+      expect(await corolle(page).locator("text.nom-de-marge").count()).toBe(0);
+      const bouton = vue(page).locator(`[data-boutons-de-categorie] [data-ouvrir-le-secteur="${CONTIENT}"]`);
+      expect(await bouton.innerText()).toMatch(/1 · Molécules · 6/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      // Un toucher à quelques pixels d'une marque la garde.
+      await corolle(page).locator(`g[data-marque="${cle(0)}"]`).scrollIntoViewIfNeeded();
+      const boite = (await corolle(page).locator(`g[data-marque="${cle(0)}"] circle.marque`).boundingBox())!;
+      await page.touchscreen.tap(boite.x + boite.width / 2 + 14, boite.y + boite.height / 2 + 14);
+      await section(page).locator('[data-marque-touchee][data-gardee="1"]').waitFor({ timeout: 10_000 });
+      await section(page).locator("[data-relacher]").tap();
+      await bouton.tap();
+      await corolle(page).locator(`g[data-secteur="${CONTIENT}"][data-ouvert="1"]`).waitFor({ timeout: 10_000 });
+      expect(await bouton.getAttribute("aria-pressed")).toBe("true");
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 90_000);
+
+  it("un article garde les anneaux, et leur trait part du bord intérieur de l'anneau", async () => {
+    const c = await contexte();
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await page.goto(`${site!.baseUrl}/articles/${FICHES[0]}?rendu=graphe`, { waitUntil: "domcontentloaded" });
+      await section(page).locator('[data-dessin="explorateur-graphe"] svg').waitFor({ timeout: 20_000 });
+      expect(await section(page).locator('[data-dessin="explorateur-graphe"] svg.corolle').count()).toBe(0);
+      expect(await section(page).locator("[data-graphe-en-corolle]").count()).toBe(0);
+      expect(await section(page).locator('[data-dessin="explorateur-graphe"] [data-marque]').count()).toBeGreaterThan(0);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 60_000);
+
+  it("la page « Lire une figure » dit la corolle, le plein et le creux, et les trois mouvements", async () => {
+    const c = await contexte();
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await page.goto(`${site!.baseUrl}/lire-une-figure`, { waitUntil: "domcontentloaded" });
+      const p = page.locator('[data-page="lire-une-figure"]');
+      await p.locator('[data-section="corolle"] svg.corolle.figure').waitFor({ timeout: 20_000 });
+      expect(await p.locator('[data-section="corolle"]').innerText()).toContain(REGLE_DE_LA_COROLLE);
+      expect(await p.locator("[data-regles-de-la-corolle] li").count()).toBeGreaterThanOrEqual(8);
+      expect(await p.locator("[data-plein-et-creux] [data-contour]").count()).toBe(8);
+      expect(await p.locator('[data-section="mouvement"]').innerText()).toMatch(/Processus[\s\S]*Continuité[\s\S]*Décor/);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 60_000);
+});

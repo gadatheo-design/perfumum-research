@@ -248,12 +248,17 @@ describe("lot X1 : l'explorateur sur une fiche plante", () => {
     }
   }, 60_000);
 
-  it("une marque du graphe ouvre « Pourquoi ce lien ? », Échap le ferme", async () => {
+  // Lot X2 : dans la corolle, un clic garde la marque ; « D'où vient ce lien ? » est un bouton du bandeau.
+  it("une marque du graphe se garde, « D'où vient ce lien ? » ouvre « Pourquoi ce lien ? », Échap le ferme", async () => {
     const page = await visiteur!.newPage();
     const erreurs = erreursDe(page);
     try {
       await ouvrir(page, `/plantes/${PLANTE}?rendu=graphe`);
-      await section(page).locator(`[data-dessin="explorateur-graphe"] [data-marque="${CONTIENT}|molécule:${MOLECULES[0]}"]`).dispatchEvent("click");
+      const cle = `${CONTIENT}|molécule:${MOLECULES[0]}`;
+      await section(page).locator(`[data-dessin="explorateur-graphe"] [data-marque="${cle}"]`).dispatchEvent("click");
+      await section(page).locator(`[data-marque-touchee="${cle}"][data-gardee="1"]`).waitFor({ timeout: 15_000 });
+      expect(await page.locator('[data-volet-des-liens="pourquoi"]').count()).toBe(0);
+      await section(page).locator("[data-d-ou-vient-ce-lien]").click();
       const volet = page.locator('[data-volet-des-liens="pourquoi"]');
       await volet.waitFor({ state: "visible", timeout: 15_000 });
       await page.keyboard.press("Escape");
