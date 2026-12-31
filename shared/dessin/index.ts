@@ -15,3 +15,5 @@ export * from "./assembler";
 export * from "./relations";
 export * from "./graphe";
 export { echapper, empreinteCourte, dateDInstantane } from "./svg";
+export * from "./corolle";
+export * from "./corolleVue";

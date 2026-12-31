@@ -317,6 +317,24 @@ export function lireRelations(spec: SpecRelations, etat: EtatDeLecture): Lecture
 }
 
 /**
+ * Lot X2, la ligne des années : la lecture de `etat` où les témoins parus après `annee`, ou sans
+ * année, sont exclus en plus. `null` : toutes les années, la lecture entière. Une fonction pure :
+ * l'état, son historique et l'empreinte affichée ne changent pas ; rien n'entre dans l'adresse.
+ */
+export function lectureJusquEn(spec: SpecRelations, etat: EtatDeLecture, annee: number | null): LectureDesRelations {
+  if (annee === null) return lireRelations(spec, etat);
+  const apres = spec.temoins.filter(t => t.annee === null || t.annee > annee).map(t => t.id);
+  return lireRelations(spec, { ...etat, exclus: { ...etat.exclus, temoins: trier([...etat.exclus.temoins, ...apres]) } });
+}
+
+/** La première et la dernière année des témoins d'une spécification ; null sans témoin daté. */
+export function etendueDesAnnees(spec: SpecRelations): { debut: number; fin: number; sansDate: number } | null {
+  const annees = spec.temoins.map(t => t.annee).filter((a): a is number => a !== null);
+  if (!annees.length) return null;
+  return { debut: Math.min(...annees), fin: Math.max(...annees), sansDate: spec.temoins.length - annees.length };
+}
+
+/**
  * L'empreinte d'une lecture : par couronne, les marques qui ont un appui et leur nombre de témoins ;
  * puis les témoins actifs. Masquer ne la change pas : aucun compte ne change.
  */
