@@ -31,7 +31,7 @@ export default function EchelleAbsorbe() {
                 </div>
                 <div>
                   <h1 className="text-5xl md:text-6xl font-bold tracking-tight">
-                    Échelle ABSORBE
+                    Sept registres olfactifs
                   </h1>
                   <p className="text-xl text-muted-foreground mt-2">
                     Système de classification olfactive en 7 catégories
@@ -39,6 +39,11 @@ export default function EchelleAbsorbe() {
                 </div>
               </div>
               
+              <p className="mb-6 text-muted-foreground" data-ancien-nom>
+                Cette page s'appelait « Échelle ABSORBE ». L'
+                <Link href="/methodologie/echelle-absorbe-8-axes" className="underline hover:text-foreground">échelle ABSORBE a huit axes</Link>.
+              </p>
+
               <div className="flex flex-wrap gap-2 mb-6">
                 <Badge variant="secondary">Méthodologie</Badge>
                 <Badge variant="outline">7 catégories</Badge>
@@ -48,7 +53,7 @@ export default function EchelleAbsorbe() {
               <Card className="bg-blue-50/50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800">
                 <CardContent className="pt-6">
                   <p className="text-lg leading-relaxed">
-                    L'<strong>échelle ABSORBE</strong> est un système de classification olfactive développé dans le cadre du projet <strong>PERFUMUM</strong>. Elle permet d'évaluer et de cartographier les profils olfactifs selon <strong>7 dimensions fondamentales</strong>, créant ainsi un langage commun pour décrire et comparer les matières premières, les accords et les compositions.
+                    Les <strong>sept registres olfactifs</strong> sont un système de classification développé dans le cadre du projet <strong>PERFUMUM</strong>. Ils permettent d'évaluer et de cartographier les profils olfactifs selon <strong>7 dimensions fondamentales</strong>, créant ainsi un langage commun pour décrire et comparer les matières premières, les accords et les compositions.
                   </p>
                 </CardContent>
               </Card>
@@ -69,7 +74,7 @@ export default function EchelleAbsorbe() {
                 </CardHeader>
                 <CardContent className="space-y-4 text-muted-foreground">
                   <p>
-                    L'échelle <strong>ABSORBE</strong> est née d'un besoin de <strong>structurer la perception olfactive</strong> au-delà des classifications traditionnelles (notes de tête/cœur/fond, familles olfactives). Elle s'inspire de plusieurs approches :
+                    L'échelle des <strong>sept registres</strong> est née d'un besoin de <strong>structurer la perception olfactive</strong> au-delà des classifications traditionnelles (notes de tête/cœur/fond, familles olfactives). Elle s'inspire de plusieurs approches :
                   </p>
                   <ul className="list-disc list-inside space-y-2 ml-4">
                     <li><strong>La roue des arômes</strong> (vin, café, bière) : approche sensorielle et descriptive</li>
@@ -77,7 +82,7 @@ export default function EchelleAbsorbe() {
                     <li><strong>La phénoménologie de l'odeur</strong> (Merleau-Ponty, Bachelard) : dimension expérientielle et atmosphérique</li>
                   </ul>
                   <p>
-                    Le nom <strong>ABSORBE</strong> est un acronyme qui désigne les 7 catégories fondamentales :
+                    Leurs initiales forment le mot <strong>ABSORBE</strong>.
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 my-6">
                     <div className="p-3 bg-background rounded-lg border">
@@ -116,7 +121,7 @@ export default function EchelleAbsorbe() {
           <div className="container">
             <div className="max-w-3xl mx-auto space-y-8">
               <div className="text-center mb-12">
-                <h2 className="text-3xl font-bold mb-4">Les 7 Catégories ABSORBE</h2>
+                <h2 className="text-3xl font-bold mb-4">Les 7 Catégories</h2>
                 <p className="text-muted-foreground text-lg">
                   Chaque catégorie représente une dimension olfactive fondamentale, avec ses molécules prototypiques et ses caractéristiques sensorielles.
                 </p>
@@ -497,40 +502,40 @@ export default function EchelleAbsorbe() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Target className="h-5 w-5 text-blue-600" />
-                    Utilisation de l'Échelle ABSORBE
+                    Utilisation des sept registres
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4 text-muted-foreground">
                   <p>
-                    L'échelle <strong>ABSORBE</strong> peut être utilisée de plusieurs manières dans le cadre de <strong>PERFUMUM</strong> :
+                    L'échelle des <strong>sept registres</strong> peut être utilisée de plusieurs manières dans le cadre de <strong>PERFUMUM</strong> :
                   </p>
                   
                   <div className="space-y-4">
                     <div className="p-4 bg-background rounded-lg border">
                       <h4 className="font-semibold text-foreground mb-2">1. Évaluation des matières premières</h4>
                       <p className="text-sm">
-                        Chaque matière première (huile essentielle, absolu, molécule synthétique) peut être évaluée selon les 7 catégories ABSORBE, créant ainsi un <strong>profil radar unique</strong>. Cela permet de comparer les matières premières entre elles et d'identifier des <strong>synergies olfactives</strong>.
+                        Chaque matière première (huile essentielle, absolu, molécule synthétique) peut être évaluée selon les 7 catégories, créant ainsi un <strong>profil radar unique</strong>. Cela permet de comparer les matières premières entre elles et d'identifier des <strong>synergies olfactives</strong>.
                       </p>
                     </div>
 
                     <div className="p-4 bg-background rounded-lg border">
                       <h4 className="font-semibold text-foreground mb-2">2. Création d'accords</h4>
                       <p className="text-sm">
-                        En combinant plusieurs matières premières, on peut créer des <strong>accords</strong> dont le profil ABSORBE est la moyenne pondérée des profils individuels. Cela permet de <strong>prédire</strong> le profil olfactif d'un accord avant de le réaliser physiquement.
+                        En combinant plusieurs matières premières, on peut créer des <strong>accords</strong> dont le profil est la moyenne pondérée des profils individuels. Cela permet de <strong>prédire</strong> le profil olfactif d'un accord avant de le réaliser physiquement.
                       </p>
                     </div>
 
                     <div className="p-4 bg-background rounded-lg border">
                       <h4 className="font-semibold text-foreground mb-2">3. Analyse des prototypes</h4>
                       <p className="text-sm">
-                        Les prototypes <strong>C1, C2, C3, C4</strong> peuvent être analysés selon l'échelle ABSORBE, révélant leurs <strong>dominantes olfactives</strong> et leurs <strong>équilibres internes</strong>. Cela permet de comprendre leur <strong>structure</strong> et d'identifier des pistes d'amélioration.
+                        Les prototypes <strong>C1, C2, C3, C4</strong> peuvent être analysés selon les sept registres, révélant leurs <strong>dominantes olfactives</strong> et leurs <strong>équilibres internes</strong>. Cela permet de comprendre leur <strong>structure</strong> et d'identifier des pistes d'amélioration.
                       </p>
                     </div>
 
                     <div className="p-4 bg-background rounded-lg border">
                       <h4 className="font-semibold text-foreground mb-2">4. Recherche de synergies</h4>
                       <p className="text-sm">
-                        En comparant les profils ABSORBE de différentes matières premières, on peut identifier des <strong>complémentarités</strong> (profils opposés qui s'équilibrent) ou des <strong>renforcements</strong> (profils similaires qui s'amplifient).
+                        En comparant les profils de différentes matières premières, on peut identifier des <strong>complémentarités</strong> (profils opposés qui s'équilibrent) ou des <strong>renforcements</strong> (profils similaires qui s'amplifient).
                       </p>
                     </div>
                   </div>
@@ -546,7 +551,7 @@ export default function EchelleAbsorbe() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <p className="text-muted-foreground mb-4">
-                    Pour évaluer une matière première selon l'échelle ABSORBE, utilisez la grille suivante pour chaque catégorie :
+                    Pour évaluer une matière première selon les sept registres, utilisez la grille suivante pour chaque catégorie :
                   </p>
                   
                   <div className="overflow-x-auto">

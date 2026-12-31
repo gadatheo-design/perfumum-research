@@ -106,7 +106,7 @@ export default function SourcingCannabis() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         <Breadcrumbs customItems={[
           { label: "Accueil", path: "/" },
-          { label: "Sourcing", path: "/admin/sourcing/reseau" },
+          { label: "Sourcing", path: "/admin/sourcing" },
           { label: "Cannabis" },
         ]} />
 

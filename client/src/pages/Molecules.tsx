@@ -38,6 +38,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { masseMolaire, valeurSansSource } from "@shared/valeursRenseignees";
 
 /** Cartes demandées au serveur à chaque fois (lot P) ; « Afficher les suivantes » en ajoute autant. */
 const PAGE_SIZE = 48;
@@ -998,39 +999,33 @@ export default function Molecules() {
                           
                           {/* Key Properties */}
                           <div className="flex-1 grid grid-cols-2 gap-2 text-xs">
-                            {molecule.molecularWeight && (
-                              <div className="flex items-center gap-1.5 text-muted-foreground">
-                                <Beaker className="h-3.5 w-3.5 shrink-0" />
-                                <TruncatableBody
-                                  text={`${molecule.molecularWeight} g/mol`}
-                                  maxLines={1}
-                                  expandable={false}
-                                  className="text-xs"
-                                />
-                              </div>
-                            )}
-                            {molecule.volatility && (
-                              <div className="flex items-center gap-1.5 text-muted-foreground">
-                                <Droplets className="h-3.5 w-3.5 shrink-0" />
-                                <TruncatableBody
-                                  text={molecule.volatility}
-                                  maxLines={1}
-                                  expandable={false}
-                                  className="text-xs"
-                                />
-                              </div>
-                            )}
-                            {molecule.intensity !== null && molecule.intensity !== undefined && (
-                              <div className="flex items-center gap-1.5 text-muted-foreground">
-                                <Zap className="h-3.5 w-3.5 shrink-0" />
-                                <TruncatableBody
-                                  text={`Intensité ${molecule.intensity > 10 ? Math.round(molecule.intensity / 10) : molecule.intensity}/10`}
-                                  maxLines={1}
-                                  expandable={false}
-                                  className="text-xs"
-                                />
-                              </div>
-                            )}
+                            <div className="flex items-center gap-1.5 text-muted-foreground">
+                              <Beaker className="h-3.5 w-3.5 shrink-0" />
+                              <TruncatableBody
+                                text={`Masse : ${masseMolaire(molecule.molecularWeight)}`}
+                                maxLines={1}
+                                expandable={false}
+                                className="text-xs"
+                              />
+                            </div>
+                            <div className="flex items-center gap-1.5 text-muted-foreground">
+                              <Droplets className="h-3.5 w-3.5 shrink-0" />
+                              <TruncatableBody
+                                text={`Volatilité : ${valeurSansSource(molecule.volatility)}`}
+                                maxLines={1}
+                                expandable={false}
+                                className="text-xs"
+                              />
+                            </div>
+                            <div className="flex items-center gap-1.5 text-muted-foreground">
+                              <Zap className="h-3.5 w-3.5 shrink-0" />
+                              <TruncatableBody
+                                text={`Intensité : ${valeurSansSource(molecule.intensity)}`}
+                                maxLines={1}
+                                expandable={false}
+                                className="text-xs"
+                              />
+                            </div>
                             {molecule.boilingPoint && (
                               <div className="flex items-center gap-1.5 text-muted-foreground">
                                 <FlaskConical className="h-3.5 w-3.5 shrink-0" />

@@ -82,10 +82,10 @@ const ou = (fautives: typeof lignes, dire: (ligne: (typeof lignes)[number]) => s
   fautives.map(ligne => `ligne ${ligne.ligne} : ${dire(ligne)}`);
 
 describe("docs/plan-du-site.tsv : les règles du tableur", () => {
-  // 481 lignes au lot E ; le lot L (11.12) ajoute /admin/bibliographie/pilote, le lot L2 (11.12) les cinq pages des sources de Ted, puis la liste des fiches créées par l'import ; le lot L3 (12.12) les trois pages des liens de littérature (méthode A en masse, file, contrôle) ; le lot R1 (21.12) la page d'un article, /articles/:id ; le lot R4 (24.12) « Lire une figure », /lire-une-figure ; le lot S1 (24.12) les énoncés du projet, /enonces, et la fiche d'un énoncé, /enonces/:id ; le lot M1 (29.12) les mots de l'odeur, /mots, et la fiche d'un mot, /mots/:cle.
-  it("499 lignes, neuf colonnes", () => {
+  // 481 lignes au lot E ; le lot L (11.12) ajoute /admin/bibliographie/pilote, le lot L2 (11.12) les cinq pages des sources de Ted, puis la liste des fiches créées par l'import ; le lot L3 (12.12) les trois pages des liens de littérature (méthode A en masse, file, contrôle) ; le lot R1 (21.12) la page d'un article, /articles/:id ; le lot R4 (24.12) « Lire une figure », /lire-une-figure ; le lot S1 (24.12) les énoncés du projet, /enonces, et la fiche d'un énoncé, /enonces/:id ; le lot M1 (29.12) les mots de l'odeur, /mots, et la fiche d'un mot, /mots/:cle ; le lot D2a (30.12) sept adresses sous /admin (six pages de sourcing, « Gestion du projet ») que leurs lignes ne donnaient qu'en adresse canonique, et qui redirigent à leur tour.
+  it("506 lignes, neuf colonnes", () => {
     expect(plan.entete).toEqual([...COLONNES]);
-    expect(lignes.length).toBe(499);
+    expect(lignes.length).toBe(506);
     expect(plan.largeurs.filter(largeur => largeur !== COLONNES.length)).toEqual([]);
   });
 
@@ -119,8 +119,8 @@ describe("docs/plan-du-site.tsv : les règles du tableur", () => {
     expect(ou(lignes.filter(ligne => ligne.titre.trim() === ""))).toEqual([]);
   });
 
-  it("37 lignes attendent une décision", () => {
-    expect(lignes.filter(ligne => ligne.aTrancher === "oui").length).toBe(37);
+  it("36 lignes attendent une décision", () => {
+    expect(lignes.filter(ligne => ligne.aTrancher === "oui").length).toBe(36);
   });
 
   it("« admin » si et seulement si l'adresse canonique commence par /admin", () => {
@@ -128,12 +128,12 @@ describe("docs/plan-du-site.tsv : les règles du tableur", () => {
     expect(ou(lignes.filter(ligne => (ligne.rubrique === RUBRIQUE_ADMIN) !== sousAdmin(ligne.adresseCanonique)))).toEqual([]);
   });
 
-  it("dix entrées de menu au plus par rubrique : 67 au menu public, 10 au menu d'administration", () => {
+  it("dix entrées de menu au plus par rubrique : 67 au menu public, 9 au menu d'administration", () => {
     const auMenu = (rubrique: string) => lignes.filter(ligne => ligne.sort === "menu" && ligne.rubrique === rubrique).length;
     const comptes = Object.fromEntries([...RUBRIQUES_PUBLIQUES, RUBRIQUE_ADMIN].map(rubrique => [rubrique, auMenu(rubrique)]));
     expect(Object.entries(comptes).filter(([, compte]) => compte < 1 || compte > 10)).toEqual([]);
     expect(RUBRIQUES_PUBLIQUES.reduce((somme, rubrique) => somme + (comptes[rubrique] ?? 0), 0)).toBe(67);
-    expect(comptes[RUBRIQUE_ADMIN]).toBe(10);
+    expect(comptes[RUBRIQUE_ADMIN]).toBe(9);
   });
 
   it("les adresses canoniques des pages gardées sont uniques", () => {
@@ -171,9 +171,9 @@ describe("docs/plan-du-site.tsv : les règles du tableur", () => {
     expect(ou(differentes)).toEqual([]);
   });
 
-  it("84 redirections et un retrait ; neuf redirections ouvrent un onglet", () => {
+  it("84 redirections et vingt retraits ; neuf redirections ouvrent un onglet", () => {
     expect(lignes.filter(ligne => ligne.sort === "rediriger").length).toBe(84);
-    expect(lignes.filter(ligne => ligne.sort === "retirer").length).toBe(1);
+    expect(lignes.filter(ligne => ligne.sort === "retirer").length).toBe(20);
     const onglets = redirigees.map(ligne => ongletDe(ligne.remarque)).filter((onglet): onglet is string => onglet !== undefined);
     expect(onglets.sort()).toEqual(["accords", "bio-lab", "formules", "glaciaire", "mossi", "petrichor", "terroirs", "varietes", "volcanique"]);
   });
@@ -264,7 +264,7 @@ describe("le code, ligne par ligne, contre le plan", () => {
     expect(attendue.erreurs).toEqual([]);
     const fichier = path.join(root, TABLE_PATH);
     expect(fs.existsSync(fichier) ? fs.readFileSync(fichier, "utf8") : "(fichier absent)").toBe(attendue.texte);
-    // Les 84 lignes « rediriger » et la ligne « retirer » y sont toutes.
+    // Les 84 lignes « rediriger » et les vingt lignes « retirer » y sont toutes.
     const dansLaTable = new Set([...table.fixes, ...table.aParametre].map(entree => entree.de));
     expect(ou(redirigees.filter(ligne => !dansLaTable.has(ligne.route)))).toEqual([]);
   });

@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Loader2, Search, RotateCcw, Zap, ZapOff } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { NON_RENSEIGNE, masseMolaire } from "@shared/valeursRenseignees";
 
 // Déclarer les types TypeScript pour WebSerial
 declare global {
@@ -253,8 +254,8 @@ export default function VisualisationGCMS() {
           p.text(`Famille: ${peak.family}`, panelX + 10, panelY + 90);
           p.text(`Odeur: ${peak.odor}`, panelX + 10, panelY + 105);
           p.text(`Note: ${peak.note}`, panelX + 10, panelY + 120);
-          p.text(`MW: ${peak.mw} g/mol`, panelX + 10, panelY + 135);
-          p.text(`BP: ${peak.bp}°C`, panelX + 10, panelY + 150);
+          p.text(`MW: ${masseMolaire(peak.mw)}`, panelX + 10, panelY + 135);
+          p.text(`BP: ${peak.bp === null || peak.bp === undefined ? NON_RENSEIGNE : `${peak.bp}°C`}`, panelX + 10, panelY + 150);
         };
 
         const getColorByFamily = (family: string) => {

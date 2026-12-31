@@ -57,7 +57,7 @@ export const visualizationsRouter = router({
   // Distribution des propriétés moléculaires
   getMolecularPropertyDistribution: publicProcedure
     .input(z.object({
-      property: z.enum(['molecularWeight', 'boilingPoint', 'logP', 'complexity', 'intensity']),
+      property: z.enum(['molecularWeight', 'boilingPoint', 'logP', 'complexity']),
     }))
     .query(async ({ input }) => {
       const molecules = await db.getAllMolecules();
@@ -94,8 +94,8 @@ export const visualizationsRouter = router({
   // Corrélation entre deux propriétés
   getPropertyCorrelation: publicProcedure
     .input(z.object({
-      propertyX: z.enum(['molecularWeight', 'boilingPoint', 'logP', 'complexity', 'intensity', 'volatility']),
-      propertyY: z.enum(['molecularWeight', 'boilingPoint', 'logP', 'complexity', 'intensity', 'volatility']),
+      propertyX: z.enum(['molecularWeight', 'boilingPoint', 'logP', 'complexity']),
+      propertyY: z.enum(['molecularWeight', 'boilingPoint', 'logP', 'complexity']),
     }))
     .query(async ({ input }) => {
       const molecules = await db.getAllMolecules();
@@ -137,43 +137,34 @@ export const visualizationsRouter = router({
     
     const statsByClass: Record<string, {
       count: number;
-      avgMolecularWeight: number;
-      avgBoilingPoint: number;
-      avgLogP: number;
+      avgMolecularWeight: number | null;
+      avgBoilingPoint: number | null;
+      avgLogP: number | null;
       families: string[];
     }> = {};
     
+    // Lot D2a : la moyenne se fait sur les valeurs renseignées ; sans aucune valeur, pas de moyenne.
+    const valeurs: Record<string, { masses: number[]; ebullitions: number[]; logP: number[] }> = {};
+    const moyenne = (v: number[]) => (v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null);
+
     for (const m of molecules) {
       const chemClass = m.chemicalClass || 'other';
-      
-      if (!statsByClass[chemClass]) {
-        statsByClass[chemClass] = {
-          count: 0,
-          avgMolecularWeight: 0,
-          avgBoilingPoint: 0,
-          avgLogP: 0,
-          families: [],
-        };
-      }
-      
+      statsByClass[chemClass] ??= { count: 0, avgMolecularWeight: null, avgBoilingPoint: null, avgLogP: null, families: [] };
+      valeurs[chemClass] ??= { masses: [], ebullitions: [], logP: [] };
+
       statsByClass[chemClass].count++;
-      if (m.molecularWeight) statsByClass[chemClass].avgMolecularWeight += m.molecularWeight;
-      if (m.boilingPoint) statsByClass[chemClass].avgBoilingPoint += m.boilingPoint;
-      if (m.logP) statsByClass[chemClass].avgLogP += m.logP;
-      if (m.family && !statsByClass[chemClass].families.includes(m.family)) {
-        statsByClass[chemClass].families.push(m.family);
-      }
+      if (m.molecularWeight) valeurs[chemClass].masses.push(m.molecularWeight);
+      if (m.boilingPoint !== null) valeurs[chemClass].ebullitions.push(m.boilingPoint);
+      if (m.logP !== null) valeurs[chemClass].logP.push(m.logP);
+      if (m.family && !statsByClass[chemClass].families.includes(m.family)) statsByClass[chemClass].families.push(m.family);
     }
-    
-    // Calculer les moyennes
-    for (const chemClass of Object.keys(statsByClass)) {
-      const stats = statsByClass[chemClass];
-      const count = stats.count;
-      stats.avgMolecularWeight = Math.round(stats.avgMolecularWeight / count);
-      stats.avgBoilingPoint = Math.round(stats.avgBoilingPoint / count);
-      stats.avgLogP = Math.round(stats.avgLogP / count);
+
+    for (const [chemClass, v] of Object.entries(valeurs)) {
+      statsByClass[chemClass].avgMolecularWeight = moyenne(v.masses);
+      statsByClass[chemClass].avgBoilingPoint = moyenne(v.ebullitions);
+      statsByClass[chemClass].avgLogP = moyenne(v.logP);
     }
-    
+
     return statsByClass;
   }),
 });

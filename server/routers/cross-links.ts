@@ -14,7 +14,7 @@ export const crossLinksRouter = router({
       return db.getRecettesByMolecule(input);
     }),
   
-  // Récupérer les molécules similaires (même famille chimique ou profil olfactif proche)
+  // Les molécules de la même classe chimique (lot D2a)
   getSimilarMolecules: publicProcedure
     .input(z.object({
       moleculeId: z.number(),

@@ -32,11 +32,4 @@ export const extendedSuppliersRouter = router({
       if (input.category === 'botanique') return all.filter((s: Record<string,unknown>) => String(s.supplierId ?? '').startsWith('BOTA'));
       return all;
     }),
-  getByCountry: adminProcedure
-    .input(z.object({ country: z.string() }))
-    .query(async ({ input }) => {
-      const all = await getAllExtendedSuppliers();
-      return all.filter((s: Record<string,unknown>) => s.country === input.country);
-    }),
 })
-

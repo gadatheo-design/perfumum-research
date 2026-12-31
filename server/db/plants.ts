@@ -391,12 +391,6 @@ export async function updatePlant(id: number, data: Partial<InsertPlant>) {
   return await getPlantById(id);
 }
 
-export async function deletePlant(id: number) {
-  const db = await getDb();
-  if (!db) throw new Error('Database not initialized');
-  await db.delete(plants).where(eq(plants.id, id));
-}
-
 
 // ====================================================================
 // RELATIONS: TerpProfiles <-> Plants

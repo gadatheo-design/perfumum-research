@@ -90,15 +90,15 @@ const dimensions = [
     bgColor: "bg-purple-100 dark:bg-purple-900/30",
     textColor: "text-purple-600 dark:text-purple-400",
     borderColor: "border-purple-500/30",
-    description: "Évaluation sensorielle selon les 7 axes ABSORBE (Atmosphérique, Brut, Solaire, Organique, Résineux, Balsamique, Épicé). Création de profils olfactifs détaillés pour chaque site étudié.",
+    description: "Évaluation sensorielle selon les sept registres olfactifs (Atmosphérique, Brut, Solaire, Organique, Résineux, Balsamique, Épicé). Création de profils olfactifs détaillés pour chaque site étudié.",
     protocol: [
       "Acclimatation olfactive de 5 minutes sur site",
-      "Évaluation des 7 axes sur échelle 0-10",
+      "Évaluation des sept registres sur échelle 0-10",
       "Description libre des impressions sensorielles",
       "Identification des notes dominantes et secondaires",
       "Comparaison avec références olfactives connues"
     ],
-    equipment: ["Fiches d'évaluation ABSORBE", "Références olfactives", "Chronomètre", "Carnet de terrain"],
+    equipment: ["Fiches d'évaluation des sept registres", "Références olfactives", "Chronomètre", "Carnet de terrain"],
     molecules: ["Toutes familles chimiques"],
     tips: "Éviter le café et les parfums avant l'évaluation. Prévoir des pauses olfactives régulières pour éviter la fatigue sensorielle."
   },
@@ -186,7 +186,7 @@ const dimensions = [
     description: "Rédaction de notes de terrain, descriptions sensorielles et analyses critiques. Documentation écrite des impressions, hypothèses et découvertes tout au long du processus de recherche.",
     protocol: [
       "Description libre des premières impressions",
-      "Notation structurée selon grille ABSORBE",
+      "Notation structurée selon la grille des sept registres",
       "Hypothèses sur les sources olfactives",
       "Comparaisons avec expériences précédentes",
       "Questions et pistes de recherche"
@@ -197,7 +197,7 @@ const dimensions = [
   }
 ];
 
-// Échelle ABSORBE (7 axes)
+// Les sept registres olfactifs (à ne pas confondre avec l'échelle ABSORBE, huit axes : shared/absorbe.ts)
 const absorbeAxes = [
   { id: "A", name: "Atmosphérique", description: "Aérien, éthéré, diffus, spatial", color: "sky", examples: ["Encens", "Calone", "Aldéhydes", "Iso E Super"] },
   { id: "B", name: "Brut", description: "Minéral, pierreux, métallique, sec", color: "stone", examples: ["Géosmine", "Vétiver", "Cuir", "Encre"] },
@@ -379,9 +379,15 @@ export default function MethodeAbsorbe() {
                   <Download className="w-4 h-4" />
                   Exporter en PDF
                 </Button>
-                <Link href="/methodologie/echelle-absorbe">
+                <Link href="/methodologie/sept-registres">
                   <Button variant="outline" className="gap-2">
                     <BookOpen className="w-4 h-4" />
+                    Sept registres olfactifs
+                  </Button>
+                </Link>
+                <Link href="/methodologie/echelle-absorbe-8-axes">
+                  <Button variant="outline" className="gap-2">
+                    <Scale className="w-4 h-4" />
                     Échelle ABSORBE
                   </Button>
                 </Link>
@@ -397,7 +403,7 @@ export default function MethodeAbsorbe() {
               <TabsList className="grid w-full max-w-2xl mx-auto grid-cols-4">
                 <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
                 <TabsTrigger value="dimensions">7 Dimensions</TabsTrigger>
-                <TabsTrigger value="scale">Échelle</TabsTrigger>
+                <TabsTrigger value="scale">7 Registres</TabsTrigger>
                 <TabsTrigger value="protocols">Protocoles</TabsTrigger>
               </TabsList>
 
@@ -605,17 +611,19 @@ export default function MethodeAbsorbe() {
                 </div>
               </TabsContent>
 
-              {/* Échelle ABSORBE */}
+              {/* Les sept registres olfactifs */}
               <TabsContent value="scale" className="mt-8">
                 <div className="max-w-4xl mx-auto space-y-8">
                   <Card className="border-border/50">
                     <CardHeader>
                       <CardTitle className="flex items-center gap-2">
                         <Scale className="w-5 h-5 text-primary" />
-                        Échelle ABSORBE
+                        Sept registres olfactifs
                       </CardTitle>
                       <CardDescription>
-                        Système de classification olfactive en 7 axes (0-10)
+                        Système de classification olfactive en 7 catégories (0-10). Voir{" "}
+                        <Link href="/methodologie/sept-registres" className="underline hover:text-foreground">la page des sept registres</Link> et{" "}
+                        <Link href="/methodologie/echelle-absorbe-8-axes" className="underline hover:text-foreground">l'échelle ABSORBE, qui a huit axes</Link>.
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -823,11 +831,11 @@ export default function MethodeAbsorbe() {
                     <div className="text-sm text-muted-foreground">Explorer les captations documentées</div>
                   </div>
                 </Link>
-                <Link href="/methodologie/echelle-absorbe">
+                <Link href="/methodologie/sept-registres">
                   <div className="block p-4 bg-background rounded-lg border border-border/50 hover:border-primary/50 transition-colors cursor-pointer">
                     <div className="font-medium flex items-center gap-2">
                       <ArrowRight className="w-4 h-4 text-primary" />
-                      Échelle ABSORBE
+                      Sept registres olfactifs
                     </div>
                     <div className="text-sm text-muted-foreground">Classification olfactive détaillée</div>
                   </div>

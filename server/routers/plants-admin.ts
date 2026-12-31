@@ -2,8 +2,8 @@
  * plants-admin.ts — Rapport 18
  * Procédures admin pour les plantes :
  *   - getFullById        : données complètes d'une plante
- *   - getDeletionImpact  : compte les relations avant suppression
- *   - delete             : suppression sécurisée en cascade
+ *   - getDeletionImpact  : tout ce qui désigne la fiche (lot D2a)
+ *   - delete             : refuse tant que la fiche est citée ; sinon archive, puis retire
  *   - updateFields       : mise à jour manuelle de n'importe quel champ
  *   - enrichFromGBIF     : enrichissement via l'API GBIF (family, genus, species, gbif_id, conservation_status…)
  *   - enrichFromWikidata : enrichissement via SPARQL Wikidata (wikidata_qid, family, genus, conservation_status…)
@@ -15,6 +15,8 @@ import { publicProcedure, protectedProcedure, router, adminProcedure } from "../
 import { TRPCError } from "@trpc/server";
 import mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
+import { lireCitations, supprimerFiche } from "../db/citationsFiche";
+import { invalidatePlantCache } from "../cache";
 
 // ── Connexion DB ──────────────────────────────────────────────────────────────
 async function getConn() {
@@ -133,67 +135,15 @@ export const plantsAdminRouter = router({
   // ── getDeletionImpact ────────────────────────────────────────────────────
   getDeletionImpact: adminProcedure
     .input(z.object({ id: z.number().int() }))
-    .query(async ({ input }) => {
-      const conn = await getConn();
-      try {
-        const [[molecules]] = await conn.query<mysql.RowDataPacket[]>(
-          "SELECT COUNT(*) as cnt FROM plant_molecules WHERE plant_id = ?", [input.id]
-        );
-        const [[varieties]] = await conn.query<mysql.RowDataPacket[]>(
-          "SELECT COUNT(*) as cnt FROM plant_varieties WHERE plant_id = ?", [input.id]
-        );
-        const [[terroirs]] = await conn.query<mysql.RowDataPacket[]>(
-          "SELECT COUNT(*) as cnt FROM plant_terroirs WHERE plant_id = ?", [input.id]
-        );
-        const [[analyses]] = await conn.query<mysql.RowDataPacket[]>(
-          "SELECT COUNT(*) as cnt FROM plant_analyses WHERE plant_id = ?", [input.id]
-        );
-        const [[samples]] = await conn.query<mysql.RowDataPacket[]>(
-          "SELECT COUNT(*) as cnt FROM plant_samples WHERE plant_id = ?", [input.id]
-        );
-        return {
-          moleculeCount: Number(molecules.cnt),
-          varietyCount: Number(varieties.cnt),
-          terroirCount: Number(terroirs.cnt),
-          analysisCount: Number(analyses.cnt),
-          sampleCount: Number(samples.cnt),
-        };
-      } finally {
-        await conn.end();
-      }
-    }),
+    .query(({ input }) => lireCitations("plants", input.id)),
 
-  // ── delete ───────────────────────────────────────────────────────────────
+  // ── delete : refuse tant que la fiche est citée ; sinon archive, puis retire (lot D2a) ──
   delete: adminProcedure
     .input(z.object({ id: z.number().int() }))
-    .mutation(async ({ input }) => {
-      const conn = await getConn();
-      try {
-        const [rows] = await conn.query<mysql.RowDataPacket[]>(
-          "SELECT id, name FROM plants WHERE id = ?", [input.id]
-        );
-        if (!rows[0]) throw new TRPCError({ code: "NOT_FOUND", message: "Plante introuvable" });
-        const name = rows[0].name as string;
-
-        // Supprimer les relations (snake_case plant_id)
-        const relTables = [
-          "plant_molecules", "plant_varieties", "plant_terroirs",
-          "plant_analyses", "plant_samples", "plant_geographic_zones",
-          "plant_extractions", "plant_perfumes", "plant_contributions",
-          "genomic_plant_links", "ghost_variety_plant_links",
-          "molecule_plant_sources", "raw_material_plants", "terp_profile_plants",
-        ];
-        for (const tbl of relTables) {
-          try {
-            await conn.query(`DELETE FROM ${tbl} WHERE plant_id = ?`, [input.id]);
-          } catch { /* ignore si la table n'a pas de FK plant_id */ }
-        }
-
-        await conn.query("DELETE FROM plants WHERE id = ?", [input.id]);
-        return { success: true, id: input.id, name };
-      } finally {
-        await conn.end();
-      }
+    .mutation(async ({ input, ctx }) => {
+      const r = await supprimerFiche("plants", input.id, ctx.user?.id ?? null);
+      invalidatePlantCache(input.id);
+      return r;
     }),
 
   // ── updateFields ─────────────────────────────────────────────────────────

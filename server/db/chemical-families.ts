@@ -113,8 +113,9 @@ export async function getMoleculesByChemicalFamilyId(familyId: number) {
       olfactiveProfile: molecules.olfactiveProfile,
       molecularWeight: molecules.molecularWeight,
       boilingPoint: molecules.boilingPoint,
-      volatility: molecules.volatility,
-      intensity: molecules.intensity,
+      // Lot D2a : aucune source ne porte ces deux valeurs.
+      volatility: sql<number | null>`NULL`,
+      intensity: sql<number | null>`NULL`,
       radarIntensity: molecules.radarIntensity,
       radarFreshness: molecules.radarFreshness,
       radarWarmth: molecules.radarWarmth,

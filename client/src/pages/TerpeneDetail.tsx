@@ -14,6 +14,7 @@ import { RadarChart } from "@/components/RadarChart";
 import { DynamicBreadcrumb } from "@/components/DynamicBreadcrumb";
 import { DetailSidebar, getTerpeneQuickLinks } from "@/components/DetailSidebar";
 import { NotesEditor } from "@/components/NotesEditor";
+import { masseMolaire, valeurSansSource } from "@shared/valeursRenseignees";
 
 // Mapping terpène -> image botanique
 const TERPENE_IMAGES: Record<string, string> = {
@@ -207,7 +208,7 @@ export default function TerpeneDetail() {
                   {molecule.olfactiveProfile && (
                     <div>
                       <p className="text-sm text-muted-foreground">Intensité</p>
-                      <p>{molecule.intensity ? `${molecule.intensity}/100` : "Non spécifiée"}</p>
+                      <p>{valeurSansSource(molecule.intensity)}</p>
                     </div>
                   )}
                 </CardContent>
@@ -444,7 +445,7 @@ export default function TerpeneDetail() {
           },
           {
             label: "Poids moléculaire",
-            value: molecule?.molecularWeight ? `${molecule.molecularWeight} g/mol` : "N/A",
+            value: masseMolaire(molecule?.molecularWeight),
           },
         ]}
         className="hidden lg:block"

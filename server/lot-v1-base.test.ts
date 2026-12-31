@@ -97,6 +97,26 @@ describe("l'écriture", () => {
     expect(a.valeurs).toMatchObject({ cle: "zorbalage", note: null });
     expect(await q("SELECT * FROM glossary ORDER BY id")).toEqual(avant);
   });
+  it("lot D2a : la colonne facultative « categorie_voulue » range par thème ; rejoué, le fichier ne change que la catégorie, avec archive", async () => {
+    await q("DELETE FROM archive_valeurs WHERE origine LIKE 'vocabulaire-V1%'");
+    const avecTheme = (theme: string) => {
+      const texte = fichier(DECISIONS).trimEnd().split("\n");
+      return texte.map((l, i) => `${l}\t${i === 0 ? "categorie_voulue" : l.startsWith(`glossary:${G.mirvane}\t`) ? theme : ""}`).join("\n") + "\n";
+    };
+    const avant = await q("SELECT * FROM concepts ORDER BY id");
+    expect(avant.map(c => c.categorie).sort()).toEqual(["concept", "général", "technique"]);
+    const r = await jouer(avecTheme("Peau et corps"));
+    expect(r).toMatchObject({ erreurs: [], concepts: { crees: 0, modifies: 1 }, libelles: { poses: 0, retires: 0 }, liens: { poses: 0, retires: 0 }, changements: 1 });
+    const apres = await q("SELECT * FROM concepts ORDER BY id");
+    expect(apres.map(({ categorie, updated_at, ...c }) => c)).toEqual(avant.map(({ categorie, updated_at, ...c }) => c));
+    expect(apres.map(c => c.categorie).sort()).toEqual(["Peau et corps", "général", "technique"]);
+    expect((await q("SELECT valeurs FROM archive_valeurs WHERE origine = 'vocabulaire-V1'")).map(a => a.valeurs.categorie)).toEqual(["concept"]);
+    expect((await api().glossary.concepts()).find((c: any) => c.cle === "mirvane").categorie).toBe("Peau et corps");
+    expect((await jouer(avecTheme("Peau et corps"))).changements).toBe(0);
+    expect((await jouer(avecTheme("x".repeat(101)))).erreurs.join()).toMatch(/categorie_voulue/);
+    // Sans la colonne, la catégorie de la ligne gardée revient.
+    expect((await jouer(fichier(DECISIONS))).changements).toBe(1);
+  });
   it("une ligne d'origine changée depuis la liste refuse le fichier", async () => {
     await q("UPDATE glossary SET definition = 'Changée.' WHERE id = ?", [G.mirvane]);
     expect((await jouer(fichier(DECISIONS))).erreurs.join()).toMatch(/a changé/);

@@ -97,7 +97,7 @@ export function NotificationBell() {
       case 'validation_required':
         return '/admin/validation';
       case 'classification_milestone':
-        return '/admin/ai-classification';
+        return '/admin';
       default:
         return null;
     }

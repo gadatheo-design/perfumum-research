@@ -260,7 +260,7 @@ import { getPlantVarietyById } from './plants';
 import { ENV } from '../_core/env';
 import { expandSearchQuery, getSynonyms, normalizeSearchTerm, categorizeOlfactiveTerm, getDictionaryStats } from '../../shared/olfactiveSynonyms';
 import { expandWithScientificNames, getScientificDictionaryStats } from '../../shared/botanicalLatinNames';
-import { PROVENANCE_DE_L_ECRITURE, type Provenance } from "../../shared/provenance";
+import type { Provenance } from "../../shared/provenance";
 
 
 // ====================================================================
@@ -415,90 +415,6 @@ export async function getRecettesWithoutMoleculesByGamme(gamme: 'volcanique' | '
   
   return recettesWithoutMolecules;
 }
-
-// Récupérer les molécules par profil olfactif pour une gamme
-export async function getMoleculesForGamme(gamme: 'volcanique' | 'glaciaire' | 'biolab' | 'petrichor'): Promise<Molecule[]> {
-  const db = await getDb();
-  if (!db) return [];
-  
-  // Mots-clés par gamme
-  const keywords: Record<string, string[]> = {
-    volcanique: ['fumé', 'boisé', 'torréfié', 'grillé', 'cuir', 'goudron', 'brûlé', 'caramel'],
-    glaciaire: ['frais', 'marin', 'ozone', 'menthe', 'agrume', 'citron', 'pin', 'conifère'],
-    biolab: ['herbacé', 'terreux', 'houblon', 'épicé', 'poivre', 'boisé', 'lavande', 'floral'],
-    petrichor: ['terre', 'pluie', 'minéral', 'racine', 'ambre', 'cèdre', 'mousse', 'humide'],
-  };
-  
-  const gammeKeywords = keywords[gamme] || [];
-  if (gammeKeywords.length === 0) return [];
-  
-  // Construire les conditions LIKE pour chaque mot-clé
-  const allMolecules = await db.select().from(molecules);
-  
-  return allMolecules.filter(mol => {
-    const profile = (mol.olfactiveProfile || '').toLowerCase();
-    const name = mol.name.toLowerCase();
-    return gammeKeywords.some(kw => profile.includes(kw) || name.includes(kw));
-  });
-}
-
-// Enrichir automatiquement les associations pour une gamme
-export async function enrichGammeAssociations(gamme: 'volcanique' | 'glaciaire' | 'biolab' | 'petrichor'): Promise<{
-  recettesProcessed: number;
-  associationsCreated: number;
-  moleculesUsed: string[];
-}> {
-  const db = await getDb();
-  if (!db) return { recettesProcessed: 0, associationsCreated: 0, moleculesUsed: [] };
-  
-  // Récupérer les recettes sans associations
-  const recettesToEnrich = await getRecettesWithoutMoleculesByGamme(gamme);
-  
-  // Récupérer les molécules appropriées pour cette gamme
-  const gammeMolecules = await getMoleculesForGamme(gamme);
-  
-  if (gammeMolecules.length === 0) {
-    console.log(`Aucune molécule trouvée pour la gamme ${gamme}`);
-    return { recettesProcessed: 0, associationsCreated: 0, moleculesUsed: [] };
-  }
-  
-  let associationsCreated = 0;
-  const moleculesUsed = new Set<string>();
-  
-  for (const recette of recettesToEnrich) {
-    // Sélectionner 3-5 molécules aléatoires pour cette recette
-    const shuffled = [...gammeMolecules].sort(() => Math.random() - 0.5);
-    const numMolecules = Math.min(shuffled.length, 3 + Math.floor(Math.random() * 3));
-    
-    for (let i = 0; i < numMolecules; i++) {
-      const mol = shuffled[i];
-      // Lot N4 : plus de proportion tirée au hasard (15-45 %) : la dose reste non documentée.
-      const proportion = null;
-      
-      const success = await insertMoleculeRecetteAssociation(
-        recette.id,
-        mol.id,
-        proportion,
-        // Lot N4b : des molécules tirées de la gamme, une proposition.
-        PROVENANCE_DE_L_ECRITURE.proposition,
-        `Association ${gamme} auto-générée`
-      );
-      
-      if (success) {
-        associationsCreated++;
-        moleculesUsed.add(mol.name);
-      }
-    }
-  }
-  
-  return {
-    recettesProcessed: recettesToEnrich.length,
-    associationsCreated,
-    moleculesUsed: Array.from(moleculesUsed),
-  };
-}
-
-
 
 // ====================================================================
 // SYNERGIES MOLÉCULAIRES (molecule_synergies)

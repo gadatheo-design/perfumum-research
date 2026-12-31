@@ -592,17 +592,6 @@ export const moleculesRouter = router({
       return { total: Number(row.total), missingIupac: Number(row.missingIupac), missingOlfactive: Number(row.missingOlfactive), missingTherapeutic: Number(row.missingTherapeutic), missingFamily: Number(row.missingFamily) };
     }),
 
-    getForBatchEnrich: adminProcedure.input(z.object({ filter: z.enum(["missingIupac","missingOlfactive","missingTherapeutic","missingFamily","all"]), limit: z.number().min(1).max(50).default(10), offset: z.number().min(0).default(0) })).query(async ({ input }) => {
-      const db2 = await db.getDb();
-      let where = '1=1';
-      if (input.filter === 'missingIupac') where = "(iupac_name IS NULL OR iupac_name = '')";
-      if (input.filter === 'missingOlfactive') where = "(olfactiveProfile IS NULL OR olfactiveProfile = '')";
-      if (input.filter === 'missingTherapeutic') where = "(therapeuticProperties IS NULL OR therapeuticProperties = '')";
-      if (input.filter === 'missingFamily') where = "(family IS NULL OR family = '')";
-      const [rows] = await (db2 as unknown as { execute: (q: unknown) => Promise<[Record<string, unknown>[], unknown]> }).execute(`SELECT id, name, formula, family, iupac_name, cas_number, olfactiveProfile, therapeuticProperties FROM molecules WHERE ${where} ORDER BY name LIMIT ${input.limit} OFFSET ${input.offset}`);
-      return rows as Record<string, unknown>[];
-    }),
-
     // Synergies moléculaires : co-occurrences dans les recettes PERFUMUM
     getSynergies: publicProcedure
       .input(z.object({

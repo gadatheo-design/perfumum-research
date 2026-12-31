@@ -38,12 +38,12 @@ export async function colonnesDe(conn, table) {
 }
 
 /** Archive la ligne `id` de `table` (toutes ses colonnes) ; une ligne et une seule, sinon arrêt. */
-export async function archiverLigne(conn, table, id, raison) {
+export async function archiverLigne(conn, table, id, raison, origine = ORIGINE_N3) {
   const colonnes = await colonnesDe(conn, table);
   const valeurs = `JSON_OBJECT(${colonnes.map(c => `'${c.replace(/'/g, "''")}', ${q(c)}`).join(", ")})`;
   const [r] = await conn.query(
     `INSERT INTO archive_valeurs (table_nom, ligne_id, ligne_cle, valeurs, raison, origine) SELECT ?, id, NULL, ${valeurs}, ?, ? FROM ${q(table)} WHERE id = ?`,
-    [table, String(raison).slice(0, 255), ORIGINE_N3, id]
+    [table, String(raison).slice(0, 255), origine, id]
   );
   if (r.affectedRows !== 1) throw new Error(`${table} ${id} : ${r.affectedRows} lignes archivées pour une ; arrêt.`);
 }
@@ -52,11 +52,11 @@ export async function archiverLigne(conn, table, id, raison) {
  * Écrit des champs d'une ligne, dans une transaction : archive, puis UPDATE conditionné aux
  * valeurs lues (`avant`). `apres` : { colonne: valeur } (null pour vider).
  */
-export async function ecrireChamps(conn, table, id, avant, apres, raison) {
+export async function ecrireChamps(conn, table, id, avant, apres, raison, origine = ORIGINE_N3) {
   const cols = Object.keys(apres);
   if (!cols.length) return;
   await enTransaction(conn, async c => {
-    await archiverLigne(c, table, id, raison);
+    await archiverLigne(c, table, id, raison, origine);
     const [r] = await c.query(
       `UPDATE ${q(table)} SET ${cols.map(x => `${q(x)} = ?`).join(", ")} WHERE id = ? AND ${cols.map(x => `${q(x)} <=> ?`).join(" AND ")}`,
       [...cols.map(x => apres[x]), id, ...cols.map(x => avant[x] ?? null)]

@@ -399,9 +399,9 @@ export function Timeline() {
                 <div className="font-medium">Méthode ABSORBE</div>
                 <div className="text-sm text-muted-foreground">Comprendre la méthodologie</div>
               </a>
-              <a href="/admin/gestion" className="block p-4 bg-background rounded-lg border hover:border-blue-500/50 transition-colors">
-                <div className="font-medium">Gestion</div>
-                <div className="text-sm text-muted-foreground">Dashboard de gestion du projet</div>
+              <a href="/admin/services" className="block p-4 bg-background rounded-lg border hover:border-blue-500/50 transition-colors">
+                <div className="font-medium">État des services</div>
+                <div className="text-sm text-muted-foreground">Services et cache du site</div>
               </a>
             </div>
           </motion.div>

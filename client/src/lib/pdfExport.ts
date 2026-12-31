@@ -1,3 +1,4 @@
+import { AXES_ABSORBE } from "@shared/absorbe";
 import jsPDF from "jspdf";
 
 export type MethodologyType = "absorbe" | "pyrolyse" | "gcms";
@@ -86,7 +87,7 @@ export function exportMethodologyPDF(type: MethodologyType) {
       {
         title: "3. ODEUR — Évaluation Sensorielle",
         content: [
-          "Échelle ABSORBE 8 axes: Terreux, Humide, Minéral, Végétal, Fumé, Ambré, Froid, Fantôme.",
+          `Échelle ABSORBE, ${AXES_ABSORBE.length} axes : ${AXES_ABSORBE.map(a => a.nom).join(", ")}.`,
           "Notation 0-10 pour chaque axe.",
           "Identification molécules-clés perçues (géosmine, pinène, vétiver...).",
           "Notes de dégustation libres (comparaisons, évocations, temporalité)."

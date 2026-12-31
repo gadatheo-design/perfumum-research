@@ -119,10 +119,7 @@ const AdminChemicalFamilyLinking = React.lazy(() => import('./pages/AdminChemica
 const ChemicalFamilyGraph = lazy(() => import("./pages/ChemicalFamilyGraph"));
 const EditeurFormulation = React.lazy(() => import('./pages/outils/EditeurFormulation'));
 const AdminOrphanMolecules = React.lazy(() => import('./pages/AdminOrphanMolecules'));
-const AdminAIClassification = lazy(() => import("./pages/AdminAIClassification"));
-const AIClassificationBatch = lazy(() => import("./pages/AIClassificationBatch"));
 const NichePlantMoleculeLinking = React.lazy(() => import('./pages/NichePlantMoleculeLinking'));
-const ClassificationReviewQueue = lazy(() => import("./pages/ClassificationReviewQueue"));
 const AdminNotifications = React.lazy(() => import('./pages/AdminNotifications'));
 const AdminCompletude = React.lazy(() => import('./pages/AdminCompletude'));
 const ReseauLiaisons = React.lazy(() => import('./pages/ReseauLiaisons'));
@@ -135,8 +132,6 @@ const AdminPlantMolecules = React.lazy(() => import('./pages/admin/AdminPlantMol
 const AdminSynergies = React.lazy(() => import('./pages/admin/AdminSynergies'));
 const CigarilloMoleculeLinking = React.lazy(() => import('./pages/admin/CigarilloMoleculeLinking'));
 const PubChemBatch = React.lazy(() => import('./pages/admin/PubChemBatch'));
-const AIBatchEnrich = React.lazy(() => import('./pages/admin/AIBatchEnrich'));
-const AIBatchEnrichMolecules = React.lazy(() => import('./pages/admin/AIBatchEnrichMolecules'));
 const ChEBIBatch = React.lazy(() => import('./pages/admin/ChEBIBatch'));
 const GoodScentsImport = React.lazy(() => import('./pages/admin/GoodScentsImport'));
 const PubChemIupacBatch = React.lazy(() => import('./pages/admin/PubChemIupacBatch'));
@@ -194,12 +189,6 @@ const GammeRaretes = React.lazy(() => import('./pages/GammeRaretes'));
 const ColombieLine = React.lazy(() => import('@/pages/ColombieLine'));
 const CorpusBurkinaFaso = React.lazy(() => import('@/pages/CorpusBurkinaFaso'));
 const RecetteColombie = React.lazy(() => import('@/pages/RecetteColombie'));
-const SourcingColombie = React.lazy(() => import('@/pages/SourcingColombie'));
-const Sourcing = React.lazy(() => import('@/pages/Sourcing'));
-const SourcingFrance = React.lazy(() => import('@/pages/SourcingFrance'));
-const SourcingInde = React.lazy(() => import('@/pages/SourcingInde'));
-const SourcingMadagascar = React.lazy(() => import('@/pages/SourcingMadagascar'));
-const SourcingNorthAmerica = React.lazy(() => import('@/pages/SourcingNorthAmerica'));
 const SourcingTabac = React.lazy(() => import('@/pages/SourcingTabac'));
 const SourcingCannabis = React.lazy(() => import('@/pages/SourcingCannabis'));
 const SourcingHub = React.lazy(() => import('@/pages/SourcingHub'));
@@ -356,7 +345,6 @@ const AxesRecherche = React.lazy(() => import('./pages/AxesRecherche'));
 const AxeRechercheDetail = lazy(() => import("./pages/AxeRechercheDetail"));
 const ReseauAxes = lazy(() => import("./pages/ReseauAxes"));
 const RelationsGraph = lazy(() => import("./pages/RelationsGraph"));
-const GestionPage = React.lazy(() => import('./pages/GestionPage'));
 const LeafEconomies = React.lazy(() => import('./pages/LeafEconomies'));
 const LeafEconomyDetail = React.lazy(() => import('./pages/LeafEconomyDetail'));
 const LeafEconomyForm = React.lazy(() => import('./pages/LeafEconomyForm'));
@@ -612,13 +600,8 @@ function Router() {
       <Route path="/admin/liaisons" component={LinkingDashboard} />
       <Route path="/admin/validation" component={AdminValidation} />
       <Route path="/admin/orphan-molecules" component={AdminOrphanMolecules} />
-      <Route path="/admin/ai-classification" component={AdminAIClassification} />
-      <Route path="/admin/ai-classification-batch" component={AIClassificationBatch} />
-      <Route path="/admin/ai-batch-enrich" component={AIBatchEnrich} />
-      <Route path="/admin/ai-batch-enrich-molecules" component={AIBatchEnrichMolecules} />
           <Route path="/admin/pubchem-iupac-batch" component={PubChemIupacBatch} />
       <Route path="/admin/niche-plant-linking" component={NichePlantMoleculeLinking} />
-      <Route path="/admin/classification-review" component={ClassificationReviewQueue} />
       <Route path="/admin/notifications" component={AdminNotifications} />
       <Route path="/admin/completude" component={AdminCompletude} />
       <LazyRouteRaw path="/reseau-liaisons" component={ReseauLiaisons} />
@@ -798,12 +781,6 @@ function Router() {
       <LazyRoute path="/gammes/colombie" component={ColombieLine} />
       <LazyRoute path="/corpus-burkina" component={CorpusBurkinaFaso} />
       <Route path="/gammes/colombie/recette/:id">{() => <WithLayout><RecetteColombie /></WithLayout>}</Route>
-      <LazyRoute path="/admin/sourcing/reseau" component={Sourcing} />
-      <LazyRoute path="/admin/sourcing/colombie" component={SourcingColombie} />
-      <LazyRoute path="/admin/sourcing/france" component={SourcingFrance} />
-      <LazyRoute path="/admin/sourcing/inde" component={SourcingInde} />
-      <LazyRoute path="/admin/sourcing/madagascar" component={SourcingMadagascar} />
-      <LazyRoute path="/admin/sourcing/amerique-du-nord" component={SourcingNorthAmerica} />
       <LazyRoute path="/admin/sourcing/tabac" component={SourcingTabac} />
       <Route path="/admin/sourcing/cannabis">{() => <WithLayout><SourcingCannabis /></WithLayout>}</Route>
       <LazyRoute path="/admin/sourcing" component={SourcingHub} />
@@ -940,7 +917,7 @@ function Router() {
       <Route path="/outils/generateur-formules">{() => <WithLayout><GenerateurFormules /></WithLayout>}</Route> */}
       <LazyRouteRaw path="/outils/generateur-formules" component={GenerateurFormules} />
       <Route path="/outils/historique-formules">{() => <WithLayout><HistoriqueFormules /></WithLayout>}</Route>
-      <Route path="/methodologie/echelle-absorbe">{() => <EchelleAbsorbe />}</Route>
+      <Route path="/methodologie/sept-registres">{() => <EchelleAbsorbe />}</Route>
       <Route path="/methodologie/pyrolyse">{() => <Pyrolyse />}</Route>
       <Route path="/methodologie/gc-ms">{() => <GCMS />}</Route>
       
@@ -1018,7 +995,6 @@ function Router() {
         )}
       </Route>
       <LazyRouteRaw path="/reseau-axes" component={ReseauAxes} />{/* Lot E : porte son en-tête (voir /molecules) */}
-      <LazyRouteRaw path="/admin/gestion" component={GestionPage} />
       <Route path="/collaborations">{() => <WithLayout><Collaborations /></WithLayout>}</Route>
       <LazyRouteRaw path="/archives" component={Archives} />
       <LazyRoute path="/patrimoine-menace" component={PatrimoineMenace} />

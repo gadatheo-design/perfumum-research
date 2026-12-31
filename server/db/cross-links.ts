@@ -3,6 +3,7 @@
  * Module: Cross Links
  */
 import { getDb } from "./core";
+import { ordreNaturel } from "./ordreNaturel";
 import { eq, and, or, desc, asc, sql, like, inArray, isNull, isNotNull, count, SQL, between, ne, gt, lt, gte, lte, notInArray, exists } from "drizzle-orm";
 import * as schema from "../../drizzle/schema";
 
@@ -42,53 +43,22 @@ export async function getRecettesByMolecule(moleculeId: number) {
 }
 
 /**
- * Récupère les molécules similaires (même famille chimique ou profil olfactif proche)
+ * Les molécules de la même classe chimique (lot D2a). La volatilité et l'intensité ne comptent plus :
+ * elles n'ont pas de source. Sans classe, ou sous « other » qui n'en est pas une, la liste est vide.
  */
 export async function getSimilarMoleculesByProfile(moleculeId: number, limit: number = 5) {
   const db = await getDb();
   if (!db) return [];
-  
-  // Récupérer la molécule de référence
-  const refMolecule = await db.select().from(molecules).where(eq(molecules.id, moleculeId)).limit(1);
-  if (!refMolecule[0]) return [];
-  
-  const ref = refMolecule[0];
-  
-  // Récupérer toutes les autres molécules
-  const allMolecules = await db.select().from(molecules).where(sql`${molecules.id} != ${moleculeId}`);
-  
-  // Calculer un score de similarité basé sur plusieurs critères
-  const scored = allMolecules.map(m => {
-    let score = 0;
-    
-    // Bonus si même famille olfactive
-    if ((ref as Record<string, unknown>).olfactiveFamily && (m as Record<string, unknown>).olfactiveFamily === (ref as Record<string, unknown>).olfactiveFamily) {
-      score += 40;
-    }
-    
-    // Bonus si même classe chimique
-    if (ref.chemicalClass && m.chemicalClass === ref.chemicalClass) {
-      score += 30;
-    }
-    
-    // Bonus si volatilité similaire
-    if (ref.volatility && m.volatility === ref.volatility) {
-      score += 20;
-    }
-    
-    // Bonus si intensité similaire (±1)
-    if (ref.intensity && m.intensity && Math.abs(ref.intensity - m.intensity) <= 1) {
-      score += 10;
-    }
-    
-    return { ...m, similarityScore: score };
-  });
-  
-  // Trier par score décroissant et limiter
-  return scored
-    .filter(m => m.similarityScore > 0)
-    .sort((a, b) => b.similarityScore - a.similarityScore)
-    .slice(0, limit);
+
+  const [ref] = await db.select({ chemicalClass: molecules.chemicalClass }).from(molecules).where(eq(molecules.id, moleculeId)).limit(1);
+  if (!ref?.chemicalClass || ref.chemicalClass === "other") return [];
+
+  return await db
+    .select()
+    .from(molecules)
+    .where(and(eq(molecules.chemicalClass, ref.chemicalClass), ne(molecules.id, moleculeId)))
+    .orderBy(ordreNaturel(molecules.name), asc(molecules.id))
+    .limit(limit);
 }
 
 /**

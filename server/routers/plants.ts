@@ -9,7 +9,8 @@ import { rattachementsDeLaPlante } from "../db/rattachements";
 import { TRPCError } from "@trpc/server";
 import * as db from "../db";
 import { sql } from "drizzle-orm";
-import { withCache, CACHE_KEYS, CACHE_TTL } from "../cache";
+import { withCache, CACHE_KEYS, CACHE_TTL, invalidatePlantCache } from "../cache";
+import { supprimerFiche } from "../db/citationsFiche";
 import { molecules, plants } from "../../drizzle/schema";
 import {
   getPlantCatalogueFacets,
@@ -274,8 +275,10 @@ export const plantsRouter = router({
       }),
     delete: adminProcedure
       .input(z.number())
-      .mutation(async ({ input }) => {
-        await db.deletePlant(input);
+      .mutation(async ({ input, ctx }) => {
+        // Lot D2a : la même règle que plantsAdmin.delete.
+        await supprimerFiche("plants", input, ctx.user?.id ?? null);
+        invalidatePlantCache(input);
         return { success: true };
       }),
     // Par pages, avec le total (lot L3, 14.12). L'ancienne forme, un identifiant seul,
@@ -440,55 +443,6 @@ export const plantsRouter = router({
           imageUrl: r.image_url as string | null,
         }));
       }),
-    // ---- Enrichissement IA par lot ----
-    getBatchEnrichStats: adminProcedure.query(async () => {
-      const db2 = await db.getDb();
-      const [rows] = await (db2 as unknown as { execute: (q: unknown) => Promise<[Record<string, unknown>[], unknown]> }).execute(
-        `SELECT
-          COUNT(*) as total,
-          SUM(CASE WHEN (notes IS NULL OR notes = '') THEN 1 ELSE 0 END) as missingDescription,
-          SUM(CASE WHEN (olfactive_signature IS NULL OR olfactive_signature = '') THEN 1 ELSE 0 END) as missingOlfactiveProfile,
-          SUM(CASE WHEN (traditional_use IS NULL OR traditional_use = '') THEN 1 ELSE 0 END) as missingTherapeutic
-        FROM plants`
-      );
-      const r = (rows as Record<string, unknown>[])[0];
-      return {
-        total: Number(r.total),
-        missingDescription: Number(r.missingDescription),
-        missingOlfactiveProfile: Number(r.missingOlfactiveProfile),
-        missingTherapeutic: Number(r.missingTherapeutic),
-      };
-    }),
-
-    getForBatchEnrich: adminProcedure
-      .input(z.object({
-        filter: z.enum(['all', 'missingDescription', 'missingOlfactiveProfile', 'missingTherapeutic']).default('missingDescription'),
-        limit: z.number().default(50),
-        offset: z.number().default(0),
-      }))
-      .query(async ({ input }) => {
-        const db2 = await db.getDb();
-        let where = '1=1';
-        if (input.filter === 'missingDescription') where = "(notes IS NULL OR notes = '')";
-        if (input.filter === 'missingOlfactiveProfile') where = "(olfactive_signature IS NULL OR olfactive_signature = '')";
-        if (input.filter === 'missingTherapeutic') where = "(traditional_use IS NULL OR traditional_use = '')";
-        const conn = await getMysqlConnection();
-        try {
-          const limit = Number(input.limit);
-          const offset = Number(input.offset);
-          const [rows] = await conn.query(`SELECT id, name, latin_name, family FROM plants WHERE ${where} ORDER BY name LIMIT ${limit} OFFSET ${offset}`);
-          const [countRows] = await conn.query(`SELECT COUNT(*) as total FROM plants WHERE ${where}`);
-          await conn.end();
-          return {
-            plants: (rows as Record<string, unknown>[]),
-            total: Number((countRows as Record<string, unknown>[])[0]?.total ?? 0),
-          };
-        } finally {
-          // Rend la connexion au pool même en cas d'erreur (sans effet si déjà rendue).
-          await conn.end();
-        }
-      }),
-
     /**
      * Rapport 9 — Arbre taxonomique visuel
      * Combine les données PERFUMUM (famille, genre, espèce) avec Wikidata (P171 parent taxon)

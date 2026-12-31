@@ -2,7 +2,8 @@
  * Lot V1 : ce que partagent les scripts du vocabulaire, sans base ni réseau.
  *
  * - le fichier des décisions (v1-decisions.tsv, jamais dans le dépôt, qui est public) : une ligne par terme
- *   des trois glossaires. Les colonnes `propose_…` sont du code, les autres sont à Ted ;
+ *   des trois glossaires. Les colonnes `propose_…` sont du code, les autres sont à Ted. Une colonne de plus,
+ *   facultative, `categorie_voulue`, range le concept sous un thème (lot D2a) ;
  * - `lireDecisions` : ce que le fichier demande, ou la liste de toutes ses fautes. Une seule faute, et
  *   rien n'est rendu : une hiérarchie à moitié écrite se corrige plus mal qu'un fichier refusé.
  *
@@ -210,6 +211,7 @@ export function lireDecisions(lignes, { lignes: enBase, concepts: existants = []
     else if (!choisies.length && new Set(definitions.map(m => enBase.get(m.origine).definition)).size > 1) {
       erreurs.push(`« ${l.cle} » : deux définitions différentes (${definitions.map(m => m.origine).join(", ")}) ; écrire « oui » dans la colonne definition de celle à garder, ou une définition réécrite`);
     }
+    if ((l.categorie_voulue ?? "").length > 100) erreurs.push(`${l.origine} : categorie_voulue de plus de 100 signes`);
     if (l.statut && !STATUTS.includes(l.statut)) erreurs.push(`${l.origine} : statut « ${l.statut} » inconnu (${STATUTS.join(", ")})`);
     const visees = { plus_large: [], associes: [] };
     for (const colonne of ["plus_large", "associes"]) {
@@ -226,7 +228,8 @@ export function lireDecisions(lignes, { lignes: enBase, concepts: existants = []
       definition: reecrite ?? (definition ? enBase.get(definition.origine).definition ?? null : null),
       definitionSource: definition && !reecrite ? definition.origine : null,
       note: l.note || null,
-      categorie: enBase.get(l.origine).categorie || null,
+      // Lot D2a : le thème décidé par Ted ; sinon, la catégorie de la ligne gardée.
+      categorie: l.categorie_voulue || enBase.get(l.origine).categorie || null,
       statut: l.statut || (toutes.some(m => m.origine.startsWith(`${GLOSSAIRE_AFFICHE}:`)) ? "publié" : "brouillon"),
       remplacePar: l.remplace_par || null,
       libelles,

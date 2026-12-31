@@ -13,7 +13,7 @@ import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Responsi
 import { TabsContent } from "@/components/ui/tabs";
 import { useState } from "react";
 import type { MoleculeTabProps } from './molecule-tab-types';
-import { NON_RENSEIGNE } from "@shared/valeursRenseignees";
+import { NON_RENSEIGNE, masseMolaire, valeurSansSource } from "@shared/valeursRenseignees";
 import { Molecule3DViewer } from "@/components/Molecule3DViewer";
 import { AIClassificationSuggestion } from "@/components/AIClassificationSuggestion";
 
@@ -52,19 +52,17 @@ export function MoleculeScientificTab({
             <TabsContent value="scientific" className="space-y-6 mt-6">
               <TabErrorBoundary tabLabel="Données scientifiques">
               {/* Propriétés Scientifiques — voir l'onglet Nomenclature pour IUPAC, CAS, formule, poids */}
-              {(molecule?.molecularWeight || molecule?.boilingPoint || molecule?.logP || molecule?.volatility || molecule?.intensity || molecule?.complexity) && (
+              {molecule && (
                 <div className="bg-card p-6 rounded-lg border shadow-sm">
                   <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
                     <Thermometer className="h-5 w-5 text-primary" />
                     Propriétés Physico-chimiques
                   </h2>
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {molecule?.molecularWeight && (
-                      <div className="bg-muted/50 p-4 rounded-lg">
-                        <p className="text-sm text-muted-foreground mb-1">Masse Moléculaire</p>
-                        <p className="text-2xl font-bold">{molecule?.molecularWeight} <span className="text-sm font-normal">g/mol</span></p>
-                      </div>
-                    )}
+                    <div className="bg-muted/50 p-4 rounded-lg" data-valeur="masse">
+                      <p className="text-sm text-muted-foreground mb-1">Masse Moléculaire</p>
+                      <p className={molecule?.molecularWeight ? "text-2xl font-bold" : "text-base text-muted-foreground"}>{masseMolaire(molecule?.molecularWeight)}</p>
+                    </div>
                     {/* Lot N3d, C9 : la case reste, « non renseigné » quand la valeur générée a été vidée. */}
                     <div className="bg-muted/50 p-4 rounded-lg" data-valeur="point-ebullition">
                       <p className="text-sm text-muted-foreground mb-1">Point d'Ébullition</p>
@@ -80,28 +78,14 @@ export function MoleculeScientificTab({
                         <p className="text-2xl font-bold">{(molecule?.logP / 100).toFixed(2)}</p>
                       </div>
                     )}
-                    {molecule?.volatility && (
-                      <div className="bg-muted/50 p-4 rounded-lg">
-                        <p className="text-sm text-muted-foreground mb-1">Volatilité</p>
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1 bg-background rounded-full h-2">
-                            <div className="bg-primary h-2 rounded-full" style={{ width: `${molecule?.volatility}%` }}></div>
-                          </div>
-                          <span className="text-sm font-semibold">{molecule?.volatility}%</span>
-                        </div>
-                      </div>
-                    )}
-                    {molecule?.intensity && (
-                      <div className="bg-muted/50 p-4 rounded-lg">
-                        <p className="text-sm text-muted-foreground mb-1">Intensité Olfactive</p>
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1 bg-background rounded-full h-2">
-                            <div className="bg-primary h-2 rounded-full" style={{ width: `${molecule?.intensity}%` }}></div>
-                          </div>
-                          <span className="text-sm font-semibold">{molecule?.intensity}%</span>
-                        </div>
-                      </div>
-                    )}
+                    <div className="bg-muted/50 p-4 rounded-lg" data-valeur="volatilite">
+                      <p className="text-sm text-muted-foreground mb-1">Volatilité</p>
+                      <p className="text-base">{valeurSansSource(molecule?.volatility)}</p>
+                    </div>
+                    <div className="bg-muted/50 p-4 rounded-lg" data-valeur="intensite">
+                      <p className="text-sm text-muted-foreground mb-1">Intensité Olfactive</p>
+                      <p className="text-base">{valeurSansSource(molecule?.intensity)}</p>
+                    </div>
                     {molecule?.complexity && (
                       <div className="bg-muted/50 p-4 rounded-lg">
                         <p className="text-sm text-muted-foreground mb-1">Complexité</p>

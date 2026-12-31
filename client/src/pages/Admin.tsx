@@ -6,21 +6,17 @@ import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { 
-  Plus, 
-  Beaker, 
-  Layers, 
-  FlaskConical, 
-  BookOpen, 
+  Plus,
+  Beaker,
+  Layers,
+  FlaskConical,
+  BookOpen,
   Palette,
   Database,
   BarChart3,
   Sparkles,
   Lightbulb,
-  Loader2,
-  Flame,
-  Snowflake,
   Leaf,
-  Droplets,
   Upload,
   Globe,
   Link2,
@@ -45,50 +41,12 @@ import {
   GitCompareArrows,
   EyeOff,
 } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ADMIN_MENU } from "@/config/adminMenu";
 
 export default function Admin() {
   // Charger les statistiques
   const { data: stats } = trpc.admin.getStats.useQuery();
-  const [isEnriching, setIsEnriching] = useState(false);
-  
-  const [enrichingGamme, setEnrichingGamme] = useState<string | null>(null);
-  
-  const enrichGammeMutation = trpc.recettes.enrichGamme.useMutation({
-    onSuccess: (data) => {
-      toast.success(`${data.recettesProcessed} recettes enrichies avec ${data.associationsCreated} associations !`);
-      setEnrichingGamme(null);
-    },
-    onError: (error) => {
-      toast.error(`Erreur: ${error.message}`);
-      setEnrichingGamme(null);
-    },
-  });
-  
-  const handleEnrichGamme = (gamme: 'volcanique' | 'glaciaire' | 'biolab' | 'petrichor') => {
-    setEnrichingGamme(gamme);
-    enrichGammeMutation.mutate({ gamme });
-  };
-  
-  const enrichMutation = trpc.admin.enrichMoleculeData.useMutation({
-    onSuccess: (data) => {
-      toast.success(`${data.updated} molécules enrichies avec succès !`);
-      setIsEnriching(false);
-    },
-    onError: (error) => {
-      toast.error(`Erreur: ${error.message}`);
-      setIsEnriching(false);
-    },
-  });
-  
-  const handleEnrichData = () => {
-    setIsEnriching(true);
-    enrichMutation.mutate();
-  };
-
   const adminSections = [
     {
       title: "Molécules",
@@ -156,6 +114,14 @@ export default function Admin() {
   ];
 
   const adminTools = [
+    {
+      title: "Suggestions de synergies",
+      description: "Découvrez des paires de molécules prometteuses basées sur la similarité de leurs profils radar olfactifs",
+      icon: Lightbulb,
+      href: "/suggestions-synergies",
+      color: "text-indigo-600",
+      bgColor: "bg-indigo-50",
+    },
     {
       title: "Import/Export",
       description: "Importer et exporter les données",
@@ -283,22 +249,6 @@ export default function Admin() {
       href: "/admin/chebi-batch",
       color: "text-teal-600",
       bgColor: "bg-teal-50",
-    },
-    {
-      title: "Enrichissement IA — Lot Plantes & Matières",
-      description: "Enrichir en masse les plantes et matières premières sans description, profil olfactif ou propriétés thérapeutiques via l'IA.",
-      icon: Sparkles,
-      href: "/admin/ai-batch-enrich",
-      color: "text-amber-600",
-      bgColor: "bg-amber-50",
-    },
-    {
-      title: "Enrichissement IA — Lot Molécules",
-      description: "Enrichir en masse les molécules sans profil olfactif, propriétés thérapeutiques ou IUPAC via l'IA.",
-      icon: Sparkles,
-      href: "/admin/ai-batch-enrich-molecules",
-      color: "text-violet-600",
-      bgColor: "bg-violet-50",
     },
     {
       title: "Enrichissement GBIF — Batch Plantes",
@@ -591,11 +541,8 @@ export default function Admin() {
   ];
 
   const adminAdvancedTools = [
-    // Classification & Revue
-    { category: "Classification & Revue", title: "Classification IA — Manuelle", description: "Classer manuellement les molécules via l'IA : famille chimique, profil olfactif, propriétés thérapeutiques.", icon: Brain, href: "/admin/ai-classification", color: "text-purple-600", bgColor: "bg-purple-50" },
-    { category: "Classification & Revue", title: "Classification IA — Par lot", description: "Classer automatiquement en masse les molécules non classifiées via l'IA.", icon: Brain, href: "/admin/ai-classification-batch", color: "text-purple-700", bgColor: "bg-purple-50" },
-    { category: "Classification & Revue", title: "Revue des Classifications", description: "Valider, corriger ou rejeter les classifications IA en attente de revue humaine.", icon: CheckSquare, href: "/admin/classification-review", color: "text-indigo-600", bgColor: "bg-indigo-50" },
-    { category: "Classification & Revue", title: "Familles Chimiques — Liaison", description: "Lier manuellement les molécules à leurs familles chimiques (terpènes, phénols, esters…).", icon: Network, href: "/admin/chemical-family-linking", color: "text-blue-600", bgColor: "bg-blue-50" },
+    // Familles chimiques
+    { category: "Familles chimiques", title: "Familles Chimiques — Liaison", description: "Lier manuellement les molécules à leurs familles chimiques (terpènes, phénols, esters…).", icon: Network, href: "/admin/chemical-family-linking", color: "text-blue-600", bgColor: "bg-blue-50" },
     // Qualité & Doublons
     { category: "Qualité & Doublons", title: "Molécules Orphelines", description: "Identifier et traiter les molécules sans liaison plante, recette ou famille chimique.", icon: AlertTriangle, href: "/admin/orphan-molecules", color: "text-amber-600", bgColor: "bg-amber-50" },
     { category: "Qualité & Doublons", title: "Gestion des Doublons", description: "Détecter et fusionner les entrées dupliquées dans la base de données.", icon: CheckSquare, href: "/admin/duplicates", color: "text-orange-600", bgColor: "bg-orange-50" },
@@ -653,11 +600,11 @@ export default function Admin() {
           </div>
         </section>
 
-        {/* Menu d'administration (lot E, étape 4) : les dix entrées du plan du site, avant tout le reste. */}
+        {/* Menu d'administration (lot E, étape 4) : les neuf entrées du plan du site, avant tout le reste. */}
         <section className="py-8 border-y bg-background">
           <div className="container">
             <nav aria-label="Menu d'administration" data-testid="menu-administration" className="max-w-5xl mx-auto">
-              <ul className="grid grid-cols-2 md:grid-cols-5 gap-3">
+              <ul className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {ADMIN_MENU.map(entree => (
                   <li key={entree.href}>
                     <Link
@@ -826,7 +773,7 @@ export default function Admin() {
                 <h2 className="text-3xl font-bold">Outils avancés &amp; Enrichissement</h2>
               </div>
               <p className="text-muted-foreground mb-10">
-                Classification IA, qualité des données, imports, enrichissement bibliographique et patrimonial.
+                Familles chimiques, qualité des données, imports, enrichissement bibliographique et patrimonial.
               </p>
               {Object.entries(advancedCategories).map(([category, tools]) => (
                 <div key={category} className="mb-10">
@@ -862,137 +809,6 @@ export default function Admin() {
             </div>
           </div>
         </section>
-
-        {/* Outils IA */}
-        <section className="py-16 bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-950/20 dark:to-indigo-950/20">
-          <div className="container">
-            <div className="max-w-3xl mx-auto">
-              <div className="flex items-center gap-3 mb-6">
-                <Sparkles className="w-6 h-6 text-purple-600" />
-                <h2 className="text-2xl font-bold">Outils Intelligence Artificielle</h2>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Card className="border-purple-200 dark:border-purple-800">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Database className="w-5 h-5 text-purple-600" />
-                      Enrichir les données
-                    </CardTitle>
-                    <CardDescription>
-                      Génère automatiquement les propriétés manquantes (masse moléculaire, point d'ébullition, famille chimique) basées sur les profils olfactifs
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Button 
-                      onClick={handleEnrichData}
-                      disabled={isEnriching}
-                      className="w-full bg-purple-600 hover:bg-purple-700"
-                    >
-                      {isEnriching ? (
-                        <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          Enrichissement en cours...
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="w-4 h-4 mr-2" />
-                          Enrichir les molécules
-                        </>
-                      )}
-                    </Button>
-                  </CardContent>
-                </Card>
-                
-                <Card className="border-indigo-200 dark:border-indigo-800">
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Lightbulb className="w-5 h-5 text-indigo-600" />
-                      Suggestions de synergies
-                    </CardTitle>
-                    <CardDescription>
-                      Découvrez des paires de molécules prometteuses basées sur la similarité de leurs profils radar olfactifs
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Link href="/suggestions-synergies">
-                      <Button variant="outline" className="w-full border-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950">
-                        <Lightbulb className="w-4 h-4 mr-2" />
-                        Voir les suggestions
-                      </Button>
-                    </Link>
-                  </CardContent>
-                </Card>
-              </div>
-              
-              {/* Section Enrichissement des Gammes */}
-              <div className="mt-8">
-                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-orange-600" />
-                  Enrichir les associations molécules-recettes par gamme
-                </h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Génère automatiquement des associations entre les recettes et les molécules correspondantes pour chaque gamme olfactive.
-                </p>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  <Button
-                    onClick={() => handleEnrichGamme('volcanique')}
-                    disabled={enrichingGamme !== null}
-                    variant="outline"
-                    className="border-orange-300 hover:bg-orange-50 dark:hover:bg-orange-950"
-                  >
-                    {enrichingGamme === 'volcanique' ? (
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    ) : (
-                      <Flame className="w-4 h-4 mr-2 text-orange-600" />
-                    )}
-                    Volcanique
-                  </Button>
-                  <Button
-                    onClick={() => handleEnrichGamme('glaciaire')}
-                    disabled={enrichingGamme !== null}
-                    variant="outline"
-                    className="border-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-950"
-                  >
-                    {enrichingGamme === 'glaciaire' ? (
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    ) : (
-                      <Snowflake className="w-4 h-4 mr-2 text-cyan-600" />
-                    )}
-                    Glaciaire
-                  </Button>
-                  <Button
-                    onClick={() => handleEnrichGamme('biolab')}
-                    disabled={enrichingGamme !== null}
-                    variant="outline"
-                    className="border-green-300 hover:bg-green-50 dark:hover:bg-green-950"
-                  >
-                    {enrichingGamme === 'biolab' ? (
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    ) : (
-                      <Leaf className="w-4 h-4 mr-2 text-green-600" />
-                    )}
-                    Bio-Lab
-                  </Button>
-                  <Button
-                    onClick={() => handleEnrichGamme('petrichor')}
-                    disabled={enrichingGamme !== null}
-                    variant="outline"
-                    className="border-stone-400 hover:bg-stone-50 dark:hover:bg-stone-950"
-                  >
-                    {enrichingGamme === 'petrichor' ? (
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    ) : (
-                      <Droplets className="w-4 h-4 mr-2 text-stone-600" />
-                    )}
-                    Pétrichor
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
 
         {/* Quick Actions */}
         <section className="py-16 bg-muted/30">

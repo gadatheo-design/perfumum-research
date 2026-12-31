@@ -1,6 +1,6 @@
 /**
  * Tests pour les nouvelles fonctionnalités P0/P1 de PERFUMUM
- * - Auto-liaison intelligente
+ * - Couverture des liaisons
  * - Système de brouillons/validation
  * - Import CSV avec prévisualisation
  */
@@ -10,15 +10,7 @@ import * as db from './db';
 
 describe('Nouvelles fonctionnalités PERFUMUM', () => {
   
-  describe('Auto-liaison intelligente', () => {
-    it('devrait avoir la fonction autoLinkMoleculeRecettes disponible', () => {
-      expect(typeof db.autoLinkMoleculeRecettes).toBe('function');
-    });
-
-    it('devrait avoir la fonction autoLinkPlantMolecules disponible', () => {
-      expect(typeof db.autoLinkPlantMolecules).toBe('function');
-    });
-
+  describe('Couverture des liaisons', () => {
     it('devrait avoir la fonction getLinkingCoverageStats disponible', () => {
       expect(typeof db.getLinkingCoverageStats).toBe('function');
     });

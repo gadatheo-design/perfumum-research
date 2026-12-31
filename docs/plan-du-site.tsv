@@ -2,7 +2,7 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /	Découvrir	/	hors-menu		Accueil	découverte	non	atteinte par le logo
 /404	Découvrir	/404	hors-menu		Page introuvable	découverte	non	page d'erreur
 /a-propos	Projet et sources	/a-propos	menu		À propos	découverte	non	
-/absorbe-scale	Projet et sources	/methodologie/echelle-absorbe-8-axes	hors-menu		Échelle ABSORBE à 8 axes	approfondissement	oui	[H] recoupe /methodologie/echelle-absorbe
+/absorbe-scale	Projet et sources	/methodologie/echelle-absorbe-8-axes	rubrique		Échelle ABSORBE	approfondissement	non	huit axes ; la seule échelle ABSORBE, décidé le 30.12 (lot D2a)
 /absorbe-x	Projet et sources	/absorbe-x	rubrique		Absorbe X	approfondissement	non	hub voisin de PERFUMUM, gardé sur le site hors du menu (décidé le 6.12) ; au menu aujourd'hui
 /absorbe-x/guide-laboratoire	Projet et sources	/absorbe-x/guide-laboratoire	hors-menu		Guide de laboratoire	approfondissement	non	sous-page d'Absorbe X ; au menu aujourd'hui
 /absorbe-x/manifeste	Projet et sources	/absorbe-x/manifeste	hors-menu		Manifeste d'Absorbe X	approfondissement	non	sous-page d'Absorbe X ; au menu aujourd'hui
@@ -16,10 +16,10 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /accords-legacy	Matières et formules	/anciennes/accords	hors-menu		Accords (ancienne version)	approfondissement	oui	[H] ancienne version ; à retirer si /recettes couvre tout ; aucun lien entrant
 /admin	admin	/admin	menu		Tableau de bord	outil	non	présente toutes les pages d'administration, par section ; au menu public aujourd'hui
 /admin/accords	admin	/admin/accords	rubrique		Gestion des accords	outil	non	
-/admin/ai-batch-enrich	admin	/admin/ai-batch-enrich	rubrique		Enrichissement IA par lot	outil	non	
-/admin/ai-batch-enrich-molecules	admin	/admin/ai-batch-enrich-molecules	rubrique		Enrichissement IA des molécules	outil	non	
-/admin/ai-classification	admin	/admin/ai-classification	rubrique		Classification IA en masse	outil	non	
-/admin/ai-classification-batch	admin	/admin/ai-classification-batch	rubrique		Classification IA par lot de 50	outil	non	
+/admin/ai-batch-enrich	admin	/admin	retirer	/admin	Tableau de bord	outil	non	page « Enrichissement IA par lot » retirée au lot D2a (décision du 30.12)
+/admin/ai-batch-enrich-molecules	admin	/admin	retirer	/admin	Tableau de bord	outil	non	page « Enrichissement IA des molécules » retirée au lot D2a (décision du 30.12)
+/admin/ai-classification	admin	/admin	retirer	/admin	Tableau de bord	outil	non	page « Classification IA en masse » retirée au lot D2a (décision du 30.12)
+/admin/ai-classification-batch	admin	/admin	retirer	/admin	Tableau de bord	outil	non	page « Classification IA par lot de 50 » retirée au lot D2a (décision du 30.12)
 /admin/api-coverage	admin	/admin/api-coverage	rubrique		Couverture des API	outil	non	calcule la couverture par source ; ses onglets écrivent en base ; la partie lecture peut nourrir une page publique sur les sources ; au menu aujourd'hui
 /admin/bibliographic-enrichment	admin	/admin/bibliographic-enrichment	rubrique		Enrichissement bibliographique	outil	non	au menu aujourd'hui
 /admin/bibliographie/pilote	admin	/admin/bibliographie/pilote	rubrique		Pilote de la littérature reliée	outil	non	ajoutée le 11.12 (lot L, étape 2) : candidats à relire, rien n'est écrit en base ; au tableau de bord, section « Bibliographie & Liaisons » (le menu d'administration a déjà dix entrées)
@@ -30,7 +30,7 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /admin/chebi-batch	admin	/admin/chebi-batch	rubrique		Enrichissement ChEBI	outil	non	
 /admin/chemical-family-linking	admin	/admin/chemical-family-linking	rubrique		Liaison molécules–familles chimiques	outil	non	
 /admin/cinema-smellscapes	admin	/admin/cinema-smellscapes	rubrique		Smellscapes cinématographiques	outil	non	outil de collecte ; contenu publiable plus tard
-/admin/classification-review	admin	/admin/classification-review	menu		File de révision IA	outil	non	validation humaine des classifications IA
+/admin/classification-review	admin	/admin	retirer	/admin	Tableau de bord	outil	non	page « File de révision IA » retirée au lot D2a (décision du 30.12)
 /admin/coconut-batch	admin	/admin/coconut-batch	rubrique		Enrichissement COCONUT par lot	outil	oui	le titre affiché dit « Enrichissement LOTUS » : COCONUT ou LOTUS ?
 /admin/coconut-enrichment	admin	/admin/coconut-enrichment	rubrique		Enrichissement COCONUT	outil	non	
 /admin/completude	admin	/admin/completude	menu		Complétude	outil	non	accès restreint le 16.11 ; au menu public aujourd'hui
@@ -46,6 +46,7 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /admin/gbif-batch	admin	/admin/gbif-batch	rubrique		Enrichissement GBIF par lot	outil	non	
 /admin/gbif-enrichment	admin	/admin/gbif-enrichment	rubrique		Enrichissement GBIF	outil	non	
 /admin/gcms-import	admin	/admin/gcms-import	rubrique		Import GC-MS	outil	non	
+/admin/gestion	admin	/admin/services	retirer	/admin/services	État des services	outil	non	page « Gestion du projet » retirée au lot D2a (décision du 30.12)
 /admin/goodscents-import	admin	/admin/goodscents-import	rubrique		Import GoodScents	outil	non	
 /admin/historique	admin	/admin/historique	rubrique		Historique des modifications	outil	non	
 /admin/import-csv	admin	/admin/import-csv	rubrique		Import CSV	outil	non	[H] trois imports CSV voisins, avec /admin/import-csv-preview et /admin/imports/csv-validation
@@ -91,6 +92,12 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /admin/sources/rapprochements	admin	/admin/sources/rapprochements	rubrique		Rapprochements proposés pour les sources de Ted	outil	non	ajoutée le 11.12 (lot L2, étape 4) : propositions « Candidate », acceptées ou rejetées une à une
 /admin/sources/fiches	admin	/admin/sources/fiches	rubrique		Fiches créées par l'import des sources de Ted	outil	non	ajoutée le 11.12 (lot L2, suite) : fiches masquées ou publiées, publication une à une ou par DOI vérifié dans OpenAlex
 /admin/sources/entrees/:id	admin	/admin/sources/entrees/:id	hors-menu		Fiche d'une Entrée : documents et énoncés	outil	non	ajoutée le 11.12 (lot L2, étape 3) : ouverte depuis les documents et les énoncés
+/admin/sourcing/amerique-du-nord	admin	/admin/sourcing	retirer	/admin/sourcing	Sourcing	outil	non	page « Sourcing Amérique du Nord » retirée au lot D2a (décision du 30.12)
+/admin/sourcing/colombie	admin	/admin/sourcing	retirer	/admin/sourcing	Sourcing	outil	non	page « Sourcing Colombie » retirée au lot D2a (décision du 30.12)
+/admin/sourcing/france	admin	/admin/sourcing	retirer	/admin/sourcing	Sourcing	outil	non	page « Sourcing France » retirée au lot D2a (décision du 30.12)
+/admin/sourcing/inde	admin	/admin/sourcing	retirer	/admin/sourcing	Sourcing	outil	non	page « Sourcing Inde » retirée au lot D2a (décision du 30.12)
+/admin/sourcing/madagascar	admin	/admin/sourcing	retirer	/admin/sourcing	Sourcing	outil	non	page « Sourcing Madagascar » retirée au lot D2a (décision du 30.12)
+/admin/sourcing/reseau	admin	/admin/sourcing	retirer	/admin/sourcing	Sourcing	outil	non	page « Réseau de sourcing » retirée au lot D2a (décision du 30.12)
 /admin/sparql-explorer	admin	/admin/sparql-explorer	rubrique		Explorateur SPARQL	outil	non	
 /admin/storylines	admin	/admin/storylines	rubrique		Gestion des fils narratifs	outil	non	
 /admin/synergies	admin	/admin/synergies	rubrique		Gestion des synergies	outil	non	
@@ -229,7 +236,7 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /gcms-hub	Molécules	/hub-analyse	rediriger	/hub-analyse	Analyses GC-MS	données	non	
 /genealogy	Plantes et terroirs	/arbre-genealogique	rediriger	/arbre-genealogique	Arbre généalogique des variétés	approfondissement	non	
 /genomics-explorer	Molécules	/explorateur-genomique	rubrique		Explorateur génomique	données	non	
-/gestion	admin	/admin/gestion	rubrique		Gestion du projet	outil	non	
+/gestion	admin	/admin/services	retirer	/admin/services	État des services	outil	non	page « Gestion du projet » retirée au lot D2a (décision du 30.12)
 /ghost-varieties-explorer	Plantes et terroirs	/herbier-des-disparus	menu		Herbier des disparus	approfondissement	non	variétés disparues ou menacées
 /ghost-variety/:id	Plantes et terroirs	/herbier-des-disparus/:id	hors-menu		Fiche de variété disparue	approfondissement	non	[H] sans en-tête du site
 /ghost-variety/:id/upload-image	admin	/admin/herbier-des-disparus/:id/image	hors-menu		Image d'une variété disparue	outil	non	
@@ -290,7 +297,7 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /methodes-analytiques	Projet et sources	/methodes-analytiques	menu		Méthodes analytiques	approfondissement	non	
 /methodes-extraction	Matières et formules	/methodes-extraction	rubrique		Méthodes d'extraction et publications	sources	non	[H] voisine de /extraction-procedes
 /methodologie/absorbe	Projet et sources	/methodologie/absorbe	menu		Méthode ABSORBE	approfondissement	non	
-/methodologie/echelle-absorbe	Projet et sources	/methodologie/echelle-absorbe	rubrique		Échelle ABSORBE	approfondissement	non	au menu aujourd'hui
+/methodologie/echelle-absorbe	Projet et sources	/methodologie/sept-registres	rubrique		Sept registres olfactifs	approfondissement	non	s'appelait « Échelle ABSORBE » ; renommée au lot D2a (30.12)
 /methodologie/gc-ms	Projet et sources	/methodologie/gc-ms	rubrique		Chromatographie GC-MS	approfondissement	non	au menu aujourd'hui
 /methodologie/gcms	Projet et sources	/methodologie/gc-ms	rediriger	/methodologie/gc-ms	Chromatographie GC-MS	approfondissement	non	
 /methodologie/pyrolyse	Projet et sources	/methodologie/pyrolyse	rubrique		Pyrolyse contrôlée	approfondissement	non	
@@ -436,14 +443,14 @@ route	rubrique	adresse_canonique	sort	cible	titre	niveau	a_trancher	remarque
 /smiles	Molécules	/structures	rediriger	/structures	Structures moléculaires	données	non	
 /soil-analysis	Plantes et terroirs	/analyses-pedologiques	rediriger	/analyses-pedologiques	Analyses pédologiques	données	non	
 /sources/pyrfume	admin	/admin/enrichissements/pyrfume	rubrique		Intégration Pyrfume	outil	non	lance un appariement et un chargement de jeux de données
-/sourcing	admin	/admin/sourcing/reseau	rubrique		Réseau de sourcing	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
+/sourcing	admin	/admin/sourcing	retirer	/admin/sourcing	Sourcing	outil	non	page « Réseau de sourcing » retirée au lot D2a (décision du 30.12)
 /sourcing-hub	admin	/admin/sourcing	menu		Sourcing	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12 ; au menu public aujourd'hui
 /sourcing/cannabis	admin	/admin/sourcing/cannabis	rubrique		Sourcing cannabis	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
-/sourcing/colombie	admin	/admin/sourcing/colombie	rubrique		Sourcing Colombie	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
-/sourcing/france	admin	/admin/sourcing/france	rubrique		Sourcing France	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
-/sourcing/inde	admin	/admin/sourcing/inde	rubrique		Sourcing Inde	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
-/sourcing/madagascar	admin	/admin/sourcing/madagascar	rubrique		Sourcing Madagascar	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
-/sourcing/north-america	admin	/admin/sourcing/amerique-du-nord	rubrique		Sourcing Amérique du Nord	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
+/sourcing/colombie	admin	/admin/sourcing	retirer	/admin/sourcing	Sourcing	outil	non	page « Sourcing Colombie » retirée au lot D2a (décision du 30.12)
+/sourcing/france	admin	/admin/sourcing	retirer	/admin/sourcing	Sourcing	outil	non	page « Sourcing France » retirée au lot D2a (décision du 30.12)
+/sourcing/inde	admin	/admin/sourcing	retirer	/admin/sourcing	Sourcing	outil	non	page « Sourcing Inde » retirée au lot D2a (décision du 30.12)
+/sourcing/madagascar	admin	/admin/sourcing	retirer	/admin/sourcing	Sourcing	outil	non	page « Sourcing Madagascar » retirée au lot D2a (décision du 30.12)
+/sourcing/north-america	admin	/admin/sourcing	retirer	/admin/sourcing	Sourcing	outil	non	page « Sourcing Amérique du Nord » retirée au lot D2a (décision du 30.12)
 /sourcing/tabac	admin	/admin/sourcing/tabac	rubrique		Sourcing tabac	outil	non	données fournisseurs (prix, contacts) : sous /admin, décidé le 6.12
 /spectra-comparison	Molécules	/comparaison-spectres	rediriger	/comparaison-spectres	Comparaison de spectres	données	non	
 /spectra-identification	Molécules	/identification-spectre	rediriger	/identification-spectre	Identification de spectres	données	non	

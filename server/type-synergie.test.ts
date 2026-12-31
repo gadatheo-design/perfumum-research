@@ -72,6 +72,8 @@ describe("terpene_synergies n'est plus lue ni écrite (lot N4)", () => {
     const trouves: string[] = [];
     for (const dossier of ["server", "shared"]) {
       for (const file of sourceFiles(path.join(root, dossier))) {
+        // Le nom en clair de chaque table de la carte des références (lot D2a) : un libellé, pas une lecture.
+        if (path.relative(root, file) === path.join("shared", "nomsDesTables.ts")) continue;
         const code = sansCommentaires(fs.readFileSync(file, "utf8"));
         // Un import inutilisé dans une longue liste ne lit rien : seuls comptent les usages.
         if (/\bterpeneSynergies\s*\.\s*\w+|\(\s*terpeneSynergies\s*[,)]|terpene_synergies/.test(code)) {

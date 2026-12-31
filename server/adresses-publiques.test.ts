@@ -39,7 +39,7 @@ const ATTENDU: Record<string, number> = {
   "Traditions et patrimoine": 5,
   Molécules: 8,
   Relations: 10,
-  "Projet et sources": 11,
+  "Projet et sources": 12, // onze au lot E, et « Sept registres olfactifs » au lot D2a
   "Matières et formules": 13,
   "Plantes et terroirs": 17,
 };
@@ -68,10 +68,10 @@ type BarreMobile = {
 const barreMobile = (): Promise<BarreMobile> => import(/* @vite-ignore */ ["..", "client", "src", "lib", "barreMobile"].join("/"));
 
 describe("lot E, étape 5 : le plan", () => {
-  it("69 adresses publiques à renommer, réparties comme le brief le dit", () => {
+  it("70 adresses publiques renommées, réparties comme le brief le dit (69, et une au lot D2a)", () => {
     expect(Object.keys(ATTENDU).sort()).toEqual([...RUBRIQUES_PUBLIQUES].sort());
     for (const rubrique of RUBRIQUES_PUBLIQUES) expect(renommeesDe(rubrique), rubrique).toHaveLength(ATTENDU[rubrique] ?? -1);
-    expect(RUBRIQUES_PUBLIQUES.reduce((total, rubrique) => total + renommeesDe(rubrique).length, 0)).toBe(69);
+    expect(RUBRIQUES_PUBLIQUES.reduce((total, rubrique) => total + renommeesDe(rubrique).length, 0)).toBe(70);
   });
 
   it("les rubriques faites sont des rubriques publiques, chacune une fois", () => {

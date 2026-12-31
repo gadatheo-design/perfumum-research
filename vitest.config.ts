@@ -86,6 +86,8 @@ export const DB_DEPENDENT_TESTS = [
   "server/nettoyage-n4-provenance.test.ts",
   "server/nettoyage-n4f-scripts.test.ts",
   "server/relations-voisins.test.ts",
+  "server/lot-d2a-suppression.test.ts",
+  "server/lot-d2a-valeurs.test.ts",
   "server/lot-r1-base.test.ts",
   "server/lot-s1-base.test.ts",
   "server/lot-i1-base.test.ts",
@@ -97,6 +99,7 @@ export const DB_DEPENDENT_TESTS = [
   // Lot V1 : le vocabulaire (concepts), sur termes inventés.
   "server/lot-v1-base.test.ts",
   "server/lot-v1-garde-fou.test.ts",
+  "server/lot-d2a-garde-fou.test.ts",
   "server/axes-noms-garde-fou.test.ts",
   // Lot R4 : le portrait aux cinq échelles (figures.portrait), sur données synthétiques.
   "server/lot-r4-base.test.ts",

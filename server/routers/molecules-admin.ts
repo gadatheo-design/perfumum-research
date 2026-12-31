@@ -1,7 +1,7 @@
 /**
  * molecules-admin.ts — Rapport 17
  * Procédures admin pour la gestion complète des molécules :
- * - delete : suppression avec cascade (relations recettes/plantes)
+ * - delete : refuse tant que la fiche est citée ; sinon archive, puis retire (lot D2a)
  * - updateFields : mise à jour manuelle de tous les champs
  * - enrichFromWikidata : enrichissement CAS/SMILES/IUPAC via QID Wikidata
  * - getFullById : détails complets pour l'édition admin
@@ -12,6 +12,7 @@ import { TRPCError } from "@trpc/server";
 import { invalidateMoleculeCache } from "../cache";
 import mysql from "mysql2/promise";
 import { getMysqlConnection } from "../db/mysqlPool";
+import { lireCitations, supprimerFiche } from "../db/citationsFiche";
 
 async function getConn() {
   return getMysqlConnection();
@@ -19,41 +20,13 @@ async function getConn() {
 
 export const moleculesAdminRouter = router({
 
-  /**
-   * Supprimer une molécule (protégé) — supprime aussi les relations recettes/plantes
-   */
+  /** Supprimer une molécule que rien ne cite, archivée d'abord (lot D2a) ; refuse sinon, avec la liste. */
   delete: adminProcedure
     .input(z.object({ id: z.number().int() }))
-    .mutation(async ({ input }) => {
-      const conn = await getConn();
-      try {
-        const [rows] = await conn.query<mysql.RowDataPacket[]>(
-          "SELECT id, name FROM molecules WHERE id = ? LIMIT 1",
-          [input.id]
-        );
-        if (!rows[0]) throw new TRPCError({ code: "NOT_FOUND", message: "Molécule introuvable" });
-        const name = rows[0].name as string;
-        // Supprimer les relations associées d'abord (FK)
-        // Supprimer les relations dans les tables de liaison
-        // (on ignore les erreurs si la table n'a pas de FK sur molecule_id)
-        // Lot N4a : molecule_recettes, recette_molecules et molecule_plant_sources sont vidées
-        // (une relation, une table) et plus rien ne les écrit. molecules_recettes reste dans la
-        // seconde liste, comme avant : la colonne y est molecule_id, la requête échoue et
-        // l'erreur est ignorée (comportement d'avant le lot, relevé dans docs/RAPPORT-LOT-N4.md).
-        const relTablesSnake = ["plant_molecules"];
-        const relTablesCamel = ["molecules_recettes"];
-        for (const tbl of relTablesSnake) {
-          try { await conn.query(`DELETE FROM ${tbl} WHERE molecule_id = ?`, [input.id]); } catch { /* ignore */ }
-        }
-        for (const tbl of relTablesCamel) {
-          try { await conn.query(`DELETE FROM ${tbl} WHERE moleculeId = ?`, [input.id]); } catch { /* ignore */ }
-        }
-        await conn.query("DELETE FROM molecules WHERE id = ?", [input.id]);
-        invalidateMoleculeCache();
-        return { success: true, id: input.id, name };
-      } finally {
-        await conn.end();
-      }
+    .mutation(async ({ input, ctx }) => {
+      const r = await supprimerFiche("molecules", input.id, ctx.user?.id ?? null);
+      invalidateMoleculeCache();
+      return r;
     }),
 
   /**
@@ -207,28 +180,8 @@ export const moleculesAdminRouter = router({
       }
     }),
 
-  /**
-   * Vérifier si des tables de relations existent (pour sécuriser la suppression)
-   */
+  /** Tout ce qui désigne la molécule, d'après la carte des références (lot D2a). */
   getDeletionImpact: adminProcedure
     .input(z.object({ id: z.number().int() }))
-    .query(async ({ input }) => {
-      const conn = await getConn();
-      try {
-        const [[recettes]] = await conn.query<mysql.RowDataPacket[]>(
-          "SELECT COUNT(*) as cnt FROM molecules_recettes WHERE molecule_id = ?",
-          [input.id]
-        );
-        const [[plants]] = await conn.query<mysql.RowDataPacket[]>(
-          "SELECT COUNT(*) as cnt FROM plant_molecules WHERE molecule_id = ?",
-          [input.id]
-        );
-        return {
-          recetteCount: Number(recettes.cnt),
-          plantCount: Number(plants.cnt),
-        };
-      } finally {
-        await conn.end();
-      }
-    }),
+    .query(({ input }) => lireCitations("molecules", input.id)),
 });

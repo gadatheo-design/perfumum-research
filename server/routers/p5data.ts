@@ -181,7 +181,6 @@ export const p5dataRouter = router({
           chemicalFormula: molecules.chemicalFormula,
           molecularWeight: molecules.molecularWeight,
           boilingPoint: molecules.boilingPoint,
-          intensity: molecules.intensity,
           olfactiveProfile: molecules.olfactiveProfile,
           therapeuticProperties: molecules.therapeuticProperties,
         })
@@ -201,9 +200,9 @@ export const p5dataRouter = router({
           intensity: estimateIntensity(pct, pm.role),
           molecule: pm.molName,
           cas: pm.casNumber || 'N/A',
-          mw: mw || 0,
+          mw,
           family: mapChemicalClassToFamily(pm.chemicalClass, pm.family),
-          bp: bp || 0,
+          bp,
           note: determineNote(bp),
           odor: pm.olfactiveProfile || 'Non documenté',
           // Données supplémentaires pour enrichir le sketch
@@ -277,8 +276,6 @@ export const p5dataRouter = router({
           chemicalClass: molecules.chemicalClass,
           mw: molecules.molecularWeight,
           bp: molecules.boilingPoint,
-          intensity: molecules.intensity,
-          volatility: molecules.volatility,
           odor: molecules.olfactiveProfile,
           therapeutic: molecules.therapeuticProperties,
           radarIntensity: molecules.radarIntensity,
@@ -297,6 +294,9 @@ export const p5dataRouter = router({
         count: results.length,
         molecules: results.map((m: typeof results[number]) => ({
           ...m,
+          // Lot D2a : aucune source ne porte ces deux valeurs.
+          intensity: null,
+          volatility: null,
           familyP5: mapChemicalClassToFamily(m.chemicalClass, m.family),
           note: determineNote(m.bp),
         })),

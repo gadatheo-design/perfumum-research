@@ -4,6 +4,8 @@ import { trpc } from "../lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
 import { Activity, Info } from "lucide-react";
+import { AXES_ABSORBE, valeurAbsorbe, type ProfilAbsorbe } from "@shared/absorbe";
+import { NON_RENSEIGNE } from "@shared/valeursRenseignees";
 import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend, ResponsiveContainer } from 'recharts';
 
 export function AbsorbeScale() {
@@ -11,47 +13,17 @@ export function AbsorbeScale() {
   const { data: prototypes = [], isLoading } = trpc.prototypes?.list.useQuery();
   const { data: absorbeProfiles = [] } = trpc.absorbeProfiles?.list.useQuery();
 
-  // ABSORBE axes definition
-  const absorbeAxes = [
-    { key: "animalite", label: "Animalité", description: "Notes animales, musquées, fécales" },
-    { key: "boise", label: "Boisé", description: "Notes de bois, cèdre, santal" },
-    { key: "soufre", label: "Soufré", description: "Notes sulfureuses, alliacées" },
-    { key: "oxyde", label: "Oxydé", description: "Notes métalliques, rouille, fer" },
-    { key: "resineux", label: "Résineux", description: "Notes de résine, pin, encens" },
-    { key: "balsamique", label: "Balsamique", description: "Notes douces, vanillées, baumes" },
-    { key: "epice", label: "Épicé", description: "Notes d'épices, poivre, cannelle" },
-    { key: "terre", label: "Terreux", description: "Notes de terre, minéral, pétrichor" },
-  ];
-
-  // Get ABSORBE profile from database
-  const getAbsorbeProfile = (code: string): Record<string, number> => {
+  // Le profil d'un prototype, tel que la base le porte (absorbe_profiles).
+  const profilDe = (code: string): ProfilAbsorbe | undefined => {
     const proto = prototypes?.find(p => p.code === code);
-    if (!proto) return {};
-    
-    const profile = absorbeProfiles?.find(p => p.prototypeId === proto.id);
-    if (!profile) return {};
-    
-    return {
-      animalite: profile.animalite,
-      boise: profile.boise,
-      soufre: profile.soufre,
-      oxyde: profile.oxyde,
-      resineux: profile.resineux,
-      balsamique: profile.balsamique,
-      epice: profile.epice,
-      terreux: profile.terreux,
-    };
+    return proto && absorbeProfiles?.find(p => p.prototypeId === proto.id);
   };
 
-  // Prepare radar chart data
-  const radarData = absorbeAxes.map(axis => {
-    const dataPoint: any = { axis: axis.label };
-    selectedPrototypes.forEach(code => {
-      const profile = getAbsorbeProfile(code);
-      dataPoint[code] = profile[axis.key] || 0;
-    });
-    return dataPoint;
-  });
+  // Un axe absent n'est pas tracé.
+  const radarData = AXES_ABSORBE.map(axe => ({
+    axis: axe.nom,
+    ...Object.fromEntries(selectedPrototypes.map(code => [code, valeurAbsorbe(profilDe(code), axe.cle)])),
+  }));
 
   const togglePrototype = (code: string) => {
     setSelectedPrototypes(prev =>
@@ -106,9 +78,9 @@ export function AbsorbeScale() {
             permettant de créer un profil radar unique pour chaque prototype.
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {absorbeAxes.map(axis => (
-              <div key={axis.key} className="text-sm">
-                <span className="font-semibold text-primary">{axis.label}</span>
+            {AXES_ABSORBE.map(axis => (
+              <div key={axis.cle} className="text-sm">
+                <span className="font-semibold text-primary">{axis.nom}</span>
                 <p className="text-gray-600 text-xs">{axis.description}</p>
               </div>
             ))}
@@ -189,7 +161,7 @@ export function AbsorbeScale() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {selectedPrototypes.map(code => {
                   const proto = prototypes?.find(p => p.code === code);
-                  const profile = getAbsorbeProfile(code);
+                  const profile = profilDe(code);
                   return (
                     <Card key={code} className="border-l-4" style={{ borderLeftColor: prototypeColors[code] }}>
                       <CardHeader className="pb-3">
@@ -197,25 +169,24 @@ export function AbsorbeScale() {
                       </CardHeader>
                       <CardContent>
                         <div className="space-y-2">
-                          {absorbeAxes.map(axis => (
-                            <div key={axis.key} className="flex items-center justify-between">
-                              <span className="text-sm text-gray-600">{axis.label}</span>
-                              <div className="flex items-center gap-2">
-                                <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
-                                  <div
-                                    className="h-full rounded-full"
-                                    style={{
-                                      width: `${(profile[axis.key] || 0) * 10}%`,
-                                      backgroundColor: prototypeColors[code]
-                                    }}
-                                  />
-                                </div>
-                                <span className="text-sm font-semibold w-8 text-right">
-                                  {profile[axis.key] || 0}/10
-                                </span>
+                          {AXES_ABSORBE.map(axis => {
+                            const note = valeurAbsorbe(profile, axis.cle);
+                            return (
+                              <div key={axis.cle} className="flex items-center justify-between gap-2" data-axe={axis.cle}>
+                                <span className="text-sm text-gray-600">{axis.nom}</span>
+                                {note === null ? (
+                                  <span className="text-sm text-muted-foreground">{NON_RENSEIGNE}</span>
+                                ) : (
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                      <div className="h-full rounded-full" style={{ width: `${note * 10}%`, backgroundColor: prototypeColors[code] }} />
+                                    </div>
+                                    <span className="text-sm font-semibold w-10 text-right">{note}/10</span>
+                                  </div>
+                                )}
                               </div>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       </CardContent>
                     </Card>

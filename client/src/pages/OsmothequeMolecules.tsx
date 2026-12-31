@@ -16,6 +16,7 @@ import {
   ExternalLink,
   BookOpen
 } from "lucide-react";
+import { masseMolaire } from "@shared/valeursRenseignees";
 
 type StatusFilter = "all" | "restricted" | "banned" | "regulated";
 
@@ -190,11 +191,7 @@ export default function OsmothequeMolecules() {
                           {molecule.chemicalFormula}
                         </Badge>
                       )}
-                      {molecule.molecularWeight && (
-                        <Badge variant="outline">
-                          {molecule.molecularWeight} g/mol
-                        </Badge>
-                      )}
+                      <Badge variant="outline">Masse : {masseMolaire(molecule.molecularWeight)}</Badge>
                     </div>
 
                     {/* Profil olfactif */}

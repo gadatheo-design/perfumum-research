@@ -88,14 +88,10 @@ export const ECRITURES_DE_PROVENANCE: Record<string, Ecriture> = {
   // ─── molecules_recettes, recette_raw_materials, plant_molecules (recettes.ts) ─
   "server/db/recettes.ts": {
     ecrit: "insert",
-    sigles: ["V", "P"],
-    raison: "formulaires et imports de l'administration (V) ; autoLinkMoleculeRecettes et autoLinkPlantMolecules (P)",
+    sigles: ["V"],
+    raison: "formulaires et imports de l'administration",
   },
-  "server/db/molecules-recipes.ts": {
-    ecrit: "insert",
-    sigles: ["P"],
-    raison: "insertMoleculeRecetteAssociation reçoit la provenance ; enrichGammeAssociations tire des molécules de la gamme (P)",
-  },
+  "server/db/molecules-recipes.ts": { ecrit: "insert", sigles: [], raison: "insertMoleculeRecetteAssociation reçoit la provenance de son appelant" },
   "server/routers/recettes-inline.ts": { ecrit: "appel", sigles: ["V"], raison: "addMoleculeAssociation : formulaire d'administration" },
   "server/enrich.ts": { ecrit: "insert", sigles: ["P"], raison: "enrichOrphanRecipes (non monté) : molécules tirées de la gamme, proposition" },
   "deploy/nettoyage/n4-recettes.mjs": { ecrit: "insert", sigles: ["B"], raison: "report de recette_molecules : présent dans la base" },

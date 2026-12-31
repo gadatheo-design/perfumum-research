@@ -13,7 +13,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import {
   BarChart3, Package, Leaf, MapPin, TrendingUp, AlertCircle,
   CheckCircle2, Circle, Search, ArrowUpDown, ChevronLeft, ChevronRight,
-  RefreshCw, ExternalLink, Atom, Sparkles
+  RefreshCw, ExternalLink, Atom
 } from "lucide-react";
 
 type TabType = "overview" | "rawMaterials" | "plants" | "terroirs";
@@ -406,8 +406,8 @@ export default function AdminCompletude() {
                           </div>
                         </>
                       ) : <div className="text-sm text-muted-foreground">Chargement…</div>}
-                      <Button variant="outline" size="sm" className="w-full mt-2 gap-2" onClick={() => navigate('/admin/ai-batch-enrich-molecules')}>
-                        <Sparkles className="w-3.5 h-3.5 text-violet-500" /> Enrichir les lacunes →
+                      <Button variant="outline" size="sm" className="w-full mt-2 gap-2" onClick={() => navigate('/admin')}>
+                        Tableau de bord de l'administration →
                       </Button>
                     </CardContent>
                   </Card>
