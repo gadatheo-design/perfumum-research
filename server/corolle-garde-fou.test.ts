@@ -293,6 +293,9 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       const cadre = vue(page).locator("[data-cadre-de-la-corolle]");
       expect(await cadre.getAttribute("role")).toBe("group");
       expect(await cadre.getAttribute("tabindex")).toBe("0");
+      // L'étiquette du groupe dit la figure en une phrase (descriptionDuGraphe), puis les touches.
+      expect(await cadre.getAttribute("aria-label")).toMatch(/^1 groupe, 6 marques, 4 témoins.*Entrée : garder/);
+      expect(await vue(page).locator("[data-annonce-de-la-corolle]").getAttribute("aria-live")).toBe("polite");
       await cadre.focus();
       await page.keyboard.press("ArrowRight");
       // La plus attestée d'abord.
