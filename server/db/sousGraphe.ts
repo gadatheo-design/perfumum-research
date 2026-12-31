@@ -31,7 +31,7 @@ import { carteEnonce } from "../sources/carteEnonce";
 import { datesDesLiensDesNotes, enoncesDeLObjetPourLAdministration } from "../sources/explorateurAdmin";
 import type { ArticlesConnus, LigneBrute, MarqueBrute } from "../../shared/dessin/assembler";
 import { GROUPE_DES_ENONCES } from "../../shared/dessin/etat";
-import { REGLE_DU_GRAPHE } from "../../shared/dessin/graphe";
+import { regleDeDisposition } from "../../shared/dessin/corolle";
 import {
   MARQUES_DEVELOPPEES_MAX,
   OBJETS_DU_SECOND_SAUT_MAX,
@@ -718,7 +718,7 @@ export async function lireSousGrapheAvec(conn: PoolConnection, o: OptionsSousGra
     centre: lu.centre,
     groupes: lu.groupes,
     articles: lu.articles,
-    regles: { convention: VERSION_DE_LA_CONVENTION, disposition: REGLE_DU_GRAPHE, couchesCalculees: [...calculees].sort(), plafonds, sansDate: recentes?.sansDate ?? [] },
+    regles: { convention: VERSION_DE_LA_CONVENTION, disposition: regleDeDisposition(o.centre.type, false), couchesCalculees: [...calculees].sort(), plafonds, sansDate: recentes?.sansDate ?? [] },
     categories: o.categories,
     limite: o.limite,
     offset: o.offset,
@@ -738,6 +738,8 @@ export async function lireSousGrapheAvec(conn: PoolConnection, o: OptionsSousGra
     const g = filtrerLesGroupes(lu.groupes, garder).find(x => x.cle === o.developper!.categorie && x.genre === "marques");
     const second = g ? await lireSecondSaut(conn, o, o.developper, g) : null;
     if (second) spec.second = second;
+    // Lot X2 : un second saut dessiné garde les anneaux, et la règle le dit.
+    if (second?.objets.length) spec.regles.disposition = regleDeDisposition(o.centre.type, true);
   }
   return spec;
 }
