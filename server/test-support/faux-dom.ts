@@ -78,6 +78,11 @@ export class FauxElement {
   set innerHTML(html: string) {
     this.enfants = [];
     lire(html, this);
+    // Dans une couche du dessin (la visée, le départ) : une mutation de plus, pas un nouveau document.
+    if (this.parent) {
+      this.document.mutations++;
+      return;
+    }
     this.document.mutations = 0;
     this.document.ecrit = html;
     this.document.ecritures++;

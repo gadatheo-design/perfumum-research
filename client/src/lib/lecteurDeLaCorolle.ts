@@ -8,7 +8,18 @@
  * shared/dessin/. Sans navigateur, il se joue avec une horloge et un document donnés
  * (server/corolle.test.ts).
  */
-import { ecrireOpacite, imageDUneScene, interpolerLesScenes, poseDUneMarque, type ImageDeLaCorolle, type SceneDeLaCorolle } from "@shared/dessin";
+import {
+  dessinerLeDepart,
+  ecrireOpacite,
+  imageDUneScene,
+  interpolerLesScenes,
+  opaciteDuDepart,
+  opaciteDuPointDuPassage,
+  poseDUneMarque,
+  transformDuDepart,
+  type ImageDeLaCorolle,
+  type SceneDeLaCorolle,
+} from "@shared/dessin";
 
 export interface Horloge {
   maintenant(): number;
@@ -28,9 +39,17 @@ export interface Montage {
   duree: number;
   /** L'image d'où partir, même au premier affichage : l'arrivée d'un changement de centre. */
   depart?: ImageDeLaCorolle | null;
+  /**
+   * Un fragment de shared/dessin/ posé au-dessus du dessin, qui s'efface sur les premiers 30 % : le
+   * point d'un ancien centre qui n'a pas de marque dans la nouvelle figure.
+   */
+  fantome?: string | null;
   /** Appelée une fois, quand le document est celui de la nouvelle scène. */
   fin?: () => void;
 }
+
+/** Les couches qui glissent d'un bloc et s'effacent au départ ; le cœur et la marque choisie sont redessinés au-dessus. */
+const COUCHES_DU_DEPART = ["g.decor", "g.noms", "g.traits", "g.marques", "g.pied"] as const;
 
 interface Pieces {
   g: Element;
@@ -51,6 +70,8 @@ export class LecteurDeLaCorolle {
   /** L'image affichée, pendant un mouvement. */
   private image: ImageDeLaCorolle | null = null;
   private cours: { id: number; svg: string; fin?: () => void } | null = null;
+  /** Le départ vers un autre centre, s'il est en cours. */
+  private depart: { id: number } | null = null;
   private fantomes: Element[] = [];
 
   constructor(
@@ -74,6 +95,8 @@ export class LecteurDeLaCorolle {
     const depart = o.depart ?? (meme ? (this.cours && this.image ? this.image : imageDUneScene(avant!)) : null);
     if (this.cours) this.horloge.annuler(this.cours.id);
     this.cours = null;
+    if (this.depart) this.horloge.annuler(this.depart.id);
+    this.depart = null;
     this.scene = scene;
     if (!scene || !o.mouvement || !depart || o.duree <= 0) {
       this.poser(svg);
@@ -170,9 +193,12 @@ export class LecteurDeLaCorolle {
       for (const e of this.fantomes) e.setAttribute("opacity", ecrireOpacite(image.decor.ancien));
     };
 
+    const dessus = o.fantome ? racine.querySelector("g[data-visee]") : null;
+    if (dessus) dessus.innerHTML = o.fantome!;
     const debut = this.horloge.maintenant();
     const pas = () => {
       const t = (this.horloge.maintenant() - debut) / o.duree;
+      if (dessus) dessus.setAttribute("opacity", ecrireOpacite(opaciteDuPointDuPassage(t)));
       if (t >= 1) {
         this.cours = null;
         this.poser(svg);
@@ -184,6 +210,50 @@ export class LecteurDeLaCorolle {
     };
     appliquer(interpolerLesScenes(depart, scene, 0));
     this.cours = { id: this.horloge.demander(pas), svg, fin: o.fin };
+  }
+
+  /**
+   * Le départ vers un autre centre (A) : les autres marques s'effacent, la vue glisse d'un bloc, la
+   * marque choisie vient au centre et devient le cœur, l'ancien cœur part vers le point opposé.
+   * `fin` est appelée une fois, à la fin : c'est elle qui navigue. Sans scène, sans cette marque ou
+   * sans durée, elle est appelée tout de suite.
+   */
+  partir(cle: string, duree: number, fin: () => void): void {
+    this.arreter();
+    const scene = this.scene;
+    const racine = this.hote.querySelector("svg");
+    const dessus = racine?.querySelector("g[data-visee]") ?? null;
+    if (!scene || !racine || !dessus || duree <= 0 || !scene.marques.some(m => m.cle === cle)) return fin();
+    if (this.depart) this.horloge.annuler(this.depart.id);
+    const couches = COUCHES_DU_DEPART.map(s => racine.querySelector(s)).filter((e): e is Element => e !== null);
+    const coeur = racine.querySelector("g[data-centre]");
+    const image = (t: number) => {
+      const glissement = transformDuDepart(scene, cle, t);
+      for (const c of couches) {
+        c.setAttribute("transform", glissement);
+        c.setAttribute("opacity", ecrireOpacite(opaciteDuDepart(t)));
+      }
+      coeur?.setAttribute("opacity", "0");
+      dessus.innerHTML = dessinerLeDepart(scene, cle, t);
+    };
+    const debut = this.horloge.maintenant();
+    const pas = () => {
+      const t = (this.horloge.maintenant() - debut) / duree;
+      image(Math.min(1, t));
+      if (t >= 1) {
+        this.depart = null;
+        fin();
+        return;
+      }
+      if (this.depart) this.depart.id = this.horloge.demander(pas);
+    };
+    image(0);
+    this.depart = { id: this.horloge.demander(pas) };
+  }
+
+  /** Un départ est-il en cours ? */
+  get enDepart(): boolean {
+    return this.depart !== null;
   }
 
   /** Saute à la fin du mouvement en cours : le document est celui de la scène. */
@@ -199,6 +269,8 @@ export class LecteurDeLaCorolle {
   /** Le composant est démonté : plus aucune image. */
   detruire(): void {
     if (this.cours) this.horloge.annuler(this.cours.id);
+    if (this.depart) this.horloge.annuler(this.depart.id);
+    this.depart = null;
     this.cours = null;
     this.scene = null;
     this.image = null;

@@ -32,9 +32,11 @@ import {
   dessinerLaVisee,
   dessinerLeDepart,
   doux,
+  DUREES,
   imageDeDepart,
   imageDUneScene,
   interpolerLesScenes,
+  marqueDeLAncienCentre,
   marqueVoisine,
   marquesDesMemesArticles,
   marquesDUnArticle,
@@ -46,7 +48,9 @@ import {
   phraseDesArticles,
   phraseDesMemesArticles,
   plusCourt,
+  pointDuPassage,
   VISEE_VIDE,
+  type Passage,
 } from "../shared/dessin/corolleVue";
 import { appliquer, empreinteAfficheeDe, etatInitial, etendueDesAnnees, lectureJusquEn, lireRelations, type EtatDeLecture } from "../shared/dessin/etat";
 import { exporterSvg } from "../shared/dessin/export";
@@ -1059,6 +1063,57 @@ describe("10. le lecteur de transitions", () => {
     expect([...new Set(document.poses)].sort()).toEqual(expect.arrayContaining(["cx", "cy", "d", "opacity"]));
     for (const nom of new Set(document.poses)) expect(["transform", "opacity", "r", "cx", "cy", "d"]).toContain(nom);
     expect(document.hote.innerHTML).toBe(svgB);
+  });
+
+  it("le départ (A) : la vue glisse d'un bloc, les deux cœurs se croisent, puis la page navigue, une fois", () => {
+    const { document, horloge, lecteur } = monter();
+    lecteur.montrer(svgA, sA, { mouvement: true, duree: 520 });
+    const choisie = sA.marques.find(p => p.articles >= 2)!;
+    let parti = 0;
+    lecteur.partir(choisie.cle, DUREES.centre, () => parti++);
+    expect(lecteur.enDepart).toBe(true);
+    expect(parti).toBe(0);
+    expect(document.hote.querySelector('g[data-visee] circle[data-nouveau-coeur="1"]')).not.toBeNull();
+    horloge.avancer(DUREES.centre / 2);
+    expect(parti).toBe(0);
+    expect(document.hote.querySelector("g.marques")!.getAttribute("transform")).toMatch(/^translate\(/);
+    expect(Number(document.hote.querySelector("g.marques")!.getAttribute("opacity"))).toBeLessThan(0.2);
+    horloge.avancer(DUREES.centre);
+    expect(parti).toBe(1);
+    expect(lecteur.enDepart).toBe(false);
+    expect(horloge.enAttente).toBe(0);
+    // À la fin, la marque choisie est au centre, à la taille du cœur ; l'ancien cœur est au point opposé.
+    const [nouveau, ancien] = ['circle[data-nouveau-coeur="1"]', 'circle[data-ancien-coeur="1"]'].map(sel => document.hote.querySelector(`g[data-visee] ${sel}`)!);
+    expect(Number(nouveau.getAttribute("cx"))).toBeCloseTo(sA.geometrie.cx, 1);
+    expect(Number(nouveau.getAttribute("cy"))).toBeCloseTo(sA.geometrie.cy, 1);
+    expect(Number(nouveau.getAttribute("r"))).toBeCloseTo(sA.geometrie.r0, 1);
+    const [ox, oy] = pointDUnePlace(sA.geometrie, { angle: choisie.angle + Math.PI, distance: choisie.distance });
+    expect(Number(ancien.getAttribute("cx"))).toBeCloseTo(ox, 1);
+    expect(Number(ancien.getAttribute("cy"))).toBeCloseTo(oy, 1);
+    for (const nom of new Set(document.poses)) expect(["transform", "opacity", "r", "cx", "cy", "d"]).toContain(nom);
+  });
+
+  it("le départ d'une marque absente, ou sans durée : la page navigue tout de suite", () => {
+    const { horloge, lecteur } = monter();
+    lecteur.montrer(svgA, sA, { mouvement: true, duree: 520 });
+    let parti = 0;
+    lecteur.partir("pas une marque", DUREES.centre, () => parti++);
+    lecteur.partir(sA.marques[0].cle, 0, () => parti++);
+    expect(parti).toBe(2);
+    expect(horloge.enAttente).toBe(0);
+  });
+
+  it("l'arrivée (B) sans marque pour l'ancien centre : son point s'efface, et le document final est celui de la scène", () => {
+    const { document, horloge, lecteur } = monter();
+    const passage: Passage = { de: { type: "plante", id: 987654, nom: "Ancienne fiche" }, vers: { type: "plante", id: spec.centre.id, nom: spec.centre.nom }, angle: 1, part: 0.5, heure: 0 };
+    expect(marqueDeLAncienCentre(sA, passage)).toBeNull();
+    lecteur.montrer(svgA, sA, { mouvement: true, duree: DUREES.centre, depart: imageDeDepart(sA, passage), fantome: pointDuPassage(sA.geometrie, passage) });
+    expect(lecteur.enMouvement).toBe(true);
+    expect(document.hote.querySelector("g[data-visee] circle[data-point-du-passage]")).not.toBeNull();
+    horloge.avancer(DUREES.centre * 0.4);
+    expect(Number(document.hote.querySelector("g[data-visee]")!.getAttribute("opacity"))).toBe(0);
+    horloge.avancer(DUREES.centre);
+    expect(document.hote.innerHTML).toBe(svgA);
   });
 
   it("un changement pendant un mouvement repart des places en cours", () => {

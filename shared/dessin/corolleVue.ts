@@ -189,6 +189,18 @@ export function glissementDuDepart(scene: SceneDeLaCorolle, cle: string, t: numb
   return [(g.cx - mx) * d, (g.cy - my) * d];
 }
 
+/** Le glissement du départ, tel qu'il s'écrit dans `transform`. */
+export function transformDuDepart(scene: SceneDeLaCorolle, cle: string, t: number): string {
+  const [x, y] = glissementDuDepart(scene, cle, t);
+  return `translate(${n(x)} ${n(y)})`;
+}
+
+/** Au départ, ce qui n'est ni la marque choisie ni le cœur s'efface sur la première moitié. */
+export const opaciteDuDepart = (t: number): number => borne(1 - borne(t) / 0.5);
+
+/** À l'arrivée, le point d'un ancien centre sans marque s'efface sur les premiers 30 %, comme une marque qui sort. */
+export const opaciteDuPointDuPassage = (t: number): number => borne(1 - borne(t) / 0.3);
+
 /** La marque de l'ancien centre dans la nouvelle figure, s'il en a une : la première, dans l'ordre des secteurs. */
 export const marqueDeLAncienCentre = (scene: SceneDeLaCorolle, passage: Passage): PlaceDeMarque | null =>
   scene.marques.find(m => m.type === passage.de.type && String(m.id) === String(passage.de.id)) ?? null;
