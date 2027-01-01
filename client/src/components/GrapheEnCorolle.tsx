@@ -29,6 +29,7 @@ import {
   marqueVoisine,
   marquesDUnArticle,
   marquesDesMemesArticles,
+  nomDeLaMarque,
   pasDeRejeu,
   passageDepuis,
   phraseDesAnnees,
@@ -267,6 +268,16 @@ export function GrapheEnCorolle({ spec, etat, largeur, description, passage, act
   useEffect(() => {
     if (rejoue && jusque === null) setRejoue(false);
   }, [rejoue, jusque]);
+  // Après un rejeu, la phrase du moment s'annonce une fois : son texte est reposé quand la région est de nouveau vivante.
+  const [annonceDesAnnees, setAnnonceDesAnnees] = useState(0);
+  const rejouait = useRef(false);
+  useEffect(() => {
+    const avant = rejouait.current;
+    rejouait.current = rejoue;
+    if (rejoue || !avant) return;
+    const id = window.setTimeout(() => setAnnonceDesAnnees(k => k + 1), 60);
+    return () => window.clearTimeout(id);
+  }, [rejoue]);
   function rejouer() {
     if (!annees) return;
     if (rejoue) return setRejoue(false);
@@ -280,7 +291,7 @@ export function GrapheEnCorolle({ spec, etat, largeur, description, passage, act
   const article = articleCible !== null ? temoins.get(articleCible) : undefined;
   const anneesDeLaCible = cible ? cible.m.temoins.map(t => temoins.get(t)?.annee ?? null) : [];
   const annonce = cible
-    ? `${cible.m.marque.nom}, ${cible.g.groupe.libelle}. ${cible.m.marque.phrase ?? ""} ${phraseDesArticles(anneesDeLaCible)}.`
+    ? `${nomDeLaMarque(cible.m.marque)}, ${cible.g.groupe.libelle}. ${cible.m.marque.phrase ?? ""} ${phraseDesArticles(anneesDeLaCible)}.`
     : article
       ? `${article.titre}${article.annee ? `, ${article.annee}` : ""} : ${pluriel(reliees.length, "objet rapporté", "objets rapportés")}.`
       : "";
@@ -384,7 +395,7 @@ export function GrapheEnCorolle({ spec, etat, largeur, description, passage, act
         {cible ? (
           <div className="flex flex-wrap items-center gap-2">
             <SigleProvenance provenance={cible.m.sigle ?? cible.m.marque.sigle} />
-            <span className="font-medium">{cible.m.marque.nom}</span>
+            <span className="font-medium" data-nom-de-la-marque>{nomDeLaMarque(cible.m.marque)}</span>
             <span className="text-xs text-muted-foreground">{cible.g.groupe.libelle}</span>
             {marqueCible === gardeeIci && (
               <span className="ml-auto flex flex-wrap gap-1">
@@ -471,8 +482,10 @@ export function GrapheEnCorolle({ spec, etat, largeur, description, passage, act
               <span className="w-28 text-right text-xs tabular-nums text-muted-foreground">{jusque === null ? "toutes les années" : `jusqu'en ${jusque}`}</span>
             </div>
           )}
-          <p className="text-xs text-muted-foreground" role="status" data-phrase-des-annees>
-            {phraseDesAnnees(spec, etat, jusque)}
+          {/* Tant que le rejeu tourne, la phrase n'est pas une région vivante : un lecteur d'écran en recevrait une
+              à chaque pas. À « Pause » ou à la fin, elle le redevient, puis son texte est reposé : il s'annonce une fois. */}
+          <p className="text-xs text-muted-foreground" {...(rejoue ? { "aria-live": "off" as const } : { role: "status" })} data-phrase-des-annees>
+            <span key={annonceDesAnnees}>{phraseDesAnnees(spec, etat, jusque)}</span>
           </p>
         </div>
       )}

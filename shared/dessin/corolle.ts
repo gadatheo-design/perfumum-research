@@ -345,6 +345,17 @@ function transformation(cle: string): TraitDeMarque["pointe"] {
   return sens === "entrant" ? "vers le centre" : "vers la marque";
 }
 
+/**
+ * Le nom d'une marque dans la corolle. Dans la spécification, le `nom` d'un énoncé est sa clé ; sa phrase
+ * est dans le détail « affirmation ». La corolle, et elle seule, le nomme par sa phrase quand elle existe :
+ * la spécification, la liste, les anneaux et l'export gardent la clé.
+ */
+export function nomDeLaMarque(marque: { type: string; nom: string; details?: ReadonlyArray<{ cle: string; valeur: string }> }): string {
+  if (marque.type !== "énoncé") return marque.nom;
+  const phrase = marque.details?.find(d => d.cle === "affirmation")?.valeur.trim();
+  return phrase ? phrase : marque.nom;
+}
+
 /** Le nom en marge ; d'un énoncé « sujet — objet », l'objet : le sujet est déjà au centre. */
 function enMarge(type: string, nom: string, centre: string): string {
   if (type === "énoncé" && nom.includes(" — ")) return nom.split(" — ").slice(1).join(" — ");
@@ -376,6 +387,8 @@ function ecarter(v: number[], h: number, min: number, max: number): number[] {
 interface Etiquette {
   genre: "tete" | "nom";
   t: string;
+  /** La fin d'un titre, qui n'est jamais coupée : « · » et le nombre de la catégorie. */
+  fin?: string;
   cle: string;
   coul: string;
   th: number;
@@ -399,11 +412,12 @@ function nomsDeMarge(g: GeometrieDeLaCorolle, P: ReturnType<typeof ranger>, plac
   for (const s of P.S) {
     const cle = s.g.groupe.cle;
     const coul = teinteDuGroupe(s.g.groupe.echelle);
-    const titre = `${courts.get(cle)} · ${nombre(s.g.groupe.total)}`;
+    const titre = courts.get(cle)!;
+    const fin = ` · ${nombre(s.g.groupe.total)}`;
     const ferme = P.ouvert !== null && cle !== P.ouvert;
     const milieu = (s.a0 + s.a1) / 2;
     if (ferme) {
-      poser({ genre: "tete", t: titre, coul, cle, pr: 100 }, milieu);
+      poser({ genre: "tete", t: titre, fin, coul, cle, pr: 100 }, milieu);
       continue;
     }
     const angleDe = (m: MarqueLue) => places.get(m.marque.cle)!.angle;
@@ -411,13 +425,13 @@ function nomsDeMarge(g: GeometrieDeLaCorolle, P: ReturnType<typeof ranger>, plac
       const cote = milieu < Math.PI ? 1 : -1;
       const ths = s.ms.map(angleDe);
       const haut = ths.length ? (cote > 0 ? Math.min(...ths) : Math.max(...ths)) : milieu;
-      items.push({ genre: "tete", t: titre, coul, cle, th: milieu, bloc: milieu, cote, y0: hauteurDe(haut) - h, pr: 100, sansFilet: ths.length > 0 });
-      s.ms.forEach((m, i) => items.push({ genre: "nom", t: enMarge(m.marque.type, m.marque.nom, centre), cle: m.marque.cle, coul: encre, th: angleDe(m), bloc: milieu, cote, y0: hauteurDe(angleDe(m)), pr: 60 - i * 0.001 }));
+      items.push({ genre: "tete", t: titre, fin, coul, cle, th: milieu, bloc: milieu, cote, y0: hauteurDe(haut) - h, pr: 100, sansFilet: ths.length > 0 });
+      s.ms.forEach((m, i) => items.push({ genre: "nom", t: enMarge(m.marque.type, nomDeLaMarque(m.marque), centre), cle: m.marque.cle, coul: encre, th: angleDe(m), bloc: milieu, cote, y0: hauteurDe(angleDe(m)), pr: 60 - i * 0.001 }));
     } else {
       // Le titre d'une grande catégorie se lit en haut de son secteur : au début à droite, à la fin à gauche.
       const cote = s.a0 < Math.PI - 0.2 ? 1 : -1;
       const th = cote > 0 ? s.a0 + Math.min(rad(3), (s.a1 - s.a0) / 2) : s.a1 - Math.min(rad(3), (s.a1 - s.a0) / 2);
-      items.push({ genre: "tete", t: titre, coul, cle, th, bloc: cote > 0 ? s.a0 - 1e-3 : s.a1 + 1e-3, cote, y0: hauteurDe(th) - 12, pr: 100 });
+      items.push({ genre: "tete", t: titre, fin, coul, cle, th, bloc: cote > 0 ? s.a0 - 1e-3 : s.a1 + 1e-3, cote, y0: hauteurDe(th) - 12, pr: 100 });
       const k = P.ouvert === cle ? NOMS_D_UN_SECTEUR_OUVERT : NOMS_D_UN_SECTEUR;
       const rangDe = new Map(s.ms.map((m, i) => [m, i] as const));
       const temoins = (m: MarqueLue) => m.marque.temoins.length;
@@ -426,10 +440,10 @@ function nomsDeMarge(g: GeometrieDeLaCorolle, P: ReturnType<typeof ranger>, plac
         .sort((a, b) => temoins(b) - temoins(a) || rangDe.get(a)! - rangDe.get(b)!)
         .slice(0, k);
       for (const m of nommees)
-        poser({ genre: "nom", t: enMarge(m.marque.type, m.marque.nom, centre), cle: m.marque.cle, coul: encre, pr: temoins(m) >= 2 ? 20 + Math.min(20, temoins(m)) : 5 - rangDe.get(m)! * 0.001 }, angleDe(m));
+        poser({ genre: "nom", t: enMarge(m.marque.type, nomDeLaMarque(m.marque), centre), cle: m.marque.cle, coul: encre, pr: temoins(m) >= 2 ? 20 + Math.min(20, temoins(m)) : 5 - rangDe.get(m)! * 0.001 }, angleDe(m));
     }
   }
-  if (P.vides.length) poser({ genre: "tete", t: `Vides · ${P.vides.length}`, coul: gris, cle: "vides", pr: 100 }, (P.v0 + P.v1) / 2);
+  if (P.vides.length) poser({ genre: "tete", t: "Vides", fin: ` · ${P.vides.length}`, coul: gris, cle: "vides", pr: 100 }, (P.v0 + P.v1) / 2);
 
   const sortie: NomDeMarge[] = [];
   const max = g.marge - 28;
@@ -453,7 +467,8 @@ function nomsDeMarge(g: GeometrieDeLaCorolle, P: ReturnType<typeof ranger>, plac
       const lettres = Math.max(3, Math.floor(max / (taille * (i.genre === "tete" ? 0.6 : 0.56))));
       sortie.push({
         genre: i.genre,
-        texte: couper(i.t, lettres),
+        // Un titre trop long perd la fin de son nom, jamais son nombre.
+        texte: i.fin ? `${couper(i.t, Math.max(2, lettres - [...i.fin].length))}${i.fin}` : couper(i.t, lettres),
         cle: i.cle,
         x,
         y,
@@ -569,7 +584,7 @@ function sceneDUneLecture(spec: SpecRelations, lecture: LectureDesRelations, lar
         secteur: cle,
         type: m.marque.type,
         id: m.marque.id,
-        nom: m.marque.nom,
+        nom: nomDeLaMarque(m.marque),
         angle,
         distance,
         rayon,

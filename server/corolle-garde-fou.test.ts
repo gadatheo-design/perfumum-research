@@ -26,6 +26,11 @@ const ANNEES = [1990, 2001, 2012, 2020];
 /** Les articles qui rapportent chaque molécule : la première en a quatre, la deuxième deux, la troisième un. */
 const ARTICLES_PAR_MOLECULE = [[0, 1, 2, 3], [1, 3], [2], [], [], []];
 const LOT = X2 + 30;
+// Retouche du 1er janvier : une seconde plante, avec un énoncé public dont le pont est accepté.
+const PLANTE_A_ENONCE = X2 + 2;
+const ENONCE = X2 + 41;
+const CLE_DE_L_ENONCE = "x2gardefou-enonce";
+const PHRASE_DE_L_ENONCE = "AAA plante à énoncé x2gardefou — pousse au bord des routes d'essai";
 const JETON = "x2gardefou";
 const CONTIENT = "contient:sortant:molécule";
 const cle = (n: number) => `${CONTIENT}|molécule:${MOLECULES[n]}`;
@@ -36,12 +41,14 @@ let adresses = 0;
 
 async function retirer() {
   await withMysqlConnection(async c => {
+    await c.query("DELETE FROM rapprochements_proposes WHERE objet_table = 'enonces' AND objet_id = ?", [ENONCE]);
+    await c.query("DELETE FROM enonces WHERE id = ?", [ENONCE]);
     await c.query("DELETE FROM litterature_liens WHERE lot_id = ?", [LOT]);
     await c.query("DELETE FROM litterature_lots WHERE id = ?", [LOT]);
-    await c.query("DELETE FROM plant_molecules WHERE plant_id = ?", [PLANTE]);
+    await c.query("DELETE FROM plant_molecules WHERE plant_id IN (?)", [[PLANTE, PLANTE_A_ENONCE]]);
     await c.query("DELETE FROM bibliography_entries WHERE id IN (?)", [FICHES]);
     await c.query("DELETE FROM molecules WHERE id IN (?)", [MOLECULES]);
-    await c.query("DELETE FROM plants WHERE id = ?", [PLANTE]);
+    await c.query("DELETE FROM plants WHERE id IN (?)", [[PLANTE, PLANTE_A_ENONCE]]);
   });
 }
 
@@ -109,6 +116,16 @@ beforeAll(async () => {
            VALUES ('couple', ?, ?, ?, 'A', 'LOTUS', 'rapporte la présence', 'automatique', ?, ?, ?)`,
           [PLANTE, MOLECULES[n], FICHES[a], PLANTE, MOLECULES[n], LOT]
         );
+  });
+  await copier("plants", PLANTE_A_ENONCE, { name: `AAA plante à énoncé ${JETON}`, latin_name: `Aab ${JETON}`, gbif_countries: null });
+  await withMysqlConnection(async c => {
+    await c.query("INSERT INTO plant_molecules (plant_id, molecule_id, source, provenance) VALUES (?, ?, 'essai', 'B')", [PLANTE_A_ENONCE, MOLECULES[0]]);
+    await c.query("INSERT INTO enonces (id, cle, assertion, sujet, statut, methode, echelle, publique) VALUES (?, ?, ?, 'Sujet', 'Canonique', 'test', 'Matière', 1)", [ENONCE, CLE_DE_L_ENONCE, PHRASE_DE_L_ENONCE]);
+    await c.query(
+      `INSERT INTO rapprochements_proposes (objet_table, objet_id, champ, cible_type, cible_id, cible_cle, cible_libelle, methode, statut, indice)
+       VALUES ('enonces', ?, 'sujet', 'Taxon', ?, ?, 'AAA plante', 'manuel', 'Acceptée', 'garde-fou')`,
+      [ENONCE, PLANTE_A_ENONCE, CLE_DE_L_ENONCE]
+    );
   });
   if (process.env.X2_CAPTURES) fs.mkdirSync(process.env.X2_CAPTURES, { recursive: true });
   site = await startStandaloneSite();
@@ -384,6 +401,46 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       await bouton.tap();
       await corolle(page).locator(`g[data-secteur="${CONTIENT}"][data-ouvert="1"]`).waitFor({ timeout: 10_000 });
       expect(await bouton.getAttribute("aria-pressed")).toBe("true");
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 90_000);
+
+  it("retouche 1 : un énoncé se nomme par sa phrase, en marge, dans la pastille, dans le bandeau et pour la recherche ; sa clé reste sous le titre", async () => {
+    const c = await contexte();
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await ouvrir(page, `/plantes/${PLANTE_A_ENONCE}?rendu=graphe`);
+      const marque = corolle(page).locator(`g[data-marque$="énoncé:${ENONCE}"]`);
+      expect(await marque.count()).toBe(1);
+      const cle = (await marque.getAttribute("data-marque"))!;
+      // En marge : l'objet de « sujet — objet » ; la clé n'est écrite nulle part dans les noms.
+      const noms = (await corolle(page).locator("g.noms").textContent()) ?? "";
+      expect(noms).toContain("pousse au bord des routes");
+      expect(noms).not.toContain(CLE_DE_L_ENONCE);
+      // Chercher un mot de la phrase le trouve ; Entrée le garde.
+      const champ = vue(page).locator("[data-chercher-dans-la-figure]");
+      await champ.fill("ROUTES d'essai");
+      await expect.poll(() => vue(page).locator("[data-marques-trouvees]").getAttribute("data-marques-trouvees")).toBe("1");
+      await champ.press("Enter");
+      const bandeau = section(page).locator(`[data-marque-touchee="${cle}"][data-gardee="1"]`);
+      await bandeau.waitFor({ timeout: 10_000 });
+      await champ.press("Escape");
+      // Le titre du bandeau est la phrase ; la clé reste dans la phrase de lecture, dessous.
+      expect(await bandeau.locator("[data-nom-de-la-marque]").innerText()).toBe(PHRASE_DE_L_ENONCE);
+      expect(await bandeau.innerText()).toContain(CLE_DE_L_ENONCE);
+      expect(await bandeau.locator("[data-lire-l-enonce]").count()).toBe(1);
+      // La pastille de la marque gardée écrit la phrase, pas la clé.
+      await expect.poll(() => corolle(page).locator(`g[data-visee] [data-marque-gardee="${cle}"]`).count()).toBe(1);
+      const visee = (await corolle(page).locator("g[data-visee]").textContent()) ?? "";
+      expect(visee).toContain("AAA plante à énoncé");
+      expect(visee).not.toContain(CLE_DE_L_ENONCE);
+      // « Le même graphe, en liste » garde la clé : la liste ne change pas.
+      await section(page).locator("[data-graphe-en-liste]").click();
+      expect(await section(page).locator(`[data-marque-de-l-explorateur="${cle}"]`).innerText()).toContain(CLE_DE_L_ENONCE);
+      await capture(page, "corolle-enonce");
       expect(erreurs).toEqual([]);
     } finally {
       await c.close();

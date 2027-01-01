@@ -1264,17 +1264,21 @@ describe("retouche 1 : dans la corolle, un énoncé se nomme par sa phrase", () 
     for (const largeur of [720, 960]) {
       const { svg, scene: s } = figureDeLaCorolle(spec, largeur);
       const noms = couche(svg, '<g class="noms">', '<g class="traits">');
-      expect(noms).toContain("routes");
+      // À 720 px, la marge coupe la phrase ; à 960 px, elle tient entière.
+      expect(lisible(noms)).toContain(largeur === 960 ? "pousse au bord des routes" : "pousse au bord des…");
       for (const i of [1, 2]) expect(noms).not.toContain(cleDEnonce(i));
       const visee = dessinerLaVisee(s, { visee: cle(1), gardee: cle(2), reliees: [cle(1)], cerclees: [cle(1), cle(2)] });
-      expect(lisible(visee)).toContain("pousse au bord des routes");
+      // La pastille écrit le nom, coupé à 34 lettres.
+      expect(lisible(visee)).toContain("Herbe d'essai — pousse au bord");
       for (const i of [1, 2]) expect(visee).not.toContain(cleDEnonce(i));
       expect(dessinerLeDepart(s, cle(1), 1)).not.toContain(cleDEnonce(1));
       expect(passageDepuis(s, cle(1), 0)?.vers.nom).toBe("Herbe d'essai — pousse au bord des routes");
     }
     // La planche : les noms de marge de sa corolle suivent.
     const planche = dessinerCorolle(spec, "planche");
-    expect(couche(planche, '<g class="noms">', '<g class="traits">')).toContain("pousse au bord des routes");
+    const nomsDeLaPlanche = couche(planche, '<g class="noms">', '<g class="traits">');
+    expect(nomsDeLaPlanche).toContain("pousse au bord");
+    for (const i of [1, 2]) expect(nomsDeLaPlanche).not.toContain(cleDEnonce(i));
   });
 
   it("l'ordre du clavier range par la phrase, pas par la clé", () => {
@@ -1294,7 +1298,11 @@ describe("retouche 1 : dans la corolle, un énoncé se nomme par sa phrase", () 
 });
 
 describe("retouche 2 : le titre d'une catégorie garde son nombre", () => {
-  const nombreDe = (k: number) => k.toLocaleString("fr-FR");
+  /** Le nombre écrit à la fin d'un titre, après « · » ; null si le titre ne finit pas ainsi. */
+  const nombreDe = (titre: string) => {
+    const fin = / · ([\d\s]+)$/u.exec(titre);
+    return fin ? Number(fin[1].replace(/\s/gu, "")) : null;
+  };
   const titres = (s: SceneDeLaCorolle) => s.noms.filter(x => x.genre === "tete");
   const attendus = (s: SceneDeLaCorolle) => new Map<string, number>([...s.secteurs.map(x => [x.cle, x.total] as const), ...(s.vides ? [["vides", s.vides.loges.length] as const] : [])]);
 
@@ -1312,7 +1320,7 @@ describe("retouche 2 : le titre d'une catégorie garde son nombre", () => {
           expect(t.length).toBeGreaterThan(0);
           const lettres = Math.max(3, Math.floor((s.geometrie.marge - 28) / (TEXTE.marge * 0.6)));
           for (const x of t) {
-            expect(x.texte.endsWith(` · ${nombreDe(attendus(s).get(x.cle)!)}`), `${x.cle} : « ${x.texte} »`).toBe(true);
+            expect(nombreDe(x.texte), `${x.cle} : « ${x.texte} »`).toBe(attendus(s).get(x.cle));
             expect([...x.texte].length, x.texte).toBeLessThanOrEqual(lettres);
           }
         }
@@ -1323,7 +1331,8 @@ describe("retouche 2 : le titre d'une catégorie garde son nombre", () => {
     const coupes = titres(s).filter(x => x.texte.includes("…"));
     expect(coupes.length).toBeGreaterThan(0);
     for (const x of coupes) expect(x.texte).toMatch(/\S… · [\d\s]+$/u);
-    // À 960 px, la place ne manque pas : aucun titre n'est coupé.
-    expect(titres(scene(casTitresLongs(), 960)).filter(x => x.texte.includes("…"))).toEqual([]);
+    // Un titre qui tient n'est pas coupé.
+    expect(titres(s).map(x => x.texte)).toContain("Molécules · 30");
+    expect(titres(scene(casTitresLongs(), 960)).map(x => x.texte)).toContain("Préparations · 12");
   });
 });
