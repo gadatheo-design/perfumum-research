@@ -447,6 +447,190 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
     }
   }, 90_000);
 
+  // ——— Lot X2b, 3 : depuis une fiche, « Mettre au centre » mène au dessin ———
+
+  /**
+   * Ce que la page a montré, relevé par la page elle-même : l'attente dessinée, le mouvement des marques
+   * (le lecteur pose `opacity` et `transform`), par centre, et les défilements. La navigation ne recharge
+   * pas le document : le relevé suit d'une fiche à l'autre.
+   */
+  const relever = (page: Page) =>
+    page.addInitScript(() => {
+      const t = { attentes: 0, mouvements: {} as Record<string, number>, defilements: 0 };
+      (window as unknown as { x2b: typeof t }).x2b = t;
+      new MutationObserver(ms => {
+        for (const m of ms) {
+          if (m.type === "attributes") {
+            const cible = m.target as Element;
+            const centre = cible.matches("g.marques g[data-marque]") ? cible.closest("[data-corolle]")?.getAttribute("data-corolle") : null;
+            if (centre) t.mouvements[centre] = (t.mouvements[centre] ?? 0) + 1;
+          }
+          for (const n of Array.from(m.addedNodes)) if (n instanceof Element && (n.matches("[data-attente-de-la-corolle]") || n.querySelector("[data-attente-de-la-corolle]"))) t.attentes++;
+        }
+      }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["opacity", "transform"] });
+      window.addEventListener("scroll", () => t.defilements++, { passive: true });
+    });
+  const releve = (page: Page) => page.evaluate(() => (window as unknown as { x2b: { attentes: number; mouvements: Record<string, number>; defilements: number } }).x2b);
+  /** Où est le cadre de l'explorateur : son haut dans l'écran, son titre à découvert, et ce qui a le focus. */
+  const placeDuCadre = (page: Page) =>
+    page.evaluate(() => {
+      const cadre = document.querySelector("[data-explorateur]");
+      const titre = document.getElementById("explorateur-titre");
+      if (!cadre || !titre) return null;
+      const r = titre.getBoundingClientRect();
+      const dessus = document.elementFromPoint(r.left + Math.min(r.width, 40) / 2, r.top + r.height / 2);
+      return {
+        haut: Math.round(cadre.getBoundingClientRect().top),
+        ecran: window.innerHeight,
+        defile: Math.round(window.scrollY),
+        titreADecouvert: !!dessus && cadre.contains(dessus),
+        focusSurLeDessin: document.activeElement?.hasAttribute("data-cadre-de-la-corolle") ?? false,
+      };
+    });
+  const MOLECULE_AU_CENTRE = `molécule:${MOLECULES[1]}`;
+  /** Depuis la fiche de la plante, rendu « Graphe » : garder une marque, « Mettre au centre ». */
+  async function mettreAuCentreDepuisLaFiche(page: Page, mouvement: boolean) {
+    await ouvrir(page, `/plantes/${PLANTE}?rendu=graphe`);
+    if (!mouvement) {
+      await vue(page).getByRole("button", { name: "Mouvement" }).click();
+      await expect.poll(() => vue(page).getAttribute("data-mouvement")).toBe("0");
+    }
+    expect(await vue(page).getAttribute("data-mouvement")).toBe(mouvement ? "1" : "0");
+    await corolle(page).locator(`g[data-marque="${cle(1)}"]`).click();
+    await section(page).locator(`[data-mettre-au-centre="${MOLECULE_AU_CENTRE}"]`).click();
+    await page.waitForURL(`**/molecules/${MOLECULES[1]}**`, { timeout: 20_000 });
+    await page.locator(`[data-explorateur="${MOLECULE_AU_CENTRE}"]`).waitFor({ timeout: 20_000 });
+    await page.locator(`[data-corolle="${MOLECULE_AU_CENTRE}"] svg.corolle`).waitFor({ timeout: 20_000 });
+    await page.locator(`[data-corolle="${MOLECULE_AU_CENTRE}"] g[data-marque$="plante:${PLANTE}"]`).waitFor({ timeout: 20_000 });
+  }
+  /** Le haut du cadre, une fois la page posée (deux lectures égales, à une demi-seconde d'écart). */
+  async function cadrePose(page: Page) {
+    let avant = await placeDuCadre(page);
+    for (let i = 0; i < 12; i++) {
+      await page.waitForTimeout(500);
+      const ici = await placeDuCadre(page);
+      if (ici && avant && ici.haut === avant.haut && ici.defile === avant.defile) return ici;
+      avant = ici;
+    }
+    throw new Error("la page ne se pose pas");
+  }
+  let hautAvecMouvement: number | null = null;
+
+  it("lot X2b : depuis une fiche, « Mettre au centre » place le cadre de l'explorateur en haut de l'écran, joue l'attente et l'arrivée, et donne le focus au dessin", async () => {
+    const c = await contexte();
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await relever(page);
+      await mettreAuCentreDepuisLaFiche(page, true);
+      const place = await cadrePose(page);
+      // La fiche d'une molécule est longue : sans placement, l'explorateur est sous l'écran.
+      expect(place.defile).toBeGreaterThan(0);
+      expect(place.haut).toBeGreaterThanOrEqual(0);
+      expect(place.haut).toBeLessThan(place.ecran / 3);
+      // La marge garde le cadre sous l'en-tête : son titre n'est couvert par rien.
+      expect(place.titreADecouvert).toBe(true);
+      expect(place.focusSurLeDessin).toBe(true);
+      expect(await page.locator("[data-corolle]").getAttribute("data-corolle")).toBe(MOLECULE_AU_CENTRE);
+      hautAvecMouvement = place.haut;
+      // Mouvement allumé : l'attente a été dessinée, puis les marques ont voyagé ; à la fin, plus rien ne bouge.
+      const vu = await releve(page);
+      expect(vu.attentes).toBeGreaterThan(0);
+      expect(vu.mouvements[MOLECULE_AU_CENTRE] ?? 0).toBeGreaterThan(0);
+      await expect.poll(() => corolle(page).locator("svg g.marques g[data-marque][opacity]").count(), { timeout: 10_000 }).toBe(0);
+      await capture(page, "corolle-arrivee-sur-une-fiche");
+
+      // Retour du navigateur : pas de voyage, pas d'attente, et le dessin ne prend pas le focus.
+      const avantLeRetour = await releve(page);
+      await page.goBack();
+      await page.waitForURL(`**/plantes/${PLANTE}**`);
+      await page.locator(`[data-corolle="plante:${PLANTE}"] svg.corolle`).waitFor({ timeout: 20_000 });
+      await expect.poll(() => corolle(page).locator("g[data-marque]").count()).toBe(6);
+      await page.waitForTimeout(800);
+      const apresLeRetour = await releve(page);
+      expect(apresLeRetour.attentes).toBe(avantLeRetour.attentes);
+      expect(await page.locator("[data-attente-de-la-corolle]").count()).toBe(0);
+      expect((await placeDuCadre(page))!.focusSurLeDessin).toBe(false);
+      // L'avance du navigateur non plus : le passage n'a servi qu'une fois.
+      const mouvementsAvant = apresLeRetour.mouvements[MOLECULE_AU_CENTRE] ?? 0;
+      await page.goForward();
+      await page.waitForURL(`**/molecules/${MOLECULES[1]}**`);
+      await page.locator(`[data-corolle="${MOLECULE_AU_CENTRE}"] svg.corolle`).waitFor({ timeout: 20_000 });
+      await page.waitForTimeout(800);
+      const apresLAvance = await releve(page);
+      expect(apresLAvance.attentes).toBe(avantLeRetour.attentes);
+      expect(apresLAvance.mouvements[MOLECULE_AU_CENTRE] ?? 0).toBe(mouvementsAvant);
+      expect((await placeDuCadre(page))!.focusSurLeDessin).toBe(false);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 120_000);
+
+  it("lot X2b : le même geste, bouton « Mouvement » éteint : la page se place de même, sans attente ni voyage", async () => {
+    const c = await contexte();
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await relever(page);
+      await mettreAuCentreDepuisLaFiche(page, false);
+      const place = await cadrePose(page);
+      expect(place.defile).toBeGreaterThan(0);
+      expect(place.haut).toBeGreaterThanOrEqual(0);
+      expect(place.haut).toBeLessThan(place.ecran / 3);
+      expect(place.titreADecouvert).toBe(true);
+      expect(place.focusSurLeDessin).toBe(true);
+      // Le réglage du mouvement ne change pas l'endroit où l'on arrive.
+      if (hautAvecMouvement !== null) expect(Math.abs(place.haut - hautAvecMouvement)).toBeLessThanOrEqual(1);
+      const vu = await releve(page);
+      expect(vu.attentes).toBe(0);
+      expect(vu.mouvements[MOLECULE_AU_CENTRE] ?? 0).toBe(0);
+      expect(await vue(page).getAttribute("data-mouvement")).toBe("0");
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 120_000);
+
+  it("lot X2b : la même fiche ouverte par son adresse s'ouvre en haut de page, sans défilement ; « Ouvrir la fiche » ne place rien", async () => {
+    const c = await contexte();
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await relever(page);
+      // L'adresse qu'écrit « Mettre au centre » : la fiche, avec le rendu « Graphe ».
+      await page.goto(`${site!.baseUrl}/molecules/${MOLECULES[1]}?rendu=graphe`, { waitUntil: "domcontentloaded" });
+      await page.locator(`[data-corolle="${MOLECULE_AU_CENTRE}"] svg.corolle`).waitFor({ state: "attached", timeout: 20_000 });
+      await page.waitForTimeout(800);
+      const direct = (await placeDuCadre(page))!;
+      expect(direct.defile).toBe(0);
+      expect(direct.haut).toBeGreaterThan(direct.ecran);
+      expect(direct.focusSurLeDessin).toBe(false);
+      const vu = await releve(page);
+      expect(vu.defilements).toBe(0);
+      expect(vu.attentes).toBe(0);
+      expect(vu.mouvements[MOLECULE_AU_CENTRE] ?? 0).toBe(0);
+
+      // « Ouvrir la fiche », depuis la plante : la fiche de la molécule, en haut de page.
+      await ouvrir(page, `/plantes/${PLANTE}?rendu=graphe`);
+      await corolle(page).locator(`g[data-marque="${cle(1)}"]`).click();
+      await section(page).locator(`[data-ouvrir-la-fiche="${MOLECULE_AU_CENTRE}"]`).click();
+      await page.waitForURL(`**/molecules/${MOLECULES[1]}**`, { timeout: 20_000 });
+      await page.locator(`[data-explorateur="${MOLECULE_AU_CENTRE}"]`).waitFor({ state: "attached", timeout: 20_000 });
+      await page.waitForTimeout(800);
+      // Comme avant le lot : rien ne place le cadre, qui reste sous l'écran, et le dessin ne prend pas le focus.
+      // (La page n'est pas remise à zéro par le site : elle remonte parce que la fiche se recharge, à quelques dizaines de pixels près.)
+      const parLaFiche = (await placeDuCadre(page))!;
+      expect(parLaFiche.haut).toBeGreaterThan(parLaFiche.ecran);
+      expect(parLaFiche.defile).toBeLessThan(200);
+      expect(parLaFiche.focusSurLeDessin).toBe(false);
+      expect((await releve(page)).attentes).toBe(0);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 120_000);
+
   it("un article garde les anneaux, et leur trait part du bord intérieur de l'anneau", async () => {
     const c = await contexte();
     const page = await c.newPage();
