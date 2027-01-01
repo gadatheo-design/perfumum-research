@@ -14,6 +14,8 @@ export const LARGEUR_DE_LA_VIGNETTE = 36;
 export const LARGEUR_MAX_DE_LA_FIGURE = 720;
 export const LARGEUR_MIN_DE_LA_FIGURE = 280;
 export const LARGEUR_DE_LA_PLANCHE = 760;
+/** Lot X2 : la corolle porte ses noms en marge, elle prend plus de place que les autres figures. */
+export const LARGEUR_MAX_DE_LA_COROLLE = 1000;
 
 export type NomDeTaille = "vignette" | "figure" | "planche";
 export type Taille = NomDeTaille | { nom: "figure"; largeur: number };
@@ -44,6 +46,12 @@ export const TEXTE = {
   pied: 10,
   marque: 7.5,
   annexe: 8,
+  /** Lot X2, la corolle : les noms en marge, le nom des cercles, le cœur (de 12 à 8,5 pour qu'il tienne). */
+  marge: 11.5,
+  cercle: 7.5,
+  coeur: 12,
+  coeurMin: 8.5,
+  pastille: 11,
 } as const;
 
 /** Largeur approchée d'un texte en Inter (pas de mesure dans un module sans navigateur). */

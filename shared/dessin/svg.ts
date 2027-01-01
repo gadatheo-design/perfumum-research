@@ -34,9 +34,11 @@ export function texte(
   x: number,
   y: number,
   contenu: string,
-  o: { taille: number; couleur: string; poids?: number; italique?: boolean; ancre?: "start" | "middle" | "end"; rotation?: number; classe?: string; data?: Record<string, string | number> }
+  o: { taille: number; couleur: string; poids?: number; italique?: boolean; ancre?: "start" | "middle" | "end"; rotation?: number; classe?: string; data?: Record<string, string | number>; halo?: string }
 ): string {
   const style = [`font-family:${POLICE}`, `font-size:${n(o.taille)}px`, `fill:${o.couleur}`];
+  // Un halo de la couleur du fond : le texte reste lisible sur un trait ou une marque.
+  if (o.halo) style.push(`stroke:${o.halo}`, "stroke-width:3px", "stroke-linejoin:round", "paint-order:stroke");
   if (o.poids) style.push(`font-weight:${o.poids}`);
   if (o.italique) style.push("font-style:italic");
   const data = Object.fromEntries(Object.entries(o.data ?? {}).map(([k, v]) => [`data-${k}`, v]));

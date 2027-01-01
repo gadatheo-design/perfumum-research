@@ -3,8 +3,11 @@
  * noms, articles, années. Aucune donnée de la base, aucune note de Ted.
  */
 import { assemblerPortrait, type GroupeBrut, type MarqueBrute } from "./assembler";
+import { REGLE_DE_LA_COROLLE } from "./corolle";
 import { REGLE_DE_DISPOSITION } from "./portrait";
-import type { SpecPortrait } from "./spec";
+import { assemblerRelations, type GroupeBrutDeRelations } from "./relations";
+import type { SpecPortrait, SpecRelations } from "./spec";
+import type { Echelle } from "./teintes";
 import type { Provenance } from "../provenance";
 
 const ligne = (table: string, id: string, provenance: Provenance, temoin: number | null = null) => ({ table, ligne: id, provenance, temoin });
@@ -103,4 +106,62 @@ export const EXEMPLE_DE_PORTRAIT: SpecPortrait = assemblerPortrait({
   ],
   traites: [{ table: "bibliography_entity_links", ligne: "61", provenance: "H", temoin: 904 }],
   regles: { convention: "exemple", disposition: REGLE_DE_DISPOSITION, couchesCalculees: ["recettes_nommant"] },
+});
+
+// ——— Lot X2 : une corolle d'exemple ———
+
+/** Une marque que `k` articles inventés relient à la fiche ; sans article, une ligne du sigle donné. */
+const marqueDeCorolle = (type: string, id: number, nom: string, k: number, sigle: Provenance, table: string): MarqueBrute =>
+  marque(type, id, nom, k > 0 ? Array.from({ length: k }, (_, j) => ligne(table, `${id}-${j}`, j === 0 && sigle === "V" ? "V" : "L", 950 + ((id * 3 + j * 5) % 24))) : [ligne(table, String(id), sigle)], [], true);
+
+const secteur = (cle: string, libelle: string, echelle: Echelle | null, marques: MarqueBrute[], absence: string, extra: Partial<GroupeBrutDeRelations> = {}): GroupeBrutDeRelations => ({
+  ...groupe(cle, libelle, marques, absence),
+  echelle,
+  ...extra,
+});
+
+const MOLECULES_D_EXEMPLE: Array<[string, number, Provenance]> = [
+  ["inventol", 19, "V"],
+  ["fictone", 9, "L"],
+  ["imaginène", 6, "L"],
+  ["supposal", 4, "L"],
+  ["rêvanol", 3, "V"],
+  ["chimérol", 2, "L"],
+  ["songeal", 2, "L"],
+  ["fabulène", 1, "L"],
+  ["mirageol", 1, "L"],
+  ["illusone", 1, "L"],
+  ["prétendal", 1, "L"],
+  ["hypothol", 0, "B"],
+  ["conjectone", 0, "B"],
+  ["héritol", 0, "H"],
+  ["proposine", 0, "P"],
+  ["peut-êtrol", 0, "B"],
+];
+
+/** L'exemple : la même herbe inventée, vue par ses relations. Vingt-quatre articles inventés, de 1962 à 2021. */
+export const EXEMPLE_DE_COROLLE: SpecRelations = assemblerRelations({
+  instantane: "2026-12-31T12:00:00.000Z",
+  centre: { type: "plante", id: 1, nom: "Herbe d'exemple", nomLatin: "Exemplaria inventa", nature: "espèce", adresse: "/lire-une-figure" },
+  articles: new Map(Array.from({ length: 24 }, (_, i) => [950 + i, { annee: i === 23 ? null : 1962 + ((i * 13) % 60), titre: `Article inventé n° ${i + 1}`, revue: i % 2 ? "Revue imaginaire" : "Cahiers fictifs" }])),
+  groupes: [
+    secteur(
+      "contient:sortant:molécule",
+      "Molécules qu'elle contient",
+      "moléculaire",
+      MOLECULES_D_EXEMPLE.map(([nom, k, sigle], i) => marqueDeCorolle("molécule", 11 + i, nom, k, sigle, "plant_molecules")),
+      "aucune molécule"
+    ),
+    secteur("issue_de:entrant:matière", "Préparations qui en sont issues", "matière", [marqueDeCorolle("matière", 41, "Herbe d'exemple, résine", 2, "L", "raw_materials"), marqueDeCorolle("matière", 42, "Herbe d'exemple, eau distillée", 0, "B", "raw_materials")], "aucune préparation"),
+    secteur("variete_de:entrant:plante", "Ses variétés", "matière", [marqueDeCorolle("plante", 51, "Herbe d'exemple naine", 0, "B", "plante_rattachements")], "aucun rattachement"),
+    secteur("porte_sur:entrant:énoncé", "Énoncés du projet", null, [marqueDeCorolle("énoncé", 61, "Herbe d'exemple — fumée du matin", 0, "N", "enonces"), marqueDeCorolle("énoncé", 62, "Herbe d'exemple — offrande inventée", 0, "N", "enonces")], "aucun énoncé"),
+    secteur("experiences", "Expériences olfactives", "corps", [], "aucune expérience olfactive"),
+    secteur("descripteurs", "Descripteurs attribués à la plante", "corps", [], "aucun descripteur"),
+    secteur("terroirs", "Terroirs", "espace", [marqueDeCorolle("terroir", 71, "Terroir imaginaire", 1, "L", "plant_terroirs"), marqueDeCorolle("terroir", 72, "Vallée fictive", 0, "B", "plant_terroirs"), marqueDeCorolle("terroir", 73, "Plateau supposé", 0, "B", "plant_terroirs")], "aucun terroir"),
+  ],
+  regles: { convention: "exemple", disposition: REGLE_DE_LA_COROLLE, couchesCalculees: [], plafonds: [], sansDate: [] },
+  categories: [],
+  limite: 400,
+  offset: 0,
+  garder: () => true,
 });

@@ -391,8 +391,9 @@ export function legendeDesSigles(marques: MarqueLue[], x0: number, y0: number, l
   let x = x0;
   for (const e of entrees) {
     const w = 30 + largeurDuTexte(e.texte, TEXTE.annexe) + 14;
-    if (x + w > largeur - 12) {
-      let x = x0;
+    // Lot X2 : `x` était redéclaré ici, et la légende ne passait jamais à la ligne sur un écran étroit.
+    if (x > x0 && x + w > largeur - 12) {
+      x = x0;
       y += 14;
     }
     parts.push(element("line", { x1: x, y1: y, x2: x + 24, y2: y, style: e.style }));

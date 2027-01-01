@@ -9,7 +9,7 @@ import type { SpecLisible } from "./spec";
 import { echapper, element, n, texte } from "./svg";
 import { TEXTE, largeurDuTexte } from "./tailles";
 import { TRAITS } from "./traits";
-import { VARIABLE_ACTIVE, VARIABLE_ENCRE, VARIABLE_DU_TEXTE_NEUTRE, VARIABLE_DU_TRAIT_NEUTRE, couleur } from "./teintes";
+import { VARIABLE_ACTIVE, VARIABLE_ENCRE, VARIABLE_FOND, VARIABLE_DU_TEXTE_NEUTRE, VARIABLE_DU_TRAIT_NEUTRE, couleur } from "./teintes";
 
 export const REGLE_DE_LA_FRISE =
   "Un point par article témoin, placé à son année ; son aire suit le nombre de marques qu'il soutient. Un cercle vide : un article qui traite de la fiche sans soutenir de marque.";
@@ -18,8 +18,17 @@ const encre = couleur(VARIABLE_ENCRE);
 const gris = couleur(VARIABLE_DU_TEXTE_NEUTRE);
 const filet = couleur(VARIABLE_DU_TRAIT_NEUTRE);
 
+export interface OptionsDeLaFrise {
+  /** Lot X2, la ligne des années : les articles parus après cette année pâlissent, un curseur la marque. */
+  jusque?: number | null;
+}
+
+/** L'opacité d'un article que la ligne des années n'a pas encore atteint. */
+const OPACITE_D_APRES = 0.22;
+
 /** Le corps de la frise, à poser dans un SVG (planche) ou seul (figure). */
-export function corpsDeLaFrise(lecture: Pick<Lecture, "temoins">, largeur: number, prefixe: string): { contenu: string; hauteur: number } {
+export function corpsDeLaFrise(lecture: Pick<Lecture, "temoins">, largeur: number, prefixe: string, options: OptionsDeLaFrise = {}): { contenu: string; hauteur: number } {
+  const jusque = options.jusque ?? null;
   const visibles = lecture.temoins.filter(t => !t.masque);
   const dates = visibles.filter(t => t.temoin.annee !== null);
   const sansDate = visibles.length - dates.length;
@@ -81,14 +90,20 @@ export function corpsDeLaFrise(lecture: Pick<Lecture, "temoins">, largeur: numbe
       parts.push(
         element(
           "circle",
-          { cx: x(annee), cy: y, r, class: "temoin", "data-temoin": t.temoin.id, "data-adresse": t.temoin.adresse, style },
+          { cx: x(annee), cy: y, r, class: "temoin", "data-temoin": t.temoin.id, "data-adresse": t.temoin.adresse, "data-annee": annee, opacity: jusque !== null && annee > jusque ? OPACITE_D_APRES : null, style },
           `<title>${echapper(titre)}</title>`
         )
       );
       y -= r * tassement + 1.5 * tassement;
     }
   }
-  if (sansDate) parts.push(texte(largeur - marge, yAxe, `${sansDate} sans date`, { taille: pied, couleur: gris, ancre: "end" }));
+  if (sansDate) parts.push(texte(largeur - marge, yAxe, `${sansDate} sans date`, { taille: pied, couleur: gris, ancre: "end", classe: jusque !== null ? "sans-date apres" : "sans-date" }));
+  // Le curseur de la ligne des années : un filet de la couleur d'action, à l'année atteinte.
+  if (jusque !== null) {
+    const xc = Math.max(x0, Math.min(x1, x(jusque + 0.5)));
+    parts.push(element("line", { x1: xc, y1: 2, x2: xc, y2: yAxe + 4, class: "curseur-des-annees", "data-jusque": jusque, style: `stroke:${couleur(VARIABLE_ACTIVE)};stroke-width:1.2;pointer-events:none` }));
+    parts.push(texte(xc, yAxe + 12, String(jusque), { taille: TEXTE.annexe, couleur: couleur(VARIABLE_ACTIVE), poids: 600, ancre: "middle", halo: couleur(VARIABLE_FOND), classe: "annee-du-curseur" }));
+  }
   const h = yAxe + 22;
   parts.push(texte(marge, h, REGLE_DE_LA_FRISE, { taille: TEXTE.annexe, couleur: gris }));
   return { contenu: parts.join(""), hauteur: h + 10 };
@@ -111,15 +126,17 @@ export function defsDuDessin(prefixe: string): string {
 export const STYLE_DES_DESSINS =
   `<style>.dessin-r4 [data-marque],.dessin-r4 [data-autres],.dessin-r4 [data-couronne],.dessin-r4 .temoin{cursor:pointer}` +
   `.dessin-r4 [data-marque]:hover line.trait,.dessin-r4 [data-autres]:hover path{stroke:${couleur(VARIABLE_ACTIVE)}}` +
-  `.dessin-r4 .temoin:hover{stroke:${couleur(VARIABLE_ACTIVE)};stroke-width:1.5}</style>`;
+  `.dessin-r4 .temoin:hover{stroke:${couleur(VARIABLE_ACTIVE)};stroke-width:1.5}` +
+  // Lot X2 : un article visé ou gardé s'allume ; les autres pâlissent, par des classes.
+  `.dessin-r4 .temoin.allume{stroke:${couleur(VARIABLE_ACTIVE)};stroke-width:2}.dessin-r4 .temoin.pale{opacity:0.25}.dessin-r4 .sans-date.apres{opacity:0.4}</style>`;
 
 /** La frise seule, dans son SVG. */
-export function dessinerFrise(spec: SpecLisible, largeur = 720, etat?: EtatDeLecture): string {
+export function dessinerFrise(spec: SpecLisible, largeur = 720, etat?: EtatDeLecture, options: OptionsDeLaFrise = {}): string {
   const e = etat ?? etatInitial(spec);
   const lecture = spec.figure === "relations" ? lireRelations(spec, e) : lire(spec, e);
   const prefixe = `fr${spec.centre.id}`;
   const l = Math.round(Math.max(240, Math.min(960, largeur)));
-  const { contenu, hauteur } = corpsDeLaFrise(lecture, l, prefixe);
+  const { contenu, hauteur } = corpsDeLaFrise(lecture, l, prefixe, options);
   return (
     `<svg xmlns="http://www.w3.org/2000/svg"${` class="dessin-r4 frise" width="${l}" height="${n(hauteur)}" viewBox="0 0 ${l} ${n(hauteur)}" role="img" aria-label="${echapper(`Frise des témoins de ${spec.centre.nom}`)}"`}>` +
     STYLE_DES_DESSINS +

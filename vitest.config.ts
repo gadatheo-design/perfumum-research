@@ -56,6 +56,7 @@ export const DB_DEPENDENT_TESTS = [
   "server/explorateur-garde-fou.test.ts",
   "server/explorateur-noms-garde-fou.test.ts",
   "server/explorateur-suite-garde-fou.test.ts",
+  "server/corolle-garde-fou.test.ts",
   "server/geographic-origins.test.ts",
   "server/geographic-zones.test.ts",
   "server/ghost-variety-links.test.ts",

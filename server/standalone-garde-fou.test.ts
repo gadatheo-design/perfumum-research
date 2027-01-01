@@ -2852,7 +2852,8 @@ describe("lot R4 : le portrait aux cinq échelles, « Lire une figure »", () =>
       expect(await page.evaluate(compter)).toEqual({ entetes: 1, pieds: 1, filsAriane: 1 });
       const fil = (await page.locator("[data-fil-ariane-entete]").first().innerText()).replace(/\s+/g, " ");
       expect(fil).toMatch(/Projet et sources.*Lire une figure/);
-      expect(await page.locator("[data-trait]").count()).toBe(8);
+      // Lot X2 : les huit lignes de la liste des traits ; la corolle d'exemple porte aussi `data-trait`, sur ses traits dessinés.
+      expect(await page.locator("li[data-trait]").count()).toBe(8);
       expect(await page.locator("[data-ligne-de-convention]").count()).toBeGreaterThan(20);
       expect(await page.locator('[data-page="lire-une-figure"] svg [data-marque]').count()).toBeGreaterThan(5);
       expect(errors).toEqual([]);
