@@ -23,6 +23,8 @@ interface Proprietes {
   /** L'arrivée d'un changement de centre : l'image d'où partir, et le point à effacer. */
   depart?: ImageDeLaCorolle | null;
   fantome?: string | null;
+  /** Lot X2c : appelé chaque fois qu'un dessin est monté, avant que son arrivée ne se décide ; à l'arrivée sur une fiche, il le place en haut de l'écran (sans effet après un geste du lecteur, ou passé huit secondes). */
+  auMontage?: () => void;
   /** Le fragment de `dessinerLaVisee`, posé au repos. */
   visee: string;
   /** Les marques qui restent claires ; null : rien ne pâlit. */
@@ -51,7 +53,7 @@ function aLEcran(el: HTMLElement, hauteur: number): boolean {
   return r.top < window.innerHeight && r.top + Math.max(r.height, hauteur) > 0;
 }
 
-export const CorolleAnimee = forwardRef<PoigneeDeLaCorolle, Proprietes>(function CorolleAnimee({ svg, scene, mouvement, duree, depart, fantome, visee, clairs, etiquette }, ref) {
+export const CorolleAnimee = forwardRef<PoigneeDeLaCorolle, Proprietes>(function CorolleAnimee({ svg, scene, mouvement, duree, depart, fantome, auMontage, visee, clairs, etiquette }, ref) {
   const hote = useRef<HTMLDivElement | null>(null);
   const lecteur = useRef<LecteurDeLaCorolle | null>(null);
   // Un mouvement vient de finir : la visée se repose sur le document de la nouvelle scène.
@@ -62,6 +64,9 @@ export const CorolleAnimee = forwardRef<PoigneeDeLaCorolle, Proprietes>(function
   useLayoutEffect(() => {
     const el = hote.current;
     if (!el) return;
+    // Avant de décider si l'arrivée se joue, et à chaque dessin monté ensuite : sur un écran étroit, le dessin est
+    // refait à la largeur mesurée, et ses boutons de catégorie viennent au-dessus de lui.
+    auMontage?.();
     const l = (lecteur.current ??= new LecteurDeLaCorolle(el));
     const o = dernier.current;
     // Le voyage d'arrivée ne se joue que si le dessin est à l'écran quand sa lecture arrive.
