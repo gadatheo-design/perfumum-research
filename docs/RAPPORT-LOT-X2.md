@@ -135,6 +135,81 @@ Sur un téléphone de 320 px, 200 marques au même nombre d'articles dans un seu
 13. **La visée ne se dessine qu'au repos.** Pendant un mouvement ou un rejeu, l'anneau et la pastille attendent ; pâlir, lui, suit tout de suite.
 14. **La planche exportée** suit le dessin : corolle à 760 px pour une plante ou une molécule sans second saut, anneaux sinon (`dessinerLeGraphe`).
 
+## Retouches du 1er janvier
+
+Trois retouches demandées après la relecture, avant l'essai. Même branche, même pull request, toujours en brouillon. Aucun changement de placement : ni angle, ni distance, ni rang.
+
+### Commit par commit
+
+| Commit | Ce qui est fait |
+|---|---|
+| `30013dd` | **Les tests, d'abord.** `server/corolle.test.ts` : 20 tests de plus, dont 18 échouaient sur la tête `2860caa`. `server/corolle-garde-fou.test.ts` : la phrase des années pendant le rejeu. Deux cas inventés de plus (`casEnonces`, `casTitresLongs`, `server/test-support/corolle-inventee.ts`). |
+| `8b45766` | **Le code des trois retouches**, et une fiche à énoncé dans le garde-fou Chromium. |
+| celui-ci | Cette section, et trois phrases dans `CLAUDE.md`. |
+
+### 1. Un énoncé se nomme par sa phrase
+
+- `nomDeLaMarque(marque)` (`shared/dessin/corolle.ts`, exportée) : pour un énoncé, la valeur du détail « affirmation », sans ses espaces de bord, si elle n'est pas vide ; sinon `nom`. Pour tout autre type, `nom`, même si la marque porte un détail du même nom.
+- Elle est lue à quatre endroits : `PlaceDeMarque.nom` dans la scène ; les deux écritures des noms de marge, avant `enMarge`, qui n'a pas changé ; le titre du bandeau et l'annonce de `GrapheEnCorolle.tsx`. La pastille, la recherche, l'ordre du clavier et le départ vers un autre centre lisent `PlaceDeMarque.nom` : ils suivent sans autre changement. La planche dessine la même scène : ses noms de marge suivent aussi.
+- La clé reste dans `phrase`, sous le titre du bandeau, et dans « Lire l'énoncé ».
+- Rien d'autre ne lit cette fonction : la spécification, le serveur, la liste, les anneaux, l'export JSON et l'empreinte gardent la clé. Un test le tient (`JSON.stringify(spec)` inchangé, la liste et les anneaux écrivent la clé).
+
+### 2. Le titre d'une catégorie garde son nombre
+
+`nomsDeMarge` sépare le nom (« Recettes de cigarillos ») et sa fin (« · 12 »). Le nom est coupé au nombre de lettres permis moins la longueur de la fin ; la fin est ajoutée entière. De même pour « Vides · N ». Le nombre de lettres permis est le même qu'avant.
+
+### 3. La phrase des années ne s'annonce pas à chaque pas
+
+Tant que le rejeu tourne, `[data-phrase-des-annees]` porte `aria-live="off"` et n'a pas `role="status"`. À « Pause » ou à la fin, elle reprend `role="status"`, et son texte est reposé 60 ms plus tard : une région qui redevient vivante n'annonce que ce qui change après.
+
+### Les vérifications
+
+| Vérification | Résultat |
+|---|---|
+| `server/corolle.test.ts` sur `30013dd`, avant le code | 18 échecs, 175 réussis : les 18 tests des retouches 1 et 2 qui devaient échouer |
+| `server/corolle.test.ts` sur `8b45766` | 193 réussis (173 avant les retouches) |
+| `server/dessin-grammaire.test.ts` | vert |
+| `pnpm check` | sans erreur |
+| `pnpm test` | 231 fichiers, 3 068 réussis, 1 ignoré (3 048 avant) |
+| `pnpm build:standalone` | sans erreur |
+| `server/corolle-garde-fou.test.ts` (Chromium, base d'essai) | 9 réussis (8 avant) |
+| `pnpm test:standalone`, en entier | 13 fichiers, 264 réussis (263 avant) |
+
+Ce que les tests tiennent, sur des spécifications inventées :
+
+- un énoncé dont le `nom` est une clé et dont le détail porte « Herbe d'essai — pousse au bord des routes » : la marge écrit « pousse au bord des routes » ; un autre, « Herbe d'essai sent le foin coupé » : « … sent le foin coupé » ;
+- chercher « routes » le trouve ;
+- sa clé n'est dans aucun texte des couches `.noms` et `[data-visee]`, ni dans le départ vers un autre centre, ni dans les noms de la planche ;
+- un énoncé sans ce détail, ou dont le détail n'est fait que d'espaces, garde son `nom` ;
+- le nom d'une molécule ne change pas ;
+- sur la spécification dense (400 marques, puis 919), sur la petite et sur une spécification aux titres longs, à 600, 720 et 960 px, secteur ouvert ou non : chaque titre finit par « · » et le total de sa catégorie, et tient dans le nombre de lettres permis ;
+- dans Chromium : pendant le rejeu, `aria-live` vaut « off » et `role` est absent ; après « Pause », `role="status"` ; à la fin aussi. Et, sur une fiche d'essai à un énoncé public : la marge, la pastille, le titre du bandeau, la recherche par un mot de la phrase, la clé sous le titre, et « Le même graphe, en liste » qui garde la clé.
+
+### Ce qui n'est pas vérifié
+
+- **Un lecteur d'écran.** Les attributs sont vérifiés dans Chromium ; qu'une phrase soit dite une fois à « Pause », et aucune pendant le rejeu, ne l'est pas. À écouter à l'essai (VoiceOver ou NVDA).
+- **Les 46 marques d'énoncé des 22 fiches.** Je n'ai pas la base du 30.12 : la forme des marques d'énoncé est celle que `server/db/sousGraphe.ts` écrit, rejouée sur une fiche d'essai.
+- **Le test Chromium de la retouche 3 n'a pas été vu échouer.** Il a été poussé avant le code (`30013dd`), mais joué seulement après : le site n'était pas construit à ce commit. Sur `2860caa`, l'élément porte `role="status"` et pas d'`aria-live` : le test y échoue à la lecture.
+
+### Ce qui s'écarte de la demande
+
+1. **Le test Chromium de l'énoncé est arrivé avec le code**, pas avant. Les cinq tests demandés, sans navigateur, ont été poussés d'abord.
+2. **La pastille écrit la phrase depuis son début**, coupée à 34 signes, comme pour tout autre nom. La demande applique `enMarge` aux noms de marge ; la pastille lit `PlaceDeMarque.nom`, donc la phrase entière. Quand la phrase commence par le nom du centre, la pastille montre surtout ce nom (« Herbe d'essai — pousse au bord… »). Le bandeau, dessous, donne la phrase entière. À regarder à l'essai ; appliquer `enMarge` à la pastille serait une ligne.
+3. **Un énoncé qui a une phrase ne se trouve plus par sa clé** dans « Chercher dans la figure » : la recherche compare le nom de la corolle. La clé reste lisible dans le bandeau et dans la liste.
+4. **L'ordre du clavier range les énoncés par leur phrase** (à nombre d'articles égal), puisqu'il compare le même nom.
+5. **Le texte de la phrase est reposé après le rejeu** (un `key` qui change, 60 ms après). La demande disait « la phrase du moment s'annonce une fois » : changer les seuls attributs ne suffit pas toujours à le faire dire.
+6. **Un attribut de plus**, `data-nom-de-la-marque`, sur le titre du bandeau : le garde-fou le lit.
+7. **Le test des titres va plus loin que la demande** : quatre spécifications au lieu d'une, et le secteur ouvert.
+8. **Quatre attentes des tests poussés d'abord ont été corrigées avec le code** : elles demandaient la phrase entière là où la place la coupe (marge à 720 px, planche, pastille à 34 signes), et aucun titre coupé à 960 px, ce qui est faux pour un nom de vingt-cinq lettres. Ce que chaque test vérifie n'a pas changé.
+
+### Ce qui reste tel quel
+
+La limite dite dans la demande : quand le curseur des années s'arrête en chemin, deux disques peuvent se recouvrir, parce qu'une marque garde sa direction. Non touché.
+
+### Au chemin d'essai, un point de plus
+
+12. Une fiche qui porte un énoncé public : son nom en marge est la fin de sa phrase ; chercher un mot de la phrase le cercle ; le garder montre la phrase en titre, la clé dessous, et « Lire l'énoncé ». Puis « Rejouer les années » avec un lecteur d'écran : silence pendant le rejeu, une phrase à « Pause ».
+
 ## Où la #54 se heurtera à ce lot
 
 La #54 (brouillon, « Essai SKOS — autres vocabulaires dans l'explorateur ») n'est pas reprise. Elle touche cinq fichiers ; trois croisent ce lot :
