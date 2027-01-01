@@ -13,6 +13,12 @@ import { appRouter } from "./routers";
 import { createPublicContext } from "./test-support/appel-procedures";
 import { cloner } from "./test-support/nettoyageLignes";
 
+/** Combien de fois une connexion à la base a été demandée. */
+let connexions = 0;
+vi.mock("./db/mysqlPool", async original => {
+  const vrai = await original<typeof import("./db/mysqlPool")>();
+  return { ...vrai, withMysqlConnection: (f: Parameters<typeof vrai.withMysqlConnection>[0]) => (connexions++, vrai.withMysqlConnection(f)) };
+});
 let sansCorpus = false;
 vi.mock("./lexique/corpus", async original => {
   const vrai = await original<typeof import("./lexique/corpus")>();
@@ -175,16 +181,12 @@ describe("la mémoire des colonnes", () => {
   });
   it("fraîche, elle répond sans une seule requête", async () => {
     await visiteur.rapide({ query: "oud" });
-    const pool = await import("./db/mysqlPool");
-    await pool.closeAllPools();
-    const url = process.env.DATABASE_URL;
-    process.env.DATABASE_URL = "mysql://personne@127.0.0.1:1/absente_test";
-    try {
-      expect(noms((await visiteur.rapide({ query: "glorbie" })).plants.items)).toEqual(["Oud de Glorbie"]);
-    } finally {
-      process.env.DATABASE_URL = url;
-      await pool.closeAllPools();
-    }
+    const avant = connexions;
+    for (const query of ["glorbie", "isiriq", "santal"]) await visiteur.rapide({ query });
+    expect(connexions).toBe(avant);
+    oublierLesColonnes();
+    await visiteur.rapide({ query: "glorbie" });
+    expect(connexions).toBeGreaterThan(avant);
   });
   it("une plante masquée n'est pas rendue ni comptée pour un visiteur, et l'est pour un administrateur", async () => {
     await withMysqlConnection(conn => conn.query("INSERT INTO plantes_masquees (plant_id, raison, origine) VALUES (?, 'essai S2', 'essai')", [BASE + 2]));

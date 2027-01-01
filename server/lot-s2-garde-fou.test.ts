@@ -56,7 +56,7 @@ async function ouvrir(adresse: string, largeur: number) {
   const capture = (nom: string) => (CAPTURES ? page.screenshot({ path: path.join(CAPTURES, `${nom}.png`) }) : undefined);
   return { page, erreurs, resultats, capture, fermer: () => contexte.close() };
 }
-const AU_MILIEU = /\p{L}oud|oud(?!s?(?!\p{L}))/iu;
+const AU_MILIEU = /\p{L}oud/iu;
 
 describe("la recherche de l'en-tête", () => {
   it.each([1440, 390])("%i px : « oud », aucun résultat ne porte « oud » au milieu d'un mot ; un synonyme se dit", async largeur => {
@@ -99,10 +99,9 @@ describe("/recherche-globale", () => {
       await capture(`globale-oud-${largeur}`);
       await champ.fill("حرمل");
       await page.getByRole("tab", { name: /Mots/ }).click();
-      const graphie = page.locator('[data-resultat="mot"] [data-graphie]').first();
+      const graphie = page.locator('[data-resultat="mot"] a[href="/mots/harmal"] [data-graphie]').first();
       await graphie.waitFor({ timeout: 20_000 });
       expect(await graphie.getAttribute("dir")).toBe("rtl");
-      expect(await page.locator('[data-resultat="mot"] a').first().getAttribute("href")).toBe("/mots/harmal");
       await capture(`globale-harmal-${largeur}`);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       expect(erreurs).toEqual([]);

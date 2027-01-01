@@ -3,7 +3,7 @@
  *
  * `search.rapide` cherche dans les noms, les synonymes et le numéro CAS,
  * sans tenir compte de la casse ni des accents, et renvoie pour chaque type
- * 20 résultats au plus avec le total. Aucune colonne lourde ne sort.
+ * 20 résultats au plus avec le total ; lot S2 : par mots, voir lot-s2-base.test.ts. Aucune colonne lourde ne sort.
  *
  * Le synonyme et le nom accentué du test sont écrits dans la base de test
  * le temps du test, puis remis comme ils étaient.
@@ -61,7 +61,7 @@ describe("search.rapide", () => {
     expect(result.molecules.total).toBeGreaterThan(0);
     expect(result.plants.total).toBeGreaterThan(0);
     expect(result.recettes.total).toBeGreaterThan(0);
-    expect(result.total).toBe(result.molecules.total + result.plants.total + result.recettes.total);
+    expect(result.total).toBe(result.molecules.total + result.plants.total + result.recettes.total + result.mots.total);
   });
 
   it("le total compte tout ce qui correspond, même au-delà de la limite", async () => {
@@ -101,9 +101,9 @@ describe("search.rapide", () => {
 
   it("ne renvoie que les champs de la liste de résultats", async () => {
     const result = await search("name");
-    expect(Object.keys(result.molecules.items[0]).sort()).toEqual(["casNumber", "family", "id", "name"]);
-    expect(Object.keys(result.plants.items[0]).sort()).toEqual(["family", "id", "latinName", "name"]);
-    expect(Object.keys(result.recettes.items[0]).sort()).toEqual(["category", "id", "name"]);
+    expect(Object.keys(result.molecules.items[0]).sort()).toEqual(["casNumber", "family", "id", "name", "raison"]);
+    expect(Object.keys(result.plants.items[0]).sort()).toEqual(["family", "id", "latinName", "name", "raison"]);
+    expect(Object.keys(result.recettes.items[0]).sort()).toEqual(["category", "id", "name", "raison"]);
     // 60 résultats au plus, quelques champs courts : loin des listes entières.
     expect(weightOf(result)).toBeLessThan(20_000);
   });

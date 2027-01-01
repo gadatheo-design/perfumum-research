@@ -60,8 +60,8 @@ describe("la raison d'un résultat", () => {
   it("nomme le champ, le synonyme, et le terme du dictionnaire", () => {
     expect(direLaRaison({ champ: "nom anglais" })).toBe("nom anglais");
     expect(direLaRaison({ champ: "synonyme", synonyme: "Licaréol" })).toBe("synonyme : Licaréol");
-    expect(direLaRaison({ champ: "nom", terme: "agarwood" })).toBe("terme voisin : agarwood");
-    expect(direLaRaison({ champ: "profil olfactif", terme: "agarwood" })).toBe("terme voisin : agarwood (profil olfactif)");
+    expect(direLaRaison({ champ: "nom", terme: "agarwood" })).toBe("par le terme « agarwood »");
+    expect(direLaRaison({ champ: "profil olfactif", terme: "agarwood" })).toBe("par le terme « agarwood » (profil olfactif)");
   });
 });
 

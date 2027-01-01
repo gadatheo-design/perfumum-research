@@ -71,8 +71,10 @@ describe("search.global : ramasser, trier, couper", () => {
     const r = await globalSearch("oud", 50, true);
     for (const type of TYPES) expect(r[type].map(x => x.name), type).toEqual(["Oud de Papouasie"]);
     expect(r.plants[0]).toMatchObject({ matchType: "exact", id: BASE + 12 });
-    expect(r.total).toBe(11);
-    expect(r.correspondances).toBe(11);
+    // Onze types, et un mot du corpus (lot S2).
+    expect(r.mots.map(m => m.cle)).toEqual(["ud"]);
+    expect(r.total).toBe(12);
+    expect(r.correspondances).toBe(12);
   });
 
   it("à rang égal, l'ordre alphabétique ; le total compte les lignes rendues, `correspondances` toutes", async () => {
