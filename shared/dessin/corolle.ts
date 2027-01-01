@@ -356,8 +356,11 @@ export function nomDeLaMarque(marque: { type: string; nom: string; details?: Rea
   return phrase ? phrase : marque.nom;
 }
 
-/** Le nom en marge ; d'un énoncé « sujet — objet », l'objet : le sujet est déjà au centre. */
-function enMarge(type: string, nom: string, centre: string): string {
+/**
+ * Le nom en marge, et dans la pastille (lot X2b) ; d'un énoncé « sujet — objet », l'objet : le sujet est
+ * déjà au centre. Un nom qui commence par celui du centre perd ce début.
+ */
+export function enMarge(type: string, nom: string, centre: string): string {
   if (type === "énoncé" && nom.includes(" — ")) return nom.split(" — ").slice(1).join(" — ");
   if (nom.startsWith(`${centre} `) && nom.length > centre.length + 3) return `… ${nom.slice(centre.length + 1)}`;
   return nom;

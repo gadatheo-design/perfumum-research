@@ -94,6 +94,17 @@ export const CONTOURS: Record<Provenance, Contour> = {
 export const PLEIN_ET_CREUX =
   "Une marque pleine : une source ou une validation la porte (V, L). Creuse, contour plein : elle est dans la base, sans source liée (B, N) ; H a un contour en tirets. Creuse, contour pointillé atténué : proposée ou calculée (P, D).";
 
+/**
+ * Lot X2b : une marque garde sa direction, donc deux marques pleines d'un même cercle peuvent se
+ * recouvrir quand le curseur des années s'arrête en chemin. Un liseré de la couleur du fond, peint sous
+ * le plein, les détache : il ne se voit que hors de la marque. Le style seulement : ni la place, ni le
+ * rayon, ni la teinte ne changent, et une marque creuse ou sans appui n'en porte pas.
+ */
+export const LISERE = "Un liseré de la couleur du fond détache chaque marque pleine : deux marques qui se recouvrent restent deux marques.";
+
+/** L'épaisseur du trait du liseré : 0,32 × rayon, de 0,4 à 1,4 px. */
+export const epaisseurDuLisere = (rayon: number) => Math.round(Math.min(1.4, Math.max(0.4, rayon * 0.32)) * 100) / 100;
+
 /** L'épaisseur d'un contour : une petite marque garde un creux. */
 const epaisseurDuContour = (rayon: number) => Math.round(Math.min(1.1, Math.max(0.5, rayon * 0.42)) * 100) / 100;
 
@@ -101,7 +112,7 @@ const epaisseurDuContour = (rayon: number) => Math.round(Math.min(1.1, Math.max(
 export function styleDeLaMarque(sigle: Provenance, teinte: string, rayon: number): string {
   const c = CONTOURS[sigle];
   const t = TRAITS[sigle].action ? couleur(VARIABLE_ACTIVE) : teinte;
-  if (c.plein) return `fill:${t};stroke:none`;
+  if (c.plein) return `fill:${t};stroke:${couleur(VARIABLE_FOND)};stroke-width:${epaisseurDuLisere(rayon)};paint-order:stroke`;
   const e = epaisseurDuContour(rayon);
   const parts = [`fill:${couleur(VARIABLE_FOND)}`, `stroke:${t}`, `stroke-width:${e}`];
   const u = Math.round(Math.max(1, rayon) * 100) / 100;

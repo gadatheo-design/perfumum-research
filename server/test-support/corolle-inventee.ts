@@ -111,6 +111,8 @@ export function casEnonces(): SpecRelations {
       { ...marque("molécule", 1, "Corps 1", 3, "L"), details: [{ cle: "affirmation", libelle: "affirmation", valeur: "Ceci n'est pas un nom" }] },
       marque("molécule", 2, "Corps 2", 0),
     ],
+    // Lot X2b : une variété dont le nom commence par celui du centre, pour la pastille.
+    [VARIETES]: [marque("plante", 201, "Herbe d'essai var. haute", 0, "H", "plante_rattachements")],
     [ENONCES]: [enonce(1, "Herbe d'essai — pousse au bord des routes", 2), enonce(2, "Herbe d'essai sent le foin coupé"), enonce(3, null), enonce(4, "   ")],
   });
 }
