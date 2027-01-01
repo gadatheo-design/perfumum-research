@@ -17,6 +17,7 @@ import { withMysqlConnection } from "./db/mysqlPool";
 import { startStandaloneSite, type StandaloneSite } from "./test-support/site-autonome";
 import { REGLE_DE_LA_COROLLE } from "../shared/dessin/corolle";
 import { PHRASE_DES_MEMES_ARTICLES } from "../shared/dessin/corolleVue";
+import { LISERE } from "../shared/dessin/traits";
 
 const X2 = 9_819_000;
 const PLANTE = X2 + 1;
@@ -658,6 +659,10 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       expect(await p.locator('[data-section="corolle"]').innerText()).toContain(REGLE_DE_LA_COROLLE);
       expect(await p.locator("[data-regles-de-la-corolle] li").count()).toBeGreaterThanOrEqual(8);
       expect(await p.locator("[data-plein-et-creux] [data-contour]").count()).toBe(8);
+      // Lot X2b : le liseré des marques pleines est dit près du plein et du creux, et la marque d'exemple le porte.
+      expect(await p.locator('[data-section="corolle"] [data-lisere]').innerText()).toBe(LISERE);
+      expect(await p.locator('[data-plein-et-creux] [data-contour="V"] svg circle').getAttribute("style")).toContain("paint-order:stroke");
+      expect(await p.locator('[data-plein-et-creux] [data-contour="B"] svg circle').getAttribute("style")).not.toContain("paint-order");
       expect(await p.locator('[data-section="mouvement"]').innerText()).toMatch(/Processus[\s\S]*Continuité[\s\S]*Décor/);
       expect(erreurs).toEqual([]);
     } finally {

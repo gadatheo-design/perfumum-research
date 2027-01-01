@@ -11,6 +11,7 @@ import {
   ECHELLES,
   LES_TROIS_COMMANDES,
   LES_TROIS_MOUVEMENTS,
+  LISERE,
   ORDRE_DES_TRAITS,
   PLEIN_ET_CREUX,
   REGLES_DE_LA_COROLLE,
@@ -199,6 +200,9 @@ export default function LireUneFigure() {
         <p className="text-sm text-muted-foreground">Les cercles, du bord vers le centre : {CERCLES.map(c => c.nom).join(", ")}.</p>
         <h3 className="text-base font-semibold pt-2">Le plein et le creux</h3>
         <p className="text-sm text-muted-foreground">{PLEIN_ET_CREUX} Le portrait et les anneaux gardent leur règle : plein veut dire établi.</p>
+        <p className="text-sm text-muted-foreground" data-lisere>
+          {LISERE}
+        </p>
         <ul className="space-y-2" data-plein-et-creux>
           {ORDRE_DES_TRAITS.map(s => (
             <li key={s} className="flex flex-wrap items-center gap-3 text-sm" data-contour={s}>
