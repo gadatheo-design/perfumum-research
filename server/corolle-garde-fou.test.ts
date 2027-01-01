@@ -474,7 +474,11 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       window.addEventListener("scroll", () => t.defilements++, { passive: true });
     });
   const releve = (page: Page) => page.evaluate(() => (window as unknown as { x2b: { attentes: number; mouvements: Record<string, number>; defilements: number } }).x2b);
-  /** Où est le cadre de l'explorateur : son haut dans l'écran, son titre à découvert, et ce qui a le focus. */
+  /**
+   * Où sont le cadre de l'explorateur et celui du dessin : leur haut dans l'écran, ce qui est à découvert, et
+   * ce qui a le focus. Depuis la décision de Ted du 01.01 (« Placer le dessin »), c'est le dessin qui vient
+   * en haut de l'écran à l'arrivée, pas le cadre de l'explorateur.
+   */
   const placeDuCadre = (page: Page) =>
     page.evaluate(() => {
       const cadre = document.querySelector("[data-explorateur]");
@@ -482,7 +486,12 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       if (!cadre || !titre) return null;
       const r = titre.getBoundingClientRect();
       const dessus = document.elementFromPoint(r.left + Math.min(r.width, 40) / 2, r.top + r.height / 2);
+      const figure = document.querySelector("[data-cadre-de-la-corolle]");
+      const f = figure?.getBoundingClientRect();
+      const surLeDessin = f ? document.elementFromPoint(f.left + f.width / 2, f.top + 6) : null;
       return {
+        // Le dessin : son haut et son bas dans l'écran, et si rien ne couvre son bord du haut.
+        dessin: figure && f ? { haut: Math.round(f.top), bas: Math.round(f.bottom), aDecouvert: !!surLeDessin && figure.contains(surLeDessin) } : null,
         haut: Math.round(cadre.getBoundingClientRect().top),
         ecran: window.innerHeight,
         defile: Math.round(window.scrollY),
@@ -525,7 +534,7 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
     for (let i = 0; i < 12; i++) {
       await page.waitForTimeout(500);
       const ici = await placeDuCadre(page);
-      if (ici && avant && ici.haut === avant.haut && ici.defile === avant.defile) return ici;
+      if (ici && avant && ici.haut === avant.haut && ici.defile === avant.defile && ici.dessin?.haut === avant.dessin?.haut) return ici;
       avant = ici;
     }
     throw new Error("la page ne se pose pas");
@@ -535,8 +544,22 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
     if (process.env.X2_CAPTURES) await page.screenshot({ path: path.join(process.env.X2_CAPTURES, `${nom}.png`) });
   }
   let hautAvecMouvement: number | null = null;
+  /** Le dessin est en haut de l'écran : sous l'en-tête, à découvert, et tout entier dans l'écran. */
+  function leDessinEstEnHaut(place: NonNullable<Awaited<ReturnType<typeof placeDuCadre>>>) {
+    // La fiche d'une molécule est longue : sans placement, l'explorateur est sous l'écran.
+    expect(place.defile).toBeGreaterThan(0);
+    expect(place.dessin).not.toBeNull();
+    expect(place.basDeLEnTete).toBeGreaterThan(0);
+    // La marge garde le dessin sous l'en-tête et sous la barre du fil d'Ariane : rien ne couvre son bord.
+    expect(place.dessin!.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
+    expect(place.dessin!.haut).toBeLessThan(place.ecran / 3);
+    expect(place.dessin!.aDecouvert).toBe(true);
+    expect(place.dessin!.bas).toBeLessThanOrEqual(place.ecran);
+    // Ce qui précède le dessin (le titre, la question, les rendus, les réglages) est passé au-dessus de l'écran.
+    expect(place.haut).toBeLessThan(0);
+  }
 
-  it("lot X2b : depuis une fiche, « Mettre au centre » place le cadre de l'explorateur en haut de l'écran, joue l'attente et l'arrivée, et donne le focus au dessin", async () => {
+  it("lot X2b : depuis une fiche, « Mettre au centre » place le dessin en haut de l'écran, joue l'attente et l'arrivée, et lui donne le focus", async () => {
     const c = await contexte();
     const page = await c.newPage();
     const erreurs = erreursDe(page);
@@ -544,17 +567,10 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       await relever(page);
       await mettreAuCentreDepuisLaFiche(page, true);
       const place = await cadrePose(page);
-      // La fiche d'une molécule est longue : sans placement, l'explorateur est sous l'écran.
-      expect(place.defile).toBeGreaterThan(0);
-      expect(place.haut).toBeGreaterThanOrEqual(0);
-      expect(place.haut).toBeLessThan(place.ecran / 3);
-      // La marge garde le cadre sous l'en-tête : son titre n'est couvert par rien.
-      expect(place.titreADecouvert).toBe(true);
-      expect(place.basDeLEnTete).toBeGreaterThan(0);
-      expect(place.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
+      leDessinEstEnHaut(place);
       expect(place.focusSurLeDessin).toBe(true);
       expect(await page.locator("[data-corolle]").getAttribute("data-corolle")).toBe(MOLECULE_AU_CENTRE);
-      hautAvecMouvement = place.haut;
+      hautAvecMouvement = place.dessin!.haut;
       // Mouvement allumé : l'attente a été dessinée, puis les marques ont voyagé ; à la fin, plus rien ne bouge.
       const vu = await releve(page);
       expect(vu.attentes).toBeGreaterThan(0);
@@ -597,14 +613,10 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       await relever(page);
       await mettreAuCentreDepuisLaFiche(page, false);
       const place = await cadrePose(page);
-      expect(place.defile).toBeGreaterThan(0);
-      expect(place.haut).toBeGreaterThanOrEqual(0);
-      expect(place.haut).toBeLessThan(place.ecran / 3);
-      expect(place.titreADecouvert).toBe(true);
-      expect(place.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
+      leDessinEstEnHaut(place);
       expect(place.focusSurLeDessin).toBe(true);
       // Le réglage du mouvement ne change pas l'endroit où l'on arrive.
-      if (hautAvecMouvement !== null) expect(Math.abs(place.haut - hautAvecMouvement)).toBeLessThanOrEqual(1);
+      if (hautAvecMouvement !== null) expect(Math.abs(place.dessin!.haut - hautAvecMouvement)).toBeLessThanOrEqual(1);
       const vu = await releve(page);
       expect(vu.attentes).toBe(0);
       expect(vu.mouvements[MOLECULE_AU_CENTRE] ?? 0).toBe(0);
@@ -615,18 +627,20 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
     }
   }, 120_000);
 
-  it("lot X2b : sur un téléphone, le même geste place le cadre sous l'en-tête, et la page ne défile pas de côté", async () => {
+  it("lot X2b : sur un téléphone, le même geste place le dessin sous l'en-tête, l'arrivée se joue, et la page ne défile pas de côté", async () => {
     const c = await contexte({ largeur: 390, tactile: true });
     const page = await c.newPage();
     const erreurs = erreursDe(page);
     try {
+      await relever(page);
       await mettreAuCentreDepuisLaFiche(page, true, true);
       const place = await cadrePose(page);
       await captureDeLEcran(page, "corolle-arrivee-sur-un-telephone");
-      expect(place.defile).toBeGreaterThan(0);
-      expect(place.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
-      expect(place.haut).toBeLessThan(place.ecran / 3);
-      expect(place.titreADecouvert).toBe(true);
+      leDessinEstEnHaut(place);
+      // Le dessin est à l'écran quand sa lecture arrive : sur un téléphone aussi, l'attente puis le voyage se jouent.
+      const vu = await releve(page);
+      expect(vu.attentes).toBeGreaterThan(0);
+      expect(vu.mouvements[`molécule:${MOLECULES[0]}`] ?? 0).toBeGreaterThan(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       expect(erreurs).toEqual([]);
     } finally {
