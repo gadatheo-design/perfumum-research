@@ -54,6 +54,7 @@ import {
   plusCourt,
   pointDuPassage,
   VISEE_VIDE,
+  arriveeValable,
   type Passage,
 } from "../shared/dessin/corolleVue";
 import { appliquer, empreinteAfficheeDe, etatInitial, etendueDesAnnees, lectureJusquEn, lireRelations, type EtatDeLecture } from "../shared/dessin/etat";
@@ -67,6 +68,7 @@ import { TEXTE, largeurDuTexte } from "../shared/dessin/tailles";
 import { VARIABLE_FOND, couleur, teinteDe } from "../shared/dessin/teintes";
 import { CONTOURS, LISERE, PLEIN_ET_CREUX, epaisseurDuLisere, styleDeLaMarque, styleDeLaMarqueSansAppui } from "../shared/dessin/traits";
 import { LecteurDeLaCorolle } from "../client/src/lib/lecteurDeLaCorolle";
+import { arriveeAccueillie, arriveeVers, oublierLePassage, passageVers, retenirLArrivee, retenirLePassage } from "../client/src/lib/passage";
 import { ARTICLES, CAS, DEVIENT, ENONCES, LARGEURS, MARQUEURS, MOLECULES, PREPARATIONS, RECETTES_NOMMANT, TERROIRS, VARIETES, VIENT_DE, casDense, casEnonces, casMolecule, casPetit, casSature, casTitresLongs, casUneMarque, casVide, cleDEnonce } from "./test-support/corolle-inventee";
 import { FausseHorloge, FauxDocument } from "./test-support/faux-dom";
 
@@ -1459,5 +1461,49 @@ describe("lot X2b, 2 : la pastille dit le même nom que la marge", () => {
   it("le nom de la scène reste entier : le bandeau, la recherche et l'ordre du clavier ne changent pas", () => {
     expect(place(s, enonce(1)).nom).toBe("Herbe d'essai — pousse au bord des routes");
     expect(chercherDansLaCorolle(s, "herbe d'essai var")).toEqual([variete]);
+  });
+});
+
+describe("lot X2b, 3 : ce que la page retient d'un « Mettre au centre »", () => {
+  const s = scene(casPetit(), 960);
+  const choisie = s.marques.find(p => p.type === "molécule")!;
+  const centre = { type: "molécule", id: choisie.id };
+
+  it("mouvement éteint : le centre visé et l'heure, sans passage ; huit secondes, ce centre-là seulement", () => {
+    retenirLArrivee(centre, 1000);
+    expect(arriveeVers(centre, 1000)).toEqual({ vers: centre, heure: 1000, passage: null });
+    expect(passageVers(centre, 1000)).toBeNull();
+    expect(arriveeVers({ type: "molécule", id: String(choisie.id) }, 1000 + 7999)).not.toBeNull();
+    expect(arriveeVers(centre, 1000 + 8000)).toBeNull();
+    expect(arriveeVers(centre, 999)).toBeNull();
+    expect(arriveeVers({ type: "plante", id: choisie.id }, 1000)).toBeNull();
+    expect(arriveeVers({ type: "molécule", id: choisie.id + 1 }, 1000)).toBeNull();
+    oublierLePassage();
+    expect(arriveeVers(centre, 1000)).toBeNull();
+  });
+
+  it("mouvement allumé : le passage ; une fois le dessin là, il ne reste que le centre visé", () => {
+    const passage = passageDepuis(s, choisie.cle, 1000)!;
+    retenirLePassage(passage);
+    expect(passageVers(centre, 1500)).toBe(passage);
+    expect(arriveeVers(centre, 1500)).toEqual({ vers: passage.vers, heure: 1000, passage });
+    // La lecture ne l'efface pas : une fiche peut monter sa section deux fois.
+    expect(passageVers(centre, 1600)).toBe(passage);
+    arriveeAccueillie();
+    expect(passageVers(centre, 1700)).toBeNull();
+    expect(arriveeVers(centre, 1700)).toEqual({ vers: passage.vers, heure: 1000, passage: null });
+    expect(arriveeVers(centre, 1000 + 8000)).toBeNull();
+    oublierLePassage();
+    expect(arriveeVers(centre, 1700)).toBeNull();
+    arriveeAccueillie();
+    expect(arriveeVers(centre, 1700)).toBeNull();
+  });
+
+  it("rien à retenir : rien n'est retenu, et ce qui l'était s'oublie", () => {
+    retenirLArrivee(centre, 1000);
+    retenirLePassage(null);
+    expect(arriveeVers(centre, 1000)).toBeNull();
+    expect(arriveeValable({ vers: centre, heure: 1000 }, centre, 1001)).toBe(true);
+    expect(arriveeValable(null, centre, 1001)).toBe(false);
   });
 });

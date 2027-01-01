@@ -142,8 +142,15 @@ export interface Passage {
 }
 
 /** Un passage vise-t-il ce centre, depuis moins de huit secondes ? */
-export const passageValable = (p: Passage | null, centre: { type: string; id: number | string }, maintenant: number): p is Passage =>
-  p !== null && p.vers.type === centre.type && String(p.vers.id) === String(centre.id) && maintenant - p.heure >= 0 && maintenant - p.heure < AGE_MAX_D_UN_PASSAGE;
+export const passageValable = (p: Passage | null, centre: { type: string; id: number | string }, maintenant: number): p is Passage => arriveeValable(p, centre, maintenant);
+
+/**
+ * Lot X2b : la même règle pour ce que la page retient d'un « Mettre au centre », avec ou sans voyage :
+ * ce centre-là, et moins de huit secondes.
+ */
+export function arriveeValable<T extends { vers: { type: string; id: number | string }; heure: number }>(a: T | null, centre: { type: string; id: number | string }, maintenant: number): a is T {
+  return a !== null && a.vers.type === centre.type && String(a.vers.id) === String(centre.id) && maintenant - a.heure >= 0 && maintenant - a.heure < AGE_MAX_D_UN_PASSAGE;
+}
 
 /** Ce qu'il faut retenir en quittant une scène par une de ses marques. */
 export function passageDepuis(scene: SceneDeLaCorolle, cle: string, heure: number): Passage | null {

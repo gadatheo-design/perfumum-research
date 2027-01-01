@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { CorolleAnimee, classer, type PoigneeDeLaCorolle } from "@/components/CorolleAnimee";
 import { DessinSvg, pluriel } from "@/components/DessinSvg";
 import { SigleProvenance } from "@/components/SigleProvenance";
-import { retenirLePassage } from "@/lib/passage";
+import { retenirLArrivee, retenirLePassage } from "@/lib/passage";
 import {
   AGE_MAX_D_UN_PASSAGE,
   DUREES,
@@ -180,9 +180,14 @@ export function GrapheEnCorolle({ spec, etat, largeur, description, passage, act
     const m = marques.get(cle)?.m.marque;
     const aller = m ? actions.mettreAuCentre(m) : null;
     if (!aller) return;
-    // Mouvement éteint : la page navigue tout de suite, et ne retient rien.
-    if (!mouvement || !poignee.current || !places.has(cle)) return aller();
-    retenirLePassage(passageDepuis(scene, cle, Date.now()));
+    // Mouvement éteint : la page navigue tout de suite. Elle ne retient que le centre visé (lot X2b), pour
+    // arriver au même endroit de la fiche suivante : ni attente dessinée, ni voyage.
+    const depart = mouvement && poignee.current && places.has(cle) ? passageDepuis(scene, cle, Date.now()) : null;
+    if (!depart || !poignee.current) {
+      retenirLArrivee({ type: m!.type, id: m!.id });
+      return aller();
+    }
+    retenirLePassage(depart);
     setVisee(null);
     poignee.current.partir(cle, DUREES.centre, aller);
   }

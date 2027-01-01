@@ -487,24 +487,37 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
         ecran: window.innerHeight,
         defile: Math.round(window.scrollY),
         titreADecouvert: !!dessus && cadre.contains(dessus),
+        // Le bas de ce qui reste collé en haut de l'écran : l'en-tête, puis la barre du fil d'Ariane.
+        basDeLEnTete: Math.max(0, ...Array.from(document.querySelectorAll("header, header ~ *, main > *, body *")).filter(e => ["sticky", "fixed"].includes(getComputedStyle(e).position)).map(e => e.getBoundingClientRect()).filter(b => b.width > window.innerWidth / 2 && b.top <= 120 && b.bottom < window.innerHeight / 2).map(b => Math.round(b.bottom))),
         focusSurLeDessin: document.activeElement?.hasAttribute("data-cadre-de-la-corolle") ?? false,
       };
     });
   const MOLECULE_AU_CENTRE = `molécule:${MOLECULES[1]}`;
   /** Depuis la fiche de la plante, rendu « Graphe » : garder une marque, « Mettre au centre ». */
-  async function mettreAuCentreDepuisLaFiche(page: Page, mouvement: boolean) {
+  async function mettreAuCentreDepuisLaFiche(page: Page, mouvement: boolean, tactile = false) {
+    // Sur un téléphone, la marque la plus attestée : celle que le test du toucher garde déjà.
+    const n = tactile ? 0 : 1;
+    const centre = `molécule:${MOLECULES[n]}`;
     await ouvrir(page, `/plantes/${PLANTE}?rendu=graphe`);
     if (!mouvement) {
       await vue(page).getByRole("button", { name: "Mouvement" }).click();
       await expect.poll(() => vue(page).getAttribute("data-mouvement")).toBe("0");
     }
     expect(await vue(page).getAttribute("data-mouvement")).toBe(mouvement ? "1" : "0");
-    await corolle(page).locator(`g[data-marque="${cle(1)}"]`).click();
-    await section(page).locator(`[data-mettre-au-centre="${MOLECULE_AU_CENTRE}"]`).click();
-    await page.waitForURL(`**/molecules/${MOLECULES[1]}**`, { timeout: 20_000 });
-    await page.locator(`[data-explorateur="${MOLECULE_AU_CENTRE}"]`).waitFor({ timeout: 20_000 });
-    await page.locator(`[data-corolle="${MOLECULE_AU_CENTRE}"] svg.corolle`).waitFor({ timeout: 20_000 });
-    await page.locator(`[data-corolle="${MOLECULE_AU_CENTRE}"] g[data-marque$="plante:${PLANTE}"]`).waitFor({ timeout: 20_000 });
+    if (tactile) {
+      await corolle(page).locator(`g[data-marque="${cle(n)}"]`).scrollIntoViewIfNeeded();
+      const boite = (await corolle(page).locator(`g[data-marque="${cle(n)}"] circle.marque`).boundingBox())!;
+      await page.touchscreen.tap(boite.x + boite.width / 2 + 14, boite.y + boite.height / 2 + 14);
+      await section(page).locator(`[data-marque-touchee="${cle(n)}"][data-gardee="1"]`).waitFor({ timeout: 10_000 });
+      await section(page).locator(`[data-mettre-au-centre="${centre}"]`).tap();
+    } else {
+      await corolle(page).locator(`g[data-marque="${cle(n)}"]`).click();
+      await section(page).locator(`[data-mettre-au-centre="${centre}"]`).click();
+    }
+    await page.waitForURL(`**/molecules/${MOLECULES[n]}**`, { timeout: 20_000 });
+    await page.locator(`[data-explorateur="${centre}"]`).waitFor({ timeout: 20_000 });
+    await page.locator(`[data-corolle="${centre}"] svg.corolle`).waitFor({ timeout: 20_000 });
+    await page.locator(`[data-corolle="${centre}"] g[data-marque$="plante:${PLANTE}"]`).waitFor({ timeout: 20_000 });
   }
   /** Le haut du cadre, une fois la page posée (deux lectures égales, à une demi-seconde d'écart). */
   async function cadrePose(page: Page) {
@@ -516,6 +529,10 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       avant = ici;
     }
     throw new Error("la page ne se pose pas");
+  }
+  /** L'écran à l'arrivée, tel que le lecteur le voit (`X2_CAPTURES`). */
+  async function captureDeLEcran(page: Page, nom: string) {
+    if (process.env.X2_CAPTURES) await page.screenshot({ path: path.join(process.env.X2_CAPTURES, `${nom}.png`) });
   }
   let hautAvecMouvement: number | null = null;
 
@@ -533,6 +550,8 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       expect(place.haut).toBeLessThan(place.ecran / 3);
       // La marge garde le cadre sous l'en-tête : son titre n'est couvert par rien.
       expect(place.titreADecouvert).toBe(true);
+      expect(place.basDeLEnTete).toBeGreaterThan(0);
+      expect(place.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
       expect(place.focusSurLeDessin).toBe(true);
       expect(await page.locator("[data-corolle]").getAttribute("data-corolle")).toBe(MOLECULE_AU_CENTRE);
       hautAvecMouvement = place.haut;
@@ -541,7 +560,7 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       expect(vu.attentes).toBeGreaterThan(0);
       expect(vu.mouvements[MOLECULE_AU_CENTRE] ?? 0).toBeGreaterThan(0);
       await expect.poll(() => corolle(page).locator("svg g.marques g[data-marque][opacity]").count(), { timeout: 10_000 }).toBe(0);
-      await capture(page, "corolle-arrivee-sur-une-fiche");
+      await captureDeLEcran(page, "corolle-arrivee-sur-une-fiche");
 
       // Retour du navigateur : pas de voyage, pas d'attente, et le dessin ne prend pas le focus.
       const avantLeRetour = await releve(page);
@@ -582,6 +601,7 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       expect(place.haut).toBeGreaterThanOrEqual(0);
       expect(place.haut).toBeLessThan(place.ecran / 3);
       expect(place.titreADecouvert).toBe(true);
+      expect(place.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
       expect(place.focusSurLeDessin).toBe(true);
       // Le réglage du mouvement ne change pas l'endroit où l'on arrive.
       if (hautAvecMouvement !== null) expect(Math.abs(place.haut - hautAvecMouvement)).toBeLessThanOrEqual(1);
@@ -589,6 +609,25 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       expect(vu.attentes).toBe(0);
       expect(vu.mouvements[MOLECULE_AU_CENTRE] ?? 0).toBe(0);
       expect(await vue(page).getAttribute("data-mouvement")).toBe("0");
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 120_000);
+
+  it("lot X2b : sur un téléphone, le même geste place le cadre sous l'en-tête, et la page ne défile pas de côté", async () => {
+    const c = await contexte({ largeur: 390, tactile: true });
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await mettreAuCentreDepuisLaFiche(page, true, true);
+      const place = await cadrePose(page);
+      await captureDeLEcran(page, "corolle-arrivee-sur-un-telephone");
+      expect(place.defile).toBeGreaterThan(0);
+      expect(place.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
+      expect(place.haut).toBeLessThan(place.ecran / 3);
+      expect(place.titreADecouvert).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       expect(erreurs).toEqual([]);
     } finally {
       await c.close();
