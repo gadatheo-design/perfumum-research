@@ -18,6 +18,7 @@ import {
   dessinerCorolle,
   dessinerLeGraphe,
   distanceDe,
+  enMarge,
   figureDeLaCorolle,
   marqueLaPlusProche,
   nomDeLaMarque,
@@ -66,7 +67,7 @@ import { TEXTE, largeurDuTexte } from "../shared/dessin/tailles";
 import { VARIABLE_FOND, couleur, teinteDe } from "../shared/dessin/teintes";
 import { CONTOURS, LISERE, PLEIN_ET_CREUX, epaisseurDuLisere, styleDeLaMarque, styleDeLaMarqueSansAppui } from "../shared/dessin/traits";
 import { LecteurDeLaCorolle } from "../client/src/lib/lecteurDeLaCorolle";
-import { ARTICLES, CAS, DEVIENT, ENONCES, LARGEURS, MARQUEURS, MOLECULES, PREPARATIONS, RECETTES_NOMMANT, TERROIRS, VIENT_DE, casDense, casEnonces, casMolecule, casPetit, casSature, casTitresLongs, casUneMarque, casVide, cleDEnonce } from "./test-support/corolle-inventee";
+import { ARTICLES, CAS, DEVIENT, ENONCES, LARGEURS, MARQUEURS, MOLECULES, PREPARATIONS, RECETTES_NOMMANT, TERROIRS, VARIETES, VIENT_DE, casDense, casEnonces, casMolecule, casPetit, casSature, casTitresLongs, casUneMarque, casVide, cleDEnonce } from "./test-support/corolle-inventee";
 import { FausseHorloge, FauxDocument } from "./test-support/faux-dom";
 
 const TAU = Math.PI * 2;
@@ -1269,8 +1270,9 @@ describe("retouche 1 : dans la corolle, un énoncé se nomme par sa phrase", () 
       expect(lisible(noms)).toContain(largeur === 960 ? "pousse au bord des routes" : "pousse au bord des…");
       for (const i of [1, 2]) expect(noms).not.toContain(cleDEnonce(i));
       const visee = dessinerLaVisee(s, { visee: cle(1), gardee: cle(2), reliees: [cle(1)], cerclees: [cle(1), cle(2)] });
-      // La pastille écrit le nom, coupé à 34 lettres.
-      expect(lisible(visee)).toContain("Herbe d'essai — pousse au bord");
+      // Lot X2b : la pastille écrit le même nom que la marge, l'objet de « sujet — objet ».
+      expect(lisible(visee)).toContain("pousse au bord des routes");
+      expect(lisible(visee)).not.toContain("Herbe d'essai —");
       for (const i of [1, 2]) expect(visee).not.toContain(cleDEnonce(i));
       expect(dessinerLeDepart(s, cle(1), 1)).not.toContain(cleDEnonce(1));
       expect(passageDepuis(s, cle(1), 0)?.vers.nom).toBe("Herbe d'essai — pousse au bord des routes");
@@ -1408,5 +1410,54 @@ describe("lot X2b, 1 : un liseré de la couleur du fond autour des marques plein
     const exporte = exporterSvg(dessinerCorolle(casPetit(), { nom: "figure", largeur: 960 }), { [VARIABLE_FOND]: "#ffffff" });
     expect(exporte).not.toContain("var(");
     expect(exporte).toContain("paint-order:stroke");
+  });
+});
+
+describe("lot X2b, 2 : la pastille dit le même nom que la marge", () => {
+  const spec = casEnonces();
+  const s = scene(spec, 960);
+  const pastille = (cle: string, etat: "visee" | "gardee" = "visee") => {
+    const svg = dessinerLaVisee(s, { ...VISEE_VIDE, [etat]: cle });
+    return /<text[^>]*class="pastille"[^>]*>([^<]*)<\/text>/.exec(svg)?.[1].replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+  };
+  const enonce = (i: number) => `${ENONCES}|énoncé:${300 + i}`;
+  const variete = `${VARIETES}|plante:201`;
+  const molecule = `${MOLECULES}|molécule:1`;
+
+  it("un énoncé « Herbe d'essai — pousse au bord des routes », centre « Herbe d'essai » : « pousse au bord des routes »", () => {
+    expect(pastille(enonce(1))).toBe("pousse au bord des routes");
+    expect(pastille(enonce(1), "gardee")).toBe("pousse au bord des routes");
+    expect(pastille(enonce(2))).toBe("… sent le foin coupé");
+  });
+
+  it("une variété « Herbe d'essai var. haute » : « … var. haute »", () => {
+    expect(place(s, variete).nom).toBe("Herbe d'essai var. haute");
+    expect(pastille(variete)).toBe("… var. haute");
+  });
+
+  it("une molécule : son nom, inchangé", () => {
+    expect(pastille(molecule)).toBe("Corps 1");
+    expect(pastille(enonce(3))).toBe(cleDEnonce(3));
+  });
+
+  it("pour toute marque nommée en marge, la pastille et la marge disent le même nom, à la coupe près", () => {
+    for (const [cas, largeur] of [[casEnonces(), 960], [casPetit(), 960], [casMolecule(), 720]] as const) {
+      const sc = scene(cas, largeur);
+      const lettres = Math.max(3, Math.floor((sc.geometrie.marge - 28) / (TEXTE.marge * 0.56)));
+      const noms = sc.noms.filter(x => x.genre === "nom");
+      expect(noms.length).toBeGreaterThan(0);
+      for (const x of noms) {
+        const p = place(sc, x.cle);
+        const entier = enMarge(p.type, p.nom, sc.centre.nom);
+        const ecrit = /<text[^>]*class="pastille"[^>]*>([^<]*)<\/text>/.exec(dessinerLaVisee(sc, { ...VISEE_VIDE, visee: x.cle }))![1].replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+        expect(ecrit).toBe([...entier].length <= 34 ? entier : `${[...entier].slice(0, 33).join("").trimEnd()}…`);
+        expect(x.texte).toBe([...entier].length <= lettres ? entier : `${[...entier].slice(0, lettres - 1).join("").trimEnd()}…`);
+      }
+    }
+  });
+
+  it("le nom de la scène reste entier : le bandeau, la recherche et l'ordre du clavier ne changent pas", () => {
+    expect(place(s, enonce(1)).nom).toBe("Herbe d'essai — pousse au bord des routes");
+    expect(chercherDansLaCorolle(s, "herbe d'essai var")).toEqual([variete]);
   });
 });
