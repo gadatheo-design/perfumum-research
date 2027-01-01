@@ -436,7 +436,9 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       // La pastille de la marque gardée écrit la phrase, pas la clé.
       await expect.poll(() => corolle(page).locator(`g[data-visee] [data-marque-gardee="${cle}"]`).count()).toBe(1);
       const visee = (await corolle(page).locator("g[data-visee]").textContent()) ?? "";
-      expect(visee).toContain("AAA plante à énoncé");
+      // Lot X2b : la pastille dit le même nom que la marge, l'objet de « sujet — objet ».
+      expect(visee).toContain("pousse au bord des routes d'essai");
+      expect(visee).not.toContain("AAA plante à énoncé");
       expect(visee).not.toContain(CLE_DE_L_ENONCE);
       // « Le même graphe, en liste » garde la clé : la liste ne change pas.
       await section(page).locator("[data-graphe-en-liste]").click();
