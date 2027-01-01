@@ -3,6 +3,7 @@
  * corolle-inventee.ts). Quatre cas — petit, dense, une seule marque, aucune marque — aux largeurs
  * 320, 720 et 960. Les numéros sont ceux de la partie 8 du brief.
  */
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   CATEGORIES_D_ARTICLES,
@@ -62,8 +63,8 @@ import { REGLE_DES_ANNEAUX, REGLE_DU_GRAPHE, dessinerGraphe } from "../shared/de
 import { legendeDesSigles } from "../shared/dessin/portrait";
 import type { SpecRelations } from "../shared/dessin/spec";
 import { TEXTE, largeurDuTexte } from "../shared/dessin/tailles";
-import { teinteDe } from "../shared/dessin/teintes";
-import { CONTOURS, styleDeLaMarque } from "../shared/dessin/traits";
+import { VARIABLE_FOND, couleur, teinteDe } from "../shared/dessin/teintes";
+import { CONTOURS, LISERE, PLEIN_ET_CREUX, epaisseurDuLisere, styleDeLaMarque, styleDeLaMarqueSansAppui } from "../shared/dessin/traits";
 import { LecteurDeLaCorolle } from "../client/src/lib/lecteurDeLaCorolle";
 import { ARTICLES, CAS, DEVIENT, ENONCES, LARGEURS, MARQUEURS, MOLECULES, PREPARATIONS, RECETTES_NOMMANT, TERROIRS, VIENT_DE, casDense, casEnonces, casMolecule, casPetit, casSature, casTitresLongs, casUneMarque, casVide, cleDEnonce } from "./test-support/corolle-inventee";
 import { FausseHorloge, FauxDocument } from "./test-support/faux-dom";
@@ -1334,5 +1335,78 @@ describe("retouche 2 : le titre d'une catégorie garde son nombre", () => {
     // Un titre qui tient n'est pas coupé.
     expect(titres(s).map(x => x.texte)).toContain("Molécules · 30");
     expect(titres(scene(casTitresLongs(), 960)).map(x => x.texte)).toContain("Préparations · 12");
+  });
+});
+
+// ——— Lot X2b ———
+
+describe("lot X2b, 1 : un liseré de la couleur du fond autour des marques pleines", () => {
+  const fond = couleur(VARIABLE_FOND);
+  const teinte = teinteDe("moléculaire");
+  const epaisseur = (r: number) => Math.round(Math.min(1.4, Math.max(0.4, 0.32 * r)) * 100) / 100;
+  /** Le style d'une marque pleine avant le lot X2b. */
+  const avant = (style: string) => style.replace(/;stroke:[^;]+;stroke-width:[\d.]+;paint-order:stroke$/, ";stroke:none");
+  const estPleine = (p: PlaceDeMarque) => p.appui && p.sigle !== null && CONTOURS[p.sigle].plein;
+
+  it("le style d'une marque pleine porte le trait du fond, peint sous le plein ; 0,32 × rayon, de 0,4 à 1,4 px", () => {
+    for (const sigle of ["V", "L"] as const)
+      for (const r of [1.2, 1.5, 2, 3.4, 4.4, 6])
+        expect(styleDeLaMarque(sigle, teinte, r)).toBe(`fill:${teinte};stroke:${fond};stroke-width:${epaisseur(r)};paint-order:stroke`);
+    expect(epaisseurDuLisere(1)).toBe(0.4);
+    expect(epaisseurDuLisere(2)).toBe(0.64);
+    expect(epaisseurDuLisere(4.4)).toBe(1.4);
+    expect(epaisseurDuLisere(3.4)).toBe(1.09);
+    expect(epaisseurDuLisere(10)).toBe(1.4);
+  });
+
+  it("le style d'une marque creuse et celui d'une marque sans appui ne changent pas", () => {
+    expect(styleDeLaMarque("B", teinte, 4.4)).toBe(`fill:${fond};stroke:${teinte};stroke-width:1.1`);
+    expect(styleDeLaMarque("H", teinte, 4.4)).toBe(`fill:${fond};stroke:${teinte};stroke-width:1.1;stroke-dasharray:4.84 3.08`);
+    expect(styleDeLaMarque("N", teinte, 4.4)).toBe("fill:var(--background);stroke:var(--primary);stroke-width:1.1");
+    for (const sigle of ["P", "D"] as const) expect(styleDeLaMarque(sigle, teinte, 4.4)).toBe(`fill:${fond};stroke:${teinte};stroke-width:1.1;stroke-dasharray:1.76 2.42;stroke-opacity:0.55`);
+    expect(styleDeLaMarque("B", teinte, 1.2)).toBe(`fill:${fond};stroke:${teinte};stroke-width:0.5`);
+    expect(styleDeLaMarqueSansAppui()).toBe("fill:var(--background);stroke:var(--muted-foreground);stroke-width:0.8;stroke-dasharray:0.6 1.6;stroke-opacity:0.8;stroke-linecap:butt");
+    for (const s of ["B", "H", "N", "P", "D"] as const) expect(styleDeLaMarque(s, teinte, 3)).not.toContain("paint-order");
+  });
+
+  // L'empreinte de chaque scène, relevée sur `main` à eabaa6c, avant le lot : aucune place ne bouge.
+  const AVANT: Record<string, Record<number, string>> = {
+    dense: { 320: "186c0ca06c95e307", 720: "a44cdf9147ea7784", 960: "47b983a16a759fb0" },
+    "dense, 919": { 320: "bbc733b499666e5b", 720: "943d3c344be62e53", 960: "6bde5e25f660a3be" },
+    petit: { 320: "75d55d85b7f1a958", 720: "39b0770d27bd5421", 960: "3e4aa03117c701f8" },
+    molécule: { 320: "2a504b550305e480", 720: "36c1b0be977f37d5", 960: "7c600560aad964fa" },
+  };
+  const SPECS: Record<string, () => SpecRelations> = { dense: () => casDense(), "dense, 919": () => casDense(919), petit: casPetit, molécule: casMolecule };
+  const PLEINES: Record<string, number> = { dense: 339, "dense, 919": 419, petit: 28, molécule: 8 };
+
+  for (const [nom, spec] of Object.entries(SPECS))
+    for (const largeur of LARGEURS)
+      it(`${nom}, ${largeur} px : la scène est celle d'avant, au style des marques pleines près`, () => {
+        const s = scene(spec(), largeur);
+        const pleines = s.marques.filter(estPleine);
+        expect(pleines.length).toBe(PLEINES[nom]);
+        // Chaque marque pleine, disque ou losange, porte le liseré de son rayon ; aucune autre.
+        for (const p of s.marques) {
+          if (estPleine(p)) expect(p.style, p.cle).toMatch(new RegExp(`^fill:[^;]+;stroke:${fond.replace(/[()]/g, "\\$&")};stroke-width:${epaisseur(p.rayon)};paint-order:stroke$`));
+          else expect(p.style, p.cle).not.toContain("paint-order");
+        }
+        const commeAvant = { ...s, marques: s.marques.map(p => (estPleine(p) ? { ...p, style: avant(p.style) } : p)) };
+        expect(createHash("sha256").update(JSON.stringify(commeAvant)).digest("hex").slice(0, 16)).toBe(AVANT[nom][largeur]);
+      });
+
+  it("un losange plein reçoit le même liseré qu'un disque", () => {
+    const s = scene(casEnonces(), 960);
+    const losange = s.marques.find(p => p.forme === "losange" && estPleine(p))!;
+    expect(losange.style).toBe(`fill:${couleur("--primary")};stroke:${fond};stroke-width:${epaisseur(losange.rayon)};paint-order:stroke`);
+    const svg = dessinerCorolle(casEnonces(), { nom: "figure", largeur: 960 });
+    expect(svg).toContain(`style="${losange.style}"`);
+  });
+
+  it("le liseré est dit près du plein et du creux ; l'export ne garde aucune variable", () => {
+    expect(LISERE).toBe("Un liseré de la couleur du fond détache chaque marque pleine : deux marques qui se recouvrent restent deux marques.");
+    expect(PLEIN_ET_CREUX).not.toContain("liseré");
+    const exporte = exporterSvg(dessinerCorolle(casPetit(), { nom: "figure", largeur: 960 }), { [VARIABLE_FOND]: "#ffffff" });
+    expect(exporte).not.toContain("var(");
+    expect(exporte).toContain("paint-order:stroke");
   });
 });
