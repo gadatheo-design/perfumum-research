@@ -122,6 +122,8 @@ export const DB_DEPENDENT_TESTS = [
   "server/poids-des-reponses.test.ts",
   "server/recherche-rapide.test.ts",
   "server/recherche-generale-base.test.ts",
+  "server/lot-s2-base.test.ts",
+  "server/lot-s2-garde-fou.test.ts",
   "server/catalogue-molecules.test.ts",
   "server/catalogue-plantes.test.ts",
   "server/catalogue-recettes.test.ts",
