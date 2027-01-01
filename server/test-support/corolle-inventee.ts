@@ -94,6 +94,41 @@ export const casSature = (n = 90): SpecRelations =>
     [TERROIRS]: [1, 2, 3].map(i => marque("terroir", 3000 + i, `Terroir ${i}`, 0, "B", "plant_terroirs")),
   });
 
+/** La clé d'un énoncé inventé, telle que le site la pose dans `nom`. */
+export const cleDEnonce = (i: number) => `ENO-ESSAI-${i}`;
+/**
+ * Comme sur le site : une marque d'énoncé a pour `nom` la clé de l'énoncé, et sa phrase dans le détail
+ * « affirmation ». Le troisième n'a pas ce détail, le quatrième l'a vide. Une molécule porte, par erreur
+ * voulue, un détail du même nom : seul un énoncé se nomme par sa phrase.
+ */
+export function casEnonces(): SpecRelations {
+  const enonce = (i: number, affirmation: string | null, temoins = 0): MarqueBrute => ({
+    ...marque("énoncé", 300 + i, cleDEnonce(i), temoins, "V", "rapprochements_proposes"),
+    details: [...(affirmation === null ? [] : [{ cle: "affirmation", libelle: "affirmation", valeur: affirmation }]), { cle: "statut", libelle: "statut de l'énoncé", valeur: "Canonique" }],
+  });
+  return assembler("plante", "Herbe d'essai", {
+    [MOLECULES]: [
+      { ...marque("molécule", 1, "Corps 1", 3, "L"), details: [{ cle: "affirmation", libelle: "affirmation", valeur: "Ceci n'est pas un nom" }] },
+      marque("molécule", 2, "Corps 2", 0),
+    ],
+    [ENONCES]: [enonce(1, "Herbe d'essai — pousse au bord des routes", 2), enonce(2, "Herbe d'essai sent le foin coupé"), enonce(3, null), enonce(4, "   ")],
+  });
+}
+
+/** Des catégories aux noms longs, pour la coupe des titres de marge. */
+export const casTitresLongs = (): SpecRelations =>
+  assembler(
+    "plante",
+    "Herbe aux longs titres",
+    {
+      [MOLECULES]: Array.from({ length: 30 }, (_, i) => marque("molécule", i + 1, `Corps ${i + 1}`, i % 4)),
+      [PREPARATIONS]: Array.from({ length: 12 }, (_, i) => marque("matière", 2000 + i, `Préparation ${i + 1}`, 0, "B", "raw_materials")),
+      [MARQUEURS]: Array.from({ length: 22 }, (_, i) => marque("marqueur", 4000 + i, `Marqueur ${i + 1}`, 0, "B", "civilization_markers")),
+      [TERROIRS]: Array.from({ length: 16 }, (_, i) => marque("terroir", 3000 + i, `Terroir ${i + 1}`, 0, "B", "plant_terroirs")),
+    },
+    10
+  );
+
 /** Une seule marque. */
 export const casUneMarque = (): SpecRelations => assembler("plante", "Herbe seule", { [MOLECULES]: [marque("molécule", 1, "Corps unique", 3)] });
 

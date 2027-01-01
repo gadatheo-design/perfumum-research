@@ -19,6 +19,7 @@ import {
   distanceDe,
   figureDeLaCorolle,
   marqueLaPlusProche,
+  nomDeLaMarque,
   pointDUnePlace,
   regleDeDisposition,
   sceneDeLaCorolle,
@@ -64,7 +65,7 @@ import { TEXTE, largeurDuTexte } from "../shared/dessin/tailles";
 import { teinteDe } from "../shared/dessin/teintes";
 import { CONTOURS, styleDeLaMarque } from "../shared/dessin/traits";
 import { LecteurDeLaCorolle } from "../client/src/lib/lecteurDeLaCorolle";
-import { ARTICLES, CAS, DEVIENT, ENONCES, LARGEURS, MARQUEURS, MOLECULES, PREPARATIONS, RECETTES_NOMMANT, TERROIRS, VIENT_DE, casDense, casMolecule, casPetit, casSature, casUneMarque, casVide } from "./test-support/corolle-inventee";
+import { ARTICLES, CAS, DEVIENT, ENONCES, LARGEURS, MARQUEURS, MOLECULES, PREPARATIONS, RECETTES_NOMMANT, TERROIRS, VIENT_DE, casDense, casEnonces, casMolecule, casPetit, casSature, casTitresLongs, casUneMarque, casVide, cleDEnonce } from "./test-support/corolle-inventee";
 import { FausseHorloge, FauxDocument } from "./test-support/faux-dom";
 
 const TAU = Math.PI * 2;
@@ -1212,5 +1213,117 @@ describe("10. le lecteur de transitions", () => {
     lecteur.arreter();
     expect(document.hote.innerHTML).toBe(svgA);
     expect(horloge.enAttente).toBe(0);
+  });
+});
+
+// ——— Retouches du 1er janvier ———
+
+describe("retouche 1 : dans la corolle, un énoncé se nomme par sa phrase", () => {
+  const spec = casEnonces();
+  const cle = (i: number) => `${ENONCES}|énoncé:${300 + i}`;
+  const marqueDe = (i: number) => spec.groupes.find(g => g.cle === ENONCES)!.marques.find(m => m.id === 300 + i)!;
+  const couche = (svg: string, debut: string, fin: string) => svg.slice(svg.indexOf(debut), svg.indexOf(fin));
+
+  it("la spécification garde la clé dans `nom`, la phrase dans le détail « affirmation »", () => {
+    expect(marqueDe(1).nom).toBe(cleDEnonce(1));
+    expect(marqueDe(1).details.find(d => d.cle === "affirmation")?.valeur).toBe("Herbe d'essai — pousse au bord des routes");
+  });
+
+  it("nomDeLaMarque : la phrase d'un énoncé ; sans ce détail, ou vide, son `nom` ; pour tout autre type, son `nom`", () => {
+    expect(nomDeLaMarque(marqueDe(1))).toBe("Herbe d'essai — pousse au bord des routes");
+    expect(nomDeLaMarque(marqueDe(2))).toBe("Herbe d'essai sent le foin coupé");
+    expect(nomDeLaMarque(marqueDe(3))).toBe(cleDEnonce(3));
+    expect(nomDeLaMarque(marqueDe(4))).toBe(cleDEnonce(4));
+    const molecule = spec.groupes.find(g => g.cle === MOLECULES)!.marques[0];
+    expect(molecule.details.some(d => d.cle === "affirmation")).toBe(true);
+    expect(nomDeLaMarque(molecule)).toBe("Corps 1");
+  });
+
+  it("la marge écrit l'objet de « sujet — objet », et « … » quand la phrase commence par le nom du centre", () => {
+    const s = scene(spec, 960);
+    const enMarge = (c: string) => s.noms.find(x => x.genre === "nom" && x.cle === c)?.texte;
+    expect(enMarge(cle(1))).toBe("pousse au bord des routes");
+    expect(enMarge(cle(2))).toBe("… sent le foin coupé");
+    // Sans phrase, la clé reste le nom.
+    expect(enMarge(cle(3))).toBe(cleDEnonce(3));
+    expect(enMarge(cle(4))).toBe(cleDEnonce(4));
+    expect(enMarge(`${MOLECULES}|molécule:1`)).toBe("Corps 1");
+    expect(place(s, cle(1)).nom).toBe("Herbe d'essai — pousse au bord des routes");
+    expect(place(s, `${MOLECULES}|molécule:1`).nom).toBe("Corps 1");
+  });
+
+  it("chercher « routes » le trouve ; chercher sa clé ne trouve rien", () => {
+    const s = scene(spec, 960);
+    expect(chercherDansLaCorolle(s, "routes")).toEqual([cle(1)]);
+    expect(chercherDansLaCorolle(s, "FOIN coupe")).toEqual([cle(2)]);
+    expect(chercherDansLaCorolle(s, cleDEnonce(1))).toEqual([]);
+    expect(chercherDansLaCorolle(s, cleDEnonce(3))).toEqual([cle(3)]);
+  });
+
+  it("sa clé n'est dans aucun texte des couches des noms et de la visée, ni dans le départ vers un autre centre", () => {
+    for (const largeur of [720, 960]) {
+      const { svg, scene: s } = figureDeLaCorolle(spec, largeur);
+      const noms = couche(svg, '<g class="noms">', '<g class="traits">');
+      expect(noms).toContain("routes");
+      for (const i of [1, 2]) expect(noms).not.toContain(cleDEnonce(i));
+      const visee = dessinerLaVisee(s, { visee: cle(1), gardee: cle(2), reliees: [cle(1)], cerclees: [cle(1), cle(2)] });
+      expect(lisible(visee)).toContain("pousse au bord des routes");
+      for (const i of [1, 2]) expect(visee).not.toContain(cleDEnonce(i));
+      expect(dessinerLeDepart(s, cle(1), 1)).not.toContain(cleDEnonce(1));
+      expect(passageDepuis(s, cle(1), 0)?.vers.nom).toBe("Herbe d'essai — pousse au bord des routes");
+    }
+    // La planche : les noms de marge de sa corolle suivent.
+    const planche = dessinerCorolle(spec, "planche");
+    expect(couche(planche, '<g class="noms">', '<g class="traits">')).toContain("pousse au bord des routes");
+  });
+
+  it("l'ordre du clavier range par la phrase, pas par la clé", () => {
+    const s = scene(spec, 960);
+    const ordre = ordreDeParcours(s).filter(c => c.startsWith(ENONCES));
+    // Deux articles d'abord ; puis, à égalité, l'ordre des noms : « ENO-ESSAI-3 », « ENO-ESSAI-4 », « Herbe d'essai sent… ».
+    expect(ordre).toEqual([cle(1), cle(3), cle(4), cle(2)]);
+  });
+
+  it("la spécification, la liste et les anneaux ne changent pas : la clé reste leur nom", () => {
+    const avant = JSON.stringify(spec);
+    dessinerCorolle(spec, { nom: "figure", largeur: 960 });
+    expect(JSON.stringify(spec)).toBe(avant);
+    expect(lireRelations(spec, etatInitial(spec)).groupes.find(g => g.groupe.cle === ENONCES)!.marques.map(m => m.marque.nom)).toEqual([1, 2, 3, 4].map(cleDEnonce));
+    expect(dessinerGraphe(spec, { nom: "figure", largeur: 960 })).toContain(cleDEnonce(1));
+  });
+});
+
+describe("retouche 2 : le titre d'une catégorie garde son nombre", () => {
+  const nombreDe = (k: number) => k.toLocaleString("fr-FR");
+  const titres = (s: SceneDeLaCorolle) => s.noms.filter(x => x.genre === "tete");
+  const attendus = (s: SceneDeLaCorolle) => new Map<string, number>([...s.secteurs.map(x => [x.cle, x.total] as const), ...(s.vides ? [["vides", s.vides.loges.length] as const] : [])]);
+
+  for (const [nom, spec] of [
+    ["dense", casDense()],
+    ["dense, 919", casDense(919)],
+    ["titres longs", casTitresLongs()],
+    ["petit", casPetit()],
+  ] as const)
+    for (const largeur of [600, 720, 960])
+      it(`${nom}, ${largeur} px : chaque titre finit par « · » et son nombre, dans le nombre de lettres permis`, () => {
+        for (const ouvert of [null, MOLECULES]) {
+          const s = scene(spec, largeur, undefined, { ouvert });
+          const t = titres(s);
+          expect(t.length).toBeGreaterThan(0);
+          const lettres = Math.max(3, Math.floor((s.geometrie.marge - 28) / (TEXTE.marge * 0.6)));
+          for (const x of t) {
+            expect(x.texte.endsWith(` · ${nombreDe(attendus(s).get(x.cle)!)}`), `${x.cle} : « ${x.texte} »`).toBe(true);
+            expect([...x.texte].length, x.texte).toBeLessThanOrEqual(lettres);
+          }
+        }
+      });
+
+  it("un titre trop long perd la fin de son nom, pas son nombre : « … · 12 »", () => {
+    const s = scene(casTitresLongs(), 600);
+    const coupes = titres(s).filter(x => x.texte.includes("…"));
+    expect(coupes.length).toBeGreaterThan(0);
+    for (const x of coupes) expect(x.texte).toMatch(/\S… · [\d\s]+$/u);
+    // À 960 px, la place ne manque pas : aucun titre n'est coupé.
+    expect(titres(scene(casTitresLongs(), 960)).filter(x => x.texte.includes("…"))).toEqual([]);
   });
 });

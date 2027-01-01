@@ -208,10 +208,25 @@ async function leChemin(page: Page, mouvement: boolean) {
   await v.locator("[data-rejouer-les-annees]").click();
   expect(await v.getAttribute("data-rejoue")).toBe("1");
   expect(await v.locator("[data-rejouer-les-annees]").innerText()).toContain("Pause");
+  // Retouche 3 : tant que le rejeu tourne, la phrase des années n'est pas une région vivante ;
+  // à « Pause », elle le redevient. Sinon un lecteur d'écran reçoit une phrase à chaque pas.
+  const phrase = v.locator("[data-phrase-des-annees]");
+  expect(await phrase.getAttribute("aria-live")).toBe("off");
+  expect(await phrase.getAttribute("role")).toBeNull();
+  await v.locator("[data-rejouer-les-annees]").click();
+  await expect.poll(() => v.getAttribute("data-rejoue")).toBe("0");
+  expect(await phrase.getAttribute("role")).toBe("status");
+  expect(await phrase.getAttribute("aria-live")).not.toBe("off");
+  expect(await phrase.innerText()).toContain("Jusqu'en");
+  await v.locator("[data-rejouer-les-annees]").click();
+  expect(await v.getAttribute("data-rejoue")).toBe("1");
+  expect(await phrase.getAttribute("aria-live")).toBe("off");
   await expect.poll(() => v.locator("[data-ligne-des-annees]").getAttribute("data-ligne-des-annees")).not.toBe("toutes");
   await expect.poll(() => v.getAttribute("data-rejoue"), { timeout: 20_000 }).toBe("0");
   expect(await v.locator("[data-ligne-des-annees]").getAttribute("data-ligne-des-annees")).toBe("toutes");
   expect(await v.locator("[data-phrase-des-annees]").innerText()).toContain("Toutes les années : 4 articles, 3 objets rapportés.");
+  // À la fin aussi, la phrase est de nouveau une région vivante.
+  expect(await phrase.getAttribute("role")).toBe("status");
   await expect.poll(() => documentAuRepos(page)).toBe(auRepos);
 }
 
