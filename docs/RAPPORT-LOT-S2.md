@@ -1,0 +1,105 @@
+# Rapport du lot S2 — une seule règle de recherche (01.01)
+
+Branche `claude/lot-s2-recherche`, partie de `main` (`eabaa6c`). Pull request en brouillon « Lot S2 — une seule règle de recherche ».
+
+**Aucune migration, aucune table, aucune écriture en base, aucune dépendance.** `shared/dessin/`, `Explorateur.tsx` et `GrapheEnCorolle.tsx` ne sont pas touchés. Rien n'est fusionné.
+
+## À lire d'abord : la recherche de l'en-tête n'est pas celle que dit le brief
+
+Le brief dit que l'en-tête appelle `search.rapide` par `GlobalSearch.tsx`. **Ce composant n'est monté nulle part.** Le bouton de l'en-tête, l'onglet « Rechercher » du téléphone, « / » et Ctrl+K ouvrent tous le volet `GlobalSearchAdvanced`, qui appelle `search.global`.
+
+- Tout ce que le brief demande est fait dans les deux, `GlobalSearch.tsx` compris.
+- Je ne l'ai pas monté : deux fenêtres s'ouvriraient pour un même raccourci.
+- **Ne se voient donc pas en ligne** : le groupe « Pages » (A5), les vingt lignes par type et les cinq mots de l'en-tête (C).
+- **Se voient** : la règle, les champs, la raison, les trois lettres et les mots, dans le volet et sur `/recherche-globale`.
+- Le garde-fou Chromium ouvre ce que l'en-tête ouvre vraiment. `GlobalSearch.tsx` a été essayé dans une copie du site où il était monté : les deux essais de l'en-tête y passent, à 1440 et à 390 px.
+
+**À décider par Ted :** garder le volet seul (et retirer un jour `GlobalSearch.tsx`), ou revenir à l'en-tête rapide.
+
+## Commit par commit
+
+| Commit | Ce qu'il fait |
+|---|---|
+| `43a03a7` | Les tests, poussés en échec avant le code. |
+| `f19324b` | D, E, F : un mot d'un nom composé retrouve son terme ; l'apostrophe sépare les mots d'une définition ; la page autonome reçoit les mêmes règles. |
+| `7c7fb63` | A1 à A4, B, C côté serveur. |
+| `60048c2` | A4, A5, C à l'écran. |
+| le suivant | Ce rapport et `CLAUDE.md`. |
+
+Les champs sont dans `server/db/champsDeRecherche.ts`, la mémoire dans `server/db/colonnesFouillees.ts`, le tri commun dans `server/db/meilleuresLignes.ts`, les mots dans `server/lexique/motsDeLaRecherche.ts`.
+
+## Ce qui s'écarte de la demande, ou la précise
+
+1. **Un masque met jusqu'à une minute à agir dans `search.rapide`.** La liste des plantes masquées est gardée avec les colonnes, parce qu'une frappe ne doit rien lire dans la base. Une plante qu'on vient de masquer peut donc y rester visible une minute. `search.global`, la recherche en ligne, relit cette liste à chaque appel.
+2. **Une fiche modifiée se cherche sous son nouveau nom une minute plus tard au plus**, dans les deux. `search.global` affiche toujours la fiche relue.
+3. **Une plante masquée n'est pas nommée par un mot**, pour un visiteur, comme le brief l'écrit. Mais `/mots` ne fait pas pareil : il la nomme, d'après le corpus, sans lien.
+4. **La raison vaut pour les onze types** de la recherche globale, pas pour trois seulement. Elle dit aussi « nom latin », « catégorie », « formule »… Une ligne venue du dictionnaire dit par quel terme.
+5. **Les mots comptent dans `total` et `correspondances`.**
+6. **« Mot d'un nom composé » ne nourrit pas les raisons dérivées.** « tutatish » trouve « isiriq tutatish », mais n'amène pas tout ce que ce nom désigne.
+7. **L'explorateur reçoit D et E**, puisqu'il passe par `chercherDesMots`. Un repère de ses tests a suivi : « isiriq » trouve aussi « isiriq tutatish » par l'écriture.
+8. **Onglets de `/recherche-globale`.** Sur téléphone, la barre d'onglets élargissait la page, déjà avant ce lot. Un huitième onglet l'aggravait : elle défile maintenant dans sa largeur, sur cette page seulement.
+
+## Temps d'une saisie
+
+Base à l'échelle, MySQL 8 local, avec 1,3 Mo de synonymes inventés. Médiane de neuf appels, en millisecondes.
+
+| Saisie | Rapide, avant | Rapide, après | Globale, avant | Globale, après |
+|---|---|---|---|---|
+| oud | 58,4 | 9,2 | 74,0 | 51,2 |
+| rose | 66,3 | 11,8 | 64,9 | 57,8 |
+| thé | 30,1 | 8,4 | 64,7 | 32,5 |
+| or | 46,0 | 7,0 | 61,7 | 31,5 |
+| lav | 52,9 | 11,3 | 71,6 | 33,1 |
+| lavande | 70,0 | 8,7 | 72,0 | 48,2 |
+| linalol | 54,6 | 9,6 | 67,9 | 33,4 |
+| name | 28,7 | 14,5 | 82,8 | 41,2 |
+
+- Une saisie par minute remplit la mémoire : **152 ms** pour la toute première (connexion comprise, 96 avant), puis 72 à 100 ms par relecture.
+- La mémoire pèse **23 Mo** dans le serveur, sur cette base.
+- Sur TiDB, à la même échelle mais sans les synonymes inventés : 5 à 14 ms en rapide, 25 à 46 ms en globale, après ce lot. Il n'y a pas de mesure « avant » sur TiDB, et la base est ici sur la même machine que le serveur.
+
+## Vérifications
+
+| Commande | Résultat |
+|---|---|
+| `pnpm check` | vert |
+| `pnpm build:standalone` | vert |
+| `pnpm test` | 3 105 tests passent, un ignoré |
+| `pnpm test:smoke` | 195 passent |
+| `pnpm test:standalone` | 268 passent (14 fichiers) |
+| `pnpm test:poids` (`POIDS_EXIGER_ECHELLE=1`) | 66 passent, un ignoré |
+
+`test:standalone` et `test:poids` ont été lancés en plusieurs parts, en parallèle ; chaque fichier de la commande a tourné.
+
+**Repères du corpus, tenus par des tests :** les 32 mots des noms composés retrouvent leur terme ; « rue », « syrie », « tutatish » aussi ; « agar » trouve 12 termes par leur définition ; « encens » en trouve 11, contre 8 ; « rue de Syrie » reste « forme exacte ».
+
+## Ce qui n'est pas vérifié
+
+- **La vraie base.** Le tableau de repères du brief (oud 5, 1, 6…) n'a pas été rejoué : il le faut sur une copie. Ses comptes viennent de `search.rapide`, en visiteur. Elle ne se voit pas à l'écran : l'appeler directement.
+- **TiDB, en partie.** Les neuf essais de la recherche rapide y passent. Ceux de `lot-s2-base.test.ts` et de `recherche-generale-base.test.ts` n'y tournent pas : leur outil de copie écrit `CREATE TABLE … SELECT`, que TiDB refuse. Les deux recherches y répondent sans erreur pendant la mesure des temps.
+- **La mémoire sur Render** : 23 Mo mesurés ici.
+
+Requête de contrôle, sur la copie, pour le poids de ce qui est gardé :
+
+```sql
+SELECT COUNT(*), SUM(LENGTH(name) + COALESCE(LENGTH(name_en), 0) + COALESCE(LENGTH(iupac_name), 0)
+  + COALESCE(LENGTH(pubchem_synonyms), 0) + COALESCE(LENGTH(olfactiveProfile), 0)) AS octets FROM molecules;
+```
+
+## Croisé, non corrigé
+
+- `docs/admin/procedures-publiques.tsv` n'est pas refait : aucune procédure n'est ajoutée ni renommée, et `pnpm inventaire:procedures` a rendu ici un relevé faux, les autres suites écrivant dans le même journal du serveur MySQL.
+- Le volet et `/recherche-globale` demandent deux signes : « 香 » seul n'y est pas cherché. `/mots` le trouve.
+- `/recherche-globale` compte les matières premières et les terroirs dans son total, sans section pour les montrer.
+- Le surlignage des deux fenêtres marque encore une suite de lettres, même au milieu d'un mot.
+
+## Le chemin d'essai de Ted
+
+Après le déploiement, en visiteur :
+
+1. Ouvrir la recherche de l'en-tête (Ctrl+K), taper **oud**. « Oud de Papouasie » est la seule plante ; aucun « goudron ». Un groupe « Mots » montre عود. Une ligne dont le nom ne porte pas « oud » dit pourquoi elle est là.
+2. Taper **lav** : « Lavande aspic » vient en tête des plantes. Taper **peg** : Peganum harmala.
+3. Taper **linalool** : les molécules trouvées par un synonyme donnent ce synonyme.
+4. Taper **isiriq**, puis **沉香** : le groupe « Mots » s'affiche ; un clic mène à la page du mot.
+5. Sur `/recherche-globale`, taper **حرمل**, ouvrir l'onglet « Mots ».
+6. Sur `/mots`, taper **rue** (trouve « rue de Syrie »), puis **agar** (12 termes, par leur définition).
