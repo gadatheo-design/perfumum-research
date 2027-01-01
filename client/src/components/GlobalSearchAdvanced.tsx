@@ -1,7 +1,8 @@
 /**
  * GlobalSearchAdvanced — Palette de recherche unifiée PERFUMUM
  * Raccourcis : Cmd+K (Mac) / Ctrl+K (Windows/Linux)
- * Couvre : molécules, plantes, recettes, accords, matières premières, terroirs, glossaire, civilisations
+ * Couvre : molécules, plantes, recettes, accords, matières premières, terroirs, glossaire, civilisations,
+ * mots du corpus (lot S2)
  */
 import { adresseDuConcept } from "@shared/concepts";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
@@ -12,6 +13,9 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
+import { MotDuCorpus, PourquoiCeResultat } from "@/components/ResultatsDeRecherche";
+import type { MotDeLaRecherche } from "@shared/lexique";
+import type { RaisonDuResultat } from "@shared/raisonDuResultat";
 import {
   Search,
   Beaker,
@@ -26,17 +30,20 @@ import {
   Clock,
   FlaskConical,
   MapPin,
+  Languages,
 } from "lucide-react";
 
-type ResultType = "molecule" | "plante" | "recette" | "accord" | "glossaire" | "civilisation" | "finalRecipe" | "rawMaterial" | "terroir";
+type ResultType = "molecule" | "plante" | "recette" | "accord" | "glossaire" | "civilisation" | "finalRecipe" | "rawMaterial" | "terroir" | "mot";
 
 interface SearchResult {
-  id: number;
+  id: number | string;
   type: ResultType;
   title: string;
   subtitle?: string;
   path: string;
   icon: React.ReactNode;
+  raison?: RaisonDuResultat | null;
+  mot?: MotDeLaRecherche;
 }
 
 const STORAGE_KEY = "perfumum_search_history_v3";
@@ -52,6 +59,7 @@ const TYPE_LABELS: Record<ResultType, string> = {
   finalRecipe: "Recette finale",
   rawMaterial: "Matière première",
   terroir: "Terroir",
+  mot: "Mots",
 };
 
 const TYPE_ICONS: Record<ResultType, React.ReactNode> = {
@@ -64,6 +72,7 @@ const TYPE_ICONS: Record<ResultType, React.ReactNode> = {
   finalRecipe: <Droplets className="h-3.5 w-3.5" />,
   rawMaterial: <FlaskConical className="h-3.5 w-3.5" />,
   terroir: <MapPin className="h-3.5 w-3.5" />,
+  mot: <Languages className="h-3.5 w-3.5" />,
 };
 
 const TYPE_COLORS: Record<ResultType, string> = {
@@ -76,6 +85,7 @@ const TYPE_COLORS: Record<ResultType, string> = {
   finalRecipe: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
   rawMaterial: "bg-teal-500/10 text-teal-600 dark:text-teal-400",
   terroir: "bg-stone-500/10 text-stone-600 dark:text-stone-400",
+  mot: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400",
 };
 
 const TYPE_PATHS: Record<string, (id: number) => string> = {
@@ -227,6 +237,7 @@ export function GlobalSearchAdvanced() {
           // Lot V1 : un concept du vocabulaire a sa page.
           path: item.metadata?.cle ? adresseDuConcept(item.metadata.cle) : pathFn(item.id),
           icon: TYPE_ICONS[type],
+          raison: item.raison,
         });
       });
     };
@@ -240,6 +251,8 @@ export function GlobalSearchAdvanced() {
     addItems(searchData.finalRecipes || [], "finalRecipe");
     addItems((searchData as any).rawMaterials || [], "rawMaterial");
     addItems((searchData as any).terroirs || [], "terroir");
+
+    for (const mot of searchData.mots) allItems.push({ id: mot.cle, type: "mot", title: mot.forme, path: mot.adresse, icon: TYPE_ICONS.mot, mot });
 
     // Filtrer par type si des filtres sont actifs
     if (selectedTypes.length > 0) {
@@ -344,7 +357,7 @@ export function GlobalSearchAdvanced() {
               Filtrer par type
             </div>
             <div className="flex flex-wrap gap-2">
-              {(["molecule", "plante", "recette", "accord", "rawMaterial", "terroir", "glossaire", "civilisation"] as ResultType[]).map(
+              {(["molecule", "plante", "recette", "accord", "rawMaterial", "terroir", "glossaire", "civilisation", "mot"] as ResultType[]).map(
                 (type) => (
                   <Badge
                     key={type}
@@ -420,6 +433,7 @@ export function GlobalSearchAdvanced() {
                       return (
                         <Link key={`${result.type}-${result.id}`} href={result.path}>
                           <button
+                            data-resultat={result.type}
                             onClick={() => handleSelect(result)}
                             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-left ${
                               globalIndex === selectedIndex
@@ -434,16 +448,21 @@ export function GlobalSearchAdvanced() {
                             >
                               {result.icon}
                             </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="font-medium truncate text-sm">
-                                <HighlightText text={result.title} query={query} />
-                              </div>
-                              {result.subtitle && (
-                                <div className="text-xs text-muted-foreground truncate">
-                                  {result.subtitle}
+                            {result.mot ? (
+                              <MotDuCorpus mot={result.mot} />
+                            ) : (
+                              <div className="flex-1 min-w-0">
+                                <div className="font-medium truncate text-sm">
+                                  <HighlightText text={result.title} query={query} />
                                 </div>
-                              )}
-                            </div>
+                                {result.subtitle && (
+                                  <div className="text-xs text-muted-foreground truncate">
+                                    {result.subtitle}
+                                  </div>
+                                )}
+                                <PourquoiCeResultat raison={result.raison} />
+                              </div>
+                            )}
                           </button>
                         </Link>
                       );

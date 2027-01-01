@@ -2,6 +2,9 @@ import { adresseDuConcept } from "@shared/concepts";
 import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { MotDuCorpus, PourquoiCeResultat } from "@/components/ResultatsDeRecherche";
+import type { MotDeLaRecherche } from "@shared/lexique";
+import type { RaisonDuResultat } from "@shared/raisonDuResultat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,6 +28,7 @@ import {
   Droplets,
   Flame,
   ArrowRight,
+  Languages,
   Loader2
 } from "lucide-react";
 
@@ -86,6 +90,7 @@ interface SearchResult {
   name: string;
   description?: string | null;
   metadata?: Record<string, any>;
+  raison?: RaisonDuResultat | null;
 }
 
 function ResultCard({ result }: { result: SearchResult }) {
@@ -95,7 +100,7 @@ function ResultCard({ result }: { result: SearchResult }) {
   const path = result.type === "glossary" && result.metadata?.cle ? adresseDuConcept(result.metadata.cle) : typePaths[result.type]?.(result.id) || "#";
 
   return (
-    <Card className="group hover:shadow-md transition-all duration-200 border-border/50 hover:border-primary/30 bg-card/50">
+    <Card data-resultat={result.type} className="group hover:shadow-md transition-all duration-200 border-border/50 hover:border-primary/30 bg-card/50">
       <CardContent className="p-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 min-w-0">
@@ -108,6 +113,7 @@ function ResultCard({ result }: { result: SearchResult }) {
             <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors truncate">
               {result.name}
             </h3>
+            <PourquoiCeResultat raison={result.raison} />
             {result.description && (
               <p className="text-sm text-muted-foreground line-clamp-2 mt-1">
                 {result.description}
@@ -172,6 +178,29 @@ function ResultSection({
   );
 }
 
+/** Les mots du corpus que la requête écrit (lot S2). */
+function SectionDesMots({ mots }: { mots: MotDeLaRecherche[] }) {
+  if (mots.length === 0) return <div className="text-center py-8 text-muted-foreground">Aucun mot trouvé</div>;
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+        <Languages className="w-4 h-4" />
+        <span>Mots</span>
+        <Badge variant="secondary" className="text-xs">{mots.length}</Badge>
+      </div>
+      <ul className="space-y-3">
+        {mots.map((mot) => (
+          <li key={mot.cle} data-resultat="mot">
+            <Link href={mot.adresse} className="block rounded-lg border border-border/50 bg-card/50 p-4 hover:border-primary/30 transition-colors">
+              <MotDuCorpus mot={mot} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function RechercheGlobale() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -220,6 +249,7 @@ export default function RechercheGlobale() {
       civilisations: searchResults?.civilisations.length,
       prototypes: searchResults?.prototypes.length,
       glossary: searchResults?.glossary.length,
+      mots: searchResults?.mots.length,
     };
   }, [searchResults]);
 
@@ -275,7 +305,7 @@ export default function RechercheGlobale() {
 
             {/* Tabs */}
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-              <TabsList className="flex flex-wrap h-auto gap-1 bg-muted/50 p-1">
+              <TabsList className="flex max-w-full flex-wrap h-auto gap-1 bg-muted/50 p-1">
                 <TabsTrigger value="all" className="flex items-center gap-1">
                   Tous
                   {counts.all !== undefined && <Badge variant="secondary" className="text-xs ml-1">{counts.all}</Badge>}
@@ -310,6 +340,11 @@ export default function RechercheGlobale() {
                   Recettes Finales
                   {counts.finalRecipes !== undefined && counts.finalRecipes > 0 && <Badge variant="secondary" className="text-xs ml-1">{counts.finalRecipes}</Badge>}
                 </TabsTrigger>
+                <TabsTrigger value="mots" className="flex items-center gap-1">
+                  <Languages className="w-3 h-3" />
+                  Mots
+                  {counts.mots !== undefined && counts.mots > 0 && <Badge variant="secondary" className="text-xs ml-1">{counts.mots}</Badge>}
+                </TabsTrigger>
               </TabsList>
 
               <div className="mt-6">
@@ -318,7 +353,7 @@ export default function RechercheGlobale() {
                     <div className="flex items-center justify-center py-12">
                       <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
                     </div>
-                  ) : allResults.length === 0 ? (
+                  ) : allResults.length === 0 && !searchResults?.mots.length ? (
                     <Card className="bg-card/50">
                       <CardContent className="py-12 text-center">
                         <Search className="w-12 h-12 mx-auto text-muted-foreground/50 mb-4" />
@@ -392,6 +427,7 @@ export default function RechercheGlobale() {
                             icon={<BookOpen className="w-4 h-4" />}
                           />
                         )}
+                        {searchResults && searchResults.mots.length > 0 && <SectionDesMots mots={searchResults.mots} />}
                       </div>
                     </ScrollArea>
                   )}
@@ -460,6 +496,12 @@ export default function RechercheGlobale() {
                       icon={<Droplets className="w-4 h-4" />}
                       emptyMessage="Aucune recette finale trouvée"
                     />
+                  </ScrollArea>
+                </TabsContent>
+
+                <TabsContent value="mots" className="mt-0">
+                  <ScrollArea className="h-[60vh]">
+                    <SectionDesMots mots={searchResults?.mots || []} />
                   </ScrollArea>
                 </TabsContent>
               </div>
