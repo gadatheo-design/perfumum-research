@@ -55,14 +55,17 @@ export const RAISONS = [
   "même mot, accents ou voyelles près",
   "variante de caractère",
   "translittération",
+  "mot d'un nom composé",
   "composé avec ce caractère",
   "autre langue, même chose désignée",
   "lien documenté",
   "mot de la définition",
 ] as const;
 export type Raison = (typeof RAISONS)[number];
-/** Les six premières : l'écriture du mot le fait trouver. Les autres passent par une chose, un lien, une définition. */
-export const RAISONS_PAR_L_ECRITURE: readonly Raison[] = RAISONS.slice(0, 6);
+/** Les sept premières : l'écriture du mot le fait trouver. Les autres passent par une chose, un lien, une définition. */
+export const RAISONS_PAR_L_ECRITURE: readonly Raison[] = RAISONS.slice(0, 7);
+/** Lot S2 : celles qui font entrer un mot dans la recherche générale, sans les composés d'un caractère. */
+export const RAISONS_DE_LA_RECHERCHE: readonly Raison[] = RAISONS.slice(0, 6);
 
 export const TYPES_D_OBJET_DES_MOTS = ["plante", "matière"] as const;
 export type TypeDObjetDesMots = (typeof TYPES_D_OBJET_DES_MOTS)[number];
@@ -178,6 +181,15 @@ export interface ResultatDeRecherche {
 export interface GroupeDeResultats {
   raison: Raison;
   resultats: ResultatDeRecherche[];
+}
+
+/** Lot S2 : un mot du corpus dans la recherche générale. */
+export interface MotDeLaRecherche extends MotCourt {
+  raison: Raison;
+  precision: string | null;
+  /** Ce qu'il peut désigner, nommé par le corpus ; vide pour un geste, un objet, une odeur. */
+  designe: string[];
+  adresse: string;
 }
 
 export interface NomDUneFiche extends MotCourt {

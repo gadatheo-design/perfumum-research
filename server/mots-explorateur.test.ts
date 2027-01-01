@@ -19,7 +19,7 @@ describe("les repères du corpus", () => {
     ["香", ["xiang", "chenxiang", "jinko", "ruxiang", "xunluxiang", "muxiang"], 0],
     ["薰", ["xun", "xunluxiang", "xunlong", "xunxi"], 7],
     ["沉香", ["chenxiang", "jinko"], 12],
-    ["isiriq", ["isiriq"], 10],
+    ["isiriq", ["isiriq", "tutatish"], 9], // « isiriq tutatish » : un mot d'un nom composé (lot S2)
     ["адыраспан", ["adyraspan"], 16],
   ])("%s : %j par l'écriture, %i par renvoi", (q, attendus, autres) => {
     const g = chercherDesMots(c, q);

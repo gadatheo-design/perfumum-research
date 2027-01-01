@@ -159,6 +159,19 @@ let q="oud";
 const VAR={"沈":"沉","熏":"薰","薫":"薰","籠":"笼","陸":"陆","駱":"骆","駝":"驼","習":"习"};
 const nu=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f\u064b-\u0655\u0640\u0670]/g,"").replace(/[ʕʔʿʾ'’‘ʼ]/g,"").toLowerCase().trim();
 const va=s=>[...nu(s)].map(c=>VAR[c]||c).join(""), serre=s=>nu(s).replace(/[\s\-()\d]/g,"");
+/* Comparer des mots : les règles de shared/comparerLesMots.ts, réduites au mot entier (un test compare les deux). */
+const OUTILS=new Set("les des une aux sur par pour avec dans the and for with von der die das del las los".split(" "));
+const minus=s=>String(s||"").normalize("NFC").toLowerCase().replace(/[’ʼ]/g,"'").trim(), plier=s=>minus(s).normalize("NFD").replace(/[\u0300-\u036f\u064b-\u0652\u0670\u0640]/g,"").normalize("NFC");
+const radical=m=>{const s=m.length>3?m.replace(/[sx]$/u,""):m;return s.length>=6?s.replace(/ee$/u,"e"):s}, echapper=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const compte=m=>{const l=m.match(/[\p{L}\p{N}]/gu)||[];return l.some(c=>!/[\p{Script=Latin}\p{N}]/u.test(c))||(l.length>=3&&!OUTILS.has(minus(m)))};
+function porte(texte,terme){
+ const acc=!OUTILS.has(minus(terme))&&OUTILS.has(plier(terme)),c=acc?minus(terme):plier(terme);if(!c)return false;
+ if(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Arabic}]/u.test(c))return plier(texte).includes(c);
+ const S="[\\p{L}\\p{M}\\p{N}]",mots=c.split(/\s+/).map(radical).map(r=>echapper(r)+(r.length>=5&&r.endsWith("e")?"e?":"")+"[sx]?");
+ return new RegExp(`(?<!${S})${mots.join("\\s+")}(?!${S})`,"u").test(acc?minus(texte):plier(texte));
+}
+const nomsDe=t=>[[t.forme,"forme du mot"],...t.formes.map(f=>[f.graphie,f.type]),...(t.translitteration?t.translitteration.split("/"):[]).map(y=>[y.trim(),"translittération"])];
+const compose=n=>n.split(/[\s-]+/).filter(compte).length>1;
 function chercher(x){
  const g={},vu=new Set(),met=(n,t,p)=>{if(vu.has(t.cle))return;vu.add(t.cle);(g[n]=g[n]||[]).push([t,p])},han=/\p{Script=Han}/u.test(x),n=nu(x);if(!n)return g;
  C.termes.forEach(t=>{if(t.forme===x)met("Forme exacte",t,"")});
@@ -167,11 +180,13 @@ function chercher(x){
  C.termes.forEach(t=>{if(va(t.forme)===va(x)||t.formes.some(f=>va(f.graphie)===va(x)))met("Variante de caractère",t,"par la table de variantes")});
  C.termes.forEach(t=>{if(t.translitteration&&t.translitteration.split("/").some(y=>serre(y)===serre(x)))met("Translittération",t,t.translitteration)});
  const base=[...vu];
+ const dits=x.split(/\s+/).filter(compte);
+ if(dits.length)C.termes.forEach(t=>{const n=nomsDe(t).find(([n])=>compose(n)&&dits.every(m=>porte(n,m)));if(n)met("Mot d'un nom composé",t,`${n[0]} : ${n[1]}`)});
  if(han)C.termes.forEach(t=>{if([...t.forme].length>[...x].length&&va(t.forme).includes(va(x)))met("Composé avec ce caractère",t,"")});
  const ents=new Set(base.flatMap(k=>T[k].sens.map(s=>s.designe).filter(Boolean)));
  C.termes.forEach(t=>{const e=t.sens.find(s=>ents.has(s.designe));if(e)met("Autre langue, même chose désignée",t,E[e.designe].nom)});
  C.relations.forEach(r=>{if(base.includes(r.de)&&T[r.vers])met("Lien documenté",T[r.vers],`${r.type} (${r.statut})`);if(base.includes(r.vers)&&T[r.de])met("Lien documenté",T[r.de],`${r.type} (${r.statut})`)});
- if(!han&&n.length>2){const re=new RegExp("(^|[^\\p{L}])"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^\\p{L}])","u");C.termes.forEach(t=>{const s=t.sens.find(s=>re.test(nu(s.definition)));if(s)met("Mot de la définition",t,s.definition)})}
+ if(!han&&n.length>2)C.termes.forEach(t=>{const s=t.sens.find(s=>porte(s.definition,x));if(s)met("Mot de la définition",t,s.definition)});
  return g;
 }
 function vueChercher(){
