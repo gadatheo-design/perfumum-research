@@ -122,10 +122,15 @@ export const NOMS_DES_TABLES: Record<string, string> = {
 
 export const nomDeTable = (table: string): string => NOMS_DES_TABLES[table] ?? table;
 
-/** Ce qui désigne une fiche, table par table ; les journaux à part : ils n'empêchent pas une suppression. */
+/**
+ * Ce qui désigne une fiche, table par table ; les journaux à part : ils n'empêchent pas une suppression.
+ * La file de lecture de la littérature non plus (lot N5a) : ses lignes sont retirées avec la fiche.
+ */
 export interface CitationsDUneFiche {
   citations: Array<{ table: string; nom: string; lignes: number }>;
   journaux: Array<{ table: string; nom: string; lignes: number }>;
-  /** Lignes hors journaux. */
+  /** Lignes de la file de lecture (litterature_file), archivées puis retirées avec la fiche. */
+  file: number;
+  /** Lignes hors journaux et hors file. */
   total: number;
 }

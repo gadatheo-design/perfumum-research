@@ -116,7 +116,10 @@ describe("lot D2a : supprimer une fiche citée", () => {
         const refs = (await referencesVers(conn, carte, structure, table, ids)) as Array<{ id: number; reference: string; categorie: string }>;
         for (const id of ids) {
           const i = await lire(id);
-          const attendues = new Set(refs.filter(r => r.id === id && r.categorie !== "journal").map(r => r.reference.split(".")[0]));
+          // Lot N5a : la file de lecture n'est pas une citation ; elle part avec la fiche.
+          const attendues = new Set(
+            refs.filter(r => r.id === id && r.categorie !== "journal").map(r => r.reference.split(".")[0]).filter(t => t !== "litterature_file")
+          );
           expect(new Set(i.citations.map(c => c.table)), `${table} ${id}`).toEqual(attendues);
         }
       }

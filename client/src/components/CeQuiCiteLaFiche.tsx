@@ -2,7 +2,8 @@ import type { CitationsDUneFiche } from "@shared/nomsDesTables";
 
 /**
  * Lot D2a : ce qui désigne une fiche, dans la fenêtre de suppression. Tant que la liste n'est pas vide,
- * le serveur refuse et le bouton de la fenêtre reste inactif.
+ * le serveur refuse et le bouton de la fenêtre reste inactif. Lot N5a : la file de lecture n'est pas
+ * une citation ; elle est dite à part, sous la liste, et part avec la fiche.
  */
 export function CeQuiCiteLaFiche({ nom, citations, erreur }: { nom: "molécule" | "plante"; citations: CitationsDUneFiche | undefined; erreur?: string }) {
   if (erreur) return <p className="text-sm text-destructive">La liste de ce qui cite cette {nom} n'a pas pu être lue : {erreur}</p>;
@@ -27,6 +28,11 @@ export function CeQuiCiteLaFiche({ nom, citations, erreur }: { nom: "molécule" 
       ) : (
         <p className="text-sm" data-citations={0}>
           Rien ne cite cette {nom}. La fiche sera copiée dans l'archive, puis retirée.
+        </p>
+      )}
+      {citations.file > 0 && (
+        <p className="text-xs text-muted-foreground" data-file={citations.file}>
+          File de lecture : {citations.file > 1 ? `${citations.file.toLocaleString("fr-FR")} lignes, retirées` : "1 ligne, retirée"} avec la fiche.
         </p>
       )}
       {citations.journaux.length > 0 && (

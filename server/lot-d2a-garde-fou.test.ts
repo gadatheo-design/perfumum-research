@@ -17,10 +17,10 @@ import { executer, volatiliteCalculee, intensiteCalculee } from "../deploy/netto
 
 const ID = 9_761_000;
 const ENTRE: [number, number] = [ID, ID + 99];
-const [ETHANOL, SUCROSE, HEPTANONE, CITEE] = [ID + 1, ID + 2, ID + 3, ID + 4];
+const [ETHANOL, SUCROSE, HEPTANONE, CITEE, EN_FILE] = [ID + 1, ID + 2, ID + 3, ID + 4, ID + 5];
 const PLANTE = ID + 11;
 const PROTOTYPE = ID + 21;
-const NOMS = { [ETHANOL]: "D2A ethanol", [SUCROSE]: "D2A sucrose", [HEPTANONE]: "D2A 2-heptanone", [CITEE]: "D2A linalol" } as Record<number, string>;
+const NOMS = { [ETHANOL]: "D2A ethanol", [SUCROSE]: "D2A sucrose", [HEPTANONE]: "D2A 2-heptanone", [CITEE]: "D2A linalol", [EN_FILE]: "D2A géraniol" } as Record<number, string>;
 const LARGEURS = [380, 1440];
 const captures = process.env.D2A_CAPTURES;
 
@@ -32,6 +32,7 @@ async function nettoyer(conn: PoolConnection) {
   await conn.query("SET FOREIGN_KEY_CHECKS = 0");
   await conn.query("DELETE FROM plant_molecules WHERE molecule_id BETWEEN ? AND ?", ENTRE);
   await conn.query("DELETE FROM absorbe_profiles WHERE id BETWEEN ? AND ?", ENTRE);
+  await conn.query("DELETE FROM litterature_file WHERE entite_id BETWEEN ? AND ?", ENTRE);
   for (const t of ["prototypes", "molecules", "plants"]) await conn.query(`DELETE FROM \`${t}\` WHERE id BETWEEN ? AND ?`, ENTRE);
   await conn.query("DELETE FROM archive_valeurs WHERE origine = 'administration-D2a' AND ligne_id BETWEEN ? AND ?", ENTRE);
   await conn.query("SET FOREIGN_KEY_CHECKS = 1");
@@ -76,6 +77,8 @@ beforeAll(async () => {
     }
     await cloner(conn, "plants", { id: PLANTE, name: "D2A lavande" });
     await cloner(conn, "plant_molecules", { plant_id: PLANTE, molecule_id: CITEE });
+    // Lot N5a : une molécule que seule la file de lecture désigne.
+    await conn.query("INSERT INTO litterature_file (id, entite_type, entite_id, rang, origine, etat) VALUES (?, 'molecule', ?, 1, 'essai', 'en attente')", [ID, EN_FILE]);
     await cloner(conn, "prototypes", { id: PROTOTYPE, code: "D2A-C4", name: "Prototype d'essai" });
     await cloner(conn, "absorbe_profiles", { id: ID, prototype_id: PROTOTYPE, terreux: 9 });
   });
@@ -117,6 +120,17 @@ describe.each(LARGEURS)("lot D2a, chemin d'essai à %i px", largeur => {
       await fenetre.locator("[data-citations='1']").waitFor({ timeout: 20_000 });
       expect(await fenetre.innerText()).toContain("Composition des plantes : 1");
       expect(await fenetre.getByRole("button", { name: /Supprimer définitivement/ }).isDisabled()).toBe(true);
+    });
+  });
+
+  it("2 bis. /admin/molecules : la file de lecture, dite à part, n'empêche pas la suppression (lot N5a)", { timeout: 60_000 }, async () => {
+    await visiter("/admin/molecules", largeur, site.adminCookie, "2bis-file", async page => {
+      await page.getByPlaceholder("Rechercher par nom, famille ou formule...").fill(NOMS[EN_FILE]);
+      await page.locator("tr", { hasText: NOMS[EN_FILE] }).getByTitle("Supprimer cette molécule").click();
+      const fenetre = page.getByRole("alertdialog");
+      await fenetre.locator("[data-citations='0']").waitFor({ timeout: 20_000 });
+      expect(await fenetre.innerText()).toContain("File de lecture : 1 ligne, retirée avec la fiche.");
+      expect(await fenetre.getByRole("button", { name: /Supprimer définitivement/ }).isDisabled()).toBe(false);
     });
   });
 
