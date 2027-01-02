@@ -37,7 +37,8 @@ Si PubChem bloque l'adresse de Render (voir plus bas), la sortie le dit, la lect
 | Commit | Ce qu'il fait | Vérification |
 |---|---|---|
 | `b77f0f1` | Les tests, poussés avant le script (règle 9) : formules, service rejoué, reprise, réponse vide, blocage, un avis par fiche, noms Wikidata, base inchangée, ligne de commande. L'annexe des 158 molécules. Les réponses rejouées (`server/test-support/n5b/`) et l'outil qui les refait (`tools/enregistrer-reponses-n5b.ts`). La suite sur base est inscrite dans `DB_DEPENDENT_TESTS` et `pnpm test:nettoyage`. | `server/nettoyage-n5b-lecture.test.ts` échoue : le script n'existe pas encore. |
-| (ce commit) | Le script ; `elementsDeLaFormule` et `comparerFormules` dans `formule-chimique.mjs` (le calcul des masses du lot D2a ne change pas) ; `docs/donnees/tables-lues-par-main.tsv` refait (`pnpm tables-lues` : le script s'ajoute aux lecteurs de `molecules`, 112 → 113 fichiers) ; le rapport ; dans `CLAUDE.md`, une règle et une ligne au tableau des lots, et la ligne du lot N5a passée à « fusionné ». | Voir « Vérifications ». |
+| `dee3238` | Le script ; `elementsDeLaFormule` et `comparerFormules` dans `formule-chimique.mjs` (le calcul des masses du lot D2a ne change pas) ; `docs/donnees/tables-lues-par-main.tsv` refait (`pnpm tables-lues` : le script s'ajoute aux lecteurs de `molecules`, 112 → 113 fichiers) ; l'outil d'enregistrement corrigé (il ne démarrait pas : `__dirname` dans un module ES, `await` au premier niveau) et arrêté sans écrire après un blocage ; le rapport ; dans `CLAUDE.md`, une règle et une ligne au tableau des lots, et la ligne du lot N5a passée à « fusionné ». | Voir « Vérifications ». |
+| (ce commit) | L'identifiant du commit précédent, dans ce tableau. | — |
 
 ## Ce que lit le script
 
