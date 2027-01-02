@@ -12,6 +12,10 @@
  * Fichiers lus : server/ (sans tests ni server/test-support), shared/,
  * deploy/, tools/. Les tests (…test.ts, …cas.ts, server/test-support/) ne
  * comptent pas. Aucune base n'est lue.
+ *
+ * Lot N5a : le même passage écrit deploy/nettoyage/n5/n5-tables-non-lues.tsv, les tables qui n'ont
+ * ni export Drizzle ni lecture dans server/, avec la façon dont c'est établi. Ce fichier est dans
+ * deploy/, donc dans l'image : deploy/nettoyage/n5-tables-non-lues.mjs le lit depuis le Shell.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -20,6 +24,7 @@ import { tablesDuDepot, fichiersDeSchema } from "../deploy/nettoyage/schema-sql.
 
 const racine = path.resolve(import.meta.dirname, "..");
 export const FICHIER = "docs/donnees/tables-lues-par-main.tsv";
+export const FICHIER_N5 = "deploy/nettoyage/n5/n5-tables-non-lues.tsv";
 const DOSSIERS = ["server", "shared", "deploy", "tools"];
 
 function fichiers(dossier: string): string[] {
@@ -114,17 +119,51 @@ export function fabriquer(): string {
   return lignes.join("\n") + "\n";
 }
 
+/**
+ * Lot N5a, partie F : d'après le tableau de `fabriquer()`, les tables qui n'ont ni export Drizzle
+ * (drizzle/schema.ts, drizzle/schema-modules/) ni lecture SQL dans server/ (FROM, JOIN, ou Drizzle),
+ * tests exclus. La colonne « établi » dit comment, et ce que d'autres fichiers en font.
+ */
+export function tablesNonLues(tableau: string): string {
+  const [, ...corps] = tableau.trim().split("\n");
+  const sortie = [["table", "origine", "etabli"].join("\t")];
+  for (const l of corps) {
+    const [table, origine, exportDrizzle, , , lisent, ecrivent, nomment] = l.split("\t");
+    const dans = (champ: string | undefined, prefixe: string) => (champ ? champ.split(", ").filter(f => f.startsWith(prefixe)) : []);
+    const ailleurs = (champ: string | undefined) => (champ ? champ.split(", ").filter(f => !f.startsWith("server/")) : []);
+    if (exportDrizzle || dans(lisent, "server/").length) continue;
+    const phrases = ["aucun export mysqlTable dans drizzle/", "aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)"];
+    if (dans(nomment, "server/").length) phrases.push(`nom écrit entre guillemets dans ${dans(nomment, "server/").join(", ")} (nom de table calculé possible : à vérifier)`);
+    if (dans(ecrivent, "server/").length) phrases.push(`écrite par ${dans(ecrivent, "server/").join(", ")}`);
+    if (ailleurs(lisent).length) phrases.push(`lue hors de server/ : ${ailleurs(lisent).join(", ")}`);
+    if (ailleurs(ecrivent).length) phrases.push(`écrite hors de server/ : ${ailleurs(ecrivent).join(", ")}`);
+    if (ailleurs(nomment).length) phrases.push(`nommée hors de server/ : ${ailleurs(nomment).join(", ")}`);
+    sortie.push([table, origine, phrases.join(" ; ")].join("\t"));
+  }
+  return sortie.join("\n") + "\n";
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const fichier = path.join(racine, FICHIER);
   const texte = fabriquer();
+  const nonLues = tablesNonLues(texte);
   if (process.argv.includes("--verifier")) {
-    if (readFileSync(fichier, "utf8") !== texte) {
-      console.error(`${FICHIER} n'est pas à jour : relancer « pnpm exec tsx tools/tables-lues.ts ».`);
-      process.exit(1);
+    let a = true;
+    for (const [f, t] of [
+      [FICHIER, texte],
+      [FICHIER_N5, nonLues],
+    ]) {
+      if (readFileSync(path.join(racine, f), "utf8") !== t) {
+        console.error(`${f} n'est pas à jour : relancer « pnpm exec tsx tools/tables-lues.ts ».`);
+        a = false;
+      }
     }
-    console.log(`${FICHIER} est à jour.`);
+    if (!a) process.exit(1);
+    console.log(`${FICHIER} et ${FICHIER_N5} sont à jour.`);
   } else {
     writeFileSync(fichier, texte);
+    writeFileSync(path.join(racine, FICHIER_N5), nonLues);
+    console.log(`${FICHIER_N5} : ${nonLues.trim().split("\n").length - 1} tables sans export Drizzle ni lecture dans server/.`);
     const lignes = texte.trim().split("\n").slice(1).map(l => l.split("\t"));
     const compte = (v: string) => lignes.filter(l => l[3] === v).length;
     console.log(`${FICHIER} : ${lignes.length} tables ; lues ${compte("oui")}, seulement nommées ${compte("nommée")}, jamais lues ${compte("non")}.`);
