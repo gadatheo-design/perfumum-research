@@ -75,7 +75,7 @@ Base à l'échelle, MySQL 8 local, avec 1,3 Mo de synonymes inventés. Médiane 
 
 ## Ce qui n'est pas vérifié
 
-- **La vraie base.** Le tableau de repères du brief (oud 5, 1, 6…) n'a pas été rejoué : il le faut sur une copie. Ses comptes viennent de `search.rapide`, en visiteur. Elle ne se voit pas à l'écran : l'appeler directement.
+- **La vraie base**, par cette session. La relecture a rejoué depuis le tableau de repères du brief, pour `search.rapide` (section « Relecture du 2 janvier »). La recherche globale reste à rejouer sur une copie.
 - **TiDB, en partie.** Les neuf essais de la recherche rapide y passent. Ceux de `lot-s2-base.test.ts` et de `recherche-generale-base.test.ts` n'y tournent pas : leur outil de copie écrit `CREATE TABLE … SELECT`, que TiDB refuse. Les deux recherches y répondent sans erreur pendant la mesure des temps.
 - **La mémoire sur Render** : 23 Mo mesurés ici.
 
@@ -85,6 +85,37 @@ Requête de contrôle, sur la copie, pour le poids de ce qui est gardé :
 SELECT COUNT(*), SUM(LENGTH(name) + COALESCE(LENGTH(name_en), 0) + COALESCE(LENGTH(iupac_name), 0)
   + COALESCE(LENGTH(pubchem_synonyms), 0) + COALESCE(LENGTH(olfactiveProfile), 0)) AS octets FROM molecules;
 ```
+
+## Relecture du 2 janvier
+
+Le code de la branche a été rejoué par la relecture, hors de cette session, sur une copie de la vraie base du 30.12, en visiteur, par `search.rapide` : `colonnesFouillees`, `champsDeRecherche`, `classerLesLignes` et `comparerLesMots` tels quels, la lecture de la base remplacée par les colonnes de la copie.
+
+- **Les treize requêtes de la demande :** molécules, 13 nombres justes sur 13 ; plantes, 13 sur 13 ; les six premiers résultats nommés sont justes.
+- **Recettes : 8 sur 13.** Les cinq écarts viennent de la demande, pas du code. Sa partie A2 demande de lire aussi le champ « formula », mais son tableau de repères avait été compté sans lui. Sans ce champ, la branche rend les treize nombres du tableau.
+
+| Saisie | Recettes, bon nombre | Dans le tableau de la demande |
+|---|---|---|
+| oud | 12 | 6 |
+| rose | 24 | 18 |
+| pin | 14 | 9 |
+| linalol | 3 | 1 |
+| linalool | 11 | 3 |
+
+- **Non rejoués par la relecture :** la recherche globale et les repères du corpus.
+
+Le code n'a pas changé pour cela.
+
+**`main` dans la branche.** Les lots X2b (#59) et X2c (#61), tête `d7117cd`, sont entrés par une fusion (`24a4e81`). Un seul conflit, dans le tableau des lots de `CLAUDE.md`. Vérifications rejouées ensuite :
+
+| Commande | Résultat |
+|---|---|
+| `pnpm check` | vert |
+| `pnpm build:standalone` | vert |
+| `pnpm test` | 3 129 tests passent, un ignoré |
+| `pnpm test:smoke` | 195 passent |
+| `pnpm test:standalone` | 276 passent (14 fichiers) |
+
+**`GlobalSearch.tsx`** n'est ni monté ni retiré : Ted tranchera après son essai.
 
 ## Croisé, non corrigé
 
