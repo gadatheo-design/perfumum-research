@@ -1,0 +1,71 @@
+table	origine	etabli
+__drizzle_migrations	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+axis_source_nez	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/inventaire-bibliographie.ts
+bibliographie	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/inventaire-bibliographie.ts
+biotech_molecules	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/carte-des-references.ts
+citizen_observations	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+civilizational_timeline	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/carte-des-references.ts
+climate_axis_matrix	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+evidence_bibliography_links	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/inventaire-bibliographie.ts
+field_archive_molecule_links	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+genealogy_extended	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+genome_samples	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+genome_sequences	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+gestion_agenda	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+gestion_budget	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+gestion_mentorat	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+glossary_terms	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; lue hors de server/ : deploy/glossaire/v1-lister.mjs ; nommée hors de server/ : deploy/glossaire/commun.mjs
+heritage_chemotypes_timeline	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/carte-des-references.ts
+historical_cigarettes	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+historical_trade_routes	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+impact_metrics	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+lost_molecules	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/carte-des-references.ts
+lost_varieties	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+material_sources	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/inventaire-bibliographie.ts
+memory_olfaction_concepts	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+molecular_comparisons	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+molecular_markers	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+molecule_evidence	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : shared/echelles.ts, tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+molecule_recettes	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; lue hors de server/ : deploy/nettoyage/n4-recettes.mjs ; nommée hors de server/ : deploy/nettoyage/fusionner.mjs
+olfaction_memory	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/carte-des-references.ts, tools/inventaire-bibliographie.ts
+olfaction_memory_article_concepts	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/inventaire-bibliographie.ts
+olfaction_memory_article_sources	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/inventaire-bibliographie.ts
+olfaction_memory_sources	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/inventaire-bibliographie.ts
+olfactory_memories	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+partner_institutions	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+perfumum_fellowships	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+perfumum_fermentation_runs	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+perfumum_gcms_runs	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+perfumum_glossary	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; lue hors de server/ : deploy/glossaire/v1-lister.mjs ; nommée hors de server/ : deploy/glossaire/commun.mjs
+perfumum_herbarium_samples	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+perfumum_manuscripts	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; lue hors de server/ : deploy/nettoyage/n5-retraits.mjs ; écrite hors de server/ : deploy/nettoyage/n5-retraits.mjs
+perfumum_molecules	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+perfumum_plants	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+perfumum_research_axes	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+projets_artistiques	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+protocol_steps	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+regions	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nom écrit entre guillemets dans server/import-utils.ts, server/routers/import-export.ts (nom de table calculé possible : à vérifier)
+research_axes_innovants	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+research_axis_nez	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+research_content	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+research_edges	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/carte-des-references.ts
+research_entry_axes	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+research_entry_sources	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/inventaire-bibliographie.ts
+research_entry_tags	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+research_tags	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+scent_blends	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+source_article_nez	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/inventaire-bibliographie.ts
+supplier_alternative_links	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+text_fragments	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; lue hors de server/ : deploy/nettoyage/n5-retraits.mjs ; écrite hors de server/ : deploy/nettoyage/n5-retraits.mjs
+tissue_culture_lines	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+tobacco_blends	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+tobacco_cannabis_accord_recettes	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+tobacco_extinct_varieties	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+tobacco_hybrids	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+tps_molecule_links	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+trade_routes	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+variety_historical_records	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+variety_molecular_profiles	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+variety_molecules	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests) ; nommée hors de server/ : tools/inventaire-bibliographie.ts
+verified_suppliers	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
+vr_scenes	schéma du 14.11	aucun export mysqlTable dans drizzle/ ; aucun FROM, JOIN ni lecture Drizzle dans server/ (hors tests)
