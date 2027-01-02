@@ -63,12 +63,14 @@ async function copier(table: "plants" | "molecules", id: number, reste: Record<s
   });
 }
 
-async function contexte(options: { largeur?: number; reduit?: boolean; tactile?: boolean } = {}): Promise<BrowserContext> {
+async function contexte(options: { largeur?: number; reduit?: boolean; tactile?: boolean; sansServiceWorker?: boolean } = {}): Promise<BrowserContext> {
   const c = await navigateur!.newContext({
     viewport: { width: options.largeur ?? 1280, height: 900 },
     locale: "fr-FR",
     reducedMotion: options.reduit ? "reduce" : "no-preference",
     ...(options.tactile ? { hasTouch: true, isMobile: true } : {}),
+    // Une route retardée ne voit pas une demande qui passe par le service worker du site.
+    ...(options.sansServiceWorker ? { serviceWorkers: "block" as const } : {}),
     ...(process.env.X2_CAPTURES ? { deviceScaleFactor: 2 } : {}),
     extraHTTPHeaders: { "x-forwarded-for": `198.51.100.${100 + ++adresses}` },
   });
@@ -459,22 +461,38 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
    */
   const relever = (page: Page) =>
     page.addInitScript(() => {
-      const t = { attentes: 0, mouvements: {} as Record<string, number>, defilements: 0 };
+      const t = { attentes: 0, mouvements: {} as Record<string, number>, defilements: 0, hautsDeLAttente: [] as number[], hautsPendantLeVoyage: {} as Record<string, number[]> };
       (window as unknown as { x2b: typeof t }).x2b = t;
       new MutationObserver(ms => {
         for (const m of ms) {
           if (m.type === "attributes") {
             const cible = m.target as Element;
             const centre = cible.matches("g.marques g[data-marque]") ? cible.closest("[data-corolle]")?.getAttribute("data-corolle") : null;
-            if (centre) t.mouvements[centre] = (t.mouvements[centre] ?? 0) + 1;
+            if (centre) {
+              t.mouvements[centre] = (t.mouvements[centre] ?? 0) + 1;
+              // Où est le cadre du dessin pendant que ses marques voyagent.
+              const f = cible.closest("[data-cadre-de-la-corolle]");
+              if (f) (t.hautsPendantLeVoyage[centre] ??= []).push(Math.round(f.getBoundingClientRect().top));
+            }
           }
           for (const n of Array.from(m.addedNodes)) if (n instanceof Element && (n.matches("[data-attente-de-la-corolle]") || n.querySelector("[data-attente-de-la-corolle]"))) t.attentes++;
         }
       }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["opacity", "transform"] });
       window.addEventListener("scroll", () => t.defilements++, { passive: true });
+      // Où est le dessin d'attente, image par image, tant qu'il est là.
+      const image = () => {
+        const a = document.querySelector("[data-attente-de-la-corolle]");
+        if (a) t.hautsDeLAttente.push(Math.round(a.getBoundingClientRect().top));
+        requestAnimationFrame(image);
+      };
+      requestAnimationFrame(image);
     });
-  const releve = (page: Page) => page.evaluate(() => (window as unknown as { x2b: { attentes: number; mouvements: Record<string, number>; defilements: number } }).x2b);
-  /** Où est le cadre de l'explorateur : son haut dans l'écran, son titre à découvert, et ce qui a le focus. */
+  const releve = (page: Page) => page.evaluate(() => (window as unknown as { x2b: { attentes: number; mouvements: Record<string, number>; defilements: number; hautsDeLAttente: number[]; hautsPendantLeVoyage: Record<string, number[]> } }).x2b);
+  /**
+   * Où sont le cadre de l'explorateur et celui du dessin : leur haut dans l'écran, ce qui est à découvert, et
+   * ce qui a le focus. Depuis la décision de Ted du 01.01 (« Placer le dessin »), c'est le dessin qui vient
+   * en haut de l'écran à l'arrivée, pas le cadre de l'explorateur.
+   */
   const placeDuCadre = (page: Page) =>
     page.evaluate(() => {
       const cadre = document.querySelector("[data-explorateur]");
@@ -482,7 +500,29 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       if (!cadre || !titre) return null;
       const r = titre.getBoundingClientRect();
       const dessus = document.elementFromPoint(r.left + Math.min(r.width, 40) / 2, r.top + r.height / 2);
+      const figure = document.querySelector("[data-cadre-de-la-corolle]");
+      const f = figure?.getBoundingClientRect();
+      const surLeDessin = f ? document.elementFromPoint(f.left + f.width / 2, f.top + 6) : null;
+      const boite = (e: Element | null | undefined) => {
+        const b = e?.getBoundingClientRect();
+        return b ? { haut: Math.round(b.top), bas: Math.round(b.bottom) } : null;
+      };
+      // Le disque : le plus grand cercle du dessin (le cercle « aucun »).
+      const cercles = Array.from(figure?.querySelectorAll("svg.corolle circle") ?? []);
+      const disque = cercles.sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0];
+      // Un centre dessiné en anneaux : le cadre de sa figure.
+      const anneaux = document.querySelector("[data-cadre-des-anneaux]");
+      const a = anneaux?.getBoundingClientRect();
+      const surLesAnneaux = a ? document.elementFromPoint(a.left + a.width / 2, a.top + 6) : null;
+      const colles = Array.from(document.querySelectorAll("body *")).filter(e => ["sticky", "fixed"].includes(getComputedStyle(e).position)).map(e => e.getBoundingClientRect()).filter(b => b.width > window.innerWidth / 2);
       return {
+        coeur: boite(figure?.querySelector("g[data-centre]")),
+        disque: boite(disque),
+        anneaux: anneaux && a ? { haut: Math.round(a.top), aDecouvert: !!surLesAnneaux && anneaux.contains(surLesAnneaux), focus: anneaux.contains(document.activeElement) } : null,
+        // Le haut de ce qui reste collé en bas de l'écran (la barre du bas, sur un téléphone) ; à défaut, le bas de l'écran.
+        hautDuBas: Math.min(window.innerHeight, ...colles.filter(b => b.top > window.innerHeight / 2 && b.bottom >= window.innerHeight - 1 && b.height < window.innerHeight / 3).map(b => Math.round(b.top))),
+        // Le dessin : son haut et son bas dans l'écran, et si rien ne couvre son bord du haut.
+        dessin: figure && f ? { haut: Math.round(f.top), bas: Math.round(f.bottom), aDecouvert: !!surLeDessin && figure.contains(surLeDessin) } : null,
         haut: Math.round(cadre.getBoundingClientRect().top),
         ecran: window.innerHeight,
         defile: Math.round(window.scrollY),
@@ -494,7 +534,16 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
     });
   const MOLECULE_AU_CENTRE = `molécule:${MOLECULES[1]}`;
   /** Depuis la fiche de la plante, rendu « Graphe » : garder une marque, « Mettre au centre ». */
-  async function mettreAuCentreDepuisLaFiche(page: Page, mouvement: boolean, tactile = false) {
+  async function mettreAuCentreDepuisLaFiche(page: Page, mouvement: boolean, tactile = false, avantLeGeste?: () => Promise<void>) {
+    const centre = await partirDeLaFiche(page, mouvement, tactile, avantLeGeste);
+    const n = tactile ? 0 : 1;
+    await page.locator(`[data-explorateur="${centre}"]`).waitFor({ timeout: 20_000 });
+    await page.locator(`[data-corolle="${centre}"] svg.corolle`).waitFor({ timeout: 20_000 });
+    await page.locator(`[data-corolle="${centre}"] g[data-marque$="plante:${PLANTE}"]`).waitFor({ timeout: 20_000 });
+    expect(centre).toBe(`molécule:${MOLECULES[n]}`);
+  }
+  /** Le geste seul, jusqu'au changement d'adresse : ce qui suit n'est pas attendu. */
+  async function partirDeLaFiche(page: Page, mouvement: boolean, tactile = false, avantLeGeste?: () => Promise<void>) {
     // Sur un téléphone, la marque la plus attestée : celle que le test du toucher garde déjà.
     const n = tactile ? 0 : 1;
     const centre = `molécule:${MOLECULES[n]}`;
@@ -509,23 +558,32 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       const boite = (await corolle(page).locator(`g[data-marque="${cle(n)}"] circle.marque`).boundingBox())!;
       await page.touchscreen.tap(boite.x + boite.width / 2 + 14, boite.y + boite.height / 2 + 14);
       await section(page).locator(`[data-marque-touchee="${cle(n)}"][data-gardee="1"]`).waitFor({ timeout: 10_000 });
+      await avantLeGeste?.();
       await section(page).locator(`[data-mettre-au-centre="${centre}"]`).tap();
     } else {
       await corolle(page).locator(`g[data-marque="${cle(n)}"]`).click();
+      await avantLeGeste?.();
       await section(page).locator(`[data-mettre-au-centre="${centre}"]`).click();
     }
     await page.waitForURL(`**/molecules/${MOLECULES[n]}**`, { timeout: 20_000 });
-    await page.locator(`[data-explorateur="${centre}"]`).waitFor({ timeout: 20_000 });
-    await page.locator(`[data-corolle="${centre}"] svg.corolle`).waitFor({ timeout: 20_000 });
-    await page.locator(`[data-corolle="${centre}"] g[data-marque$="plante:${PLANTE}"]`).waitFor({ timeout: 20_000 });
+    return centre;
   }
+  /** Sans service worker (`sansServiceWorker`), le site dit que son enregistrement échoue : attendu, et rien d'autre. */
+  const horsServiceWorker = (erreurs: string[]) => erreurs.filter(e => !/Service Worker registration failed/.test(e));
+  /** Retarde la lecture des relations : la fiche suivante attend son dessin. */
+  const RETARD = 3000;
+  const retarder = (page: Page) =>
+    page.route(/\/api\/trpc\/[^?]*relations\.sousGraphe/, async route => {
+      await new Promise(r => setTimeout(r, RETARD));
+      await route.continue();
+    });
   /** Le haut du cadre, une fois la page posée (deux lectures égales, à une demi-seconde d'écart). */
   async function cadrePose(page: Page) {
     let avant = await placeDuCadre(page);
     for (let i = 0; i < 12; i++) {
       await page.waitForTimeout(500);
       const ici = await placeDuCadre(page);
-      if (ici && avant && ici.haut === avant.haut && ici.defile === avant.defile) return ici;
+      if (ici && avant && ici.haut === avant.haut && ici.defile === avant.defile && ici.dessin?.haut === avant.dessin?.haut && ici.anneaux?.haut === avant.anneaux?.haut) return ici;
       avant = ici;
     }
     throw new Error("la page ne se pose pas");
@@ -535,8 +593,39 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
     if (process.env.X2_CAPTURES) await page.screenshot({ path: path.join(process.env.X2_CAPTURES, `${nom}.png`) });
   }
   let hautAvecMouvement: number | null = null;
+  let hautSurTelephone: number | null = null;
+  /** Le dessin est en haut de l'écran : sous l'en-tête, à découvert, et tout entier dans l'écran. */
+  function leDessinEstEnHaut(place: NonNullable<Awaited<ReturnType<typeof placeDuCadre>>>, disqueEntier = false) {
+    // La fiche d'une molécule est longue : sans placement, l'explorateur est sous l'écran.
+    expect(place.defile).toBeGreaterThan(0);
+    expect(place.dessin).not.toBeNull();
+    expect(place.basDeLEnTete).toBeGreaterThan(0);
+    // La marge garde le dessin sous l'en-tête et sous la barre du fil d'Ariane : rien ne couvre son bord.
+    expect(place.dessin!.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
+    expect(place.dessin!.haut).toBeLessThan(place.ecran / 3);
+    expect(place.dessin!.aDecouvert).toBe(true);
+    expect(place.dessin!.bas).toBeLessThanOrEqual(place.ecran);
+    // Ce qui précède le dessin (le titre, la question, les rendus, les réglages) est passé au-dessus de l'écran.
+    expect(place.haut).toBeLessThan(0);
+    // Le cœur du dessin est à l'écran, entre ce qui reste collé en haut et ce qui reste collé en bas.
+    expect(place.coeur).not.toBeNull();
+    expect(place.coeur!.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
+    expect(place.coeur!.bas).toBeLessThanOrEqual(place.hautDuBas);
+    // Sur un téléphone, le disque entier aussi.
+    if (disqueEntier) {
+      expect(place.disque).not.toBeNull();
+      expect(place.disque!.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
+      expect(place.disque!.bas).toBeLessThanOrEqual(place.hautDuBas);
+    }
+  }
+  /** Pendant le voyage, le cadre du dessin est déjà à sa place : chaque image relevée, à deux pixels près. */
+  function leVoyageSEstJoueEnPlace(vu: Awaited<ReturnType<typeof releve>>, centre: string, haut: number) {
+    const hauts = vu.hautsPendantLeVoyage[centre] ?? [];
+    expect(hauts.length).toBeGreaterThan(0);
+    expect(Math.max(...hauts.map(h => Math.abs(h - haut)))).toBeLessThanOrEqual(2);
+  }
 
-  it("lot X2b : depuis une fiche, « Mettre au centre » place le cadre de l'explorateur en haut de l'écran, joue l'attente et l'arrivée, et donne le focus au dessin", async () => {
+  it("lot X2b : depuis une fiche, « Mettre au centre » place le dessin en haut de l'écran, joue l'attente et l'arrivée, et lui donne le focus", async () => {
     const c = await contexte();
     const page = await c.newPage();
     const erreurs = erreursDe(page);
@@ -544,21 +633,15 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       await relever(page);
       await mettreAuCentreDepuisLaFiche(page, true);
       const place = await cadrePose(page);
-      // La fiche d'une molécule est longue : sans placement, l'explorateur est sous l'écran.
-      expect(place.defile).toBeGreaterThan(0);
-      expect(place.haut).toBeGreaterThanOrEqual(0);
-      expect(place.haut).toBeLessThan(place.ecran / 3);
-      // La marge garde le cadre sous l'en-tête : son titre n'est couvert par rien.
-      expect(place.titreADecouvert).toBe(true);
-      expect(place.basDeLEnTete).toBeGreaterThan(0);
-      expect(place.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
+      leDessinEstEnHaut(place);
       expect(place.focusSurLeDessin).toBe(true);
       expect(await page.locator("[data-corolle]").getAttribute("data-corolle")).toBe(MOLECULE_AU_CENTRE);
-      hautAvecMouvement = place.haut;
+      hautAvecMouvement = place.dessin!.haut;
       // Mouvement allumé : l'attente a été dessinée, puis les marques ont voyagé ; à la fin, plus rien ne bouge.
       const vu = await releve(page);
       expect(vu.attentes).toBeGreaterThan(0);
       expect(vu.mouvements[MOLECULE_AU_CENTRE] ?? 0).toBeGreaterThan(0);
+      leVoyageSEstJoueEnPlace(vu, MOLECULE_AU_CENTRE, place.dessin!.haut);
       await expect.poll(() => corolle(page).locator("svg g.marques g[data-marque][opacity]").count(), { timeout: 10_000 }).toBe(0);
       await captureDeLEcran(page, "corolle-arrivee-sur-une-fiche");
 
@@ -597,14 +680,10 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       await relever(page);
       await mettreAuCentreDepuisLaFiche(page, false);
       const place = await cadrePose(page);
-      expect(place.defile).toBeGreaterThan(0);
-      expect(place.haut).toBeGreaterThanOrEqual(0);
-      expect(place.haut).toBeLessThan(place.ecran / 3);
-      expect(place.titreADecouvert).toBe(true);
-      expect(place.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
+      leDessinEstEnHaut(place);
       expect(place.focusSurLeDessin).toBe(true);
       // Le réglage du mouvement ne change pas l'endroit où l'on arrive.
-      if (hautAvecMouvement !== null) expect(Math.abs(place.haut - hautAvecMouvement)).toBeLessThanOrEqual(1);
+      if (hautAvecMouvement !== null) expect(Math.abs(place.dessin!.haut - hautAvecMouvement)).toBeLessThanOrEqual(1);
       const vu = await releve(page);
       expect(vu.attentes).toBe(0);
       expect(vu.mouvements[MOLECULE_AU_CENTRE] ?? 0).toBe(0);
@@ -615,19 +694,135 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
     }
   }, 120_000);
 
-  it("lot X2b : sur un téléphone, le même geste place le cadre sous l'en-tête, et la page ne défile pas de côté", async () => {
+  it("lot X2b : sur un téléphone, le même geste place le dessin sous l'en-tête, l'arrivée se joue, et la page ne défile pas de côté", async () => {
     const c = await contexte({ largeur: 390, tactile: true });
     const page = await c.newPage();
     const erreurs = erreursDe(page);
     try {
+      await relever(page);
       await mettreAuCentreDepuisLaFiche(page, true, true);
       const place = await cadrePose(page);
       await captureDeLEcran(page, "corolle-arrivee-sur-un-telephone");
-      expect(place.defile).toBeGreaterThan(0);
-      expect(place.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
-      expect(place.haut).toBeLessThan(place.ecran / 3);
-      expect(place.titreADecouvert).toBe(true);
+      leDessinEstEnHaut(place, true);
+      hautSurTelephone = place.dessin!.haut;
+      // Le dessin est à l'écran quand sa lecture arrive : sur un téléphone aussi, l'attente puis le voyage se jouent.
+      const vu = await releve(page);
+      expect(vu.attentes).toBeGreaterThan(0);
+      expect(vu.mouvements[`molécule:${MOLECULES[0]}`] ?? 0).toBeGreaterThan(0);
+      leVoyageSEstJoueEnPlace(vu, `molécule:${MOLECULES[0]}`, place.dessin!.haut);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 120_000);
+
+  it("lot X2b : sur un téléphone, bouton « Mouvement » éteint : le dessin au même endroit, sans attente ni voyage", async () => {
+    const c = await contexte({ largeur: 390, tactile: true });
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await relever(page);
+      await mettreAuCentreDepuisLaFiche(page, false, true);
+      const place = await cadrePose(page);
+      leDessinEstEnHaut(place, true);
+      expect(place.focusSurLeDessin).toBe(true);
+      if (hautSurTelephone !== null) expect(Math.abs(place.dessin!.haut - hautSurTelephone)).toBeLessThanOrEqual(1);
+      const vu = await releve(page);
+      expect(vu.attentes).toBe(0);
+      expect(vu.mouvements[`molécule:${MOLECULES[0]}`] ?? 0).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 120_000);
+
+  it("lot X2b : la lecture retardée de trois secondes : l'attente tient la place du dessin, puis le dessin est placé quand elle arrive", async () => {
+    for (const mouvement of [true, false]) {
+      const c = await contexte({ sansServiceWorker: true });
+      const page = await c.newPage();
+      const erreurs = erreursDe(page);
+      try {
+        await relever(page);
+        const depart = Date.now();
+        let clic = depart;
+        await mettreAuCentreDepuisLaFiche(page, mouvement, false, async () => {
+          await retarder(page);
+          clic = Date.now();
+        });
+        // La lecture est arrivée après la fin de la première garde (deux secondes et demie).
+        expect(Date.now() - clic).toBeGreaterThanOrEqual(RETARD);
+        const place = await cadrePose(page);
+        leDessinEstEnHaut(place);
+        expect(place.focusSurLeDessin).toBe(true);
+        if (hautAvecMouvement !== null) expect(Math.abs(place.dessin!.haut - hautAvecMouvement)).toBeLessThanOrEqual(1);
+        const vu = await releve(page);
+        if (mouvement) {
+          // L'attente a été vue à l'écran, à la place du dessin, pendant presque tout le retard ; puis le voyage, le cadre déjà en place.
+          const enPlace = vu.hautsDeLAttente.filter(h => Math.abs(h - place.dessin!.haut) <= 2);
+          expect(enPlace.length).toBeGreaterThan(30);
+          expect(vu.hautsDeLAttente.at(-1)).toBe(enPlace.at(-1));
+          leVoyageSEstJoueEnPlace(vu, MOLECULE_AU_CENTRE, place.dessin!.haut);
+        } else {
+          expect(vu.attentes).toBe(0);
+          expect(vu.mouvements[MOLECULE_AU_CENTRE] ?? 0).toBe(0);
+        }
+        expect(horsServiceWorker(erreurs)).toEqual([]);
+      } finally {
+        await c.close();
+      }
+    }
+  }, 180_000);
+
+  it("lot X2b : un geste du lecteur avant l'arrivée de la lecture : plus rien ne se place, et le dessin ne prend pas le focus", async () => {
+    const c = await contexte({ sansServiceWorker: true });
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await relever(page);
+      await partirDeLaFiche(page, true, false, () => retarder(page));
+      // Le premier placement est fait : l'attente est en haut de l'écran.
+      await expect.poll(async () => (await releve(page)).hautsDeLAttente.at(-1) ?? 9999, { timeout: 10_000 }).toBeLessThan(300);
+      await page.waitForTimeout(200);
+      // Le lecteur reprend la main : un cran de molette.
+      await page.mouse.move(640, 500);
+      await page.mouse.wheel(0, 240);
+      await page.waitForTimeout(400);
+      const apresLeGeste = (await releve(page)).hautsDeLAttente.at(-1)!;
+      expect(apresLeGeste).toBeLessThan(0);
+      // La lecture arrive : le dessin se monte là où la page est, rien ne le ramène.
+      await page.locator(`[data-corolle="${MOLECULE_AU_CENTRE}"] svg.corolle`).waitFor({ timeout: 20_000 });
+      const place = await cadrePose(page);
+      expect(place.dessin).not.toBeNull();
+      expect(place.dessin!.haut).toBeGreaterThan(place.ecran / 3);
+      expect(place.focusSurLeDessin).toBe(false);
+      expect(horsServiceWorker(erreurs)).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 120_000);
+
+  it("lot X2b : un centre dessiné en anneaux : le cadre de sa figure vient en haut de l'écran de la même façon, sans focus", async () => {
+    const c = await contexte();
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      const centre = `énoncé:${ENONCE}`;
+      await ouvrir(page, `/plantes/${PLANTE_A_ENONCE}?rendu=graphe`);
+      await corolle(page).locator(`g[data-marque$="${centre}"]`).click();
+      await section(page).locator(`[data-mettre-au-centre="${centre}"]`).click();
+      await page.waitForURL(`**/enonces/${ENONCE}**`, { timeout: 20_000 });
+      await page.locator(`[data-explorateur="${centre}"] [data-dessin="explorateur-graphe"] svg`).waitFor({ timeout: 20_000 });
+      // Des anneaux, pas une corolle.
+      expect(await page.locator(`[data-explorateur="${centre}"] [data-corolle]`).count()).toBe(0);
+      const place = await cadrePose(page);
+      expect(place.anneaux).not.toBeNull();
+      expect(place.anneaux!.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
+      expect(place.anneaux!.haut).toBeLessThan(place.ecran / 3);
+      expect(place.anneaux!.aDecouvert).toBe(true);
+      expect(place.anneaux!.focus).toBe(false);
+      if (hautAvecMouvement !== null) expect(Math.abs(place.anneaux!.haut - hautAvecMouvement)).toBeLessThanOrEqual(1);
       expect(erreurs).toEqual([]);
     } finally {
       await c.close();
