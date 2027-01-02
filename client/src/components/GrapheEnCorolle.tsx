@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { CorolleAnimee, classer, type PoigneeDeLaCorolle } from "@/components/CorolleAnimee";
 import { DessinSvg, pluriel } from "@/components/DessinSvg";
 import { SigleProvenance } from "@/components/SigleProvenance";
-import { retenirLePassage } from "@/lib/passage";
+import { retenirLArrivee, retenirLePassage } from "@/lib/passage";
 import {
   AGE_MAX_D_UN_PASSAGE,
   DUREES,
@@ -67,6 +67,8 @@ interface Proprietes {
   description: string;
   /** Le passage qui a mené ici, s'il y en a un. */
   passage: Passage | null;
+  /** Lot X2c : appelé chaque fois que le dessin est monté, avant que son arrivée ne se décide. */
+  auMontage?: () => void;
   actions: ActionsDeLaCorolle;
 }
 
@@ -103,7 +105,7 @@ function useMouvement() {
 
 const cleDe = (e: EventTarget | null, attribut: string): string | null => (e instanceof Element ? (e.closest(`[${attribut}]`)?.getAttribute(attribut) ?? null) : null);
 
-export function GrapheEnCorolle({ spec, etat, largeur, description, passage, actions }: Proprietes) {
+export function GrapheEnCorolle({ spec, etat, largeur, description, passage, actions, auMontage }: Proprietes) {
   const poignee = useRef<PoigneeDeLaCorolle | null>(null);
   const cadre = useRef<HTMLDivElement | null>(null);
   const frise = useRef<HTMLDivElement | null>(null);
@@ -180,9 +182,14 @@ export function GrapheEnCorolle({ spec, etat, largeur, description, passage, act
     const m = marques.get(cle)?.m.marque;
     const aller = m ? actions.mettreAuCentre(m) : null;
     if (!aller) return;
-    // Mouvement éteint : la page navigue tout de suite, et ne retient rien.
-    if (!mouvement || !poignee.current || !places.has(cle)) return aller();
-    retenirLePassage(passageDepuis(scene, cle, Date.now()));
+    // Mouvement éteint : la page navigue tout de suite. Elle ne retient que le centre visé (lot X2b), pour
+    // arriver au même endroit de la fiche suivante : ni attente dessinée, ni voyage.
+    const depart = mouvement && poignee.current && places.has(cle) ? passageDepuis(scene, cle, Date.now()) : null;
+    if (!depart || !poignee.current) {
+      retenirLArrivee({ type: m!.type, id: m!.id });
+      return aller();
+    }
+    retenirLePassage(depart);
     setVisee(null);
     poignee.current.partir(cle, DUREES.centre, aller);
   }
@@ -345,7 +352,7 @@ export function GrapheEnCorolle({ spec, etat, largeur, description, passage, act
         tabIndex={0}
         role="group"
         aria-label={`${description}. Flèches gauche et droite : une marque après l'autre ; haut et bas : une catégorie ; Entrée : garder ; C : mettre au centre ; Échap : relâcher.`}
-        className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full"
+        className="scroll-mt-32 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full"
         onPointerDown={e => {
           pointeur.current = e.pointerType;
         }}
@@ -367,6 +374,7 @@ export function GrapheEnCorolle({ spec, etat, largeur, description, passage, act
           duree={duree}
           depart={arrivee && mouvement ? imageDeDepart(scene, arrivee) : null}
           fantome={arrivee && mouvement && !marqueDeLAncienCentre(scene, arrivee) ? pointDuPassage(scene.geometrie, arrivee) : null}
+          auMontage={auMontage}
           visee={laVisee}
           clairs={clairs}
           etiquette="explorateur-graphe"
@@ -496,7 +504,7 @@ export function GrapheEnCorolle({ spec, etat, largeur, description, passage, act
 /** En attendant la lecture d'un centre où l'on arrive : le cœur, et le point d'où l'on vient. */
 export function AttenteDeLaCorolle({ passage, largeur }: { passage: Passage; largeur: number }) {
   return (
-    <div className="mx-auto w-full [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full" data-attente-de-la-corolle>
+    <div className="mx-auto w-full scroll-mt-32 [&_svg]:mx-auto [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full" data-attente-de-la-corolle>
       <DessinSvg svg={dessinerLAttente(Math.min(largeur, LARGEUR_DE_LA_COROLLE_DANS_LA_PAGE), passage)} etiquette="corolle-attente" />
     </div>
   );

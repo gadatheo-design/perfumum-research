@@ -10,7 +10,7 @@
  * La requête part quand la section approche de l'écran, ou tout de suite si l'adresse porte une
  * sélection : une fiche ouverte pour autre chose ne la paie pas. Aucune écriture.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { keepPreviousData } from "@tanstack/react-query";
 import { Download, Eye, EyeOff, Loader2, Maximize2, Pin, PinOff, RotateCcw, Scale, Undo2, Waypoints } from "lucide-react";
@@ -29,7 +29,8 @@ import { ChoisirUneEpingle, ChoisirUneFiche, PanneauComparer } from "@/component
 import { Portrait } from "@/components/PortraitCinqEchelles";
 import { SigleProvenance } from "@/components/SigleProvenance";
 import { changerLEnquete, ecouterLesEpingles, lireLEnquete, useEnquete } from "@/lib/enquete";
-import { oublierLePassage, passageVers } from "@/lib/passage";
+import { cibleDeLArrivee, placerALArrivee, type Placement } from "@/lib/arriveeSurLaFiche";
+import { arriveeAccueillie, arriveeVers, oublierLePassage } from "@/lib/passage";
 import { fermerLesVolets, ouvrirCarte, ouvrirOrigine, ouvrirPourquoi } from "@/lib/voletsDesLiens";
 import { CLES_DES_CATEGORIES, GROUPE_DES_NOMS } from "@shared/categories";
 import {
@@ -157,14 +158,47 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
   const cadre = useRef<HTMLElement | null>(null);
   const centre = useMemo(() => ({ type, id }), [type, id]);
   // Lot X2 : le passage qui a mené à ce centre, s'il y en a un ; il ne sert qu'une fois.
-  const [passage] = useState<Passage | null>(() => passageVers({ type, id }));
-  useEffect(() => oublierLePassage(), []);
+  // Lot X2b : ce qui est retenu d'un « Mettre au centre », mouvement éteint compris (alors sans passage).
+  const [arrivee] = useState(() => arriveeVers({ type, id }));
+  const passage: Passage | null = arrivee?.passage ?? null;
+  // Sur une fiche, ce geste mène au dessin : il vient en haut de l'écran (l'attente d'abord, ou le cadre, tant
+  // que la lecture n'est pas arrivée) et prend le focus.
+  // Le plein écran ne change pas, ni ce qui n'arrive pas par « Mettre au centre ».
+  const aPlacer = arrivee !== null && !pleinEcran;
+  const [place, setPlace] = useState(!aPlacer);
+  const geste = useRef(false);
+  const accueilli = useRef(false);
+  const placement = useRef<Placement | null>(null);
+  useEffect(() => {
+    // En plein écran, ou pour un autre centre : ce qui était retenu a servi, ou ne servira pas.
+    // Sur une fiche, il est gardé jusqu'à ce que le dessin soit là : une fiche qui finit de se charger peut
+    // monter sa section deux fois (relevé sur la fiche d'une molécule).
+    if (!aPlacer) return oublierLePassage();
+    const p = placerALArrivee(() => cibleDeLArrivee(cadre.current), {
+      place: () => setPlace(true),
+      geste: () => {
+        geste.current = true;
+        oublierLePassage();
+      },
+    });
+    placement.current = p;
+    return () => {
+      p.arreter();
+      placement.current = null;
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Le dessin se place dès qu'il est monté, avant de décider si son arrivée se joue.
+  const replacer = useCallback(() => placement.current?.replacer(), []);
+  // L'arrivée ne se joue que si le dessin est à l'écran : avec un voyage à jouer, la vue attend le premier
+  // placement (deux images). Sans voyage, rien n'attend.
+  const pret = place || !passage;
   const largeurDuCadre = useLargeur(cadre);
   // Ce qui n'est pas public, d'après la dernière lecture : le codec refuse de l'écrire dans une adresse.
   const [nonPublics, setNonPublics] = useState<ReadonlySet<string>>(() => new Set());
   const lecteur = useMemo<Lecteur>(() => ({ admin, nonPublics }), [admin, nonPublics]);
   const { selection, changer } = useSelection(centre, pleinEcran, lecteur);
-  const proche = useApproche(cadre, pleinEcran || ecrireSelection(selection) !== "");
+  // La lecture part tout de suite en plein écran, quand l'adresse porte une sélection, et à l'arrivée par « Mettre au centre ».
+  const proche = useApproche(cadre, pleinEcran || ecrireSelection(selection) !== "" || arrivee !== null);
   const demande = useMemo(() => demandeDeLaSelection(selection), [selection]);
   const cleDeLaDemande = JSON.stringify([demande, admin]);
   const lue = trpc.relations.sousGraphe.useQuery(demande, { enabled: proche, retry: false, staleTime: 5 * 60_000, refetchOnWindowFocus: false, placeholderData: keepPreviousData });
@@ -182,6 +216,16 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
     const prives = [spec.centre, ...spec.groupes.flatMap(g => g.marques)].filter(x => x.prive).map(x => `${x.type}:${x.id}`);
     setNonPublics(n => (prives.every(x => n.has(x)) ? n : new Set([...n, ...prives])));
   }, [admin, spec]);
+  // Lot X2b : à l'arrivée sur une fiche, le cadre du dessin reçoit le focus, une fois, sans faire défiler ;
+  // pas si le lecteur a déjà repris la main.
+  useEffect(() => {
+    if (!arrivee || !aPlacer || accueilli.current || !spec || !place) return;
+    accueilli.current = true;
+    if (geste.current) return;
+    cadre.current?.querySelector<HTMLElement>("[data-cadre-de-la-corolle]")?.focus({ preventScroll: true });
+    // L'attente et le voyage ont servi ; le centre visé reste retenu, si la fiche remonte sa section.
+    arriveeAccueillie();
+  }, [arrivee, aPlacer, spec, place]);
   // Les épingles changées dans le tiroir du fil suivent dans l'adresse.
   useEffect(() => ecouterLesEpingles(e => changer({ ...selection, epingles: e.epingles.map(x => ({ type: x.type, id: x.id })) })), [changer, selection]);
   const chargerLaSuite = async (cle: string, offset: number) => {
@@ -195,7 +239,7 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
   // Une fiche masquée pour un visiteur : rien, comme les autres sections.
   if (lue.error?.data?.code === "NOT_FOUND") return pleinEcran ? <p className="text-muted-foreground">Cet objet n'existe pas, ou n'est pas public.</p> : null;
   return (
-    <section ref={cadre} id="explorer-les-relations" className="rounded-lg border bg-card p-4 md:p-6 my-6 space-y-4 scroll-mt-20" aria-labelledby="explorateur-titre" data-explorateur={`${type}:${id}`}>
+    <section ref={cadre} id="explorer-les-relations" className="rounded-lg border bg-card p-4 md:p-6 my-6 space-y-4 scroll-mt-32" aria-labelledby="explorateur-titre" data-explorateur={`${type}:${id}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="explorateur-titre" className="text-lg font-semibold flex items-center gap-2">
@@ -214,8 +258,8 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
       </div>
       {lue.error ? (
         <p className="text-sm text-muted-foreground">Les relations ne peuvent pas être lues pour l'instant.</p>
-      ) : spec ? (
-        <Vue spec={spec} selection={selection} changer={changer} lecteur={lecteur} pleinEcran={pleinEcran} attente={lue.isPlaceholderData} empreinte={lue.isPlaceholderData ? undefined : (lue.data as SpecRelations | undefined)?.empreinte} chargerLaSuite={chargerLaSuite} passage={passage} />
+      ) : spec && pret ? (
+        <Vue spec={spec} selection={selection} changer={changer} lecteur={lecteur} pleinEcran={pleinEcran} attente={lue.isPlaceholderData} empreinte={lue.isPlaceholderData ? undefined : (lue.data as SpecRelations | undefined)?.empreinte} chargerLaSuite={chargerLaSuite} passage={passage} auMontageDuDessin={aPlacer ? replacer : undefined} />
       ) : passage && selection.rendu === "graphe" ? (
         <AttenteDeLaCorolle passage={passage} largeur={largeurDuCadre - 48} />
       ) : (
@@ -239,9 +283,11 @@ interface ProprietesDeLaVue {
   chargerLaSuite: (cle: string, offset: number) => Promise<void>;
   /** Lot X2 : le passage qui a mené à ce centre. */
   passage?: Passage | null;
+  /** Lot X2c : à l'arrivée sur une fiche, ce qui place le dessin en haut de l'écran dès qu'il est monté. */
+  auMontageDuDessin?: () => void;
 }
 
-function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte, chargerLaSuite, passage = null }: ProprietesDeLaVue) {
+function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte, chargerLaSuite, passage = null, auMontageDuDessin }: ProprietesDeLaVue) {
   const { admin } = lecteur;
   const [, naviguer] = useLocation();
   const enquete = useEnquete();
@@ -261,6 +307,12 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
   const portrait = useMemo(() => (selection.rendu === "portrait" ? portraitDesRelations(spec) : null), [selection.rendu, spec]);
   // Lot X2 : la corolle pour une plante ou une molécule sans second saut ; les anneaux sinon.
   const enCorolle = selection.rendu === "graphe" && corolleConvient(spec);
+  // Lot X2c : à l'arrivée sur une fiche, un centre dessiné en anneaux se place comme la corolle, quand sa figure
+  // est montée. La corolle se place elle-même (`auMontage`), avant de décider si son arrivée se joue.
+  const enAnneaux = selection.rendu === "graphe" && !enCorolle;
+  useLayoutEffect(() => {
+    if (enAnneaux) auMontageDuDessin?.();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const dessin = useMemo(() => {
     if (enCorolle) return null;
     if (selection.rendu === "graphe") return dessinerGraphe(spec, { nom: "figure", largeur: Math.min(largeur, pleinEcran ? 960 : 720) }, etat);
@@ -508,13 +560,14 @@ function Vue({ spec, selection, changer, lecteur, pleinEcran, attente, empreinte
         )}
         {dessin && (
           <div
-            className={`mx-auto w-full ${selection.rendu === "graphe" && pleinEcran ? "max-w-[960px]" : "max-w-[720px]"} [&_[data-marque]]:cursor-pointer [&_[data-autres]]:cursor-pointer [&_[data-second]]:cursor-pointer [&_[data-groupe-du-graphe]]:cursor-pointer [&_[data-temoin]]:cursor-pointer`}
+            {...(selection.rendu === "graphe" ? { "data-cadre-des-anneaux": "" } : {})}
+            className={`mx-auto w-full scroll-mt-32 ${selection.rendu === "graphe" && pleinEcran ? "max-w-[960px]" : "max-w-[720px]"} [&_[data-marque]]:cursor-pointer [&_[data-autres]]:cursor-pointer [&_[data-second]]:cursor-pointer [&_[data-groupe-du-graphe]]:cursor-pointer [&_[data-temoin]]:cursor-pointer`}
             onClick={surLeDessin}
           >
             <DessinSvg svg={dessin} etiquette={`explorateur-${selection.rendu}`} />
           </div>
         )}
-        {enCorolle && <GrapheEnCorolle spec={spec} etat={etat} largeur={Math.min(largeur, LARGEUR_DE_LA_COROLLE_DANS_LA_PAGE)} description={descriptionDuGraphe(lecture)} passage={passage} actions={corolle} />}
+        {enCorolle && <GrapheEnCorolle spec={spec} etat={etat} largeur={Math.min(largeur, LARGEUR_DE_LA_COROLLE_DANS_LA_PAGE)} description={descriptionDuGraphe(lecture)} passage={passage} actions={corolle} auMontage={auMontageDuDessin} />}
         {portrait && <Portrait spec={portrait} admin={admin} lie={{ etat, changer: lire }} />}
       </div>
 

@@ -3,6 +3,7 @@
  * corolle-inventee.ts). Quatre cas — petit, dense, une seule marque, aucune marque — aux largeurs
  * 320, 720 et 960. Les numéros sont ceux de la partie 8 du brief.
  */
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   CATEGORIES_D_ARTICLES,
@@ -17,6 +18,7 @@ import {
   dessinerCorolle,
   dessinerLeGraphe,
   distanceDe,
+  enMarge,
   figureDeLaCorolle,
   marqueLaPlusProche,
   nomDeLaMarque,
@@ -52,6 +54,7 @@ import {
   plusCourt,
   pointDuPassage,
   VISEE_VIDE,
+  arriveeValable,
   type Passage,
 } from "../shared/dessin/corolleVue";
 import { appliquer, empreinteAfficheeDe, etatInitial, etendueDesAnnees, lectureJusquEn, lireRelations, type EtatDeLecture } from "../shared/dessin/etat";
@@ -62,10 +65,11 @@ import { REGLE_DES_ANNEAUX, REGLE_DU_GRAPHE, dessinerGraphe } from "../shared/de
 import { legendeDesSigles } from "../shared/dessin/portrait";
 import type { SpecRelations } from "../shared/dessin/spec";
 import { TEXTE, largeurDuTexte } from "../shared/dessin/tailles";
-import { teinteDe } from "../shared/dessin/teintes";
-import { CONTOURS, styleDeLaMarque } from "../shared/dessin/traits";
+import { VARIABLE_FOND, couleur, teinteDe } from "../shared/dessin/teintes";
+import { CONTOURS, LISERE, PLEIN_ET_CREUX, epaisseurDuLisere, styleDeLaMarque, styleDeLaMarqueSansAppui } from "../shared/dessin/traits";
 import { LecteurDeLaCorolle } from "../client/src/lib/lecteurDeLaCorolle";
-import { ARTICLES, CAS, DEVIENT, ENONCES, LARGEURS, MARQUEURS, MOLECULES, PREPARATIONS, RECETTES_NOMMANT, TERROIRS, VIENT_DE, casDense, casEnonces, casMolecule, casPetit, casSature, casTitresLongs, casUneMarque, casVide, cleDEnonce } from "./test-support/corolle-inventee";
+import { arriveeAccueillie, arriveeVers, oublierLePassage, passageVers, retenirLArrivee, retenirLePassage } from "../client/src/lib/passage";
+import { ARTICLES, CAS, DEVIENT, ENONCES, LARGEURS, MARQUEURS, MOLECULES, PREPARATIONS, RECETTES_NOMMANT, TERROIRS, VARIETES, VIENT_DE, casDense, casEnonces, casMolecule, casPetit, casSature, casTitresLongs, casUneMarque, casVide, cleDEnonce } from "./test-support/corolle-inventee";
 import { FausseHorloge, FauxDocument } from "./test-support/faux-dom";
 
 const TAU = Math.PI * 2;
@@ -1268,8 +1272,9 @@ describe("retouche 1 : dans la corolle, un énoncé se nomme par sa phrase", () 
       expect(lisible(noms)).toContain(largeur === 960 ? "pousse au bord des routes" : "pousse au bord des…");
       for (const i of [1, 2]) expect(noms).not.toContain(cleDEnonce(i));
       const visee = dessinerLaVisee(s, { visee: cle(1), gardee: cle(2), reliees: [cle(1)], cerclees: [cle(1), cle(2)] });
-      // La pastille écrit le nom, coupé à 34 lettres.
-      expect(lisible(visee)).toContain("Herbe d'essai — pousse au bord");
+      // Lot X2b : la pastille écrit le même nom que la marge, l'objet de « sujet — objet ».
+      expect(lisible(visee)).toContain("pousse au bord des routes");
+      expect(lisible(visee)).not.toContain("Herbe d'essai —");
       for (const i of [1, 2]) expect(visee).not.toContain(cleDEnonce(i));
       expect(dessinerLeDepart(s, cle(1), 1)).not.toContain(cleDEnonce(1));
       expect(passageDepuis(s, cle(1), 0)?.vers.nom).toBe("Herbe d'essai — pousse au bord des routes");
@@ -1334,5 +1339,171 @@ describe("retouche 2 : le titre d'une catégorie garde son nombre", () => {
     // Un titre qui tient n'est pas coupé.
     expect(titres(s).map(x => x.texte)).toContain("Molécules · 30");
     expect(titres(scene(casTitresLongs(), 960)).map(x => x.texte)).toContain("Préparations · 12");
+  });
+});
+
+// ——— Lot X2b ———
+
+describe("lot X2b, 1 : un liseré de la couleur du fond autour des marques pleines", () => {
+  const fond = couleur(VARIABLE_FOND);
+  const teinte = teinteDe("moléculaire");
+  const epaisseur = (r: number) => Math.round(Math.min(1.4, Math.max(0.4, 0.32 * r)) * 100) / 100;
+  /** Le style d'une marque pleine avant le lot X2b. */
+  const avant = (style: string) => style.replace(/;stroke:[^;]+;stroke-width:[\d.]+;paint-order:stroke$/, ";stroke:none");
+  const estPleine = (p: PlaceDeMarque) => p.appui && p.sigle !== null && CONTOURS[p.sigle].plein;
+
+  it("le style d'une marque pleine porte le trait du fond, peint sous le plein ; 0,32 × rayon, de 0,4 à 1,4 px", () => {
+    for (const sigle of ["V", "L"] as const)
+      for (const r of [1.2, 1.5, 2, 3.4, 4.4, 6])
+        expect(styleDeLaMarque(sigle, teinte, r)).toBe(`fill:${teinte};stroke:${fond};stroke-width:${epaisseur(r)};paint-order:stroke`);
+    expect(epaisseurDuLisere(1)).toBe(0.4);
+    expect(epaisseurDuLisere(2)).toBe(0.64);
+    expect(epaisseurDuLisere(4.4)).toBe(1.4);
+    expect(epaisseurDuLisere(3.4)).toBe(1.09);
+    expect(epaisseurDuLisere(10)).toBe(1.4);
+  });
+
+  it("le style d'une marque creuse et celui d'une marque sans appui ne changent pas", () => {
+    expect(styleDeLaMarque("B", teinte, 4.4)).toBe(`fill:${fond};stroke:${teinte};stroke-width:1.1`);
+    expect(styleDeLaMarque("H", teinte, 4.4)).toBe(`fill:${fond};stroke:${teinte};stroke-width:1.1;stroke-dasharray:4.84 3.08`);
+    expect(styleDeLaMarque("N", teinte, 4.4)).toBe("fill:var(--background);stroke:var(--primary);stroke-width:1.1");
+    for (const sigle of ["P", "D"] as const) expect(styleDeLaMarque(sigle, teinte, 4.4)).toBe(`fill:${fond};stroke:${teinte};stroke-width:1.1;stroke-dasharray:1.76 2.42;stroke-opacity:0.55`);
+    expect(styleDeLaMarque("B", teinte, 1.2)).toBe(`fill:${fond};stroke:${teinte};stroke-width:0.5`);
+    expect(styleDeLaMarqueSansAppui()).toBe("fill:var(--background);stroke:var(--muted-foreground);stroke-width:0.8;stroke-dasharray:0.6 1.6;stroke-opacity:0.8;stroke-linecap:butt");
+    for (const s of ["B", "H", "N", "P", "D"] as const) expect(styleDeLaMarque(s, teinte, 3)).not.toContain("paint-order");
+  });
+
+  // L'empreinte de chaque scène, relevée sur `main` à eabaa6c, avant le lot : aucune place ne bouge.
+  const AVANT: Record<string, Record<number, string>> = {
+    dense: { 320: "186c0ca06c95e307", 720: "a44cdf9147ea7784", 960: "47b983a16a759fb0" },
+    "dense, 919": { 320: "bbc733b499666e5b", 720: "943d3c344be62e53", 960: "6bde5e25f660a3be" },
+    petit: { 320: "75d55d85b7f1a958", 720: "39b0770d27bd5421", 960: "3e4aa03117c701f8" },
+    molécule: { 320: "2a504b550305e480", 720: "36c1b0be977f37d5", 960: "7c600560aad964fa" },
+  };
+  const SPECS: Record<string, () => SpecRelations> = { dense: () => casDense(), "dense, 919": () => casDense(919), petit: casPetit, molécule: casMolecule };
+  const PLEINES: Record<string, number> = { dense: 339, "dense, 919": 419, petit: 28, molécule: 8 };
+
+  for (const [nom, spec] of Object.entries(SPECS))
+    for (const largeur of LARGEURS)
+      it(`${nom}, ${largeur} px : la scène est celle d'avant, au style des marques pleines près`, () => {
+        const s = scene(spec(), largeur);
+        const pleines = s.marques.filter(estPleine);
+        expect(pleines.length).toBe(PLEINES[nom]);
+        // Chaque marque pleine, disque ou losange, porte le liseré de son rayon ; aucune autre.
+        for (const p of s.marques) {
+          if (estPleine(p)) expect(p.style, p.cle).toMatch(new RegExp(`^fill:[^;]+;stroke:${fond.replace(/[()]/g, "\\$&")};stroke-width:${epaisseur(p.rayon)};paint-order:stroke$`));
+          else expect(p.style, p.cle).not.toContain("paint-order");
+        }
+        const commeAvant = { ...s, marques: s.marques.map(p => (estPleine(p) ? { ...p, style: avant(p.style) } : p)) };
+        expect(createHash("sha256").update(JSON.stringify(commeAvant)).digest("hex").slice(0, 16)).toBe(AVANT[nom][largeur]);
+      });
+
+  it("un losange plein reçoit le même liseré qu'un disque", () => {
+    const s = scene(casEnonces(), 960);
+    const losange = s.marques.find(p => p.forme === "losange" && estPleine(p))!;
+    expect(losange.style).toBe(`fill:${couleur("--primary")};stroke:${fond};stroke-width:${epaisseur(losange.rayon)};paint-order:stroke`);
+    const svg = dessinerCorolle(casEnonces(), { nom: "figure", largeur: 960 });
+    expect(svg).toContain(`style="${losange.style}"`);
+  });
+
+  it("le liseré est dit près du plein et du creux ; l'export ne garde aucune variable", () => {
+    expect(LISERE).toBe("Un liseré de la couleur du fond détache chaque marque pleine : deux marques qui se recouvrent restent deux marques.");
+    expect(PLEIN_ET_CREUX).not.toContain("liseré");
+    const exporte = exporterSvg(dessinerCorolle(casPetit(), { nom: "figure", largeur: 960 }), { [VARIABLE_FOND]: "#ffffff" });
+    expect(exporte).not.toContain("var(");
+    expect(exporte).toContain("paint-order:stroke");
+  });
+});
+
+describe("lot X2b, 2 : la pastille dit le même nom que la marge", () => {
+  const spec = casEnonces();
+  const s = scene(spec, 960);
+  const pastille = (cle: string, etat: "visee" | "gardee" = "visee") => {
+    const svg = dessinerLaVisee(s, { ...VISEE_VIDE, [etat]: cle });
+    return /<text[^>]*class="pastille"[^>]*>([^<]*)<\/text>/.exec(svg)?.[1].replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+  };
+  const enonce = (i: number) => `${ENONCES}|énoncé:${300 + i}`;
+  const variete = `${VARIETES}|plante:201`;
+  const molecule = `${MOLECULES}|molécule:1`;
+
+  it("un énoncé « Herbe d'essai — pousse au bord des routes », centre « Herbe d'essai » : « pousse au bord des routes »", () => {
+    expect(pastille(enonce(1))).toBe("pousse au bord des routes");
+    expect(pastille(enonce(1), "gardee")).toBe("pousse au bord des routes");
+    expect(pastille(enonce(2))).toBe("… sent le foin coupé");
+  });
+
+  it("une variété « Herbe d'essai var. haute » : « … var. haute »", () => {
+    expect(place(s, variete).nom).toBe("Herbe d'essai var. haute");
+    expect(pastille(variete)).toBe("… var. haute");
+  });
+
+  it("une molécule : son nom, inchangé", () => {
+    expect(pastille(molecule)).toBe("Corps 1");
+    expect(pastille(enonce(3))).toBe(cleDEnonce(3));
+  });
+
+  it("pour toute marque nommée en marge, la pastille et la marge disent le même nom, à la coupe près", () => {
+    for (const [cas, largeur] of [[casEnonces(), 960], [casPetit(), 960], [casMolecule(), 720]] as const) {
+      const sc = scene(cas, largeur);
+      const lettres = Math.max(3, Math.floor((sc.geometrie.marge - 28) / (TEXTE.marge * 0.56)));
+      const noms = sc.noms.filter(x => x.genre === "nom");
+      expect(noms.length).toBeGreaterThan(0);
+      for (const x of noms) {
+        const p = place(sc, x.cle);
+        const entier = enMarge(p.type, p.nom, sc.centre.nom);
+        const ecrit = /<text[^>]*class="pastille"[^>]*>([^<]*)<\/text>/.exec(dessinerLaVisee(sc, { ...VISEE_VIDE, visee: x.cle }))![1].replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+        expect(ecrit).toBe([...entier].length <= 34 ? entier : `${[...entier].slice(0, 33).join("").trimEnd()}…`);
+        expect(x.texte).toBe([...entier].length <= lettres ? entier : `${[...entier].slice(0, lettres - 1).join("").trimEnd()}…`);
+      }
+    }
+  });
+
+  it("le nom de la scène reste entier : le bandeau, la recherche et l'ordre du clavier ne changent pas", () => {
+    expect(place(s, enonce(1)).nom).toBe("Herbe d'essai — pousse au bord des routes");
+    expect(chercherDansLaCorolle(s, "herbe d'essai var")).toEqual([variete]);
+  });
+});
+
+describe("lot X2b, 3 : ce que la page retient d'un « Mettre au centre »", () => {
+  const s = scene(casPetit(), 960);
+  const choisie = s.marques.find(p => p.type === "molécule")!;
+  const centre = { type: "molécule", id: choisie.id };
+
+  it("mouvement éteint : le centre visé et l'heure, sans passage ; huit secondes, ce centre-là seulement", () => {
+    retenirLArrivee(centre, 1000);
+    expect(arriveeVers(centre, 1000)).toEqual({ vers: centre, heure: 1000, passage: null });
+    expect(passageVers(centre, 1000)).toBeNull();
+    expect(arriveeVers({ type: "molécule", id: String(choisie.id) }, 1000 + 7999)).not.toBeNull();
+    expect(arriveeVers(centre, 1000 + 8000)).toBeNull();
+    expect(arriveeVers(centre, 999)).toBeNull();
+    expect(arriveeVers({ type: "plante", id: choisie.id }, 1000)).toBeNull();
+    expect(arriveeVers({ type: "molécule", id: choisie.id + 1 }, 1000)).toBeNull();
+    oublierLePassage();
+    expect(arriveeVers(centre, 1000)).toBeNull();
+  });
+
+  it("mouvement allumé : le passage ; une fois le dessin là, il ne reste que le centre visé", () => {
+    const passage = passageDepuis(s, choisie.cle, 1000)!;
+    retenirLePassage(passage);
+    expect(passageVers(centre, 1500)).toBe(passage);
+    expect(arriveeVers(centre, 1500)).toEqual({ vers: passage.vers, heure: 1000, passage });
+    // La lecture ne l'efface pas : une fiche peut monter sa section deux fois.
+    expect(passageVers(centre, 1600)).toBe(passage);
+    arriveeAccueillie();
+    expect(passageVers(centre, 1700)).toBeNull();
+    expect(arriveeVers(centre, 1700)).toEqual({ vers: passage.vers, heure: 1000, passage: null });
+    expect(arriveeVers(centre, 1000 + 8000)).toBeNull();
+    oublierLePassage();
+    expect(arriveeVers(centre, 1700)).toBeNull();
+    arriveeAccueillie();
+    expect(arriveeVers(centre, 1700)).toBeNull();
+  });
+
+  it("rien à retenir : rien n'est retenu, et ce qui l'était s'oublie", () => {
+    retenirLArrivee(centre, 1000);
+    retenirLePassage(null);
+    expect(arriveeVers(centre, 1000)).toBeNull();
+    expect(arriveeValable({ vers: centre, heure: 1000 }, centre, 1001)).toBe(true);
+    expect(arriveeValable(null, centre, 1001)).toBe(false);
   });
 });

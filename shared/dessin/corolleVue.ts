@@ -14,7 +14,7 @@
  * `opacity`, `r`, `cx`, `cy` et `d` : tout style reste ici.
  */
 import { comparerNaturel, sansAccents } from "../ordreNaturel";
-import { cheminDeLaPointe, cheminDuLosange, cheminDuTrait, geometrieDeLaCorolle, groupesDeLaCorolle, pointDUnePlace, type GeometrieDeLaCorolle, type PlaceDeMarque, type SceneDeLaCorolle } from "./corolle";
+import { cheminDeLaPointe, cheminDuLosange, cheminDuTrait, enMarge, geometrieDeLaCorolle, groupesDeLaCorolle, pointDUnePlace, type GeometrieDeLaCorolle, type PlaceDeMarque, type SceneDeLaCorolle } from "./corolle";
 import { etendueDesAnnees, lectureJusquEn, lireRelations, type EtatDeLecture, type LectureDesRelations } from "./etat";
 import { defsDuDessin } from "./frise";
 import type { SpecRelations } from "./spec";
@@ -142,8 +142,15 @@ export interface Passage {
 }
 
 /** Un passage vise-t-il ce centre, depuis moins de huit secondes ? */
-export const passageValable = (p: Passage | null, centre: { type: string; id: number | string }, maintenant: number): p is Passage =>
-  p !== null && p.vers.type === centre.type && String(p.vers.id) === String(centre.id) && maintenant - p.heure >= 0 && maintenant - p.heure < AGE_MAX_D_UN_PASSAGE;
+export const passageValable = (p: Passage | null, centre: { type: string; id: number | string }, maintenant: number): p is Passage => arriveeValable(p, centre, maintenant);
+
+/**
+ * Lot X2b : la même règle pour ce que la page retient d'un « Mettre au centre », avec ou sans voyage :
+ * ce centre-là, et moins de huit secondes.
+ */
+export function arriveeValable<T extends { vers: { type: string; id: number | string }; heure: number }>(a: T | null, centre: { type: string; id: number | string }, maintenant: number): a is T {
+  return a !== null && a.vers.type === centre.type && String(a.vers.id) === String(centre.id) && maintenant - a.heure >= 0 && maintenant - a.heure < AGE_MAX_D_UN_PASSAGE;
+}
 
 /** Ce qu'il faut retenir en quittant une scène par une de ses marques. */
 export function passageDepuis(scene: SceneDeLaCorolle, cle: string, heure: number): Passage | null {
@@ -257,6 +264,9 @@ export interface Visee {
   cerclees: readonly string[];
 }
 
+/** La pastille coupe son nom à tant de signes. */
+export const SIGNES_DE_LA_PASTILLE = 34;
+
 export const VISEE_VIDE: Visee = { visee: null, gardee: null, reliees: [], cerclees: [] };
 
 /** L'anneau, la pastille et les traits de visée : un fragment SVG, à poser dans la couche `data-visee`. */
@@ -280,7 +290,8 @@ export function dessinerLaVisee(scene: SceneDeLaCorolle, v: Visee): string {
   }
   const pastille = (p: PlaceDeMarque) => {
     const [x, y] = pointDUnePlace(g, p);
-    const t = couper(p.nom, 34);
+    // Le même nom que la marge : d'un énoncé, l'objet ; « … » quand le nom commence par celui du centre. Le bandeau garde le nom entier.
+    const t = couper(enMarge(p.type, p.nom, scene.centre.nom), SIGNES_DE_LA_PASTILLE);
     const w = largeurDuTexte(t, TEXTE.pastille) + 12;
     const cx = Math.max(w / 2 + 4, Math.min(g.largeur - w / 2 - 4, x));
     const cy = y - p.rayon - 15 < 10 ? y + p.rayon + 15 : y - p.rayon - 15;
