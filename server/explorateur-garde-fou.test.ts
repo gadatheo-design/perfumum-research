@@ -137,17 +137,19 @@ describe("lot X1 : l'explorateur sur une fiche plante", () => {
     const page = await visiteur!.newPage();
     const erreurs = erreursDe(page);
     try {
+      // Lot X2d : la fiche d'une plante s'ouvre sur le graphe, sans rien dans l'adresse ; la liste s'y écrit.
       await ouvrir(page, `/plantes/${PLANTE}`);
       const s = section(page);
       expect(new URL(page.url()).search).toBe("");
-      expect(await s.locator(`[data-categorie="${CONTIENT}"] [data-marque-de-l-explorateur]`).count()).toBe(2);
-      const avant = await empreinte(page);
-      await capture(page, "plante-liste");
-      await s.locator('[data-rendu="graphe"]').click();
       await s.locator('[data-dessin="explorateur-graphe"] svg').waitFor();
       expect(await s.locator('[data-dessin="explorateur-graphe"] [data-marque]').count()).toBe(2);
-      expect(await empreinte(page)).toBe(avant);
+      const avant = await empreinte(page);
       await capture(page, "plante-graphe");
+      await s.locator('[data-rendu="liste"]').click();
+      await expect.poll(() => s.locator(`[data-categorie="${CONTIENT}"] [data-marque-de-l-explorateur]`).count()).toBe(2);
+      expect(new URL(page.url()).search).toBe("?rendu=liste");
+      expect(await empreinte(page)).toBe(avant);
+      await capture(page, "plante-liste");
       await s.locator('[data-rendu="frise"]').click();
       await expect.poll(() => s.locator('[data-dessin="explorateur-frise"] [data-temoin]').count()).toBe(2);
       await capture(page, "plante-frise");
@@ -157,7 +159,10 @@ describe("lot X1 : l'explorateur sur une fiche plante", () => {
       await page.goBack();
       await s.locator('[data-dessin="explorateur-frise"]').waitFor();
       await page.goBack();
+      await s.locator("[data-liste-de-l-explorateur]").waitFor();
+      await page.goBack();
       await s.locator('[data-dessin="explorateur-graphe"]').waitFor();
+      expect(new URL(page.url()).search).toBe("");
       expect(erreurs).toEqual([]);
     } finally {
       await page.close();
@@ -202,7 +207,8 @@ describe("lot X1 : l'explorateur sur une fiche plante", () => {
     const page = await c.newPage();
     const erreurs = erreursDe(page);
     try {
-      await ouvrir(page, `/plantes/${PLANTE}?sig=L,B&prof=2&dev=${CONTIENT}%3Econtient:entrant:plante`);
+      // Lot X2d : « ouvrir » est le bouton d'une ligne de la liste ; pour une plante, la liste s'écrit dans l'adresse.
+      await ouvrir(page, `/plantes/${PLANTE}?rendu=liste&sig=L,B&prof=2&dev=${CONTIENT}%3Econtient:entrant:plante`);
       const s = section(page);
       const [adresse, vue] = [page.url(), await empreinte(page)];
       await s.locator(`[data-ouvrir="molécule:${MOLECULES[0]}"]`).first().click();
@@ -274,9 +280,10 @@ describe("lot X1 : l'explorateur sur une fiche plante", () => {
     const page = await visiteur!.newPage();
     const deLAdmin = await admin.newPage();
     try {
-      await ouvrir(page, `/plantes/${PLANTE}`);
+      // Lot X2d : les lignes se comptent dans la liste, qui s'écrit dans l'adresse d'une plante.
+      await ouvrir(page, `/plantes/${PLANTE}?rendu=liste`);
       expect(await section(page).locator(`[data-marque-de-l-explorateur$="énoncé:${ENONCE}"]`).count()).toBe(0);
-      await ouvrir(deLAdmin, `/plantes/${PLANTE}`);
+      await ouvrir(deLAdmin, `/plantes/${PLANTE}?rendu=liste`);
       await section(deLAdmin).locator(`[data-marque-de-l-explorateur$="énoncé:${ENONCE}"]`).waitFor({ timeout: 15_000 });
       expect(await section(deLAdmin).locator('[data-sigle="P"]').count()).toBe(1);
       expect(await section(page).locator('[data-sigle="P"]').count()).toBe(0);
@@ -405,7 +412,8 @@ describe("lot X1, parcours 1", () => {
       };
       try {
         // 1. La plante : une phrase par lien ; liste, graphe, retour.
-        await ouvrir(page, `/plantes/${P1.A}`);
+        // Lot X2d : le parcours se lit dans la liste ; la fiche d'une plante s'ouvre sur le graphe, la liste s'écrit.
+        await ouvrir(page, `/plantes/${P1.A}?rendu=liste`);
         expect(await s.locator('[data-sigle="P"]').count()).toBe(admin ? 1 : 0);
         if (admin) await s.locator('[data-sigle="P"]').check();
         await expect.poll(() => s.locator(`[data-categorie="${CONTIENT}"] [data-marque-de-l-explorateur]`).count()).toBe(admin ? 5 : 4);
@@ -533,11 +541,12 @@ describe("lot X1, parcours 1", () => {
     const c = await contexte(site!, null);
     const page = await c.newPage();
     try {
-      await ouvrir(page, `/plantes/${P1.B2}`);
+      // Lot X2d : « ouvrir » est le bouton d'une ligne de la liste.
+      await ouvrir(page, `/plantes/${P1.B2}?rendu=liste`);
       await section(page).locator(`[data-ouvrir="molécule:${P1.COMMUNE}"]`).first().click();
       await attendre(page, `molécule:${P1.COMMUNE}`);
       await withMysqlConnection(async m => void (await m.query("INSERT INTO plant_molecules (plant_id, molecule_id, source, provenance) VALUES (?, ?, 'essai', 'B')", [P1.B2, P1.SEULE])));
-      await page.goto(`${site!.baseUrl}/plantes/${P1.B2}`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${site!.baseUrl}/plantes/${P1.B2}?rendu=liste`, { waitUntil: "domcontentloaded" });
       await section(page).scrollIntoViewIfNeeded();
       await page.locator("[data-donnees-changees]").waitFor({ timeout: 20_000 });
     } finally {

@@ -2,6 +2,8 @@
  * Lot X1 : l'explorateur, sans base ni navigateur (données inventées). Le codec de l'adresse, les
  * types d'objet, le graphe rayonnant, le second saut, la lecture partagée par les rendus.
  */
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, CLES_DES_CATEGORIES } from "../shared/categories";
 import { CONVENTION } from "../shared/echelles";
@@ -10,6 +12,7 @@ import { TYPES_D_OBJET } from "../shared/relations";
 import { OBJETS, adresseDUnObjet, libelleDUnObjet } from "../shared/objets";
 import {
   RELATIONS_A_SUIVRE,
+  TYPES_DE_CENTRE,
   adresseDeLaSelection,
   demandeDeLaSelection,
   ecrireSelection,
@@ -18,6 +21,7 @@ import {
   lireExportDExploration,
   lireSelection,
   relationsComparables,
+  renduParDefaut,
   selectionDArrivee,
   selectionParDefaut,
   typeDeLaCle,
@@ -77,7 +81,8 @@ describe("l'adresse", () => {
     sigles: ["V", "L", "B"],
     profondeur: 2,
     developper: { categorie: MOLECULES, relation: PLANTES },
-    rendu: "graphe",
+    // Lot X2d : le graphe est le rendu par défaut d'une plante ; la frise, elle, s'écrit.
+    rendu: "frise",
     lecture: { version: 1, masques: { marques: [`${MOLECULES}|molécule:3`], groupes: ["terroirs"], temoins: [92] }, exclus: { temoins: [91], sigles: ["H"], couches: ["fiches_equivalentes", "traditions_nommant"] }, historique: [] },
     epingles: [{ type: "plante", id: 12 }, { type: "fil narratif", id: "un-fil" }],
     depuis: "2026-12-20",
@@ -89,7 +94,7 @@ describe("l'adresse", () => {
   it("aller-retour d'une sélection complète, et la même adresse deux fois", () => {
     const q = ecrireSelection(complete);
     expect(q).toBe(
-      "cat=contient:sortant:molécule,traite_de:entrant:article&sig=V,L,B&prof=2&dev=contient:sortant:molécule>contient:entrant:plante&rendu=graphe&ex=t91,sH&al=recettes_nommant&masq=mcontient:sortant:molécule|molécule:3,gterroirs,t92&ep=plante:12,fil%20narratif:un-fil&depuis=2026-12-20&cmp=plante:7|plante:8&rel=molécule&suivi=molécule:3&question=Quel%20nom,%20ici%20%26%20là%20?"
+      "cat=contient:sortant:molécule,traite_de:entrant:article&sig=V,L,B&prof=2&dev=contient:sortant:molécule>contient:entrant:plante&rendu=frise&ex=t91,sH&al=recettes_nommant&masq=mcontient:sortant:molécule|molécule:3,gterroirs,t92&ep=plante:12,fil%20narratif:un-fil&depuis=2026-12-20&cmp=plante:7|plante:8&rel=molécule&suivi=molécule:3&question=Quel%20nom,%20ici%20%26%20là%20?"
     );
     expect(lireSelection(q, complete.centre)).toEqual(complete);
     expect(lireSelection(encodeURI(q).replace(/%25/g, "%"), complete.centre)).toEqual(complete);
@@ -102,7 +107,76 @@ describe("l'adresse", () => {
       expect(ecrireSelection(defaut)).toBe("");
       expect(lireSelection("", defaut.centre)).toEqual(defaut);
     }
-    expect(selectionParDefaut({ type: "plante", id: 3 })).toMatchObject({ sigles: ["V", "L", "B", "H"], profondeur: 1, rendu: "liste", categories: [], depuis: null });
+    expect(selectionParDefaut({ type: "plante", id: 3 })).toMatchObject({ sigles: ["V", "L", "B", "H"], profondeur: 1, rendu: "graphe", categories: [], depuis: null });
+  });
+
+  // ——— Lot X2d : le rendu par défaut dépend du centre ———
+
+  it("lot X2d : une plante et une molécule s'ouvrent sur le graphe ; un article, un énoncé, un lieu-période sur la liste", () => {
+    expect(renduParDefaut("plante")).toBe("graphe");
+    expect(renduParDefaut("molécule")).toBe("graphe");
+    for (const type of ["article", "énoncé", "lieu-période"] as const) expect(renduParDefaut(type), type).toBe("liste");
+    for (const type of ["plante", "molécule", "article", "énoncé", "lieu-période"] as const) {
+      const defaut = selectionParDefaut({ type, id: 3 });
+      expect(defaut.rendu, type).toBe(renduParDefaut(type));
+      // La sélection par défaut ne s'écrit pas : la lecture d'une fiche ouverte pour autre chose attend toujours.
+      expect(ecrireSelection(defaut), type).toBe("");
+      expect(lireSelection("", defaut.centre).rendu, type).toBe(renduParDefaut(type));
+    }
+  });
+
+  it("lot X2d : une plante en liste s'écrit « rendu=liste » et se relit en liste ; en graphe, elle ne s'écrit pas ; un article ne change pas", () => {
+    for (const type of ["plante", "molécule"] as const) {
+      const centre = { type, id: 7 };
+      const enListe = { ...selectionParDefaut(centre), rendu: "liste" as const };
+      expect(ecrireSelection(enListe), type).toBe("rendu=liste");
+      expect(lireSelection("rendu=liste", centre).rendu, type).toBe("liste");
+      expect(adresseDeLaSelection(enListe, true)).toBe(`/explorer?centre=${type}:7&rendu=liste`);
+      const enGraphe = { ...selectionParDefaut(centre), rendu: "graphe" as const };
+      expect(ecrireSelection(enGraphe), type).toBe("");
+      expect(lireSelection("", centre).rendu, type).toBe("graphe");
+      // Une adresse d'avant, qui porte « rendu=graphe », se lit comme avant ; réécrite, elle perd la clé.
+      expect(lireSelection("rendu=graphe", centre).rendu, type).toBe("graphe");
+      expect(ecrireSelection(lireSelection("rendu=graphe", centre), "rendu=graphe"), type).toBe("");
+      // Un rendu inconnu, ou qui n'existe pas pour ce centre, vaut le rendu par défaut.
+      expect(lireSelection("rendu=nuage", centre).rendu, type).toBe("graphe");
+    }
+    expect(lireSelection("rendu=dossier", { type: "molécule", id: 7 }).rendu).toBe("graphe");
+    for (const type of ["article", "énoncé", "lieu-période"] as const) {
+      const centre = { type, id: 7 };
+      expect(ecrireSelection({ ...selectionParDefaut(centre), rendu: "liste" }), type).toBe("");
+      expect(ecrireSelection({ ...selectionParDefaut(centre), rendu: "graphe" }), type).toBe("rendu=graphe");
+      expect(lireSelection("", centre).rendu, type).toBe("liste");
+      expect(lireSelection("rendu=liste", centre).rendu, type).toBe("liste");
+      expect(lireSelection("rendu=graphe", centre).rendu, type).toBe("graphe");
+    }
+  });
+
+  it("lot X2d : à l'arrivée, un rendu qui n'existe pas pour le centre devient le rendu par défaut de ce centre ; le choix du lecteur suit", () => {
+    const plante = { ...selectionParDefaut({ type: "plante", id: 7 }), rendu: "dossier" as const };
+    expect(selectionDArrivee(plante, { type: "molécule", id: 3 }, CLES_DES_CATEGORIES).rendu).toBe("graphe");
+    expect(selectionDArrivee(plante, { type: "article", id: 3 }, CLES_DES_CATEGORIES).rendu).toBe("liste");
+    expect(selectionDArrivee({ ...plante, rendu: "portrait" }, { type: "énoncé", id: 3 }, CLES_DES_CATEGORIES).rendu).toBe("liste");
+    // Un rendu qui existe à l'arrivée est gardé, et s'écrit s'il n'est pas celui du centre.
+    const enListe = selectionDArrivee({ ...plante, rendu: "liste" }, { type: "molécule", id: 3 }, CLES_DES_CATEGORIES);
+    expect(enListe.rendu).toBe("liste");
+    expect(adresseDeLaSelection(enListe)).toBe("/molecules/3?rendu=liste&fiche=plante:7");
+    const enGraphe = selectionDArrivee({ ...plante, rendu: "graphe" }, { type: "article", id: 3 }, CLES_DES_CATEGORIES);
+    expect(enGraphe.rendu).toBe("graphe");
+    expect(adresseDeLaSelection(enGraphe)).toBe("/articles/3?rendu=graphe");
+    expect(adresseDeLaSelection(selectionDArrivee({ ...plante, rendu: "graphe" }, { type: "molécule", id: 3 }, CLES_DES_CATEGORIES))).toBe("/molecules/3?fiche=plante:7");
+  });
+
+  it("lot X2d : une seule fonction dit le rendu par défaut ; le codec n'écrit « liste » nulle part comme valeur par défaut", () => {
+    const source = fs.readFileSync(path.join(import.meta.dirname, "..", "shared", "exploration.ts"), "utf8");
+    const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    // « liste » ne s'écrit que dans la liste des rendus et dans la fonction du rendu par défaut.
+    const lignes = code.split("\n").filter(l => l.includes('"liste"'));
+    expect(lignes.length).toBe(2);
+    expect(lignes[0]).toContain("export const RENDUS = ");
+    expect(lignes[1]).toContain("export const renduParDefaut = ");
+    // Le rendu de la corolle est celui des centres qu'elle sait dessiner.
+    expect(TYPES_DE_CENTRE.filter(t => renduParDefaut(t) === "graphe")).toEqual(["plante", "molécule"]);
   });
 
   it("ce qui n'est pas reconnu est ignoré", () => {
@@ -121,7 +195,7 @@ describe("l'adresse", () => {
 
   it("ouvrir un objet : mêmes sigles et profondeur, les catégories qui existent, une lecture neuve", () => {
     const m = selectionDArrivee({ ...complete, rendu: "portrait" }, { type: "molécule", id: 3 }, CLES_DES_CATEGORIES);
-    expect(m).toMatchObject({ categories: ["traite_de:entrant:article"], sigles: ["V", "L", "B"], profondeur: 2, developper: null, rendu: "liste", depuis: "2026-12-20", epingles: complete.epingles });
+    expect(m).toMatchObject({ categories: ["traite_de:entrant:article"], sigles: ["V", "L", "B"], profondeur: 2, developper: null, rendu: "graphe", depuis: "2026-12-20", epingles: complete.epingles });
     expect(m.lecture).toEqual(selectionParDefaut({ type: "molécule", id: 3 }).lecture);
     expect(selectionDArrivee({ ...complete, categories: ["terroirs"] }, { type: "article", id: 3 }, CLES_DES_CATEGORIES).categories).toEqual([]);
   });
