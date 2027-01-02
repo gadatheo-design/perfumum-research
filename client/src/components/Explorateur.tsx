@@ -9,10 +9,12 @@
  *
  * La requête part quand la section approche de l'écran, ou tout de suite si l'adresse porte une
  * sélection : une fiche ouverte pour autre chose ne la paie pas. Aucune écriture.
+ *
+ * Lot X2d : sur une fiche plante ou molécule, la vue s'ouvre sur le graphe (`renduParDefaut`).
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { Download, Eye, EyeOff, Loader2, Maximize2, Pin, PinOff, RotateCcw, Scale, Undo2, Waypoints } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -48,6 +50,7 @@ import {
   empreinteAfficheeDe,
   estAtteintEtabli,
   exporterSvg,
+  geometrieDeLaCorolle,
   lireRelations,
   portraitDesRelations,
   reafficher,
@@ -78,6 +81,7 @@ import {
   exporterExploration,
   lireSelection,
   nomDuFichierDExploration,
+  renduParDefaut,
   relationsComparables,
   rendusDe,
   selectionDArrivee,
@@ -135,15 +139,47 @@ function useSelection(centre: Selection["centre"], pleinEcran: boolean, lecteur:
   return { selection, changer };
 }
 
-/** Vrai dès que l'élément approche de l'écran. */
+/**
+ * Vrai dès que l'élément approche de l'écran.
+ *
+ * Lot X2d : une fiche qui se charge est courte. Relevé à 1280 × 900 : le cadre d'une fiche plante est
+ * d'abord à 731 px du haut, à l'écran, puis le portrait et les mots le repoussent vers 2 000 px ; la
+ * lecture partait donc à l'ouverture. L'approche ne compte que si le lecteur a fait défiler la page, ou
+ * si la page ne lit plus rien : elle a alors sa hauteur. Ce second cas se vérifie deux images plus tard,
+ * sur la place réelle du cadre : la réponse qui fait grandir la page est aussi celle qui finit ses lectures,
+ * et l'observateur ne l'a pas encore dit.
+ */
+const MARGE_D_APPROCHE = 300;
 function useApproche(ref: React.RefObject<HTMLElement | null>, deja: boolean): boolean {
   const [vu, setVu] = useState(deja);
+  const [pres, setPres] = useState(false);
+  const [defile, setDefile] = useState(false);
+  const lectures = useIsFetching();
+  const client = useQueryClient();
   useEffect(() => {
     if (vu || !ref.current) return;
-    const obs = new IntersectionObserver(e => e.some(x => x.isIntersecting) && setVu(true), { rootMargin: "300px" });
+    const obs = new IntersectionObserver(e => setPres(e[e.length - 1].isIntersecting), { rootMargin: `${MARGE_D_APPROCHE}px` });
     obs.observe(ref.current);
     return () => obs.disconnect();
   }, [vu, ref]);
+  useEffect(() => {
+    if (vu || defile) return;
+    const auDefilement = () => setDefile(true);
+    window.addEventListener("scroll", auDefilement, { passive: true, once: true });
+    return () => window.removeEventListener("scroll", auDefilement);
+  }, [vu, defile]);
+  useEffect(() => {
+    if (vu || !pres) return;
+    if (defile) return setVu(true);
+    if (lectures > 0) return;
+    let image = requestAnimationFrame(() => {
+      image = requestAnimationFrame(() => {
+        const b = ref.current?.getBoundingClientRect();
+        if (b && b.top < window.innerHeight + MARGE_D_APPROCHE && b.bottom > -MARGE_D_APPROCHE && client.isFetching() === 0) setVu(true);
+      });
+    });
+    return () => cancelAnimationFrame(image);
+  }, [vu, pres, defile, lectures, client, ref]);
   return vu || deja;
 }
 
@@ -237,7 +273,28 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
   };
 
   // Une fiche masquée pour un visiteur : rien, comme les autres sections.
-  if (lue.error?.data?.code === "NOT_FOUND") return pleinEcran ? <p className="text-muted-foreground">Cet objet n'existe pas, ou n'est pas public.</p> : null;
+  const absent = lue.error?.data?.code === "NOT_FOUND";
+  // Lot X2d : pendant la lecture, le cadre garde la hauteur que prendra la corolle. Mesuré : sans cela, ce que lit
+  // un lecteur arrêté juste sous le cadre descend de toute la hauteur du dessin quand il arrive.
+  const hauteurDuDessin = selection.rendu === "graphe" && selection.profondeur === 1 && renduParDefaut(type) === "graphe" ? Math.round(geometrieDeLaCorolle(Math.max(200, Math.min(largeurDuCadre - 48, LARGEUR_DE_LA_COROLLE_DANS_LA_PAGE))).hauteur) : null;
+  // Lot X2d : quand la vue arrive, le cadre grandit. Un lecteur qui en a passé le début et en voit la fin lit ce
+  // qui suit : mesuré, ce texte descendait de plus de mille pixels, avec la liste comme avec le dessin. La page
+  // défile d'autant, d'un coup : ce qu'il lit ne bouge pas. Rien de tel quand le cadre vient d'être placé.
+  const vueMontee = !lue.error && spec !== null && pret;
+  const hauteurAvant = useRef<number | null>(null);
+  const dejaMontee = useRef(false);
+  useLayoutEffect(() => {
+    const b = cadre.current?.getBoundingClientRect();
+    if (!b) return;
+    const avant = hauteurAvant.current;
+    hauteurAvant.current = b.height;
+    if (!vueMontee || dejaMontee.current) return;
+    dejaMontee.current = true;
+    const grandi = avant === null ? 0 : b.height - avant;
+    const basAvant = b.bottom - grandi;
+    if (grandi > 0 && !placement.current && b.top < 0 && basAvant > 0 && basAvant < window.innerHeight) window.scrollBy({ top: grandi, behavior: "instant" });
+  });
+  if (absent) return pleinEcran ? <p className="text-muted-foreground">Cet objet n'existe pas, ou n'est pas public.</p> : null;
   return (
     <section ref={cadre} id="explorer-les-relations" className="rounded-lg border bg-card p-4 md:p-6 my-6 space-y-4 scroll-mt-32" aria-labelledby="explorateur-titre" data-explorateur={`${type}:${id}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -258,14 +315,16 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
       </div>
       {lue.error ? (
         <p className="text-sm text-muted-foreground">Les relations ne peuvent pas être lues pour l'instant.</p>
-      ) : spec && pret ? (
+      ) : vueMontee && spec ? (
         <Vue spec={spec} selection={selection} changer={changer} lecteur={lecteur} pleinEcran={pleinEcran} attente={lue.isPlaceholderData} empreinte={lue.isPlaceholderData ? undefined : (lue.data as SpecRelations | undefined)?.empreinte} chargerLaSuite={chargerLaSuite} passage={passage} auMontageDuDessin={aPlacer ? replacer : undefined} />
       ) : passage && selection.rendu === "graphe" ? (
         <AttenteDeLaCorolle passage={passage} largeur={largeurDuCadre - 48} />
       ) : (
-        <p className="text-sm text-muted-foreground flex items-center gap-2">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Lecture des relations…
-        </p>
+        <div {...(hauteurDuDessin ? { style: { minHeight: hauteurDuDessin }, "data-place-du-dessin": hauteurDuDessin } : {})}>
+          <p className="text-sm text-muted-foreground flex items-center gap-2">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Lecture des relations…
+          </p>
+        </div>
       )}
     </section>
   );
