@@ -26,6 +26,11 @@ import { AGE_MAX_D_UN_PASSAGE } from "@shared/dessin/corolleVue";
  *
  * Dès que le lecteur reprend la main (molette, doigt, clic, clavier), plus rien ne se place. Seuls ses
  * gestes le disent : un défilement de la page ne distingue pas le lecteur du navigateur qui compense.
+ *
+ * Lot X2d : le lien « Voir ses relations », en haut de la fiche, et une adresse qui finit par
+ * « #explorer-les-relations » placent la page de la même façon, au même endroit. Il n'y a pas de passage :
+ * ni attente dessinée, ni voyage ; le cadre de l'explorateur tant que la lecture n'est pas arrivée, puis
+ * le cadre du dessin.
  */
 export const IMAGES_D_ATTENTE = 2;
 export const GARDE_DU_PLACEMENT = 2500;
@@ -59,8 +64,12 @@ export function cibleDeLArrivee(cadre: HTMLElement | null): HTMLElement | null {
   return cadre;
 }
 
-/** Place la cible en haut de l'écran, puis la garde. Rend de quoi replacer quand le dessin arrive, et de quoi tout arrêter. */
-export function placerALArrivee(cible: () => HTMLElement | null, suivi: SuiviDeLArrivee): Placement {
+/**
+ * Place la cible en haut de l'écran, puis la garde. Rend de quoi replacer quand le dessin arrive, et de quoi tout arrêter.
+ * `images` : les images d'attente avant le premier placement ; aucune pour le lien « Voir ses relations »
+ * (lot X2d), cliqué dans une page déjà posée : la page se place dans le geste même.
+ */
+export function placerALArrivee(cible: () => HTMLElement | null, suivi: SuiviDeLArrivee, images = IMAGES_D_ATTENTE): Placement {
   const debut = performance.now();
   let image = 0;
   let fin = 0;
@@ -97,18 +106,19 @@ export function placerALArrivee(cible: () => HTMLElement | null, suivi: SuiviDeL
     fin = window.setTimeout(() => cancelAnimationFrame(image), GARDE_DU_PLACEMENT);
     garder();
   };
+  const premier = () => {
+    const el = cible();
+    if (el) placer(el);
+    pose = true;
+    suivi.place();
+    if (el) lancerLaGarde();
+  };
   const attendre = (reste: number) => {
-    image = requestAnimationFrame(() => {
-      if (reste > 1) return attendre(reste - 1);
-      const el = cible();
-      if (el) placer(el);
-      pose = true;
-      suivi.place();
-      if (el) lancerLaGarde();
-    });
+    image = requestAnimationFrame(() => (reste > 1 ? attendre(reste - 1) : premier()));
   };
   for (const g of GESTES) window.addEventListener(g, auGeste, { capture: true, passive: true });
-  attendre(IMAGES_D_ATTENTE);
+  if (images > 0) attendre(images);
+  else premier();
   return {
     replacer: () => {
       if (!pose || !ecoute || performance.now() - debut > AGE_MAX_D_UN_PASSAGE) return;

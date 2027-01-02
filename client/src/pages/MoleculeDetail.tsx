@@ -33,6 +33,7 @@ import { TabErrorBoundary } from "@/components/TabErrorBoundary";
 import { LitteratureSection } from "@/components/LitteratureSection";
 import { LiensEtProvenance } from "@/components/LiensEtProvenance";
 import { Explorateur } from "@/components/Explorateur";
+import { LienVersLesRelations } from "@/components/LienVersLesRelations";
 import { EuropeanaWidget } from "@/components/EuropeanaWidget";
 import { useBreadcrumbSegments } from "@/contexts/BreadcrumbContext";
 import type { MoleculeExtended } from "@shared/domain-types";
@@ -1339,6 +1340,14 @@ export default function MoleculeDetail() {
                       </Link>
                     );
                   })()}
+
+                  {/* Lot X2d : « Voir ses relations » mène au dessin, plus bas dans la fiche. Le premier des liens de l'en-tête :
+                      sur un téléphone, chacun prend une ligne, et le dernier passait sous la barre du bas. */}
+                  <LienVersLesRelations
+                    type="molécule"
+                    id={Number(molecule?.id ?? 0)}
+                    className="inline-flex items-center gap-1 rounded-md border border-primary/40 px-2 py-0.5 text-sm font-medium text-primary hover:bg-accent hover:text-accent-foreground"
+                  />
 
                   {/* Badge Bibliographie — affiché si des références sont liées à cette molécule */}
                   {bibliographyRefs && bibliographyRefs?.length > 0 && (

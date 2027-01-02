@@ -9,10 +9,13 @@
  *
  * La requête part quand la section approche de l'écran, ou tout de suite si l'adresse porte une
  * sélection : une fiche ouverte pour autre chose ne la paie pas. Aucune écriture.
+ *
+ * Lot X2d : sur une fiche plante ou molécule, la vue s'ouvre sur le graphe (`renduParDefaut`), et le lien
+ * « Voir ses relations », en haut de la fiche, y mène (client/src/lib/versLesRelations.ts).
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { Download, Eye, EyeOff, Loader2, Maximize2, Pin, PinOff, RotateCcw, Scale, Undo2, Waypoints } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
@@ -29,8 +32,9 @@ import { ChoisirUneEpingle, ChoisirUneFiche, PanneauComparer } from "@/component
 import { Portrait } from "@/components/PortraitCinqEchelles";
 import { SigleProvenance } from "@/components/SigleProvenance";
 import { changerLEnquete, ecouterLesEpingles, lireLEnquete, useEnquete } from "@/lib/enquete";
-import { cibleDeLArrivee, placerALArrivee, type Placement } from "@/lib/arriveeSurLaFiche";
+import { IMAGES_D_ATTENTE, cibleDeLArrivee, placerALArrivee, type Placement } from "@/lib/arriveeSurLaFiche";
 import { arriveeAccueillie, arriveeVers, oublierLePassage } from "@/lib/passage";
+import { ANCRE_DES_RELATIONS, adresseVersLesRelations, declarerLeCadre } from "@/lib/versLesRelations";
 import { fermerLesVolets, ouvrirCarte, ouvrirOrigine, ouvrirPourquoi } from "@/lib/voletsDesLiens";
 import { CLES_DES_CATEGORIES, GROUPE_DES_NOMS } from "@shared/categories";
 import {
@@ -48,6 +52,7 @@ import {
   empreinteAfficheeDe,
   estAtteintEtabli,
   exporterSvg,
+  geometrieDeLaCorolle,
   lireRelations,
   portraitDesRelations,
   reafficher,
@@ -78,6 +83,7 @@ import {
   exporterExploration,
   lireSelection,
   nomDuFichierDExploration,
+  renduParDefaut,
   relationsComparables,
   rendusDe,
   selectionDArrivee,
@@ -135,15 +141,50 @@ function useSelection(centre: Selection["centre"], pleinEcran: boolean, lecteur:
   return { selection, changer };
 }
 
-/** Vrai dès que l'élément approche de l'écran. */
-function useApproche(ref: React.RefObject<HTMLElement | null>, deja: boolean): boolean {
+/**
+ * Vrai dès que l'élément approche de l'écran.
+ *
+ * Lot X2d : une fiche qui se charge est courte. Relevé à 1280 × 900 : le cadre d'une fiche plante est
+ * d'abord à 731 px du haut, à l'écran, puis le portrait et les mots le repoussent vers 2 000 px ; la
+ * lecture partait donc à l'ouverture. L'approche ne compte que si le lecteur a fait défiler la page, ou
+ * si la page ne lit plus rien : elle a alors sa hauteur. Ce second cas se vérifie deux images plus tard,
+ * sur la place réelle du cadre : la réponse qui fait grandir la page est aussi celle qui finit ses lectures,
+ * et l'observateur ne l'a pas encore dit.
+ *
+ * `verifier` : vrai pour une fiche plante ou molécule. Les fiches d'un article et d'un énoncé sont hors du
+ * lot : elles gardent la règle d'avant, l'approche seule.
+ */
+const MARGE_D_APPROCHE = 300;
+function useApproche(ref: React.RefObject<HTMLElement | null>, deja: boolean, verifier: boolean): boolean {
   const [vu, setVu] = useState(deja);
+  const [pres, setPres] = useState(false);
+  const [defile, setDefile] = useState(false);
+  const lectures = useIsFetching();
+  const client = useQueryClient();
   useEffect(() => {
     if (vu || !ref.current) return;
-    const obs = new IntersectionObserver(e => e.some(x => x.isIntersecting) && setVu(true), { rootMargin: "300px" });
+    const obs = new IntersectionObserver(e => setPres(e[e.length - 1].isIntersecting), { rootMargin: `${MARGE_D_APPROCHE}px` });
     obs.observe(ref.current);
     return () => obs.disconnect();
   }, [vu, ref]);
+  useEffect(() => {
+    if (vu || defile) return;
+    const auDefilement = () => setDefile(true);
+    window.addEventListener("scroll", auDefilement, { passive: true, once: true });
+    return () => window.removeEventListener("scroll", auDefilement);
+  }, [vu, defile]);
+  useEffect(() => {
+    if (vu || !pres) return;
+    if (defile || !verifier) return setVu(true);
+    if (lectures > 0) return;
+    let image = requestAnimationFrame(() => {
+      image = requestAnimationFrame(() => {
+        const b = ref.current?.getBoundingClientRect();
+        if (b && b.top < window.innerHeight + MARGE_D_APPROCHE && b.bottom > -MARGE_D_APPROCHE && client.isFetching() === 0) setVu(true);
+      });
+    });
+    return () => cancelAnimationFrame(image);
+  }, [vu, pres, defile, verifier, lectures, client, ref]);
   return vu || deja;
 }
 
@@ -165,28 +206,51 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
   // que la lecture n'est pas arrivée) et prend le focus.
   // Le plein écran ne change pas, ni ce qui n'arrive pas par « Mettre au centre ».
   const aPlacer = arrivee !== null && !pleinEcran;
+  // Lot X2d : le lien « Voir ses relations », ou une adresse de fiche qui finit par « #explorer-les-relations »,
+  // mène au dessin de la même façon, sans passage : ni attente dessinée, ni voyage.
+  const [parLAdresse] = useState(() => !pleinEcran && arrivee === null && adresseVersLesRelations());
+  const [appels, setAppels] = useState(parLAdresse ? 1 : 0);
   const [place, setPlace] = useState(!aPlacer);
   const geste = useRef(false);
   const accueilli = useRef(false);
   const placement = useRef<Placement | null>(null);
+  /** Place ce qui doit venir en haut de l'écran (le dessin ; à défaut l'attente, ou le cadre), puis le garde. */
+  const lancerLePlacement = useCallback((images: number) => {
+    placement.current?.arreter();
+    geste.current = false;
+    accueilli.current = false;
+    placement.current = placerALArrivee(
+      () => cibleDeLArrivee(cadre.current),
+      {
+        place: () => setPlace(true),
+        geste: () => {
+          geste.current = true;
+          oublierLePassage();
+        },
+      },
+      images
+    );
+  }, []);
   useEffect(() => {
     // En plein écran, ou pour un autre centre : ce qui était retenu a servi, ou ne servira pas.
     // Sur une fiche, il est gardé jusqu'à ce que le dessin soit là : une fiche qui finit de se charger peut
     // monter sa section deux fois (relevé sur la fiche d'une molécule).
-    if (!aPlacer) return oublierLePassage();
-    const p = placerALArrivee(() => cibleDeLArrivee(cadre.current), {
-      place: () => setPlace(true),
-      geste: () => {
-        geste.current = true;
-        oublierLePassage();
-      },
-    });
-    placement.current = p;
+    if (!aPlacer) oublierLePassage();
+    if (aPlacer || parLAdresse) lancerLePlacement(IMAGES_D_ATTENTE);
     return () => {
-      p.arreter();
+      placement.current?.arreter();
       placement.current = null;
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  /** Le lien « Voir ses relations » : l'adresse prend l'ancre, la lecture part, la page se place dans le geste. */
+  const venir = useCallback(() => {
+    const ancre = `#${ANCRE_DES_RELATIONS}`;
+    if (window.location.hash !== ancre) window.history.pushState(window.history.state, "", `${window.location.pathname}${window.location.search}${ancre}`);
+    setAppels(n => n + 1);
+    // La tabulation repart du cadre, pas du haut de la page ; le dessin prendra le focus quand il sera placé.
+    cadre.current?.focus({ preventScroll: true });
+    lancerLePlacement(0);
+  }, [lancerLePlacement]);
   // Le dessin se place dès qu'il est monté, avant de décider si son arrivée se joue.
   const replacer = useCallback(() => placement.current?.replacer(), []);
   // L'arrivée ne se joue que si le dessin est à l'écran : avec un voyage à jouer, la vue attend le premier
@@ -197,8 +261,9 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
   const [nonPublics, setNonPublics] = useState<ReadonlySet<string>>(() => new Set());
   const lecteur = useMemo<Lecteur>(() => ({ admin, nonPublics }), [admin, nonPublics]);
   const { selection, changer } = useSelection(centre, pleinEcran, lecteur);
-  // La lecture part tout de suite en plein écran, quand l'adresse porte une sélection, et à l'arrivée par « Mettre au centre ».
-  const proche = useApproche(cadre, pleinEcran || ecrireSelection(selection) !== "" || arrivee !== null);
+  // La lecture part tout de suite en plein écran, quand l'adresse porte une sélection, à l'arrivée par
+  // « Mettre au centre », et quand le lien « Voir ses relations » ou l'ancre de l'adresse y mènent.
+  const proche = useApproche(cadre, pleinEcran || ecrireSelection(selection) !== "" || arrivee !== null || appels > 0, renduParDefaut(type) === "graphe");
   const demande = useMemo(() => demandeDeLaSelection(selection), [selection]);
   const cleDeLaDemande = JSON.stringify([demande, admin]);
   const lue = trpc.relations.sousGraphe.useQuery(demande, { enabled: proche, retry: false, staleTime: 5 * 60_000, refetchOnWindowFocus: false, placeholderData: keepPreviousData });
@@ -218,14 +283,15 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
   }, [admin, spec]);
   // Lot X2b : à l'arrivée sur une fiche, le cadre du dessin reçoit le focus, une fois, sans faire défiler ;
   // pas si le lecteur a déjà repris la main.
+  // Lot X2d : de même quand le lien « Voir ses relations » y mène, à chaque appel.
   useEffect(() => {
-    if (!arrivee || !aPlacer || accueilli.current || !spec || !place) return;
+    if (!(aPlacer || appels > 0) || accueilli.current || !spec || !place) return;
     accueilli.current = true;
     if (geste.current) return;
     cadre.current?.querySelector<HTMLElement>("[data-cadre-de-la-corolle]")?.focus({ preventScroll: true });
     // L'attente et le voyage ont servi ; le centre visé reste retenu, si la fiche remonte sa section.
-    arriveeAccueillie();
-  }, [arrivee, aPlacer, spec, place]);
+    if (arrivee) arriveeAccueillie();
+  }, [arrivee, aPlacer, spec, place, appels]);
   // Les épingles changées dans le tiroir du fil suivent dans l'adresse.
   useEffect(() => ecouterLesEpingles(e => changer({ ...selection, epingles: e.epingles.map(x => ({ type: x.type, id: x.id })) })), [changer, selection]);
   const chargerLaSuite = async (cle: string, offset: number) => {
@@ -237,9 +303,34 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
   };
 
   // Une fiche masquée pour un visiteur : rien, comme les autres sections.
-  if (lue.error?.data?.code === "NOT_FOUND") return pleinEcran ? <p className="text-muted-foreground">Cet objet n'existe pas, ou n'est pas public.</p> : null;
+  const absent = lue.error?.data?.code === "NOT_FOUND";
+  // Lot X2d : sur une fiche, le cadre se déclare ; le lien « Voir ses relations » ne paraît que s'il est là.
+  useLayoutEffect(() => (pleinEcran || absent ? undefined : declarerLeCadre(`${type}:${id}`, venir)), [pleinEcran, absent, type, id, venir]);
+  // Lot X2d : pendant la lecture, le cadre garde la hauteur que prendra la corolle. Mesuré : sans cela, ce que lit
+  // un lecteur arrêté juste sous le cadre descend de toute la hauteur du dessin quand il arrive.
+  const hauteurDuDessin = selection.rendu === "graphe" && selection.profondeur === 1 && renduParDefaut(type) === "graphe" ? Math.round(geometrieDeLaCorolle(Math.max(200, Math.min(largeurDuCadre - 48, LARGEUR_DE_LA_COROLLE_DANS_LA_PAGE))).hauteur) : null;
+  // Lot X2d : quand la vue arrive, le cadre grandit. Un lecteur qui en a passé le début et en voit la fin lit ce
+  // qui suit : mesuré, ce texte descendait de plus de mille pixels, avec la liste comme avec le dessin. La page
+  // défile d'autant, d'un coup : ce qu'il lit ne bouge pas. Rien de tel quand le cadre vient d'être placé, ni sur
+  // la fiche d'un article ou d'un énoncé, qui sont hors du lot.
+  const vueMontee = !lue.error && spec !== null && pret;
+  const hauteurAvant = useRef<number | null>(null);
+  const dejaMontee = useRef(false);
+  useLayoutEffect(() => {
+    const b = cadre.current?.getBoundingClientRect();
+    if (!b) return;
+    const avant = hauteurAvant.current;
+    hauteurAvant.current = b.height;
+    if (!vueMontee || dejaMontee.current) return;
+    dejaMontee.current = true;
+    const grandi = avant === null ? 0 : b.height - avant;
+    const basAvant = b.bottom - grandi;
+    if (renduParDefaut(type) !== "graphe") return;
+    if (grandi > 0 && !placement.current && b.top < 0 && basAvant > 0 && basAvant < window.innerHeight) window.scrollBy({ top: grandi, behavior: "instant" });
+  });
+  if (absent) return pleinEcran ? <p className="text-muted-foreground">Cet objet n'existe pas, ou n'est pas public.</p> : null;
   return (
-    <section ref={cadre} id="explorer-les-relations" className="rounded-lg border bg-card p-4 md:p-6 my-6 space-y-4 scroll-mt-32" aria-labelledby="explorateur-titre" data-explorateur={`${type}:${id}`}>
+    <section ref={cadre} id={ANCRE_DES_RELATIONS} tabIndex={-1} className="rounded-lg border bg-card p-4 md:p-6 my-6 space-y-4 scroll-mt-32 outline-none" aria-labelledby="explorateur-titre" data-explorateur={`${type}:${id}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="explorateur-titre" className="text-lg font-semibold flex items-center gap-2">
@@ -258,14 +349,16 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
       </div>
       {lue.error ? (
         <p className="text-sm text-muted-foreground">Les relations ne peuvent pas être lues pour l'instant.</p>
-      ) : spec && pret ? (
-        <Vue spec={spec} selection={selection} changer={changer} lecteur={lecteur} pleinEcran={pleinEcran} attente={lue.isPlaceholderData} empreinte={lue.isPlaceholderData ? undefined : (lue.data as SpecRelations | undefined)?.empreinte} chargerLaSuite={chargerLaSuite} passage={passage} auMontageDuDessin={aPlacer ? replacer : undefined} />
+      ) : vueMontee && spec ? (
+        <Vue spec={spec} selection={selection} changer={changer} lecteur={lecteur} pleinEcran={pleinEcran} attente={lue.isPlaceholderData} empreinte={lue.isPlaceholderData ? undefined : (lue.data as SpecRelations | undefined)?.empreinte} chargerLaSuite={chargerLaSuite} passage={passage} auMontageDuDessin={replacer} />
       ) : passage && selection.rendu === "graphe" ? (
         <AttenteDeLaCorolle passage={passage} largeur={largeurDuCadre - 48} />
       ) : (
-        <p className="text-sm text-muted-foreground flex items-center gap-2">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Lecture des relations…
-        </p>
+        <div {...(hauteurDuDessin ? { style: { minHeight: hauteurDuDessin }, "data-place-du-dessin": hauteurDuDessin } : {})}>
+          <p className="text-sm text-muted-foreground flex items-center gap-2">
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Lecture des relations…
+          </p>
+        </div>
       )}
     </section>
   );

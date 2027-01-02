@@ -50,7 +50,10 @@ export function ChercherUneGraphie({ q, question }: { q: string | null; question
     changerLEnquete(e => etapes.slice(1).reduce((x, etape, i) => empiler(x, etapes[i], etape), e));
     naviguer(chemin[chemin.length - 1].adresse);
   }
-  /** Une plante s'ouvre sur son dossier ; une préparation, sur sa page. */
+  /**
+   * Une plante s'ouvre sur son dossier ; une préparation, sur sa page. Un autre centre, sur la liste : c'est elle
+   * qui montre ses noms, par lesquels on arrive (lot X2d : pour une molécule, elle s'écrit « rendu=liste »).
+   */
   const etapeVers = (r: Pick<ResultatDeRecherche, "type" | "id" | "nom" | "adresse">): ObjetDeLEnquete | null => {
     const adresse = estUnCentre(r.type) ? adresseDeLaSelection({ ...selectionParDefaut({ type: r.type, id: r.id }), rendu: r.type === "plante" ? "dossier" : "liste", question }, true) : r.adresse;
     return adresse ? { type: r.type, id: r.id, nom: r.nom, adresse } : null;
