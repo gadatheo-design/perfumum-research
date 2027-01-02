@@ -72,7 +72,7 @@ beforeAll(async () => {
       [1, DECRITE_A],
       [2, DECRITE_B],
     ])
-      await cloner(conn, "entrees_notion", { id: ID + 50 + n, bibliography_entry_id: entree, methode: "essai" });
+      await conn.query("INSERT INTO entrees_notion (id, bibliography_entry_id, methode) VALUES (?, ?, 'essai')", [ID + 50 + n, entree]);
     await cloner(conn, "raw_materials", { id: MAT_GARDE, name: "Absolue N5A", plant_id: null });
     await cloner(conn, "raw_materials", { id: MAT_ABSORBEE, name: "Absolue  n5a", plant_id: null });
   });
