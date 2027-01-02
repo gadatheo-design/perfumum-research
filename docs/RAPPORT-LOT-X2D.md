@@ -1,15 +1,12 @@
 # Lot X2d — le graphe d'abord, et un lien vers le dessin en haut de la fiche
 
-Branche `claude/lot-x2d-graphe-d-abord`, partie de `main` (`d7117cd`). Pull request en brouillon : #64.
-Aucune migration, aucune requête nouvelle, aucune écriture, aucune dépendance. Cette session n'a rien
-fusionné ni rien déployé.
+Branche `claude/lot-x2d-graphe-d-abord`, partie de `main` (`d7117cd`). Aucune migration, aucune requête
+nouvelle, aucune écriture, aucune dépendance.
 
-**À savoir avant tout : `main` porte les tests du lot sans son code.** Le premier commit de la branche,
-les tests seuls (`f7f3128`), a été fusionné dans `main` le 02.01 par la pull request #63, ouverte et
-fusionnée hors de cette session. Ces tests échouent sans le code, c'est leur rôle (règle 9) : sur `main`
-(`e644d4f`), « pnpm test » est rouge (7 tests), et le garde-fou le sera (20 tests Chromium). Le travail
-« Déployer sur Render » attend le garde-fou sur le même commit : rien ne part tant qu'il est rouge, le
-lot N5a (#62) compris. `main` redevient vert à la fusion de la #64, ou si la #63 est défaite.
+**Où en est le lot.** Ses tests sont dans `main` depuis la pull request #63, fusionnée le 02.01 avec le
+seul premier commit (`f7f3128`). Son code est dans la pull request #64, qui n'est pas fusionnée. `main`
+est en échec depuis, et le reste jusqu'à la fusion de la #64 : voir « Suite du 2 janvier », en fin de
+rapport. Cette session n'a rien fusionné dans `main`, rien déployé, rien annulé dans `main`.
 
 Deux décisions de Ted du 02.01.2027 :
 
@@ -319,6 +316,55 @@ Toutes rejouées sur l'arbre fusionné avec `main` (`b4ab7ca`), base de test MyS
   lecteur l'endroit où il était, parce que la page est courte au moment où il essaie ; c'était déjà le
   cas.
 
+Trois points relevés par Cowork à la relecture du 02.01, lus dans le code. Le code n'est pas changé.
+Les deux derniers ont été essayés dans Chromium après la relecture, sur le site construit (base de
+test, fiches 1) ; les résultats sont ci-dessous.
+
+1. **Une adresse de fiche plante ou molécule sans « rendu », gardée avant le lot, voulait dire la
+   liste ; elle rend maintenant le graphe.** C'est l'effet de la règle, et il n'y a pas de moyen de
+   reconnaître une adresse d'avant. Où de telles adresses vivent : un lien copié, un favori ; une étape
+   du fil d'enquête, qui garde l'adresse entière (`adresse`, `shared/enquete.ts`) dans `sessionStorage`,
+   donc le temps d'un onglet resté ouvert pendant la mise en ligne, et plus longtemps dans un fil
+   exporté puis réimporté. Ce qui ne bouge pas : l'étape mène à la même fiche, avec les mêmes
+   catégories, sigles et exclusions ; seule la forme change, et « Liste » est à un clic. L'empreinte
+   d'une étape ne dépend pas du rendu (le garde-fou de l'explorateur le vérifie en passant du graphe à
+   la liste) : le fil ne signalera pas à tort une donnée changée. Les adresses qui portent « rendu=… »
+   se lisent comme avant. Non essayé sur un fil réel.
+2. **Dans `useApproche`, tout défilement compte comme celui du lecteur.** Essayé : depuis la liste des
+   plantes ou des molécules, défilée de 1 600 px à la molette, puis la fiche ouverte sans recharger
+   (comme un clic sur une carte), cinq secondes sans geste.
+   - Rien dans le site ne remet la page en haut à un changement de page : la page courte de la fiche qui
+     se charge ramène seule le défilement à 0 px (1280 × 900) ou à 135 px (390 × 900), et c'est un
+     événement de défilement. Le point est donc réel : il se produit à chaque arrivée depuis une page
+     défilée.
+   - À 1280 × 900, plante et molécule, 10 essais sur 10 : aucune lecture à l'ouverture, la page en haut.
+     Avant le lot (`d7117cd`), la fiche plante lisait ses relations à l'ouverture dans ce cas (2 essais
+     sur 2, vers 325 ms).
+   - À 390 × 900, fiche molécule : la lecture part à l'ouverture dans 3 essais sur 7 (vers 340 à
+     440 ms). Dans ces trois essais la page finit défilée de 8 824 px, le cadre au-dessus de l'écran.
+     Fiche plante : aucune lecture à l'ouverture en 5 essais ; la page finit deux fois sur cinq défilée
+     de 5 300 à 5 800 px, sans que la lecture soit partie.
+   - Ce défilement n'est pas celui du lot : `window.scrollBy` (la compensation du point b) et
+     `scrollIntoView` n'ont été appelés dans aucun essai. C'est Chromium qui suit un élément pendant
+     que la fiche se charge, parce que la page n'a pas été remise en haut. Il existait avant le lot :
+     sur `d7117cd`, la fiche plante à 390 × 900 finit défilée de 4 967 px une fois sur deux, et lit
+     ses relations à l'ouverture l'autre fois. Sur la fiche molécule à 390 × 900, il n'a pas été vu
+     avant le lot (3 essais, la page vers 65 px) : le lot peut l'avoir rendu plus fréquent là, ou c'est
+     le hasard de sept essais ; je ne sais pas trancher.
+   - Ce qu'il faudrait pour fermer le point : ne compter comme défilement du lecteur que ce qui suit un
+     de ses gestes (molette, doigt, clavier, barre de défilement), comme le fait déjà la garde de
+     l'arrivée. Et, hors de ce lot : remettre la page en haut à un changement de page.
+3. **Sur une fiche qui ne peut pas défiler, la lecture attend que plus rien ne se lise dans toute
+   l'application.** Essayé avec un écran de 9 000 px de haut, où la fiche plante tient entière. Sans
+   rien retenir : la lecture part 575 ms après l'ouverture et la corolle s'affiche. Avec une lecture de
+   la fiche retenue sans fin (`figures.portrait`) : aucune lecture des relations en huit secondes, et
+   le cadre affiche « Lecture des relations… » alors que rien n'est demandé. Ce que j'en sais de plus :
+   le compte est celui de toutes les lectures du client (`useIsFetching()` sans filtre), pas de celles
+   de la fiche ; une lecture en échec finit et libère l'attente, une lecture sans réponse la retient
+   jusqu'au délai du navigateur. Le lien « Voir ses relations » lance la lecture sans attendre, et un
+   défilement aussi dès que la page en a la place. Pour fermer le point : une attente bornée (deux ou
+   trois secondes), ou ne compter que les lectures de la fiche.
+
 ## À rejouer sur une copie de la vraie base
 
 Le lot n'écrit rien. Trois lectures, pour choisir les fiches de l'essai :
@@ -359,3 +405,66 @@ et relever le temps de cette demande et l'arrivée du dessin.
 11. Une fiche d'article et une fiche d'énoncé : la liste à l'ouverture, pas de lien, comme avant.
 12. Dans le fil d'enquête, « comparer ces deux fiches » : la comparaison s'ouvre sur la liste.
 13. `/lire-une-figure` : la phrase qui dit où trouver la corolle.
+
+## Suite du 2 janvier
+
+### Ce qui s'est passé
+
+- La pull request #63 a été ouverte et fusionnée dans `main` le 02.01 à 12:45 UTC, hors de cette
+  session, alors qu'elle ne portait que le premier commit de la branche, `f7f3128` : les quatre fichiers
+  de tests, poussés en échec (règle 9). Le code du lot n'est pas dans `main`.
+- Sur `main` (`e644d4f`), relevé sur GitHub : « pnpm test » a échoué à 12:48 UTC (7 tests), le
+  garde-fou à 13:13 UTC, et « Déployer sur Render » à 13:14 UTC. Les huit autres contrôles sont verts.
+  Le site n'a donc pas été mis à jour par ce commit, et le lot N5a (#62), fusionné juste avant, n'est
+  pas en ligne non plus.
+- D'après Cowork : aucune écriture en base et aucune mise en ligne entre-temps. Ce lot n'écrit rien en
+  base ; je n'ai aucun moyen de vérifier d'ici ce qui a été lancé sur la vraie base.
+- `main` reste en échec jusqu'à la fusion de la #64, qui porte le code : les six commits de `380143e`
+  à `8d41c48`, puis ceux de cette suite.
+
+### `main` dans la branche
+
+`main` (`e644d4f`) est entré dans la branche par une fusion, `b4ab7ca` ; pas de rebasage, `f7f3128`
+garde son empreinte. Un seul conflit, dans le tableau des lots de `CLAUDE.md` : la ligne X2c de la
+branche, la ligne X2d et la ligne N5a de `main` sont gardées. Les notes des lots N5a et X2d, plus haut,
+se sont fusionnées seules. Aucun fichier venu de `main` n'est touché.
+
+L'écart entre `main` et la branche porte sur douze fichiers, tous du lot X2d :
+
+- `shared/exploration.ts`
+- `client/src/components/Explorateur.tsx`, `FilDEnquete.tsx`, `ChercherUneGraphie.tsx`,
+  `LienVersLesRelations.tsx` (nouveau)
+- `client/src/lib/arriveeSurLaFiche.ts`, `client/src/lib/versLesRelations.ts` (nouveau)
+- `client/src/pages/PlantDetail.tsx`, `MoleculeDetail.tsx`, `LireUneFigure.tsx`
+- `docs/RAPPORT-LOT-X2D.md` (nouveau), `CLAUDE.md`
+
+Les quatre fichiers de tests n'y sont plus : ils sont identiques dans `main`.
+
+### Rejoué après l'entrée de `main`
+
+Sur l'arbre fusionné (`b4ab7ca`), base de test MySQL 8 locale. Les commits suivants ne touchent que ce
+rapport et `CLAUDE.md`.
+
+| Contrôle | Résultat |
+|---|---|
+| `pnpm check` | vert |
+| `pnpm test` | 233 fichiers, 3 103 tests verts, 1 ignoré |
+| `pnpm build:standalone` | vert |
+| `pnpm test:standalone` | 13 fichiers, 292 tests verts (174 dans le garde-fou du site, 35 dans celui de la corolle, 15 dans celui de l'explorateur, 14 dans celui du lot D2a, qui en gagne 2 avec le lot N5a) |
+| `pnpm test:smoke` | 17 fichiers, 161 tests verts |
+
+Aucun contrôle n'a échoué après l'entrée de `main` : rien n'a été corrigé dans le code.
+
+### La relecture de Cowork
+
+Lu à la tête `8d41c48` : `shared/exploration.ts`, `FilDEnquete.tsx`, `ChercherUneGraphie.tsx`, tout
+l'écart d'`Explorateur.tsx`, `LienVersLesRelations.tsx`, `versLesRelations.ts`, `arriveeSurLaFiche.ts`,
+l'en-tête de `PlantDetail.tsx` et de `MoleculeDetail.tsx`, `CLAUDE.md`, le rapport. Rien à corriger avant
+la fusion.
+
+Non lu : les tests (leurs titres seulement), la phrase ajoutée à « Lire une figure », la vue et la
+corolle (`auMontageDuDessin` leur est maintenant toujours passé).
+
+Trois points lus dans le code et non essayés à la relecture : ils sont dans « Ce qui reste ouvert »,
+avec ce que l'essai fait ensuite en dit. Le deuxième est réel.
+
