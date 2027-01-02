@@ -186,6 +186,10 @@ export default function LireUneFigure() {
           La corolle : le graphe d'une plante ou d'une molécule
         </h2>
         <p className="text-sm">{REGLE_DE_LA_COROLLE}</p>
+        {/* Lot X2d : où trouver ce dessin. */}
+        <p className="text-sm text-muted-foreground" data-ou-trouver-la-corolle>
+          Sur la fiche d'une plante ou d'une molécule, « Explorer les relations » s'ouvre sur ce dessin ; le lien « Voir ses relations », en haut de la fiche, y mène. La liste, la frise et les autres formes restent à un clic, et l'adresse de la page garde celle que vous choisissez.
+        </p>
         <div ref={zoneDeLaCorolle} className="w-full max-w-[820px] space-y-3">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Dessin svg={vignetteDeLaCorolle} /> la vignette : une part teintée par catégorie, sans marque.
