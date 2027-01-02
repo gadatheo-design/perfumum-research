@@ -2,13 +2,15 @@
 
 Branche `claude/lot-x2b-corolle`, partie de `main` (`eabaa6c`, lot X2 fusionné). Pull request en brouillon « Lot X2b — trois retouches de la corolle ». Aucune migration, aucune requête, aucune dépendance, aucune écriture. Rien n'est fusionné ni déployé.
 
+**Depuis.** La pull request #59 a été fusionnée dans `main` le 01.01 (`0ce038d`). La section « Suite du 2 janvier », plus bas, dit ce qui a changé ensuite sur la branche `claude/lot-x2c-le-dessin-en-haut` : à l'arrivée, c'est le dessin qui vient en haut de l'écran, pas le cadre de l'explorateur. Le reste de ce rapport décrit le lot tel qu'il a été fusionné.
+
 ## En bref
 
 1. **Un liseré autour des marques pleines.** Une marque pleine porte un trait de la couleur du fond, peint sous le plein : deux marques qui se recouvrent restent deux marques. Aucune place ne bouge.
 2. **La pastille dit le même nom que la marge.** D'un énoncé « sujet — objet », l'objet ; « … » quand le nom commence par celui du centre.
 3. **Depuis une fiche, « Mettre au centre » mène à l'explorateur de la fiche suivante.** Son cadre vient en haut de l'écran, le dessin prend le focus, l'attente et l'arrivée se jouent ; mouvement éteint, la page se place au même endroit.
 
-**À regarder à l'essai, avant tout le reste.** Le cadre de l'explorateur vient en haut de l'écran, comme demandé. Mais le dessin commence plus bas dans ce cadre, sous la question, les rendus, les catégories et les réglages. Mesuré dans Chromium, à l'arrivée sur une fiche molécule d'essai :
+**À regarder à l'essai, avant tout le reste** (état du 1er janvier ; corrigé depuis, voir « Suite du 2 janvier »). Le cadre de l'explorateur vient en haut de l'écran, comme demandé. Mais le dessin commence plus bas dans ce cadre, sous la question, les rendus, les catégories et les réglages. Mesuré dans Chromium, à l'arrivée sur une fiche molécule d'essai :
 
 | Écran | Haut du cadre | Haut du dessin | Ce qui se voit du dessin |
 |---|---|---|---|
@@ -120,8 +122,113 @@ Base de test : MySQL 8 jetable, `pnpm test:db:load`, données synthétiques. Auc
 7. **La vue attend le placement** quand un voyage est à jouer (deux images), pour que le lecteur de transitions voie le dessin là où il sera. Sans voyage, rien n'attend.
 8. **Le focus n'est pas pris à un lecteur qui a repris la main** entre l'arrivée et l'affichage du dessin.
 9. **Un centre dessiné en anneaux** (si « Mettre au centre » y mène) est placé de même, sans focus : les anneaux n'ont pas de cadre qui le reçoive.
-10. **Le dessin n'est pas en haut de l'écran**, le cadre de l'explorateur y est : le point dit en tête de ce rapport. La demande nomme le cadre de l'explorateur ; je l'ai suivie. Sur un téléphone, « mène au dessin » n'est donc vrai qu'à moitié.
+10. **Le dessin n'était pas en haut de l'écran**, le cadre de l'explorateur y était. La demande nommait le cadre de l'explorateur ; je l'avais suivie, et sur un téléphone « mène au dessin » n'était vrai qu'à moitié. **Mis à jour le 2 janvier :** Ted a tranché, la demande se trompait de cadre. C'est maintenant le cadre du dessin qui vient en haut de l'écran : 128 px sur un écran de 1280 × 900, 120 px sur un téléphone, le dessin entier dans l'écran aux deux tailles, et l'arrivée se joue sur un téléphone aussi. Détail et mesures : « Suite du 2 janvier ».
 11. **Deux tests ajoutés avec le code**, et non avant : le cas du téléphone, et la mesure du bas de l'en-tête (le cadre arrive sous tout ce qui reste collé en haut de l'écran). Ils sont nés des mesures faites en écrivant le code.
+
+## Suite du 2 janvier : c'est le dessin qui vient en haut de l'écran
+
+Branche `claude/lot-x2c-le-dessin-en-haut`, partie de `main` (`0ce038d`, lot X2b fusionné). Pull request en brouillon « Lot X2c — le dessin en haut de l'écran (suite du lot X2b) ». Aucune migration, aucune requête, aucune dépendance, aucune écriture. Aucun fichier de recherche n'est touché. Rien n'est fusionné.
+
+Le liseré et la pastille ne changent pas. Seule l'arrivée sur une fiche change.
+
+### Ce qui change
+
+Quand on arrive sur une fiche par « Mettre au centre », ce qui vient en haut de l'écran, sous l'en-tête et la barre du fil d'Ariane, est le cadre du dessin (`[data-cadre-de-la-corolle]`).
+
+1. **Pendant la lecture.** Mouvement allumé, le dessin d'attente tient la place du dessin : c'est lui qui vient en haut de l'écran, et la garde le suit. Mouvement éteint, rien n'est dessiné : le cadre de l'explorateur, comme avant.
+2. **Quand la lecture arrive.** La vue se monte avec ce qu'elle a au-dessus du dessin. Le cadre du dessin vient alors en haut de l'écran, d'un coup ; le reste passe au-dessus, à portée d'un défilement.
+3. **Le voyage ne part qu'ensuite.** Le dessin se place lui-même quand il est monté, avant que le lecteur de transitions ne décide si l'arrivée se joue (`auMontage`, `CorolleAnimee.tsx`).
+4. **La garde repart de ce placement** pour deux secondes et demie, et s'arrête au premier geste.
+5. **Le focus** va au cadre du dessin, sans défilement.
+6. **Mouvement éteint** : le cadre du dessin au même endroit ; ni attente, ni voyage.
+7. **Un centre dessiné en anneaux** : le cadre de sa figure (`[data-cadre-des-anneaux]`) vient en haut de l'écran de la même façon, sans focus.
+
+La marge suit ce qui est placé : le cadre du dessin, celui des anneaux et le dessin d'attente portent `scroll-mt-32`, comme le cadre de l'explorateur. Un lien direct, le retour et l'avance du navigateur, « Ouvrir la fiche » et le plein écran ne changent pas : leurs tests passent sans qu'un nombre y soit changé.
+
+### Les mesures, aux deux tailles d'écran
+
+Mesuré dans Chromium, à l'arrivée sur une fiche molécule d'essai, la page posée. Les valeurs sont les mêmes mouvement allumé et mouvement éteint.
+
+| | 1280 × 900 | 390 × 900 (téléphone) |
+|---|---|---|
+| Bas de ce qui reste collé en haut (en-tête, fil d'Ariane) | 101 px | 113 px |
+| Haut du cadre du dessin, au lot X2b | 672 px | 1 556 px (sous l'écran) |
+| **Haut du cadre du dessin, maintenant** | **128 px** | **120 px** |
+| Bas du cadre du dessin | 861 px | 753 px |
+| Le cœur du dessin (`g[data-centre]`) | de 378 à 478 px | de 239 à 303 px |
+| Le disque | de 154 à 701 px | de 146 à 397 px |
+| Haut de ce qui reste collé en bas | rien (900 px) | 839 px (la barre du bas) |
+| Haut du cadre de l'explorateur | −417 px | −1 316 px |
+| Pendant le voyage, le cadre du dessin | à 128 px, à 1 px près | à 120 px, à 1 px près |
+
+Un centre en anneaux (un énoncé, à 1280 × 900) : le cadre de sa figure à 128 px.
+
+Aux deux tailles, le dessin tient entier dans l'écran, pied compris. Sur un téléphone, l'attente puis le voyage se jouent : ils ne se jouaient pas au lot X2b.
+
+### Commit par commit
+
+| Commit | Contenu |
+|---|---|
+| `607e59a` Les tests du dessin en haut de l'écran, d'abord | `server/corolle-garde-fou.test.ts`. Poussé en échec : 6 tests sur 8. Les deux qui passent gardent ce qui ne doit pas changer (le geste du lecteur ; le lien direct et « Ouvrir la fiche »). |
+| `9d8da21` C'est le dessin qui vient en haut de l'écran | `client/src/lib/arriveeSurLaFiche.ts` : la cible (`cibleDeLArrivee`), `replacer`, la garde qui repart. `CorolleAnimee.tsx` : `auMontage`. `Explorateur.tsx`, `GrapheEnCorolle.tsx` : le passage de l'un à l'autre, le cadre des anneaux, les marges. |
+| Le rapport | Cette section, le point 10 mis à jour ; `CLAUDE.md` : la note de la corolle et le tableau des lots. |
+
+### Les tests
+
+`server/corolle-garde-fou.test.ts` passe de 13 à 17 tests. Dans Chromium, depuis une fiche :
+
+- à 1280 × 900 et à 390 × 900, mouvement allumé puis éteint (quatre tests) : le haut du cadre du dessin sous ce qui reste collé en haut et dans le premier tiers de l'écran ; rien ne couvre son bord ; le dessin entier dans l'écran ; le cœur à l'écran ; à 390 × 900, le disque entier, au-dessus de la barre du bas ;
+- mouvement allumé : l'attente a été dessinée, puis les marques ont voyagé, le cadre du dessin déjà à sa place à chaque image relevée (2 px de tolérance, 1 px mesuré) ;
+- mouvement éteint : le haut du cadre du dessin est le même, à un pixel près ; ni attente, ni voyage ;
+- la lecture retardée de trois secondes, mouvement allumé puis éteint : le cadre du dessin est placé quand elle arrive, après la fin de la première garde ; mouvement allumé, le dessin d'attente est resté à la place du dessin plus de trente images ;
+- un geste avant l'arrivée de la lecture (un cran de molette) : le dessin se monte là où la page est, rien ne le ramène, il ne prend pas le focus ;
+- un centre en anneaux : le cadre de sa figure à la même place que celui de la corolle, à découvert, sans focus.
+
+### Les vérifications
+
+| Vérification | Résultat |
+|---|---|
+| `server/corolle-garde-fou.test.ts -t "lot X2b"`, sur le code de `main` | 6 échecs sur 8, attendus : le dessin à 672 px et à 1 556 px ; le cadre des anneaux absent |
+| `pnpm check` | sans erreur |
+| `pnpm test` | 231 fichiers, 3 092 réussis, 1 ignoré |
+| `pnpm build:standalone` | sans erreur |
+| `server/corolle-garde-fou.test.ts` (Chromium, base de test) | 17 réussis, trois fois de suite ; les huit tests de l'arrivée, deux fois de plus |
+| `pnpm test:standalone`, en entier | 13 fichiers, 272 réussis (268 au lot X2b) |
+
+Base de test : MySQL 8 jetable, données synthétiques. Aucune base réelle.
+
+### Ce qui n'est pas vérifié
+
+- **Un vrai téléphone, Safari, Firefox, un lecteur d'écran** : comme au lot X2b. Le téléphone est Chromium à 390 px, tactile.
+- **Une lecture qui arrive après huit secondes** (voir ci-dessous) : non simulée.
+- **Un fil d'Ariane sur trois lignes** recouvrirait le haut du dessin : la marge est fixe (8 rem).
+- **Ce que le lecteur voit image par image** : le test lit la place du cadre au moment où une marque bouge, pas une capture de chaque image.
+
+### Ce qui s'écarte de la demande, et pourquoi
+
+1. **Huit secondes au plus.** La garde repart de chaque placement, mais passé huit secondes depuis l'arrivée plus rien ne se place : c'est l'âge d'un passage, celui que la mémoire du geste a déjà. Une lecture qui tarderait davantage laisse le lecteur où il est.
+2. **Le dessin se place à chaque montage, pas une seule fois.** Le test du téléphone l'a montré : la corolle est d'abord dessinée à la largeur par défaut (720 px), puis refaite à la largeur mesurée ; sur un écran étroit, ses boutons de catégorie apparaissent alors au-dessus d'elle et la poussaient de 55 px pendant une image du voyage. Replacé à chaque montage, le cadre ne quitte plus sa place. Sans effet après un geste ou passé huit secondes.
+3. **« L'attente est vue à l'écran » n'est affirmé à sa place que dans le test de la lecture retardée.** Sur la base de test, la lecture arrive en moins de deux images : l'attente est dessinée (les tests le comptent), mais trop peu de temps pour relever sa place.
+4. **Les tests retardés tournent sans le service worker du site** : une route interceptée ne voit pas une demande qu'il sert. Le site dit alors que son enregistrement échoue ; ces deux tests écartent cette erreur-là, et aucune autre.
+5. **Les titres des tests gardent « lot X2b »**, pour que `-t "lot X2b"` les joue tous.
+6. **Un centre en anneaux, mouvement allumé** : en attendant la lecture, c'est le dessin d'attente de la corolle qui est montré, comme depuis le lot X2 ; les anneaux le remplacent. Non changé.
+7. **Un autre rendu que « Graphe » à l'arrivée** : le cadre de l'explorateur vient en haut de l'écran, comme au lot X2b. « Mettre au centre » depuis la corolle garde le rendu « Graphe » ; le cas ne se présente que si le type du centre ne l'a pas.
+8. **Au-dessus du dessin.** Le champ « Chercher dans la figure » et le bouton « Mouvement » arrivent sous la barre du fil d'Ariane : on en voit le bas. Pour changer de rendu ou de catégories, il faut remonter.
+
+### Relevé sans faire
+
+- `useLargeur` (`client/src/components/DessinSvg.tsx`) part de 720 px avant de mesurer : sur un écran étroit, tout dessin est fait deux fois, et le lecteur de transitions décide de l'arrivée sur le premier.
+- Un commit de tests (`39f8bf4`, « 3 bis ») a été poussé sur `claude/lot-x2b-corolle` après la fusion de la #59. Il n'est pas dans `main` ; ses tests sont repris ici. Cette branche peut être supprimée.
+
+### Le chemin d'essai, pour cette suite
+
+1. Sur une fiche plante, rendu « Graphe », garder une molécule, « Mettre au centre » : le dessin de la molécule arrive sous le fil d'Ariane, entier dans l'écran ; le point de l'ancien centre attend, puis rejoint sa place.
+2. Le même geste sur un téléphone : le disque entier se voit, au-dessus de la barre du bas, et l'arrivée se joue.
+3. Mouvement éteint, aux deux tailles : le dessin au même endroit, d'un coup.
+4. Sur une connexion lente : l'attente (ou « Lecture des relations… ») tient la place, puis le dessin la prend.
+5. Faire défiler avant que le dessin n'arrive : rien ne ramène la page.
+6. Garder un énoncé, « Mettre au centre » : les anneaux de l'énoncé arrivent à la même place.
+7. Dire si ce qui est passé au-dessus de l'écran (rendus, catégories, recherche, bouton « Mouvement ») manque à l'arrivée.
 
 ## Hors du lot, relevé sans faire
 
