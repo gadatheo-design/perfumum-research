@@ -108,8 +108,8 @@ Pour revenir en arrière : chaque ligne est entière dans `archive_valeurs`, ori
 | `2a2f3d6` B | `n5-retraits.mjs` et `n5-commun.mjs` (pli, bornes, archive par identifiants, ligne finale) | `nettoyage-n5a-retraits` : 11 tests ; essai en ligne de commande sur la base de test |
 | `9c626f6` C à E | `n5-fusions.mjs`, `n5-preparations.mjs`, `n5-especes-enonces.mjs` | `nettoyage-n5a-fusions` (6), `-preparations` (5), `-especes` (5) ; essais en ligne de commande |
 | `a16be61` F | `pnpm tables-lues` écrit aussi `deploy/nettoyage/n5/n5-tables-non-lues.tsv` ; `n5-tables-non-lues.mjs` le lit dans l'image ; `docs/donnees/tables-lues-par-main.tsv` refait (les scripts du lot y entrent) | `lot-n5a-tables-non-lues` (4), `nettoyage-carte` (9) |
-
-Le dernier commit porte ce rapport et `CLAUDE.md`.
+| `b7b98a5`, `d2fe5b9` | Ce rapport ; `CLAUDE.md` (une ligne, et celle du lot) | — |
+| `0ee63ca` B7 décidée | Décision de Ted du 02.01.2027 : `couples-famille` entre dans les étapes (étape 5), garde son nom en toutes lettres ; « B7 sur le site » ; la requête des plantes qui n'auront plus de couple | `nettoyage-n5a-retraits` : 11 tests ; le site avant et après, dans Chromium, sur des fiches inventées puis retirées (aucune ne reste) ; la requête, sur la base de test, dans une transaction annulée |
 
 ## A — la file de lecture
 
