@@ -150,9 +150,12 @@ function useSelection(centre: Selection["centre"], pleinEcran: boolean, lecteur:
  * si la page ne lit plus rien : elle a alors sa hauteur. Ce second cas se vérifie deux images plus tard,
  * sur la place réelle du cadre : la réponse qui fait grandir la page est aussi celle qui finit ses lectures,
  * et l'observateur ne l'a pas encore dit.
+ *
+ * `verifier` : vrai pour une fiche plante ou molécule. Les fiches d'un article et d'un énoncé sont hors du
+ * lot : elles gardent la règle d'avant, l'approche seule.
  */
 const MARGE_D_APPROCHE = 300;
-function useApproche(ref: React.RefObject<HTMLElement | null>, deja: boolean): boolean {
+function useApproche(ref: React.RefObject<HTMLElement | null>, deja: boolean, verifier: boolean): boolean {
   const [vu, setVu] = useState(deja);
   const [pres, setPres] = useState(false);
   const [defile, setDefile] = useState(false);
@@ -172,7 +175,7 @@ function useApproche(ref: React.RefObject<HTMLElement | null>, deja: boolean): b
   }, [vu, defile]);
   useEffect(() => {
     if (vu || !pres) return;
-    if (defile) return setVu(true);
+    if (defile || !verifier) return setVu(true);
     if (lectures > 0) return;
     let image = requestAnimationFrame(() => {
       image = requestAnimationFrame(() => {
@@ -181,7 +184,7 @@ function useApproche(ref: React.RefObject<HTMLElement | null>, deja: boolean): b
       });
     });
     return () => cancelAnimationFrame(image);
-  }, [vu, pres, defile, lectures, client, ref]);
+  }, [vu, pres, defile, verifier, lectures, client, ref]);
   return vu || deja;
 }
 
@@ -260,7 +263,7 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
   const { selection, changer } = useSelection(centre, pleinEcran, lecteur);
   // La lecture part tout de suite en plein écran, quand l'adresse porte une sélection, à l'arrivée par
   // « Mettre au centre », et quand le lien « Voir ses relations » ou l'ancre de l'adresse y mènent.
-  const proche = useApproche(cadre, pleinEcran || ecrireSelection(selection) !== "" || arrivee !== null || appels > 0);
+  const proche = useApproche(cadre, pleinEcran || ecrireSelection(selection) !== "" || arrivee !== null || appels > 0, renduParDefaut(type) === "graphe");
   const demande = useMemo(() => demandeDeLaSelection(selection), [selection]);
   const cleDeLaDemande = JSON.stringify([demande, admin]);
   const lue = trpc.relations.sousGraphe.useQuery(demande, { enabled: proche, retry: false, staleTime: 5 * 60_000, refetchOnWindowFocus: false, placeholderData: keepPreviousData });
@@ -308,7 +311,8 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
   const hauteurDuDessin = selection.rendu === "graphe" && selection.profondeur === 1 && renduParDefaut(type) === "graphe" ? Math.round(geometrieDeLaCorolle(Math.max(200, Math.min(largeurDuCadre - 48, LARGEUR_DE_LA_COROLLE_DANS_LA_PAGE))).hauteur) : null;
   // Lot X2d : quand la vue arrive, le cadre grandit. Un lecteur qui en a passé le début et en voit la fin lit ce
   // qui suit : mesuré, ce texte descendait de plus de mille pixels, avec la liste comme avec le dessin. La page
-  // défile d'autant, d'un coup : ce qu'il lit ne bouge pas. Rien de tel quand le cadre vient d'être placé.
+  // défile d'autant, d'un coup : ce qu'il lit ne bouge pas. Rien de tel quand le cadre vient d'être placé, ni sur
+  // la fiche d'un article ou d'un énoncé, qui sont hors du lot.
   const vueMontee = !lue.error && spec !== null && pret;
   const hauteurAvant = useRef<number | null>(null);
   const dejaMontee = useRef(false);
@@ -321,6 +325,7 @@ function Section({ type, id, pleinEcran }: { type: TypeDeCentre; id: number; ple
     dejaMontee.current = true;
     const grandi = avant === null ? 0 : b.height - avant;
     const basAvant = b.bottom - grandi;
+    if (renduParDefaut(type) !== "graphe") return;
     if (grandi > 0 && !placement.current && b.top < 0 && basAvant > 0 && basAvant < window.innerHeight) window.scrollBy({ top: grandi, behavior: "instant" });
   });
   if (absent) return pleinEcran ? <p className="text-muted-foreground">Cet objet n'existe pas, ou n'est pas public.</p> : null;
