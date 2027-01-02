@@ -266,6 +266,9 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       await vue(page).locator("[data-mouvement-bouton]").click();
       await expect.poll(() => vue(page).getAttribute("data-mouvement")).toBe("0");
       await page.reload({ waitUntil: "domcontentloaded" });
+      // Lot X2d : « rendu=graphe » est la valeur par défaut d'une plante ; la lecture attend que le cadre approche.
+      await section(page).waitFor({ timeout: 20_000 });
+      await section(page).scrollIntoViewIfNeeded();
       await corolle(page).locator("svg.corolle").waitFor({ timeout: 20_000 });
       expect(await vue(page).getAttribute("data-mouvement")).toBe("0");
       expect(await vue(page).locator("[data-mouvement-bouton]").getAttribute("aria-pressed")).toBe("false");
@@ -835,8 +838,10 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
     const erreurs = erreursDe(page);
     try {
       await relever(page);
-      // L'adresse qu'écrit « Mettre au centre » : la fiche, avec le rendu « Graphe ».
-      await page.goto(`${site!.baseUrl}/molecules/${MOLECULES[1]}?rendu=graphe`, { waitUntil: "domcontentloaded" });
+      // L'adresse qu'écrit « Mettre au centre » : la fiche, et la fiche d'où l'on vient. Depuis le lot X2d, le rendu
+      // « Graphe » ne s'y écrit plus (c'est celui d'une molécule) ; l'adresse porte encore une sélection, la fiche
+      // d'où l'on vient : la lecture part à l'ouverture, comme avant.
+      await page.goto(`${site!.baseUrl}/molecules/${MOLECULES[1]}?fiche=plante:${PLANTE}`, { waitUntil: "domcontentloaded" });
       await page.locator(`[data-corolle="${MOLECULE_AU_CENTRE}"] svg.corolle`).waitFor({ state: "attached", timeout: 20_000 });
       await page.waitForTimeout(800);
       const direct = (await placeDuCadre(page))!;
@@ -867,6 +872,328 @@ describe("lot X2 : la corolle sur une fiche plante", () => {
       await c.close();
     }
   }, 120_000);
+
+  // ——— Lot X2d : une fiche plante ou molécule s'ouvre sur le dessin, et un lien y mène depuis le haut de la fiche ———
+
+  const lectures = (page: Page) => {
+    const vues: string[] = [];
+    page.on("request", r => /relations\.sousGraphe/.test(r.url()) && vues.push(r.url()));
+    return vues;
+  };
+  const lien = (page: Page) => page.locator("[data-voir-ses-relations]");
+  const ANCRE = "#explorer-les-relations";
+  /** La page, tant que le lecteur n'a rien fait : en haut, rien n'a le focus. */
+  const auRepos = (page: Page) => page.evaluate(() => ({ defile: Math.round(window.scrollY), focus: document.activeElement === document.body || document.activeElement === null }));
+
+  for (const [nom, adresse, centre, marques] of [
+    ["une fiche plante", `/plantes/${PLANTE}`, `plante:${PLANTE}`, 6],
+    ["une fiche molécule", `/molecules/${MOLECULES[1]}`, `molécule:${MOLECULES[1]}`, 1],
+  ] as const)
+    for (const largeur of [1280, 390])
+      it(`lot X2d : ${nom}, ouverte sans requête à ${largeur} px, montre la corolle quand on approche du cadre ; aucune lecture ne part avant, rien ne prend le focus`, async () => {
+        const c = await contexte({ largeur, tactile: largeur < 600, sansServiceWorker: true });
+        const page = await c.newPage();
+        const erreurs = erreursDe(page);
+        const vues = lectures(page);
+        try {
+          await page.goto(`${site!.baseUrl}${adresse}`, { waitUntil: "domcontentloaded" });
+          await page.locator(`[data-explorateur="${centre}"]`).waitFor({ state: "attached", timeout: 20_000 });
+          // La fiche finit de se charger : le cadre est loin sous l'écran, et la lecture des relations attend.
+          await page.waitForTimeout(2500);
+          expect(vues).toEqual([]);
+          expect(await auRepos(page)).toEqual({ defile: 0, focus: true });
+          expect(await page.locator("[data-explorateur] svg.corolle").count()).toBe(0);
+          // Le lecteur approche du cadre : la lecture part, et c'est la corolle qui vient, sans « rendu » dans l'adresse.
+          await section(page).scrollIntoViewIfNeeded();
+          await page.locator(`[data-corolle="${centre}"] svg.corolle`).waitFor({ timeout: 20_000 });
+          await expect.poll(() => corolle(page).locator("g[data-marque]").count()).toBe(marques);
+          expect(vues.length).toBe(1);
+          expect(new URL(page.url()).search).toBe("");
+          expect(await section(page).locator('[data-rendu="graphe"]').getAttribute("aria-pressed")).toBe("true");
+          expect(await section(page).locator('[data-rendu="liste"]').getAttribute("aria-pressed")).toBe("false");
+          // « Liste » reste le premier bouton, et la tabulation passe par les rendus avant le dessin.
+          expect(await section(page).locator("[data-rendu]").first().getAttribute("data-rendu")).toBe("liste");
+          expect(
+            await section(page).evaluate(el => {
+              const rendus = Array.from(el.querySelectorAll("[data-rendu]"));
+              const dessin = el.querySelector("[data-cadre-de-la-corolle]")!;
+              return rendus.every(r => !!(r.compareDocumentPosition(dessin) & Node.DOCUMENT_POSITION_FOLLOWING)) && (dessin as HTMLElement).tabIndex === 0;
+            })
+          ).toBe(true);
+          // Le dessin est monté sans que rien ne prenne le focus, et sans voyage.
+          expect((await placeDuCadre(page))!.focusSurLeDessin).toBe(false);
+          expect(await page.locator("[data-attente-de-la-corolle]").count()).toBe(0);
+          expect(horsServiceWorker(erreurs)).toEqual([]);
+        } finally {
+          await c.close();
+        }
+      }, 120_000);
+
+  it("lot X2d : un clic sur « Liste » s'écrit dans l'adresse ; après un rechargement, la liste ; « Graphe » ne s'écrit plus", async () => {
+    const c = await contexte();
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await page.goto(`${site!.baseUrl}/plantes/${PLANTE}`, { waitUntil: "domcontentloaded" });
+      await section(page).waitFor({ timeout: 20_000 });
+      await section(page).scrollIntoViewIfNeeded();
+      await corolle(page).locator("svg.corolle").waitFor({ timeout: 20_000 });
+      await section(page).locator('[data-rendu="liste"]').click();
+      await section(page).locator("[data-categorie]").first().waitFor({ timeout: 20_000 });
+      expect(new URL(page.url()).searchParams.get("rendu")).toBe("liste");
+      expect(await section(page).locator("svg.corolle").count()).toBe(0);
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await section(page).waitFor({ timeout: 20_000 });
+      await section(page).scrollIntoViewIfNeeded();
+      await section(page).locator("[data-categorie]").first().waitFor({ timeout: 20_000 });
+      expect(await section(page).locator('[data-rendu="liste"]').getAttribute("aria-pressed")).toBe("true");
+      expect(await section(page).locator("svg.corolle").count()).toBe(0);
+      // Retour au graphe : la valeur par défaut d'une plante ne s'écrit pas.
+      await section(page).locator('[data-rendu="graphe"]').click();
+      await corolle(page).locator("svg.corolle").waitFor({ timeout: 20_000 });
+      expect(new URL(page.url()).search).toBe("");
+      // Une adresse d'avant le lot, qui porte « rendu=graphe », se lit comme avant.
+      await ouvrir(page, `/plantes/${PLANTE}?rendu=graphe`);
+      expect(await corolle(page).locator("g[data-marque]").count()).toBe(6);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 120_000);
+
+  it("lot X2d : une fiche article s'ouvre sur la liste, comme avant, et n'a pas le lien « Voir ses relations »", async () => {
+    const c = await contexte();
+    const page = await c.newPage();
+    const erreurs = erreursDe(page);
+    try {
+      await page.goto(`${site!.baseUrl}/articles/${FICHES[0]}`, { waitUntil: "domcontentloaded" });
+      await section(page).waitFor({ timeout: 20_000 });
+      await section(page).scrollIntoViewIfNeeded();
+      await section(page).locator("[data-categorie]").first().waitFor({ timeout: 20_000 });
+      expect(await section(page).locator('[data-rendu="liste"]').getAttribute("aria-pressed")).toBe("true");
+      expect(await section(page).locator('[data-dessin="explorateur-graphe"]').count()).toBe(0);
+      expect(new URL(page.url()).search).toBe("");
+      expect(await lien(page).count()).toBe(0);
+      expect(erreurs).toEqual([]);
+    } finally {
+      await c.close();
+    }
+  }, 120_000);
+
+  /** Là où l'arrivée par « Mettre au centre » place le haut du cadre du dessin, à cette largeur (lot X2c). */
+  const reperes = new Map<number, number>();
+  async function repereDeLArrivee(largeur: number): Promise<number> {
+    const connu = reperes.get(largeur);
+    if (connu !== undefined) return connu;
+    const c = await contexte({ largeur, tactile: largeur < 600 });
+    try {
+      const page = await c.newPage();
+      await mettreAuCentreDepuisLaFiche(page, true, largeur < 600);
+      const haut = (await cadrePose(page)).dessin!.haut;
+      reperes.set(largeur, haut);
+      return haut;
+    } finally {
+      await c.close();
+    }
+  }
+  /** Le lien est à l'écran, la page en haut : il se voit sans défiler. */
+  async function leLienEstALEcran(page: Page, centre: string) {
+    await lien(page).waitFor({ timeout: 20_000 });
+    // La fiche finit de se charger.
+    await page.waitForTimeout(1500);
+    expect(await lien(page).count()).toBe(1);
+    expect(await lien(page).getAttribute("href")).toBe(ANCRE);
+    expect(await lien(page).getAttribute("data-voir-ses-relations")).toBe(centre);
+    expect((await lien(page).textContent())!.trim()).toBe("Voir ses relations");
+    expect(await lien(page).locator("svg").count()).toBe(1);
+    const place = await lien(page).evaluate(el => {
+      const b = el.getBoundingClientRect();
+      const dessus = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+      return { haut: b.top, bas: b.bottom, gauche: b.left, droite: b.right, ecran: window.innerHeight, large: window.innerWidth, defile: window.scrollY, aDecouvert: !!dessus && el.contains(dessus) };
+    });
+    expect(place.defile).toBe(0);
+    expect(place.haut).toBeGreaterThanOrEqual(0);
+    // Sur un téléphone, au-dessus de la barre du bas.
+    expect(place.bas).toBeLessThanOrEqual(place.ecran);
+    expect(place.gauche).toBeGreaterThanOrEqual(0);
+    expect(place.droite).toBeLessThanOrEqual(place.large);
+    expect(place.aDecouvert).toBe(true);
+  }
+  /**
+   * Le lecteur remonte en haut de la page : un cran de molette d'abord, qui arrête la garde (un défilement seul
+   * ne dit pas que le lecteur a repris la main), puis le haut, d'un coup (sur un téléphone, Chromium s'arrête à
+   * un ou deux pixels du haut).
+   */
+  async function remonter(page: Page) {
+    await page.mouse.move(200, 500);
+    await page.mouse.wheel(0, -40);
+    await page.waitForTimeout(150);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeLessThanOrEqual(4);
+  }
+  /**
+   * Le dessin est là où l'arrivée par « Mettre au centre » le place : le haut de son cadre au repère, à un pixel
+   * près, sous l'en-tête et à découvert ; son cœur à l'écran ; sur un téléphone, le disque entier aussi.
+   * (Le cadre du dessin d'une plante dépasse l'écran de quelques pixels à 1280 × 900 : ses noms de marge.)
+   */
+  function leDessinEstAuRepere(place: NonNullable<Awaited<ReturnType<typeof placeDuCadre>>>, repere: number, disqueEntier: boolean) {
+    expect(place.dessin).not.toBeNull();
+    expect(Math.abs(place.dessin!.haut - repere)).toBeLessThanOrEqual(1);
+    expect(place.dessin!.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
+    expect(place.dessin!.haut).toBeLessThan(place.ecran / 3);
+    expect(place.dessin!.aDecouvert).toBe(true);
+    expect(place.haut).toBeLessThan(0);
+    expect(place.coeur).not.toBeNull();
+    expect(place.coeur!.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
+    expect(place.coeur!.bas).toBeLessThanOrEqual(place.hautDuBas);
+    if (disqueEntier) {
+      expect(place.disque!.haut).toBeGreaterThanOrEqual(place.basDeLEnTete);
+      expect(place.disque!.bas).toBeLessThanOrEqual(place.hautDuBas);
+    }
+  }
+
+  for (const [nom, adresse, centre] of [
+    ["une fiche plante", `/plantes/${PLANTE}`, `plante:${PLANTE}`],
+    ["une fiche molécule", `/molecules/${MOLECULES[1]}`, `molécule:${MOLECULES[1]}`],
+  ] as const)
+    for (const largeur of [1280, 390]) {
+      const tactile = largeur < 600;
+      it(`lot X2d : « Voir ses relations », sur ${nom} à ${largeur} × 900 : le lien se voit sans défiler ; au clic, le dessin vient là où « Mettre au centre » le place, mouvement allumé puis éteint, sans voyage`, async () => {
+        const repere = await repereDeLArrivee(largeur);
+        const c = await contexte({ largeur, tactile, sansServiceWorker: true });
+        const page = await c.newPage();
+        const erreurs = erreursDe(page);
+        const vues = lectures(page);
+        try {
+          await relever(page);
+          await page.goto(`${site!.baseUrl}${adresse}`, { waitUntil: "domcontentloaded" });
+          await leLienEstALEcran(page, centre);
+          expect(vues).toEqual([]);
+          // Le clic : la lecture part, l'adresse garde le « # », et le dessin vient en haut de l'écran.
+          if (tactile) await lien(page).tap();
+          else await lien(page).click();
+          await page.locator(`[data-corolle="${centre}"] svg.corolle`).waitFor({ timeout: 20_000 });
+          expect(vues.length).toBe(1);
+          expect(new URL(page.url()).hash).toBe(ANCRE);
+          expect(new URL(page.url()).search).toBe("");
+          const place = await cadrePose(page);
+          leDessinEstAuRepere(place, repere, tactile);
+          expect(place.focusSurLeDessin).toBe(true);
+          // Il n'y a pas de passage : ni attente dessinée, ni voyage.
+          let vu = await releve(page);
+          expect(vu.attentes).toBe(0);
+          expect(vu.mouvements[centre] ?? 0).toBe(0);
+          expect(await vue(page).getAttribute("data-mouvement")).toBe("1");
+          await captureDeLEcran(page, `x2d-lien-${centre.startsWith("plante") ? "plante" : "molecule"}-${largeur}`);
+
+          // Mouvement éteint, puis le lien de nouveau, depuis le haut de la page : la même place.
+          if (tactile) await vue(page).getByRole("button", { name: "Mouvement" }).tap();
+          else await vue(page).getByRole("button", { name: "Mouvement" }).click();
+          await expect.poll(() => vue(page).getAttribute("data-mouvement")).toBe("0");
+          await remonter(page);
+          if (tactile) await lien(page).tap();
+          else await lien(page).click();
+          const eteint = await cadrePose(page);
+          leDessinEstAuRepere(eteint, repere, tactile);
+          expect(eteint.focusSurLeDessin).toBe(true);
+          vu = await releve(page);
+          expect(vu.attentes).toBe(0);
+          expect(vu.mouvements[centre] ?? 0).toBe(0);
+          // Une seule lecture en tout : le second clic ne relit rien.
+          expect(vues.length).toBe(1);
+          expect(horsServiceWorker(erreurs)).toEqual([]);
+        } finally {
+          await c.close();
+        }
+      }, 180_000);
+
+      it(`lot X2d : « Voir ses relations », sur ${nom} à ${largeur} × 900 : un cran de molette pendant la garde, et plus rien ne ramène la page ; au clavier, Entrée puis Tab mène dans le cadre`, async () => {
+        const repere = await repereDeLArrivee(largeur);
+        const c = await contexte({ largeur, tactile, sansServiceWorker: true });
+        const page = await c.newPage();
+        const erreurs = erreursDe(page);
+        try {
+          await page.goto(`${site!.baseUrl}${adresse}`, { waitUntil: "domcontentloaded" });
+          await leLienEstALEcran(page, centre);
+          // La lecture est retardée : le cadre de l'explorateur vient d'abord, et la garde tourne.
+          await retarder(page);
+          if (tactile) await lien(page).tap();
+          else await lien(page).click();
+          // Le placement se fait dans le geste : le cadre de l'explorateur est en haut de l'écran, sans défilement animé.
+          const aussitot = (await placeDuCadre(page))!;
+          expect(aussitot.haut).toBeGreaterThanOrEqual(aussitot.basDeLEnTete);
+          expect(aussitot.haut).toBeLessThan(aussitot.ecran / 3);
+          expect(aussitot.dessin).toBeNull();
+          await page.waitForTimeout(300);
+          // Le lecteur reprend la main : un cran de molette.
+          await page.mouse.move(Math.round(largeur / 2), 500);
+          await page.mouse.wheel(0, 240);
+          await page.waitForTimeout(400);
+          const apresLeGeste = (await placeDuCadre(page))!;
+          expect(apresLeGeste.haut).toBeLessThan(aussitot.haut - 100);
+          // La lecture arrive : le dessin se monte là où la page est ; rien ne le ramène, et il ne prend pas le focus.
+          await page.locator(`[data-corolle="${centre}"] svg.corolle`).waitFor({ timeout: 20_000 });
+          const place = await cadrePose(page);
+          expect(Math.abs(place.dessin!.haut - repere)).toBeGreaterThan(40);
+          expect(place.focusSurLeDessin).toBe(false);
+          await page.unroute(/\/api\/trpc\/[^?]*relations\.sousGraphe/);
+
+          // Au clavier, depuis le haut de la page : Entrée sur le lien, puis Tab.
+          await remonter(page);
+          await lien(page).focus();
+          await page.keyboard.press("Enter");
+          const auClavier = await cadrePose(page);
+          leDessinEstAuRepere(auClavier, repere, tactile);
+          // Le dessin est placé : il a le focus ; la tabulation repart de là, dans le cadre.
+          expect(auClavier.focusSurLeDessin).toBe(true);
+          await page.keyboard.press("Tab");
+          expect(await page.evaluate(() => !!document.activeElement && document.activeElement !== document.body && !!document.activeElement.closest("[data-explorateur]"))).toBe(true);
+          expect(horsServiceWorker(erreurs)).toEqual([]);
+        } finally {
+          await c.close();
+        }
+      }, 180_000);
+
+      it(`lot X2d : ${nom} à ${largeur} × 900, ouverte par une adresse qui finit par « #explorer-les-relations » : la même place ; avec « rendu=liste », le cadre de l'explorateur est en haut`, async () => {
+        const repere = await repereDeLArrivee(largeur);
+        const c = await contexte({ largeur, tactile });
+        const page = await c.newPage();
+        const erreurs = erreursDe(page);
+        try {
+          await relever(page);
+          await page.goto(`${site!.baseUrl}${adresse}${ANCRE}`, { waitUntil: "domcontentloaded" });
+          await page.locator(`[data-corolle="${centre}"] svg.corolle`).waitFor({ timeout: 20_000 });
+          const place = await cadrePose(page);
+          leDessinEstAuRepere(place, repere, tactile);
+          expect(place.focusSurLeDessin).toBe(true);
+          const vu = await releve(page);
+          expect(vu.attentes).toBe(0);
+          expect(vu.mouvements[centre] ?? 0).toBe(0);
+          expect(new URL(page.url()).hash).toBe(ANCRE);
+
+          // Un autre rendu que « Graphe » : c'est le cadre de l'explorateur qui vient en haut de l'écran.
+          await page.goto(`${site!.baseUrl}${adresse}?rendu=liste${ANCRE}`, { waitUntil: "domcontentloaded" });
+          await section(page).locator("[data-categorie]").first().waitFor({ timeout: 20_000 });
+          const enListe = await cadrePose(page);
+          expect(enListe.dessin).toBeNull();
+          expect(enListe.haut).toBeGreaterThanOrEqual(enListe.basDeLEnTete);
+          expect(Math.abs(enListe.haut - repere)).toBeLessThanOrEqual(1);
+          expect(enListe.titreADecouvert).toBe(true);
+          // Et par le lien, depuis le haut de la page : de même.
+          await remonter(page);
+          if (tactile) await lien(page).tap();
+          else await lien(page).click();
+          const parLeLien = await cadrePose(page);
+          expect(parLeLien.dessin).toBeNull();
+          expect(Math.abs(parLeLien.haut - repere)).toBeLessThanOrEqual(1);
+          expect(new URL(page.url()).searchParams.get("rendu")).toBe("liste");
+          expect(new URL(page.url()).hash).toBe(ANCRE);
+          expect(erreurs).toEqual([]);
+        } finally {
+          await c.close();
+        }
+      }, 180_000);
+    }
 
   it("un article garde les anneaux, et leur trait part du bord intérieur de l'anneau", async () => {
     const c = await contexte();
