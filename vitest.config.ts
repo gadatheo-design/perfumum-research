@@ -89,6 +89,12 @@ export const DB_DEPENDENT_TESTS = [
   "server/relations-voisins.test.ts",
   "server/lot-d2a-suppression.test.ts",
   "server/lot-d2a-valeurs.test.ts",
+  // Lot N5a : suppression d'une fiche que seule la file désigne ; retraits, fusions, préparations, propositions d'espèce.
+  "server/lot-n5a-suppression.test.ts",
+  "server/nettoyage-n5a-retraits.test.ts",
+  "server/nettoyage-n5a-fusions.test.ts",
+  "server/nettoyage-n5a-preparations.test.ts",
+  "server/nettoyage-n5a-especes.test.ts",
   "server/lot-r1-base.test.ts",
   "server/lot-s1-base.test.ts",
   "server/lot-i1-base.test.ts",
