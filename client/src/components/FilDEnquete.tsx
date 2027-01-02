@@ -72,8 +72,9 @@ function ComparerDeuxEpingles({ epingles, fermer }: { epingles: Enquete["epingle
           <bdi dir="auto">{e.nom}</bdi>
         </label>
       ))}
+      {/* Lot X2d : la comparaison s'ouvre sur la liste, où chaque ligne porte « suivre » ; pour une plante ou une molécule, elle s'écrit. */}
       {a && b && relation && estUnCentre(a.type) && (
-        <Link href={adresseDeLaSelection({ ...selectionParDefaut({ type: a.type, id: a.id }), comparaison: { a, b, relation, suivi: null } }, true)} className="text-xs text-primary hover:underline" onClick={fermer} data-comparer-les-epingles>
+        <Link href={adresseDeLaSelection({ ...selectionParDefaut({ type: a.type, id: a.id }), rendu: "liste", comparaison: { a, b, relation, suivi: null } }, true)} className="text-xs text-primary hover:underline" onClick={fermer} data-comparer-les-epingles>
           comparer ces deux fiches
         </Link>
       )}

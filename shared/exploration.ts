@@ -7,7 +7,7 @@
  * défaut, une valeur inconnue est ignorée. L'adresse ne porte ni session, ni nom de compte.
  *
  *   ?cat=contient:sortant:molécule&sig=V,L,B&prof=2&dev=contient:sortant:molécule>contient:entrant:plante
- *   &rendu=graphe&ex=t12,sH&al=recettes_nommant&masq=m<marque>,g<groupe>,t12&ep=plante:4&depuis=2026-12-20
+ *   &rendu=frise&ex=t12,sH&al=recettes_nommant&masq=m<marque>,g<groupe>,t12&ep=plante:4&depuis=2026-12-20
  *
  * Le parcours 1 (25.12, soir) y ajoute la comparaison de deux fiches et ce qu'on y suit, et la fiche
  * plante d'où l'on vient quand le centre est une molécule :
@@ -15,6 +15,9 @@
  *
  * Le parcours 2 (27.12) y ajoute le rendu « dossier » d'une plante et « ma question », un texte libre que
  * rien n'interprète (&question=…) ; et, sans centre, la graphie cherchée : /explorer?q=…&question=…
+ *
+ * Le lot X2d (02.01) : le rendu par défaut dépend du centre (`renduParDefaut`) : le graphe pour une plante
+ * et pour une molécule, la liste sinon. Pour elles, la liste s'écrit « rendu=liste ».
  *
  * `al` : les couches calculées allumées (éteintes par défaut). L'historique des commandes n'est pas
  * dans l'adresse : une adresse rechargée rend la même lecture, pas les pas qui y ont mené.
@@ -32,6 +35,13 @@ export const RENDUS = ["liste", "dossier", "graphe", "frise", "portrait"] as con
 export const RENDUS_D_UNE_PLANTE = ["dossier", "portrait"] as const;
 export type Rendu = (typeof RENDUS)[number];
 export const rendusDe = (type: TypeDeCentre): Rendu[] => RENDUS.filter(r => type === "plante" || !(RENDUS_D_UNE_PLANTE as readonly string[]).includes(r));
+/**
+ * Lot X2d : le rendu sur lequel s'ouvre « Explorer les relations ». Le graphe pour une plante et pour une
+ * molécule (décision de Ted du 02.01) ; la liste pour un article, un énoncé, un lieu-période. C'est la seule
+ * ligne qui le dise : la sélection par défaut, l'écriture de l'adresse et l'arrivée sur un objet la lisent.
+ * Une clé « rendu » absente de l'adresse vaut ce rendu-là ; tout autre s'écrit, la liste d'une plante comprise.
+ */
+export const renduParDefaut = (type: TypeDeCentre): Rendu => (type === "plante" || type === "molécule" ? "graphe" : "liste");
 
 /** Les sigles d'une sélection : ceux d'un visiteur, puis ceux que seule l'administration peut cocher. */
 export const SIGLES_PAR_DEFAUT: readonly Provenance[] = ["V", "L", "B", "H"];
@@ -137,7 +147,7 @@ export const selectionParDefaut = (centre: Selection["centre"]): Selection => ({
   sigles: [...SIGLES_PAR_DEFAUT],
   profondeur: 1,
   developper: null,
-  rendu: "liste",
+  rendu: renduParDefaut(centre.type),
   lecture: lectureVide(centre.type),
   epingles: [],
   depuis: null,
@@ -208,7 +218,7 @@ function parametres(s: Selection, lecteur: Lecteur): Array<[string, string]> {
   if (!memes(sigles, SIGLES_PAR_DEFAUT)) r.push(["sig", PROVENANCES.filter(p => sigles.includes(p)).join(",") || "aucun"]);
   if (s.profondeur === 2) r.push(["prof", "2"]);
   if (s.developper) r.push(["dev", `${s.developper.categorie}>${s.developper.relation}`]);
-  if (s.rendu !== "liste") r.push(["rendu", s.rendu]);
+  if (s.rendu !== renduParDefaut(s.centre.type)) r.push(["rendu", s.rendu]);
   const ex = [...exclus.temoins.filter(id => permis({ type: "article", id })).map(t => `t${t}`), ...exclus.sigles.map(x => `s${x}`)];
   if (ex.length) r.push(["ex", ex.join(",")]);
   const allumees = COUCHES_CALCULEES[s.centre.type].filter(c => !exclus.couches.includes(c));
@@ -340,9 +350,10 @@ export const estUnCentre = (type: string): type is TypeDeCentre => (TYPES_DE_CEN
 export type CategoriesParCentre = Record<TypeDeCentre, readonly string[]>;
 
 /**
- * La sélection d'arrivée quand on ouvre un objet : mêmes sigles, même profondeur, même rendu, même
- * date, mêmes épingles ; les catégories qui existent pour le type d'arrivée, sinon toutes ; une lecture
- * neuve (les exclusions portaient sur les lignes de l'autre fiche).
+ * La sélection d'arrivée quand on ouvre un objet : mêmes sigles, même profondeur, même rendu (celui par
+ * défaut du centre d'arrivée quand il n'y existe pas), même date, mêmes épingles ; les catégories qui
+ * existent pour le type d'arrivée, sinon toutes ; une lecture neuve (les exclusions portaient sur les
+ * lignes de l'autre fiche).
  *
  * La comparaison suit vers une plante, une molécule, un article. Elle ne suit pas vers un énoncé ni un
  * lieu-période, sauf quand ce sont des énoncés que l'on compare : rien ne doit laisser croire que ce
@@ -358,7 +369,7 @@ export function selectionDArrivee(s: Selection, centre: Selection["centre"], cat
     sigles: [...s.sigles],
     profondeur: s.profondeur,
     developper: dev,
-    rendu: rendusDe(centre.type).includes(s.rendu) ? s.rendu : "liste",
+    rendu: rendusDe(centre.type).includes(s.rendu) ? s.rendu : renduParDefaut(centre.type),
     question: s.question,
     epingles: s.epingles.map(e => ({ ...e })),
     depuis: s.depuis,
