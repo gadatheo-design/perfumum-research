@@ -1,0 +1,22 @@
+preparation	plante_actuelle	plante_proposee	raison
+60006	2	420005	la préparation porte Cymbopogon martinii ; la fiche actuelle est Cymbopogon citratus
+120146	6	210007	la préparation nomme Lippia origanoides ; la fiche actuelle est Origanum vulgare
+120147	6	210007	la préparation nomme Lippia origanoides ; la fiche actuelle est Origanum vulgare
+120070	30002	2	citronnelle, et non citron ; les deux autres « Crème de Citronnelle » sont sur la fiche 2
+150116	30011	660883	la préparation nomme le jasmin sambac ; la fiche actuelle est Jasminum grandiflorum
+120036	30013	510004	la préparation nomme Pterocarpus ; la fiche actuelle est Santalum album
+120167	150008	210016	la préparation nomme Boswellia dalzielii ; la fiche actuelle est Boswellia sacra
+120193	210004	510001	la préparation nomme Bulnesia ; la fiche actuelle est Bursera graveolens
+120104	510001	210011	la préparation nomme Guaiacum officinale ; la fiche actuelle est Bulnesia sarmientoi
+120105	510001	510002	la préparation nomme Guaiacum sanctum ; la fiche actuelle est Bulnesia sarmientoi
+150029	210038	1050008	goudron de bouleau ; la fiche actuelle est Aquilaria malaccensis
+120034	210040	510003	la préparation nomme Dalbergia nigra ; la fiche actuelle est Aniba rosaeodora
+60011	270008	480029	la préparation porte Ferula galbaniflua ; la fiche actuelle est le silphium
+120202	420007	210008	la préparation nomme Piper aduncum ; la fiche actuelle est Piper nigrum
+4	480024	720006	la préparation porte Rosa centifolia ; la fiche actuelle est Rosa × damascena
+30011	480024	720006	la préparation porte Rosa centifolia ; la fiche actuelle est Rosa × damascena
+120031	2010240	30008	les deux autres « Black Emerald » portent Vetiveria zizanioides et sont sur la fiche 30008
+150035	390005		la préparation porte Aframomum angustifolium ; la fiche actuelle est Elettaria cardamomum ; aucune fiche de cette espèce
+150034	390005		sa propre note nomme Amomum subulatum ; la fiche actuelle est Elettaria cardamomum ; aucune fiche de cette espèce
+150028	270006		son profil la dit synthétique ; ce n'est pas une préparation de l'iris
+120060	30012		sa note la dit obtenue par fermentation ; ce n'est pas une préparation du patchouli

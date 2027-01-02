@@ -86,10 +86,10 @@ describe("l'adresse", () => {
     expect([...s.question!].length).toBe(200);
     expect(s.rendu).toBe("dossier");
     const m = selectionDArrivee(s, { type: "molécule", id: 3 }, CLES_DES_CATEGORIES);
-    expect([m.question, m.rendu]).toEqual([s.question, "liste"]);
+    expect([m.question, m.rendu]).toEqual([s.question, "graphe"]);
     expect(adresseDeLaSelection(m)).toContain("question=木");
     expect(demandeDeLaSelection(s)).toEqual(demandeDeLaSelection(selectionParDefaut(s.centre)));
-    expect(lireSelection("rendu=dossier", { type: "molécule", id: 3 }).rendu).toBe("liste");
+    expect(lireSelection("rendu=dossier", { type: "molécule", id: 3 }).rendu).toBe("graphe");
   });
   it("passer du dossier à la liste ne change que « rendu »", () => {
     const s = { ...selectionParDefaut({ type: "plante", id: 7 } as const), sigles: ["L" as const], question: "q" };

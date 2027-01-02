@@ -64,6 +64,7 @@ import { LitteratureSection } from "@/components/LitteratureSection";
 import { LiensEtProvenance } from "@/components/LiensEtProvenance";
 import { Explorateur } from "@/components/Explorateur";
 import { NomsDansDAutresLangues } from "@/components/NomsDansDAutresLangues";
+import { LienVersLesRelations } from "@/components/LienVersLesRelations";
 import { DansOdeuropa } from "@/components/DansOdeuropa";
 import { PortraitCinqEchelles } from "@/components/PortraitCinqEchelles";
 import { pageSuivante, SuiteDeLaListe } from "@/components/SuiteDeLaListe";
@@ -328,24 +329,35 @@ export default function PlantDetail() {
             {plant.latinName && (
               <p className="text-lg text-muted-foreground italic">{plant.latinName}</p>
             )}
-            {plant.family && (
-              <div className="flex flex-wrap items-center gap-2 mt-1">
-                <p className="text-sm text-muted-foreground">
-                  Famille : <span className="font-medium text-foreground">{plant.family}</span>
-                </p>
-                <Link href={`/famille/${encodeURIComponent(plant.family)}`}>
-                  <Button variant="ghost" size="sm" className="h-6 px-2 text-xs">
-                    <GitBranch className="h-3 w-3 mr-1" />
-                    Voir la famille
-                  </Button>
-                </Link>
+            {/* Lot X2d : la rangée existe aussi sans famille ; « Voir ses relations » mène au dessin, plus bas dans la fiche.
+                Sur un téléphone, il ouvre la rangée, sur sa ligne : placé après « Voir la famille », il passait sous la barre du bas. */}
+            <div className="flex flex-wrap items-center gap-2 mt-1">
+              {plant.family && (
+                <>
+                  <p className="text-sm text-muted-foreground">
+                    Famille : <span className="font-medium text-foreground">{plant.family}</span>
+                  </p>
+                  <Link href={`/famille/${encodeURIComponent(plant.family)}`}>
+                    <Button variant="ghost" size="sm" className="h-6 px-2 text-xs">
+                      <GitBranch className="h-3 w-3 mr-1" />
+                      Voir la famille
+                    </Button>
+                  </Link>
+                </>
+              )}
+              <LienVersLesRelations
+                type="plante"
+                id={plantId}
+                className="order-first inline-flex h-6 items-center gap-1 rounded-md border px-2 text-xs font-medium text-primary hover:bg-accent hover:text-accent-foreground sm:order-none"
+              />
+              {plant.family && (
                 <Link href="/phylogenetique">
                   <Button variant="ghost" size="sm" className="h-6 px-2 text-xs">
                     Classification
                   </Button>
                 </Link>
-              </div>
-            )}
+              )}
+            </div>
             <RattachementsPlante plantId={plantId} />
             <div className="flex flex-wrap items-center gap-2 mt-4">
               <AIEnrichButton
