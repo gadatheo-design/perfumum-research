@@ -1,0 +1,310 @@
+{
+ "note": "Réponses de PubChem (PUG REST) rejouées par les tests du lot N5b-1. Construites le 02.01.2027 d'après les réponses réelles enregistrées au lot N3b (server/test-support/n3b/reponses-molecules.json) : mêmes CID, titres, formules, InChIKey et noms IUPAC ; une recherche par nom ou par CAS y rendait ces CID. MonoisotopicMass reprend ExactMass de cet enregistrement : pour ces composés (C, H, O), les deux masses sont égales. Les réponses 404 suivent le format d'erreur de la documentation de PUG REST (PUGREST.NotFound). PubChem refusait l'adresse de la session (« On the blacklist ») : pour les refaire depuis une adresse qu'il ne bloque pas, NODE_USE_ENV_PROXY=1 pnpm exec tsx tools/enregistrer-reponses-n5b.ts. Aucune donnée de la base.",
+ "echanges": [
+  {
+   "demande": "GET compound/cid/61031/property/Title,MolecularFormula,InChIKey,MonoisotopicMass/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 61031,
+       "Title": "2-Methylundecanal",
+       "MolecularFormula": "C12H24O",
+       "InChIKey": "NFAVNWJJYQAGNB-UHFFFAOYSA-N",
+       "MonoisotopicMass": "184.182715385"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/cid/8194/property/Title,MolecularFormula,InChIKey,MonoisotopicMass/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 8194,
+       "Title": "Dodecanal",
+       "MolecularFormula": "C12H24O",
+       "InChIKey": "HFJRKMMYBMWEAD-UHFFFAOYSA-N",
+       "MonoisotopicMass": "184.182715385"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/cid/442911/property/Title,MolecularFormula,InChIKey,MonoisotopicMass/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 442911,
+       "Title": "Humulone",
+       "MolecularFormula": "C21H30O5",
+       "InChIKey": "VMSLCPKYRPDHLN-OAQYLSRUSA-N",
+       "MonoisotopicMass": "362.20932405"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/cid/24798703/property/Title,MolecularFormula,InChIKey,MonoisotopicMass/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 24798703,
+       "Title": "trans-alpha-Bisabolene",
+       "MolecularFormula": "C15H24",
+       "InChIKey": "YHBUQBJHSRGZNF-KEQVLUGWSA-N",
+       "MonoisotopicMass": "204.187800766"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/cid/5315468/property/Title,MolecularFormula,InChIKey,MonoisotopicMass/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 5315468,
+       "Title": "alpha-Bisabolene, (E)-",
+       "MolecularFormula": "C15H24",
+       "InChIKey": "YHBUQBJHSRGZNF-VGOFMYFVSA-N",
+       "MonoisotopicMass": "204.187800766"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/cid/11106484/property/Title,MolecularFormula,InChIKey,MonoisotopicMass/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 11106484,
+       "Title": "(-)-epi-beta-Santalene",
+       "MolecularFormula": "C15H24",
+       "InChIKey": "PGBNIHXXFQBCPU-QLFBSQMISA-N",
+       "MonoisotopicMass": "204.187800766"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/cid/999999999/property/Title,MolecularFormula,InChIKey,MonoisotopicMass/JSON",
+   "statut": 404,
+   "corps": {
+    "Fault": {
+     "Code": "PUGREST.NotFound",
+     "Message": "No CID found"
+    }
+   }
+  },
+  {
+   "demande": "GET compound/name/110-41-8/property/Title,MolecularFormula,InChIKey/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 61031,
+       "Title": "2-Methylundecanal",
+       "MolecularFormula": "C12H24O",
+       "InChIKey": "NFAVNWJJYQAGNB-UHFFFAOYSA-N"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/name/112-54-9/property/Title,MolecularFormula,InChIKey/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 8194,
+       "Title": "Dodecanal",
+       "MolecularFormula": "C12H24O",
+       "InChIKey": "HFJRKMMYBMWEAD-UHFFFAOYSA-N"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/name/26472-41-3/property/Title,MolecularFormula,InChIKey/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 442911,
+       "Title": "Humulone",
+       "MolecularFormula": "C21H30O5",
+       "InChIKey": "VMSLCPKYRPDHLN-OAQYLSRUSA-N"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/name/25532-79-0/property/Title,MolecularFormula,InChIKey/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 24798703,
+       "Title": "trans-alpha-Bisabolene",
+       "MolecularFormula": "C15H24",
+       "InChIKey": "YHBUQBJHSRGZNF-KEQVLUGWSA-N"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/name/70286-32-7/property/Title,MolecularFormula,InChIKey/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 5315468,
+       "Title": "alpha-Bisabolene, (E)-",
+       "MolecularFormula": "C15H24",
+       "InChIKey": "YHBUQBJHSRGZNF-VGOFMYFVSA-N"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/name/Aldehyde%20C-12%20MNA/property/Title,MolecularFormula,InChIKey/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 61031,
+       "Title": "2-Methylundecanal",
+       "MolecularFormula": "C12H24O",
+       "InChIKey": "NFAVNWJJYQAGNB-UHFFFAOYSA-N"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/name/Epi-beta-santalene/property/Title,MolecularFormula,InChIKey/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 11106484,
+       "Title": "(-)-epi-beta-Santalene",
+       "MolecularFormula": "C15H24",
+       "InChIKey": "PGBNIHXXFQBCPU-QLFBSQMISA-N"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/name/(E)-alpha-bisabolene/property/Title,MolecularFormula,InChIKey/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 5315468,
+       "Title": "alpha-Bisabolene, (E)-",
+       "MolecularFormula": "C15H24",
+       "InChIKey": "YHBUQBJHSRGZNF-VGOFMYFVSA-N"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/name/0000-00-0/property/Title,MolecularFormula,InChIKey/JSON",
+   "statut": 404,
+   "corps": {
+    "Fault": {
+     "Code": "PUGREST.NotFound",
+     "Message": "No CID found"
+    }
+   }
+  },
+  {
+   "demande": "GET compound/inchikey/LHGVFZTZFXWLCP-UHFFFAOYSA-N/property/Title,IUPACName/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 460,
+       "Title": "Guaiacol",
+       "IUPACName": "2-methoxyphenol"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/inchikey/NZGWDASTMWDZIW-MRVPVSSYSA-N/property/Title,IUPACName/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 442495,
+       "Title": "(+)-Pulegone",
+       "IUPACName": "(5R)-5-methyl-2-propan-2-ylidenecyclohexan-1-one"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/inchikey/HFJRKMMYBMWEAD-UHFFFAOYSA-N/property/Title,IUPACName/JSON",
+   "statut": 200,
+   "corps": {
+    "PropertyTable": {
+     "Properties": [
+      {
+       "CID": 8194,
+       "Title": "Dodecanal",
+       "IUPACName": "dodecanal"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "demande": "GET compound/inchikey/AAAAAAAAAAAAAA-UHFFFAOYSA-N/property/Title,IUPACName/JSON",
+   "statut": 404,
+   "corps": {
+    "Fault": {
+     "Code": "PUGREST.NotFound",
+     "Message": "No CID found"
+    }
+   }
+  }
+ ]
+}

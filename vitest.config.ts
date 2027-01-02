@@ -95,6 +95,7 @@ export const DB_DEPENDENT_TESTS = [
   "server/nettoyage-n5a-fusions.test.ts",
   "server/nettoyage-n5a-preparations.test.ts",
   "server/nettoyage-n5a-especes.test.ts",
+  "server/nettoyage-n5b-lecture-base.test.ts",
   "server/lot-r1-base.test.ts",
   "server/lot-s1-base.test.ts",
   "server/lot-i1-base.test.ts",
