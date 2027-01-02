@@ -7,6 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { trpc } from "@/lib/trpc";
+import { pagesTrouvees } from "@/lib/pagesDeLaRecherche";
+import { MotDuCorpus, PourquoiCeResultat } from "@/components/ResultatsDeRecherche";
+import type { MotDeLaRecherche } from "@shared/lexique";
+import type { RaisonDuResultat } from "@shared/raisonDuResultat";
 import {
   Search,
   Beaker,
@@ -16,16 +20,19 @@ import {
   FileText,
   Clock,
   ArrowRight,
+  Languages,
   Loader2,
 } from "lucide-react";
 
 interface SearchResult {
-  id: number;
-  type: "molecule" | "plante" | "recette" | "civilisation" | "page";
+  id: number | string;
+  type: "molecule" | "plante" | "recette" | "civilisation" | "mot" | "page";
   title: string;
   subtitle?: string;
   path: string;
   icon: React.ReactNode;
+  raison?: RaisonDuResultat | null;
+  mot?: MotDeLaRecherche;
 }
 
 const STORAGE_KEY = "perfumum_search_history";
@@ -119,9 +126,9 @@ export function GlobalSearch() {
     }
   }, [isOpen]);
 
-  // Recherche faite par le serveur (lot P) : noms, synonymes, numéro CAS,
-  // sans casse ni accents. Vingt résultats par type reviennent, avec le
-  // total ; aucune liste n'est téléchargée pour être filtrée ici.
+  // Recherche faite par le serveur (lot P), par la règle commune (lot S2 : des
+  // mots, pas des suites de lettres). Vingt résultats par type reviennent, avec
+  // le total ; aucune liste n'est téléchargée pour être filtrée ici.
   const { data: found, isLoading: loadingSearch } = trpc.search.rapide.useQuery(
     { query: debouncedQuery.trim(), limit: RESULTS_PER_TYPE },
     { enabled: debouncedQuery.trim().length > 0, placeholderData: previous => previous }
@@ -140,6 +147,7 @@ export function GlobalSearch() {
         subtitle: m.family || undefined,
         path: `/molecules/${m.id}`,
         icon: <Beaker className="h-4 w-4" />,
+        raison: m.raison,
       });
     });
 
@@ -152,6 +160,7 @@ export function GlobalSearch() {
         subtitle: p.latinName || undefined,
         path: `/plantes/${p.id}`,
         icon: <Leaf className="h-4 w-4" />,
+        raison: p.raison,
       });
     });
 
@@ -164,34 +173,18 @@ export function GlobalSearch() {
         subtitle: r.category || undefined,
         path: `/recette/${r.id}`,
         icon: <Droplets className="h-4 w-4" />,
+        raison: r.raison,
       });
     });
 
-    // Pages statiques
-    const staticPages = [
-      { title: "Graphe Molécules-Recettes", path: "/graphe-molecules-recettes", keywords: ["graphe", "visualisation", "d3"] },
-      { title: "Matrice Synergies", path: "/matrice-synergies", keywords: ["synergie", "combinaison", "matrice"] },
-      { title: "Corrélations Parfum × Tabac × Cannabis", path: "/correlations", keywords: ["corrélation", "inter-domaine", "cannabis", "tabac", "parfum", "molécule commune", "triple"] },
-      { title: "Comparaison Terpènes", path: "/comparateur-terpenes", keywords: ["comparer", "comparaison", "terpène"] },
-      { title: "Comparaison Radar", path: "/comparaison-radar", keywords: ["radar", "profil", "olfactif"] },
-      { title: "Galerie Botaniques", path: "/galerie-botaniques", keywords: ["galerie", "image", "botanique"] },
-      { title: "Terpènes", path: "/profils-terpeniques", keywords: ["terpène", "molécule"] },
-      { title: "Résines CBD", path: "/programmes-recherche/resines-cbd", keywords: ["résine", "cbd", "recette"] },
-    ];
+    // Mots du corpus
+    (found?.mots.items ?? []).forEach((mot) => {
+      results.push({ id: mot.cle, type: "mot", title: mot.forme, path: mot.adresse, icon: <Languages className="h-4 w-4" />, mot });
+    });
 
-    staticPages.forEach((page) => {
-      const matchTitle = page.title.toLowerCase().includes(query.toLowerCase());
-      const matchKeywords = page.keywords.some((k) => k.includes(query.toLowerCase()));
-
-      if (matchTitle || matchKeywords) {
-        results.push({
-          id: Math.random(),
-          type: "page",
-          title: page.title,
-          path: page.path,
-          icon: <FileText className="h-4 w-4" />,
-        });
-      }
+    // Pages du site
+    pagesTrouvees(query).forEach((page) => {
+      results.push({ id: page.path, type: "page", title: page.title, path: page.path, icon: <FileText className="h-4 w-4" /> });
     });
   }
 
@@ -256,6 +249,7 @@ export function GlobalSearch() {
     molecules: results.filter((r) => r.type === "molecule"),
     plantes: results.filter((r) => r.type === "plante"),
     recettes: results.filter((r) => r.type === "recette"),
+    mots: results.filter((r) => r.type === "mot"),
     pages: results.filter((r) => r.type === "page"),
   };
 
@@ -267,7 +261,7 @@ export function GlobalSearch() {
           <Search className="h-5 w-5 text-muted-foreground" />
           <Input
             ref={inputRef}
-            placeholder="Rechercher molécules, plantes, recettes, pages..."
+            placeholder="Rechercher molécules, plantes, recettes, mots, pages..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -360,6 +354,7 @@ export function GlobalSearch() {
                         return (
                         <button
                           key={`${result.type}-${result.id}`}
+                          data-resultat={result.type}
                           onClick={() => handleSelect(result)}
                           className={`w-full flex items-center justify-between gap-3 px-2 py-2 rounded transition-colors text-left group ${selectedIndex === globalIndex ? 'bg-primary/10 ring-1 ring-primary/30' : 'hover:bg-muted'}`}
                         >
@@ -372,6 +367,7 @@ export function GlobalSearch() {
                               {result.subtitle && (
                                 <div className="text-xs text-muted-foreground truncate">{result.subtitle}</div>
                               )}
+                              <PourquoiCeResultat raison={result.raison} />
                             </div>
                           </div>
                           <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -395,6 +391,7 @@ export function GlobalSearch() {
                         return (
                         <button
                           key={`${result.type}-${result.id}`}
+                          data-resultat={result.type}
                           onClick={() => handleSelect(result)}
                           className={`w-full flex items-center justify-between gap-3 px-2 py-2 rounded transition-colors text-left group ${selectedIndex === globalIndex ? 'bg-primary/10 ring-1 ring-primary/30' : 'hover:bg-muted'}`}
                         >
@@ -407,6 +404,7 @@ export function GlobalSearch() {
                               {result.subtitle && (
                                 <div className="text-xs text-muted-foreground italic truncate">{result.subtitle}</div>
                               )}
+                              <PourquoiCeResultat raison={result.raison} />
                             </div>
                           </div>
                           <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -428,6 +426,7 @@ export function GlobalSearch() {
                       {groupedResults.recettes.map((result) => (
                         <button
                           key={`${result.type}-${result.id}`}
+                          data-resultat={result.type}
                           onClick={() => handleSelect(result)}
                           className="w-full flex items-center justify-between gap-3 px-2 py-2 rounded hover:bg-muted transition-colors text-left group"
                         >
@@ -440,9 +439,33 @@ export function GlobalSearch() {
                               {result.subtitle && (
                                 <Badge variant="secondary" className="text-xs">{result.subtitle}</Badge>
                               )}
+                              <PourquoiCeResultat raison={result.raison} />
                             </div>
                           </div>
                           <ArrowRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {groupedResults.mots.length > 0 && (
+                  <div>
+                    <Separator className="my-2" />
+                    <div className="px-2 py-1 text-xs font-semibold text-muted-foreground flex items-center gap-2">
+                      <Languages className="h-3 w-3" />
+                      Mots ({countLabel(groupedResults.mots.length, found?.mots.total)})
+                    </div>
+                    <div className="space-y-1">
+                      {groupedResults.mots.map((result) => (
+                        <button
+                          key={`${result.type}-${result.id}`}
+                          data-resultat={result.type}
+                          onClick={() => handleSelect(result)}
+                          className="w-full flex items-center gap-3 px-2 py-2 rounded hover:bg-muted transition-colors text-left"
+                        >
+                          {result.icon}
+                          <MotDuCorpus mot={result.mot!} />
                         </button>
                       ))}
                     </div>
@@ -460,6 +483,7 @@ export function GlobalSearch() {
                       {groupedResults.pages.map((result) => (
                         <button
                           key={`${result.type}-${result.id}`}
+                          data-resultat={result.type}
                           onClick={() => handleSelect(result)}
                           className="w-full flex items-center justify-between gap-3 px-2 py-2 rounded hover:bg-muted transition-colors text-left group"
                         >

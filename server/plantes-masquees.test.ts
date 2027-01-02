@@ -19,6 +19,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { TrpcContext } from "./_core/context";
+import { oublierLesColonnes } from "./db/colonnesFouillees";
 import { withMysqlConnection } from "./db/mysqlPool";
 import { appRouter } from "./routers";
 import { NETWORK_CUT, callProcedure, createPublicContext, publicQueries } from "./test-support/appel-procedures";
@@ -168,6 +169,7 @@ describe("lot N3d, C10 : une plante masquée n'apparaît dans aucune réponse pu
 
   it("masquée, aucune procédure publique de lecture ne la rend, et les comptes ne la comptent pas", async () => {
     await sql("INSERT INTO plantes_masquees (plant_id, raison, origine) VALUES (?, 'C10 : essai', 'essai')", [PLANTE]);
+    oublierLesColonnes(); // lot S2 : la recherche garde ses colonnes, et les masques, une minute
     expect(await quiLaMontre()).toEqual([]);
     const apres = await comptes();
     expect(apres.catalogue).toBe(comptesAvant.catalogue - 1);
@@ -187,6 +189,7 @@ describe("lot N3d, C10 : une plante masquée n'apparaît dans aucune réponse pu
 
   it("démasquée, elle revient", async () => {
     await sql("DELETE FROM plantes_masquees WHERE plant_id = ?", [PLANTE]);
+    oublierLesColonnes(); // lot S2 : la recherche garde ses colonnes, et les masques, une minute
     const p = publique();
     expect(JSON.stringify(await p.plants.catalogue({ search: JETON }))).toContain(JETON);
     expect(JSON.stringify(await p.plantStatistics.getPlantWithDetails({ plantId: PLANTE }))).toContain(JETON);
@@ -195,6 +198,7 @@ describe("lot N3d, C10 : une plante masquée n'apparaît dans aucune réponse pu
 
   it("sans la table plantes_masquees, les lectures publiques répondent normalement", async () => {
     await sql("RENAME TABLE plantes_masquees TO plantes_masquees_n3d_tmp");
+    oublierLesColonnes(); // lot S2 : la recherche garde ses colonnes, et les masques, une minute
     try {
       const p = publique();
       expect(JSON.stringify(await p.plants.catalogue({ search: JETON }))).toContain(JETON);

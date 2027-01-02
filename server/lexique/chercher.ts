@@ -1,8 +1,9 @@
 /**
  * Lot M1 : chercher un mot. Les règles sont celles de la page autonome (research/mots/index.html) :
- * neuf raisons, essayées dans l'ordre ; un mot paraît une fois, à la première qui le trouve. Rien
+ * dix raisons, essayées dans l'ordre ; un mot paraît une fois, à la première qui le trouve. Rien
  * n'est calculé par proximité de sens, et un résultat dit toujours pourquoi il est là.
  */
+import { compte, trouve } from "../../shared/comparerLesMots";
 import { RAISONS, type GroupeDeResultats, type Raison } from "../../shared/lexique";
 import type { Corpus, Terme } from "./corpus";
 import { motCourt } from "./fiche";
@@ -21,6 +22,14 @@ const nu = (s: string): string =>
 const sansVariante = (s: string): string => [...nu(s)].map(c => VARIANTES[c] ?? c).join("");
 /** Une translittération, sans espace, tiret ni numéro d'homonyme : « vāsa (1) » → « vasa ». */
 const serre = (s: string): string => nu(s).replace(/[\s\-()\d]/g, "");
+/** Les noms d'un terme : sa forme, ses graphies, ses translittérations. */
+const nomsDe = (t: Terme): Array<{ nom: string; type: string }> => [
+  { nom: t.forme, type: "forme du mot" },
+  ...t.formes.map(f => ({ nom: f.graphie, type: f.type })),
+  ...(t.translitteration?.split("/") ?? []).map(y => ({ nom: y.trim(), type: "translittération" })),
+];
+/** Au moins deux mots qui comptent, séparés par une espace ou un trait d'union : « rue de Syrie », pas « vāsa (1) ». */
+const estCompose = (nom: string): boolean => nom.split(/[\s-]+/).filter(compte).length > 1;
 
 export function chercherDesMots(c: Corpus, demande: string): GroupeDeResultats[] {
   const q = demande.normalize("NFC").trim();
@@ -46,9 +55,17 @@ export function chercherDesMots(c: Corpus, demande: string): GroupeDeResultats[]
   for (const t of c.termes) if (sansVariante(t.forme) === v || t.formes.some(f => sansVariante(f.graphie) === v)) mettre("variante de caractère", t, "par la table de variantes");
   const s = serre(q);
   if (s) for (const t of c.termes) if (t.translitteration?.split("/").some(y => serre(y) === s)) mettre("translittération", t, t.translitteration);
-
-  // Les trois raisons qui suivent partent des mots trouvés par leur écriture.
+  // Les raisons dérivées partent des mots écrits en entier : « sauvage » n'a pas à amener tout ce que désigne « rue sauvage ».
   const trouves = new Set(vus);
+
+  // Lot S2. Un nom écrit en entier a déjà été trouvé : ce qui arrive ici n'en est qu'une partie.
+  const motsDeLaDemande = q.split(/\s+/).filter(compte);
+  if (motsDeLaDemande.length)
+    for (const t of c.termes) {
+      const x = nomsDe(t).find(({ nom }) => estCompose(nom) && motsDeLaDemande.every(m => trouve(nom, m) === 3));
+      if (x) mettre("mot d'un nom composé", t, `${x.nom} : ${x.type}`);
+    }
+
   const han = /\p{Script=Han}/u.test(q);
   if (han) for (const t of c.termes) if ([...t.forme].length > [...q].length && sansVariante(t.forme).includes(v)) mettre("composé avec ce caractère", t);
   const choses = new Set([...trouves].flatMap(cle => parCle.get(cle)!.sens.map(x => x.designe)).filter(d => d !== null));
@@ -63,9 +80,8 @@ export function chercherDesMots(c: Corpus, demande: string): GroupeDeResultats[]
     if (de && trouves.has(r.vers)) mettre("lien documenté", de, precision);
   }
   if (!han && n.length > 2) {
-    const mot = new RegExp(`(^|[^\\p{L}])${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}])`, "u");
     for (const t of c.termes) {
-      const x = t.sens.find(x => mot.test(nu(x.definition)));
+      const x = t.sens.find(x => trouve(x.definition, q) === 3);
       if (x) mettre("mot de la définition", t, x.definition);
     }
   }

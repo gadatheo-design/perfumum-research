@@ -4,6 +4,8 @@
  * et le site garde le glossaire d'avant. Aucune écriture.
  */
 import { withMysqlConnection } from "../db/mysqlPool";
+import { raisonDuClassement } from "../db/colonnesFouillees";
+import type { RaisonDuResultat } from "../../shared/raisonDuResultat";
 import { classeur, HORS_RESULTAT, type Classement } from "../../shared/comparerLesMots";
 import { comparerNaturel } from "../../shared/ordreNaturel";
 import { TYPES_D_ALIGNEMENT, termePrefere, type ConceptDuVocabulaire, type TypeDAlignement } from "../../shared/concepts";
@@ -89,15 +91,19 @@ export async function glossaireHorsPublic(): Promise<Set<number>> {
  * La recherche générale dans le vocabulaire, à la règle du lot L0 : chaque nom du concept, formes cachées
  * comprises, vaut comme un nom. Null tant qu'aucun concept n'est publié : l'appelant lit alors `glossary`.
  */
+/** Lot S2 : un libellé trouvé qui n'est pas celui que la liste affiche se nomme. */
+const raisonDuConcept = (affiche: string, forme: string, classement: Classement): RaisonDuResultat | null =>
+  classement.champ === 0 && forme !== affiche ? { champ: "autre nom", synonyme: forme, ...(classement.rang > 5 ? { terme: classement.terme } : {}) } : raisonDuClassement(["nom", "définition"], classement);
+
 export async function chercherDesConcepts(classer: ReturnType<typeof classeur>, limite: number) {
   const tous = await publies();
   if (!tous.length) return null;
   const retenus = tous
-    .map(c => ({ c, classement: c.libelles.map(l => classer([l.forme, c.definition])).reduce<Classement>((a, b) => (b.rang < a.rang ? b : a), { rang: HORS_RESULTAT, terme: "" }) }))
+    .map(c => ({ c, ...c.libelles.map(l => ({ forme: l.forme, classement: classer([l.forme, c.definition]) })).reduce((a, b) => (b.classement.rang < a.classement.rang ? b : a), { forme: "", classement: { rang: HORS_RESULTAT, terme: "", champ: 0 } as Classement }) }))
     .filter(x => x.classement.rang < HORS_RESULTAT)
     .sort((a, b) => a.classement.rang - b.classement.rang);
   return {
     trouvees: retenus.length,
-    lignes: retenus.slice(0, limite).map(({ c, classement }) => ({ ligne: { id: c.id, term: termePrefere(c), definition: c.definition ?? "", category: c.categorie ?? undefined, cle: c.cle }, classement })),
+    lignes: retenus.slice(0, limite).map(({ c, forme, classement }) => ({ ligne: { id: c.id, term: termePrefere(c), definition: c.definition ?? "", category: c.categorie ?? undefined, cle: c.cle }, classement, raison: raisonDuConcept(termePrefere(c), forme, classement) })),
   };
 }

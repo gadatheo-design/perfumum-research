@@ -11,20 +11,15 @@ import { QUICK_SEARCH_LIMIT, QUICK_SEARCH_QUERY_MAX, quickSearch } from "../db/r
 export const GLOBAL_SEARCH_LIMIT_MAX = 200;
 
 export const searchRouter = router({
-  // Recherche de l'en-tête (lot P) : faite par la base, dans les noms, les
-  // synonymes et le numéro CAS. Vingt résultats par type au plus, et le total.
+  // Recherche de l'en-tête (lot P) : vingt résultats par type au plus, et le total. Lot S2 : par la règle
+  // commune, dans une mémoire d'une minute ; une réponse gardée de plus ne servirait qu'à relire la base.
   rapide: publicProcedure
     .input(z.object({
       query: z.string().trim().min(1).max(QUICK_SEARCH_QUERY_MAX),
       limit: z.number().int().min(1).max(QUICK_SEARCH_LIMIT).default(QUICK_SEARCH_LIMIT),
     }))
     .query(async ({ ctx, input }) => {
-      // Lot N3d, C10 : la clé porte l'état des plantes masquées (un administrateur les voit).
-      return await withCache(
-        `search:rapide:${input.limit}:${input.query.toLowerCase()}:${await cleDesMasquesPour(ctx.user)}`,
-        () => quickSearch(input.query, input.limit, masquerPour(ctx.user)),
-        CACHE_TTL.SHORT
-      );
+      return quickSearch(input.query, input.limit, masquerPour(ctx.user));
     }),
   global: publicProcedure
     // Une limite a un plafond (lot P) : les pages demandent 10, 30, 50 ou 100. Sans lui, la clé du

@@ -1,97 +1,60 @@
 /**
- * Recherche rapide, faite par la base (lot P).
+ * Recherche rapide (lot P), par la règle commune (lot S2).
  *
- * Remplace, dans la recherche de l'en-tête, le téléchargement de listes
- * entières filtrées dans le navigateur. Pour chaque type : les premiers
- * résultats (20 au plus) et le total de ceux qui correspondent.
+ * Pour chaque type : les premiers résultats (20 au plus), leur total, et pourquoi chacun est là. Une
+ * ligne est un résultat si la saisie est un mot d'un de ses champs, ou en commence un
+ * (shared/comparerLesMots.ts) ; les champs sont ceux de champsDeRecherche.ts, les mêmes que la recherche
+ * globale. Le dictionnaire de synonymes n'est pas lu : seule la saisie compte.
  *
- * Champs fouillés, sans tenir compte de la casse ni des accents :
- *   - molécules : nom, nom anglais, nom IUPAC, numéro CAS, synonymes
- *     (PubChem), famille, profil olfactif ;
- *   - plantes : nom, nom latin, synonymes, famille ;
- *   - recettes : nom, description, catégorie.
- * Les noms qui commencent par la saisie viennent d'abord, puis l'ordre
- * alphabétique naturel. Aucune colonne lourde n'est renvoyée.
+ * Tout vient de la mémoire (colonnesFouillees.ts) : tant qu'elle est fraîche, une frappe ne lit pas la
+ * base. Un groupe « Mots » vient du corpus (server/lexique/), lui aussi en mémoire.
  */
-import type { RowDataPacket } from "mysql2/promise";
-import { etHorsPlantesMasqueesTexte } from "./plantesMasquees";
-import { withMysqlConnection } from "./mysqlPool";
-import { cleNaturelleSql, COLLATION_NATURELLE, motifCommencePar, motifContient } from "./ordreNaturel";
-import { sqlInt } from "./sqlInt";
+import { classeur } from "../../shared/comparerLesMots";
+import type { MotDeLaRecherche } from "../../shared/lexique";
+import type { RaisonDuResultat } from "../../shared/raisonDuResultat";
+import { motsDeLaRecherche } from "../lexique/motsDeLaRecherche";
+import { TYPES_FOUILLES, type NomDeType } from "./champsDeRecherche";
+import { lireLesColonnes, raisonDeLaLigne, type LigneFouillee } from "./colonnesFouillees";
+import { classerLesLignes } from "./meilleuresLignes";
+import { sansPlantesMasquees } from "./plantesMasquees";
 
 export const QUICK_SEARCH_LIMIT = 20;
 export const QUICK_SEARCH_QUERY_MAX = 200;
+/** Le groupe « Mots » de l'en-tête. */
+export const QUICK_SEARCH_MOTS = 5;
 
 export type QuickSearchGroup<T> = { items: T[]; total: number };
+type Resultat<T> = QuickSearchGroup<T & { id: number; name: string; raison: RaisonDuResultat | null }>;
 
 export type QuickSearchResult = {
   query: string;
-  molecules: QuickSearchGroup<{ id: number; name: string; family: string | null; casNumber: string | null }>;
-  plants: QuickSearchGroup<{ id: number; name: string; latinName: string | null; family: string | null }>;
-  recettes: QuickSearchGroup<{ id: number; name: string; category: string | null }>;
+  molecules: Resultat<{ family: string | null; casNumber: string | null }>;
+  plants: Resultat<{ latinName: string | null; family: string | null }>;
+  recettes: Resultat<{ category: string | null }>;
+  mots: QuickSearchGroup<MotDeLaRecherche>;
   /** Somme des totaux. */
   total: number;
 };
 
-type Source = {
-  table: string;
-  /** Colonnes renvoyées, écrites dans le code : `colonne AS nom`. */
-  select: string;
-  /** Colonne du nom affiché : sert au rang et au tri. */
-  name: string;
-  /** Expressions fouillées (colonnes de texte, ou JSON converti en texte). */
-  searched: string[];
-};
-
-const SOURCES = {
-  molecules: {
-    table: "molecules",
-    select: "id, name, family, cas_number AS casNumber",
-    name: "name",
-    searched: ["name", "name_en", "iupac_name", "cas_number", "CAST(pubchem_synonyms AS CHAR)", "family", "olfactiveProfile"],
-  },
-  plants: {
-    table: "plants",
-    select: "id, name, latin_name AS latinName, family",
-    name: "name",
-    searched: ["name", "latin_name", "CAST(synonyms AS CHAR)", "family"],
-  },
-  recettes: {
-    table: "recettes",
-    select: "id, name, category",
-    name: "name",
-    // `category` est une énumération : TiDB refuse COLLATE sur une énumération, d'où la conversion.
-    searched: ["name", "description", "CAST(category AS CHAR)"],
-  },
-} as const satisfies Record<string, Source>;
-
-async function searchIn<T>(source: Source, query: string, limit: number, filtre = ""): Promise<QuickSearchGroup<T>> {
-  const contains = motifContient(query);
-  const where = `(${source.searched.map(expression => `${expression} COLLATE ${COLLATION_NATURELLE} LIKE ?`).join(" OR ")})${filtre}`;
-  const params = source.searched.map(() => contains);
-  return withMysqlConnection(async connection => {
-    const [items] = await connection.query<RowDataPacket[]>(
-      `SELECT ${source.select} FROM ${source.table}
-        WHERE ${where}
-        ORDER BY (${source.name} COLLATE ${COLLATION_NATURELLE} LIKE ?) DESC, ${cleNaturelleSql(source.name)}, id
-        LIMIT ${sqlInt(limit, { min: 1, max: QUICK_SEARCH_LIMIT })}`,
-      [...params, motifCommencePar(query)]
-    );
-    const [totals] = await connection.query<RowDataPacket[]>(`SELECT COUNT(*) AS total FROM ${source.table} WHERE ${where}`, params);
-    return { items: items as unknown as T[], total: Number(totals[0]?.total ?? 0) };
-  });
-}
-
-/** `masquer` : sans les plantes masquées (lot N3d, C10), ni dans la liste ni dans le total. */
+/** `masquer` : sans les plantes masquées (lot N3d, C10), ni dans la liste ni dans le total, ni nommées par un mot. */
 export async function quickSearch(rawQuery: string, limit: number = QUICK_SEARCH_LIMIT, masquer = false): Promise<QuickSearchResult> {
-  const query = rawQuery.trim();
-  const empty = { items: [], total: 0 };
-  if (!query) return { query, molecules: empty, plants: empty, recettes: empty, total: 0 };
-  const horsMasquees = masquer ? await etHorsPlantesMasqueesTexte("plants.id") : "";
-  const [molecules, plants, recettes] = await Promise.all([
-    searchIn<QuickSearchResult["molecules"]["items"][number]>(SOURCES.molecules, query, limit),
-    searchIn<QuickSearchResult["plants"]["items"][number]>(SOURCES.plants, query, limit, horsMasquees),
-    searchIn<QuickSearchResult["recettes"]["items"][number]>(SOURCES.recettes, query, limit),
-  ]);
-  return { query, molecules, plants, recettes, total: molecules.total + plants.total + recettes.total };
+  const query = rawQuery.trim().slice(0, QUICK_SEARCH_QUERY_MAX);
+  const vide = { items: [], total: 0 };
+  if (!query) return { query, molecules: vide, plants: vide, recettes: vide, mots: vide, total: 0 };
+
+  const colonnes = await lireLesColonnes();
+  const masquees = masquer ? colonnes.masquees : new Set<number>();
+  const classer = classeur(query, []);
+  const chercher = <T>(type: NomDeType, lignes: LigneFouillee[], champs: (valeurs: LigneFouillee["valeurs"]) => T): Resultat<T> => {
+    const { premieres, trouvees } = classerLesLignes(lignes, classer, Math.min(limit, QUICK_SEARCH_LIMIT), TYPES_FOUILLES[type].noms);
+    return {
+      items: premieres.map(({ ligne, classement }) => ({ id: ligne.id, name: ligne.nom ?? "", ...champs(ligne.valeurs), raison: raisonDeLaLigne(type, ligne, classement) })),
+      total: trouvees,
+    };
+  };
+  const molecules = chercher("molecules", colonnes.molecules, v => ({ family: v.family, casNumber: v.cas_number }));
+  const plants = chercher("plants", sansPlantesMasquees(colonnes.plants, masquees), v => ({ latinName: v.latin_name, family: v.family }));
+  const recettes = chercher("recettes", colonnes.recettes, v => ({ category: v.category }));
+  const mots = motsDeLaRecherche(query, Math.min(limit, QUICK_SEARCH_MOTS), masquees);
+  return { query, molecules, plants, recettes, mots, total: molecules.total + plants.total + recettes.total + mots.total };
 }
