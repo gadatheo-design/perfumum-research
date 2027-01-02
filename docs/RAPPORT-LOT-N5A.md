@@ -49,13 +49,19 @@ Chaque script qui écrit (B à E) : `--liste` par défaut, qui n'écrit rien ; `
 
    Une famille seule : `--famille=essais` (ou `fragments`, `manuscrits`, `non-verifie`, `liens-recettes`, `liens-matieres`, `iupac-smiles`).
 
-5. **B7, les couples « auto-liaison »**, seulement après la réponse de Ted. Cette famille ne part jamais avec les autres : elle demande son nom en toutes lettres.
+5. **B7, les couples « auto-liaison »** (décision de Ted du 02.01.2027 : ils se retirent aussi, archive à l'appui). Cette famille ne part jamais avec les autres : elle demande son nom en toutes lettres.
 
    ```bash
    cd /app && node deploy/nettoyage/n5-retraits.mjs --famille=couples-famille --liste
    ```
 
-   Repères : 127 lignes sur 53 plantes ; à retirer 93 lignes sur 49 plantes ; gardées et listées : 26 qu'un article appuie, 8 qui portent une source. Puis, si Ted le décide, la même commande avec `--appliquer`.
+   Repères : 127 lignes « auto-liaison » sur 53 plantes ; à retirer 93 lignes sur 49 plantes ; gardées et listées : 26 qu'un article appuie, 8 qui portent une source. Puis :
+
+   ```bash
+   cd /app && node deploy/nettoyage/n5-retraits.mjs --famille=couples-famille --appliquer
+   ```
+
+   Ce que le site montre ensuite : voir « B7 sur le site ».
 
 6. **C, les fusions** :
 
@@ -130,7 +136,45 @@ Avant tout, la demande voulait savoir si une procédure ou une page lisait `text
 | `couples-famille` | pour chaque couple « auto-liaison » : gardé s'il a un lien de littérature non rejeté sur le même couple, ou une source ; sinon archivé puis retiré | — |
 | `iupac-smiles` | archive la fiche, puis `iupac_name` = NULL | — |
 
-Sans `--famille`, les sept familles passent dans cet ordre, chacune dans sa transaction ; `couples-famille` n'y est jamais.
+Sans `--famille`, les sept familles passent dans cet ordre, chacune dans sa transaction ; `couples-famille` n'y est jamais : elle part seule, par son nom (étape 5).
+
+### B7 sur le site
+
+Une plante ou une molécule n'a aucun compte enregistré : chaque nombre se calcule à la lecture, dans `plant_molecules`. Un couple retiré disparaît donc partout à la fois, une fois le cache vidé (étape 10). Les couples « auto-liaison » portent la provenance B (« présent dans la base, sans preuve attachée », valeur par défaut du lot N4b) : un visiteur les voit aujourd'hui, à côté des autres.
+
+Joué dans Chromium sur la base de test, avec des fiches inventées puis retirées : une plante qui garde une molécule sur deux, une plante qui n'avait que son couple « auto-liaison », une molécule citée par trois plantes, dont une garde son couple parce qu'il porte une source. Avant, puis après `--famille=couples-famille --appliquer` et le cache vidé :
+
+| Où | Plante qui perd une molécule sur deux | Plante qui n'avait que ce couple |
+|---|---|---|
+| Portrait, échelle moléculaire | « Moléculaire · 2 » → « · 1 » | « Moléculaire · 1 » → « · 0 », et la phrase de l'absence, hachurée : « Moléculaire — aucune molécule, aucun gène relevé, aucun énoncé public à cette échelle. » |
+| Explorateur, liste | « Molécules qu'elle contient · 2 » → « · 1 » ; la molécule retirée et sa phrase (« … contient …, d'après une ligne de composition sans source écrite, 1 % (B) ») disparaissent | « aucune molécule · 0 », puis « Aucune marque dans cette sélection. » ; les commandes du groupe (« elle seule », « masquer », « exclure du calcul les lignes B ») partent avec lui |
+| Corolle (`?rendu=graphe`) | 2 marques → 1 ; « Molécules · 2 » → « · 1 » en marge ; les autres marques gardent leur direction | Le dessin reste : le centre, les cercles des articles, la règle de lecture, « Aucune marque à dessiner dans cette lecture. » La catégorie des molécules devient une loge vide, en pointillé (« Vides · 20 » → « · 21 », « Molécules qu'elle contient (aucune molécule) ») |
+| Section « Liens et provenance » | non relevée à part | « Aucun lien enregistré. » ; le « pourquoi ? » de la ligne part avec elle |
+| Onglet « Réglementation » | « 2 Molécules documentées » → « 1 » | « Aucune molécule documentée pour cette plante. Les associations molécules-plantes permettent d'afficher le profil réglementaire. » |
+| Bas de page, « Explorer les connexions de cette plante » | le groupe « Molécules identifiées » perd la molécule | le bloc entier disparaît : il ne portait que ce groupe |
+
+Les plantes qui n'auront plus aucun couple, sur une copie de la vraie base (lecture seule ; essayée sur la base de test, dans une transaction annulée) :
+
+```sql
+SELECT p.id, p.name, COUNT(pm.molecule_id) AS couples
+  FROM plants p JOIN plant_molecules pm ON pm.plant_id = p.id
+ WHERE EXISTS (SELECT 1 FROM plant_molecules a WHERE a.plant_id = p.id AND LOWER(a.notes) LIKE '%liaison%')
+   AND NOT EXISTS (
+     SELECT 1 FROM plant_molecules b
+      WHERE b.plant_id = p.id
+        AND NOT (LOWER(COALESCE(b.notes, '')) LIKE '%liaison%'
+                 AND (b.source IS NULL OR TRIM(b.source) = '')
+                 AND NOT EXISTS (SELECT 1 FROM litterature_liens l
+                                  WHERE l.entite_type = 'couple' AND l.entite_id = b.plant_id
+                                    AND l.entite_id2 = b.molecule_id AND l.statut <> 'rejeté')))
+ GROUP BY p.id, p.name;
+```
+
+La fiche de la molécule qui citait ces plantes : « Plantes qui la contiennent · 3 » → « · 1 » dans l'explorateur et dans sa liste ; sa corolle passe de 3 marques à 1. La plante dont le couple porte une source reste, à la même place. Une molécule dont tous les couples partiraient montrerait la même loge vide, côté plantes.
+
+Aucune page ne plante : aucune erreur de script dans la console, avant comme après. Les seules lignes d'erreur relevées sont des ressources externes que le réseau de la session refuse, les mêmes avant et après.
+
+D'autres lectures comptent les mêmes lignes, et baissent avec elles ; je les ai lues dans le code, pas dans Chromium : la liste « Conservation » des plantes (`plants.catalogueConservation`, colonne des molécules), les réseaux plantes–molécules (une plante sans couple en sort, `plantMoleculeLinks.reseau`), les pages de qualité et d'audit de l'administration. Le vérificateur (`deploy/verifier-tidb.mjs`) compte les molécules propres aux plantes menacées (135 et 134 au relevé du 14.11) : un couple retiré peut faire entrer ou sortir une molécule de ce compte. Ces deux nombres ne se corrigent pas pour suivre le nettoyage (consigne de `CLAUDE.md`) ; un écart après B7 se lit dans la liste que le vérificateur imprime.
 
 La fiche d'une recette sans molécule s'affiche sans erreur : voir « Le chemin d'essai ».
 

@@ -26,7 +26,7 @@ import { archiverParId, borne, ligneFinale, lireOptionsN5, ORIGINE_N5A, sansAcce
 
 export const PHRASE_NON_VERIFIE = "Non vérifié contre une édition (lot N5a, 02.01.2027).";
 export const FAMILLES = ["essais", "fragments", "manuscrits", "non-verifie", "liens-recettes", "liens-matieres", "couples-famille", "iupac-smiles"];
-/** couples-famille attend la réponse de Ted : elle ne part jamais avec les autres. */
+/** couples-famille, décidée par Ted le 02.01.2027 : elle ne part jamais avec les autres, son nom s'écrit en toutes lettres. */
 export const SEULE = "couples-famille";
 
 /** Sans --famille : toutes, sauf couples-famille. Une famille inconnue est une erreur. */
