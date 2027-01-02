@@ -1,0 +1,159 @@
+molecule	motif
+90003	formule ou CID partagé
+90078	formule ou CID partagé
+120014	formule ou CID partagé
+120015	formule ou CID partagé
+180016	formule ou CID partagé
+570025	formule ou CID partagé
+720011	formule ou CID partagé
+720022	nom en double
+720032	formule ou CID partagé
+750008	formule ou CID partagé
+1050012	formule ou CID partagé ; CAS en conflit ; nom en double
+1050017	formule ou CID partagé
+1300026	formule ou CID partagé
+1320009	formule ou CID partagé
+1320089	formule ou CID partagé
+1320094	formule ou CID partagé
+1320117	formule ou CID partagé
+1320136	formule ou CID partagé
+1320140	formule ou CID partagé
+1320154	formule ou CID partagé
+1320187	nom en double
+1320191	formule ou CID partagé
+1320204	formule ou CID partagé
+1350008	formule ou CID partagé
+1350010	formule ou CID partagé
+1350038	formule ou CID partagé
+1350055	formule ou CID partagé
+1350091	formule ou CID partagé
+1350103	formule ou CID partagé
+1350105	formule ou CID partagé
+1350115	formule ou CID partagé
+1380025	formule ou CID partagé
+1380027	formule ou CID partagé
+1380030	formule ou CID partagé
+1380038	formule ou CID partagé
+1410047	formule ou CID partagé
+1410055	formule ou CID partagé ; CAS en conflit ; nom en double
+1470002	formule ou CID partagé
+1620004	formule ou CID partagé
+1650004	formule ou CID partagé
+1650009	formule ou CID partagé
+1710001	lot des 17-18 mars
+1710003	lot des 17-18 mars
+1710004	lot des 17-18 mars
+1710007	lot des 17-18 mars
+1710008	lot des 17-18 mars
+1710009	lot des 17-18 mars
+1710010	lot des 17-18 mars
+1710012	lot des 17-18 mars
+1710013	lot des 17-18 mars
+1710014	formule ou CID partagé ; lot des 17-18 mars
+1710015	lot des 17-18 mars ; CAS en conflit ; nom en double
+1710016	formule ou CID partagé ; lot des 17-18 mars ; CAS en conflit
+1710017	formule ou CID partagé ; lot des 17-18 mars
+1710018	formule ou CID partagé ; lot des 17-18 mars
+1710020	formule ou CID partagé ; lot des 17-18 mars
+1710022	formule ou CID partagé ; lot des 17-18 mars
+1710023	formule ou CID partagé ; lot des 17-18 mars
+1710024	lot des 17-18 mars
+1710025	formule ou CID partagé ; lot des 17-18 mars
+1710027	lot des 17-18 mars
+1710028	formule ou CID partagé ; lot des 17-18 mars ; CAS en conflit
+1710029	formule ou CID partagé ; lot des 17-18 mars ; CAS en conflit
+1710030	formule ou CID partagé ; lot des 17-18 mars
+1710031	lot des 17-18 mars
+1710033	lot des 17-18 mars
+1710035	lot des 17-18 mars
+1710036	formule ou CID partagé ; lot des 17-18 mars
+1710039	lot des 17-18 mars
+1710040	lot des 17-18 mars
+1710043	lot des 17-18 mars
+1710044	lot des 17-18 mars
+1710046	lot des 17-18 mars
+1710048	lot des 17-18 mars
+1710049	lot des 17-18 mars
+1710053	lot des 17-18 mars
+1710055	lot des 17-18 mars
+1710060	lot des 17-18 mars
+1710061	lot des 17-18 mars
+1710062	lot des 17-18 mars
+1710063	lot des 17-18 mars
+1710065	lot des 17-18 mars ; CAS en conflit ; nom en double
+1710071	lot des 17-18 mars
+1720003	lot des 17-18 mars
+1720020	formule ou CID partagé ; lot des 17-18 mars
+1720021	formule ou CID partagé ; lot des 17-18 mars
+1720022	formule ou CID partagé ; lot des 17-18 mars
+1900048	lot des 17-18 mars
+1902982	lot des 17-18 mars ; nom en double
+1903312	lot des 17-18 mars
+1903429	lot des 17-18 mars
+1904236	lot des 17-18 mars
+1906339	lot des 17-18 mars
+1907187	lot des 17-18 mars
+1907427	lot des 17-18 mars
+1909596	lot des 17-18 mars
+1993313	lot des 17-18 mars
+1993314	formule ou CID partagé ; lot des 17-18 mars
+1993315	formule ou CID partagé ; lot des 17-18 mars
+1993316	lot des 17-18 mars
+1993317	formule ou CID partagé ; lot des 17-18 mars
+1993318	lot des 17-18 mars
+1993319	formule ou CID partagé ; lot des 17-18 mars
+1993321	formule ou CID partagé ; lot des 17-18 mars
+1993322	formule ou CID partagé ; lot des 17-18 mars ; CAS en conflit ; nom en double
+2053328	nom en double
+2053404	formule ou CID partagé
+2053426	formule ou CID partagé
+2053434	CAS en conflit
+2053439	CAS en conflit
+2053462	CAS en conflit
+2053464	formule ou CID partagé
+2053508	CAS en conflit
+2053517	CAS en conflit
+2053601	CAS en conflit
+2053782	CAS en conflit
+2053790	CAS en conflit
+2053833	formule ou CID partagé
+2054158	CAS en conflit
+2054494	nom en double
+2054762	formule ou CID partagé
+2054769	formule ou CID partagé
+2054830	CAS en conflit ; nom en double
+2055036	CAS en conflit
+2055290	CAS en conflit ; nom en double
+2055732	nom en double
+2055741	nom en double
+2083343	CAS en conflit
+2083345	CAS en conflit ; nom en double
+2083383	nom en double
+2083384	nom en double
+2083443	formule ou CID partagé
+2083835	nom en double
+2083855	CAS en conflit ; nom en double
+2083989	CAS en conflit
+2084034	nom en double
+2084263	CAS en conflit
+2084265	CAS en conflit
+2084569	formule ou CID partagé
+2084626	CAS en conflit
+2084848	nom en double
+2085040	formule ou CID partagé
+2085053	nom en double
+2233342	CAS en conflit ; nom en double
+2233468	CAS en conflit
+2233548	nom en double
+2233609	CAS en conflit
+2233637	nom en double
+2263491	CAS en conflit ; nom en double
+2263525	CAS en conflit ; nom en double
+2263668	formule ou CID partagé
+2293350	CAS en conflit ; nom en double
+2293415	formule ou CID partagé
+2323318	formule ou CID partagé
+2353382	CAS en conflit
+2353446	CAS en conflit
+2383542	formule ou CID partagé
+2383674	CAS en conflit ; nom en double
