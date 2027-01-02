@@ -52,6 +52,7 @@ async function nettoyer(conn: PoolConnection) {
   try {
     await conn.query("DELETE FROM plant_molecules WHERE plant_id BETWEEN ? AND ?", ENTRE);
     await conn.query("DELETE FROM litterature_liens WHERE entite_id BETWEEN ? AND ?", ENTRE);
+    await conn.query("DELETE FROM litterature_lots WHERE id BETWEEN ? AND ?", ENTRE);
     for (const t of [
       "leaf_economies",
       "curated_journeys",
@@ -104,14 +105,14 @@ beforeAll(async () => {
     await fragment(FR_SUR_RETIRE, "MS_0008");
     // B5 à B7.
     for (const id of [RC1, RC2]) await cloner(conn, "recettes", { id, name: `N5A recette ${id}` });
-    for (let n = 1; n <= 6; n++) await cloner(conn, "molecules", { id: MO(n), name: `N5A molécule ${n}` });
+    for (let n = 1; n <= 6; n++) await cloner(conn, "molecules", { id: MO(n), name: `N5A molécule ${n}`, iupac_name: null });
     const notesMr: Array<[number, number, number, string | null]> = [
       [1, 1, RC1, "Auto-liaison par famille botanique"],
       [2, 2, RC1, "Recette AUTO-GÉNÉRÉE (v2)"],
       [3, 3, RC1, "lien posé automatiquement"],
       [4, 4, RC2, "Note manuelle de Ted"],
       [5, 5, RC2, null],
-      [6, 5, RC1, "auto-generee, sans accent"],
+      [6, 5, RC1, "auto-generee, sans accent"], // retiré : le pli ôte les accents, comme le LIKE de la base
     ];
     for (const [n, m, r, notes] of notesMr) await cloner(conn, "molecules_recettes", { id: ML(n), molecule_id: MO(m), recette_id: r, notes });
     for (const id of [RM1, RM2]) await cloner(conn, "raw_materials", { id, name: `N5A matière ${id}`, plant_id: null });
@@ -128,14 +129,15 @@ beforeAll(async () => {
     ];
     for (const [m, notes, source] of couples) await cloner(conn, "plant_molecules", { plant_id: PL, molecule_id: MO(m), notes, source });
     await cloner(conn, "bibliography_entries", { id: ID + 90, title: "N5A article" });
+    await conn.query("INSERT INTO litterature_lots (id, nature, methode, etat) VALUES (?, 'file', 'A', 'fini')", [ID + 95]);
     for (const [m, statut, id] of [
       [4, "automatique", ID + 91],
       [5, "rejeté", ID + 92],
     ] as const) {
       await conn.query(
         `INSERT INTO litterature_liens (id, entite_type, entite_id, entite_id2, bibliography_entry_id, methode, source, relation, statut, lot_id)
-         VALUES (?, 'couple', ?, ?, ?, 'A', 'lotus', 'mentionne', ?, 0)`,
-        [id, PL, MO(m), ID + 90, statut]
+         VALUES (?, 'couple', ?, ?, ?, 'A', 'lotus', 'mentionne', ?, ?)`,
+        [id, PL, MO(m), ID + 90, statut, ID + 95]
       );
     }
     // B8.
@@ -201,14 +203,14 @@ describe("lot N5a, B : les familles sur la base", () => {
       fragments: 2,
       manuscrits: 1,
       "non-verifie": 2,
-      "liens-recettes": 3,
+      "liens-recettes": 4,
       "liens-matieres": 1,
       "couples-famille": 3,
       "iupac-smiles": 3,
     });
-    expect(r.aEcrire).toBe(17);
+    expect(r.aEcrire).toBe(18);
     expect(r.ecrites).toBe(0);
-    expect(retraits.decrire(r).trim().split("\n").at(-1)).toBe("Lignes : 17 à écrire, 0 écrites.");
+    expect(retraits.decrire(r).trim().split("\n").at(-1)).toBe("Lignes : 18 à écrire, 0 écrites.");
   });
 
   it("les refus sont nommés : une ligne d'essai désignée, un manuscrit qu'un fragment gardé désigne, un fragment qui n'est plus « confirmed »", async () => {
@@ -234,14 +236,14 @@ describe("lot N5a, B : les familles sur la base", () => {
 
   it("--appliquer : chaque famille archive d'abord, puis écrit ; les refus ne bougent pas", async () => {
     const r = await executer(retraits.FAMILLES, true);
-    expect(r.ecrites).toBe(17);
-    expect(retraits.decrire(r).trim().split("\n").at(-1)).toBe("Lignes : 17 à écrire, 17 écrites.");
+    expect(r.ecrites).toBe(18);
+    expect(retraits.decrire(r).trim().split("\n").at(-1)).toBe("Lignes : 18 à écrire, 18 écrites.");
 
     expect(await ids("leaf_economies")).toEqual([LE_DESIGNE, LE_GARDE]);
     expect(await ids("curated_journeys")).toEqual([CJ_DESIGNE, CJ_GARDE]);
     expect(await ids("text_fragments")).toEqual([FR_GARDE, FR_DEJA, FR_PROBABLE, FR_SUR_RETIRE]);
     expect(await ids("perfumum_manuscripts")).toEqual([MS_GARDE, MS_DEJA, MS_REFUSE]);
-    expect(await ids("molecules_recettes")).toEqual([ML(4), ML(5), ML(6)]);
+    expect(await ids("molecules_recettes")).toEqual([ML(4), ML(5)]);
     expect(await ids("recette_raw_materials")).toEqual([RR2]);
 
     await withMysqlConnection(async conn => {
