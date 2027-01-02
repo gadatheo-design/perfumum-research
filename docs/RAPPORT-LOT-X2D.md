@@ -1,8 +1,15 @@
 # Lot X2d — le graphe d'abord, et un lien vers le dessin en haut de la fiche
 
-Branche `claude/lot-x2d-graphe-d-abord`, partie de `main` (`d7117cd`). Pull request en brouillon.
-Aucune migration, aucune requête nouvelle, aucune écriture, aucune dépendance. Rien n'est fusionné,
-rien n'est déployé.
+Branche `claude/lot-x2d-graphe-d-abord`, partie de `main` (`d7117cd`). Pull request en brouillon : #64.
+Aucune migration, aucune requête nouvelle, aucune écriture, aucune dépendance. Cette session n'a rien
+fusionné ni rien déployé.
+
+**À savoir avant tout : `main` porte les tests du lot sans son code.** Le premier commit de la branche,
+les tests seuls (`f7f3128`), a été fusionné dans `main` le 02.01 par la pull request #63, ouverte et
+fusionnée hors de cette session. Ces tests échouent sans le code, c'est leur rôle (règle 9) : sur `main`
+(`e644d4f`), « pnpm test » est rouge (7 tests), et le garde-fou le sera (20 tests Chromium). Le travail
+« Déployer sur Render » attend le garde-fou sur le même commit : rien ne part tant qu'il est rouge, le
+lot N5a (#62) compris. `main` redevient vert à la fusion de la #64, ou si la #63 est défaite.
 
 Deux décisions de Ted du 02.01.2027 :
 
@@ -46,7 +53,8 @@ portrait ; les fiches d'un article et d'un énoncé ; la place du cadre dans la 
 | `c7f5570` Le lien | `LienVersLesRelations.tsx`, `client/src/lib/versLesRelations.ts` (le cadre se déclare, en mémoire vive), `arriveeSurLaFiche.ts` (`placerALArrivee` prend le nombre d'images d'attente), `Explorateur.tsx` (venir, focus, ancre), `PlantDetail.tsx`, `MoleculeDetail.tsx`. |
 | `1680ea6` « Lire une figure » | Une phrase sous la règle de la corolle. |
 | `b95b773` Les fiches article et énoncé ne changent pas | `Explorateur.tsx` : l'approche vérifiée et le défilement compensé ne valent que pour une fiche plante ou molécule. |
-| Le rapport | Ce fichier ; `CLAUDE.md` : une note, le tableau des lots (X2c dit fusionné, une ligne X2d). |
+| `8d41c48` Le rapport | Ce fichier ; `CLAUDE.md` : une note, le tableau des lots (X2c dit fusionné, une ligne X2d). |
+| `b4ab7ca` Fusion de `main` | `main` avait avancé : le lot N5a (#62) et la #63. Un conflit, dans le tableau des lots de `CLAUDE.md` : les lignes X2c, X2d et N5a sont gardées toutes les trois. Aucun autre fichier n'est touché des deux côtés. Les vérifications ci-dessous sont rejouées sur l'arbre fusionné. |
 
 ## Partie 3 de la demande, point par point
 
@@ -235,12 +243,14 @@ D2a, lot I1) passent sans changement : ils écrivaient déjà leur rendu, ou n'a
 
 ## Vérifications
 
+Toutes rejouées sur l'arbre fusionné avec `main` (`b4ab7ca`), base de test MySQL 8 locale.
+
 | Vérification | Résultat |
 |---|---|
 | `pnpm check` | vert |
-| `pnpm test` | 231 fichiers, 3 096 tests verts, 1 ignoré |
+| `pnpm test` | 233 fichiers, 3 103 tests verts, 1 ignoré (231 fichiers et 3 096 tests avant la fusion de `main`, qui apporte ceux du lot N5a) |
 | `pnpm build:standalone` | vert |
-| `pnpm test:standalone` | 13 fichiers, 290 tests verts, dont 35 dans le garde-fou de la corolle et 15 dans celui de l'explorateur |
+| `pnpm test:standalone` | 13 fichiers, 292 tests verts, dont 35 dans le garde-fou de la corolle et 15 dans celui de l'explorateur (290 avant la fusion de `main`) |
 | `pnpm test:smoke` | 17 fichiers, 161 tests verts |
 | Les tests du lot, rejoués sur le code de `main` | 7 tests unitaires et 20 tests Chromium échouent, comme attendu |
 | La grammaire des figures (`server/dessin-grammaire.test.ts`) | verte (dans `pnpm test`) ; le lot n'écrit ni `fill=`, ni `font-size=`, ni `stroke-dasharray` |
