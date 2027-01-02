@@ -115,6 +115,59 @@ Le code n'a pas changé pour cela.
 | `pnpm test:smoke` | 195 passent |
 | `pnpm test:standalone` | 276 passent (14 fichiers) |
 
+**`main` dans la branche, seconde entrée.** Le même jour, `main` a reçu le lot N5a (#62) et le lot X2d (#63, puis #64). Sa tête `ec0734b` est entrée par une fusion (`af2570e0`). Trois conflits :
+
+- `CLAUDE.md`, le tableau des lots : lignes X2c, X2d et N5a de `main`, ligne S2 de la branche ;
+- `package.json` : `test:nettoyage` de `main` (suites N5a), `test:standalone` de la branche (garde-fou S2) ;
+- `docs/donnees/tables-lues-par-main.tsv` : refait par `pnpm tables-lues`, pas résolu à la main. `deploy/nettoyage/n5/n5-tables-non-lues.tsv`, que la même commande écrit, n'a pas changé.
+
+Aucun code du lot S2 n'a changé. L'écart avec `main` porte sur 30 fichiers, tous du lot S2 :
+
+- `CLAUDE.md`
+- `client/src/components/GlobalSearch.tsx`
+- `client/src/components/GlobalSearchAdvanced.tsx`
+- `client/src/components/ResultatsDeRecherche.tsx`
+- `client/src/lib/pagesDeLaRecherche.ts`
+- `client/src/pages/RechercheGlobale.tsx`
+- `docs/RAPPORT-LOT-S2.md`
+- `docs/donnees/tables-lues-par-main.tsv`
+- `package.json`
+- `research/mots/index.html`
+- `server/concepts/lecture.ts`
+- `server/db/analytics.ts`
+- `server/db/champsDeRecherche.ts`
+- `server/db/colonnesFouillees.ts`
+- `server/db/meilleuresLignes.ts`
+- `server/db/recherche-rapide.ts`
+- `server/lexique/chercher.ts`
+- `server/lexique/motsDeLaRecherche.ts`
+- `server/lot-s2-base.test.ts`
+- `server/lot-s2-garde-fou.test.ts`
+- `server/lot-s2.test.ts`
+- `server/mots-explorateur.test.ts`
+- `server/plantes-masquees.test.ts`
+- `server/recherche-generale-base.test.ts`
+- `server/recherche-rapide.test.ts`
+- `server/routers/search.ts`
+- `shared/comparerLesMots.ts`
+- `shared/lexique.ts`
+- `shared/raisonDuResultat.ts`
+- `vitest.config.ts`
+
+**Le rendu par défaut de l'explorateur (lot X2d).** Aucune page et aucun essai du lot S2 n'ouvre une fiche ni ne compte sur la liste de l'explorateur : rien à adapter.
+
+Vérifications rejouées :
+
+| Commande | Résultat |
+|---|---|
+| `pnpm check` | vert |
+| `pnpm build:standalone` | vert |
+| `pnpm test` | 3 140 tests passent, un ignoré |
+| `pnpm test:smoke` | 195 passent |
+| `pnpm test:standalone` | 296 essais (14 fichiers), en trois parts parallèles : 295 passent du premier coup, un échoue |
+
+L'essai qui a échoué est « une catégorie décochée et un témoin exclu réécrivent l'adresse… » (`server/explorateur-garde-fou.test.ts`, ligne 192), un essai de l'explorateur, hors du lot S2. Il laisse une seconde au dessin pour retirer deux marques, et trois navigateurs tournaient alors sur la même machine. Rejoué seul, le fichier passe trois fois sur trois (15 essais sur 15). La charge est la cause probable, non démontrée ; l'essai n'a pas été modifié.
+
 **`GlobalSearch.tsx`** n'est ni monté ni retiré : Ted tranchera après son essai.
 
 ## Croisé, non corrigé
