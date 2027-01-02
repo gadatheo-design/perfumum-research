@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export const FICHIER_REPONSES = path.join(__dirname, "reponses.json");
+export const FICHIER_REPONSES = path.resolve(process.cwd(), "server/test-support/n5b/reponses.json");
 export const PUBCHEM = "https://pubchem.ncbi.nlm.nih.gov/rest/pug/";
 
 type Echange = { demande: string; statut: number; corps: unknown; entetes?: Record<string, string> };

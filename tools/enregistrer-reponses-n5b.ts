@@ -39,14 +39,26 @@ const ID = 9_861_000;
 const identites = FICHES_IDENTITES.map(({ decalage, avis: _a, raison: _r, ...f }) => ({ id: ID + decalage, ...f }));
 const nomsQid = FICHES_NOMS_QID.filter(f => f.accord !== null).map(f => ({ id: ID + f.decalage, name: f.name, inchi_key: f.inchi_key, pubchem_cid: f.pubchem_cid }));
 
-const ecrire = (l: string) => console.log(l);
-const a = await lecture.lireIdentites(identites, [], { pubchem, ecrire });
-const b = await lecture.lireNomsQid(nomsQid, { pubchem, ecrire });
-if (a.bloque || b.bloque || a.sansReponse || b.sansReponse) {
-  console.error("PubChem n'a pas tout rendu : rien n'est écrit.");
-  process.exit(3);
+async function main(): Promise<number> {
+  const ecrire = (l: string) => console.log(l);
+  const a = await lecture.lireIdentites(identites, [], { pubchem, ecrire });
+  // Bloqué ou incomplet : la seconde famille n'est pas demandée, rien n'est écrit.
+  const b = a.bloque || a.sansReponse ? null : await lecture.lireNomsQid(nomsQid, { pubchem, ecrire });
+  if (!b || b.bloque || b.sansReponse) {
+    console.error("PubChem n'a pas tout rendu : rien n'est écrit.");
+    return 3;
+  }
+  const ancien = JSON.parse(fs.readFileSync(FICHIER_REPONSES, "utf8"));
+  const note = `Réponses de PubChem (PUG REST) rejouées par les tests du lot N5b-1, enregistrées le ${new Date().toISOString().slice(0, 10)} par tools/enregistrer-reponses-n5b.ts. Aucune donnée de la base.`;
+  fs.writeFileSync(FICHIER_REPONSES, `${JSON.stringify({ ...ancien, note, echanges }, null, 1)}\n`);
+  console.log(`${echanges.length} demandes → ${FICHIER_REPONSES}`);
+  return 0;
 }
-const ancien = JSON.parse(fs.readFileSync(FICHIER_REPONSES, "utf8"));
-const note = `Réponses de PubChem (PUG REST) rejouées par les tests du lot N5b-1, enregistrées le ${new Date().toISOString().slice(0, 10)} par tools/enregistrer-reponses-n5b.ts. Aucune donnée de la base.`;
-fs.writeFileSync(FICHIER_REPONSES, `${JSON.stringify({ ...ancien, note, echanges }, null, 1)}\n`);
-console.log(`${echanges.length} demandes → ${FICHIER_REPONSES}`);
+
+main().then(
+  code => process.exit(code),
+  e => {
+    console.error(e);
+    process.exit(1);
+  }
+);

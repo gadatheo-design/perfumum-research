@@ -73,3 +73,94 @@ export function massesDeLaFormule(formule) {
   }
   return { moyenne, monoisotopique };
 }
+
+// ─── Lot N5b-1 : comparer deux formules élément par élément ──────────────────
+
+/** Les symboles des éléments (D et T : deutérium et tritium, qu'une formule écrit parfois). */
+const SYMBOLES = new Set(
+  (
+    "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr " +
+    "Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu " +
+    "Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg " +
+    "Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og D T"
+  ).split(" ")
+);
+const EXPOSANTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+/** La charge finale et le reste : « C15H11O6+ » → [1, "C15H11O6"] ; « C2H8N2+2 » → [2, …] ; « X⁺ » → [1, …]. */
+function separerLaCharge(texte) {
+  let m = /([⁰¹²³⁴-⁹]*)([⁺⁻]+)$/.exec(texte);
+  if (m) {
+    const n = m[1] ? Number([...m[1]].map(c => EXPOSANTS.indexOf(c)).join("")) : m[2].length;
+    return [m[2][0] === "⁺" ? n : -n, texte.slice(0, m.index)];
+  }
+  m = /[([](\d*)([+\-−])[)\]]$/.exec(texte);
+  if (m) return [(m[1] ? Number(m[1]) : 1) * (m[2] === "+" ? 1 : -1), texte.slice(0, m.index)];
+  m = /([+\-−]+)(\d*)$/.exec(texte);
+  if (m) return [(m[2] ? Number(m[2]) : m[1].length) * (m[1][0] === "+" ? 1 : -1), texte.slice(0, m.index)];
+  return [0, texte];
+}
+
+/** Une partie sans point (« 2H2O », « (CH3)2S ») → { élément: nombre }, ou null. */
+function elementsDUnePartie(texte) {
+  const m = /^(\d*)(.+)$/.exec(texte);
+  if (!m) return null;
+  const ajouter = (o, e, n) => {
+    o[e] = (o[e] ?? 0) + n;
+  };
+  const pile = [{}];
+  const lu = /([A-Z][a-z]?)(\d*)|(\()|\)(\d*)/y;
+  while (lu.lastIndex < m[2].length) {
+    const x = lu.exec(m[2]);
+    if (!x) return null;
+    if (x[1]) {
+      if (!SYMBOLES.has(x[1])) return null;
+      ajouter(pile[pile.length - 1], x[1], x[2] === "" ? 1 : Number(x[2]));
+    } else if (x[3]) pile.push({});
+    else {
+      if (pile.length < 2) return null;
+      const n = x[4] === "" ? 1 : Number(x[4]);
+      const haut = pile.pop();
+      for (const [e, c] of Object.entries(haut)) ajouter(pile[pile.length - 1], e, c * n);
+    }
+  }
+  if (pile.length !== 1) return null;
+  const k = m[1] === "" ? 1 : Number(m[1]);
+  return Object.fromEntries(Object.entries(pile[0]).map(([e, c]) => [e, c * k]));
+}
+
+/**
+ * Les éléments d'une formule brute et sa charge : `elementsDeLaFormule("C₁₀H₁₆O")` →
+ * { elements: { C: 10, H: 16, O: 1 }, charge: 0 }. Indices en exposant bas, espaces, ordre des
+ * éléments, parties séparées par un point (« C10H15NO.ClH ») : rien de cela ne compte. null si le
+ * texte n'est pas une formule (vide, « Mixture », symbole inconnu, parenthèse ouverte).
+ */
+export function elementsDeLaFormule(formule) {
+  const brut = String(formule ?? "")
+    .replace(/[₀-₉]/g, c => String(INDICES.indexOf(c)))
+    .replace(/\s+/g, "");
+  if (!brut) return null;
+  const [charge, sansCharge] = separerLaCharge(brut);
+  const texte = sansCharge.replace(/^\[(.*)\]$/, "$1");
+  if (!texte) return null;
+  const elements = {};
+  for (const partie of texte.split(/[·•.⋅*]/)) {
+    const p = partie === "" ? null : elementsDUnePartie(partie);
+    if (!p) return null;
+    for (const [e, c] of Object.entries(p)) elements[e] = (elements[e] ?? 0) + c;
+  }
+  return { elements, charge };
+}
+
+/**
+ * Deux formules, élément par élément : « même », « charge » (mêmes éléments, charge différente),
+ * « différente », ou « illisible » si l'une n'est pas une formule.
+ */
+export function comparerFormules(a, b) {
+  const x = elementsDeLaFormule(a);
+  const y = elementsDeLaFormule(b);
+  if (!x || !y) return "illisible";
+  const cles = new Set([...Object.keys(x.elements), ...Object.keys(y.elements)]);
+  for (const e of cles) if ((x.elements[e] ?? 0) !== (y.elements[e] ?? 0)) return "différente";
+  return x.charge === y.charge ? "même" : "charge";
+}

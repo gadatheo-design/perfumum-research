@@ -220,6 +220,18 @@ describe("--famille=identites : un avis par fiche", () => {
     expect(de(1).notes).toBe("");
   });
 
+  it("un champ CAS qui porte deux numéros : le premier est lu, et la note le dit", async () => {
+    expect(lecture.casALire(" 110-41-8 ")).toEqual({ cas: "110-41-8", note: "" });
+    expect(lecture.casALire(null)).toEqual({ cas: null, note: "" });
+    const { service, pubchem } = pubchemRejoue();
+    const [un] = fichesIdentites();
+    const r = await lecture.lireIdentites([{ ...un, cas_number: "110-41-8; 112-54-9" }], [], { pubchem, ecrire: () => {}, maintenant: () => 0 });
+    expect(r.lignes[0].avis).toBe("conforme");
+    expect(r.lignes[0].notes).toBe("la fiche porte 2 numéros CAS ; le premier est lu");
+    expect(r.lignes[0].cas_number).toBe("110-41-8; 112-54-9");
+    expect(service.demandes.map(d => d.cle)).toContain(`GET compound/name/110-41-8/property/${P_NOM}/JSON`);
+  });
+
   it("sans CAS : aucune demande par le CAS ; sans identifiant : aucune demande par l'identifiant", async () => {
     const { service, pubchem } = pubchemRejoue();
     const fiches = fichesIdentites().filter(f => f.id === ID + 5 || f.id === ID + 6);
@@ -249,6 +261,7 @@ describe("--famille=identites : un avis par fiche", () => {
     expect(donnees[8].split("\t")[0]).toBe(String(ID + 99));
     expect(donnees[8]).toContain("absente de la base");
     expect(s.lignes.join("\n")).not.toMatch(/\u001b\[/);
+    expect(s.lignes).toContain("Base : 8 fiches présentes, dont 1 sans numéro CAS et 1 sans identifiant PubChem.");
     expect(s.lignes).toContain("Avis : conforme 1, formule 1, identifiant 3, à regarder 3, sans réponse 0.");
     expect(s.lignes.at(-1)).toBe("Fiches : 9 ; lues 8 ; sans réponse 0 ; absentes de la base 1.");
   });
@@ -290,6 +303,9 @@ describe("--famille=noms-qid : lire l'InChIKey", () => {
     expect([un.lu_cids, un.lu_titre, un.lu_iupac]).toEqual(["460", "Guaiacol", "2-methoxyphenol"]);
     expect(service.demandes).toHaveLength(4);
     expect(s.lignes[0].split("\t")).toEqual(lecture.COLONNES_NOMS_QID);
+    expect(s.lignes).toContain("Base : 5 noms, dont 4 avec une InChIKey.");
+    expect(s.lignes).toContain("Accord : même CID 1, autre CID 1, fiche sans CID 1, InChIKey inconnue de PubChem 1, refusée par PubChem 0, sans InChIKey 1, sans réponse 0.");
+    expect(s.lignes.at(-2)).toBe("Durée : 0 s ; 4 demandes à PubChem.");
     expect(s.lignes.at(-1)).toBe("Fiches : 5 ; lues 5 ; sans réponse 0.");
   });
 
